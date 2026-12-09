@@ -395,7 +395,9 @@ function ClassExperience({
             {done ? "Activity completed" : "Mark activity complete"}
           </Button>
         ),
-        lessonTools: virtualSession ? virtualSession.tools : (
+        lessonTools: virtualSession ? (
+          virtualSession.tools
+        ) : (
           <Panel title="Class support">
             <Stack gap="compact">
               <Button variant="ghost" onClick={onMessageInstructor}>
@@ -411,12 +413,14 @@ function ClassExperience({
             </Stack>
           </Panel>
         ),
-        activities: virtualSession ? [] : pilotLessons.map((item) => ({
-          ...item,
-          href: "#" + classPath(pilotClass.id, { lesson: item.id, tab: "overview" }),
-          state: state.completed.includes(item.id) ? "complete" : "available",
-          openAllowed: true,
-        })),
+        activities: virtualSession
+          ? []
+          : pilotLessons.map((item) => ({
+              ...item,
+              href: "#" + classPath(pilotClass.id, { lesson: item.id, tab: "overview" }),
+              state: state.completed.includes(item.id) ? "complete" : "available",
+              openAllowed: true,
+            })),
         selectedActivityId: selected,
         progress: { label: "Class progress", ...progress(state) },
         sessionTabId: "overview",
@@ -2822,7 +2826,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 title: pilotClass.title,
                 detail: pilotClass.delivery,
                 description:
-                  pilotClass.description + ". Learn to use AI responsibly, evaluate information and improve everyday workflows.",
+                  pilotClass.description +
+                  ". Learn to use AI responsibly, evaluate information and improve everyday workflows.",
                 imageSrc: exampleClassArtwork,
                 facts: [
                   { label: "Schedule", value: pilotClass.dates },
@@ -2908,16 +2913,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             ],
             facts: affiliations.length ? [{ label: "Faculty affiliations", value: affiliations.join(" · ") }] : [],
             portfolio: publishedOfferings.map((item) => ({
-                id: item.id,
-                title: item.title,
-                detail: practiceSiteName(item.site, siteProjection(state).site),
-                facts: [
-                  { label: "Starts", value: item.start },
-                  { label: "Tuition", value: item.tuition === 0 ? "Free" : "$" + item.tuition.toLocaleString("en-US") },
-                ],
-                openAllowed: true,
-                href: "#" + educatorClassPath(item.id, "registration"),
-              })),
+              id: item.id,
+              title: item.title,
+              detail: practiceSiteName(item.site, siteProjection(state).site),
+              facts: [
+                { label: "Starts", value: item.start },
+                { label: "Tuition", value: item.tuition === 0 ? "Free" : "$" + item.tuition.toLocaleString("en-US") },
+              ],
+              openAllowed: true,
+              href: "#" + educatorClassPath(item.id, "registration"),
+            })),
           },
         }}
         breadcrumbs={
