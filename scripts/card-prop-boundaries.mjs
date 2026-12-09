@@ -1,10 +1,10 @@
 import ts from "typescript";
 
 const canonicalCards = new Set(["EntityCard", "PersonCard", "CardCollection"]);
-const forbiddenCardProps = new Set(["className", "style", "presentation", "density", "coverPresentation"]);
+const forbiddenCardProps = new Set(["className", "style", "presentation", "density", "coverPresentation", "renderLink"]);
 
 /** Inspect statically resolvable card aliases and forbidden presentation props. */
-export function checkCardProps(source, file, addViolation) {
+export function checkCardProps(source, file, addViolation, addCandidate = () => {}) {
   const cardNames = new Set(canonicalCards);
   const namespaces = new Set();
   for (const statement of source.statements) {
@@ -57,14 +57,14 @@ export function checkCardProps(source, file, addViolation) {
       return spreadKeys(propBindings.get(expression.text), seen);
     if (ts.isConditionalExpression(expression))
       return [...spreadKeys(expression.whenTrue, seen), ...spreadKeys(expression.whenFalse, seen)];
-    if (!ts.isObjectLiteralExpression(expression)) return [];
+    if (!ts.isObjectLiteralExpression(expression)) return [null];
     return expression.properties.flatMap((property) => {
       if (ts.isSpreadAssignment(property)) return spreadKeys(property.expression, seen);
       const key = property.name;
       if (!key) return [];
       if (ts.isIdentifier(key) || ts.isStringLiteralLike(key)) return [key.text];
       if (ts.isComputedPropertyName(key) && ts.isStringLiteralLike(key.expression)) return [key.expression.text];
-      return [];
+      return [null];
     });
   }
   function checkCards(node) {
@@ -77,6 +77,10 @@ export function checkCardProps(source, file, addViolation) {
         if (ts.isJsxSpreadAttribute(attribute)) {
           for (const key of new Set(spreadKeys(attribute.expression))) {
             if (forbiddenCardProps.has(key)) addViolation(file, name, "Card presentation override via spread: " + key);
+            if (key === null) {
+              const line = source.getLineAndCharacterOfPosition(attribute.getStart(source)).line + 1;
+              addCandidate({ file, line, tag: name, reason: "Unresolved card prop spread requires review" });
+            }
           }
         }
       }

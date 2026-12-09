@@ -141,17 +141,21 @@ for (const node of graph.keys()) {
     for (const next of graph.get(to) ?? []) if (!seen.has(next)) queue.push([...route, next]);
   }
 }
-// Ordinary card presentation has a single owner. Semantic adapters must not override it.
+// Ordinary card presentation has a single owner, including library and story consumers.
 const referenceRoot = path.resolve("apps/reference");
-for (const entry of readdirSync(referenceRoot, { recursive: true }).map(String)) {
-  if (!/\.tsx$/.test(entry) || entry.split(path.sep).some((part) => ["dist", "node_modules"].includes(part))) continue;
-  const full = path.join(referenceRoot, entry);
-  const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
-  checkCardProps(source, "apps/reference/" + entry, addViolation);
-}
-// Inventory named card implementations, including non-exported helpers.
 const cardInventory = [];
 const cardCandidates = [];
+for (const base of [root, referenceRoot]) {
+  for (const entry of readdirSync(base, { recursive: true }).map(String)) {
+    if (!/\.tsx$/.test(entry) || entry.split(path.sep).some((part) => ["dist", "node_modules", ".wrangler"].includes(part)))
+      continue;
+    const full = path.join(base, entry);
+    const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+    checkCardProps(source, file, addViolation, (candidate) => cardCandidates.push(candidate));
+  }
+}
+// Inventory named card implementations, including non-exported helpers.
 const cardOwners = new Set(["EntityCard", "CredentialCard", "SelectionCard", "MetricCardLayout", "DashboardMediaTile"]);
 const cardDelegates = new Set([...cardOwners, "PersonCard", "MetricCard", "OperationalMetricCard"]);
 for (const base of [root, referenceRoot]) {

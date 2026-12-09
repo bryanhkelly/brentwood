@@ -1601,9 +1601,12 @@ dialog[data-v7-modal-active] {
   grid-auto-flow: column;
   grid-auto-columns: min(88%, var(--card-track));
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   scroll-snap-type: inline proximity;
+  padding-block-end: 0.5rem;
 }
 .v7-grid[data-card-arrangement="shelf"] > * {
+  min-width: 0;
   scroll-snap-align: start;
 }
 

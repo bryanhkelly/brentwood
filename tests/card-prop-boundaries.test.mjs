@@ -43,3 +43,24 @@ test("nested and conditional spread props cannot hide obsolete contracts", () =>
   assert.ok(violations.some(({ reason }) => reason.endsWith("coverPresentation")));
   assert.ok(violations.some(({ reason }) => reason.endsWith("density")));
 });
+
+test("removed renderLink is rejected and unresolved spreads are reported for review", () => {
+  const source = ts.createSourceFile(
+    "fixture.tsx",
+    '<EntityCard renderLink={makeLink} {...externalProps} />;',
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const violations = [];
+  const candidates = [];
+  checkCardProps(
+    source,
+    "fixture.tsx",
+    (...args) => violations.push(args),
+    (candidate) => candidates.push(candidate),
+  );
+  assert.equal(violations.length, 1);
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].line, 1);
+});

@@ -96,6 +96,8 @@ jobs:
             artifacts/storybook-interaction-results.json
             artifacts/package-compatibility.json
             artifacts/component-boundaries.json
+            artifacts/card-conformance.json
+            artifacts/card-surface-candidates.json
             artifacts/bundle-size.json
             artifacts/brentwood-health.json
             artifacts/consumer-package/provenance.json
