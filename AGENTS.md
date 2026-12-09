@@ -42,9 +42,13 @@ Until non-reporting visual acceptance is recorded in [docs/OPEN-GAPS.md](docs/OP
 
 ## Public API
 
-Follow [docs/COMPONENT-NAMING.md](docs/COMPONENT-NAMING.md). Use canonical public names in new code. Compatibility aliases must reference the same implementation and are removed only after downstream migration and owner acceptance.
+Follow [docs/COMPONENT-NAMING.md](docs/COMPONENT-NAMING.md). Use canonical public names in new code. The owner authorizes breaking V1 consolidation changes. Migrate all affected consumers and remove obsolete properties, aliases and implementation paths in the same coherent migration; do not restore legacy contracts to fix regressions. Coordinate downstream package migration without silently changing the approved production pin.
 
 Frozen **named** non-reporting exports and maturity contracts live in `scripts/public-api-freeze.mjs` and are enforced by `scripts/smoke-package.mjs`. Analytics baseline names must remain present; additional analytics exports are allowed. Changing frozen non-reporting names requires an owning story and an intentional freeze-list update. Catalog status stays `candidate` until both workstreams are accepted and the owner approves a tag.
+
+## Binding architecture and acceptance constitution
+
+The [engineering governance](docs/ENGINEERING-GOVERNANCE.md) acceptance gates and ownership rules are mandatory for every agent. The owner authorizes consolidation, deletion of technical debt and the active card/page closure program on main. Discretionary expansion remains frozen. One design decision has one authoritative owner; no application presentation overrides, competing implementations or permanent compatibility paths. A commit, source inspection, build, or individual passing test is not acceptance. Independent review of the exact integrated revision is required; implementing agents cannot self-approve closure. Do not mark work complete until all affected consumers, removed contracts, enforcement and rendered evidence are reconciled. Record actual blockers and do not weaken gates.
 
 ## Working process
 

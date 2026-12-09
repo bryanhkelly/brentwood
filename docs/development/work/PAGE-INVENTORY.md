@@ -1,6 +1,6 @@
 # Canonical product page inventory and Storybook organization
 
-Status: authorized discovery and organization workstream for `v1/page-consolidation`. This document defines the lead agent's first assignment. It does not certify that the inventory, pages, or application cutover are complete.
+Status: authorized discovery and organization workstream for `main`. This document defines the lead agent's first assignment. It does not certify that the inventory, pages, or application cutover are complete.
 
 ## Objective
 
@@ -47,7 +47,7 @@ Plan additional flagship pages only after the inventory demonstrates the need. F
 
 ## Scope and acceptance gates
 
-Work on `v1/page-consolidation`, keeping main stable. This initial assignment authorizes inventory, planning, and Storybook organization, not bulk new page development, new production exports, or Becomuna cutover. Respect the existing AGENTS.md non-reporting freeze and public export governance. Record intentional freeze changes and reconcile conflicting instructions before subsequent implementation. Preserve analytics ownership and existing package/visual baselines.
+Integrate coherent changes on `main`, preserving the acceptance gates. This initial assignment authorizes inventory, planning, and Storybook organization, not bulk new page development, new production exports, or Becomuna cutover. Respect the existing AGENTS.md non-reporting freeze and public export governance. Record intentional freeze changes and reconcile conflicting instructions before subsequent implementation. Preserve analytics ownership and existing package/visual baselines.
 
 The later page implementation phase must promote actual production React components into Brentwood; Storybook and Becomuna must consume the same exports, with typed caller-owned data/actions and no SDK, API clients, application routing, business services or persistence in Brentwood. Retain zero application visual overrides. Generated fixtures are fictional and must not become production data or infer authorization, completion or successful outcomes.
 

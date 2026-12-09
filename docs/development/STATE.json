@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "initiative": "page-consolidation",
   "integrationBranch": "main",
-  "coordination": "Integration owner serializes shared state, catalog decisions and release gates. Refresh refs and work ownership before changes.",
+  "coordination": "Integration owner serializes shared state, catalog decisions and release gates. Refresh refs and work ownership before changes. Independent review and exact integrated-revision acceptance are mandatory; no self-approved closure.",
   "work": [
     {
       "id": "PAGE-INVENTORY",
@@ -16,9 +16,27 @@
       "id": "PAGE-TEMPLATES",
       "status": "in-progress",
       "title": "Prove page templates and flagship learner Class",
-      "dependsOn": ["PAGE-INVENTORY"],
+      "dependsOn": [
+        "PAGE-INVENTORY"
+      ],
       "spec": "work/PAGE-TEMPLATES.md",
       "owner": "lead page architecture"
+    },
+    {
+      "id": "CARD-CLOSURE",
+      "status": "in-progress",
+      "owner": "card architecture",
+      "title": "Verify canonical cards, complete migration and eliminate obsolete implementations",
+      "dependsOn": [],
+      "spec": "work/CARD-CLOSURE.md"
+    },
+    {
+      "id": "COMPONENT-CLOSURE",
+      "status": "in-progress",
+      "owner": "integration owner",
+      "title": "Coordinate remaining component consolidation and acceptance",
+      "dependsOn": [],
+      "spec": "work/COMPONENT-CLOSURE.md"
     }
   ],
   "deferred": [

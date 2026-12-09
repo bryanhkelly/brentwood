@@ -1,0 +1,9 @@
+# Canonical card closure
+
+Integrate on main. Implementation checkpoint: `1e134be1823f27bf5cc6fd88fbcddbe74e01573c`. Verification run 48301405213 failed. Retrieve exact failed jobs before changing code. Do not restore removed legacy properties to resolve regressions. Previous whole-library size failure remains subject to owner-deferred optimization; do not change budgets.
+
+Complete the canonical EntityCard and PersonCard migration, including public types, every source consumer, Storybook, browser selectors, catalog and downstream integration evidence. Verify ordinary, credential, selection, metric and media cards share foundation geometry; coordinate analytics changes. Migrate remaining person-specific visual compositions to PersonCard. Classify every anonymous surface candidate, remove actual duplicate cards and verify no overrides. Strengthen AST enforcement for aliases, arrow functions, indirect props and obsolete contracts. Use existing component boundary checker and generated inventories, not a competing audit.
+
+Extend the existing collection contract only where demonstrated: bounded, fill, shelf, featured, list and ranked arrangements. Verify sparse, large and narrow collections, long titles, square content, media fallbacks, multiple actions, explicit navigation and no nested interactive content. Primary card actions align lower inline-end. Retain native semantics for selection and specialized cards.
+
+Apply all seven independent acceptance gates in [engineering governance](../../ENGINEERING-GOVERNANCE.md). Card closure is not achieved by the existing commit. Record exact passing revision, measured conformance counts, reviewed candidate dispositions, interaction and responsive browser evidence, accessibility findings and independent reviewer approval. Resolve regressions and coordinate with page architecture, calendar PR 44 and intelligence PR 41. Do not close this assignment until integration-owner acceptance.

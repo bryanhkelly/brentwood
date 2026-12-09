@@ -1,6 +1,6 @@
 # Page templates and flagship reference
 
-Depends on PAGE-INVENTORY acceptance. Implement typed reusable templates using existing archetypes; prove reuse with actual representative pages. Engineer the learner Class first using Brentwood InstructionalMedia, legacy native Class/recorded learning sources and Becomuna contracts. Verify live, recorded, synchronized, independent and in-person variants; details above video. Do not duplicate business logic or add a runtime renderer. Add actual exported page components and fictional stories, update export freeze deliberately, preserve package budgets, and record actual verification before bulk generation. Work on v1/page-consolidation only.
+Depends on PAGE-INVENTORY acceptance. Implement typed reusable templates using existing archetypes; prove reuse with actual representative pages. Engineer the learner Class first using Brentwood InstructionalMedia, legacy native Class/recorded learning sources and Becomuna contracts. Verify live, recorded, synchronized, independent and in-person variants; details above video. Do not duplicate business logic or add a runtime renderer. Add actual exported page components and fictional stories, update export freeze deliberately, preserve package budgets, and record actual verification before bulk generation. Integrate coherent changes on main under the binding architecture and acceptance constitution.
 
 ## Competitive quality remediation
 
@@ -24,3 +24,8 @@ Review source at CAN OS main `e8a513cded5e3140551f92e2ef464444b49f3324` and the 
 Evidence from demo text was retrieved 2026-12-06. Live visual comparison still requires browser captures. The demo includes illustrative data and speculative indicators: do not copy those into business logic. For each row reconcile actual Becomuna API/SDK fields and permissions before integration. Existing candidates remain unaccepted until this work is complete.
 
 Consolidate every entity-centric page on the shared RecordHeader identity and summary contract (person, organization, site, program, course, Class, deployment and applicable records). Review visual hierarchy, actual image and fallback behavior, accessibility and action placement before adding pages. Do not introduce an additional header implementation. Site and program detail routes not yet promoted must use this same pattern.
+
+
+## Structural closure scope
+
+Use the six physical layouts, twelve functional page patterns and seven section families in [PAGE-ARCHETYPES.md](../../PAGE-ARCHETYPES.md). Consolidate shared headers (standard, collection, entity, focused), physical regions and scrolling, sections, Discovery browse/search, and questionnaire response/delivery/experience contracts. Reuse existing components before adding any new ones. Complete Layout Lab, Page Pattern Gallery and Section Gallery with actual exported components. Migrate every reference route, remove superseded contracts and prove dissimilar use cases with the independent acceptance gates in [engineering governance](../../ENGINEERING-GOVERNANCE.md). Do not create separate page engines or consumer overrides.
