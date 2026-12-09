@@ -38,7 +38,7 @@ export function pilotWelcomeMessages(state: PilotState, sender: "learner" | "ins
             ? "#" + personRecordPath("alex")
             : undefined,
       body: reply.body,
-      timeLabel: "Demo session",
+      timeLabel: "Date unavailable",
       own: reply.sender === sender,
     })),
   ];
