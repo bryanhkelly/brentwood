@@ -75,7 +75,11 @@ export function MasterDetailWorkspace({
             <Typography as="h2" variant="section">
               {title}
             </Typography>
-            {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
+            {description && (
+              <Typography as="p" variant="caption" tone="muted" className="mt-1">
+                {description}
+              </Typography>
+            )}
           </div>
           {toolbar}
           {onQueueSizeChange && (
@@ -170,24 +174,40 @@ export function MasterDetailListItem({
         {leading}
         <span className="min-w-0 flex-1">
           <span className="flex items-start justify-between gap-2">
-            <span className={cn("min-w-0 truncate text-sm", unread ? "font-semibold text-foreground" : "font-medium")}>
+            <Typography weight={unread ? "strong" : "medium"} className="min-w-0 truncate">
               {title}
-            </span>
-            {timestamp && <span className="shrink-0 text-xs text-muted-foreground">{timestamp}</span>}
+            </Typography>
+            {timestamp && (
+              <Typography variant="caption" tone="muted" className="shrink-0">
+                {timestamp}
+              </Typography>
+            )}
           </span>
-          {subject && <span className={cn("mt-1 block truncate text-sm", unread && "font-semibold")}>{subject}</span>}
-          {description && <span className="mt-1 block truncate text-xs text-muted-foreground">{description}</span>}
+          {subject && (
+            <Typography weight={unread ? "strong" : "normal"} className="mt-1 block truncate">
+              {subject}
+            </Typography>
+          )}
+          {description && (
+            <Typography variant="caption" tone="muted" className="mt-1 block truncate">
+              {description}
+            </Typography>
+          )}
           {status && <span className="mt-1 block">{status}</span>}
         </span>
       </span>
     ) : (
       <>
         <span className="flex flex-wrap items-start justify-between gap-2">
-          <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{title}</span>
+          <Typography weight="strong" className="min-w-0">
+            {title}
+          </Typography>
           {status}
         </span>
         {description && (
-          <span className="mt-1 block text-xs text-muted-foreground [overflow-wrap:anywhere]">{description}</span>
+          <Typography variant="caption" tone="muted" className="mt-1 block">
+            {description}
+          </Typography>
         )}
       </>
     );

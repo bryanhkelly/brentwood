@@ -101,7 +101,7 @@ function NotificationRow({
       )}
       <div className="min-w-0 flex-1">
         {item.context && (
-          <p className="mb-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+          <Typography as="p" variant="caption" tone="muted" className="mb-0.5">
             {item.contextHref ? (
               <Link variant="entity" href={item.contextHref}>
                 {item.context}
@@ -109,9 +109,9 @@ function NotificationRow({
             ) : (
               item.context
             )}
-          </p>
+          </Typography>
         )}
-        <h2 className={cn("text-sm leading-5 [overflow-wrap:anywhere]", unread ? "font-semibold" : "font-medium")}>
+        <Typography as="h2" weight={unread ? "strong" : "medium"}>
           {item.href ? (
             <Link href={item.href} variant="entity" onClick={navigate}>
               {item.title}
@@ -120,10 +120,10 @@ function NotificationRow({
             item.title
           )}
           {unread && <span className="sr-only"> · {strings.feed.unread}</span>}
-        </h2>
-        <p className="mt-0.5 whitespace-pre-wrap text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+        </Typography>
+        <Typography as="p" tone="muted" className="mt-0.5 whitespace-pre-wrap">
           {item.body}
-        </p>
+        </Typography>
         <Inline gap="compact" className="mt-1">
           <Timestamp
             value={item.occurredAt}

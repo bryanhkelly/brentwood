@@ -105,12 +105,7 @@ export function TeachingDashboardPage({
                   <>
                     <Stack gap="standard">
                       <Inline justify="between" align="start">
-                        <Typography
-                          as="p"
-                          variant="caption"
-                          weight="strong"
-                          className="uppercase tracking-widest text-primary"
-                        >
+                        <Typography as="p" variant="caption" weight="strong" tone="muted">
                           {session.heading}
                         </Typography>
                         {session.status.label !== "Scheduled" && (

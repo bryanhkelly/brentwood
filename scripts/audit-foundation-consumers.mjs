@@ -4,7 +4,8 @@ import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
-const typography = /(?:^|:)(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[.*\])|text-(?:xs|sm|base|lg|xl|[2-9]xl|\[(?:\d|length:|size:|var\(--type-).*\])(?:\/.*)?|leading-.*|tracking-.*)$/;
+const typography =
+  /(?:^|:)(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[.*\])|text-(?:xs|sm|base|lg|xl|[2-9]xl|\[(?:\d|length:|size:|var\(--type-).*\])(?:\/.*)?|leading-.*|tracking-.*)$/;
 const gap = /(?:^|:)(?:gap(?:-[xy])?|space-[xy])-(?!\[var\(--space-).*$/;
 const padding = /(?:^|:)-?p(?:[xysetblr])?-(?!\[var\(--space-).*$/;
 const margin = /(?:^|:)-?m(?:[xysetblr])?-(?!auto$|\[var\(--space-).*$/;
@@ -115,7 +116,14 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
       const tokens = [...new Set(classes.values.flatMap((value) => value.split(/\s+/).filter(Boolean)))];
       for (const token of tokens) {
         if (typography.test(token)) {
-          add(textOwner.has(tag) ? "typography-override" : nativeText.test(tag) ? "native-text-candidate" : "type-candidate", token);
+          add(
+            textOwner.has(tag)
+              ? "typography-override"
+              : nativeText.test(tag)
+                ? "native-text-candidate"
+                : "type-candidate",
+            token,
+          );
         }
         if (gap.test(token) || padding.test(token) || margin.test(token)) {
           const conflict = (layouts.has(tag) && gap.test(token)) || (tag === "Surface" && padding.test(token));
@@ -138,8 +146,7 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
             } else if (typeProperty.test(name)) {
               add(textOwner.has(tag) ? "typography-override" : "inline-type-candidate", property.getText(ast));
             } else if (spacingProperty.test(name)) {
-              const conflict =
-                (layouts.has(tag) && /gap/i.test(name)) || (tag === "Surface" && /^padding/.test(name));
+              const conflict = (layouts.has(tag) && /gap/i.test(name)) || (tag === "Surface" && /^padding/.test(name));
               add(conflict ? "canonical-spacing-override" : "inline-spacing-candidate", property.getText(ast));
             }
           }
@@ -175,7 +182,9 @@ export function auditFoundationRepository(root = process.cwd()) {
   const counts = {};
   for (const item of findings) counts[item.kind] = (counts[item.kind] ?? 0) + 1;
   return {
-    revision: process.env.PROVENANCE_REVISION ?? execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
+    revision:
+      process.env.PROVENANCE_REVISION ??
+      execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
     files,
     counts,
     findings,

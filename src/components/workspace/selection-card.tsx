@@ -1,6 +1,7 @@
 import { useId, type ChangeEvent, type ReactNode } from "react";
 import { Checkbox, Radio } from "../ui/choice";
 import { Label } from "../ui/label";
+import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { cardSpacing, cardSurfaceClass } from "./card-foundation";
 
@@ -46,7 +47,6 @@ export function SelectionCard({
       className={cn(
         cardSurfaceClass(disabled ? "disabled" : checked ? "selected" : "interactive"),
         !disabled && "cursor-pointer",
-        "text-sm",
         cardSpacing[compact ? "sm" : "md"],
         compact ? "flex min-h-11 items-start" : "flex min-h-20 items-start",
       )}
@@ -81,13 +81,13 @@ export function SelectionCard({
       )}
       <span className={cn("min-w-0", media && "flex-1")}>
         {media && <span className="mb-2 block">{media}</span>}
-        <span id={titleId} className="block font-semibold">
+        <Typography id={titleId} weight="strong" className="block">
           {title}
-        </span>
+        </Typography>
         {detail && (
-          <span id={detailId} className="mt-1 block text-xs leading-5 text-muted-foreground">
+          <Typography id={detailId} variant="caption" tone="muted" className="mt-1 block">
             {detail}
-          </span>
+          </Typography>
         )}
       </span>
     </Label>

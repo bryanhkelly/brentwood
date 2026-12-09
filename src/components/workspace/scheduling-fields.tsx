@@ -47,7 +47,9 @@ export function AvailabilityPicker({
   const name = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">{label}</legend>
+      <legend>
+        <Typography variant="subheading">{label}</Typography>
+      </legend>
       <Typography as="p" variant="caption" tone="muted">
         {strings.schedule.timeZoneValue(timezone)}
       </Typography>
@@ -161,7 +163,9 @@ export function RecurrenceFields({
   }
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">{strings.schedule.recurrence}</legend>
+      <legend>
+        <Typography variant="subheading">{strings.schedule.recurrence}</Typography>
+      </legend>
       <Field label={strings.schedule.repeat} error={errors.frequency}>
         <Select
           value={value.frequency}
@@ -190,10 +194,12 @@ export function RecurrenceFields({
           </Field>
           {value.frequency === "weekly" && (
             <fieldset className="min-w-0 space-y-2">
-              <legend className="text-sm font-medium">{strings.schedule.repeatOn}</legend>
-              <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-2">
+              <legend>
+                <Typography variant="label">{strings.schedule.repeatOn}</Typography>
+              </legend>
+              <div className="flex min-w-0 flex-wrap gap-x-[var(--space-standard)] gap-y-[var(--space-compact)]">
                 {weekdayOptions(locale).map((day) => (
-                  <label key={day.id} className="flex min-h-11 items-center gap-2 text-sm">
+                  <label key={day.id} data-type="body" className="v7-type flex min-h-11 items-center gap-[var(--space-compact)]">
                     <Checkbox
                       checked={value.weekdays.includes(day.id)}
                       onChange={(event) =>

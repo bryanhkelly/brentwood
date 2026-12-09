@@ -222,25 +222,18 @@ test("foundation consumer audit detects native, computed, and spacing overrides"
   assert.deepEqual(values("unresolved-class-expression"), ["{mutable}"]);
 });
 
-test("literal non-analytics Typography overrides remain prohibited", () => {
+test("canonical typography and layout consumers cannot override their presentation contracts", () => {
   const root = new URL("../src/components/", import.meta.url);
   const violations = [];
   for (const entry of readdirSync(root, { recursive: true })) {
     const path = entry.replaceAll("\\", "/");
     if (!path.endsWith(".tsx") || /\.(?:stories|test)\.tsx$/.test(path)) continue;
-    if (/workspace\/(?:report-|stat-card|geographic-evidence|intelligence-pages)/.test(path)) continue;
     const source = readFileSync(new URL(path, root), "utf8");
-    // Keep the existing hard gate while the broader expression findings are inventoried.
-    // This subset deliberately does not claim complete semantic conformance.
     for (const finding of auditFoundationSource(source, path)) {
-      if (
-        finding.tag === "Typography" &&
-        finding.kind === "typography-override" &&
-        /(?:font-(?:medium|semibold|bold|normal|serif|sans)|text-(?:xs|sm|base|lg|xl|[2-9]xl)|leading-.*)$/.test(finding.value)
-      ) {
+      if (["typography-override", "canonical-spacing-override", "local-token-definition"].includes(finding.kind)) {
         violations.push(path + ":" + finding.line + " " + finding.value);
       }
     }
   }
-  assert.deepEqual(violations, [], "Use canonical Typography roles and weight");
+  assert.deepEqual(violations, [], "Use canonical typography, spacing and token contracts");
 });

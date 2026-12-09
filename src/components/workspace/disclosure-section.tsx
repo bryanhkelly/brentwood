@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "../ui/button";
+import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 
 /** V6.1 rectangular, independently expandable section. Keeps child state mounted while hidden. */
@@ -47,9 +48,13 @@ export function DisclosureSection({
           className="flex min-h-14 h-auto w-full items-start justify-between gap-4 text-start"
         >
           <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">
-            <span className="block text-sm font-semibold leading-5">{title}</span>
+            <Typography weight="strong" className="block">
+              {title}
+            </Typography>
             {description && (
-              <span className="mt-1 block text-xs font-normal leading-5 text-muted-foreground">{description}</span>
+              <Typography variant="caption" tone="muted" className="mt-1 block">
+                {description}
+              </Typography>
             )}
           </span>
           {expanded ? (
@@ -59,7 +64,7 @@ export function DisclosureSection({
           )}
         </Button>
       </Heading>
-      <div id={panelId} hidden={!expanded} className="min-w-0 border-t border-border px-4 py-4 sm:px-5">
+      <div id={panelId} hidden={!expanded} className="min-w-0 border-t border-border p-[var(--space-standard)]">
         {children}
       </div>
     </section>

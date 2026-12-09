@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Inline, Stack } from "../ui/layout";
+import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
@@ -120,7 +121,9 @@ export function AttachmentCollection({
   return (
     <section ref={root} tabIndex={-1} aria-label={label} className={cn("min-w-0", className)}>
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{empty}</p>
+        <Typography as="p" tone="muted">
+          {empty}
+        </Typography>
       ) : (
         <ul className="divide-y divide-border border border-border bg-card">
           {items.map((item) => {
@@ -169,9 +172,13 @@ export function AttachmentCollection({
                   <div className="flex min-w-0 items-start gap-3">
                     <FileTypeIcon mimeType={item.mimeType} />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold [overflow-wrap:anywhere]">{item.name}</p>
+                      <Typography as="p" weight="strong">
+                        {item.name}
+                      </Typography>
                       {item.relativePath && (
-                        <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.relativePath}</p>
+                        <Typography as="p" variant="caption" tone="muted">
+                          {item.relativePath}
+                        </Typography>
                       )}
                       <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                         {[item.size === undefined ? undefined : sizeLabel(item.size), item.mimeType, item.dateLabel]
@@ -184,7 +191,9 @@ export function AttachmentCollection({
                     <span className="sr-only">{item.name}: </span>
                     <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
                     {"detail" in item.state && (
-                      <p className="mt-1 text-sm [overflow-wrap:anywhere]">{item.state.detail}</p>
+                      <Typography as="p" className="mt-1">
+                        {item.state.detail}
+                      </Typography>
                     )}
                   </div>
                   {item.state.kind === "uploading" && (
@@ -196,7 +205,9 @@ export function AttachmentCollection({
                         className="v7-native-progress block h-2 w-full"
                       />
                       {percent !== undefined && (
-                        <p className="mt-1 text-xs text-muted-foreground">{Math.round(percent)}%</p>
+                        <Typography as="p" variant="caption" tone="muted" className="mt-1">
+                          {Math.round(percent)}%
+                        </Typography>
                       )}
                     </div>
                   )}
