@@ -379,16 +379,16 @@ export const RichEntityCards: Story = {
       >
         Explore practical approaches to everyday wellness.
       </EntityCard>
-      <EntityCard
-        title="Jordan Williams"
+      <PersonCard
+        name="Jordan Williams"
         eyebrow="Instructor"
         href="#teacher"
-        leading={<Avatar name="Jordan Williams" photoSrc={examplePortrait} />}
-        subtitle="Community educator"
+        photoSrc={examplePortrait}
+        roles={["Community educator"]}
         meta="3 public classes"
       >
         Explore this educator's teaching portfolio and areas of expertise.
-      </EntityCard>
+      </PersonCard>
       <EntityCard
         title="Community open house"
         eyebrow="Event"
@@ -572,5 +572,42 @@ export const CardInNarrowContainer: Story = {
     const footer = card.querySelector("[data-card-footer]")!;
     await expect(footer.getBoundingClientRect().top).toBeGreaterThanOrEqual(media.getBoundingClientRect().bottom);
     await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  },
+};
+
+export const CollectionArrangements: Story = {
+  render: () => (
+    <div className="space-y-6 bg-background p-4">
+      {(["bounded", "fill", "shelf", "featured", "list", "ranked"] as const).map((arrangement) => (
+        <section key={arrangement} aria-label={arrangement}>
+          <CardCollection arrangement={arrangement} size="sm" label={arrangement + " collection"}>
+            {["Learner", "Faculty", "Guardian", "Trustee", "Executive"].map((role, index) => (
+              <PersonCard
+                key={role}
+                name={role + " with an intentionally long display name"}
+                roles={[role]}
+                meta={arrangement === "ranked" ? "Rank " + (index + 1) : undefined}
+                actions={<Button size="sm">View profile</Button>}
+              />
+            ))}
+          </CardCollection>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const collections = [...canvasElement.querySelectorAll("[data-card-arrangement]")];
+    await expect(collections).toHaveLength(6);
+    const shelf = canvas.getByRole("region", { name: "shelf collection" });
+    shelf.focus();
+    await expect(shelf).toHaveFocus();
+    await expect(canvas.getByRole("list", { name: "ranked collection" }).children).toHaveLength(5);
+    for (const collection of collections) {
+      await expect(collection.querySelectorAll("[data-entity-card]")).toHaveLength(5);
+      await expect(collection.querySelector("a a, a button")).toBeNull();
+      if (collection !== shelf) {
+        await expect(collection.scrollWidth).toBeLessThanOrEqual(collection.clientWidth + 1);
+      }
+    }
   },
 };
