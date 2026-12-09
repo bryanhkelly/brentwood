@@ -283,6 +283,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                             </div>
                             <section
                               aria-label="Conversation content"
+                              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- independently scrollable history
                               tabIndex={0}
                               className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-2 v7-focus-boundary"
                             >
