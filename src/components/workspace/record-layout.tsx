@@ -145,14 +145,22 @@ export function RecordHeader({
           >
             {title}
           </PageTitle>
-          {subtitle && <div className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</div>}
+          {subtitle && (
+            <Typography as="div" tone="muted" className="mt-2">
+              {subtitle}
+            </Typography>
+          )}
           {status && <div className="mt-2 flex flex-wrap items-center gap-2">{status}</div>}
           {!!metadata?.length && (
-            <dl className="mt-3 flex min-w-0 flex-wrap gap-x-5 gap-y-2 text-sm">
+            <dl className="mt-3 flex min-w-0 flex-wrap gap-x-5 gap-y-2">
               {metadata.map((fact, index) => (
                 <div key={fact.id ?? index} className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">{fact.label}</dt>
-                  <dd className="mt-0.5 wrap-break-word">{fact.value}</dd>
+                  <dt className="v7-type" data-type="caption" data-tone="muted">
+                    {fact.label}
+                  </dt>
+                  <dd className="v7-type mt-0.5 wrap-break-word" data-type="body">
+                    {fact.value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -258,9 +266,9 @@ export function RecordFacts({
     <dl
       aria-label={label}
       className={cn(
-        "min-w-0 text-sm",
+        "min-w-0",
         variant === "inline" ? "flex flex-wrap items-center" : "grid",
-        density === "compact" ? "gap-2" : "gap-4",
+        density === "compact" ? "gap-[var(--space-compact)]" : "gap-[var(--space-standard)]",
         variant !== "inline" && columns === 2 && "sm:grid-cols-2",
         variant !== "inline" && columns === 3 && "sm:grid-cols-3",
         className,
@@ -275,13 +283,14 @@ export function RecordFacts({
             variant === "inline" && "flex flex-wrap items-baseline gap-2",
           )}
         >
-          <dt className="text-xs text-muted-foreground">{item.label}</dt>
+          <dt className="v7-type" data-type="caption" data-tone="muted">
+            {item.label}
+          </dt>
           <dd
-            className={cn(
-              "min-w-0 wrap-break-word text-foreground",
-              variant !== "inline" && "mt-1",
-              variant === "tiles" && "font-semibold",
-            )}
+            data-type="body"
+            data-tone="default"
+            data-weight={variant === "tiles" ? "strong" : undefined}
+            className={cn("v7-type min-w-0 wrap-break-word", variant !== "inline" && "mt-1")}
           >
             {item.value}
           </dd>

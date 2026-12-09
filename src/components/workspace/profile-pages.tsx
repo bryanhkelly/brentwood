@@ -198,7 +198,7 @@ export function PersonProfilePage({
               <Inline key={connection.id} wrap={false} className="py-3 first:pt-0 last:pb-0">
                 <Avatar name={connection.name} photoSrc={connection.photoSrc} />
                 <Stack gap="none" className="min-w-0 wrap-break-word">
-                  <Typography className="font-semibold">{connection.name}</Typography>
+                  <Typography weight="strong">{connection.name}</Typography>
                   <Typography variant="caption" tone="muted">
                     {connection.detail}
                   </Typography>

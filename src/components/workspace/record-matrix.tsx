@@ -1,4 +1,5 @@
 import { Link } from "../ui/link";
+import { Typography } from "../ui/typography";
 import type { ReactNode, KeyboardEvent } from "react";
 import { logicalArrowKey } from "../../lib/direction";
 import {
@@ -107,7 +108,7 @@ export function RecordMatrix({
             <TableHead className="w-36 min-w-36 max-w-40 px-4">{rowLabel}</TableHead>
             {columns.map((column) => (
               <TableHead key={column.id} className="min-w-32 px-4">
-                <span className="block font-semibold text-foreground">
+                <Typography weight="strong" className="block">
                   {column.href ? (
                     <Link variant="entity" href={column.href}>
                       {column.label}
@@ -115,8 +116,12 @@ export function RecordMatrix({
                   ) : (
                     column.label
                   )}
-                </span>
-                {column.detail && <span className="block text-xs">{column.detail}</span>}
+                </Typography>
+                {column.detail && (
+                  <Typography variant="caption" tone="inherit" className="block">
+                    {column.detail}
+                  </Typography>
+                )}
               </TableHead>
             ))}
           </TableRow>
@@ -134,7 +139,11 @@ export function RecordMatrix({
                     row.label
                   )}
                 </span>
-                {row.detail && <span className="block text-xs font-normal text-muted-foreground">{row.detail}</span>}
+                {row.detail && (
+                  <Typography variant="caption" tone="muted" className="block">
+                    {row.detail}
+                  </Typography>
+                )}
               </TableRowHead>
               {columns.map((column, c) => (
                 <TableCell data-matrix-row={r} data-matrix-column={c} key={column.id} className="px-4 align-top">

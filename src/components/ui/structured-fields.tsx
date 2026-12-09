@@ -145,7 +145,9 @@ export function AddressFields({
   }
   return (
     <fieldset className="min-w-0 space-y-3">
-      <legend className="font-semibold text-sm">{label}</legend>
+      <legend>
+        <Typography weight="strong">{label}</Typography>
+      </legend>
       {render("line1")}
       {render("line2")}
       <Grid columns={2}>
@@ -178,9 +180,9 @@ export function FormSection({
         </Typography>
       </legend>
       {description && (
-        <p id={id} className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        <Typography as="p" id={id} tone="muted">
           {description}
-        </p>
+        </Typography>
       )}
       {children}
     </fieldset>
@@ -219,7 +221,11 @@ export function RepeatingFields<T extends { id: string }>({
         <Typography as="h3" variant="subheading" id={id}>
           {label}
         </Typography>
-        {!items.length && <p className="text-sm text-muted-foreground">{strings.forms.noItems}</p>}
+        {!items.length && (
+          <Typography as="p" tone="muted">
+            {strings.forms.noItems}
+          </Typography>
+        )}
         {items.map((item, index) => (
           <Surface key={item.id} tone="panel" padding="standard">
             <Stack>

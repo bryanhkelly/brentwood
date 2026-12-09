@@ -171,11 +171,7 @@ export function CredentialCard({
       <div className="flex min-w-0 flex-1 flex-col">
         <Stack gap="compact" className="flex-1">
           <div className="min-w-0">
-            <Typography
-              as={headingLevel}
-              variant={presentation === "featured" ? "subheading" : "body"}
-              className="font-semibold"
-            >
+            <Typography as={headingLevel} variant={presentation === "featured" ? "subheading" : "body"} weight="strong">
               {credentialHref ? (
                 <Link
                   variant="entity"

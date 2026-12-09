@@ -11,6 +11,7 @@ import {
 import { Label } from "./label";
 import { HelpPopover } from "./tooltip";
 import { Stack } from "./layout";
+import { Typography } from "./typography";
 import { cn } from "../../lib/utils";
 import { useCoreBrentwood } from "./core-context";
 
@@ -22,7 +23,8 @@ export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLPa
         ref={ref}
         id={id}
         role="alert"
-        className={cn("text-sm leading-5 text-destructive [overflow-wrap:anywhere]", className)}
+        data-type="body"
+        className={cn("v7-type text-destructive", className)}
         {...props}
       >
         {children}
@@ -76,7 +78,11 @@ export function Field({
   const fieldLabel = (
     <Label htmlFor={id} className={cn(error && "text-destructive", visuallyHiddenLabel && "sr-only")}>
       {label}
-      {isRequired && <span className="ms-1 text-xs text-muted-foreground">{" " + strings.forms.required}</span>}
+      {isRequired && (
+        <Typography variant="caption" tone="muted" className="ms-1">
+          {" " + strings.forms.required}
+        </Typography>
+      )}
     </Label>
   );
   const labelContent = help ? (
@@ -90,9 +96,9 @@ export function Field({
     fieldLabel
   );
   const descriptionContent = description && (
-    <div id={descriptionId} className="text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+    <Typography as="div" id={descriptionId} tone="muted">
       {description}
-    </div>
+    </Typography>
   );
   const control = (
     <div ref={controlRef} data-guidance-id={guidanceId} className="min-w-0">

@@ -72,12 +72,7 @@ export const KeyboardFocus: Story = {
 
 export const UnavailableSaveActions: Story = {
   render: () => (
-    <div
-      className="flex flex-wrap gap-3 bg-background p-6"
-      onClick={(event) => {
-        event.currentTarget.dataset.clicked = "yes";
-      }}
-    >
+    <div className="flex flex-wrap gap-3 bg-background p-6">
       <Button>Save &amp; Finish</Button>
       <Button disabled>Save &amp; Continue</Button>
       <Button variant="ghost" disabled>
@@ -110,9 +105,19 @@ export const UnavailableSaveActions: Story = {
     await expect(link).toHaveAttribute("tabindex", "-1");
     await expect(link).toHaveClass("bg-muted");
     await expect(link).not.toHaveAttribute("href");
-    await userEvent.click(link);
-    await expect(link).not.toHaveAttribute("data-activated");
-    await expect(link.parentElement).not.toHaveAttribute("data-clicked");
+    const parent = link.parentElement!;
+    let bubbled = false;
+    const observeClick = () => {
+      bubbled = true;
+    };
+    parent.addEventListener("click", observeClick);
+    try {
+      await userEvent.click(link);
+      await expect(link).not.toHaveAttribute("data-activated");
+      await expect(bubbled).toBe(false);
+    } finally {
+      parent.removeEventListener("click", observeClick);
+    }
   },
 };
 

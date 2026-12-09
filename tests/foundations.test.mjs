@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { auditFoundationSource } from "../scripts/audit-foundation-consumers.mjs";
 const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 // Verify only explicit semantic color contracts; this is not a source styling scanner.
 const hexTokens = (block) =>
@@ -74,10 +75,30 @@ test("density resets use immutable default tokens rather than duplicate literals
     assert.ok(!compact.includes("--" + name + "-default:"));
     assert.ok(!comfortable.includes("--" + name + "-default:"));
   }
-  assert.deepEqual(
-    [...comfortable.matchAll(/--([\w-]+):/g)].map((m) => m[1]).sort(),
-    names.sort(),
-  );
+  assert.deepEqual([...comfortable.matchAll(/--([\w-]+):/g)].map((m) => m[1]).sort(), names.sort());
+});
+test("explicit table density uses immutable cell spacing without inheriting a parent density", () => {
+  const roles = {
+    compact: "table-cell-compact",
+    standard: "table-cell-standard-default",
+    comfortable: "table-cell-comfortable-default",
+  };
+  for (const [density, token] of Object.entries(roles)) {
+    assert.equal(ruleBody(`.v7-table[data-density="${density}"]`).trim(), `--table-cell-y: var(--${token});`);
+  }
+  assert.match(ruleBody(".v7-table"), /--table-cell-y: var\(--table-cell-standard\);/);
+});
+test("layout spacing and surface padding consume the semantic spacing roles", () => {
+  for (const role of ["compact", "standard", "relaxed", "section"]) {
+    assert.equal(ruleBody(`.v7-layout[data-gap="${role}"]`).trim(), `--layout-gap: var(--space-${role});`);
+  }
+  for (const role of ["compact", "standard", "relaxed"]) {
+    assert.equal(ruleBody(`.v7-surface[data-padding="${role}"]`).trim(), `padding: var(--space-${role});`);
+  }
+});
+test("strong typography owns weight without changing size or line height", () => {
+  assert.equal(ruleBody('.v7-type[data-weight="medium"]').trim(), "font-weight: 500;");
+  assert.equal(ruleBody('.v7-type[data-weight="strong"]').trim(), "font-weight: 600;");
 });
 test("dark theme overrides every light color token", () => {
   const missing = Object.keys(light).filter((name) => !(name in hexTokens(darkBody)));
@@ -172,4 +193,54 @@ test("focus uses one contiguous outline and preserves forced-colors visibility",
     /\.v7-focus-unbordered:focus-visible,[\s\S]*?outline: 2px solid var\(--ring\);\s*outline-offset: 0;/,
   );
   assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?outline: 2px solid Highlight !important;/);
+});
+
+// Verify the same AST scanner that generates the broader ownership inventory.
+test("foundation consumer audit detects native, computed, and spacing overrides", () => {
+  const fixture = `
+    const classes = "text-sm font-semibold";
+    const mutable = getExternalClasses();
+    const view = <>
+      <Typography weight="strong" className="mt-auto block" />
+      <Typography className={cn(classes, active && "md:leading-tight")} />
+      <h2 className="font-bold">Heading</h2>
+      <legend><Typography variant="label">Legend</Typography></legend>
+      <Stack gap="standard" className={active ? "gap-4" : "min-w-0"} />
+      <Surface padding="standard" style={{ padding: 12 }} />
+      <Grid className="gap-[var(--space-standard)]" />
+      <p style={{ fontSize: 12, "--space-standard": "8px" }} />
+      <Typography className={mutable} />
+    </>;
+  `;
+  const findings = auditFoundationSource(fixture);
+  const values = (kind) => findings.filter((finding) => finding.kind === kind).map((finding) => finding.value);
+  assert.deepEqual(values("typography-override"), ["text-sm", "font-semibold", "md:leading-tight"]);
+  assert.deepEqual(values("native-text-candidate"), ["font-bold"]);
+  assert.deepEqual(values("canonical-spacing-override"), ["gap-4", "padding: 12"]);
+  assert.deepEqual(values("inline-type-candidate"), ["fontSize: 12"]);
+  assert.deepEqual(values("local-token-definition"), ['"--space-standard": "8px"']);
+  assert.deepEqual(values("unresolved-class-expression"), ["{mutable}"]);
+});
+
+test("literal non-analytics Typography overrides remain prohibited", () => {
+  const root = new URL("../src/components/", import.meta.url);
+  const violations = [];
+  for (const entry of readdirSync(root, { recursive: true })) {
+    const path = entry.replaceAll("\\", "/");
+    if (!path.endsWith(".tsx") || /\.(?:stories|test)\.tsx$/.test(path)) continue;
+    if (/workspace\/(?:report-|stat-card|geographic-evidence|intelligence-pages)/.test(path)) continue;
+    const source = readFileSync(new URL(path, root), "utf8");
+    // Keep the existing hard gate while the broader expression findings are inventoried.
+    // This subset deliberately does not claim complete semantic conformance.
+    for (const finding of auditFoundationSource(source, path)) {
+      if (
+        finding.tag === "Typography" &&
+        finding.kind === "typography-override" &&
+        /(?:font-(?:medium|semibold|bold|normal|serif|sans)|text-(?:xs|sm|base|lg|xl|[2-9]xl)|leading-.*)$/.test(finding.value)
+      ) {
+        violations.push(path + ":" + finding.line + " " + finding.value);
+      }
+    }
+  }
+  assert.deepEqual(violations, [], "Use canonical Typography roles and weight");
 });

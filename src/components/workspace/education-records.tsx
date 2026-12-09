@@ -1,7 +1,7 @@
 import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
+import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
@@ -182,20 +182,18 @@ export function AssessmentResponseField({
       aria-describedby={question.description || error ? id : undefined}
       className="min-w-0 space-y-2"
     >
-      <legend className="font-semibold">
-        {question.prompt}
-        {question.required ? " (required)" : ""}
+      <legend>
+        <Typography variant="subheading">
+          {question.prompt}
+          {question.required ? " (required)" : ""}
+        </Typography>
       </legend>
       {(question.description || error) && (
         <div id={id}>
           <Typography as="p" variant="caption" tone="muted">
             {question.description}
           </Typography>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
+          <FieldError>{error}</FieldError>
         </div>
       )}
       <Stack gap="compact">
@@ -395,11 +393,7 @@ export function ClassAttendanceMatrix({
                 </Button>
               </Inline>
             )}
-            {record.error && (
-              <p role="alert" className="text-sm text-destructive">
-                {record.error}
-              </p>
-            )}
+            <FieldError>{record.error}</FieldError>
           </Stack>
         ) : (
           <Typography as="p">

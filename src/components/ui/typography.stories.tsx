@@ -22,6 +22,9 @@ export const TypeRoles: Story = {
       <Typography as="p" variant="body">
         Operational body text.
       </Typography>
+      <Typography as="p" weight="strong">
+        Emphasized body text.
+      </Typography>
       <Typography as="p" variant="reading">
         Reading content has a comfortable line height and an intentionally bounded measure.
       </Typography>
@@ -57,6 +60,11 @@ export const TypeRoles: Story = {
       await expect(nativeLabel[property]).toBe(label[property]);
     }
     await expect(canvas.getByRole("textbox", { name: "Native field label" })).toBeVisible();
+    const body = view.getComputedStyle(canvas.getByText("Operational body text."));
+    const strong = view.getComputedStyle(canvas.getByText("Emphasized body text."));
+    await expect(strong.fontSize).toBe(body.fontSize);
+    await expect(strong.lineHeight).toBe(body.lineHeight);
+    await expect(Number(strong.fontWeight)).toBeGreaterThan(Number(body.fontWeight));
     const reading = view.getComputedStyle(canvas.getByText(/Reading content/));
     await expect(parseFloat(reading.lineHeight) / parseFloat(reading.fontSize)).toBeCloseTo(1.65);
   },

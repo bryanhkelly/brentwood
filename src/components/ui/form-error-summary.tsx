@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { useCoreBrentwood } from "./core-context";
+import { Typography } from "./typography";
 
 export type FormErrorItem = { id: string; label: string; message: string };
 
@@ -15,7 +16,9 @@ export const FormErrorSummary = forwardRef<HTMLDivElement, { title?: string; err
         role="alert"
         className="border border-status-danger-border bg-status-danger-background p-4 text-sm text-status-danger-foreground v7-focus-boundary"
       >
-        <p className="font-semibold">{title ?? strings.correctErrors}</p>
+        <Typography as="p" weight="strong" tone="inherit">
+          {title ?? strings.correctErrors}
+        </Typography>
         <ul className="mt-2 list-disc space-y-1 ps-5">
           {errors.map((error) => (
             <li key={error.id}>

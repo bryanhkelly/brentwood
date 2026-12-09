@@ -81,6 +81,13 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
   }
+  async function expectMetric(scope, label, value) {
+    const card = scope.locator("[data-metric-emphasis]").filter({
+      has: page.getByText(label, { exact: true }),
+    });
+    await card.getByText(String(value), { exact: true }).waitFor();
+    assert.equal(await card.count(), 1);
+  }
   async function assertPageArrival() {
     await page.waitForFunction(() => window.scrollY <= 1 && window.scrollX <= 1);
   }
@@ -1302,6 +1309,7 @@ try {
   await page.goto(lifecycleEventUrl);
   await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
   await page.goto(origin + "/#/events");
+  await page.getByRole("button", { name: "Create event", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Start event" }).click();
   await page.getByRole("button", { name: "Present", exact: true }).click();
@@ -1318,6 +1326,7 @@ try {
   await page.getByRole("tab", { name: "Follow-up" }).click();
   assert.equal(await page.getByRole("textbox", { name: "Feedback", exact: true }).inputValue(), "Excellent workshop.");
   await page.goto(origin + "/#/events");
+  await page.getByRole("button", { name: "Create event", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("tab", { name: "Reporting" }).click();
   await page.getByText("Feedback responses", { exact: true }).waitFor();
@@ -1933,7 +1942,7 @@ try {
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
   await page.goto(origin + "/#/teaching");
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
-  await page.getByLabel("Account").selectOption("teaching");
+  await page.getByLabel("Account", { exact: true }).selectOption("teaching");
   await page.getByLabel("Access code").fill("000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
@@ -2141,7 +2150,7 @@ try {
   await page.reload();
   await page.getByText("National leadership training completion", { exact: true }).waitFor();
   await page.goto(origin + "/#/intelligence");
-  await page.getByText("National initiative completions: 2", { exact: true }).waitFor();
+  await expectMetric(page.getByRole("region", { name: "Current participation" }), "National initiative completions", 2);
   // Adult learning: retain individual lesson context and reconcile learner and registrar projections.
   for (const [id, title, lesson, slug] of [
     ["demo-finance", "Financial Wellness", "Saving", "saving"],
@@ -2161,7 +2170,7 @@ try {
     await page.getByRole("button", { name: "Open class " + title }).waitFor();
   }
   await page.goto(origin + "/#/");
-  await page.getByText("Learning activities completed: 9", { exact: true }).waitFor();
+  await expectMetric(page.getByRole("main"), "Learning activities completed", 9);
   await page.goto(origin + "/#/enrollments");
   await page.getByRole("tab", { name: "Placements", exact: true }).click();
   await page.getByText("Financial Wellness", { exact: true }).first().waitFor();
@@ -2286,7 +2295,7 @@ try {
   await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
   await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
   await page.goto(origin + "/#/intelligence");
-  await page.getByText("National initiative completions: 3", { exact: true }).waitFor();
+  await expectMetric(page.getByRole("region", { name: "Current participation" }), "National initiative completions", 3);
   await page.goto(origin + "/#/learning/classes/demo-secondary");
   for (const lesson of ["Orientation", "Academic planning"]) {
     await page.getByRole("button", { name: "Open " + lesson, exact: true }).click();

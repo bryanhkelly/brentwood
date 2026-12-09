@@ -162,7 +162,7 @@ export function AccountSettingsDirectory({
       <div className="max-h-80 divide-y divide-border overflow-y-auto lg:max-h-none lg:overflow-visible">
         {visible.map((group) => (
           <section key={group.title} className="min-w-0 px-3 py-3">
-            <Typography as="h2" variant="caption" tone="muted" className="px-3 pb-2 font-semibold">
+            <Typography as="h2" variant="caption" tone="muted" weight="strong" className="px-3 pb-2">
               {group.title}
             </Typography>
             <Stack gap="none">

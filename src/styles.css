@@ -1262,6 +1262,12 @@ body {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
 }
+.v7-type[data-weight="medium"] {
+  font-weight: 500;
+}
+.v7-type[data-weight="strong"] {
+  font-weight: 600;
+}
 .v7-type[data-tone="muted"] {
   color: var(--muted-foreground);
 }
@@ -1353,10 +1359,10 @@ dialog[data-v7-modal-active] {
   --table-cell-y: var(--table-cell-compact);
 }
 .v7-table[data-density="standard"] {
-  --table-cell-y: var(--table-cell-standard-compact);
+  --table-cell-y: var(--table-cell-standard-default);
 }
 .v7-table[data-density="comfortable"] {
-  --table-cell-y: 0.75rem;
+  --table-cell-y: var(--table-cell-comfortable-default);
 }
 /* Named scroll regions use inset edge cues so fades stay above opaque cells. */
 .v7-table-scroll[data-overflow-x="end"] {

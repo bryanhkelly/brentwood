@@ -35,6 +35,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm run audit:foundations
       - run: npm run docs:check
       - run: npm run docs:test
       - run: npm run lint
@@ -96,6 +97,7 @@ jobs:
             artifacts/storybook-interaction-results.json
             artifacts/package-compatibility.json
             artifacts/component-boundaries.json
+            artifacts/foundation-consumers.json
             artifacts/card-conformance.json
             artifacts/card-surface-candidates.json
             artifacts/bundle-size.json

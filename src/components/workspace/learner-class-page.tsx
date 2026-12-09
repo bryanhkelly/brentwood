@@ -221,7 +221,7 @@ export function LearnerClassPage({
                     {instructor.name}
                   </Link>
                 ) : (
-                  <Typography as="p" variant="body" className="font-semibold">
+                  <Typography as="p" variant="body" weight="strong">
                     {instructor.name}
                   </Typography>
                 )}

@@ -35,7 +35,9 @@ export function PaletteChoiceField({
   const outside = value && !options.some((option) => option.id === value);
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">{label}</legend>
+      <legend>
+        <Typography variant="subheading">{label}</Typography>
+      </legend>
       {outside && (
         <Typography as="p" variant="caption" tone="muted">
           {strings.forms.retainedPalette(retainedLabel)}
