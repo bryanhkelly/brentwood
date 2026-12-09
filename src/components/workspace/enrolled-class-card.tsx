@@ -47,6 +47,8 @@ export function EnrolledClassCard({
   return (
     <EntityCard
       presentation="rich"
+      orientation="horizontal"
+      size="lg"
       navigation={singleDestination ? "card" : undefined}
       headingLevel={headingLevel}
       title={item.title}

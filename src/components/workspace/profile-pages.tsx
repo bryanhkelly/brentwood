@@ -10,7 +10,7 @@ import { ContentTabs, type ContentTab } from "./content-tabs";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
+import { CardCollection, EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type PersonProfileData = {
@@ -138,10 +138,7 @@ export function PersonProfilePage({
       )}
       {!!profile.portfolio?.length && (
         <Panel title="Teaching and learning portfolio">
-          <Grid
-            columns={profile.portfolio.length === 1 ? 1 : 2}
-            mobilePaging={profile.portfolio.length > 1 ? "Teaching and learning portfolio cards" : undefined}
-          >
+          <CardCollection mobilePaging="Teaching and learning portfolio cards">
             {profile.portfolio.map((item) => (
               <EntityCard
                 key={item.id}
@@ -162,7 +159,7 @@ export function PersonProfilePage({
                 {item.description ?? item.detail}
               </EntityCard>
             ))}
-          </Grid>
+          </CardCollection>
         </Panel>
       )}
       {[
@@ -180,7 +177,7 @@ export function PersonProfilePage({
       )}
       {!!profile.featuredMedia?.length && (
         <Panel title="Featured media">
-          <Grid columns={2} mobilePaging={profile.featuredMedia.length > 1 ? "Featured media cards" : undefined}>
+          <CardCollection mobilePaging="Featured media cards">
             {profile.featuredMedia.map((media) => (
               <EntityCard
                 key={media.id}
@@ -192,7 +189,7 @@ export function PersonProfilePage({
                 {media.description}
               </EntityCard>
             ))}
-          </Grid>
+          </CardCollection>
         </Panel>
       )}
       {!hasRail && facts}

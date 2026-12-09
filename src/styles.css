@@ -1574,3 +1574,10 @@ dialog[data-v7-modal-active] {
 .v7-grid[data-card-collection="xl"] {
   --card-track: 36rem;
 }
+
+@media (max-width: 639px) {
+  .v7-grid[data-card-collection][data-mobile-paging]:has(> :nth-child(2)) {
+    grid-template-columns: none;
+    grid-auto-columns: min(88%, var(--card-track));
+  }
+}

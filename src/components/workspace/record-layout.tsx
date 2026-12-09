@@ -512,13 +512,15 @@ export function CardCollection({
   size = "md",
   children,
   label,
+  mobilePaging,
 }: {
   size?: "sm" | "md" | "lg" | "xl";
   children: React.ReactNode;
   label?: string;
+  mobilePaging?: string;
 }) {
   return (
-    <Grid data-card-collection={size} aria-label={label}>
+    <Grid data-card-collection={size} aria-label={label} mobilePaging={mobilePaging}>
       {children}
     </Grid>
   );

@@ -59,3 +59,5 @@ The matrix story covers twelve shape/size combinations. Acceptance requires rend
 CardCollection owns bounded responsive collection tracks. Its size matches the intended card scale; a singleton or filtered result must not expand to the width of the page. Use it for ordinary browsing collections rather than count-dependent Grid column choices.
 
 Credential and selection cards share the internal card surface contract while retaining their native link and label semantics. Credential collections consume CardCollection; command footers share the inline-end geometry. No analytics surface changes are included in this pass.
+
+My Learning, learner dashboards and professional profile collections consume the same bounded CardCollection contract. Enrolled class cards use horizontal large presentation; the featured resume hero remains an independent experience. Optional mobile paging preserves the existing accessible region and touch browsing behavior.

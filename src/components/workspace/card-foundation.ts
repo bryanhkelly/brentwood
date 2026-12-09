@@ -1,9 +1,7 @@
 import { cn } from "../../lib/utils";
 
 /** Internal shared surface and action geometry; semantic cards own their native interaction. */
-export function cardSurfaceClass(
-  state: "static" | "interactive" | "selected" | "disabled" = "static",
-) {
+export function cardSurfaceClass(state: "static" | "interactive" | "selected" | "disabled" = "static") {
   return cn(
     "min-w-0 border border-border bg-card transition-colors",
     state === "interactive" && "hover:border-primary focus-within:border-primary",

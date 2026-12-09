@@ -9,6 +9,7 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import type { StatusTone } from "./workspace-panel";
 import { EnrolledClassCard } from "./enrolled-class-card";
+import { CardCollection } from "./record-layout";
 import { LearnerResumeHero } from "./learner-resume-hero";
 import type { LearnerDashboardClass } from "./learner-dashboard-page";
 
@@ -107,11 +108,11 @@ export function MyLearningPage({
         {partial && (
           <Notice tone="attention">Additional classes are available. Refine your workspace or load more.</Notice>
         )}
-        <Grid columns={3}>
+        <CardCollection size="lg">
           {visible.map((item) => (
             <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} presentation="history" headingLevel="h2" />
           ))}
-        </Grid>
+        </CardCollection>
       </QueryState>
     </Stack>
   );
@@ -123,11 +124,11 @@ export function MyLearningPage({
           <Typography as="h2" variant="section">
             Other classes in progress
           </Typography>
-          <Grid columns={3} mobilePaging={otherActive.length > 1 ? "Classes in progress cards" : undefined}>
+          <CardCollection size="lg" mobilePaging="Classes in progress cards">
             {otherActive.map((item) => (
               <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} />
             ))}
-          </Grid>
+          </CardCollection>
         </Stack>
       )}
       {!loading && !error && (
