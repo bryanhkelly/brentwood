@@ -89,7 +89,10 @@ export function PersonProfilePage({
         <Panel title="Areas of expertise">
           <Inline>
             {profile.expertise.map((topic, index) => (
-              <span key={index} className="min-w-0 max-w-full wrap-break-word border border-border bg-muted px-3 py-2 text-sm">
+              <span
+                key={index}
+                className="min-w-0 max-w-full wrap-break-word border border-border bg-muted px-3 py-2 text-sm"
+              >
                 {topic}
               </span>
             ))}

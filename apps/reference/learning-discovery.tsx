@@ -22,6 +22,7 @@ import {
   PersonProfilePage,
   ProgramProfilePage,
   EmptyState,
+  EntityCard,
   StatusBadge,
   RecordAttribution,
   NotFoundPage,
@@ -323,6 +324,12 @@ export function LearningDiscovery({
   const [query, setQuery] = useState("");
   const [site, setSite] = useState("");
   const [institution, setInstitution] = useState("");
+  const filtered = !!(query.trim() || institution || site);
+  const clearFilters = () => {
+    setQuery("");
+    setInstitution("");
+    setSite("");
+  };
   const institutions = publicInstitutions().filter((item) =>
     offerings.some((offering) => offering.organization === item.name),
   );
@@ -338,7 +345,7 @@ export function LearningDiscovery({
     <Panel title={title}>
       <Stack>
         {searchable && (
-          <Inline align="end">
+          <Grid columns={3}>
             <Field label="Find a class">
               <Input
                 value={query}
@@ -366,13 +373,21 @@ export function LearningDiscovery({
                 ))}
               </Select>
             </Field>
+          </Grid>
+        )}
+        {searchable && (
+          <Inline justify="between">
+            <Typography as="p" variant="caption" tone="muted" role="status">
+              {visible.length} {visible.length === 1 ? "class" : "classes"} found
+            </Typography>
+            {filtered && (
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            )}
           </Inline>
         )}
-        {visible.length === 0 && (
-          <Typography as="p" tone="muted">
-            {empty}
-          </Typography>
-        )}
+        {visible.length === 0 && <EmptyState title={empty} kind={filtered ? "matches" : "records"} />}
         <Grid columns={3}>
           {visible.map((offering) => {
             const registered = Object.hasOwn(placements, offering.id);
@@ -396,7 +411,7 @@ export function LearningDiscovery({
                     </StatusBadge>
                   ) : undefined
                 }
-                reason={registered ? undefined : (reason ?? "Available to explore")}
+                reason={registered ? undefined : reason}
                 headerActions={
                   <LearningActions
                     id={offering.id}
@@ -608,18 +623,18 @@ export function LearningCollections({
       description="Optional groups of public classes to explore at your own pace. No required sequence or credential."
     >
       <Stack>
-        <Field label="Explore a collection">
-          <Select value={selected} onChange={(event) => setSelected(event.target.value)}>
-            <option value="">Choose a collection</option>
-            {collections.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title}
-              </option>
-            ))}
-          </Select>
-        </Field>
         {active ? (
           <Stack>
+            <Field label="Explore a collection">
+              <Select value={selected} onChange={(event) => setSelected(event.target.value)}>
+                <option value="">All collections</option>
+                {collections.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              </Select>
+            </Field>
             <Typography as="p">{active.description}</Typography>
             <Typography as="p" tone="muted">
               {collectionProgress(active.id, placements).completed} of {collectionProgress(active.id, placements).total}{" "}
@@ -638,13 +653,26 @@ export function LearningCollections({
             />
           </Stack>
         ) : (
-          <Stack gap="compact">
-            {collections.map((item) => (
-              <Button key={item.id} variant="outline" onClick={() => setSelected(item.id)}>
-                {item.title}
-              </Button>
-            ))}
-          </Stack>
+          <Grid columns={3}>
+            {collections.map((item) => {
+              const progress = collectionProgress(item.id, placements);
+              return (
+                <EntityCard
+                  key={item.id}
+                  presentation="rich"
+                  title={item.title}
+                  meta={progress.total + (progress.total === 1 ? " class" : " classes")}
+                  actions={
+                    <Button variant="outline" onClick={() => setSelected(item.id)}>
+                      Explore<span className="sr-only"> {item.title}</span>
+                    </Button>
+                  }
+                >
+                  {item.description}
+                </EntityCard>
+              );
+            })}
+          </Grid>
         )}
       </Stack>
     </Panel>

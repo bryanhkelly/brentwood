@@ -2203,8 +2203,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             label: "Explore",
             content: (
               <Stack gap="relaxed">
-                <LearningDiscovery {...discoveryProps} offerings={recommendations} searchable />
                 <LearningCollections {...discoveryProps} profile={learningPreferences} />
+                <LearningDiscovery {...discoveryProps} offerings={recommendations} searchable />
                 {["adult", "olderAdult", "teaching"].includes(activeRole) && (
                   <CommunityDiscovery
                     events={state.communityEvents}

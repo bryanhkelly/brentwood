@@ -375,6 +375,22 @@ try {
     await page.getByRole("tab", { name: "Explore", exact: true, selected: true }).waitFor();
     await page.reload();
     await page.getByRole("tab", { name: "Explore", exact: true, selected: true }).waitFor();
+    const collections = page.getByRole("region", { name: "Curated learning collections", exact: true });
+    assert.equal(await collections.getByRole("article").count(), 3);
+    await collections.getByRole("button", { name: "Explore Financial confidence", exact: true }).click();
+    await collections.getByRole("region", { name: "Financial confidence", exact: true }).waitFor();
+    await collections.getByRole("combobox", { name: "Explore a collection" }).selectOption("");
+    await collections.getByRole("button", { name: "Explore Financial confidence", exact: true }).waitFor();
+    const catalog = page.getByRole("region", { name: "Discover your next class", exact: true });
+    const search = catalog.getByRole("textbox", { name: "Find a class" });
+    const initialCount = await catalog.getByRole("article").count();
+    assert.ok(initialCount > 0);
+    await search.fill("no-matching-class-test");
+    await catalog.getByText("0 classes found", { exact: true }).waitFor();
+    assert.equal(await catalog.getByRole("article").count(), 0);
+    await catalog.getByRole("button", { name: "Clear filters", exact: true }).click();
+    assert.equal(await search.inputValue(), "");
+    assert.equal(await catalog.getByRole("article").count(), initialCount);
     await page.getByRole("tab", { name: "Overview", exact: true }).click();
     if (route === "/adult") {
       const recommendations = page.getByRole("region", { name: "Recommended for you", exact: true });
