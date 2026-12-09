@@ -137,6 +137,12 @@ export const PassageFormatting: Story = {
     await userEvent.click(c.getByRole("button", { name: "Bold selection" }));
     const preview = within(c.getByRole("region", { name: "Formatted preview" }));
     await expect(preview.getByText("Read").tagName).toBe("STRONG");
+    await userEvent.type(field, " Carefully.", {
+      initialSelectionStart: field.value.length,
+      initialSelectionEnd: field.value.length,
+    });
+    await expect(preview.getByText("Read").tagName).toBe("STRONG");
+    await expect(field).toHaveValue("Read the evidence. Carefully.");
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Block 2 resource" }), "resource-a");
     await expect(preview.getByText("Authorized example resource")).toBeVisible();
     await userEvent.clear(field);
