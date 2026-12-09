@@ -58,7 +58,7 @@ export function VisualIdentityStep({
   const { Field, Grid, Stack, Input, Panel, Select, Typography, PaletteChoiceField } = controls;
   return (
     <Grid columns={2} gap="relaxed">
-      <Panel title="Visual Identity" description="Choose the website palette, typefaces and fictional media.">
+      <Panel title="Visual Identity" description="Choose the website palette, typefaces and media.">
         <Stack>
           {paletteChoices ? (
             <PaletteChoiceField

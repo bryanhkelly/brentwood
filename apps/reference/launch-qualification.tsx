@@ -53,7 +53,7 @@ export function LaunchQualification({
   return (
     <Panel
       title="Site readiness questionnaire"
-      description="Self-reported planning evidence with a separate simulated reviewer decision. This is not a legal or safety certification."
+      description="Self-reported planning evidence with a separate reviewer decision. This is not a legal or safety certification."
     >
       <Stack gap="relaxed">
         <Inline justify="between">
@@ -65,7 +65,7 @@ export function LaunchQualification({
             {dirty
               ? "Unsaved changes"
               : saved?.review?.decision === "ready"
-                ? "Demo review ready"
+                ? "Review ready"
                 : saved?.review
                   ? "Follow-up required"
                   : saved?.submitted
@@ -122,7 +122,7 @@ export function LaunchQualification({
         </Inline>
         {!dirty && saved?.submitted && (
           <Panel
-            title="Simulated qualification review"
+            title="Qualification review"
             description="Record a separate recommendation for the submitted revision. No real authorization is granted."
           >
             <Stack>
@@ -143,7 +143,7 @@ export function LaunchQualification({
                       disabled={!reviewNote.trim() || !qualificationReady(saved)}
                       onClick={() => update(reviewQualification(saved, "ready", reviewNote))}
                     >
-                      Record demo readiness recommendation
+                      Record readiness recommendation
                     </Button>
                     <Button
                       variant="outline"

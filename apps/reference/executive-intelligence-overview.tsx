@@ -28,7 +28,7 @@ const metrics = [
     id: "participants",
     label: "Distinct learners",
     unit: "count",
-    definition: "Unique fictional people within the selected months and programs.",
+    definition: "Unique people within the selected months and programs.",
   },
   {
     id: "reviewed",
@@ -71,14 +71,14 @@ export function ExecutiveIntelligenceOverview({
     definitionVersion: "fictional-history-v1",
     definition: metric.definition,
     unit: metric.unit,
-    population: "Closed fictional cohort registrations",
+    population: "Closed cohort registrations",
     aggregation: metric.definition,
     scope,
     period: range,
     timeBasis: "Registration cohort month",
     asOf: "2026-11-30",
-    source: "Immutable fictional registration, activity and review records",
-    verification: "Synthetic demonstration only",
+    source: "Immutable registration, activity and review records",
+    verification: "Archived records",
     missingValues: "Withheld or unavailable is not zero",
     comparison: priorRange,
   });
@@ -274,7 +274,7 @@ export function ExecutiveIntelligenceOverview({
                     Completion rate: {detail.rate === null ? "Unavailable" : detail.rate.toFixed(1) + "%"}
                   </Typography>
                   <Typography as="p" tone="muted">
-                    Closed fictional cohorts. Period totals are unchanged by visual focus.
+                    Closed cohorts. Period totals are unchanged by visual focus.
                   </Typography>
                 </Stack>
               ),
@@ -318,11 +318,11 @@ export function ExecutiveIntelligenceOverview({
           </Grid>
         </DashboardPanel>
       }
-      dataLabel="Fictional historical archive"
+      dataLabel="Historical archive"
       notice={
         <Notice>
-          Archived national cohorts are fictional and are not live institutional results. The current operational
-          snapshot is separate; prior comparisons require an equally long closed period.
+          Archived national cohorts are distinct from the current operational snapshot is separate; prior comparisons
+          require an equally long closed period.
         </Notice>
       }
     />

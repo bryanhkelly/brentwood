@@ -18,8 +18,7 @@ const faculty = [
     siteId: "shcu-reference-site",
     name: "Maya Thompson",
     role: "Digital skills instructor",
-    biography:
-      "Illustrative instructor for the SHCU demonstration, helping adult learners build confidence with everyday technology.",
+    biography: "Instructor helping adult learners build confidence with everyday technology.",
     expertise: ["Digital literacy", "AI foundations"],
     teachingApproach: "Guided demonstrations, practical exercises and time to review unfamiliar concepts.",
     offeringIds: ["demo-shcu-digital"],
@@ -31,7 +30,7 @@ const faculty = [
     name: "Jordan Reed",
     role: "Financial wellness educator",
     biography:
-      "Fictional reference educator who introduces adults to everyday financial concepts and questions to consider when planning retirement.",
+      "Educator who introduces adults to everyday financial concepts and questions to consider when planning retirement.",
     expertise: ["Financial literacy", "Retirement education"],
     teachingApproach:
       "Plain-language explanations, practical examples and questions to discuss with qualified advisers.",
@@ -43,7 +42,7 @@ const faculty = [
     siteId: "community-learning-center",
     name: "Casey Morgan",
     role: "Digital literacy educator",
-    biography: "Fictional reference educator focused on approachable technology learning and online safety for adults.",
+    biography: "Educator focused on approachable technology learning and online safety for adults.",
     expertise: ["Digital literacy", "Online safety"],
     teachingApproach: "Step-by-step demonstrations and practice with familiar everyday technology.",
     offeringIds: ["demo-technology", "demo-online-safety"],
@@ -54,8 +53,7 @@ const faculty = [
     siteId: "community-university",
     name: "Riley James",
     role: "Community health educator",
-    biography:
-      "Fictional reference educator who helps adults explore general health education and community resources.",
+    biography: "Educator who helps adults explore general health education and community resources.",
     expertise: ["Community health education", "Community resources"],
     teachingApproach: "Accessible group learning about general health education and community resources.",
     offeringIds: ["demo-community"],
@@ -76,7 +74,7 @@ const programs = [
     institutionId: "community-learning-network",
     siteId: "community-learning-center",
     name: "Financial Wellness and Retirement",
-    description: "Fictional learning pathway covering everyday financial literacy and retirement questions.",
+    description: "Learning pathway covering everyday financial literacy and retirement questions.",
     offeringIds: ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
     facultyIds: ["cln-jordan-reed"],
   },
@@ -85,7 +83,7 @@ const programs = [
     institutionId: "community-learning-network",
     siteId: "community-learning-center",
     name: "Everyday Digital Literacy",
-    description: "Fictional learning pathway for everyday technology confidence and online safety.",
+    description: "Learning pathway for everyday technology confidence and online safety.",
     offeringIds: ["demo-technology", "demo-online-safety"],
     facultyIds: ["cln-casey-morgan"],
   },
@@ -98,7 +96,7 @@ const editorial = {
       "Explore lifelong learning, digital confidence and community-rooted education. This profile demonstrates a possible SHCU experience; it is not an official institutional announcement.",
   },
   "community-learning-network": {
-    about: "A fictional network of accessible community learning opportunities for adults and families.",
+    about: "A network of accessible community learning opportunities for adults and families.",
     community: "Explore practical workshops, financial wellness and technology learning.",
   },
   "community-university": {

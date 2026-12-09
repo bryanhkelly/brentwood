@@ -418,7 +418,7 @@ export const launchAudienceEvidence = {
     { id: "consent", label: "Example participation consent" },
   ],
   student: [
-    { id: "profile", label: "Review my fictional learner profile" },
+    { id: "profile", label: "Review my learner profile" },
     { id: "digital", label: "Request AI & Digital Skills" },
   ],
   staff: [

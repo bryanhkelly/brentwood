@@ -175,7 +175,7 @@ export function ShareLearning({
               </Button>
             </Inline>
             <Typography as="p" tone="muted">
-              Anyone with the link can view this fictional public offering. Your learning record is not shared.
+              Anyone with the link can view this public offering. Your learning record is not shared.
             </Typography>
             <Field label="Public class link">
               <Input value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
@@ -219,7 +219,7 @@ export function ShareLearning({
               <Stack gap="compact">
                 <Field label="Recommend to another learner">
                   <Select value={recipient} onChange={(event) => setRecipient(event.target.value)}>
-                    <option value="">Select a demo recipient</option>
+                    <option value="">Select a recipient</option>
                     {recipients.map((person) => (
                       <option key={person.id} value={person.id}>
                         {person.label}
@@ -234,7 +234,7 @@ export function ShareLearning({
                   onClick={() => {
                     const sent = internal.onSend(id, recipient);
                     setStatus(
-                      sent ? "Recommendation added to the recipient’s demo notifications." : "Recommendation not sent.",
+                      sent ? "Recommendation added to the recipient’s notifications." : "Recommendation not sent.",
                     );
                     if (sent) setRecipient("");
                   }}
@@ -242,7 +242,7 @@ export function ShareLearning({
                   Send recommendation
                 </Button>
                 <Typography as="p" tone="muted" variant="caption">
-                  In-app demonstration only. No external message is sent.
+                  Recommendations are delivered in-app only.
                 </Typography>
               </Stack>
             )}
@@ -655,9 +655,7 @@ export function PublicLearningDetails({
                   {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
                 </ActionFooter>
                 <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
-                <Typography as="p" variant="caption" tone="muted">
-                  Demo offering only. This class is not an actual announced event.
-                </Typography>
+                <Typography as="p" variant="caption" tone="muted"></Typography>
               </Stack>
             </Panel>
           }
@@ -1044,7 +1042,7 @@ export function PublicInstitutionProfile({
         main={
           <Stack gap="relaxed">
             <Typography as="p" variant="caption" tone="muted">
-              Demo profile. Following does not imply affiliation, enrollment or access.
+              Following does not grant affiliation, enrollment or access.
             </Typography>
             <ContentTabs
               label="Community profile sections"
@@ -1129,7 +1127,6 @@ export function PublicCommunityRelatedProfile({
               },
             ],
             facts: [
-              { label: "Profile", value: "Fictional reference educator" },
               { label: "Public classes", value: String(person.offerings.length) },
               {
                 label: "Teaching formats",
@@ -1200,7 +1197,6 @@ export function PublicCommunityRelatedProfile({
             },
           ],
           facts: [
-            { label: "Program", value: "Fictional reference program" },
             { label: "Public classes", value: String(program.offerings.length) },
             { label: "Faculty", value: String(program.faculty.length) },
             {

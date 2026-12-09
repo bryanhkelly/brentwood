@@ -305,8 +305,8 @@ export function DemoOfferingClass({
         session: { title: selected, detail: offering.organization, description: offering.lessonBodies?.[selected] },
         delivery: {
           kind: "independent",
-          title: "Demonstration learning activity",
-          detail: "Record fictional participation. This is not actual instruction or attendance.",
+          title: "Learning activity",
+          detail: "Review the learning activity and record your progress.",
           actions: (
             <Button
               disabled={completed.includes(selected)}
@@ -321,7 +321,7 @@ export function DemoOfferingClass({
         activities: offering.lessons.map((lesson) => ({
           id: demoLessonId(lesson),
           title: lesson,
-          detail: "Demonstration activity",
+          detail: "Learning activity",
           state: completed.includes(lesson) ? "complete" : "available",
           openAllowed: true,
         })),

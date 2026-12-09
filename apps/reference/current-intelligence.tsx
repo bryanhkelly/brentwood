@@ -91,7 +91,7 @@ export function CurrentIntelligence({
   const scope =
     kind === "funding"
       ? site === "all"
-        ? "Both fictional educator practice sites"
+        ? "Both educator practice sites"
         : (sites.find((row) => row.id === site)?.label ?? "Selected site")
       : "National initiative reference scope" + (isLearning && active ? " · " + active.label : "");
   const allMeasures = currentIntelligence(state, kind, site);
@@ -122,7 +122,7 @@ export function CurrentIntelligence({
       timeBasis: "Current browser-local state",
       asOf,
       source: row.source,
-      verification: "Fictional operational evidence only",
+      verification: "Operational records",
       missingValues: "Unavailable and suppressed are not zero",
     };
   }
@@ -175,7 +175,7 @@ export function CurrentIntelligence({
         },
         context: {
           ...context(row),
-          scope: "Both fictional educator practice sites",
+          scope: "Both educator practice sites",
           population: "Both practice sites",
         },
         interaction: {
@@ -318,7 +318,7 @@ export function CurrentIntelligence({
                           </Typography>
                         ))}
                     <Typography as="p" tone="muted">
-                      Current fictional operational evidence.
+                      Current operational evidence.
                     </Typography>
                   </Stack>
                 ),
@@ -356,7 +356,7 @@ export function CurrentIntelligence({
                   );
                 }}
               >
-                <option value="all">All fictional practice sites</option>
+                <option value="all">All practice sites</option>
                 {sites.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.label}
@@ -429,11 +429,11 @@ export function CurrentIntelligence({
             </DashboardPanel>
           )
         }
-        dataLabel="Fictional current snapshot"
+        dataLabel="Current snapshot"
         notice={
           <Notice>
-            Fictional current operational evidence. Archived cohorts are a separate report; verified geography and
-            production outcomes require additional source records.
+            Current operational evidence. Archived cohorts are a separate report; verified geography and production
+            outcomes require additional source records.
           </Notice>
         }
         footer={

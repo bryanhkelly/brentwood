@@ -179,7 +179,7 @@ export function PlatformAdministration({
   }
   return (
     <PlatformAccountsPage
-      subtitle="Fictional identity and authority simulation. Account status and organization assignments are separate."
+      subtitle="Account status and organization assignments are separate."
       people={people}
       personId={personId}
       role={role}
@@ -226,9 +226,7 @@ export function PlatformAdministration({
       authorityControls={
         <Panel title="Identity and scoped authority">
           <Stack>
-            <Notice>
-              Choose a fictional acting responsibility. No real identity provider or authentication request is used.
-            </Notice>
+            <Notice>Choose an acting responsibility. Identity-provider authentication is not enabled.</Notice>
             <Field label="Acting responsibility">
               <Select
                 value={actor}
@@ -275,7 +273,7 @@ export function PlatformAdministration({
                   <Input value={email} onChange={(event) => setEmail(event.target.value)} />
                 </Field>
                 <Button disabled={binding === current} onClick={() => persist(binding)}>
-                  Bind verified demo identity
+                  Bind verified identity
                 </Button>
                 <Button variant="outline" disabled={suspension === current} onClick={() => persist(suspension)}>
                   Suspend organization access
@@ -650,8 +648,8 @@ export function OperationalReporting() {
       ]}
       projection={projection}
       spec={spec}
-      verification="Fictional only"
-      emptyMessage="No observations for this evidence window. November 2026 and October 2026 are the only fictional periods."
+      verification="Recorded observations"
+      emptyMessage="No observations for this evidence window. Available periods: November and October 2026."
       onScopeChange={(value) => setScope(value as ReportingScope)}
       onStartChange={setStart}
       onEndChange={setEnd}

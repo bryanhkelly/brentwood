@@ -45,7 +45,7 @@ export function scopedBreakdown(
         },
       })),
       definition: "SHCU-specific class placements and activity stages. Reviewed outcomes require separate evidence.",
-      source: "SHCU fictional catalog and placement records",
+      source: "SHCU catalog and placement records",
     };
   }
   if (organizationId) return undefined;

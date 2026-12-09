@@ -669,12 +669,10 @@ export function ReferenceCalendar({
         : label(weekStart) + " – " + label(shift(weekStart, 6));
   return (
     <CalendarPage
-      context={
-        personaNames[persona] + " · " + (scope ? scopeLabels[scope] : "Community learning and personal schedule")
-      }
+      context={scope ? scopeLabels[scope] : ""}
       state={{ kind: "ready", rows }}
       period={period}
-      timezone="Pacific time · Fictional pilot"
+      timezone="Pacific time"
       weekdays={weekdays}
       cells={cells}
       weekDays={week}
@@ -895,20 +893,21 @@ export function ReferenceCalendar({
       }
       sidebar={
         <Stack>
-          <Panel title="Date navigator">
-            <MonthCalendar
-              density="compact"
-              showSelectedAgenda={false}
-              label={monthName(date)}
-              weekdays={weekdays}
-              cells={cells}
-              entries={rows}
-              selectedDate={date}
-              onDateChange={setDate}
-              onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
-            />
-          </Panel>
-          <Panel title="My calendars">
+          <MonthCalendar
+            density="compact"
+            showSelectedAgenda={false}
+            label={monthName(date)}
+            weekdays={weekdays}
+            cells={cells}
+            entries={rows}
+            selectedDate={date}
+            onDateChange={setDate}
+            onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
+          />
+          <Stack gap="compact">
+            <Typography as="h2" variant="subheading">
+              My calendars
+            </Typography>
             <Stack gap="compact">
               <CalendarSourceFilter
                 sources={defaultSources.map((source) => ({
@@ -929,8 +928,11 @@ export function ReferenceCalendar({
                 Show all
               </Button>
             </Stack>
-          </Panel>
-          <Panel title="Selected date">
+          </Stack>
+          <Stack gap="compact">
+            <Typography as="h2" variant="subheading">
+              Selected date
+            </Typography>
             <Stack gap="compact">
               <Typography variant="caption">{label(date)}</Typography>
               {rows
@@ -956,7 +958,7 @@ export function ReferenceCalendar({
                 </Typography>
               )}
             </Stack>
-          </Panel>
+          </Stack>
         </Stack>
       }
       detail={
@@ -1192,7 +1194,7 @@ export function ReferenceCalendar({
                   </Select>
                 </Field>
                 {draft.repeat && (
-                  <Field label="Occurrences" description="2–52 occurrences in the fictional calendar.">
+                  <Field label="Occurrences" description="2–52 occurrences.">
                     <Input
                       type="number"
                       min={2}
@@ -1211,8 +1213,8 @@ export function ReferenceCalendar({
                   }))}
                 />
                 <Panel
-                  title="Invite demo participants"
-                  description="Shared fictional calendar visibility only; no external invitations are sent."
+                  title="Invite participants"
+                  description="Invitations appear in participants’ calendars. No external invitations are sent."
                 >
                   <Stack gap="compact">
                     {personas

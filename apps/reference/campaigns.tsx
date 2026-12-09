@@ -37,7 +37,7 @@ export function CampaignExperience({
           title="Campaign unavailable"
           actions={<Button onClick={() => go(routes.campaigns.path)}>All campaigns</Button>}
         />
-        <Notice>That fictional campaign does not exist.</Notice>
+        <Notice>That campaign does not exist.</Notice>
       </PageFrame>
     );
   }

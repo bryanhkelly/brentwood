@@ -39,7 +39,7 @@ const metrics = [
     id: "participants",
     label: "Distinct participants",
     unit: "count",
-    definition: "Unique fictional person IDs within the selected period and programs.",
+    definition: "Unique person IDs within the selected period and programs.",
   },
   {
     id: "started",
@@ -119,14 +119,14 @@ export function HistoricalIntelligence({
       definitionVersion: "fictional-history-v1",
       definition: metric.definition,
       unit: metric.unit,
-      population: "Closed fictional cohort registrations",
+      population: "Closed cohort registrations",
       aggregation: metric.definition,
       scope,
       period,
       timeBasis: "Registration cohort month; all archived activity and reviewed outcomes occur in the same month.",
       asOf: archiveAsOf,
-      source: "Immutable synthetic delivery, registration, activity and review records",
-      verification: "Fictional archive, independent of the live reference pilot",
+      source: "Immutable delivery, registration, activity and review records",
+      verification: "Archived cohort records, independent of current activity",
       missingValues: "Missing prior periods and withheld rates are unavailable, not zero.",
       comparison: report.prior ? rangeLabel(report.previous) : "No equally long prior period in archive",
     };
@@ -255,7 +255,7 @@ export function HistoricalIntelligence({
               ? "Repeat participation"
               : "Participation trends"
         }
-        eyebrow="Intelligence · fictional archive"
+        eyebrow="Historical intelligence"
         scope={scope}
         period={period}
         asOf={archiveAsOf}
@@ -326,7 +326,7 @@ export function HistoricalIntelligence({
                       Reviewed completions: {(inspected ? evidenceTotals : selected!).reviewed}
                     </Typography>
                     <Typography as="p" tone="muted">
-                      Fictional closed cohort records. Period totals remain unchanged.
+                      Closed cohort records. Period totals remain unchanged.
                     </Typography>
                   </Stack>
                 ),
@@ -338,11 +338,11 @@ export function HistoricalIntelligence({
               }
             : undefined
         }
-        dataLabel="Fictional historical archive"
+        dataLabel="Historical archive"
         notice={
           <Notice>
-            Separate fictional historical cohorts, December 2025 through November 2026. These records are not live pilot
-            activity or actual institutional results. Prior comparisons require a complete equal-length window.
+            Historical cohorts, December 2025 through November 2026. Prior comparisons require a complete equal-length
+            window.
           </Notice>
         }
         filters={
@@ -541,7 +541,7 @@ export function HistoricalIntelligence({
               {(evidenceProgram ? historyPrograms.find((program) => program.id === evidenceProgram)?.label : scope) +
                 " · " +
                 inspected.label +
-                " · Fictional closed cohorts"}
+                " · Closed cohorts"}
             </Typography>
             <ReportMatrix
               title="Selected month evidence"
@@ -552,7 +552,7 @@ export function HistoricalIntelligence({
               Counts are computed from archived registrations, recorded activities and reviewed completion decisions.
             </Typography>
             <Typography as="h3" variant="subheading">
-              Underlying fictional registration records
+              Underlying registration records
             </Typography>
             <Table
               aria-label="Archived registration evidence"

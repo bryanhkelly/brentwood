@@ -82,14 +82,7 @@ export function notificationItems(
               ),
             ]
           : persona === "registrar"
-            ? [
-                item(
-                  "enrollment",
-                  "Enrollment review",
-                  "Review the demonstration enrollment queue.",
-                  routes.enrollment.path,
-                ),
-              ]
+            ? [item("enrollment", "Enrollment review", "Review the enrollment queue.", routes.enrollment.path)]
             : [];
   if (values.homeEditorialNotifications === "on") {
     for (const editorial of homeEditorial(persona, state, values, now)) {
@@ -376,7 +369,9 @@ export function notificationDeliveryHistory(persona: Persona, state: PilotState)
       occurredAt: event.occurredAt,
       detail: event.channels.length
         ? event.channels
-            .map((channel) => (channel === "In-app" ? "In-app: available" : channel + ": simulation only"))
+            .map((channel) =>
+              channel === "In-app" ? "In-app: available" : channel + ": external delivery unavailable",
+            )
             .join(" · ")
         : "No channels enabled at creation",
       policy: "Email digest: " + event.digest + " · Quiet hours: " + (event.quietHours ? "enabled" : "disabled"),

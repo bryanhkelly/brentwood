@@ -294,7 +294,7 @@ export function AdminExperience({
       <ActionDialog
         open={nameViewOpen}
         title="Save directory view"
-        description="Save the current search, filter, sort and column settings for this fictional account."
+        description="Save the current search, filter, sort and column settings for your account."
         confirmLabel="Save view"
         confirmDisabled={!viewName.trim()}
         onClose={() => setNameViewOpen(false)}
@@ -613,7 +613,6 @@ export function AdminExperience({
                 subtitle: selectedOrganization.kind,
                 status: active,
                 facts: [
-                  { label: "Environment", value: "Fictional reference organization" },
                   ...(selectedOrganization.id === "national-denomination"
                     ? [{ label: "Published curriculum", value: versionLabel(state.curriculum.published) }]
                     : selectedOrganization.id === "regional-jurisdiction"
@@ -1731,7 +1730,7 @@ export function AdminExperience({
                   subtitle: afterSchoolQueue.program,
                   status: afterSchoolQueue.status,
                   facts: [
-                    { label: "Guardian consent", value: "Recorded in the fictional family workspace" },
+                    { label: "Guardian consent", value: "Recorded in the family workspace" },
                     { label: "Site", value: site },
                     ...intakeFacts(state.intakeRecords, "family:registration:demo-after-school"),
                   ],

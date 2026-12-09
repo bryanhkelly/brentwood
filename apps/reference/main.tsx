@@ -14,7 +14,11 @@ import { returnToVisitedPage, useManualRouteScrollRestoration, usePageArrival } 
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath } from "./routes";
-import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
+import {
+  ReferenceEnvironmentNotice,
+  useDemoSystemAnnouncements,
+  SystemAnnouncementManager,
+} from "./system-announcements";
 import {
   AccountAccessPage,
   ProductAccountMenu,
@@ -364,7 +368,7 @@ function ClassExperience({
         ],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
         session: virtualSession
-          ? { title: "Virtual class session", description: "Fictional live delivery preview" }
+          ? { title: "Virtual class session", description: "Virtual class delivery" }
           : { title: lesson.title, detail: lesson.detail, description: content.introduction },
         delivery: virtualSession
           ? {
@@ -408,7 +412,7 @@ function ClassExperience({
               </Link>
               <Link href={"#" + routes.virtualMeeting.path}>Join virtual meeting</Link>
               <Typography as="p" variant="caption" tone="muted">
-                Separate virtual delivery demonstration
+                Virtual class delivery
               </Typography>
             </Stack>
           </Panel>
@@ -1379,7 +1383,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           max: offering.lessons.length,
           description: completed.length + " of " + offering.lessons.length + " activities completed",
         },
-        dates: "Demonstration schedule",
+        dates: "Schedule to be announced",
         delivery: offering.delivery,
         status:
           completed.length === offering.lessons.length
@@ -1690,7 +1694,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         />
       ) : (
         <NotFoundPage
-          message="This fictional meeting is available to the pilot learner and instructor."
+          message="This meeting is available to the assigned learner and instructor."
           onReturn={() => navigate(homeFor(activeRole))}
         />
       );
@@ -1961,7 +1965,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }}
         registrationAction={
           !personal && activeRole !== "dashboard" ? (
-            <Notice>Registration is unavailable for this demonstration identity.</Notice>
+            <Notice>Registration is unavailable for this account.</Notice>
           ) : personal && !registered ? (
             <LearningPreferenceRegistration
               key={activeRole + offering.id}
@@ -2192,7 +2196,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               <Panel title="Learning portfolio">
                 <Stack>
                   <Typography as="p" tone="muted">
-                    Private collection of completed learning evidence. No public sharing is enabled in this demo.
+                    Private collection of completed learning evidence. Public sharing is not enabled.
                   </Typography>
                   {personalSkills.map((skill) => (
                     <Stack key={skill.skill}>
@@ -2215,7 +2219,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               <Panel title="Learning record">
                 <Stack>
                   <Typography as="p" tone="muted">
-                    Records grouped by class. Individual activity completion dates are not recorded in this demo.
+                    Records grouped by class. Individual activity completion dates are unavailable.
                   </Typography>
                   {personalClasses.map((entry) => (
                     <Stack key={entry.id}>
@@ -3047,10 +3051,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         version={{ profile: state.privateProfile, revision: state.profileRevision }}
         onSaveVersion={(profile) => update(saveProfile(state, profile))}
         publication={
-          <Panel
-            title="Profile publication"
-            description="Publish the saved private version to the fictional reference ecosystem."
-          >
+          <Panel title="Profile publication" description="Publish the saved private version to your community.">
             <Stack>
               <Typography as="p">Published name: {state.publicProfile.displayName}</Typography>
               <Button
@@ -3587,7 +3588,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         context={
           <ProductContextSwitcher
-            label="Demo persona"
+            label="Switch workspace"
             value={activeRole}
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
@@ -3611,7 +3612,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
               { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
               { id: "siteHome", label: "Site leader", detail: "Site administration" },
-              { id: "shcuExecutive", label: "Bishop Macklin (demo)", detail: "SHCU executive sponsor" },
+              { id: "shcuExecutive", label: "Bishop Macklin", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },
             ]}
@@ -3803,7 +3804,7 @@ const demoLabels: Record<Persona, string> = {
   facilitation: "Room facilitator",
   registrar: "Registrar",
   siteHome: "Site leader",
-  shcuExecutive: "Bishop Macklin (demo) · SHCU executive sponsor",
+  shcuExecutive: "Bishop Macklin · SHCU executive sponsor",
   intelligence: "National executive",
   platform: "Platform administrator",
 };
@@ -3875,99 +3876,107 @@ function ReferenceGate() {
     setInvalid(false);
   }
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
-  const publicRoute = resolveRoute(publicPath);
-  if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
+  function renderPublicRoute() {
+    const publicRoute = resolveRoute(publicPath);
+    if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
+      return (
+        <PublicInstitutionProfile
+          key={publicRoute.kind + publicRoute.id}
+          id={publicRoute.id}
+          events={readState().communityEvents}
+          website={readState().website}
+          kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"}
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+        />
+      );
+    }
+    if ((publicRoute.kind === "publicFaculty" || publicRoute.kind === "publicProgram") && !showSignIn) {
+      return (
+        <PublicCommunityRelatedProfile
+          key={publicRoute.kind + publicRoute.id}
+          id={publicRoute.id}
+          kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"}
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+        />
+      );
+    }
+    if (publicRoute.kind === "publicEvent" && !showSignIn) {
+      return (
+        <PublicEventDetails
+          id={publicRoute.id}
+          events={readState().communityEvents}
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+          onContinue={() => {
+            updateEmail(demoEmail("adult"));
+            setShowSignIn(true);
+          }}
+        />
+      );
+    }
+    if (publicRoute.kind === "publicLearning" && !showSignIn) {
+      const offering = publicLearningOffering(publicRoute.offeringId);
+      return offering ? (
+        <PublicLearningDetails
+          offering={offering}
+          website={readState().website}
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+          actionLabel="Sign in to register"
+          onContinue={() => {
+            updateEmail(demoEmail("adult"));
+            setShowSignIn(true);
+          }}
+        />
+      ) : (
+        <NotFoundPage
+          message="Public offering unavailable."
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+        />
+      );
+    }
     return (
-      <PublicInstitutionProfile
-        key={publicRoute.kind + publicRoute.id}
-        id={publicRoute.id}
-        events={readState().communityEvents}
-        website={readState().website}
-        kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"}
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-      />
-    );
-  }
-  if ((publicRoute.kind === "publicFaculty" || publicRoute.kind === "publicProgram") && !showSignIn) {
-    return (
-      <PublicCommunityRelatedProfile
-        key={publicRoute.kind + publicRoute.id}
-        id={publicRoute.id}
-        kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"}
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-      />
-    );
-  }
-  if (publicRoute.kind === "publicEvent" && !showSignIn) {
-    return (
-      <PublicEventDetails
-        id={publicRoute.id}
-        events={readState().communityEvents}
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-        onContinue={() => {
-          updateEmail(demoEmail("adult"));
-          setShowSignIn(true);
+      <AccountAccessPage
+        title="Sign in to Becomuna"
+        subtitle="Choose an account and enter the displayed access code."
+        method="access-code"
+        email={email}
+        onEmailChange={updateEmail}
+        credential={code}
+        onCredentialChange={(value) => {
+          setCode(value);
+          setInvalid(false);
         }}
-      />
-    );
-  }
-  if (publicRoute.kind === "publicLearning" && !showSignIn) {
-    const offering = publicLearningOffering(publicRoute.offeringId);
-    return offering ? (
-      <PublicLearningDetails
-        offering={offering}
-        website={readState().website}
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-        actionLabel="Sign in to register"
-        onContinue={() => {
-          updateEmail(demoEmail("adult"));
-          setShowSignIn(true);
-        }}
-      />
-    ) : (
-      <NotFoundPage
-        message="Public offering unavailable."
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+        emailError={invalid && !identity ? "Select an account." : undefined}
+        credentialError={invalid && code !== "000000" ? "Enter access code 000000." : undefined}
+        onSubmit={signIn}
+        feedback={<Notice>Access code: 000000. Do not enter real credentials.</Notice>}
+        secondaryActions={
+          <Field label="Account">
+            <Select
+              value={identity ?? ""}
+              onChange={(event) => {
+                const next = personas.find((item) => item === event.target.value);
+                if (next) updateEmail(demoEmail(next));
+              }}
+            >
+              <option value="" disabled>
+                Select an account
+              </option>
+              {personas.map((item) => (
+                <option key={item} value={item}>
+                  {demoLabels[item]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        }
       />
     );
   }
   return (
-    <AccountAccessPage
-      title="Sign in to Becomuna"
-      subtitle="Reference demonstration. Choose a fictional identity and use the displayed demo code."
-      method="access-code"
-      email={email}
-      onEmailChange={updateEmail}
-      credential={code}
-      onCredentialChange={(value) => {
-        setCode(value);
-        setInvalid(false);
-      }}
-      emailError={invalid && !identity ? "Select a fictional demo identity." : undefined}
-      credentialError={invalid && code !== "000000" ? "Use the fictional access code 000000." : undefined}
-      onSubmit={signIn}
-      feedback={<Notice>Demo access code: 000000. Do not enter real credentials.</Notice>}
-      secondaryActions={
-        <Field label="Demo identity">
-          <Select
-            value={identity ?? ""}
-            onChange={(event) => {
-              const next = personas.find((item) => item === event.target.value);
-              if (next) updateEmail(demoEmail(next));
-            }}
-          >
-            <option value="" disabled>
-              Select a fictional identity
-            </option>
-            {personas.map((item) => (
-              <option key={item} value={item}>
-                {demoLabels[item]}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      }
-    />
+    <>
+      <ReferenceEnvironmentNotice />
+      {renderPublicRoute()}
+    </>
   );
 }
 

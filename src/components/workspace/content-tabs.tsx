@@ -10,11 +10,17 @@ export function ContentTabs({
   selected,
   onChange,
   label,
+  leading,
+  trailing,
+  sidebar,
 }: {
   tabs: readonly ContentTab[];
   selected: string;
   onChange: (id: string) => void;
   label: string;
+  leading?: ReactNode;
+  trailing?: ReactNode;
+  sidebar?: ReactNode;
 }) {
   const prefix = useId();
   const tabList = useRef<HTMLDivElement>(null);
@@ -64,47 +70,60 @@ export function ContentTabs({
   return (
     <div className="min-w-0">
       <div
-        ref={tabList}
-        role="tablist"
-        aria-label={label}
-        className="flex min-w-0 overflow-x-auto border-b border-border"
+        className={cn(
+          (leading || trailing) && "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border",
+        )}
       >
-        {tabs.map((tab, index) => (
-          <button
-            key={tab.id}
-            id={prefix + "-tab-" + index}
-            type="button"
-            role="tab"
-            data-guidance-id={tab.guidanceId}
-            aria-selected={index === active}
-            aria-controls={prefix + "-panel-" + index}
-            tabIndex={index === active ? 0 : -1}
-            onClick={() => onChange(tab.id)}
-            onKeyDown={(event) => handleKey(event, index)}
-            className={cn(
-              "min-h-11 shrink-0 border-b-2 px-3 py-2 text-sm font-medium v7-focus-boundary",
-              index === active
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      {tabs.map((tab, index) => (
+        {leading}
         <div
-          key={tab.id}
-          id={prefix + "-panel-" + index}
-          role="tabpanel"
-          aria-labelledby={prefix + "-tab-" + index}
-          tabIndex={index === active ? 0 : -1}
-          hidden={index !== active}
-          className="min-w-0 pt-4 v7-focus-unbordered"
+          ref={tabList}
+          role="tablist"
+          aria-label={label}
+          className={cn("flex min-w-0 overflow-x-auto", !(leading || trailing) && "border-b border-border")}
         >
-          {tab.content}
+          {tabs.map((tab, index) => (
+            <button
+              key={tab.id}
+              id={prefix + "-tab-" + index}
+              type="button"
+              role="tab"
+              data-guidance-id={tab.guidanceId}
+              aria-selected={index === active}
+              aria-controls={prefix + "-panel-" + index}
+              tabIndex={index === active ? 0 : -1}
+              onClick={() => onChange(tab.id)}
+              onKeyDown={(event) => handleKey(event, index)}
+              className={cn(
+                "min-h-11 shrink-0 border-b-2 px-3 py-2 text-sm font-medium v7-focus-boundary",
+                index === active
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
-      ))}
+        {trailing}
+      </div>
+      <div className={cn(sidebar && "grid min-w-0 gap-3 pt-3 lg:grid-cols-[13rem_minmax(0,1fr)]")}>
+        {sidebar}
+        <div className="min-w-0">
+          {tabs.map((tab, index) => (
+            <div
+              key={tab.id}
+              id={prefix + "-panel-" + index}
+              role="tabpanel"
+              aria-labelledby={prefix + "-tab-" + index}
+              tabIndex={index === active ? 0 : -1}
+              hidden={index !== active}
+              className={cn("min-w-0 v7-focus-unbordered", !sidebar && "pt-4")}
+            >
+              {tab.content}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

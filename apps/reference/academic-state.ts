@@ -147,7 +147,7 @@ export function academicGradeRows(record: AcademicRecord) {
     id: "secondary-" + item.id,
     title: item.title,
     className: "Secondary Academy",
-    detail: "Fictional academic assessment",
+    detail: "Academic assessment",
     releasedResult: grade.scores[item.id] + " / " + item.max,
   }));
 }
@@ -160,7 +160,7 @@ export function academicRecordRows(record: AcademicRecord, kind: "records" | "re
       id: snapshot.id,
       title: kind === "records" ? "Secondary Academy transcript" : "Secondary Academy report card",
       period: "December 2026",
-      detail: "Academic planning · Fictional reference record · Revision " + (index + 1),
+      detail: "Academic planning · Revision " + (index + 1),
       result: snapshot.result + "% · " + snapshot.credits + " example credits earned",
       status: current
         ? { label: kind === "records" ? "Issued" : "Released", tone: "success" as const }

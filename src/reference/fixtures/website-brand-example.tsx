@@ -195,7 +195,7 @@ export function WebsiteBrandExample({
       }
       onReturn={onReturn}
       onPublicPreview={onPublicPreview}
-      footnote="Saved fictional content rendered with the selected public-site design, palette, fonts and media. Not hosted or publicly accessible."
+      footnote="Preview of the saved content, layout, palette, fonts and media."
     />
   );
 }

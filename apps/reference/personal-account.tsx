@@ -76,7 +76,7 @@ const identities: Record<Persona, { name: string; role: string }> = {
   facilitation: { name: "Room facilitator", role: "Facilitator" },
   registrar: { name: "Registrar", role: "Enrollment operations" },
   siteHome: { name: "Site leader", role: "Site administration" },
-  shcuExecutive: { name: "Bishop Macklin (demo)", role: "SHCU executive sponsor" },
+  shcuExecutive: { name: "Bishop Macklin", role: "SHCU executive sponsor" },
   intelligence: { name: "National executive", role: "Intelligence and reporting" },
   platform: { name: "Platform administrator", role: "Platform operations" },
 };
@@ -639,7 +639,7 @@ export function AccountExperience({
       {section === "overview" ? null : section === "notifications" ? (
         <Panel
           title="Delivery preferences"
-          description="Choose channels for new nonessential notifications. Existing history is retained. External delivery, digest timing and quiet hours are demonstration preferences only."
+          description="Choose channels for new nonessential notifications. Existing history is retained. External delivery, digest timing and quiet hours are not yet active."
         >
           <Stack gap="relaxed">
             <RecordMatrix
@@ -709,7 +709,7 @@ export function AccountExperience({
         >
           <Stack gap="relaxed">
             {section === "personal" && (
-              <Panel title="Profile photo" description="This image stays in this demonstration browser.">
+              <Panel title="Profile photo" description="Manage your profile photo.">
                 <Stack>
                   <Avatar name={identity.name} photoSrc={draft.photo || undefined} size="profile" />
                   <FileSelectionField
@@ -943,16 +943,13 @@ export function AccountExperience({
         </form>
       ) : section === "security" ? (
         <>
-          <Notice>
-            Security actions below are simulated. They do not register credentials, send codes or change real account
-            access.
-          </Notice>
-          <Panel title="Sign-in methods" description="Review and manage your demonstration sign-in methods.">
+          <Notice>Security actions do not register credentials, send codes or change account access.</Notice>
+          <Panel title="Sign-in methods" description="Review and manage your sign-in methods.">
             <SettingsList>
               <RecordFacts
                 items={[
                   { label: "Account email", value: identity.email },
-                  { label: "Sign-in method", value: "Demo access code" },
+                  { label: "Sign-in method", value: "Access code" },
                 ]}
               />
               {["Passkey", "Two-step verification", "Recovery codes"].map((method) => {
@@ -965,7 +962,7 @@ export function AccountExperience({
                         {method}
                       </Typography>
                       <StatusBadge tone={enabled ? "success" : "neutral"}>
-                        {enabled ? "Configured in demo" : "Not configured"}
+                        {enabled ? "Configured" : "Not configured"}
                       </StatusBadge>
                     </Stack>
                     <Button
@@ -973,7 +970,7 @@ export function AccountExperience({
                       onClick={() =>
                         setConfirmation({
                           title: (enabled ? "Remove " : "Set up ") + method,
-                          description: "This changes only the demonstration state.",
+                          description: "Update this setting.",
                           action: () => updateExample(key, enabled ? "off" : "on"),
                           destructive: enabled,
                         })
@@ -1001,7 +998,7 @@ export function AccountExperience({
                   onClick={() =>
                     setConfirmation({
                       title: "End current session?",
-                      description: "You will return to demo sign-in.",
+                      description: "You will return to sign-in.",
                       action: onSignOut,
                     })
                   }
@@ -1015,7 +1012,7 @@ export function AccountExperience({
                     Example mobile device
                   </Typography>
                   <StatusBadge tone="neutral">
-                    {values["session:mobile"] === "revoked" ? "Signed out" : "Active demo session"}
+                    {values["session:mobile"] === "revoked" ? "Signed out" : "Active session"}
                   </StatusBadge>
                 </Stack>
                 <Button
@@ -1046,14 +1043,14 @@ export function AccountExperience({
                   { label: "Membership", value: "Reference persona" },
                 ]}
               />
-              <Notice>This demonstration workspace does not grant membership in a live organization.</Notice>
+              <Notice>Organization membership requires an authorized invitation.</Notice>
               <Button variant="outline" onClick={() => go(homeFor(persona))}>
                 Open current workspace
               </Button>
               {persona === "practice" && (
                 <Panel
                   title="Membership contexts"
-                  description="One demonstration identity can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."
+                  description="One account can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."
                 >
                   <Stack>
                     <RecordFacts
@@ -1099,7 +1096,7 @@ export function AccountExperience({
       ) : section === "integrations" ? (
         <Panel
           title="Connected applications"
-          description="Explore simulated connections. No external accounts are contacted."
+          description="Manage connected accounts. External services are not contacted."
         >
           <Grid columns={2}>
             {["Google", "Microsoft", "Zoom", "Calendar"].map((name) => {
@@ -1122,7 +1119,7 @@ export function AccountExperience({
                   onDisconnect={() =>
                     setConfirmation({
                       title: "Disconnect " + name,
-                      description: "Remove this simulated connection and its consent.",
+                      description: "Remove this connection and its consent.",
                       action: () => updateExample(key, "disconnected"),
                       destructive: true,
                     })
@@ -1135,7 +1132,7 @@ export function AccountExperience({
       ) : section === "billing" ? (
         <Panel title="Personal billing">
           <Stack>
-            <Notice>You have no payment methods, subscriptions or personal invoices in this demo.</Notice>
+            <Notice>You have no payment methods, subscriptions or personal invoices.</Notice>
             {persona === "practice" && destination("Practice earnings", routes.educatorEarnings.path)}
             {persona === "dashboard" && destination("Explore purchasing", routes.purchase.path)}
           </Stack>
@@ -1144,7 +1141,7 @@ export function AccountExperience({
         <Panel title="Your information">
           <Stack>
             <Typography as="p">
-              Export the preferences stored for this demonstration account. This does not request data from a service.
+              Export the preferences stored for your account. This does not request data from a service.
             </Typography>
             <Inline>
               <Button
@@ -1160,13 +1157,13 @@ export function AccountExperience({
                   setTimeout(() => URL.revokeObjectURL(url), 1000);
                 }}
               >
-                Export demo preferences
+                Export preferences
               </Button>
             </Inline>
             {(persona === "dashboard" || Object.hasOwn(state.personalLearning, persona)) && (
               <Panel
                 title="My learning data"
-                description="Export your own fictional learning history and available personal learning evidence."
+                description="Export your own learning history and available personal learning evidence."
               >
                 <Stack>
                   <Notice>
@@ -1215,7 +1212,7 @@ export function AccountExperience({
                     onClick={() =>
                       setConfirmation({
                         title: values.closure === "requested" ? "Cancel closure request?" : "Request account closure?",
-                        description: "This affects the demonstration state only.",
+                        description: "This updates your preferences.",
                         action: () =>
                           updateExample("closure", values.closure === "requested" ? "cancelled" : "requested"),
                         destructive: values.closure !== "requested",

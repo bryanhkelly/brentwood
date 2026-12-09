@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Stack, Surface, Typography, Panel, DashboardPanel, MetricCard } from "../../index";
+import { Stack, Surface, Typography, Panel, DashboardPanel, MetricCard, Label, Input } from "../../index";
 const meta = { title: "01 Foundations/Typography and elevation", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -9,6 +9,9 @@ export const TypeRoles: Story = {
     <Stack gap="relaxed">
       <Typography as="h1" variant="page">
         Page title
+      </Typography>
+      <Typography as="h2" variant="record">
+        Record title
       </Typography>
       <Typography as="h2" variant="section">
         Section heading
@@ -25,6 +28,9 @@ export const TypeRoles: Story = {
       <Typography as="p" variant="caption" tone="muted">
         Supporting information
       </Typography>
+      <Typography variant="label">Semantic label</Typography>
+      <Label htmlFor="typography-example">Native field label</Label>
+      <Input id="typography-example" />
       <Typography variant="metric">12,480</Typography>
       <Typography as="h3" variant="section">
         A level-three heading with section presentation
@@ -43,6 +49,14 @@ export const TypeRoles: Story = {
     await expect(parseFloat(page.fontSize) / parseFloat(a.fontSize)).toBeGreaterThanOrEqual(1.4);
     await expect(a.fontFamily).toBe(b.fontFamily);
     await expect(view.getComputedStyle(canvas.getByText("12,480")).fontVariantNumeric).toContain("tabular-nums");
+    const record = view.getComputedStyle(canvas.getByRole("heading", { level: 2, name: "Record title" }));
+    await expect(record.fontFamily).toBe(page.fontFamily);
+    const label = view.getComputedStyle(canvas.getByText("Semantic label"));
+    const nativeLabel = view.getComputedStyle(canvas.getByText("Native field label"));
+    for (const property of ["fontSize", "lineHeight", "fontFamily", "fontWeight"] as const) {
+      await expect(nativeLabel[property]).toBe(label[property]);
+    }
+    await expect(canvas.getByRole("textbox", { name: "Native field label" })).toBeVisible();
     const reading = view.getComputedStyle(canvas.getByText(/Reading content/));
     await expect(parseFloat(reading.lineHeight) / parseFloat(reading.fontSize)).toBeCloseTo(1.65);
   },

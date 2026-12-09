@@ -63,8 +63,8 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
   return (
     <Stack gap="relaxed">
       <Notice>
-        Fictional resource management. Enter only example text or example links. Verification is simulated; no files are
-        uploaded, provider access checked, or secrets retained.
+        Enter resource text or links. External verification is not enabled; no files are uploaded, provider access
+        checked, or secrets retained.
       </Notice>
       <Panel
         title="Document preparation"
@@ -115,7 +115,7 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
                   {row.state === "pending" && (
                     <>
                       <Button onClick={() => set(resolveResourceUpload(resources, "community", row.id, "verified"))}>
-                        Record simulated verification
+                        Record verification
                       </Button>
                       <Button
                         variant="outline"

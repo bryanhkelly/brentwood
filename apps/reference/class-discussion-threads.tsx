@@ -24,7 +24,7 @@ export function ClassDiscussionThreads({
     author: post.sender === "instructor" ? teacher : "Alex Morgan",
     authorHref: post.sender === "instructor" ? "#/people/teacher" : undefined,
     body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
-    timeLabel: "Demo session",
+    timeLabel: "Date unavailable",
     own: post.sender === "learner",
   }));
   return (
@@ -36,7 +36,7 @@ export function ClassDiscussionThreads({
         prompt: thread.posts[0]?.hiddenReason ? "Message hidden by a moderator." : (thread.posts[0]?.body ?? ""),
         author: teacher,
         authorHref: "#/people/teacher",
-        timeLabel: "Demo session",
+        timeLabel: "Date unavailable",
         replyCount: thread.posts.slice(1).filter((post) => !post.hiddenReason).length,
         locked: thread.locked,
       }))}

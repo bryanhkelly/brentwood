@@ -140,9 +140,12 @@
   color-scheme: light;
   /* Semantic layout roles share the four-pixel spacing scale. */
   --space-compact: 0.5rem;
-  --space-standard: 1rem;
-  --space-relaxed: 1.5rem;
-  --space-section: 2rem;
+  --space-standard-default: 1rem;
+  --space-standard: var(--space-standard-default);
+  --space-relaxed-default: 1.5rem;
+  --space-relaxed: var(--space-relaxed-default);
+  --space-section-default: 2rem;
+  --space-section: var(--space-section-default);
   --space-dashboard-block: 0.75rem;
   --space-dashboard-edge: var(--page-gutter);
   --grid-min-column: 16rem;
@@ -154,6 +157,8 @@
   --type-section-line: 1.15;
   --type-subheading-size: 1rem;
   --type-subheading-line: 1.5;
+  --type-label-size: 0.875rem;
+  --type-label-line: 1.25rem;
   --type-body-size: 0.875rem;
   --type-body-line: 1.5;
   --type-reading-size: 1rem;
@@ -173,14 +178,18 @@
   --icon-size-prominent: 1.5rem;
   --icon-size-display: 2rem;
   --control-height-compact: 2.25rem;
-  --control-height-standard: 2.5rem;
-  --control-height-comfortable: 2.75rem;
+  --control-height-standard-default: 2.5rem;
+  --control-height-standard: var(--control-height-standard-default);
+  --control-height-comfortable-default: 2.75rem;
+  --control-height-comfortable: var(--control-height-comfortable-default);
   /* Values the compact density maps "comfortable" onto; see [data-density]. */
   --control-height-standard-compact: 2.5rem;
   --table-cell-standard-compact: 0.5rem;
   --table-cell-compact: 0.25rem;
-  --table-cell-standard: 0.5rem;
-  --table-cell-comfortable: 0.75rem;
+  --table-cell-standard-default: 0.5rem;
+  --table-cell-standard: var(--table-cell-standard-default);
+  --table-cell-comfortable-default: 0.75rem;
+  --table-cell-comfortable: var(--table-cell-comfortable-default);
   --radius: 0px;
   --shell-pad: 1.5rem;
   /* Shell geometry: the sidebar brand block and the top bar share one height so
@@ -695,13 +704,13 @@
 }
 /* Standard density inside another density scope restores the :root values. */
 [data-density="standard"]:not(.v7-table) {
-  --control-height-standard: 2.5rem;
-  --control-height-comfortable: 2.75rem;
-  --table-cell-standard: 0.5rem;
-  --table-cell-comfortable: 0.75rem;
-  --space-standard: 1rem;
-  --space-relaxed: 1.5rem;
-  --space-section: 2rem;
+  --control-height-standard: var(--control-height-standard-default);
+  --control-height-comfortable: var(--control-height-comfortable-default);
+  --table-cell-standard: var(--table-cell-standard-default);
+  --table-cell-comfortable: var(--table-cell-comfortable-default);
+  --space-standard: var(--space-standard-default);
+  --space-relaxed: var(--space-relaxed-default);
+  --space-section: var(--space-section-default);
 }
 
 body {
@@ -838,15 +847,6 @@ body {
   text-transform: uppercase;
   color: var(--eyebrow-color);
 }
-.can-page-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: var(--type-page-size);
-  line-height: var(--type-page-line);
-  letter-spacing: -0.01em;
-  color: var(--foreground);
-  text-wrap: balance;
-}
 .can-workspace-header[data-appearance="dashboard"] :is(.can-eyebrow, .can-page-title) {
   color: var(--primary-foreground);
 }
@@ -906,11 +906,6 @@ body {
   .can-home-hero[data-wallpaper="true"] {
     background-image: none;
   }
-}
-.can-page-title[data-variant="record"] {
-  font-size: var(--type-record-size);
-  line-height: var(--type-record-line);
-  letter-spacing: 0;
 }
 /* Route-arrival focus is on a non-interactive heading, not an action. */
 .can-page-title[data-arrival-focus][tabindex="-1"]:focus {
@@ -1204,13 +1199,24 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.v7-type[data-type="page"] {
+.can-page-title,
+.v7-type[data-type="page"],
+.v7-type[data-type="record"] {
   font-family: var(--font-serif);
   font-size: var(--type-page-size);
   line-height: var(--type-page-line);
   font-weight: 400;
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+.can-page-title {
+  color: var(--foreground);
+}
+.can-page-title[data-variant="record"],
+.v7-type[data-type="record"] {
+  font-size: var(--type-record-size);
+  line-height: var(--type-record-line);
+  letter-spacing: 0;
 }
 .v7-type[data-type="section"] {
   font-family: var(--font-serif);
@@ -1223,6 +1229,12 @@ body {
   font-size: var(--type-subheading-size);
   line-height: var(--type-subheading-line);
   font-weight: 600;
+}
+.v7-type[data-type="label"] {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: 500;
 }
 .v7-type[data-type="body"] {
   font-family: var(--font-sans);

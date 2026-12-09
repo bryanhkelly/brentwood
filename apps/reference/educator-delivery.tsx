@@ -94,7 +94,7 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
         actions={<Link href={"#" + routes.publicEducator.path}>View instructor</Link>}
         notice={
           practice.tuition > 0 ? (
-            <Notice>Reference demonstration only. No payment details are collected and no money moves.</Notice>
+            <Notice>Payment processing is not enabled. No payment details are collected.</Notice>
           ) : undefined
         }
       />
@@ -102,9 +102,7 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
         open={confirm}
         title="Confirm simulated tuition payment"
         description={
-          "Record a fictional payment of " +
-          money(practice.tuition * 100) +
-          " and confirm enrollment. No money will be charged."
+          "Record a payment of " + money(practice.tuition * 100) + " and confirm enrollment. No money will be charged."
         }
         confirmLabel="Simulate payment"
         onClose={() => setConfirm(false)}

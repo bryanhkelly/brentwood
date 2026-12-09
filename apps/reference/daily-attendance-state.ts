@@ -33,7 +33,7 @@ export function initialDailyAttendance(): DailyAttendanceState {
       date: "2026-12-04",
       state: (["present", "late", "absent", "excused"] as const)[index]!,
       revision: 1,
-      evidence: "Fictional staff observation",
+      evidence: "Staff observation",
     })),
     excuses: [],
     notices: [],

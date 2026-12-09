@@ -112,8 +112,7 @@ export function EducatorCommerce({
       />
       <Stack gap="relaxed">
         <Notice>
-          Fictional reference demonstration. All offers, payments and settlements are browser-local simulations; no
-          legal contract or real payment is created.
+          Offers, payments and settlements are recorded here; no legal contract or real payment is created.
         </Notice>
         {operator && (
           <Field label="Host site">
@@ -409,7 +408,7 @@ export function EducatorCommerce({
               agreementTerms(pendingAgreement) +
               ". New proposals will use these terms."
             : settlement
-              ? "Record fictional allocations of " +
+              ? "Record allocations of " +
                 money(settlement.site) +
                 " to the site and " +
                 money(settlement.educator) +

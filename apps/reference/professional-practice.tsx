@@ -84,8 +84,8 @@ export function ProfessionalPractice({
   const clientName = (key: string) => serviceClients.find((item) => item.id === key)?.label ?? "Unknown client";
   const notice = (
     <Notice>
-      Fictional virtual professional services. Appointments, delivery, fees and settlements are simulated. No actual
-      booking, payment or legal agreement is created.
+      Appointments, delivery, fees and settlements are managed here. No external booking, payment or legal agreement is
+      created.
     </Notice>
   );
   if (id) {
@@ -204,7 +204,7 @@ export function ProfessionalPractice({
       onQueryChange={setQuery}
       filters={
         !provider && (
-          <Field label="Fictional client">
+          <Field label="Client">
             <Select value={client} onChange={(event) => setClient(event.target.value)}>
               {serviceClients.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -409,7 +409,7 @@ export function ProfessionalPractice({
             <RecordFacts
               items={[
                 { label: "Delivery format", value: "Virtual · two-hour appointment" },
-                { label: "Remaining fictional appointment slots", value: String(availableSlots(data, "").length) },
+                { label: "Remaining appointment slots", value: String(availableSlots(data, "").length) },
                 { label: "Scheduling", value: "Client selects an available slot after provider acceptance" },
               ]}
             />

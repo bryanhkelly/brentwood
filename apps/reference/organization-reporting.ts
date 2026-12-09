@@ -37,7 +37,7 @@ export function organizationReport(state: PilotState, id: string) {
     definition,
     path,
   });
-  const base = { title: "Organization intelligence", scope: organization.name + " · fictional records" };
+  const base = { title: "Organization intelligence", scope: organization.name };
   if (id === "shcu") {
     const { owned, participants, registrations, started, finished, capacity } = shcuParticipation(state);
     const evidence = aggregateParticipantEvidence(
@@ -52,13 +52,13 @@ export function organizationReport(state: PilotState, id: string) {
     );
     return {
       title: "SHCU executive intelligence",
-      scope: organization.name + " · synthetic demonstration only",
+      scope: organization.name,
       measures: [
         m(
           "reach",
           "Distinct learners enrolled",
           participants.length,
-          "Distinct represented fictional learner identities with an SHCU placement.",
+          "Distinct learner identities with an SHCU placement.",
         ),
         m(
           "registrations",
@@ -238,14 +238,14 @@ export function organizationReport(state: PilotState, id: string) {
               "report-cards",
               "Released report cards",
               Number(state.academicRecord.reportCard),
-              "Released fictional academic report cards.",
+              "Released academic report cards.",
               "/academic-records/demo-secondary",
             ),
             m(
               "transcripts",
               "Issued transcripts",
               Number(state.academicRecord.transcript),
-              "Separately issued fictional academic transcripts.",
+              "Separately issued academic transcripts.",
               "/academic-records/demo-secondary",
             ),
           ]

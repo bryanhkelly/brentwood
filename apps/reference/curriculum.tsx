@@ -70,7 +70,7 @@ export function CurriculumExperience({
             title="Course unavailable"
             actions={<Button onClick={() => go(libraryPath)}>Curriculum library</Button>}
           />
-          <Notice>That fictional course does not exist.</Notice>
+          <Notice>That course does not exist.</Notice>
         </PageFrame>
       );
     return (

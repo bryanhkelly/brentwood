@@ -30,7 +30,7 @@ type DemoState = {
 };
 const key = "brentwood-reference:system-announcements:v1";
 const audiences = [
-  ["all", "All demo users"],
+  ["all", "All users"],
   ["dashboard", "Learners"],
   ["family", "Guardians"],
   ["teaching", "Instructors"],
@@ -57,18 +57,23 @@ function lifecycle(item: Announcement, clock: number) {
   return "Active";
 }
 
+const referenceContext: Announcement = {
+  id: "reference-context",
+  audience: "all",
+  tone: "neutral",
+  title: "Reference environment",
+  description: "This workspace uses fictional data. Changes stay in this browser.",
+  dismissible: true,
+};
+
+/** The single environment disclosure for public and sign-in routes without the product shell. */
+export function ReferenceEnvironmentNotice() {
+  return <SystemAnnouncementChannel items={[referenceContext]} />;
+}
+
 function initial(): DemoState {
   return {
-    items: [
-      {
-        id: "reference-context",
-        audience: "all",
-        tone: "neutral",
-        title: "Reference environment",
-        description: "This workspace uses fictional data. Changes stay in this browser.",
-        dismissible: true,
-      },
-    ],
+    items: [referenceContext],
     hidden: {},
     acknowledged: {},
   };
@@ -182,7 +187,7 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
           <Panel title="Publish a system announcement">
             <Stack>
               <Typography as="p" variant="body">
-                Demo only. Broadcasts appear in the application shell, not the personal notification inbox.
+                Broadcasts appear in the application shell, not the personal notification inbox.
               </Typography>
               <Field label="Title">
                 <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} />
@@ -306,7 +311,7 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                       <Typography as="p">Expires: {new Date(item.expiresAt).toISOString()}</Typography>
                     )}
                     <Typography as="p" variant="caption" tone="muted">
-                      Demo personas acknowledged: {model.receiptCount(item, "acknowledged")} · Dismissed:{" "}
+                      Acknowledged: {model.receiptCount(item, "acknowledged")} · Dismissed:{" "}
                       {model.receiptCount(item, "hidden")}
                     </Typography>
                     {(model.lifecycle(item) === "Active" || model.lifecycle(item) === "Scheduled") && (

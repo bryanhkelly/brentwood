@@ -334,7 +334,7 @@ export function EducatorExperience({
                 <Stack>
                   <Typography as="p">
                     Discover sponsored opportunities and track your applications. No external funding or sponsor
-                    approval is confirmed in this demo.
+                    approval is confirmed.
                   </Typography>
                   <RecordFacts
                     columns={1}
@@ -372,7 +372,7 @@ export function EducatorExperience({
           <ActionDialog
             open={facultyEvidenceOpen}
             title="Faculty recruitment record"
-            description="Submitted fictional selection and orientation evidence for this site. It does not constitute employment, clearance or credential verification."
+            description="Submitted selection and orientation evidence for this site. It does not constitute employment, clearance or credential verification."
             confirmLabel="Close record"
             onConfirm={() => setFacultyEvidenceOpen(false)}
             onClose={() => setFacultyEvidenceOpen(false)}

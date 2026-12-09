@@ -56,7 +56,7 @@ export function ConferenceExperience({
     <>
       <CollaborationDirectoryPage
         kind="conferences"
-        context="Alex Morgan · AI & Digital Skills · Fictional records"
+        context="Alex Morgan · AI & Digital Skills"
         query={query}
         onQueryChange={setQuery}
         onOpen={select}

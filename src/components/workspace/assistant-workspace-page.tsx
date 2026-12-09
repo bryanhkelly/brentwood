@@ -555,7 +555,7 @@ function AssistantConversation({
       </ActionDialog>
       <ActionDialog
         title="Delete conversation"
-        description="This removes the saved conversation from this fictional account. It does not reverse any completed actions."
+        description="This removes the saved conversation from your account. It does not reverse any completed actions."
         open={deleteOpen}
         confirmLabel="Delete conversation"
         destructive

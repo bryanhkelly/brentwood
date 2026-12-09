@@ -888,7 +888,7 @@ export function credentialProjection(state: PilotState) {
             confirmed,
             id,
             offering.title,
-            id === "demo-ministry" ? "Fictional noncredit ministry certificate" : "Local digital-skills achievement",
+            id === "demo-ministry" ? "Noncredit ministry certificate" : "Local digital-skills achievement",
           )
         : [];
     }),
