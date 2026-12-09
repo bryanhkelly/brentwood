@@ -63,7 +63,12 @@ export function ContentTabs({
   }
   return (
     <div className="min-w-0">
-      <div ref={tabList} role="tablist" aria-label={label} className="flex min-w-0 overflow-x-auto border-b border-border">
+      <div
+        ref={tabList}
+        role="tablist"
+        aria-label={label}
+        className="flex min-w-0 overflow-x-auto border-b border-border"
+      >
         {tabs.map((tab, index) => (
           <button
             key={tab.id}
