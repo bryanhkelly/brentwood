@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import ts from "typescript";
 const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 // Verify only explicit semantic color contracts; this is not a source styling scanner.
 const hexTokens = (block) =>
@@ -196,23 +197,50 @@ test("focus uses one contiguous outline and preserves forced-colors visibility",
 
 // Explicit Typography consumers must use the role and weight contract, not utility overrides.
 // Analytics-owned files retain their separate migration ownership.
+function typographyUtilityOverrides(source, path = "fixture.tsx") {
+  const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const violations = [];
+  function visit(node) {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText(ast) === "Typography"
+    ) {
+      const classes = node.attributes.properties.find(
+        (property) => ts.isJsxAttribute(property) && property.name.getText(ast) === "className",
+      )?.initializer;
+      if (classes && ts.isStringLiteral(classes)) {
+        for (const value of classes.text.split(/\s+/)) {
+          if (
+            /(?:^|:)(?:font-(?:medium|semibold|bold|normal|serif|sans)|text-(?:xs|sm|base|lg|xl|[2-9]xl)|leading-.*)$/.test(
+              value,
+            )
+          ) {
+            violations.push(value);
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  return violations;
+}
+test("typography override detector accepts layout and rejects local size, weight and leading", () => {
+  assert.deepEqual(typographyUtilityOverrides('<Typography weight="strong" className="mt-2 block" />'), []);
+  assert.deepEqual(typographyUtilityOverrides('<Typography className="text-sm font-semibold md:leading-tight" />'), [
+    "text-sm",
+    "font-semibold",
+    "md:leading-tight",
+  ]);
+});
 test("non-analytics Typography consumers do not override font size, weight or leading", () => {
   const root = new URL("../src/components/", import.meta.url);
   const violations = [];
   for (const path of readdirSync(root, { recursive: true })) {
-    if (!path.endsWith(".tsx") || /\\.(?:stories|test)\\.tsx$/.test(path)) continue;
-    if (/workspace[\\\\/](?:report-|stat-card|geographic-evidence|intelligence-pages)/.test(path)) continue;
+    if (!path.endsWith(".tsx") || /\.(?:stories|test)\.tsx$/.test(path)) continue;
+    if (/workspace[\\/](?:report-|stat-card|geographic-evidence|intelligence-pages)/.test(path)) continue;
     const source = readFileSync(new URL(path, root), "utf8");
-    for (const match of source.matchAll(/<Typography\\b[\\s\\S]*?>/g)) {
-      const classes = /className="([^"]*)"/.exec(match[0])?.[1];
-      if (!classes) continue;
-      const overrides = classes.split(/\\s+/).filter((value) =>
-        /(?:^|:)(?:font-(?:medium|semibold|bold|normal|serif|sans)|text-(?:xs|sm|base|lg|xl|[2-9]xl)|leading-.*)$/.test(
-          value,
-        ),
-      );
-      if (overrides.length) violations.push(path + ": " + overrides.join(", "));
-    }
+    for (const value of typographyUtilityOverrides(source, path)) violations.push(path + ": " + value);
   }
   assert.deepEqual(violations, [], "Use canonical Typography roles and weight");
 });
