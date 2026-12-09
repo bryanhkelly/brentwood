@@ -9,17 +9,21 @@ export function ActionFooter({
   children,
   layout = "form",
   sticky = false,
+  mobilePersistent = false,
   className,
 }: {
   children: ReactNode;
   layout?: "form" | "dialog" | "inline" | "step";
   /** Opt in for long forms; caller must verify focus is not obscured. */
   sticky?: boolean;
+  /** Keep the same caller-owned primary action reachable on narrow screens. */
+  mobilePersistent?: boolean;
   className?: string;
 }) {
   return (
     <div
       data-action-footer={layout}
+      data-mobile-persistent-action={mobilePersistent && layout !== "dialog" ? "" : undefined}
       data-form-actions={layout === "form" ? "" : undefined}
       data-dialog-actions={layout === "dialog" ? "" : undefined}
       className={cn(

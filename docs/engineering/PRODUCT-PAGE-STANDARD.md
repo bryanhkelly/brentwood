@@ -44,6 +44,8 @@ Use one PersonProfilePage composition for all authorized person identities. Show
 
 The shared Grid mobilePaging option is for bounded browse collections, not transactional lists or full search results. On narrow screens it supports native scroll snapping, a visible next card and keyboard access; desktop remains a responsive grid. No automatic rotation. Shared ProductShell primary mobile destinations retain a More drawer and omit bottom navigation in account or immersive modes. Optional professional experience, education, credentials, publications and featured media sections render only authorized supplied content.
 
+Mobile discovery keeps search visible and moves provider/site/format controls to the shared sheet presentation. Changes use the same controlled filter state. Public registration uses the existing ActionFooter with a narrow-screen persistent action, never a second enrollment command. The owning page supplies actual event venue, date, time and audience; do not invent agendas or speakers.
+
 ## Profile information completeness
 
 Aliases for the same faculty identity must converge on the same profile composition and published data. Retain directory return context and the original role/affiliation gates. PersonProfilePage owns placement of expertise and factual context when substantive overview content exists. Organization, deployment, program and class overview previews inherit from their named record compositions; provide authorized row descriptions, identity art and facts rather than adding a parallel overview implementation. Never expose a roster as a public preview or treat private drafts as published information. Verify actual reference routes, not only Storybook fixtures.

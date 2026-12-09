@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import {
+  ActionFooter,
   Button,
   Checkbox,
   Field,
@@ -297,6 +298,13 @@ export function LearningActions({
   );
 }
 
+const mobileDiscoveryQuery = "(max-width: 639px)";
+function subscribeMobileDiscovery(callback: () => void) {
+  const media = window.matchMedia(mobileDiscoveryQuery);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
 export function LearningDiscovery({
   placements,
   saved,
@@ -326,6 +334,12 @@ export function LearningDiscovery({
   const [site, setSite] = useState("");
   const [institution, setInstitution] = useState("");
   const [format, setFormat] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const mobile = useSyncExternalStore(
+    subscribeMobileDiscovery,
+    () => window.matchMedia(mobileDiscoveryQuery).matches,
+    () => false,
+  );
   const filtered = !!(query.trim() || institution || site || format);
   const clearFilters = () => {
     setQuery("");
@@ -346,6 +360,40 @@ export function LearningDiscovery({
         publicInstitutions().some((item) => item.id === institution && item.name === offering.organization)) &&
       publicOfferingSearchText(offering).includes(query.trim().toLowerCase()),
   );
+  const scopeFilters = (
+    <>
+      <Field label="Providing institution">
+        <Select value={institution} onChange={(event) => setInstitution(event.target.value)}>
+          <option value="">All institutions</option>
+          {institutions.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label="Learning site">
+        <Select value={site} onChange={(event) => setSite(event.target.value)}>
+          <option value="">All available sites</option>
+          {sites.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label="Learning format">
+        <Select value={format} onChange={(event) => setFormat(event.target.value)}>
+          <option value="">All formats</option>
+          {formats.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+    </>
+  );
   return (
     <Panel title={title}>
       <Stack>
@@ -358,37 +406,28 @@ export function LearningDiscovery({
                 placeholder="Class, topic or instructor"
               />
             </Field>
-            <Field label="Providing institution">
-              <Select value={institution} onChange={(event) => setInstitution(event.target.value)}>
-                <option value="">All institutions</option>
-                {institutions.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Learning site">
-              <Select value={site} onChange={(event) => setSite(event.target.value)}>
-                <option value="">All available sites</option>
-                {sites.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Learning format">
-              <Select value={format} onChange={(event) => setFormat(event.target.value)}>
-                <option value="">All formats</option>
-                {formats.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            {!mobile && scopeFilters}
+            {mobile && (
+              <Button variant="outline" onClick={() => setFiltersOpen(true)}>
+                Filters
+              </Button>
+            )}
           </Grid>
+        )}
+        {searchable && mobile && (
+          <Modal open={filtersOpen} onClose={() => setFiltersOpen(false)} label="Learning filters" presentation="sheet">
+            <Panel title="Learning filters">
+              <Stack>
+                {scopeFilters}
+                <Inline justify="between">
+                  <Button variant="ghost" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                  <Button onClick={() => setFiltersOpen(false)}>Show {visible.length} results</Button>
+                </Inline>
+              </Stack>
+            </Panel>
+          </Modal>
         )}
         {searchable && (
           <Inline justify="between">
@@ -587,7 +626,9 @@ export function PublicLearningDetails({
                     },
                   ]}
                 />
-                <Inline>{registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}</Inline>
+                <ActionFooter layout="inline" mobilePersistent>
+                  {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
+                </ActionFooter>
                 <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
                 <Typography as="p" variant="caption" tone="muted">
                   Demo offering only. This class is not an actual announced event.
@@ -1222,11 +1263,26 @@ export function PublicEventDetails({
             />
           }
           main={
-            <Panel title="About this event">
-              <Typography as="p" variant="reading">
-                {event.description || "Event details have not been published."}
-              </Typography>
-            </Panel>
+            <Stack>
+              <Panel title="About this event">
+                <Typography as="p" variant="reading">
+                  {event.description || "Event details have not been published."}
+                </Typography>
+              </Panel>
+              <Panel title="Plan your visit">
+                <RecordFacts
+                  items={[
+                    { label: "Date", value: communityDateLabel(event.date, "long") },
+                    { label: "Time", value: communityTimeRange(event.start, event.end) },
+                    { label: "Venue", value: event.location },
+                    { label: "Audience", value: "Public community event" },
+                  ]}
+                />
+                <Typography as="p" tone="muted">
+                  Check registration availability and any published joining instructions before attending.
+                </Typography>
+              </Panel>
+            </Stack>
           }
           rail={
             <Panel title="Event registration">
@@ -1239,9 +1295,9 @@ export function PublicEventDetails({
                     { label: "Location", value: event.location },
                   ]}
                 />
-                <Inline>
+                <ActionFooter layout="inline" mobilePersistent>
                   <Button onClick={onContinue}>Sign in to register</Button>
-                </Inline>
+                </ActionFooter>
                 <Typography as="p" variant="caption" tone="muted">
                   Reference event. Sign in to see registration availability.
                 </Typography>

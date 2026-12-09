@@ -56,6 +56,8 @@ export function StudyGroupExample({
           facts: [
             { label: "Group type", value: "Study circle" },
             { label: "Membership", value: "Approval required" },
+            { label: "Learning approach", value: "Peer practice, discussion and review" },
+            { label: "Meeting cadence", value: "Weekly study sessions" },
           ],
           discussion: approved ? (
             <DiscussionExample group moderator={variant === "facilitator"} instructorHref={instructorHref} />

@@ -110,7 +110,15 @@ export function PersonProfilePage({
     </Panel>
   );
   const hasMainContent = !!(
-    profile.biography || profile.background?.length || profile.portfolio?.length || profile.connections?.length
+    profile.biography ||
+    profile.background?.length ||
+    profile.portfolio?.length ||
+    profile.connections?.length ||
+    profile.experience?.length ||
+    profile.education?.length ||
+    profile.credentials?.length ||
+    profile.publications?.length ||
+    profile.featuredMedia?.length
   );
   const hasRail = !!rail || (hasMainContent && !!(expertise || facts));
   const overview = (

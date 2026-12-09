@@ -126,6 +126,11 @@ const demoInstructor: PersonProfileData = {
     { label: "Office hours", value: "Next available Tuesday, 8:30 AM" },
     { label: "Response time", value: "Typically within 3 hours" },
   ],
+  experience: [{ label: "Teaching", value: "Logic and rhetoric instruction (illustrative)" }],
+  education: [{ label: "Field of study", value: "Philosophy (illustrative)" }],
+  credentials: [{ label: "Professional development", value: "Example teaching credential" }],
+  publications: [{ label: "Learning resource", value: "Guide to persuasive writing (illustrative)" }],
+  featuredMedia: [{ id: "intro", title: "Teaching introduction", description: "Illustrative media preview" }],
   portfolio: [
     {
       id: "logic",

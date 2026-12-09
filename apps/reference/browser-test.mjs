@@ -333,6 +333,20 @@ try {
       for (const hero of activityHeroes) {
         assert.ok(hero.aligned && hero.divider === 1 && hero.fits, persona + " " + label + " activity hero");
       }
+      if (persona === "teacher" && label === "mobile") {
+        const collection = page.getByRole("region", { name: "Assigned class cards" });
+        await collection.waitFor();
+        const dimensions = await collection.evaluate((element) => ({
+          width: element.clientWidth,
+          content: element.scrollWidth,
+          snap: getComputedStyle(element).scrollSnapType,
+        }));
+        assert.ok(dimensions.content > dimensions.width && dimensions.snap !== "none");
+        await collection.evaluate((element) => element.scrollBy({ left: element.clientWidth, behavior: "instant" }));
+        assert.ok(await collection.evaluate((element) => Math.abs(element.scrollLeft) > 0));
+        await collection.evaluate((element) => element.scrollTo({ left: 0, behavior: "instant" }));
+        await page.getByRole("navigation", { name: "Mobile primary destinations" }).waitFor();
+      }
       await verifySurface("home-consistency-" + persona + "-" + label);
     }
   }

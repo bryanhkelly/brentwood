@@ -1,0 +1,5 @@
+# Mobile discovery and registration — 2026-12-08
+
+Add shared Modal sheet presentation and ActionFooter mobilePersistent option; use these in discovery filters and public class/event registration. Keep one registration action, one filter state and mobile navigation offset. Enrich public event visit context and study-group learning context. Extend the existing teacher mobile home browser journey with collection overflow, scroll snap and navigation checks. Extend existing professional profile fixture for optional shared sections. No new exports by name, routes, dependencies or capture cases.
+
+Baseline `27b7aae`; source-level implementation only. CI and rendered acceptance still required; earlier formatter and public-site geometry failures are not resolved. Local npm/browser unavailable. Remaining: shared contextual dock sheet, reliable browser-back scroll restoration, fullscreen virtual-stage improvements, institutional composition consolidation, comprehensive per-profile visual acceptance, and approved source data for real professional qualifications/media. No manual deployment.
