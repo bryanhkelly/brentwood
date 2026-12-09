@@ -37,7 +37,7 @@ const audiences = {
   family: {
     title: "Family onboarding",
     detailLabel: "Student application preparation",
-    detail: "Record fictional application notes and document requirements for the reference household.",
+    detail: "Record application notes and document requirements for your household.",
     check: "Review application and required documents",
     submit: "Submit family preparation",
     next: [
@@ -49,7 +49,7 @@ const audiences = {
     title: "Student onboarding",
     detailLabel: "Learning goals and course choices",
     detail:
-      "Record your fictional learning goals. Actual course registration and account profile changes remain separate.",
+      "Record your learning goals. Actual course registration and account profile changes remain separate.",
     check: "Review profile and approved course choices",
     submit: "Submit learning preparation",
     next: [
@@ -60,7 +60,7 @@ const audiences = {
   staff: {
     title: "Staff onboarding",
     detailLabel: "Qualifications and preparation notes",
-    detail: "Record fictional preparation notes, not actual background clearance or qualification evidence.",
+    detail: "Record preparation notes. Clearance and qualification evidence require separate review.",
     check: "Review role responsibilities and qualification requirements",
     submit: "Submit staff preparation",
     next: [
@@ -117,7 +117,7 @@ export function LaunchOnboarding({
       />
       <Stack gap="relaxed">
         <Notice>
-          Demo preparation only. A draft or submitted preparation record does not grant access, approve qualifications
+          A draft or submitted preparation record does not grant access, approve qualifications
           or enroll a learner.
         </Notice>
         <Stack>
@@ -160,7 +160,7 @@ export function LaunchOnboarding({
             {step === 1 && (
               <Stack>
                 <Panel
-                  title={audience === "student" ? "Profile and course request" : "Fictional supporting evidence"}
+                  title={audience === "student" ? "Profile and course request" : "Supporting evidence"}
                   description="Select the reference sample records only. No real documents or personal data are uploaded."
                 >
                   <Stack gap="compact">
@@ -231,7 +231,7 @@ export function LaunchOnboarding({
       <ActionDialog
         open={confirm}
         title={config.submit}
-        description="Submit the saved fictional preparation revision, without creating an approval or registration."
+        description="Submit the saved preparation revision, without creating an approval or registration."
         confirmLabel="Confirm submission"
         onClose={() => setConfirm(false)}
         onConfirm={() => {
@@ -262,7 +262,7 @@ export function LaunchAudienceReview({
   return (
     <Panel
       title="Audience preparation review"
-      description="Review submitted fictional evidence only. Drafts remain separate from the site review."
+      description="Review submitted evidence only. Drafts remain separate from the site review."
     >
       <Stack gap="relaxed">
         {!submitted.length && (
