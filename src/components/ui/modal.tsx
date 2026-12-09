@@ -150,7 +150,8 @@ export function Modal({
         // The dialog box takes focus when nothing inside is focused first. It is a container,
         // not a control, so it gets no focus ring; its contents keep theirs.
         "m-auto w-[calc(100%_-_2rem)] max-w-xl max-h-[85dvh] overflow-y-auto border border-border bg-card p-0 text-foreground outline-none focus-visible:outline-none v7-elevation-overlay backdrop:bg-foreground/40",
-        presentation === "sheet" && "max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:m-0 max-sm:w-full max-sm:max-w-none",
+        presentation === "sheet" &&
+          "max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:m-0 max-sm:w-full max-sm:max-w-none",
         className,
       )}
     >

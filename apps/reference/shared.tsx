@@ -457,7 +457,7 @@ export function SharedExperience({
         preview: welcome.at(-1)?.body,
         time: "Dec 6",
         unread: welcomeUnread ? String(welcomeUnread) + " unread" : undefined,
-        kind: "private",
+        kind: "private" as const,
       },
       ...workspace.threads.map((row) => ({
         id: row.id,
@@ -540,6 +540,7 @@ export function SharedExperience({
                       "#" +
                       (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
                     messages,
+                    presentation: thread?.kind === "class_discussion" ? "reading" : "chat",
                     status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
                     actions: (
                       <>

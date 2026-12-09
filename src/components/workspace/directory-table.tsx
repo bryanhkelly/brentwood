@@ -177,8 +177,8 @@ export function DirectoryTable<T>({
       isEmpty={rows.length === 0 && !pagination && !configuration && !onSortOrderChange}
       empty={empty}
     >
-      <div className="mt-6 min-w-0 border border-border bg-card">
-        {configuration && <div className="border-b border-border p-4">{configuration}</div>}
+      <div className="mt-3 min-w-0 border border-border bg-card sm:mt-6">
+        {configuration && <div className="border-b border-border p-3 sm:p-4">{configuration}</div>}
         {onSortOrderChange && (
           <div className="flex justify-end border-b border-border px-4 py-2">
             <Button
@@ -346,7 +346,7 @@ export function DirectoryTable<T>({
             </TableBody>
           </Table>
         )}
-        {pagination && <div className="border-t border-border p-4">{pagination}</div>}
+        {pagination && <div className="border-t border-border p-3 sm:p-4">{pagination}</div>}
       </div>
     </QueryState>
   );

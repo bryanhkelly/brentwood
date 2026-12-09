@@ -156,8 +156,13 @@ export const ApplicantRecord: Story = {
     const heading = canvas.getByRole("heading", { name: "Avery Kelly" });
     const eyebrow = canvas.getByText("Admissions / APP-2026-1042");
     const portrait = canvas.getByRole("img", { name: "Avery Kelly: no profile photo" });
+    // Redundant record context is accessible, but must not consume visible header space.
+    await expect(eyebrow).toHaveClass("sr-only");
+    const subtitle = canvas.getByText("Valor Academy · Grade 9 · Application submitted October 29");
     const edge = getComputedStyle(heading).direction === "rtl" ? "right" : "left";
-    await expect(heading.getBoundingClientRect()[edge]).toBe(eyebrow.getBoundingClientRect()[edge]);
+    await expect(Math.abs(heading.getBoundingClientRect()[edge] - subtitle.getBoundingClientRect()[edge])).toBeLessThan(
+      1,
+    );
     await expect(heading).toHaveFocus();
     const style = heading.ownerDocument.defaultView!.getComputedStyle(heading);
     await expect(style.outlineStyle).toBe("none");

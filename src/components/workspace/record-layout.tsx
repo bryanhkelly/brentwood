@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { PageEyebrow, PageTitle } from "./page-frame";
+import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
 import { Grid, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -82,12 +82,12 @@ export function RecordHeader({
       )}
     >
       {breadcrumbs && (
-        <nav aria-label={strings.shell.breadcrumb} className="mb-4 text-xs text-muted-foreground">
+        <nav aria-label={strings.shell.breadcrumb} className="mb-2 text-xs text-muted-foreground sm:mb-4">
           {breadcrumbs}
         </nav>
       )}
       {presentation === "profile" && coverImageSrc && (
-        <div className="mb-6 overflow-hidden border border-border bg-muted">
+        <div className="mb-3 overflow-hidden border border-border bg-muted sm:mb-6">
           <img
             src={coverImageSrc}
             alt=""
@@ -100,7 +100,7 @@ export function RecordHeader({
       )}
       <div
         className={cn(
-          "flex min-w-0 flex-wrap items-start gap-4 sm:gap-6",
+          "flex min-w-0 flex-wrap items-start gap-3 sm:gap-6",
           presentation === "compact" && "sm:flex-nowrap",
         )}
       >
@@ -133,7 +133,7 @@ export function RecordHeader({
           </div>
         )}
         <div className="min-w-0 flex-1 basis-40 wrap-break-word">
-          {eyebrow && <PageEyebrow className="mb-2">{eyebrow}</PageEyebrow>}
+          {eyebrow && <span className="sr-only">{eyebrow}</span>}
           <PageTitle
             ref={titleRef}
             id={titleId}
@@ -327,6 +327,9 @@ type EntityCardBaseProps = {
   /** Secondary commands, separate from the primary action in the footer. */
   headerActions?: React.ReactNode;
   coverImageSrc?: string;
+  /** Media cards preserve a standard visual area; banners retain the compact institutional treatment. */
+  coverPresentation?: "banner" | "media";
+  coverImageFit?: "cover" | "contain";
   /** Entity-specific visual artwork, independent of the surrounding card chrome. */
   visual?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
@@ -369,7 +372,7 @@ export function EntityCard(props: EntityCardProps) {
       </>
     );
     const cardClassName = cn(
-      "group flex min-w-0 max-w-sm items-start gap-3 border border-border/70 bg-card p-4 transition-colors hover:border-primary v7-focus-boundary",
+      "group flex min-w-0 w-full items-start gap-3 border border-border/70 bg-card p-4 transition-colors hover:border-primary v7-focus-boundary",
       className,
     );
     if (props.renderLink) return props.renderLink({ className: cardClassName, children: body });
@@ -393,7 +396,15 @@ export function EntityCard(props: EntityCardProps) {
     const body = (
       <>
         {props.coverImageSrc && (
-          <img src={props.coverImageSrc} alt="" className="aspect-[3/1] w-full border-b border-border object-cover" />
+          <img
+            src={props.coverImageSrc}
+            alt=""
+            className={cn(
+              "w-full border-b border-border bg-muted",
+              props.coverPresentation === "media" ? "aspect-video" : "aspect-[3/1]",
+              props.coverImageFit === "contain" ? "object-contain" : "object-cover",
+            )}
+          />
         )}
         {props.visual && (
           <div className="flex justify-center border-b border-border/70 bg-muted/30 px-4 py-5">{props.visual}</div>

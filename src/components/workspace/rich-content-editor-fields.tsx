@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import type { ContentBlock, ContentBlockKind, RichContentEditorProps } from "./rich-content-model";
+import type { ContentBlock, ContentBlockKind, ContentInlineMark, RichContentEditorProps } from "./rich-content-model";
 import type { BrentwoodStrings } from "../ui/provider";
 import type { Button } from "../ui/button";
 import type { Field } from "../ui/field";
@@ -23,6 +23,41 @@ type EditorControls = {
   kinds: typeof kinds;
   safeLink: typeof safeLink;
 };
+
+/** Preserve formatting outside a text edit and within a formatted passage. */
+function marksAfterEdit(block: ContentBlock, text: string): ContentInlineMark[] {
+  const old = block.text;
+  let start = 0;
+  while (start < Math.min(old.length, text.length) && old[start] === text[start]) start++;
+  let oldEnd = old.length;
+  let newEnd = text.length;
+  while (oldEnd > start && newEnd > start && old[oldEnd - 1] === text[newEnd - 1]) {
+    oldEnd--;
+    newEnd--;
+  }
+  const delta = newEnd - oldEnd;
+  return (block.marks ?? []).flatMap((mark) => {
+    if (mark.start < 0 || mark.end <= mark.start || old.slice(mark.start, mark.end) !== mark.quote) return [];
+    let from = mark.start;
+    let to = mark.end;
+    if (to <= start) {
+      // Before the edited range.
+    } else if (from >= oldEnd) {
+      from += delta;
+      to += delta;
+    } else if (from <= start && to >= oldEnd) {
+      to += delta;
+    } else if (from < start) {
+      to = start;
+    } else if (to > oldEnd) {
+      from = newEnd;
+      to += delta;
+    } else {
+      return [];
+    }
+    return to > from ? [{ ...mark, start: from, end: to, quote: text.slice(from, to) }] : [];
+  });
+}
 
 /** Controlled block editor. The owner supplies IDs, persistence, validation and publication. */
 export default function RichContentEditorFields({
@@ -195,7 +230,8 @@ export default function RichContentEditorFields({
                   rows={3}
                   onChange={(event) => {
                     setSelection(null);
-                    update(block.id, { text: event.target.value, marks: [] });
+                    const text = event.target.value;
+                    update(block.id, { text, marks: marksAfterEdit(block, text) });
                   }}
                   onSelect={(event) => capture(block.id, event.currentTarget)}
                   onKeyUp={(event) => capture(block.id, event.currentTarget)}

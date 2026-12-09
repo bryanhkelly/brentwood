@@ -39,7 +39,7 @@ export function PanelFrame({
     >
       <header
         className={cn(
-          "flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-border/70 px-4 py-4 sm:px-5",
+          "flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-border/70 px-3 py-3 sm:gap-3 sm:px-5 sm:py-4",
           !dashboard && "sm:py-5",
         )}
       >
@@ -55,7 +55,7 @@ export function PanelFrame({
         </div>
         {actions && <Inline className={dashboard ? "max-w-full text-sm" : "max-w-full"}>{actions}</Inline>}
       </header>
-      <div className={dashboard ? "min-w-0 p-4 sm:p-5" : "min-w-0 p-4 sm:p-6"}>{children}</div>
+      <div className={dashboard ? "min-w-0 p-3 sm:p-5" : "min-w-0 p-3 sm:p-6"}>{children}</div>
     </section>
   );
 }

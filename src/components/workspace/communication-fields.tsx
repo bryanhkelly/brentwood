@@ -1,4 +1,6 @@
 import { Link } from "../ui/link";
+import { ArrowUp } from "lucide-react";
+import { cn } from "../../lib/utils";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -77,6 +79,7 @@ export function MessageComposer({
   const sendLabel = sendLabelProp ?? strings.communication.send;
   const label = labelProp ?? strings.communication.compose;
   const locked = disabled || state.kind === "sending";
+  const reply = compact && !recipients && !showSubject;
   return (
     <form
       aria-label={label}
@@ -86,8 +89,12 @@ export function MessageComposer({
         if (!locked && canSend && value.body.trim()) onSend();
       }}
     >
-      <Stack>
-        {state.kind === "failed" && <Notice tone="danger">{state.message}</Notice>}
+      <div className={cn("min-w-0", reply ? "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2" : "space-y-3")}>
+        {state.kind === "failed" && (
+          <Notice tone="danger" className={reply ? "col-span-full" : undefined}>
+            {state.message}
+          </Notice>
+        )}
         <fieldset
           disabled={locked}
           className="min-w-0 space-y-3"
@@ -114,6 +121,7 @@ export function MessageComposer({
           <Field label={strings.communication.message} error={bodyError} required visuallyHiddenLabel={compact}>
             <Textarea
               rows={compact ? 2 : 5}
+              className={reply ? "min-h-11 max-h-40 resize-y" : undefined}
               placeholder={compact ? strings.communication.message : undefined}
               value={value.body}
               onChange={(event) => onChange({ ...value, body: event.target.value })}
@@ -121,17 +129,30 @@ export function MessageComposer({
           </Field>
           {attachments}
         </fieldset>
-        <ActionFooter>
+        <ActionFooter layout={reply ? "inline" : "form"} className={reply ? "mt-0 self-end" : undefined}>
           <Button
             type="submit"
+            size={reply && state.kind !== "failed" ? "icon" : "default"}
+            aria-label={
+              state.kind === "failed"
+                ? "Retry send"
+                : state.kind === "sending"
+                  ? strings.communication.sending
+                  : sendLabel
+            }
+            title={reply && state.kind === "editing" ? sendLabel : undefined}
             disabled={locked || !canSend || !value.body.trim()}
             loading={state.kind === "sending"}
-            loadingLabel={strings.communication.sending}
+            loadingLabel={reply ? undefined : strings.communication.sending}
           >
-            {state.kind === "failed" ? "Retry send" : sendLabel}
+            {state.kind === "failed"
+              ? "Retry send"
+              : reply
+                ? state.kind !== "sending" && <ArrowUp aria-hidden="true" />
+                : sendLabel}
           </Button>
         </ActionFooter>
-      </Stack>
+      </div>
     </form>
   );
 }
@@ -162,7 +183,7 @@ export function ConversationThread({
   onRetry?: (id: string) => void;
   attachmentActions?: AttachmentActions;
   disabled?: boolean;
-  presentation?: "cards" | "reading";
+  presentation?: "cards" | "reading" | "chat";
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.communication.history;
@@ -178,24 +199,28 @@ export function ConversationThread({
           {messages.map((message) => (
             <li key={message.id} className="min-w-0">
               <Surface
-                tone={presentation === "reading" ? "plain" : message.own ? "subtle" : "panel"}
-                padding="standard"
+                tone={presentation === "cards" ? (message.own ? "subtle" : "panel") : "plain"}
+                padding={presentation === "chat" ? "none" : "standard"}
+                className={
+                  presentation === "chat" ? cn("w-fit max-w-[90%] sm:max-w-[80%]", message.own && "ms-auto") : undefined
+                }
               >
                 <Stack gap="compact">
                   <div className="flex min-w-0 items-start gap-3">
-                    {message.authorHref ? (
-                      <Link
-                        variant="entity"
-                        href={message.authorHref}
-                        aria-label={"View profile for " + message.author}
-                      >
+                    {presentation !== "chat" &&
+                      (message.authorHref ? (
+                        <Link
+                          variant="entity"
+                          href={message.authorHref}
+                          aria-label={"View profile for " + message.author}
+                        >
+                          <Avatar name={message.author} />
+                        </Link>
+                      ) : (
                         <Avatar name={message.author} />
-                      </Link>
-                    ) : (
-                      <Avatar name={message.author} />
-                    )}
+                      ))}
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      <Typography as="p" variant="subheading">
+                      <Typography as="p" variant={presentation === "chat" ? "caption" : "subheading"}>
                         {message.authorHref ? (
                           <Link variant="entity" href={message.authorHref}>
                             {message.author}
@@ -214,7 +239,15 @@ export function ConversationThread({
                       {message.subject}
                     </Typography>
                   )}
-                  <Typography as="p" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  <Typography
+                    as="p"
+                    tone={presentation === "chat" ? "inherit" : "default"}
+                    className={cn(
+                      "whitespace-pre-wrap [overflow-wrap:anywhere]",
+                      presentation === "chat" && "rounded-lg px-3 py-2",
+                      presentation === "chat" && (message.own ? "bg-primary text-primary-foreground" : "bg-muted"),
+                    )}
+                  >
                     {message.body}
                   </Typography>
                   {!!message.attachments?.length && (

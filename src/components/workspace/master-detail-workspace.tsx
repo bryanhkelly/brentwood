@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/provider";
@@ -38,6 +38,35 @@ export function MasterDetailWorkspace({
   className?: string;
 }) {
   const { strings } = useBrentwood();
+  const detailPane = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const pane = detailPane.current;
+    if (!pane || presentation !== "conversation" || mobileMode !== "detail") return;
+    const shell = pane.closest("[data-product-shell]");
+    const mobile = window.matchMedia("(max-width: 767px)");
+    function measure() {
+      if (!pane || !mobile.matches || !pane.getClientRects().length) return;
+      const top = pane.getBoundingClientRect().top + window.scrollY;
+      const nav = shell?.querySelector("[data-mobile-bottom-navigation]");
+      const reserve = nav?.getBoundingClientRect().height ?? 0;
+      const viewport = window.visualViewport?.height ?? window.innerHeight;
+      pane.style.setProperty("--conversation-available-height", `${Math.max(0, viewport - top - reserve - 2)}px`);
+    }
+    const observer = new ResizeObserver(measure);
+    if (shell) observer.observe(shell);
+    observer.observe(document.documentElement);
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    mobile.addEventListener("change", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+      mobile.removeEventListener("change", measure);
+      pane.style.removeProperty("--conversation-available-height");
+    };
+  }, [mobileMode, presentation]);
   return (
     <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
       {presentation !== "conversation" && (
@@ -62,7 +91,7 @@ export function MasterDetailWorkspace({
         className={cn(
           "grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]",
           navigation && "lg:grid-cols-[minmax(10rem,13rem)_minmax(17rem,22rem)_minmax(0,1fr)]",
-          presentation === "conversation" && "min-h-[65dvh] md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
+          presentation === "conversation" && "md:h-[75dvh] md:min-h-0 md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
         )}
       >
         {navigation && (
@@ -81,17 +110,19 @@ export function MasterDetailWorkspace({
           className={cn(
             "min-w-0 border-b border-border md:block md:border-b-0 md:border-e",
             mobileMode === "detail" && "hidden",
-            presentation === "conversation" && "md:max-h-[75dvh] md:overflow-y-auto",
+            presentation === "conversation" && "md:min-h-0 md:overflow-y-auto",
           )}
         >
           {list}
         </section>
         <section
+          ref={detailPane}
           aria-label={strings.records.selectedDetails}
           className={cn(
             "min-w-0 md:block",
             mobileMode === "list" && "hidden",
-            presentation === "conversation" && "md:max-h-[75dvh] md:overflow-y-auto",
+            presentation === "conversation" &&
+              "h-[max(12rem,var(--conversation-available-height,60dvh))] md:h-full md:min-h-0 md:overflow-hidden",
           )}
         >
           {detail}

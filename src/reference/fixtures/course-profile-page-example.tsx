@@ -75,7 +75,9 @@ export function CourseExample({ manage = true }: { manage?: boolean }) {
             ),
             assets: (
               <Panel title="Resources and rights">
-                <p>Reference curriculum exercises and practice materials. No external license is granted by this demo.</p>
+                <p>
+                  Reference curriculum exercises and practice materials. No external license is granted by this demo.
+                </p>
               </Panel>
             ),
             reviews: manage ? (

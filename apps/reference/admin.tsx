@@ -4,6 +4,7 @@ import { programProfiles } from "./program-plan-state";
 import {
   Button,
   Link,
+  DropdownMenu,
   ActionDialog,
   Input,
   ColumnConfiguration,
@@ -1644,19 +1645,26 @@ export function AdminExperience({
           context={site}
           actions={
             <Inline>
-              <Button variant="outline" onClick={() => go(policyPath)}>
-                {policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings"}
-              </Button>
-              <Button variant="outline" onClick={() => go(onboardingPaths.enrollmentReview)}>
+              <Link href={"#" + onboardingPaths.enrollmentReview} variant="standalone">
                 Review onboarding
-              </Button>
-              {demoOfferings
-                .filter((offering) => offering.admission === "application")
-                .map((offering) => (
-                  <Button key={offering.id} variant="outline" onClick={() => go("/enrollments/" + offering.id)}>
-                    {offering.organization} admissions
-                  </Button>
-                ))}
+              </Link>
+              <DropdownMenu
+                label="Enrollment options"
+                appearance="ghost"
+                items={[
+                  {
+                    id: policyPath,
+                    label: policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings",
+                  },
+                  ...demoOfferings
+                    .filter((offering) => offering.admission === "application")
+                    .map((offering) => ({
+                      id: "/enrollments/" + offering.id,
+                      label: offering.organization + " admissions",
+                    })),
+                ]}
+                onSelect={go}
+              />
             </Inline>
           }
           selectedView={view}

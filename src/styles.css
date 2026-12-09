@@ -782,6 +782,12 @@ body {
   margin-bottom: 1.25rem;
   padding-bottom: 1.1rem;
 }
+@media (max-width: 639px) {
+  .can-workspace-header {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
 .can-page {
   min-height: 100dvh;
   min-width: 0;
@@ -1155,6 +1161,7 @@ body {
     padding-block-end: calc(var(--page-pad-bottom) + 5rem);
   }
   [data-mobile-navigation-active] {
+    --mobile-navigation-reserve: calc(4rem + env(safe-area-inset-bottom, 0px));
     padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 }

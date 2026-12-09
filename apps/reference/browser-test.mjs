@@ -57,19 +57,25 @@ try {
     assert.equal(await page.locator("[data-product-shell]").count(), shell ? 1 : 0);
     assert.equal(await page.getByRole("main").count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    const frame = page.getByRole("main");
-    if (await frame.evaluate((element) => element.classList.contains("can-page"))) {
-      const geometry = await frame.evaluate((main) => {
-        const style = getComputedStyle(main);
-        const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-        return {
-          edge: window.innerWidth < 640 ? 0.75 * rem : rem,
-          padding: [style.paddingTop, style.paddingLeft, style.paddingRight].map(Number.parseFloat),
-        };
-      });
+    await page.evaluate(() => document.fonts.ready);
+    // Route transitions can detach the previously located main before computed styles are read.
+    // Wait for a connected, rendered landmark with resolved geometry; still enforce the exact gutter.
+    const geometryHandle = await page.waitForFunction(() => {
+      const main = document.querySelector("main");
+      if (!main?.isConnected || !main.getClientRects().length) return false;
+      if (!main.classList.contains("can-page")) return { applies: false };
+      const style = getComputedStyle(main);
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const padding = [style.paddingTop, style.paddingLeft, style.paddingRight].map(Number.parseFloat);
+      if (!Number.isFinite(rem) || !padding.every(Number.isFinite)) return false;
+      return { applies: true, edge: window.innerWidth < 640 ? 0.75 * rem : rem, padding };
+    });
+    const geometry = await geometryHandle.jsonValue();
+    await geometryHandle.dispose();
+    if (geometry.applies) {
       assert.ok(
         geometry.padding.every((padding) => Math.abs(padding - geometry.edge) < 0.5),
-        name + " shared page edges",
+        name + " shared page edges: " + JSON.stringify(geometry),
       );
     }
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -1200,6 +1206,33 @@ try {
       await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
     await verifySurface(name);
   }
+  // Mobile correspondence: enter the authorized learner workspace before opening the inbox.
+  await resetFixture();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin + "/#/messages");
+  await page.locator('[data-conversation-id="welcome"] button').click();
+  const reply = page.getByRole("textbox", { name: /^Message(?:\s|$)/ });
+  await reply.waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await verifySurface("mobile-private-conversation");
+  const replyBox = await reply.boundingBox();
+  const bottomNav = await page.getByRole("navigation", { name: "Mobile primary destinations" }).boundingBox();
+  const sendBox = await page.getByRole("button", { name: "Send message", exact: true }).boundingBox();
+  assert.ok(
+    replyBox &&
+      sendBox &&
+      replyBox.y >= 0 &&
+      Math.max(replyBox.y + replyBox.height, sendBox.y + sendBox.height) <= (bottomNav?.y ?? 844),
+    "Mobile composer clearance: " + JSON.stringify({ replyBox, sendBox, bottomNav }),
+  );
+  await page.getByRole("button", { name: "Back to conversations" }).click();
+  await page.locator('[data-conversation-id="welcome"] button').waitFor();
+  await page.goto(origin + "/#/calendar");
+  await page.getByRole("tab", { name: "Agenda", selected: true }).waitFor();
+  await page.getByRole("tab", { name: "Month" }).click();
+  await page.reload();
+  await page.getByRole("tab", { name: "Month", selected: true }).waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
   // Calendar quick preview and scoped record round trip use the same canonical record.
   await page.goto(origin + "/#/teaching");
   await page.goto(origin + "/#/calendar?date=2026-12-09&scope=class");
@@ -1553,6 +1586,12 @@ try {
   await page.getByText("Four-session workshop", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Configure local deployment" }).click();
   await page.getByRole("button", { name: "Return to Launch Studio" }).click();
+  // The canonical return goes to conversational Launch Studio. Exercise the retained
+  // operational authorization route explicitly instead of expecting legacy stages there.
+  await page.waitForURL("**/#/organizations/community/sites/center/launch");
+  await page.getByRole("link", { name: "Opening", exact: true }).click();
+  await page.getByRole("link", { name: "Review operational authorization" }).click();
+  await page.waitForURL("**/launch?legacy=1");
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
   await page.getByRole("button", { name: "Request content preparation" }).click();
   await page.getByRole("button", { name: "Observe example processing" }).click();
@@ -2011,7 +2050,10 @@ try {
   assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "underline");
   await learnerLink.click();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
-  await page.getByRole("region", { name: "Teaching and learning portfolio" }).getByRole("link", { name: "AI & Digital Skills" }).waitFor();
+  await page
+    .getByRole("region", { name: "Teaching and learning portfolio" })
+    .getByRole("link", { name: "AI & Digital Skills" })
+    .waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
   await page.getByRole("main").getByRole("link", { name: "People", exact: true }).click();
@@ -2042,14 +2084,14 @@ try {
   await page.waitForURL("**/#/teaching/classes/**");
   // A shared report route must preserve the home persona rather than redirecting to an executive scope.
   for (const [home, scope] of [
-    ["/", "My learning intelligence"],
-    ["/family", "Family intelligence"],
-    ["/teaching", "Teaching intelligence"],
-    ["/teaching/practice", "Practice intelligence"],
-    ["/facilitation", "Room intelligence"],
-    ["/registrar", "Enrollment intelligence"],
-    ["/site-overview", "Site intelligence"],
-    ["/platform/accounts", "Platform intelligence"],
+    ["/", "Alex Morgan · own learning"],
+    ["/family", "Morgan family · authorized students"],
+    ["/teaching", "Assigned teaching portfolio"],
+    ["/teaching/practice", "Independent educator · own offerings"],
+    ["/facilitation", "Assigned physical room"],
+    ["/registrar", "· pilot enrollment"],
+    ["/site-overview", "· local learning"],
+    ["/platform/accounts", "Reference role-grant registry"],
   ]) {
     await page.goto(origin + "/#" + home);
     await page.locator(".can-home-hero").waitFor();
@@ -2061,7 +2103,8 @@ try {
       await page.getByRole("link", { name: "View reporting", exact: true }).click();
     }
     await page.getByRole("heading", { name: "Reporting & Intelligence", exact: true }).waitFor();
-    await page.getByText(scope, { exact: true }).waitFor();
+    // The shared page header no longer renders decorative eyebrows. Verify actual visible scope instead.
+    await page.getByRole("main").locator("header").getByText(scope, { exact: false }).first().waitFor();
   }
   // National initiative: registration, learning, persistence and executive reconciliation.
   await page.goto(origin + "/#/register/demo-leadership");
