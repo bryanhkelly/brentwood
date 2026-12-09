@@ -782,6 +782,12 @@ body {
   margin-bottom: 1.25rem;
   padding-bottom: 1.1rem;
 }
+@media (max-width: 639px) {
+  .can-workspace-header {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
 .can-page {
   min-height: 100dvh;
   min-width: 0;
