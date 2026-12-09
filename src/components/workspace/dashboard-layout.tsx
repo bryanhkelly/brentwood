@@ -126,7 +126,10 @@ export function DashboardShortcut({
             <span className="block text-sm font-semibold leading-5">{title}</span>
             {description && <span className="mt-0.5 block text-xs leading-4 text-muted-foreground">{description}</span>}
           </span>
-          <span className="shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true">
+          <span
+            className="shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+            aria-hidden="true"
+          >
             →
           </span>
         </>,

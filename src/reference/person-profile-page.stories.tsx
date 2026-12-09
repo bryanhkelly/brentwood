@@ -128,7 +128,8 @@ const demoInstructor: PersonProfileData = {
   ],
   portfolio: [
     { id: "logic", title: "Logic II", detail: "Propositional and modal logic · Instructor-led", openAllowed: true },
-    { id: "rhetoric", title: "Rhetoric seminar", detail: "Classical persuasion · Instructor-led" },
+    { id: "rhetoric", title: "Rhetoric seminar", detail: "Classical persuasion · Instructor-led", href: "#restricted" },
+    { id: "composition", title: "Composition workshop", openAllowed: true, href: "#composition" },
   ],
 };
 
@@ -161,6 +162,10 @@ export const InstructorPortfolio: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("12+ years")).toBeVisible();
     await expect(canvas.getByText("96", { exact: true })).toBeVisible();
+    const portfolio = within(canvas.getByRole("region", { name: "Teaching and learning portfolio" }));
+    await expect(portfolio.getAllByRole("article")).toHaveLength(3);
+    await expect(portfolio.getByRole("link", { name: "Composition workshop" })).toHaveAttribute("href", "#composition");
+    await expect(portfolio.queryByRole("link", { name: "Rhetoric seminar" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Schedule meeting" }));
     await expect(canvas.getByRole("dialog", { name: "Meeting availability" })).toBeVisible();
     await userEvent.keyboard("{Escape}");

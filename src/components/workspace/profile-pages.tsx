@@ -1,4 +1,3 @@
-import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -11,7 +10,7 @@ import { ContentTabs, type ContentTab } from "./content-tabs";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
+import { EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type PersonProfileData = {
@@ -81,7 +80,7 @@ export function PersonProfilePage({
     <Stack gap="relaxed">
       {profile.biography && (
         <Panel title="About">
-          <Typography as="p" variant="reading" className="whitespace-pre-wrap">
+          <Typography as="p" variant="reading" className="max-w-prose wrap-break-word whitespace-pre-wrap">
             {profile.biography}
           </Typography>
         </Panel>
@@ -90,7 +89,7 @@ export function PersonProfilePage({
         <Panel title="Areas of expertise">
           <Inline>
             {profile.expertise.map((topic, index) => (
-              <span key={index} className="border border-border bg-muted px-3 py-2 text-sm">
+              <span key={index} className="min-w-0 max-w-full wrap-break-word border border-border bg-muted px-3 py-2 text-sm">
                 {topic}
               </span>
             ))}
@@ -104,33 +103,25 @@ export function PersonProfilePage({
       )}
       {!!profile.portfolio?.length && (
         <Panel title="Teaching and learning portfolio">
-          <Stack>
+          <Grid columns={2}>
             {profile.portfolio.map((item) => (
-              <Inline key={item.id} justify="between">
-                <Stack gap="compact" className="min-w-0">
-                  <Typography as="h3" variant="subheading">
-                    {item.openAllowed && item.href ? (
-                      <Link variant="entity" href={item.href}>
-                        {item.title}
-                      </Link>
-                    ) : (
-                      item.title
-                    )}
-                  </Typography>
-                  {item.detail && (
-                    <Typography as="p" variant="caption" tone="muted">
-                      {item.detail}
-                    </Typography>
-                  )}
-                </Stack>
-                {item.openAllowed && !item.href && onOpenPortfolioItem && (
-                  <Button variant="outline" size="sm" onClick={() => onOpenPortfolioItem(item.id)}>
-                    View details<span className="sr-only"> {item.title}</span>
-                  </Button>
-                )}
-              </Inline>
+              <EntityCard
+                key={item.id}
+                presentation="rich"
+                title={item.title}
+                href={item.openAllowed ? item.href : undefined}
+                actions={
+                  item.openAllowed && !item.href && onOpenPortfolioItem ? (
+                    <Button variant="outline" size="sm" onClick={() => onOpenPortfolioItem(item.id)}>
+                      View details<span className="sr-only"> {item.title}</span>
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {item.detail}
+              </EntityCard>
             ))}
-          </Stack>
+          </Grid>
         </Panel>
       )}
       {!!profile.facts?.length && (
@@ -140,11 +131,11 @@ export function PersonProfilePage({
       )}
       {!!profile.connections?.length && (
         <Panel title="Connections">
-          <Stack>
+          <Stack gap="none" className="divide-y divide-border">
             {profile.connections.map((connection) => (
-              <Inline key={connection.id} wrap={false}>
+              <Inline key={connection.id} wrap={false} className="py-3 first:pt-0 last:pb-0">
                 <Avatar name={connection.name} photoSrc={connection.photoSrc} />
-                <Stack gap="none">
+                <Stack gap="none" className="min-w-0 wrap-break-word">
                   <Typography className="font-semibold">{connection.name}</Typography>
                   <Typography variant="caption" tone="muted">
                     {connection.detail}

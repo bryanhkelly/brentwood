@@ -22,6 +22,8 @@ Standard product directories use fixed domain columns, readable identity, caller
 
 ## Person and professional profiles
 
+Professional portfolio previews use the shared rich EntityCard in an adaptive grid, with readable detail, permission-gated entity links or caller-owned commands, and no fabricated course metadata. Keep connections as a compact identity list rather than implying a navigation destination or duplicating the profile card chrome. Preserve a comfortable biography reading measure and wrap long expertise labels.
+
 Use one PersonProfilePage composition for all authorized person identities. Show a real owner-supplied photo when available, otherwise initials, with name, role or context, readable biography and explicitly authorized connections. Person identity, account security, relationships, professional background, qualifications and published faculty biographies remain separate projections. Do not show hidden fields merely because a role is selected; omit unauthorized tabs and commands entirely. Professional edits create private versions; publication and consent require independent actions and verified state. Keep the account access and security pages separate. For launch faculty and class instructor views reuse the authorized published professional snapshot, not an unsaved draft.
 
 ## Administrative records
