@@ -93,7 +93,7 @@ export function MasterDetailWorkspace({
             "min-w-0 md:block",
             mobileMode === "list" && "hidden",
             presentation === "conversation" &&
-              "h-[max(20rem,calc(100dvh-var(--product-header-height,0px)-var(--conversation-bottom-reserve,0px)-3rem))] md:h-full md:min-h-0 md:overflow-hidden",
+              "h-[max(20rem,calc(100dvh-var(--product-header-height,0px)-var(--mobile-navigation-reserve,0px)-3rem))] md:h-full md:min-h-0 md:overflow-hidden",
           )}
         >
           {detail}
