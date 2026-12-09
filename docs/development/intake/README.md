@@ -6,7 +6,9 @@ Each assignment has a descriptive directory, a README with a copy-ready activati
 
 ## Standard activation
 
-You are explicitly assigned the named work ID in bryanhkelly/brentwood. Retrieve its registered intake README.md from main, read the linked execution brief, work specification and governing contracts, and begin actual authorized implementation. Main is the intended integration target. Preserve concurrent work, migrate all consumers, delete obsolete contracts, run applicable checks and produce rendered evidence. Continue independent authorized work through downstream blockers. Independent review and integrated acceptance are mandatory.
+You are explicitly assigned the named work ID in bryanhkelly/brentwood. Retrieve its registered intake README.md from main, read the linked execution brief, work specification and governing contracts, and begin actual authorized implementation. Main is the intended integration target. Preserve concurrent work, migrate all consumers, delete obsolete contracts, run applicable checks and produce rendered evidence. Keep each coherent assignment or slice in the same PR through acceptance and merge to main; refresh main before starting dependent or subsequent work. Do not implement against unmerged predecessor contracts. Continue only independent, non-overlapping authorized work through downstream blockers. Independent review and integrated acceptance are mandatory.
+
+The [main-first integration rule](../../ENGINEERING-GOVERNANCE.md#main-first-integration-and-progression) governs every assignment-specific activation prompt and brief, including those issued earlier. It supersedes any language that allows dependent implementation before predecessor integration.
 
 ## Independent review
 
