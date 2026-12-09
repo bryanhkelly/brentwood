@@ -67,3 +67,5 @@ Administrative related-record previews use CardCollection, and person records us
 Horizontal media wraps using intrinsic card width, including in narrow desktop rails. Dashboard card previews share bounded collection tracks. The component boundary check rejects explicit card styling overrides in reference consumers. This guard complements, rather than replaces, visual and interaction regression tests.
 
 All card families, including metric and operational metric cards, share the internal surface and spacing scale. Credential artwork, selection controls and analytical content retain their own semantic structure; their outer spacing maps to the same size contract. Plain metric rows are not card surfaces.
+
+Account identity, integration connection, external session and detailed learning credential cards are semantic adapters over the ordinary card engine. Compact credential collections use the small track. The public export freeze remains sorted.

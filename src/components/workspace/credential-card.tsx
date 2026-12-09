@@ -262,7 +262,7 @@ export function CredentialCollection({
   );
   return (
     <Stack gap="standard">
-      <CardCollection label="Badges and certificates">
+      <CardCollection size="sm" label="Badges and certificates">
         {ordered.map((record) => (
           <CredentialCard
             key={record.id}
