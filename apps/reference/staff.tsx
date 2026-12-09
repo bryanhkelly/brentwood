@@ -114,7 +114,6 @@ export function StaffHome({
               {portfolio.map((entry) => (
                 <EntityCard
                   key={entry.id}
-                  presentation="rich"
                   navigation="card"
                   title={entry.title}
                   href={"#" + entry.path}

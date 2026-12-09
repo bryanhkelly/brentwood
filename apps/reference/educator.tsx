@@ -235,7 +235,6 @@ export function EducatorExperience({
                     {practice.offerings.slice(0, 6).map((item) => (
                       <EntityCard
                         key={item.id}
-                        presentation="rich"
                         navigation="card"
                         title={item.title}
                         href={

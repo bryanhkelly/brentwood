@@ -151,7 +151,7 @@ for (const entry of readdirSync(referenceRoot, { recursive: true }).map(String))
       const name = node.tagName.getText(source);
       if (["EntityCard", "PersonCard", "CardCollection"].includes(name)) {
         for (const attribute of node.attributes.properties) {
-          if (ts.isJsxAttribute(attribute) && ["className", "style"].includes(attribute.name.getText(source))) {
+          if (ts.isJsxAttribute(attribute) && ["className", "style", "presentation", "density", "coverPresentation"].includes(attribute.name.getText(source))) {
             addViolation("apps/reference/" + entry, name, "Card presentation override");
           }
         }

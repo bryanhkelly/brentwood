@@ -769,7 +769,6 @@ export function LearningCollections({
               return (
                 <EntityCard
                   key={item.id}
-                  presentation="rich"
                   title={item.title}
                   meta={progress.total + (progress.total === 1 ? " class" : " classes")}
                   actions={

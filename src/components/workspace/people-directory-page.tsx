@@ -62,7 +62,6 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
               {table.rows.map((row) => (
                 <EntityCard
                   key={row.id}
-                  presentation="rich"
                   title={row.name}
                   headingLevel="h2"
                   href={row.profileHref}

@@ -54,14 +54,12 @@ export function LearningOfferingCard({
   const date = schedule && communityDateLabel(schedule.date);
   return (
     <EntityCard
-      presentation="rich"
       orientation="vertical"
       size="md"
       title={offering.title}
       href={href ?? "#" + publicLearningPath(offering.id)}
       subtitle={<RecordAttribution {...institutionAttribution(offering.organization)} />}
       coverImageSrc={brand.imageSrc}
-      coverPresentation="media"
       coverImageFit="contain"
       leading={brand.imageSrc ? undefined : <Avatar name={offering.title} shape="square" fallbackIcon="class" />}
       status={status}
@@ -115,7 +113,6 @@ export function CommunityProgramCard({ id }: { id: string }) {
   if (!program) return null;
   return (
     <EntityCard
-      presentation="rich"
       eyebrow="Program"
       title={program.name}
       href={publicProgramHref(program.id)}
@@ -134,7 +131,6 @@ export function CommunityInstitutionCard({ id }: { id: string }) {
   const brand = institutionProfileBrand(id);
   return (
     <EntityCard
-      presentation="rich"
       eyebrow="Providing institution"
       title={institution.name}
       href={publicInstitutionHref(institution.name)}
@@ -161,7 +157,6 @@ export function CommunitySiteCard({ id, website }: { id: string; website?: Websi
   const brand = siteProfileBrand(id, website);
   return (
     <EntityCard
-      presentation="rich"
       eyebrow="Learning site"
       title={site.name}
       href={"#/community/sites/" + site.id}
@@ -197,7 +192,6 @@ export function CommunityEventCard({
   const site = siteAttribution(event.siteId ?? event.publicSiteId);
   return (
     <EntityCard
-      presentation="rich"
       eyebrow={event.type}
       title={event.title}
       href={href}

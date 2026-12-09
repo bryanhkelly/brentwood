@@ -105,7 +105,7 @@ try {
     .getByRole("region", { name: "About the provider" })
     .getByRole("heading", { name: "South Hayward Community University", exact: true })
     .waitFor();
-  assert.equal(await page.locator('[data-entity-card="rich"] a a').count(), 0);
+  assert.equal(await page.locator('[data-entity-card] a a').count(), 0);
   await page.getByRole("button", { name: "Back", exact: true }).waitFor();
   await page.getByRole("heading", { name: "About this class", exact: true }).waitFor();
   await page
@@ -392,7 +392,7 @@ try {
       assert.equal((await save.textContent()).trim(), "");
       assert.equal(await card.getByRole("link", { name: /^(Register|Enroll|Apply)$/ }).count(), 1);
       assert.equal(await card.locator("a a, a button").count(), 0);
-      assert.equal(await card.locator('[data-entity-card="rich"]').count(), 1);
+      assert.equal(await card.locator('[data-entity-card]').count(), 1);
       assert.ok(
         ["flex-end", "flow-end", "end"].includes(
           await card.locator("[data-entity-card-actions]").evaluate((node) => getComputedStyle(node).justifyContent),

@@ -138,7 +138,6 @@ export function CredentialProfile({
             {sourceTitle && (
               <Panel title="Supporting class">
                 <EntityCard
-                  presentation="rich"
                   title={sourceTitle}
                   href={sourceHref}
                   subtitle={source?.organization ?? issuer?.name}

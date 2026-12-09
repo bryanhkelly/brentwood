@@ -134,7 +134,6 @@ export function GuardianDashboardPage({
                         {learners.map((student) => (
                           <EntityCard
                             key={student.id}
-                            presentation="rich"
                             navigation="card"
                             href={student.href}
                             openLabel="View learning overview"

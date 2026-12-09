@@ -50,6 +50,8 @@ export const SchoolSiteDirectory: Story = {
           }
           openLabel="Site Today"
           href="#valor"
+          navigation="card"
+          headingLevel="h2"
         >
           Church partner information, programs and operations belong to the selected site record.
         </EntityCard>
@@ -59,6 +61,8 @@ export const SchoolSiteDirectory: Story = {
           meta="Pacific time"
           status={<StatusBadge tone="attention">Review needed</StatusBadge>}
           href="#riverside"
+          navigation="card"
+          headingLevel="h2"
         >
           The status example is illustrative and would be supplied by an authorized service.
         </EntityCard>
@@ -68,6 +72,8 @@ export const SchoolSiteDirectory: Story = {
           meta="Pacific time"
           status={<StatusBadge>Draft</StatusBadge>}
           href="#northside"
+          navigation="card"
+          headingLevel="h2"
         >
           Configuration progress is distinct from operational approval.
         </EntityCard>
@@ -350,7 +356,6 @@ export const RichEntityCards: Story = {
   render: () => (
     <div className="grid gap-4 bg-background p-5 sm:grid-cols-2">
       <EntityCard
-        presentation="rich"
         title="Wellness 101"
         eyebrow="Class"
         href="#wellness"
@@ -375,7 +380,6 @@ export const RichEntityCards: Story = {
         Explore practical approaches to everyday wellness.
       </EntityCard>
       <EntityCard
-        presentation="rich"
         title="Jordan Williams"
         eyebrow="Instructor"
         href="#teacher"
@@ -386,7 +390,6 @@ export const RichEntityCards: Story = {
         Explore this educator's teaching portfolio and areas of expertise.
       </EntityCard>
       <EntityCard
-        presentation="rich"
         title="Community open house"
         eyebrow="Event"
         href="#event"
@@ -399,7 +402,6 @@ export const RichEntityCards: Story = {
         Meet instructors and explore upcoming programs.
       </EntityCard>
       <EntityCard
-        presentation="rich"
         title="Community Learning Center"
         eyebrow="Learning site"
         href="#site"
@@ -424,13 +426,15 @@ export const RichEntityCards: Story = {
 export const CompactResumeCard: Story = {
   render: () => (
     <EntityCard
-      presentation="compact"
       title="Community Health Education"
       subtitle="Community University"
       href="#personal-learning/classes/demo-health?lesson=community-resources"
       openLabel="Continue"
       leading={<Avatar name="Community Health Education" shape="square" fallbackIcon="class" />}
       status={<StatusBadge tone="info">Scheduled</StatusBadge>}
+      orientation="horizontal"
+      size="sm"
+      navigation="card"
     >
       <p>Next: Community resources</p>
       <DashboardProgress label="Community Health Education progress" value={1} max={3} showLabel={false} />
@@ -454,7 +458,6 @@ export const CompactResumeCard: Story = {
 export const EnrolledClassCard: Story = {
   render: () => (
     <EntityCard
-      presentation="rich"
       navigation="card"
       title="Community Health Education"
       subtitle="Community University"
@@ -555,7 +558,6 @@ export const CardInNarrowContainer: Story = {
   render: () => (
     <div className="w-64 max-w-full bg-background">
       <EntityCard
-        presentation="rich"
         orientation="horizontal"
         size="md"
         title="Learning opportunity"

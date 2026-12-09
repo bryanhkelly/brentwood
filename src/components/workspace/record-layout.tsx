@@ -302,11 +302,6 @@ export function RecordFacts({
   );
 }
 
-type EntityCardLinkProps = {
-  className: string;
-  children: React.ReactNode;
-};
-
 type EntityCardBaseProps = {
   title: string;
   orientation?: "vertical" | "horizontal";
@@ -318,33 +313,22 @@ type EntityCardBaseProps = {
   leading?: React.ReactNode;
   children?: React.ReactNode;
   openLabel?: string;
-  className?: string;
-  /** Rich previews expose independently navigable relationships and commands. */
-  presentation?: "summary" | "rich" | "compact";
-  /** Compact spacing for rich previews in a contextual rail. */
-  density?: "compact" | "standard";
-  /** Rich cards with a single destination may use a whole-card link; content must be noninteractive. */
-  navigation?: "card";
+  /** Whole-card links are opt-in and must contain only noninteractive content. */
+  navigation?: "card" | "title";
   eyebrow?: string;
   facts?: readonly RecordFact[];
   actions?: React.ReactNode;
   /** Secondary commands, separate from the primary action in the footer. */
   headerActions?: React.ReactNode;
   coverImageSrc?: string;
-  /** Media cards preserve a standard visual area; banners retain the compact institutional treatment. */
-  coverPresentation?: "banner" | "media";
+  mediaAspect?: "wide" | "banner";
   coverImageFit?: "cover" | "contain";
   /** Entity-specific visual artwork, independent of the surrounding card chrome. */
   visual?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
 };
 
-type EntityCardProps = EntityCardBaseProps &
-  (
-    | { href: string; renderLink?: never }
-    | { href?: never; renderLink: (props: EntityCardLinkProps) => React.ReactNode }
-    | { presentation: "rich"; href?: string; renderLink?: never }
-  );
+type EntityCardProps = EntityCardBaseProps & { href?: string };
 
 export function EntityCard(props: EntityCardProps) {
   const { strings } = useBrentwood();
@@ -356,18 +340,12 @@ export function EntityCard(props: EntityCardProps) {
     leading,
     children,
     openLabel = strings.records.open,
-    className,
-    presentation = "summary",
-    orientation = presentation === "compact" ? "horizontal" : "vertical",
-    size = presentation === "compact" || props.density === "compact" ? "sm" : "md",
+    orientation = "vertical",
+    size = "md",
     shape = "auto",
   } = props;
-  const Heading = props.headingLevel ?? (presentation === "summary" ? "h2" : "h3");
-  const navigable =
-    (presentation !== "rich" || props.navigation === "card") &&
-    !!(props.href || props.renderLink) &&
-    !props.actions &&
-    !props.headerActions;
+  const Heading = props.headingLevel ?? "h3";
+  const navigable = props.navigation === "card" && !!props.href && !props.actions && !props.headerActions;
   const horizontal = orientation === "horizontal" && shape !== "square";
   const spacing = cardSpacing[size];
   const cardClassName = cn(
@@ -376,7 +354,6 @@ export function EntityCard(props: EntityCardProps) {
     horizontal && "v7-card-horizontal",
     shape === "square" && "aspect-square",
     navigable && "group hover:border-primary v7-focus-boundary",
-    className,
   );
   const media = props.coverImageSrc || props.visual;
   const body = (
@@ -392,7 +369,7 @@ export function EntityCard(props: EntityCardProps) {
               alt=""
               className={cn(
                 "block w-full",
-                props.coverPresentation === "banner" ? "aspect-[3/1]" : "aspect-video",
+                props.mediaAspect === "banner" ? "aspect-[3/1]" : "aspect-video",
                 props.coverImageFit === "contain" ? "object-contain" : "object-cover",
               )}
             />
@@ -428,7 +405,7 @@ export function EntityCard(props: EntityCardProps) {
             {meta && <div className="me-auto min-w-0 flex-1 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
             {navigable && (
               <span className="flex shrink-0 items-center gap-1 text-primary" aria-hidden="true">
-                {presentation === "summary" && <span className="text-xs font-semibold">{openLabel}</span>}
+                <span className="text-xs font-semibold">{openLabel}</span>
                 <ChevronRight className="size-5" />
               </span>
             )}
@@ -445,13 +422,12 @@ export function EntityCard(props: EntityCardProps) {
       </div>
     </>
   );
-  if (navigable && props.renderLink) return props.renderLink({ className: cardClassName, children: body });
   if (navigable && props.href) {
     return (
       <a
         href={props.href}
         className={cardClassName}
-        data-entity-card={presentation}
+        data-entity-card=""
         data-card-navigation=""
         data-card-orientation={orientation}
         data-card-size={size}
@@ -465,7 +441,7 @@ export function EntityCard(props: EntityCardProps) {
   return (
     <article
       className={cardClassName}
-      data-entity-card={presentation}
+      data-entity-card=""
       data-card-orientation={orientation}
       data-card-size={size}
       data-card-shape={shape}
@@ -483,7 +459,7 @@ export function PersonCard({
   detail,
   size = "md",
   ...props
-}: Omit<EntityCardBaseProps, "title" | "leading" | "subtitle" | "presentation" | "className"> & {
+}: Omit<EntityCardBaseProps, "title" | "leading" | "subtitle"> & {
   name: string;
   photoSrc?: string;
   roles?: readonly string[];
@@ -493,7 +469,6 @@ export function PersonCard({
   return (
     <EntityCard
       {...props}
-      presentation="rich"
       size={size}
       title={name}
       subtitle={roles?.length ? roles.join(" · ") : detail}

@@ -176,7 +176,6 @@ export function DashboardPreviewList({
         {items.map((item) => (
           <li key={item.id} className="min-w-0" data-dashboard-preview="card">
             <EntityCard
-              presentation="rich"
               size={columns === 1 ? "sm" : "md"}
               navigation={item.primaryAction || item.actions ? undefined : "card"}
               title={item.title}

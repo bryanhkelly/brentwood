@@ -159,8 +159,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
                 {upcoming.map((entry) => (
                   <EntityCard
                     key={entry.id}
-                    presentation="rich"
-                    density="compact"
+                    size="sm"
                     headingLevel="h4"
                     navigation="card"
                     openLabel="View"

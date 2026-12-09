@@ -50,11 +50,11 @@ Use `data-theme` and `data-density` on an ancestor, never component props or lit
 
 ## Cards
 
-EntityCard owns ordinary card presentation. Its orientation is vertical or horizontal; square is a vertical aspect-ratio treatment, not an independent engine. Sizes sm, md, lg and xl map to shared spacing and typography. Legacy presentation and density props remain migration defaults, not independent markup paths. Primary actions occupy the lower inline-end of the footer; contextual actions belong in the header. Empty regions collapse. Never nest interactive content in whole-card links.
+EntityCard owns ordinary card presentation. Its orientation is vertical or horizontal; square is a vertical aspect-ratio treatment, not an independent engine. Sizes sm, md, lg and xl map to shared spacing and typography. Navigation is explicit: title links are the default and whole-card links are opt-in. Size and orientation are independent, as is media aspect. No legacy presentation, card density or consumer class override is supported. Primary actions occupy the lower inline-end of the footer; contextual actions belong in the header. Empty regions collapse. Never nest interactive content in whole-card links.
 
 PersonCard is the role-neutral identity composition over EntityCard and Avatar. Faculty, learners, guardians, trustees, staff and community members use the same card. The application supplies authorized names, roles, metadata and actions. Do not introduce role-specific presentation components. Specialized metric, credential and selection experiences retain distinct semantics; migrate their shared chrome only after regression verification.
 
-The matrix story covers twelve shape/size combinations. Acceptance requires rendered responsive and keyboard evidence, collection sizing, consumer migration and automated regression checks. This initial source change is not complete card-family acceptance.
+The matrix story covers twelve shape/size combinations. Acceptance requires rendered responsive and keyboard evidence, collection sizing, consumer migration and automated regression checks. Source migration is not complete card-family acceptance.
 
 CardCollection owns bounded responsive collection tracks. Its size matches the intended card scale; a singleton or filtered result must not expand to the width of the page. Use it for ordinary browsing collections rather than count-dependent Grid column choices.
 

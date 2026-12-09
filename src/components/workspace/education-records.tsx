@@ -444,7 +444,6 @@ export function LearningCredentialCard({
   const { strings } = useBrentwood();
   return (
     <EntityCard
-      presentation="rich"
       size="lg"
       headingLevel="h2"
       title={credential.title}

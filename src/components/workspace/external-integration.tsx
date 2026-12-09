@@ -129,7 +129,6 @@ export function IntegrationConnectionCard({
   const presentation = { ...connectionLabels[state.kind], label: strings.status.connection[state.kind] };
   return (
     <EntityCard
-      presentation="rich"
       size="md"
       title={provider.label}
       leading={provider.icon}
@@ -203,7 +202,6 @@ export function ExternalSessionCard({
     href = safeExternalUrl(joinHref);
   return (
     <EntityCard
-      presentation="rich"
       size="md"
       title={title}
       leading={provider.icon}

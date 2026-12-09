@@ -186,7 +186,6 @@ function RelatedPreview<T extends RelatedRow>({
           ) : (
             <EntityCard
               key={row.id}
-              presentation="rich"
               title={row.name}
               subtitle={row.detail}
               leading={row.photoSrc && <Avatar name={row.name} photoSrc={row.photoSrc} shape="square" />}

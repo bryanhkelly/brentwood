@@ -46,7 +46,6 @@ export function EnrolledClassCard({
   const metadata = [item.delivery, item.scheduledDate ?? item.dates].filter(Boolean).join(" · ");
   return (
     <EntityCard
-      presentation="rich"
       orientation="horizontal"
       size="lg"
       navigation={singleDestination ? "card" : undefined}

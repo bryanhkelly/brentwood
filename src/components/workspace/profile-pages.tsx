@@ -142,7 +142,6 @@ export function PersonProfilePage({
             {profile.portfolio.map((item) => (
               <EntityCard
                 key={item.id}
-                presentation="rich"
                 title={item.title}
                 subtitle={item.description ? item.detail : undefined}
                 leading={item.imageSrc && <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" />}
@@ -181,7 +180,6 @@ export function PersonProfilePage({
             {profile.featuredMedia.map((media) => (
               <EntityCard
                 key={media.id}
-                presentation="rich"
                 title={media.title}
                 leading={media.imageSrc && <Avatar name={media.title} photoSrc={media.imageSrc} shape="square" />}
                 href={media.href}
