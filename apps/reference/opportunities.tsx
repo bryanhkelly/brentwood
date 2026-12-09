@@ -89,7 +89,7 @@ export function OpportunityExperience({
   const selectedClass = publishedClasses.find((row) => row.id === classId);
   const notice = (
     <Notice>
-      Fictional reference scenario. Local actions are simulated and do not submit an external application, establish a
+      Actions here do not submit an external application, establish a
       sponsor relationship, or confirm funding.
     </Notice>
   );
@@ -134,14 +134,14 @@ export function OpportunityExperience({
           ? "Close opportunity"
           : confirm === "deployed"
             ? "Record simulated deployment"
-            : "Record fictional selection outcome"
+            : "Record selection outcome"
       }
       description={
         confirm === "closed"
           ? "Stop new applications. Existing applications remain available for review."
           : confirm === "deployed"
             ? "Associate the selected candidate with the existing published Class. No external funding is confirmed."
-            : "This is a fictional sponsor decision for the reference demonstration only. It is not a real external approval or rejection."
+            : "Record the sponsor decision. This does not establish external approval or rejection."
       }
       confirmLabel={confirm === "closed" ? "Close opportunity" : "Confirm simulation"}
       onClose={() => setConfirm(null)}
@@ -167,7 +167,7 @@ export function OpportunityExperience({
                 value:
                   opportunity.method === "external"
                     ? "Local preparation + external application"
-                    : "Local application (fictional)",
+                    : "Local application",
               },
               { label: "Potential benefit", value: opportunity.benefit },
               { label: "Status", value: opportunity.status },
@@ -267,13 +267,13 @@ export function OpportunityExperience({
                       Open sponsor website
                     </Link>
                     <Button onClick={() => record("external-submitted")}>Record simulated external submission</Button>
-                    <Notice>This records a fictional self-reported submission, not a real application receipt.</Notice>
+                    <Notice>This records a self-reported submission, not an application receipt.</Notice>
                   </>
                 )}
                 {candidate?.stage === "selected" && (
                   <>
                     <Notice>
-                      Fictional selection recorded. Establish site affiliation and publish a Class before the
+                      Selection recorded. Establish site affiliation and publish a Class before the
                       coordinator records deployment.
                     </Notice>
                     <Button variant="outline" onClick={() => go(routes.affiliations.path)}>
@@ -409,7 +409,7 @@ export function OpportunityExperience({
         {network && (
           <Panel
             title="Create opportunity"
-            description="Add a fictional native application opportunity. External sponsor destinations use the curated reference fixture."
+            description="Add an application opportunity and its sponsor destination."
           >
             <Stack>
               <Grid columns={2}>
@@ -611,7 +611,7 @@ export function OpportunityExperience({
             return (
               <Panel
                 title="Sponsored funding"
-                description="Fictional award, expense claims and reconciled disbursements are independent records. No external sponsor decision or cash transfer."
+                description="Award, expense claims and reconciled disbursements are independent records. No external sponsor decision or cash transfer."
               >
                 <Stack>
                   {award && balance ? (
