@@ -495,6 +495,13 @@ try {
   await page.getByRole("heading", { name: "Ask", exact: true, level: 1 }).waitFor();
   assert.equal(page.url(), askOrigin);
   assert.equal(await page.getByRole("textbox", { name: "Message Ask" }).inputValue(), "Draft to preserve");
+  const expandedDock = page.locator("[data-support-panel-expanded]");
+  await expandedDock.waitFor();
+  const dockWidth = await expandedDock.evaluate((element) => ({
+    panel: element.getBoundingClientRect().width,
+    workspace: element.parentElement.getBoundingClientRect().width,
+  }));
+  assert.ok(Math.abs(dockWidth.panel - dockWidth.workspace) <= 2, "Expanded Ask fills the workspace");
   await verifySurface("ask-workspace");
   await page.getByRole("button", { name: "Return to docked Ask", exact: true }).click();
   await page.getByRole("heading", { name: "Ask", exact: true, level: 2 }).waitFor();

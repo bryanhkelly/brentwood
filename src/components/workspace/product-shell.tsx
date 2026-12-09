@@ -79,7 +79,7 @@ export function ProductNavigation({
       aria-label={strings.shell.primaryNavigation}
       className={cn("min-h-0 flex-1 overflow-y-auto p-3", mode === "account" ? "space-y-3" : "space-y-5")}
     >
-      {groups.map((group, index) => {
+      {groups.filter((group) => group.items.length > 0).map((group, index) => {
         const canToggle = !collapsed && !!group.label && !!onGroupToggle;
         const active = group.items.some((item) => item.current);
         const hidden = canToggle && !active && !!collapsedGroupIds?.includes(group.id);
@@ -490,7 +490,7 @@ export function ProductShell({
           <div
             className={cn(
               "flex shrink-0 items-center justify-between gap-2 border-b border-border px-3",
-              isCollapsed ? "flex-col py-3" : "h-[var(--topbar-height)]",
+              isCollapsed ? "flex-col py-3" : "h-[var(--product-header-height,var(--topbar-height))]",
             )}
           >
             <ProductWordmark compact={isCollapsed} />
@@ -563,6 +563,7 @@ export function ProductShell({
           <div
             ref={dockRef}
             data-support-panel-size={supportPanelSize}
+            data-support-panel-expanded={supportPanelExpanded ? "" : undefined}
             className={cn(
               "empty:hidden min-w-0",
               supportPanelExpanded

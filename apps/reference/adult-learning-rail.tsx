@@ -112,7 +112,11 @@ export function AdultLearningRail({
   ) : (
     <DashboardPanel
       title="Discover learning"
-      action={<Link href={"#" + (persona === "dashboard" ? routes.discovery.path : myLearningSectionPath("discover"))}>Explore</Link>}
+      action={
+        <Link href={"#" + (persona === "dashboard" ? routes.discovery.path : myLearningSectionPath("discover"))}>
+          Explore
+        </Link>
+      }
     >
       <Stack gap="compact">
         <DashboardPreviewList

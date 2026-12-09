@@ -88,7 +88,11 @@ export function MasterDetailWorkspace({
         </section>
         <section
           aria-label={strings.records.selectedDetails}
-          className={cn("min-w-0 md:block", mobileMode === "list" && "hidden", presentation === "conversation" && "md:max-h-[75dvh] md:overflow-y-auto")}
+          className={cn(
+            "min-w-0 md:block",
+            mobileMode === "list" && "hidden",
+            presentation === "conversation" && "md:max-h-[75dvh] md:overflow-y-auto",
+          )}
         >
           {detail}
         </section>

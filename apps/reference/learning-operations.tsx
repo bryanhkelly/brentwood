@@ -1,6 +1,19 @@
 import { useState } from "react";
 import { CredentialControls } from "./credential-controls";
-import { Button, CompletionPage, Field, Grid, Input, NotFoundPage, PageFrame, PageHeader, PersonalActivityPage, Stack, StatusBadge, Typography } from "@becomuna/brentwood";
+import {
+  Button,
+  CompletionPage,
+  Field,
+  Grid,
+  Input,
+  NotFoundPage,
+  PageFrame,
+  PageHeader,
+  PersonalActivityPage,
+  Stack,
+  StatusBadge,
+  Typography,
+} from "@becomuna/brentwood";
 import { LearningOfferingCard } from "./community-cards";
 import { LearningActions } from "./learning-discovery";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
@@ -146,7 +159,11 @@ export function LearningOperations({ state, update, go, kind, leadership = false
       <PageHeader title="Discover" subtitle="Explore available learning opportunities." />
       <Stack gap="relaxed">
         <Field label="Find a class">
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Class, topic or institution" />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Class, topic or institution"
+          />
         </Field>
         {visible.length === 0 && <Typography tone="muted">No matching learning opportunities.</Typography>}
         <Grid columns={3}>
@@ -157,7 +174,9 @@ export function LearningOperations({ state, update, go, kind, leadership = false
             const label = registered
               ? "Enrolled"
               : isPilot
-                ? registrationOpen ? "Open" : "Closed"
+                ? registrationOpen
+                  ? "Open"
+                  : "Closed"
                 : offering.admission === "guardian"
                   ? "Guardian consent required"
                   : offering.admission === "application"
@@ -166,8 +185,12 @@ export function LearningOperations({ state, update, go, kind, leadership = false
                       : "Admission review required"
                     : "Open";
             const destination = isPilot
-              ? kind === "catalog" ? routes.course.path : routes.program.path
-              : registered ? classPath(offering.id) : demoRegistrationPath(offering.id);
+              ? kind === "catalog"
+                ? routes.course.path
+                : routes.program.path
+              : registered
+                ? classPath(offering.id)
+                : demoRegistrationPath(offering.id);
             return (
               <LearningOfferingCard
                 key={offering.id}
@@ -178,7 +201,12 @@ export function LearningOperations({ state, update, go, kind, leadership = false
                   <LearningActions
                     id={offering.id}
                     saved={saved.includes(offering.id)}
-                    onToggle={(id) => update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, "dashboard", id) })}
+                    onToggle={(id) =>
+                      update({
+                        ...state,
+                        savedLearning: toggleSavedLearning(state.savedLearning ?? {}, "dashboard", id),
+                      })
+                    }
                     iconOnly
                     showDetails={false}
                   />
@@ -186,7 +214,15 @@ export function LearningOperations({ state, update, go, kind, leadership = false
                 actions={
                   <Button
                     disabled={!registered && !registrationOpen}
-                    onClick={() => go(registered ? destination : isPilot ? routes.registration.path : demoRegistrationPath(offering.id))}
+                    onClick={() =>
+                      go(
+                        registered
+                          ? destination
+                          : isPilot
+                            ? routes.registration.path
+                            : demoRegistrationPath(offering.id),
+                      )
+                    }
                   >
                     {registered ? "Open class" : "Register"}
                   </Button>

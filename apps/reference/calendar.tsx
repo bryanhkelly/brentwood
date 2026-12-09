@@ -888,11 +888,7 @@ export function ReferenceCalendar({
           </Tooltip>
           {searchExpanded && (
             <Field label="Search events" visuallyHiddenLabel>
-              <Input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search calendar"
-              />
+              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search calendar" />
             </Field>
           )}
         </Inline>

@@ -44,6 +44,7 @@ function ShellExample() {
   return (
     <ProductShell
       groups={[
+        { id: "empty", label: "Empty workspace group", items: [] },
         {
           id: "main",
           label: "Workspace",
@@ -110,6 +111,7 @@ export const Interactive: Story = {
   render: () => <ShellExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.queryByText("Empty workspace group")).not.toBeInTheDocument();
     const workspace = canvas.getByRole("button", {
       name: /Switch workspace: National workspace\s*Executive reporting/,
     });

@@ -321,11 +321,7 @@ export function CalendarPage(props: CalendarPageProps) {
   };
   return (
     <PageFrame width="dashboard" id="main-content" aria-labelledby={id}>
-      <PageHeader
-        title="Calendar"
-        titleId={id}
-        actions={ready ? props.actions : undefined}
-      />
+      <PageHeader title="Calendar" titleId={id} actions={ready ? props.actions : undefined} />
       <Stack gap="relaxed" className="mt-6">
         {props.state.kind === "restricted" ? (
           <Notice tone="attention">{props.state.message}</Notice>

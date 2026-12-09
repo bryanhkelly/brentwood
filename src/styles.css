@@ -978,10 +978,10 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1280px) {
-  [data-support-panel-size="compact"] {
+  [data-support-panel-size="compact"]:not([data-support-panel-expanded]) {
     width: 17rem;
   }
-  [data-support-panel-size="wide"] {
+  [data-support-panel-size="wide"]:not([data-support-panel-expanded]) {
     width: 24rem;
   }
 }

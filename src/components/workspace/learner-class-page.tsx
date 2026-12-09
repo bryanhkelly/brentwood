@@ -303,7 +303,11 @@ export function LearnerClassPage({
           >
             {pinned && (
               <Inline justify="between" align="center">
-                <Button variant="ghost" size="sm" onClick={() => mediaAnchor.current?.scrollIntoView({ block: "center" })}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => mediaAnchor.current?.scrollIntoView({ block: "center" })}
+                >
                   Expand player
                 </Button>
                 <Button
@@ -336,7 +340,11 @@ export function LearnerClassPage({
               aria-expanded={toolsVisible}
               aria-controls={outlineId}
               onClick={() =>
-                videoFocus ? setChaptersHidden(!chaptersHidden) : focused ? setOutlineOpen(!outlineOpen) : setToolsHidden(!toolsHidden)
+                videoFocus
+                  ? setChaptersHidden(!chaptersHidden)
+                  : focused
+                    ? setOutlineOpen(!outlineOpen)
+                    : setToolsHidden(!toolsHidden)
               }
             >
               {toolsVisible ? "Hide class outline" : "Show class outline"}
@@ -364,7 +372,11 @@ export function LearnerClassPage({
       </>
     ) : null;
   return (
-    <PageFrame id="main-content" width={videoFocus ? "dashboard" : focused ? "reading" : "wide"} aria-labelledby={titleId}>
+    <PageFrame
+      id="main-content"
+      width={videoFocus ? "dashboard" : focused ? "reading" : "wide"}
+      aria-labelledby={titleId}
+    >
       {state.kind === "ready" ? (
         focused ? (
           <PageHeader titleId={titleId} title={state.title} actions={headerActions} />
@@ -399,7 +411,7 @@ export function LearnerClassPage({
                 ? "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,25%)]"
                 : focused || !activityOutline || toolsHidden
                   ? "grid min-w-0 gap-6"
-                : "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]"
+                  : "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]"
             }
           >
             <Stack gap="relaxed">

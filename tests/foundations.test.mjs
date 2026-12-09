@@ -19,6 +19,11 @@ test("selection follows the blue action family in both themes", () => {
     assert.equal(palette.selection, palette.primary);
   }
 });
+test("compact and wide dock sizing applies only to docked workspaces", () => {
+  for (const size of ["compact", "wide"]) {
+    assert.ok(css.includes(`[data-support-panel-size="${size}"]:not([data-support-panel-expanded])`));
+  }
+});
 test("system theme mirrors the dark theme exactly", () => {
   assert.equal(ruleBody('[data-theme="system"]'), darkBody);
 });
