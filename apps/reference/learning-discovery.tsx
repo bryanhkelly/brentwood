@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import {
   ActionFooter,
   Button,
@@ -1100,6 +1101,7 @@ export function PublicCommunityRelatedProfile({
           profile: {
             name: person.name,
             subtitle: person.role,
+            photoSrc: demoPortrait(person.id),
             biography: person.biography,
             expertise: person.expertise,
             background: [{ label: "Teaching approach", value: person.teachingApproach }],
@@ -1210,6 +1212,7 @@ export function PublicCommunityRelatedProfile({
             rows: program.faculty.map((person) => ({
               id: person.id,
               name: person.name,
+              photoSrc: demoPortrait(person.id),
               description: person.biography,
               role: person.role,
               openAllowed: true,

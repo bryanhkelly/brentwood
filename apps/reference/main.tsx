@@ -27,7 +27,6 @@ import {
   BackNavigation,
   DashboardPanel,
   DashboardPreviewList,
-  RotatingDashboardBanner,
   LearnerClassPage,
   LearnerDashboardPage,
   Link,
@@ -115,7 +114,6 @@ import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords
 import { visibleCredentialRecords } from "./record-access";
 import { ActiveRoomContext, LearnerRoomHelp, LiveRoom } from "./live-room";
 import {
-  homeEditorial,
   homeGreeting,
   scopeMeasures,
   ScopedReporting,
@@ -201,7 +199,7 @@ import { WebsiteBrandExample, PublishedWebsiteExample } from "../../src/referenc
 import { LaunchConversation } from "./launch-conversation";
 import { launchSections } from "./launch-conversation-config";
 import { LaunchExample } from "../../src/reference/fixtures/launch-example";
-import { exampleClassArtwork, examplePortrait } from "../../src/reference/fixtures/example-record-images";
+import { demoPortrait, exampleClassArtwork, examplePortrait } from "../../src/reference/fixtures/example-record-images";
 import {
   completeActivity,
   initialState,
@@ -1324,7 +1322,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   });
   const isHome = path === homeFor(activeRole);
   const measures = scopeMeasures(activeRole, state);
-  const editorial = homeEditorial(activeRole, state, accountValues, notificationClock);
   const greeting = homeGreeting(
     ["facilitation", "registrar", "siteHome", "intelligence", "platform"].includes(activeRole)
       ? undefined
@@ -2900,6 +2897,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           profile: {
             name: state.educatorPublicProfile.displayName,
             subtitle: state.educatorPublicProfile.title,
+            photoSrc: demoPortrait("independent-educator"),
             biography: state.educatorPublicProfile.biography,
             expertise: state.educatorPublicProfile.expertise.split("\n").filter(Boolean),
             headerMetadata: [{ label: "Practice", value: "Independent educator" }],
@@ -3503,14 +3501,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             ? {
                 ...greeting,
                 wallpaper: accountValues.homeWallpaper !== "Hide",
-                editorial: editorial.length ? (
-                  <RotatingDashboardBanner
-                    items={editorial}
-                    presentation="hero"
-                    label="Community highlights"
-                    autoAdvance={accountValues.motion !== "Prefer reduced motion"}
-                  />
-                ) : undefined,
+
                 calendar: <HomeCalendar key={activeRole} state={state} persona={activeRole} />,
                 intelligence: ["practice", "siteHome", "platform"].includes(activeRole) ? (
                   <WorkspaceIntelligenceSummary scope={measures} />

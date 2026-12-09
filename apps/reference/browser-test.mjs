@@ -234,11 +234,8 @@ try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(origin + "/#" + route);
     await page.locator(".can-home-hero").waitFor();
-    const promotion = page
-      .getByRole("region", { name: "Community highlights", exact: true })
-      .getByRole("link", { name: "Explore featured class", exact: true });
-    await promotion.waitFor();
-    assert.match(await promotion.getAttribute("href"), /^#\/community\/classes\/demo-/);
+    assert.equal(await page.getByRole("link", { name: "Explore featured class", exact: true }).count(), 0);
+    assert.equal(await page.getByRole("region", { name: "Community highlights", exact: true }).count(), 0);
     if (persona !== "national-executive") {
       await page.locator("[data-dashboard-primary]").first().waitFor();
       const calendar = page.locator("[data-dashboard-rail] #home-calendar");

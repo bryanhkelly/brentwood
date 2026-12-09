@@ -1,3 +1,4 @@
+import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import type { ReactNode } from "react";
 import {
   Avatar,
@@ -132,7 +133,7 @@ export function CommunityFacultyCard({ id }: { id: string }) {
       href={publicFacultyHref(person.id)}
       eyebrow="Instructor"
       subtitle={person.role}
-      leading={<Avatar name={person.name} />}
+      leading={<Avatar name={person.name} photoSrc={demoPortrait(person.id)} />}
       facts={[
         { label: "Institution", value: <RecordAttribution {...institutionAttribution(person.institution.name)} /> },
         { label: "Areas of teaching", value: person.expertise.join(" · ") },

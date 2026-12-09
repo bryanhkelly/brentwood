@@ -36,6 +36,7 @@ import { type Persona, homeFor } from "./persona";
 import type { PilotState } from "./state";
 import { personalLearningOfferings } from "./ecosystem-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import { LearningPreferenceFields } from "./learning-preference-fields";
 import { learningPreferenceDraft, type ParticipantProfile } from "./participant-intelligence";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export";
@@ -91,7 +92,7 @@ export function accountIdentity(persona: Persona, state: PilotState, values: Acc
     professional,
     photoSrc: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(values.photo ?? "")
       ? values.photo
-      : undefined,
+      : demoPortrait(persona === "teaching" ? "teacher" : persona === "practice" ? "independent-educator" : persona),
   };
 }
 

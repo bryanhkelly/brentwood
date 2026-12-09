@@ -149,3 +149,7 @@ Every authorized named record reference should link directly to its canonical de
 ## Learning discovery composition
 
 Use existing rich EntityCards for curated learning collections, with a useful description, available class count and an explicit exploration action. Keep collection browsing separate from enrollment and credential requirements. Present curated collections before the full searchable discovery grid. Search and scope controls use an adaptive grid, announce the visible result count and provide one clear-all recovery action. Use the shared empty state for no matches. Recommendations may explain an actual owner-supplied match; do not label every available class as recommended or imply an unverified personal match. Preserve independent class, provider, faculty, save, share and enrollment destinations.
+
+### Fictional reference identity imagery
+
+Use stable, locally bundled synthetic photographic portraits for explicitly fictional adult demo people. Never use generated photos to imply the appearance of real people, named institutional leaders, or unknown minors. Use clean initials where an appropriate photo is unavailable. User-supplied photos retain precedence. Use the same portrait across identity, profile, and card surfaces; do not rotate or derive portraits from sensitive attributes. Retain authorized institutional branding independently.

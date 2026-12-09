@@ -1,11 +1,23 @@
-// Original fictional vector assets for visual review; not production photos or logos.
+// Fictional visual review assets; not real identity photos or authorized institutional logos.
 const svg = (body: string) =>
   "data:image/svg+xml;charset=utf-8," +
   encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">' + body + "</svg>");
 
-export const examplePortrait = svg(
-  '<rect width="112" height="112" fill="#dbe7f5"/><path d="M0 112c1-31 26-44 56-44s55 13 56 44" fill="#213a59"/><path d="M42 63h28v19L56 93 42 82z" fill="#b87956"/><ellipse cx="56" cy="43" rx="24" ry="30" fill="#d39a72"/><path d="M31 43C26 10 44 5 61 10c17 0 25 15 21 32L74 30l-6-8c-9 7-23 10-31 10z" fill="#273343"/><path d="M47 55q9 7 18 0" stroke="#824c39" fill="none" stroke-width="2"/><circle cx="46" cy="43" r="2" fill="#273343"/><circle cx="66" cy="43" r="2" fill="#273343"/><path d="m42 79 14 14 14-14 9 5-13 28H46L33 84z" fill="#f4f7fb"/>',
-);
+// CC0 synthetic headshots, locally bundled for stable fictional identities.
+const portraits: Readonly<Record<string, string>> = {
+  teacher: new URL("./portraits/08.jpg", import.meta.url).href,
+  "independent-educator": new URL("./portraits/07.jpg", import.meta.url).href,
+  adult: new URL("./portraits/13.jpg", import.meta.url).href,
+  family: new URL("./portraits/04.jpg", import.meta.url).href,
+  "shcu-maya-thompson": new URL("./portraits/16.jpg", import.meta.url).href,
+  "cln-jordan-reed": new URL("./portraits/02.jpg", import.meta.url).href,
+  "cln-casey-morgan": new URL("./portraits/09.jpg", import.meta.url).href,
+  "cu-riley-james": new URL("./portraits/15.jpg", import.meta.url).href,
+};
+export function demoPortrait(id: string): string | undefined {
+  return Object.hasOwn(portraits, id) ? portraits[id] : undefined;
+}
+export const examplePortrait = portraits.teacher!;
 export const exampleClassArtwork = svg(
   '<rect width="112" height="112" fill="#dce8fa"/><rect x="15" y="24" width="82" height="57" rx="3" fill="#16375e"/><rect x="20" y="29" width="72" height="47" fill="#f7fbff"/><path d="M32 47h15m-15 10h23m10-18 14 14-14 14" stroke="#135fdb" stroke-width="4" fill="none"/><path d="M6 84h100l-8 9H14z" fill="#7794b6"/>',
 );

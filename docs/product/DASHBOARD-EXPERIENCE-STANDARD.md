@@ -77,3 +77,7 @@ Major home blocks use a consistent 12px (0.75rem) dashboard gutter: hero-to-work
 All PageFrame widths use 16px top and inline padding on tablet/desktop, 12px on mobile. Major dashboard groups and the shared RecordLayout use 12px region gaps. Content width, reading alignment and card/panel interiors remain independent of the outer gutter.
 
 The universal editorial hero has a content-driven height with a 176px minimum on tablet/desktop, 20px vertical padding (16px mobile), and a responsive 32–48px serif greeting. It may grow for longer localized copy, campaign actions or text scaling; never clamp or hide editorial information. The functional resume/next-session hero is independent of the editorial banner. Its content and contextual information form one shared composition, stacking below 42rem of allocated hero width (not viewport width) and using a two-thirds/one-third split above that threshold, with a readable minimum context width. Use one logical divider between regions, compact spacing when stacked and full-width primary content when there is no context. Dashboard shortcuts use readable 14px titles with wrapping and a restrained trailing navigation affordance.
+
+### Owner direction: non-promotional home banner
+
+The reference home hero is a personal greeting and optional wallpaper, not a marketing surface. Do not mount featured class or campaign banners in the greeting. Discovery, editorial scheduling and campaign administration remain separate capabilities.

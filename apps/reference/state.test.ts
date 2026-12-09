@@ -1277,20 +1277,11 @@ test("editorial campaigns respect schedule, audience, cancellation, and preferen
   );
   assert.deepEqual(homeEditorial("dashboard", state, { homeEditorial: "Hide" }, active), []);
   for (const persona of ["dashboard", "adult", "olderAdult", "family", "teaching", "siteHome", "platform"] as const) {
-    const feature = homeEditorial(persona, state, {}, active).find((item) => item.id.startsWith("featured-learning-"));
-    assert.ok(feature?.href?.startsWith("#/community/classes/"));
-    assert.equal(feature?.label, "Explore featured class");
+    assert.equal(
+      homeEditorial(persona, state, {}, active).some((item) => item.id.startsWith("featured-learning-")),
+      false,
+    );
   }
-  const adultFeature = homeEditorial("adult", state, {}, active).find((item) =>
-    item.id.startsWith("featured-learning-"),
-  );
-  assert.notEqual(adultFeature?.id, "featured-learning-demo-shcu-digital");
-  assert.equal(
-    homeEditorial("platform", state, { homeWallpaper: "Hide" }, active).find((item) =>
-      item.id.startsWith("featured-learning-"),
-    )?.imageSrc,
-    undefined,
-  );
   assert.equal(
     homeEditorial("platform", state, {}, active).some((item) => item.id === "black-history-month"),
     true,
