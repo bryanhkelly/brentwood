@@ -10,6 +10,7 @@ import {
   PageFrame,
   PageHeader,
   Panel,
+  RecordLayout,
   Stack,
   StatusBadge,
   Surface,
@@ -32,12 +33,14 @@ export function VirtualMeeting({
   name,
   onReturn,
   classroomConnect,
+  renderClassroom,
 }: {
   title: string;
   host: boolean;
   name: string;
   onReturn: () => void;
   classroomConnect?: ReactNode;
+  renderClassroom?: (stage: ReactNode, tools: ReactNode) => ReactNode;
 }) {
   const [phase, setPhase] = useState<"lobby" | "joined" | "left" | "ended">("lobby");
   const [mic, setMic] = useState(false);
@@ -66,6 +69,7 @@ export function VirtualMeeting({
     setSharing(false);
     setConfirmEnd(false);
     setPhase(end ? "ended" : "left");
+    setSide(null);
   }
   function send() {
     if (!draft.trim()) return;
@@ -111,18 +115,105 @@ export function VirtualMeeting({
       </Surface>
     );
   }
-  return (
-    <PageFrame width="wide">
-      <PageHeader
-        eyebrow="Virtual meeting"
-        title={title}
-        subtitle="Fictional interactive meeting · no live audio or video"
-        actions={
-          <Button variant="outline" onClick={onReturn}>
-            Return to workspace
+  const sidePanel = phase === "joined" ? (
+    <Stack>
+      {side === "people" && (
+        <Panel title="Participants">
+          <Stack>
+            {host && !admitted && (
+              <Surface tone="subtle" padding="standard">
+                <Inline justify="between">
+                  <Typography as="p">Jordan Lee · Waiting in lobby</Typography>
+                  <Button onClick={() => setAdmitted(true)}>Admit Jordan</Button>
+                </Inline>
+              </Surface>
+            )}
+            {roster.map((p) => (
+              <Inline key={p.id} justify="between">
+                <Inline>
+                  <Avatar name={p.name} />
+                  <Stack gap="none">
+                    <Typography as="p">{p.name}</Typography>
+                    <Typography as="p" variant="caption" tone="muted">
+                      {p.detail}
+                      {muted.includes(p.id) ? " · Muted by host" : ""}
+                    </Typography>
+                  </Stack>
+                </Inline>
+                {host && p.id !== "self" && !muted.includes(p.id) && (
+                  <Button variant="outline" onClick={() => setMuted((previous) => [...previous, p.id])}>
+                    Mute {p.name}
+                  </Button>
+                )}
+              </Inline>
+            ))}
+          </Stack>
+        </Panel>
+      )}
+      {classroomConnect && side === "classroom" && (
+        <Panel
+          title="Classroom Connect"
+          description="Use the same pairing, instructional questions and participation evidence as the classroom experience."
+        >
+          {classroomConnect}
+        </Panel>
+      )}
+      {side === "chat" && (
+        <Panel title="Class chat" description="Local messages for this simulated meeting.">
+          <Stack>
+            <Stack role="log" aria-label="Meeting messages">
+              {messages.map((message) => (
+                <Surface key={message.id} tone="subtle" padding="compact">
+                  <Stack gap="compact">
+                    <Typography as="p" variant="caption" tone="muted">
+                      {message.author}
+                    </Typography>
+                    <Typography as="p">{message.body}</Typography>
+                  </Stack>
+                </Surface>
+              ))}
+            </Stack>
+            <Field label="Message">
+              <Input
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    send();
+                  }
+                }}
+                maxLength={1000}
+              />
+            </Field>
+            <Inline>
+              <Button disabled={!draft.trim()} onClick={send}>
+                Send message
+              </Button>
+            </Inline>
+          </Stack>
+        </Panel>
+      )}
+      {side === null && (
+        <Panel title="Meeting tools">
+          <Button variant="outline" onClick={() => setSide("chat")}>
+            Open class chat
           </Button>
-        }
-      />
+        </Panel>
+      )}
+    </Stack>
+  ) : (
+    <Panel title="Before you join">
+      <Stack>
+        <Typography as="p">Set your microphone and camera preferences, then join the simulated session.</Typography>
+        <Button variant="ghost" onClick={onReturn}>
+          Return to workspace
+        </Button>
+      </Stack>
+    </Panel>
+  );
+  const stage = (
+    <Stack>
       <Notice tone="info">
         Simulation only. Controls change this local demonstration; no device access, recording, actual attendance, or
         messages to real people.
@@ -138,7 +229,14 @@ export function VirtualMeeting({
             </Surface>
             {mediaControls}
             <Inline>
-              <Button onClick={() => setPhase("joined")}>{host ? "Start meeting" : "Join meeting"}</Button>
+              <Button
+                onClick={() => {
+                  setSide("chat");
+                  setPhase("joined");
+                }}
+              >
+                {host ? "Start meeting" : "Join meeting"}
+              </Button>
               <Button variant="outline" onClick={onReturn}>
                 Cancel
               </Button>
@@ -178,7 +276,7 @@ export function VirtualMeeting({
           ) : view === "speaker" ? (
             tile(roster[host ? 0 : 1]!)
           ) : (
-            <Grid columns={3}>{roster.map(tile)}</Grid>
+            <Grid columns={2}>{roster.map(tile)}</Grid>
           )}
           <Panel title="Meeting controls">
             <Stack>
@@ -251,83 +349,7 @@ export function VirtualMeeting({
               )}
             </Stack>
           </Panel>
-          {side === "people" && (
-            <Panel title="Participants">
-              <Stack>
-                {host && !admitted && (
-                  <Surface tone="subtle" padding="standard">
-                    <Inline justify="between">
-                      <Typography as="p">Jordan Lee · Waiting in lobby</Typography>
-                      <Button onClick={() => setAdmitted(true)}>Admit Jordan</Button>
-                    </Inline>
-                  </Surface>
-                )}
-                {roster.map((p) => (
-                  <Inline key={p.id} justify="between">
-                    <Inline>
-                      <Avatar name={p.name} />
-                      <Stack gap="none">
-                        <Typography as="p">{p.name}</Typography>
-                        <Typography as="p" variant="caption" tone="muted">
-                          {p.detail}
-                          {muted.includes(p.id) ? " · Muted by host" : ""}
-                        </Typography>
-                      </Stack>
-                    </Inline>
-                    {host && p.id !== "self" && !muted.includes(p.id) && (
-                      <Button variant="outline" onClick={() => setMuted((previous) => [...previous, p.id])}>
-                        Mute {p.name}
-                      </Button>
-                    )}
-                  </Inline>
-                ))}
-              </Stack>
-            </Panel>
-          )}
-          {classroomConnect && side === "classroom" && (
-            <Panel
-              title="Classroom Connect"
-              description="Use the same pairing, instructional questions and participation evidence as the classroom experience."
-            >
-              {classroomConnect}
-            </Panel>
-          )}
-          {side === "chat" && (
-            <Panel title="Meeting chat" description="Local messages for this simulated meeting.">
-              <Stack>
-                <Stack role="log" aria-label="Meeting messages">
-                  {messages.map((message) => (
-                    <Surface key={message.id} tone="subtle" padding="compact">
-                      <Stack gap="compact">
-                        <Typography as="p" variant="caption" tone="muted">
-                          {message.author}
-                        </Typography>
-                        <Typography as="p">{message.body}</Typography>
-                      </Stack>
-                    </Surface>
-                  ))}
-                </Stack>
-                <Field label="Message">
-                  <Input
-                    value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        send();
-                      }
-                    }}
-                    maxLength={1000}
-                  />
-                </Field>
-                <Inline>
-                  <Button disabled={!draft.trim()} onClick={send}>
-                    Send message
-                  </Button>
-                </Inline>
-              </Stack>
-            </Panel>
-          )}
+
         </Stack>
       ) : (
         <Panel title={phase === "ended" ? "Meeting ended" : "You left the meeting"}>
@@ -342,6 +364,27 @@ export function VirtualMeeting({
           </Stack>
         </Panel>
       )}
+    </Stack>
+  );
+  if (renderClassroom) return renderClassroom(stage, sidePanel);
+  return (
+    <PageFrame width="wide">
+      <RecordLayout
+        header={
+          <PageHeader
+            title={title}
+            subtitle="Fictional interactive meeting · no live audio or video"
+            actions={
+              <Button variant="outline" onClick={onReturn}>
+                Return to workspace
+              </Button>
+            }
+          />
+        }
+        main={stage}
+        rail={sidePanel}
+        railLabel="Meeting tools"
+      />
     </PageFrame>
   );
 }

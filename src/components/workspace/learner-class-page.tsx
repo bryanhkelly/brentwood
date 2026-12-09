@@ -1,5 +1,5 @@
 import { Link } from "../ui/link";
-import { MessageCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { Tooltip } from "../ui/tooltip";
 import { useId, useRef, useEffect, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Inline, Stack, Surface } from "../ui/layout";
@@ -12,7 +12,7 @@ import { LearningActivityList, type LearningActivityItem } from "./education-rec
 import { InstructionalMedia } from "./instructional-media";
 import { EmbeddedExperience, ExternalSessionCard } from "./external-integration";
 import { Notice } from "./notice";
-import { Avatar } from "./workspace-panel";
+import { Avatar, Panel } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { QueryState } from "./query-state";
 
@@ -53,7 +53,7 @@ export type LearnerClassPageProps = {
         }[];
         session: { title: string; detail?: string; description?: string };
         delivery: LearnerClassDelivery;
-        /** Optional authorized live classroom alongside the recorded lesson. */
+        /** Owner-selected virtual session content, rendered only for live delivery. */
         liveClassroom?: ReactNode;
         sessionActions?: ReactNode;
         /** Additional contextual tools supplied by the application, not inferred by the page. */
@@ -132,7 +132,6 @@ export function LearnerClassPage({
   const mediaAnchor = useRef<HTMLDivElement>(null);
   const mediaContainer = useRef<HTMLDivElement>(null);
   const [toolsHidden, setToolsHidden] = useState(false);
-  const [live, setLive] = useState(false);
   const sessionHeading = useRef<HTMLHeadingElement>(null);
   const requestedActivity = useRef<string | undefined>(undefined);
   const selectedActivityId = state.kind === "ready" ? state.selectedActivityId : undefined;
@@ -143,12 +142,14 @@ export function LearnerClassPage({
     }
   }, [selectedActivityId]);
   const participation = state.kind === "ready" && state.experiencePresentation === "participation";
-  const activityOutline = !participation || (state.kind === "ready" && state.activities.length > 0);
+  const activityOutline = state.kind === "ready" && state.activities.length > 0;
+  const live = state.kind === "ready" && state.delivery.kind === "live";
+  const hasTools = activityOutline || (state.kind === "ready" && !!state.lessonTools);
   const activities = state.kind === "ready" ? state.activities : [];
   const videoFocus = focused && state.kind === "ready" && state.delivery.kind === "recorded" && !participation;
   const readyRecording =
     state.kind === "ready" && state.delivery.kind === "recorded" && state.delivery.media.state.kind === "ready";
-  const toolsVisible = videoFocus ? !chaptersHidden : focused ? outlineOpen : !toolsHidden;
+  const toolsVisible = live || (videoFocus ? !chaptersHidden : focused ? outlineOpen : !toolsHidden);
   const playerContext = JSON.stringify([selectedActivityId, videoFocus, live, readyRecording]);
   const [player, setPlayer] = useState({ context: playerContext, above: false, dismissed: false });
   if (player.context !== playerContext) {
@@ -293,31 +294,27 @@ export function LearnerClassPage({
               </Typography>
             )}
           </Inline>
-          {!participation && state.liveClassroom && (
-            <Inline>
-              <Button
-                variant={live ? "ghost" : "outline-selected"}
-                size="sm"
-                aria-pressed={!live}
-                onClick={() => setLive(false)}
-              >
-                Recorded lesson
-              </Button>
-              <Button
-                variant={live ? "outline-selected" : "ghost"}
-                size="sm"
-                aria-pressed={live}
-                onClick={() => setLive(true)}
-              >
-                Live classroom
-              </Button>
-            </Inline>
+          {activityOutline && !live && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={toolsVisible}
+              aria-controls={outlineId}
+              onClick={() =>
+                videoFocus
+                  ? setChaptersHidden(!chaptersHidden)
+                  : focused
+                    ? setOutlineOpen(!outlineOpen)
+                    : setToolsHidden(!toolsHidden)
+              }
+            >
+              {toolsVisible ? "Hide class outline" : "Show class outline"}
+            </Button>
           )}
         </Inline>
         <div
           ref={mediaAnchor}
           data-recording-anchor=""
-          hidden={!!state.liveClassroom && live}
           className={readyRecording && !live ? "aspect-video" : undefined}
         >
           <div
@@ -350,51 +347,50 @@ export function LearnerClassPage({
                 </Button>
               </Inline>
             )}
-            <Delivery delivery={state.delivery} />
+            {live && state.liveClassroom ? state.liveClassroom : <Delivery delivery={state.delivery} />}
           </div>
         </div>
-        {state.liveClassroom && <div hidden={!live}>{state.liveClassroom}</div>}
         {state.session.description && (
           <Typography as="p" variant="reading">
             {state.session.description}
           </Typography>
         )}
-        <Inline justify="between">
-          {state.sessionActions}
-          {activityOutline && (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-expanded={toolsVisible}
-              aria-controls={outlineId}
-              onClick={() =>
-                videoFocus
-                  ? setChaptersHidden(!chaptersHidden)
-                  : focused
-                    ? setOutlineOpen(!outlineOpen)
-                    : setToolsHidden(!toolsHidden)
-              }
-            >
-              {toolsVisible ? "Hide class outline" : "Show class outline"}
-            </Button>
-          )}
-        </Inline>
-        {activityOutline && onSelectActivity && (
+        {(state.sessionActions || (activityOutline && onSelectActivity)) && (
           <Inline justify="between">
-            <Button
-              variant="outline"
-              disabled={!previousActivity?.openAllowed || previousActivity.state === "locked"}
-              onClick={() => previousActivity && openActivity(previousActivity.id)}
-            >
-              Previous activity
-            </Button>
-            <Button
-              variant="outline"
-              disabled={!nextActivity?.openAllowed || nextActivity.state === "locked"}
-              onClick={() => nextActivity && openActivity(nextActivity.id)}
-            >
-              Next activity
-            </Button>
+            {activityOutline && onSelectActivity && (
+              <Inline>
+                <Tooltip content="Previous activity" describe={false}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Previous activity"
+                    disabled={!previousActivity?.openAllowed || previousActivity.state === "locked"}
+                    onClick={() => previousActivity && openActivity(previousActivity.id)}
+                  >
+                    <ChevronLeft aria-hidden="true" />
+                  </Button>
+                </Tooltip>
+                <Typography as="span" variant="caption" tone="muted">
+                  {selectedIndex >= 0 ? selectedIndex + 1 : 0} / {activities.length}
+                </Typography>
+                <Tooltip content="Next activity" describe={false}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Next activity"
+                    disabled={!nextActivity?.openAllowed || nextActivity.state === "locked"}
+                    onClick={() => nextActivity && openActivity(nextActivity.id)}
+                  >
+                    <ChevronRight aria-hidden="true" />
+                  </Button>
+                </Tooltip>
+              </Inline>
+            )}
+            {state.sessionActions && (
+              <Inline className="ms-auto" justify="end">
+                {state.sessionActions}
+              </Inline>
+            )}
           </Inline>
         )}
       </>
@@ -402,7 +398,7 @@ export function LearnerClassPage({
   return (
     <PageFrame
       id="main-content"
-      width={videoFocus ? "dashboard" : focused ? "reading" : "wide"}
+      width={videoFocus || (live && focused) ? "dashboard" : focused ? "reading" : "wide"}
       aria-labelledby={titleId}
     >
       {state.kind === "ready" ? (
@@ -435,11 +431,9 @@ export function LearnerClassPage({
         <Stack gap="relaxed" className="mt-6">
           <div
             className={
-              videoFocus && toolsVisible
-                ? "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,25%)]"
-                : focused || !activityOutline || toolsHidden
-                  ? "grid min-w-0 gap-6"
-                  : "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]"
+              hasTools && toolsVisible
+                ? "grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,25%)]"
+                : "grid min-w-0 gap-3"
             }
           >
             <Stack gap="relaxed">
@@ -453,22 +447,24 @@ export function LearnerClassPage({
                 />
               )}
             </Stack>
-            {activityOutline && (
+            {hasTools && (
               <aside id={outlineId} aria-label="Classroom tools" hidden={!toolsVisible}>
-                <Stack gap="relaxed">
-                  {videoFocus && (
-                    <Typography as="h3" variant="subheading">
-                      Class outline
-                    </Typography>
+                <Stack>
+                  {live && state.lessonTools}
+                  {state.progress && (
+                    <Panel title="Your progress">
+                      <DashboardProgress {...state.progress} />
+                    </Panel>
                   )}
-                  {state.progress && <DashboardProgress {...state.progress} />}
-                  <LearningActivityList
-                    label="Class activities"
-                    items={state.activities}
-                    selectedId={state.selectedActivityId}
-                    onOpen={onSelectActivity ? openActivity : undefined}
-                  />
-                  {state.lessonTools}
+                  {activityOutline && (
+                    <LearningActivityList
+                      label="Class activities"
+                      items={state.activities}
+                      selectedId={state.selectedActivityId}
+                      onOpen={onSelectActivity ? openActivity : undefined}
+                    />
+                  )}
+                  {!live && state.lessonTools}
                 </Stack>
               </aside>
             )}

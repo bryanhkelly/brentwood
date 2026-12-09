@@ -322,9 +322,11 @@ function ClassExperience({
   focused,
   onMessageInstructor,
   onGetHelp,
+  virtualSession,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
+  virtualSession?: { stage: ReactNode; tools: ReactNode };
   lessonId?: string;
   tab?: string;
   storageFailed: boolean;
@@ -340,6 +342,7 @@ function ClassExperience({
   const draft = state.notes[lesson.id] ?? "";
   const done = state.completed.includes(lesson.id);
   const [recordingLesson, setRecordingLesson] = useState<string>();
+  const [virtualTab, setVirtualTab] = useState("overview");
   const content = pilotLessonContent[lesson.id]!;
   const check = pilotKnowledgeChecks[lesson.id]!;
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -362,32 +365,39 @@ function ClassExperience({
           },
         ],
         headerMetadata: [{ label: "Sessions", value: String(pilotLessons.length) }],
-        session: { title: lesson.title, detail: lesson.detail, description: content.introduction },
-        delivery: {
-          kind: "recorded",
-          media: {
-            title: lesson.title + " recording preview",
-            state:
-              recordingLesson === lesson.id
-                ? exampleRecording
-                : { kind: "idle", description: "Sample media player. The original lesson recording is not available." },
-            onActivate: () => setRecordingLesson(lesson.id),
-          },
-        },
-        liveClassroom: (
-          <Panel
-            title="Virtual class session"
-            description="Interactive meeting demonstration; not a live scheduled class."
-          >
-            <Link href={"#" + routes.virtualMeeting.path}>Join virtual meeting</Link>
-          </Panel>
-        ),
-        sessionActions: (
+        session: virtualSession
+          ? { title: "Virtual class session", description: "Fictional live delivery preview" }
+          : { title: lesson.title, detail: lesson.detail, description: content.introduction },
+        delivery: virtualSession
+          ? {
+              kind: "live",
+              session: {
+                title: "Virtual class session",
+                provider: { id: "classroom", label: "Becomuna" },
+                state: { kind: "ready" },
+              },
+            }
+          : {
+              kind: "recorded",
+              media: {
+                title: lesson.title + " recording preview",
+                state:
+                  recordingLesson === lesson.id
+                    ? exampleRecording
+                    : {
+                        kind: "idle",
+                        description: "Sample media player. The original lesson recording is not available.",
+                      },
+                onActivate: () => setRecordingLesson(lesson.id),
+              },
+            },
+        liveClassroom: virtualSession?.stage,
+        sessionActions: !virtualSession && (
           <Button disabled={done} onClick={() => update(completeActivity(state, lesson.id))}>
             {done ? "Activity completed" : "Mark activity complete"}
           </Button>
         ),
-        lessonTools: (
+        lessonTools: virtualSession ? virtualSession.tools : (
           <Panel title="Class support">
             <Stack gap="compact">
               <Button variant="ghost" onClick={onMessageInstructor}>
@@ -396,10 +406,14 @@ function ClassExperience({
               <Link href={"#" + classPath(pilotClass.id, { lesson: lesson.id, tab: "calendar" })}>
                 View class calendar
               </Link>
+              <Link href={"#" + routes.virtualMeeting.path}>Join virtual meeting</Link>
+              <Typography as="p" variant="caption" tone="muted">
+                Separate virtual delivery demonstration
+              </Typography>
             </Stack>
           </Panel>
         ),
-        activities: pilotLessons.map((item) => ({
+        activities: virtualSession ? [] : pilotLessons.map((item) => ({
           ...item,
           href: "#" + classPath(pilotClass.id, { lesson: item.id, tab: "overview" }),
           state: state.completed.includes(item.id) ? "complete" : "available",
@@ -408,7 +422,7 @@ function ClassExperience({
         selectedActivityId: selected,
         progress: { label: "Class progress", ...progress(state) },
         sessionTabId: "overview",
-        selectedTab: tab,
+        selectedTab: virtualSession ? virtualTab : tab,
         tabs: [
           {
             id: "overview",
@@ -593,7 +607,9 @@ function ClassExperience({
         ],
       }}
       onSelectActivity={(id) => navigate(classPath(pilotClass.id, { lesson: id, tab: "overview" }))}
-      onTabChange={(id) => navigate(classPath(pilotClass.id, { lesson: lesson.id, tab: id }))}
+      onTabChange={(id) =>
+        virtualSession ? setVirtualTab(id) : navigate(classPath(pilotClass.id, { lesson: lesson.id, tab: id }))
+      }
       onOpenInstructor={() => navigate("/people/teacher")}
       onMessageInstructor={onMessageInstructor}
       onGetHelp={onGetHelp}
@@ -1654,6 +1670,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             )
           }
           onReturn={() => navigate(host ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id))}
+          renderClassroom={
+            !host
+              ? (stage, tools) => (
+                  <ClassExperience
+                    state={state}
+                    update={update}
+                    storageFailed={storageFailed}
+                    focused={focusMode}
+                    onMessageInstructor={openInstructorMessage}
+                    onGetHelp={openClassHelp}
+                    virtualSession={{ stage, tools }}
+                  />
+                )
+              : undefined
+          }
         />
       ) : (
         <NotFoundPage

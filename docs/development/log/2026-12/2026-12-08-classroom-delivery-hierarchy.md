@@ -1,0 +1,7 @@
+# Classroom delivery hierarchy — 2026-12-08
+
+Remove the learner-facing recorded/live toggle from the shared class page; use the owner-supplied delivery projection. Keep the existing reference virtual-meeting route as an explicitly labeled separate demo destination. Reuse the learner ClassExperience and canonical LearnerClassPage for virtual delivery, with local tab selection, meeting stage and side tools. Host retains a separate authorized meeting composition using RecordLayout. Open class chat on join and place chat, participants and Classroom Connect in the contextual rail. Preserve simulated meeting disclosure and host permissions. Compact previous/next navigation, align the completion action right and make progress/outline contextual. No completion inference from meeting participation.
+
+Baseline `7739d37` [CI run 48208690105](https://github.com/bryanhkelly/brentwood/actions/runs/48208690105) passed five cross-browser jobs; verify failed one formatter diff, reference failed the earlier public-site edge assertion, and performance failed the existing library budget. Correct the known mini-player test format. Extend existing virtual journey with no-toggle and side-chat assertions. Fresh formatter, typecheck, browser and rendered verification required; connector-only source editing cannot run local npm. No new screen, public export, dependency or manual deployment.
+
+See [product page standard](../../../engineering/PRODUCT-PAGE-STANDARD.md).

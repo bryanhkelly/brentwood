@@ -905,7 +905,10 @@ try {
   });
   const miniPlayer = page.locator('[data-mini-player="true"]');
   await miniPlayer.waitFor();
-  assert.equal(await miniPlayer.locator("video").evaluate((video, original) => video === original, originalVideo), true);
+  assert.equal(
+    await miniPlayer.locator("video").evaluate((video, original) => video === original, originalVideo),
+    true,
+  );
   assert.ok(await anchor.evaluate((element) => element.getBoundingClientRect().bottom > 0));
   await page.evaluate(() => window.scrollTo(0, 0));
   await miniPlayer.waitFor({ state: "detached" });
@@ -913,14 +916,16 @@ try {
   await originalVideo.dispose();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Exit focus mode", exact: true }).click();
-  await page.getByRole("button", { name: "Live classroom", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Live classroom", exact: true }).count(), 0);
   await page.getByRole("link", { name: "Join virtual meeting" }).click();
+  await page.getByRole("heading", { name: "Virtual class session", exact: true }).waitFor();
   await page.getByRole("button", { name: "Microphone off", exact: true }).click();
   await page.getByRole("button", { name: "Join meeting", exact: true }).click();
   await page.getByRole("button", { name: "Raise hand", exact: true }).click();
   await page.getByText("Hand raised", { exact: true }).waitFor();
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
-  await page.getByRole("textbox", { name: /^Message(?:\s|$)/ }).fill("Meeting practice question");
+  const classChat = page.getByRole("complementary", { name: "Classroom tools" });
+  await classChat.getByRole("region", { name: "Class chat", exact: true }).waitFor();
+  await classChat.getByRole("textbox", { name: /^Message(?:\s|$)/ }).fill("Meeting practice question");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByText("Meeting practice question", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Share screen", exact: true }).click();
