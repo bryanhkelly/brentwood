@@ -35,14 +35,14 @@ export function LearnerResumeHero({
                 <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" size="profile" photoFit="contain" />
               )}
               <div className="min-w-0 flex-1 space-y-2">
-              <Typography id={titleId} as="h2" variant="page">
-                {item.title}
-              </Typography>
-              {context && (
-                <Typography as="p" variant="body" tone="muted">
-                  {context}
+                <Typography id={titleId} as="h2" variant="page">
+                  {item.title}
                 </Typography>
-              )}
+                {context && (
+                  <Typography as="p" variant="body" tone="muted">
+                    {context}
+                  </Typography>
+                )}
               </div>
             </div>
           </Stack>
