@@ -1114,7 +1114,7 @@ test("notification events follow recipient scope, delivery preferences and persi
   assert.equal(notificationItems("dashboard", restored).find((row) => row.id === event!.id)?.status, "dismissed");
   assert.equal(
     notificationDeliveryHistory("dashboard", restored)[0]?.detail,
-    "In-app: available · Email: simulation only",
+    "In-app: available · Email: external delivery unavailable",
   );
   assert.equal(
     notificationItems("dashboard", markNotificationsRead(restored, "dashboard")).some((row) => row.status === "unread"),
@@ -1131,7 +1131,7 @@ test("notification events follow recipient scope, delivery preferences and persi
     notificationItems("dashboard", optedOut).some((row) => row.id === "event:reply:0"),
     false,
   );
-  assert.equal(notificationDeliveryHistory("dashboard", optedOut)[0]?.detail, "Email: simulation only");
+  assert.equal(notificationDeliveryHistory("dashboard", optedOut)[0]?.detail, "Email: external delivery unavailable");
 });
 
 test("notification topic rules and snooze persist independently from read status", () => {
