@@ -140,9 +140,12 @@
   color-scheme: light;
   /* Semantic layout roles share the four-pixel spacing scale. */
   --space-compact: 0.5rem;
-  --space-standard: 1rem;
-  --space-relaxed: 1.5rem;
-  --space-section: 2rem;
+  --space-standard-default: 1rem;
+  --space-standard: var(--space-standard-default);
+  --space-relaxed-default: 1.5rem;
+  --space-relaxed: var(--space-relaxed-default);
+  --space-section-default: 2rem;
+  --space-section: var(--space-section-default);
   --space-dashboard-block: 0.75rem;
   --space-dashboard-edge: var(--page-gutter);
   --grid-min-column: 16rem;
@@ -173,14 +176,18 @@
   --icon-size-prominent: 1.5rem;
   --icon-size-display: 2rem;
   --control-height-compact: 2.25rem;
-  --control-height-standard: 2.5rem;
-  --control-height-comfortable: 2.75rem;
+  --control-height-standard-default: 2.5rem;
+  --control-height-standard: var(--control-height-standard-default);
+  --control-height-comfortable-default: 2.75rem;
+  --control-height-comfortable: var(--control-height-comfortable-default);
   /* Values the compact density maps "comfortable" onto; see [data-density]. */
   --control-height-standard-compact: 2.5rem;
   --table-cell-standard-compact: 0.5rem;
   --table-cell-compact: 0.25rem;
-  --table-cell-standard: 0.5rem;
-  --table-cell-comfortable: 0.75rem;
+  --table-cell-standard-default: 0.5rem;
+  --table-cell-standard: var(--table-cell-standard-default);
+  --table-cell-comfortable-default: 0.75rem;
+  --table-cell-comfortable: var(--table-cell-comfortable-default);
   --radius: 0px;
   --shell-pad: 1.5rem;
   /* Shell geometry: the sidebar brand block and the top bar share one height so
@@ -695,13 +702,13 @@
 }
 /* Standard density inside another density scope restores the :root values. */
 [data-density="standard"]:not(.v7-table) {
-  --control-height-standard: 2.5rem;
-  --control-height-comfortable: 2.75rem;
-  --table-cell-standard: 0.5rem;
-  --table-cell-comfortable: 0.75rem;
-  --space-standard: 1rem;
-  --space-relaxed: 1.5rem;
-  --space-section: 2rem;
+  --control-height-standard: var(--control-height-standard-default);
+  --control-height-comfortable: var(--control-height-comfortable-default);
+  --table-cell-standard: var(--table-cell-standard-default);
+  --table-cell-comfortable: var(--table-cell-comfortable-default);
+  --space-standard: var(--space-standard-default);
+  --space-relaxed: var(--space-relaxed-default);
+  --space-section: var(--space-section-default);
 }
 
 body {
