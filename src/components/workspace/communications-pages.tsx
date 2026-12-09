@@ -29,6 +29,7 @@ type ThreadRow = {
   preview?: string;
   subject?: string;
   photoSrc?: string;
+  kind?: "private" | "class_discussion";
   time?: string;
   unread?: string;
   status?: Status;
@@ -43,6 +44,7 @@ type ThreadDetail = {
   status?: Status;
   facts?: readonly RecordFact[];
   messages: readonly ConversationMessage[];
+  presentation?: "chat" | "reading";
   actions?: ReactNode;
   composer?: ComponentProps<typeof MessageComposer>;
   messageControls?: ReactNode;
@@ -89,7 +91,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
     props.detail.kind === "ready" && props.detail.value.id === props.selected ? props.detail.value : undefined;
   useEffect(() => {
     if (focusIntent.current === "detail" && detail) {
-      heading.current?.focus();
+      heading.current?.focus({ preventScroll: true });
       focusIntent.current = null;
     } else if (focusIntent.current === "list") {
       const rows = queue.current?.querySelectorAll<HTMLElement>("[data-conversation-id]");
@@ -99,6 +101,21 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
     }
   }, [props.selected, props.mobileMode, detail]);
   const ready = props.threads.kind === "ready";
+  const back = (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label="Back to conversations"
+      className="shrink-0 md:hidden"
+      onClick={() => {
+        focusIntent.current = "list";
+        lastSelection.current = props.selected;
+        props.onBack();
+      }}
+    >
+      <ProductIcon name="back" />
+    </Button>
+  );
   return (
     <PageFrame width="dashboard" id="main-content" aria-labelledby={titleId}>
       <PageHeader
@@ -180,7 +197,15 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                           <li key={row.id} data-conversation-id={row.id}>
                             <MasterDetailListItem
                               title={row.title}
-                              leading={<Avatar name={row.title} photoSrc={row.photoSrc} />}
+                              leading={
+                                row.kind === "class_discussion" ? (
+                                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
+                                    <ProductIcon name="communication" />
+                                  </span>
+                                ) : (
+                                  <Avatar name={row.title} photoSrc={row.photoSrc} />
+                                )
+                              }
                               subject={
                                 row.subject && row.subject !== row.title && row.subject !== row.context
                                   ? [row.subject, row.context].filter(Boolean).join(" · ")
@@ -219,21 +244,9 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                   </div>
                 }
                 detail={
-                  <div className="p-3 sm:p-5">
-                    <Stack gap="standard">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Back to conversations"
-                        className="self-start md:hidden"
-                        onClick={() => {
-                          focusIntent.current = "list";
-                          lastSelection.current = props.selected;
-                          props.onBack();
-                        }}
-                      >
-                        <ProductIcon name="back" />
-                      </Button>
+                  <div className="flex h-full min-h-0 min-w-0 flex-col p-3 sm:p-5">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+                      {!detail && back}
                       <QueryState
                         restricted={props.detail.kind === "restricted" ? props.detail.message : undefined}
                         loading={props.detail.kind === "loading" && "Loading conversation…"}
@@ -244,38 +257,37 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                       >
                         {detail && (
                           <>
-                            <Stack gap="compact" className="border-b border-border pb-4">
-                              {detail.subject && (
-                                <Typography as="h2" variant="subheading">
+                            <div className="shrink-0 border-b border-border pb-2">
+                              <Inline wrap={false} align="center">
+                                {back}
+                                {detail.participant && (
+                                  <Avatar name={detail.participant.name} photoSrc={detail.participant.photoSrc} />
+                                )}
+                                <Stack gap="none" className="min-w-0 flex-1">
+                                  <h2 ref={heading} tabIndex={-1} className="font-semibold [overflow-wrap:anywhere]">
+                                    {detail.participant?.href ? (
+                                      <Link variant="entity" href={detail.participant.href}>
+                                        {detail.title}
+                                      </Link>
+                                    ) : (
+                                      detail.title
+                                    )}
+                                  </h2>
+                                  <Typography variant="caption" tone="muted">
+                                    <RecordAttribution name={detail.context} href={detail.contextHref} />
+                                  </Typography>
+                                  {detail.status && (
+                                    <StatusBadge tone={detail.status.tone}>{detail.status.label}</StatusBadge>
+                                  )}
+                                </Stack>
+                              </Inline>
+                            </div>
+                            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-2">
+                              {detail.subject && detail.subject !== detail.title && (
+                                <Typography as="h3" variant="subheading">
                                   {detail.subject}
                                 </Typography>
                               )}
-                              <Inline justify="between" align="start">
-                                <Inline wrap={false}>
-                                  {detail.participant && (
-                                    <Avatar name={detail.participant.name} photoSrc={detail.participant.photoSrc} />
-                                  )}
-                                  <Stack gap="compact">
-                                    <h3 ref={heading} tabIndex={-1}>
-                                      <Typography variant="subheading">
-                                        {detail.participant?.href ? (
-                                          <Link variant="entity" href={detail.participant.href}>
-                                            {detail.title}
-                                          </Link>
-                                        ) : (
-                                          detail.title
-                                        )}
-                                      </Typography>
-                                    </h3>
-                                    <Typography variant="caption" tone="muted">
-                                      <RecordAttribution name={detail.context} href={detail.contextHref} />
-                                    </Typography>
-                                    {detail.status && (
-                                      <StatusBadge tone={detail.status.tone}>{detail.status.label}</StatusBadge>
-                                    )}
-                                  </Stack>
-                                </Inline>
-                              </Inline>
                               {(detail.actions || !!detail.facts?.length) && (
                                 <details className="min-w-0 text-sm">
                                   <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
@@ -289,23 +301,27 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                   </Stack>
                                 </details>
                               )}
-                            </Stack>
-                            {props.detail.kind === "ready" && props.detail.partial && (
-                              <Notice tone="attention">{props.detail.partial}</Notice>
+                              {props.detail.kind === "ready" && props.detail.partial && (
+                                <Notice tone="attention">{props.detail.partial}</Notice>
+                              )}
+                              {props.detailPagination}
+                              <ConversationThread
+                                presentation={detail.presentation ?? "reading"}
+                                messages={detail.messages}
+                                onRetry={props.onRetryDelivery}
+                                attachmentActions={props.attachmentActions}
+                              />
+                              {detail.messageControls}
+                            </div>
+                            {detail.composer && (
+                              <div className="shrink-0 border-t border-border bg-card pt-2">
+                                <MessageComposer compact {...detail.composer} />
+                              </div>
                             )}
-                            {props.detailPagination}
-                            <ConversationThread
-                              presentation="reading"
-                              messages={detail.messages}
-                              onRetry={props.onRetryDelivery}
-                              attachmentActions={props.attachmentActions}
-                            />
-                            {detail.messageControls}
-                            {detail.composer && <MessageComposer compact {...detail.composer} />}
                           </>
                         )}
                       </QueryState>
-                    </Stack>
+                    </div>
                   </div>
                 }
               />
