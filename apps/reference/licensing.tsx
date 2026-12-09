@@ -102,7 +102,7 @@ export function LicensingExperience({
   const selectedLicense = confirm && licensing.licenses.find((item) => item.id === confirm.id);
   const notice = (
     <Notice>
-      Fictional marketplace. License fees, permissions and settlements are browser-local demonstrations; no real payment
+      License fees, permissions and settlements are recorded here; no payment
       or legal license is created.
     </Notice>
   );
@@ -182,7 +182,7 @@ export function LicensingExperience({
           : confirm?.kind === "pin"
             ? "Add this licensed version as supplemental material to Jordan's existing institutional class. Its original curriculum stays unchanged."
             : selectedLicense
-              ? "Record a fictional publisher settlement of " +
+              ? "Record a publisher settlement of " +
                 money(selectedLicense.price * 100) +
                 ". No funds will be transferred."
               : "Review the selected action."
@@ -539,7 +539,7 @@ export function LicensingExperience({
                 </Inline>
               </Stack>
             </Panel>
-            <Panel title="License activity" description="Track site acquisitions and fictional settlement history.">
+            <Panel title="License activity" description="Track site acquisitions and settlement history.">
               {ledger}
             </Panel>
           </>
@@ -587,7 +587,7 @@ export function CurriculumPurchase({
         offering={listing.title}
         release={"Version " + listing.version}
         delivery="Site-specific instructional use; no redistribution"
-        subtitle="Fictional purchase. Order, seller payment allocation and license fulfillment are independent records. No real payment or legal license."
+        subtitle="Order, seller payment allocation and license fulfillment are independent records. Payment processing and legal license issuance are not enabled."
         beneficiary={site}
         beneficiaries={[{ id: site, label: name }]}
         state={license ? "fulfilled" : order?.status === "fulfilled" ? "fulfilled" : (order?.status ?? "review")}
