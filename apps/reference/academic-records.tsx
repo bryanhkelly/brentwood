@@ -55,7 +55,7 @@ export function AcademicRecordExperience({
       />
       <Stack gap="relaxed">
         <Notice>
-          Fictional records only. A result of 60% or above is eligible for an explicit 0.5 example credit award.
+          A result of 60% or above is eligible for an explicit 0.5 credit award.
           Released learning results, official grades, credit awards and record issuance are separate decisions.
         </Notice>
         {!completed ? (
