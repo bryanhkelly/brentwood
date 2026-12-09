@@ -1353,10 +1353,10 @@ dialog[data-v7-modal-active] {
   --table-cell-y: var(--table-cell-compact);
 }
 .v7-table[data-density="standard"] {
-  --table-cell-y: var(--table-cell-standard-compact);
+  --table-cell-y: var(--table-cell-standard-default);
 }
 .v7-table[data-density="comfortable"] {
-  --table-cell-y: 0.75rem;
+  --table-cell-y: var(--table-cell-comfortable-default);
 }
 /* Named scroll regions use inset edge cues so fades stay above opaque cells. */
 .v7-table-scroll[data-overflow-x="end"] {

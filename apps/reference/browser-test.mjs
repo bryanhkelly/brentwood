@@ -1933,7 +1933,7 @@ try {
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
   await page.goto(origin + "/#/teaching");
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
-  await page.getByLabel("Account").selectOption("teaching");
+  await page.getByLabel("Account", { exact: true }).selectOption("teaching");
   await page.getByLabel("Access code").fill("000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();

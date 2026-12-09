@@ -74,10 +74,26 @@ test("density resets use immutable default tokens rather than duplicate literals
     assert.ok(!compact.includes("--" + name + "-default:"));
     assert.ok(!comfortable.includes("--" + name + "-default:"));
   }
-  assert.deepEqual(
-    [...comfortable.matchAll(/--([\w-]+):/g)].map((m) => m[1]).sort(),
-    names.sort(),
-  );
+  assert.deepEqual([...comfortable.matchAll(/--([\w-]+):/g)].map((m) => m[1]).sort(), names.sort());
+});
+test("explicit table density uses immutable cell spacing without inheriting a parent density", () => {
+  const roles = {
+    compact: "table-cell-compact",
+    standard: "table-cell-standard-default",
+    comfortable: "table-cell-comfortable-default",
+  };
+  for (const [density, token] of Object.entries(roles)) {
+    assert.equal(ruleBody(`.v7-table[data-density="${density}"]`).trim(), `--table-cell-y: var(--${token});`);
+  }
+  assert.match(ruleBody(".v7-table"), /--table-cell-y: var\(--table-cell-standard\);/);
+});
+test("layout spacing and surface padding consume the semantic spacing roles", () => {
+  for (const role of ["compact", "standard", "relaxed", "section"]) {
+    assert.equal(ruleBody(`.v7-layout[data-gap="${role}"]`).trim(), `--layout-gap: var(--space-${role});`);
+  }
+  for (const role of ["compact", "standard", "relaxed"]) {
+    assert.equal(ruleBody(`.v7-surface[data-padding="${role}"]`).trim(), `padding: var(--space-${role});`);
+  }
 });
 test("dark theme overrides every light color token", () => {
   const missing = Object.keys(light).filter((name) => !(name in hexTokens(darkBody)));

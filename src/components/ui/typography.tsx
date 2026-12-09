@@ -1,7 +1,8 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "../../lib/utils";
 
-export type TypographyRole = "page" | "record" | "section" | "subheading" | "label" | "body" | "reading" | "caption" | "metric";
+export type TypographyRole =
+  "page" | "record" | "section" | "subheading" | "label" | "body" | "reading" | "caption" | "metric";
 type TypographyElement = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span" | "div";
 
 /** Visual role never selects the document heading level. Supply the semantic element explicitly. */

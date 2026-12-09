@@ -82,7 +82,8 @@
     },
     {
       "id": "FOUNDATIONS",
-      "status": "queued",
+      "status": "in-progress",
+      "owner": "foundation architecture",
       "title": "Typography, tokens, spacing and density",
       "dependsOn": [],
       "spec": "work/FOUNDATIONS.md",
