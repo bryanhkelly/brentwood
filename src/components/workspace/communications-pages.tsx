@@ -1,4 +1,5 @@
 import { Link } from "../ui/link";
+import { cn } from "../../lib/utils";
 import { useId, useRef, useEffect, type ReactNode, type ComponentProps } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -103,21 +104,22 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
       <PageHeader
         title={title}
         titleId={titleId}
+        className={cn(props.mobileMode === "detail" && "hidden md:block")}
         actions={
           ready && (
             <Inline>
               {props.actions}
               {props.onCompose && (
-                <Button onClick={props.onCompose}>
-                  <ProductIcon name="add" />
-                  New message
+                <Button onClick={props.onCompose} aria-label="New message">
+                  <ProductIcon name="edit" />
+                  <span className="hidden sm:inline">New message</span>
                 </Button>
               )}
             </Inline>
           )
         }
       />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="standard" className="mt-2 md:mt-6">
         <QueryState
           restricted={props.threads.kind === "restricted" ? props.threads.message : undefined}
           loading={props.threads.kind === "loading" && "Loading conversations…"}
@@ -144,8 +146,8 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                         />
                       </Field>
                       {props.filters}
-                      <nav aria-label="Conversation views">
-                        <Inline gap="compact">
+                      <nav aria-label="Conversation views" className="overflow-x-auto">
+                        <div className="flex w-max min-w-full items-center gap-1">
                           {props.navigation?.map((item) => (
                             <Button
                               key={item.id}
@@ -155,11 +157,11 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                               disabled={!props.onViewChange}
                               onClick={() => props.onViewChange?.(item.id)}
                             >
-                              {item.label}
+                              <span className="whitespace-nowrap">{item.label}</span>
                               {item.count && <Typography variant="caption">{item.count}</Typography>}
                             </Button>
                           ))}
-                        </Inline>
+                        </div>
                       </nav>
                       {(props.onRefresh || props.listToolbar) && (
                         <Toolbar label="Conversation commands">
@@ -172,14 +174,6 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                         </Toolbar>
                       )}
                     </Stack>
-                    <Inline justify="between" className="border-b border-border px-4 py-3">
-                      <Typography variant="subheading">
-                        {props.navigation?.find((item) => item.id === props.activeView)?.label ?? "All conversations"}
-                      </Typography>
-                      <Typography variant="caption" tone="muted">
-                        {props.threads.value.length} shown
-                      </Typography>
-                    </Inline>
                     {props.threads.value.length ? (
                       <ul>
                         {props.threads.value.map((row) => (
@@ -187,8 +181,14 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                             <MasterDetailListItem
                               title={row.title}
                               leading={<Avatar name={row.title} photoSrc={row.photoSrc} />}
-                              subject={row.subject ? row.subject + " · " + row.context : row.context}
-                              description={row.preview ?? row.context}
+                              subject={
+                                row.subject && row.subject !== row.title && row.subject !== row.context
+                                  ? [row.subject, row.context].filter(Boolean).join(" · ")
+                                  : row.context !== row.title
+                                    ? row.context
+                                    : undefined
+                              }
+                              description={row.preview}
                               timestamp={row.time}
                               unread={!!row.unread}
                               selected={row.id === props.selected}
@@ -219,10 +219,12 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                   </div>
                 }
                 detail={
-                  <div className="p-4 sm:p-5">
-                    <Stack gap="relaxed">
+                  <div className="p-3 sm:p-5">
+                    <Stack gap="standard">
                       <Button
-                        variant="outline"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Back to conversations"
                         className="self-start md:hidden"
                         onClick={() => {
                           focusIntent.current = "list";
@@ -230,7 +232,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                           props.onBack();
                         }}
                       >
-                        Back to conversations
+                        <ProductIcon name="back" />
                       </Button>
                       <QueryState
                         restricted={props.detail.kind === "restricted" ? props.detail.message : undefined}
@@ -244,7 +246,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                           <>
                             <Stack gap="compact" className="border-b border-border pb-4">
                               {detail.subject && (
-                                <Typography as="h2" variant="section">
+                                <Typography as="h2" variant="subheading">
                                   {detail.subject}
                                 </Typography>
                               )}
@@ -255,7 +257,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                   )}
                                   <Stack gap="compact">
                                     <h3 ref={heading} tabIndex={-1}>
-                                      <Typography variant="section">
+                                      <Typography variant="subheading">
                                         {detail.participant?.href ? (
                                           <Link variant="entity" href={detail.participant.href}>
                                             {detail.title}
@@ -273,12 +275,21 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                     )}
                                   </Stack>
                                 </Inline>
-                                {detail.actions && (
-                                  <Toolbar label="Selected conversation actions">{detail.actions}</Toolbar>
-                                )}
                               </Inline>
+                              {(detail.actions || detail.facts?.length) && (
+                                <details className="min-w-0 text-sm">
+                                  <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
+                                    Conversation details and actions
+                                  </summary>
+                                  <Stack gap="standard">
+                                    {detail.actions && (
+                                      <Toolbar label="Selected conversation actions">{detail.actions}</Toolbar>
+                                    )}
+                                    {!!detail.facts?.length && <RecordFacts items={detail.facts} />}
+                                  </Stack>
+                                </details>
+                              )}
                             </Stack>
-                            {detail.facts && <RecordFacts items={detail.facts} />}
                             {props.detail.kind === "ready" && props.detail.partial && (
                               <Notice tone="attention">{props.detail.partial}</Notice>
                             )}
