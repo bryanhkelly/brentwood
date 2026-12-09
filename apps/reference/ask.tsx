@@ -255,7 +255,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
     return reply("Your current page is " + context + ". Your active scope is " + scope.scope + ".");
   if (isInstitutional(contextPath)) {
     return reply(
-      "This is a separate institutional admissions queue. Review applications in the current institutional workspace. Ask does not execute institutional admission commands in this demo.",
+      "This is a separate institutional admissions queue. Review applications in the current institutional workspace. Review and confirm admissions in the institutional workspace.",
     );
   }
   if (persona === "siteHome" && /launch|readiness|requirements|safeguarding/.test(query)) {
@@ -302,7 +302,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
         id,
         kind: "curriculum",
         summary: "Create " + courseTitle + " in Curriculum Studio",
-        details: "Creates a new unpublished fictional course in your own curriculum library. Review before publishing.",
+        details: "Creates a new unpublished course in your own curriculum library. Review before publishing.",
         state: "proposed",
       },
     );
@@ -313,7 +313,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
     /capacity|enrollment/.test(query)
   ) {
     return reply(
-      "I can track the pilot's enrollment against 90% capacity while you use this demo. No background service or external alert is available.",
+      "I can track the pilot's enrollment against 90% capacity while this workspace is open. No background service or external alert is available.",
       undefined,
       {
         id,
@@ -335,7 +335,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
     if (state.applicantEnrolled) return reply(applicant.label + " is already enrolled.");
     if (siteProjection(state).available <= 0) return reply("No pilot seats are available. No change has been made.");
     return reply(
-      "I found the outstanding fictional application. Review the proposed change before confirming.",
+      "I found the outstanding application. Review the proposed change before confirming.",
       [{ id: "queue", label: "Enrollment queue", href: "#" + routes.enrollment.path }],
       {
         id,
@@ -386,7 +386,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
   const last = previous.some((message) => message.author === "assistant");
   return reply(
     (last ? "Your previous messages are saved, but " : "") +
-      "this reference demo does not use a live AI model. Try a workspace summary, attention review, or a page name" +
+      "live AI responses are not available. Try a workspace summary, attention review, or a page name" +
       (persona === "registrar" ? ", or ask to approve the pending application." : "."),
   );
 }
@@ -422,7 +422,7 @@ export function ReferenceAsk(props: AskProps) {
           body: question + (selected.length ? "\nSelected files: " + selected.map((item) => item.name).join(", ") : ""),
         },
         selected.length
-          ? { ...answer, body: answer.body + "\nFile contents were not processed or uploaded by this demo." }
+          ? { ...answer, body: answer.body + "\nFile contents have not been processed or uploaded." }
           : answer,
       ],
     };
@@ -502,10 +502,10 @@ export function ReferenceAsk(props: AskProps) {
         props.onUpdate(next);
         outcome = "confirmed";
         receipt =
-          "Morgan Chen was enrolled in the fictional pilot. The shared roster, enrollment queue and reporting now use the updated state.";
+          "Morgan Chen was enrolled in the program. The shared roster, enrollment queue and reporting now use the updated state.";
       } else {
         receipt =
-          "The action was not applied: the current role, application or capacity no longer permits the simulated transition.";
+          "The action was not applied: the current role, application or capacity no longer permits the transition.";
       }
     }
     const messages = active.messages.map((entry) =>
@@ -569,7 +569,7 @@ export function ReferenceAsk(props: AskProps) {
         mode: props.mode,
         context: props.scope.scope + " · " + props.context,
         boundary:
-          "Fictional workspace assistant. Conversations stay in this browser and are scoped to this persona. No live AI or external services.",
+          "Conversations are private to your workspace. Live AI and external services are not enabled.",
         enabled,
         onOpenPreferences: props.onOpenPreferences,
         onFind: props.onFind,
@@ -658,7 +658,7 @@ export function ReferenceAsk(props: AskProps) {
                 </Stack>
               )}
               <Typography as="p" variant="caption" tone="muted">
-                Local simulation only. Watches are evaluated when you open Ask; no background jobs or external alerts.
+                Watches are evaluated when you open Ask. Background jobs and external alerts are not enabled.
               </Typography>
             </Stack>
           </DashboardPanel>
