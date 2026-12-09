@@ -89,7 +89,7 @@ export function initialOpportunities(): OpportunityState {
       {
         id: "community-skills",
         title: "Community digital skills fellowship",
-        sponsor: "Fictional Community Skills Fund",
+        sponsor: "Community Skills Fund",
         description:
           "Illustrative sponsored instruction opportunity for an educator to develop accessible adult digital literacy classes at a community learning center.",
         eligibility: "Experience facilitating adult learning and a proposed local class.",
