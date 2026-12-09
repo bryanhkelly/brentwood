@@ -7,7 +7,7 @@ import {chromiumLaunchOptions} from "./browser-launch.mjs";
 
 // Render the actual static Storybook build, not an independently styled fixture.
 const root=resolve("storybook-static");
-const out=resolve("artifacts/foundation-visual-review");
+const out=resolve(process.env.BRENTWOOD_CARD_REVIEW==="1"?"artifacts/card-review":"artifacts/foundation-visual-review");
 await mkdir(out,{recursive:true});
 const index=JSON.parse(await readFile(resolve(root,"index.json"),"utf8"));
 // Flagship capture set: one distinct state per case. Interactive Storybook stories remain the
@@ -55,6 +55,10 @@ const cases=[
  {id:"learner-class-pilot",productPage:true,file:"learner-class-page.stories.tsx",story:"recorded-visual-review",ready:{role:"main",name:"AI & Digital Skills"}},
  {id:"notifications-page",productPage:true,file:"notifications-page.stories.tsx",story:"visual-review",ready:{role:"main",name:"Notifications"}},
  {id:"brentwood-welcome",file:"welcome.stories.tsx",story:"welcome",ready:{role:"heading",name:"Brentwood Design System V1",level:1}},
+ // CARD-CLOSURE: explicitly authorized canonical card evidence.
+ {id:"canonical-card-matrix",file:"record-layout.stories.tsx",story:"canonical-card-matrix",ready:{role:"heading",name:"vertical sm"}},
+ {id:"card-collection-arrangements",file:"record-layout.stories.tsx",story:"collection-arrangements",ready:{role:"region",name:"shelf collection"}},
+ {id:"card-narrow-container",file:"record-layout.stories.tsx",story:"card-in-narrow-container",ready:{role:"heading",name:"Learning opportunity"}},
  // Foundation controls
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
@@ -171,7 +175,8 @@ const cases=[
  {id:"versioned-report-document",file:"report-document.stories.tsx",story:"print",ready:{role:"region",name:"Institutional evidence snapshot"}},
  {id:"impact-document",file:"institutional-reporting.stories.tsx",story:"impact-document",ready:{role:"main",name:"Community impact report"}},
 ];
-const widths=[[320,640],[390,844],[768,1024],[1280,800],[1440,900]];
+const widths=[[320,640],[390,844],[430,932],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,1440]];
+const defaultWidths=[320,390,768,1280,1440];
 const requestedCases = process.env.BRENTWOOD_REVIEW_CASES?.split(",");
 const requestedWidths = process.env.BRENTWOOD_REVIEW_WIDTHS?.split(",").map(Number);
 if(requestedCases?.some(id=>!cases.some(item=>item.id===id)))throw Error("Unknown review capture case");
@@ -197,7 +202,7 @@ try{
  for(const item of cases.filter(item=>!requestedCases||requestedCases.includes(item.id))){
   const entry=Object.values(index.entries).find(e=>e.type==="story"&&e.importPath?.endsWith("/"+item.file)&&e.id.endsWith("--"+item.story));
   if(!entry)throw Error("Missing existing Storybook story: "+item.file+" / "+item.story);
-  for(const [width,height] of widths.filter(([width])=>!requestedWidths||requestedWidths.includes(width))){
+  for(const [width,height] of widths.filter(([width])=>(requestedWidths??defaultWidths).includes(width))){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce"});
    const errors=[];
    const filename=item.id+"-"+width+".png";

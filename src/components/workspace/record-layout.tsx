@@ -1,9 +1,11 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
+import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { cn } from "../../lib/utils";
 import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
-import { Grid, Stack, Surface } from "../ui/layout";
+import { Grid } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
@@ -167,25 +169,13 @@ export function RecordHeader({
         )}
       </div>
       {!!summary?.length && (
-        <Grid columns={4} aria-label="Profile summary" className="mt-3 sm:mt-5">
-          {summary.map((metric) => (
-            <Surface key={metric.id} tone="panel" padding="standard">
-              <Stack gap="compact">
-                <Typography as="p" variant="caption" tone="muted">
-                  {metric.label}
-                </Typography>
-                <Typography as="p" variant="metric">
-                  {metric.value}
-                </Typography>
-                {metric.detail && (
-                  <Typography as="p" variant="caption" tone="muted">
-                    {metric.detail}
-                  </Typography>
-                )}
-              </Stack>
-            </Surface>
-          ))}
-        </Grid>
+        <div className="mt-3 sm:mt-5">
+          <CardCollection arrangement="fill" size="sm" label="Profile summary">
+            {summary.map((metric) => (
+              <OperationalMetricCard key={metric.id} label={metric.label} value={metric.value} hint={metric.detail} />
+            ))}
+          </CardCollection>
+        </div>
       )}
     </header>
   );
@@ -301,224 +291,212 @@ export function RecordFacts({
   );
 }
 
-type EntityCardLinkProps = {
-  className: string;
-  children: React.ReactNode;
-};
-
 type EntityCardBaseProps = {
   title: string;
+  orientation?: "vertical" | "horizontal";
+  size?: "sm" | "md" | "lg" | "xl";
+  shape?: "auto" | "square";
   subtitle?: React.ReactNode;
   meta?: React.ReactNode;
   status?: React.ReactNode;
   leading?: React.ReactNode;
   children?: React.ReactNode;
   openLabel?: string;
-  className?: string;
-  /** Rich previews expose independently navigable relationships and commands. */
-  presentation?: "summary" | "rich" | "compact";
-  /** Compact spacing for rich previews in a contextual rail. */
-  density?: "compact" | "standard";
-  /** Rich cards with a single destination may use a whole-card link; content must be noninteractive. */
-  navigation?: "card";
+  /** Whole-card links are opt-in and must contain only noninteractive content. */
+  navigation?: "card" | "title";
   eyebrow?: string;
   facts?: readonly RecordFact[];
   actions?: React.ReactNode;
   /** Secondary commands, separate from the primary action in the footer. */
   headerActions?: React.ReactNode;
   coverImageSrc?: string;
-  /** Media cards preserve a standard visual area; banners retain the compact institutional treatment. */
-  coverPresentation?: "banner" | "media";
+  mediaAspect?: "wide" | "banner";
   coverImageFit?: "cover" | "contain";
   /** Entity-specific visual artwork, independent of the surrounding card chrome. */
   visual?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
 };
 
-type EntityCardProps = EntityCardBaseProps &
-  (
-    | { href: string; renderLink?: never }
-    | { href?: never; renderLink: (props: EntityCardLinkProps) => React.ReactNode }
-    | { presentation: "rich"; href?: string; renderLink?: never }
-  );
+type EntityCardProps = EntityCardBaseProps & { href?: string };
 
 export function EntityCard(props: EntityCardProps) {
   const { strings } = useBrentwood();
-  const { title, subtitle, meta, status, leading, children, openLabel = strings.records.open, className } = props;
-  if (props.presentation === "compact") {
-    const Heading = props.headingLevel ?? "h3";
-    const body = (
-      <>
-        {leading && <div className="shrink-0 self-start">{leading}</div>}
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="min-w-0 wrap-break-word">
-            <Typography as={Heading} variant="subheading">
-              {title}
-            </Typography>
-            {subtitle && <div className="mt-0.5 text-xs text-muted-foreground">{subtitle}</div>}
-          </div>
-          {status && <div className="flex flex-wrap gap-2">{status}</div>}
-          {children}
-          {meta && (
-            <Typography as="p" variant="caption" tone="muted">
-              {meta}
-            </Typography>
-          )}
-        </div>
-        <ChevronRight
-          aria-hidden="true"
-          className="size-5 shrink-0 self-center text-muted-foreground group-hover:text-primary"
-        />
-      </>
-    );
-    const cardClassName = cn(
-      "group flex min-w-0 w-full items-start gap-3 border border-border/70 bg-card p-4 transition-colors hover:border-primary v7-focus-boundary",
-      className,
-    );
-    if (props.renderLink) return props.renderLink({ className: cardClassName, children: body });
-    if (props.href)
-      return (
-        <a href={props.href} className={cardClassName} data-entity-card="compact">
-          <span className="sr-only">{openLabel} </span>
-          {body}
-        </a>
-      );
-    throw new Error("Compact EntityCard requires either href or renderLink.");
-  }
-  if (props.presentation === "rich" && !props.renderLink) {
-    const Heading = props.headingLevel ?? "h3";
-    const cardNavigation = props.navigation === "card" && !!props.href;
-    const cardClassName = cn(
-      "flex min-w-0 flex-col overflow-hidden border border-border/70 bg-card transition-colors",
-      cardNavigation ? "group hover:border-primary v7-focus-boundary" : "hover:border-border",
-      className,
-    );
-    const body = (
-      <>
-        {props.coverImageSrc && (
-          <img
-            src={props.coverImageSrc}
-            alt=""
-            className={cn(
-              "w-full border-b border-border bg-muted",
-              props.coverPresentation === "media" ? "aspect-video" : "aspect-[3/1]",
-              props.coverImageFit === "contain" ? "object-contain" : "object-cover",
-            )}
-          />
-        )}
-        {props.visual && (
-          <div className="flex justify-center border-b border-border/70 bg-muted/30 px-4 py-5">{props.visual}</div>
-        )}
-        <div className={cn("flex min-w-0 flex-1 flex-col gap-3", props.density === "compact" ? "p-3" : "p-4 sm:p-5")}>
-          {!cardNavigation && props.headerActions && (
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
-              {props.eyebrow ? (
-                <Typography as="p" variant="caption" tone="muted">
-                  {props.eyebrow}
-                </Typography>
-              ) : (
-                <span />
-              )}
-              <div className="ml-auto flex items-center gap-1">{props.headerActions}</div>
-            </div>
-          )}
-          <div className="flex min-w-0 items-start gap-3">
-            {leading && <div className="shrink-0">{leading}</div>}
-            <div className="min-w-0 flex-1 wrap-break-word">
-              {props.eyebrow && (cardNavigation || !props.headerActions) && (
-                <Typography as="p" variant="caption" tone="muted">
-                  {props.eyebrow}
-                </Typography>
-              )}
-              <Typography as={Heading} variant="subheading">
-                {props.href && !cardNavigation ? (
-                  <Link variant="entity" href={props.href}>
-                    {title}
-                  </Link>
-                ) : (
-                  title
-                )}
-              </Typography>
-              {subtitle && <div className="mt-1 text-sm leading-5 text-muted-foreground">{subtitle}</div>}
-            </div>
-          </div>
-          {status && <div className="flex flex-wrap gap-2">{status}</div>}
-          {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
-          {props.facts && props.facts.length > 0 && <RecordFacts items={props.facts} columns={1} density="compact" />}
-          {cardNavigation ? (
-            <div className="mt-auto flex min-w-0 items-center justify-end gap-3">
-              {meta && <div className="min-w-0 flex-1 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
-              <ChevronRight
-                aria-hidden="true"
-                className="size-5 shrink-0 text-muted-foreground group-hover:text-primary"
-              />
-            </div>
-          ) : (
-            meta && <div className="mt-auto min-w-0 wrap-break-word text-xs text-muted-foreground">{meta}</div>
-          )}
-          {!cardNavigation && props.actions && (
-            <div
-              data-entity-card-actions=""
-              className="mt-auto flex min-w-0 flex-wrap items-center justify-end gap-2 border-t border-border/70 pt-3"
-            >
-              {props.actions}
-            </div>
-          )}
-        </div>
-      </>
-    );
-    return cardNavigation ? (
-      <a href={props.href} data-entity-card="rich" data-card-navigation="" className={cardClassName}>
-        <span className="sr-only">{openLabel} </span>
-        {body}
-      </a>
-    ) : (
-      <article data-entity-card="rich" className={cardClassName}>
-        {body}
-      </article>
-    );
-  }
+  const {
+    title,
+    subtitle,
+    meta,
+    status,
+    leading,
+    children,
+    openLabel = strings.records.open,
+    orientation = "vertical",
+    size = "md",
+    shape = "auto",
+  } = props;
+  const Heading = props.headingLevel ?? "h3";
+  const navigable = props.navigation === "card" && !!props.href && !props.actions && !props.headerActions;
+  const horizontal = orientation === "horizontal" && shape !== "square";
+  const spacing = cardSpacing[size];
+  const cardClassName = cn(
+    cardSurfaceClass(navigable ? "interactive" : "static"),
+    "v7-entity-card flex h-full w-full flex-col",
+    horizontal && "v7-card-horizontal",
+    shape === "square" && "aspect-square",
+    navigable && "group hover:border-primary v7-focus-boundary",
+  );
+  const media = props.coverImageSrc || props.visual;
   const body = (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 px-5 py-5">
+      {media && (
+        <div
+          data-card-media=""
+          className={cn("min-w-0 overflow-hidden bg-muted", horizontal ? "v7-card-side-media" : "w-full")}
+        >
+          {props.coverImageSrc && (
+            <img
+              src={props.coverImageSrc}
+              alt=""
+              className={cn(
+                "block w-full",
+                props.mediaAspect === "banner" ? "aspect-[3/1]" : "aspect-video",
+                props.coverImageFit === "contain" ? "object-contain" : "object-cover",
+              )}
+            />
+          )}
+          {props.visual && <div className="flex justify-center p-3">{props.visual}</div>}
+        </div>
+      )}
+      <div className={cn("flex min-w-0 flex-1 flex-col", spacing)}>
+        {!navigable && props.headerActions && (
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">{props.headerActions}</div>
+        )}
         <div className="flex min-w-0 items-start gap-3">
-          {leading}
-          <div className="min-w-0">
-            <h2 className="text-base font-semibold">{title}</h2>
-            {subtitle && <div className="mt-1 text-sm text-muted-foreground">{subtitle}</div>}
+          {leading && <div className="shrink-0">{leading}</div>}
+          <div className="min-w-0 flex-1 wrap-break-word">
+            {props.eyebrow && <span className="sr-only">{props.eyebrow}</span>}
+            <Typography as={Heading} variant={size === "lg" || size === "xl" ? "section" : "subheading"}>
+              {props.href && !navigable ? (
+                <Link variant="entity" href={props.href}>
+                  {title}
+                </Link>
+              ) : (
+                title
+              )}
+            </Typography>
+            {subtitle && <div className="mt-1 text-sm leading-5 text-muted-foreground">{subtitle}</div>}
           </div>
         </div>
-        {status}
-      </div>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        {children && <div className="text-sm text-muted-foreground">{children}</div>}
-        <div
-          className={cn(
-            "mt-auto flex items-center justify-between border-t border-border pt-4 text-xs",
-            !meta && "justify-end",
-          )}
-        >
-          {meta && <div className="min-w-0 text-muted-foreground">{meta}</div>}
-          <span className="shrink-0 font-semibold text-primary" aria-hidden="true">
-            {openLabel} →
-          </span>
-        </div>
+        {status && <div className="flex flex-wrap gap-2">{status}</div>}
+        {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
+        {!!props.facts?.length && <RecordFacts items={props.facts} columns={1} density="compact" />}
+        {(meta || navigable || props.actions) && (
+          <div className={cardFooterClass} data-card-footer="">
+            {meta && <div className="me-auto min-w-0 flex-1 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
+            {navigable && (
+              <span className="flex shrink-0 items-center gap-1 text-primary" aria-hidden="true">
+                <span className="text-xs font-semibold">{openLabel}</span>
+                <ChevronRight className="size-5" />
+              </span>
+            )}
+            {!navigable && props.actions && (
+              <div
+                data-entity-card-actions=""
+                className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2"
+              >
+                {props.actions}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </>
   );
-  const cardClassName = cn(
-    "can-entity-card flex min-h-40 min-w-0 flex-col overflow-hidden border border-border/70 bg-card shadow-sm v7-focus-boundary",
-    className,
-  );
-  if ("renderLink" in props && props.renderLink) {
-    return props.renderLink({ className: cardClassName, children: body });
-  }
-  if ("href" in props && props.href) {
+  if (navigable && props.href) {
     return (
-      <a href={props.href} className={cardClassName}>
+      <a
+        href={props.href}
+        className={cardClassName}
+        data-entity-card=""
+        data-card-navigation=""
+        data-card-orientation={orientation}
+        data-card-size={size}
+        data-card-shape={shape}
+      >
+        <span className="sr-only">{openLabel} </span>
         {body}
       </a>
     );
   }
-  throw new Error("EntityCard requires either href or renderLink.");
+  return (
+    <article
+      className={cardClassName}
+      data-entity-card=""
+      data-card-orientation={orientation}
+      data-card-size={size}
+      data-card-shape={shape}
+    >
+      {body}
+    </article>
+  );
+}
+
+/** Role-neutral identity projection. The caller supplies only authorized information and actions. */
+export function PersonCard({
+  name,
+  photoSrc,
+  roles,
+  detail,
+  size = "md",
+  ...props
+}: Omit<EntityCardBaseProps, "title" | "leading" | "subtitle"> & {
+  name: string;
+  photoSrc?: string;
+  roles?: readonly string[];
+  detail?: React.ReactNode;
+  href?: string;
+}) {
+  return (
+    <EntityCard
+      {...props}
+      size={size}
+      title={name}
+      subtitle={roles?.length ? roles.join(" · ") : detail}
+      leading={
+        <Avatar name={name} photoSrc={photoSrc} size={size === "lg" || size === "xl" ? "profile" : "standard"} />
+      }
+    />
+  );
+}
+
+/** Card tracks and arrangements are owned by the collection, never the consuming page. */
+export function CardCollection({
+  size = "md",
+  children,
+  label,
+  mobilePaging,
+  arrangement = "bounded",
+}: {
+  size?: "sm" | "md" | "lg" | "xl";
+  children: React.ReactNode;
+  label?: string;
+  mobilePaging?: string;
+  /** Ranked collections preserve caller-supplied rank order; rank labels are content, not inferred. */
+  arrangement?: "bounded" | "fill" | "shelf" | "featured" | "list" | "ranked";
+}) {
+  const shelf = arrangement === "shelf";
+  return (
+    <Grid
+      data-card-collection={size}
+      data-card-arrangement={arrangement}
+      aria-label={label}
+      mobilePaging={arrangement === "bounded" ? mobilePaging : undefined}
+      role={shelf ? "region" : arrangement === "ranked" ? "list" : undefined}
+      tabIndex={shelf ? 0 : undefined}
+      className={shelf ? "v7-focus-boundary" : undefined}
+    >
+      {arrangement === "ranked"
+        ? React.Children.map(children, (child) => child != null && <div role="listitem">{child}</div>)
+        : children}
+    </Grid>
+  );
 }

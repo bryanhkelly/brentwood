@@ -6,7 +6,7 @@ import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { Notice } from "./notice";
-import { EntityCard, RecordHeader } from "./record-layout";
+import { CardCollection, PersonCard, RecordHeader } from "./record-layout";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
@@ -130,17 +130,20 @@ export function GuardianDashboardPage({
                 profileLearner ? undefined : learners ? (
                   <DashboardPanel title="Your students">
                     {learners.length ? (
-                      <Grid columns={2} mobilePaging={learners.length > 1 ? "Student learning cards" : undefined}>
+                      <CardCollection
+                        size="lg"
+                        mobilePaging={learners.length > 1 ? "Student learning cards" : undefined}
+                      >
                         {learners.map((student) => (
-                          <EntityCard
+                          <PersonCard
                             key={student.id}
-                            presentation="rich"
                             navigation="card"
                             href={student.href}
                             openLabel="View learning overview"
-                            title={student.name}
-                            subtitle={student.detail ?? "Student"}
-                            leading={<Avatar name={student.name} photoSrc={student.photoSrc} size="profile" />}
+                            name={student.name}
+                            detail={student.detail ?? "Student"}
+                            photoSrc={student.photoSrc}
+                            size="lg"
                             status={
                               student.status && (
                                 <StatusBadge tone={student.status.tone}>{student.status.label}</StatusBadge>
@@ -167,9 +170,9 @@ export function GuardianDashboardPage({
                                 </Typography>
                               )}
                             </Stack>
-                          </EntityCard>
+                          </PersonCard>
                         ))}
-                      </Grid>
+                      </CardCollection>
                     ) : (
                       <EmptyState title="No students to display" description="Authorized students will appear here." />
                     )}

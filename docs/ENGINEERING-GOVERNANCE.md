@@ -4,7 +4,7 @@ Brentwood remains the sole presentation authority. All work uses the same source
 
 ## Registry and architecture
 
-Use the [V1 component naming contract](COMPONENT-NAMING.md) and canonical export names. Deprecated names are temporary aliases, never independent components.
+Use the [V1 component naming contract](COMPONENT-NAMING.md) and canonical export names. V1 consolidation removes obsolete names and contracts with their consumer migration; permanent aliases and competing implementations are prohibited.
 
 Generate the registry with `npm run build:catalog`. The existing catalog includes layer, lifecycle, source, documented purpose, canonical alternatives, story references and required adaptation dimensions. The generated registry requires authored family guidance, typed public signatures, prop metadata, related components and accessibility expectations. Component-specific guidance and story source coverage are reported separately; source discovery is not passing test evidence. Story references are source discovery, not test evidence.
 
@@ -31,3 +31,46 @@ The consumer CI job checks a disposable Becomuna main checkout; complete authent
 ## Acceptance
 
 Do not merge or promote on source inspection alone. Record the exact passing revision, artifacts, owner visual review, screen-reader results and downstream compatibility in OPEN-GAPS. Keep the existing approved package until that decision.
+
+## Binding consolidation and acceptance gates
+
+Owner-authorized V1 consolidation is a corrective program, not discretionary expansion. Preserve functional parity and application-owned business rules. Breaking changes are authorized; preserve the approved production package pin until downstream verification and explicit release acceptance. Use the existing page catalog, component registry, development state and OPEN-GAPS, not parallel inventories.
+
+For each work assignment, record the following gates in its existing work specification and dated development evidence:
+
+1. Inventory: identify every implementation, consumer, alias, override, overlapping responsibility and relevant legacy capability.
+2. Architecture: identify the sole authoritative owner, typed contract, boundaries, deletion plan and consumer migration scope. Review conflicting concurrent changes.
+3. Design proof: demonstrate the shared contract against dissimilar scenarios and difficult content, narrow containers and responsive states before proliferating variants.
+4. Implementation: implement the canonical contract with automated enforcement and representative interaction tests.
+5. Migration and deletion: migrate every affected consumer and delete obsolete contracts, redundant implementations and presentation overrides in a coherent revision.
+6. Independent verification: a reviewer other than the implementing agent verifies architecture, functionality, accessibility and rendered quality against the exact candidate revision. Record reviewer identity, findings and evidence; a self-review is not independent.
+7. Integration acceptance: verify the combined main revision, reconcile concurrent work, record evidence and unresolved gaps, and obtain integration-owner acceptance before retiring the assignment. A subsequent relevant change invalidates affected evidence.
+
+### Ownership of presentation decisions
+
+- ProductShell: application navigation, contextual dock and shell behavior.
+- Physical layout: width, gutters, region geometry, responsive transformation, scroll ownership and sticky regions.
+- Header foundation: title, identity, back navigation, breadcrumbs and page actions.
+- Section foundation: section heading, spacing, boundary treatment and content arrangement.
+- Card foundation and CardCollection: card anatomy, size, orientation, footer and collection tracks.
+- Typography and tokens: visual hierarchy, semantic color, spacing and density.
+- Media foundation: aspect ratio, fit, artwork and fallback.
+- Controls and forms: input, validation, command semantics and action footer.
+- Overlay foundation: focus, placement, dismissal and modality.
+- Intelligence foundation: analytical presentation and measure visualization; application supplies authoritative measures.
+
+The existing catalog records concrete owners and consumers. Do not create a new component when its responsibility belongs to an existing owner.
+
+### Mandatory closure thresholds
+
+Zero consumer presentation overrides, competing authoritative implementations, obsolete properties or aliases in the migrated scope, unclassified candidate surfaces, unmapped affected routes, unresolved critical accessibility defects or unapproved critical regressions. Require complete affected-consumer migration and ownership classification. Report measured counts with source revision and evidence, not invented scores. Where a static checker cannot prove semantic correctness, require independent source and rendered review. Do not equate absence of detected violations with completeness.
+
+Prove PersonCard across learner, faculty, guardian, trustee and executive; features across classes, people, institutions, events and editorial content; collections across sparse, large, shelf and narrow-container states; questionnaire across examination, facility questionnaire, evaluation and application; headers across person, organization, site, class and program; layouts across calendar, messaging, studio and instructional experiences. No consumer-specific presentation workaround is acceptable.
+
+Render representative widths 320, 390, 430, 768, 1024, 1280, 1440, 1920 and 2560; test allocated region width, navigation and dock states, long content, empty/loading/error, keyboard, reduced motion, zoom, LTR/RTL and light/dark. Preserve existing CI, accessibility, consumer and performance gates. Independent acceptance and visual approval remain human/reviewer gates until an enforceable repository mechanism exists; do not claim CI enforces them merely because this policy exists.
+
+## Main-first integration and progression
+
+Complete each coherent assignment or independently verifiable slice in one PR targeting main, including implementation, all affected consumer migrations, obsolete code deletion, tests and documentation. Keep corrections and follow-up changes for that slice in the same PR until accepted and merged. Before starting the next assignment or dependent slice, integrate the predecessor into main, refresh main, and reconcile the accepted contracts and evidence. Never base dependent implementation on unmerged PRs, stacked branches or speculative contracts. Independent non-overlapping inventory and implementation may proceed concurrently with coordinator approval; serialize changes to shared contracts and refresh/reverify against current main before merge. Existing open PRs must be reconciled, not discarded or blindly merged. Preserve independent review, required CI and repository protections. If integration is blocked, report the precise blocker and continue only work that does not depend on the unmerged changes.
+
+The integration owner records the candidate base SHA, PR and accepted main SHA in the existing work specification or development log. A change to main that affects the candidate invalidates stale verification; reconcile the candidate and rerun applicable checks against the proposed integration revision. Close or retire branches only after accepted integration and preservation of outstanding authorized work. Never treat a draft PR, a passing build on an outdated base or an unmerged contract as the baseline for a new task. This rule supersedes conflicting assignment-local dependency language.

@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { layerOf } from "./catalog-classification.mjs";
+import { checkCardProps } from "./card-prop-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -140,7 +141,80 @@ for (const node of graph.keys()) {
     for (const next of graph.get(to) ?? []) if (!seen.has(next)) queue.push([...route, next]);
   }
 }
+// Ordinary card presentation has a single owner, including library and story consumers.
+const referenceRoot = path.resolve("apps/reference");
+const cardInventory = [];
+const cardCandidates = [];
+for (const base of [root, referenceRoot]) {
+  for (const entry of readdirSync(base, { recursive: true }).map(String)) {
+    if (
+      !/\.tsx$/.test(entry) ||
+      entry.split(path.sep).some((part) => ["dist", "node_modules", ".wrangler"].includes(part))
+    )
+      continue;
+    const full = path.join(base, entry);
+    const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+    checkCardProps(source, file, addViolation, (candidate) => cardCandidates.push(candidate));
+  }
+}
+// Inventory named card implementations, including non-exported helpers.
+const cardOwners = new Set(["EntityCard", "CredentialCard", "SelectionCard", "MetricCardLayout", "DashboardMediaTile"]);
+const cardDelegates = new Set([...cardOwners, "PersonCard", "MetricCard", "OperationalMetricCard"]);
+for (const base of [root, referenceRoot]) {
+  for (const entry of readdirSync(base, { recursive: true }).map(String)) {
+    if (!/\.tsx$/.test(entry) || /\.stories\.tsx$/.test(entry)) continue;
+    if (entry.split(path.sep).some((part) => ["dist", "node_modules", "fixtures", ".wrangler"].includes(part)))
+      continue;
+    if (base === root && !entry.startsWith("components" + path.sep)) continue;
+    const full = path.join(base, entry);
+    const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    function inspect(node) {
+      const declarationBody = ts.isFunctionDeclaration(node)
+        ? node.body
+        : ts.isVariableDeclaration(node) &&
+            node.initializer &&
+            (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))
+          ? node.initializer.body
+          : undefined;
+      if (
+        declarationBody &&
+        node.name &&
+        ts.isIdentifier(node.name) &&
+        /(?:Card|CardLayout|MediaTile)$/.test(node.name.text)
+      ) {
+        const name = node.name.text;
+        const body = declarationBody.getText(source);
+        const shared = cardOwners.has(name)
+          ? /\bcardSurfaceClass\s*\(/.test(body)
+          : [...cardDelegates].some((delegate) => new RegExp("<" + delegate + "\\b").test(body));
+        const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+        cardInventory.push({ file, name, shared });
+        if (!shared) addViolation(file, name, "Named card lacks canonical presentation delegation");
+      }
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName.getText(source);
+        const attributes = node.attributes.properties.filter(ts.isJsxAttribute);
+        const classes = attributes.find((attribute) => attribute.name.getText(source) === "className");
+        const classText = classes?.initializer?.getText(source) ?? "";
+        const panelTone = attributes.some(
+          (attribute) =>
+            attribute.name.getText(source) === "tone" && attribute.initializer?.getText(source) === '"panel"',
+        );
+        if ((/\bborder\b/.test(classText) && /\bbg-card\b/.test(classText)) || (tag === "Surface" && panelTone)) {
+          const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+          const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+          cardCandidates.push({ file, line, tag, reason: "Review card-like surface; panels may be legitimate" });
+        }
+      }
+      ts.forEachChild(node, inspect);
+    }
+    inspect(source);
+  }
+}
 mkdirSync("artifacts", { recursive: true });
+writeFileSync("artifacts/card-conformance.json", JSON.stringify(cardInventory, null, 2) + "\n");
+writeFileSync("artifacts/card-surface-candidates.json", JSON.stringify(cardCandidates, null, 2) + "\n");
 writeFileSync("artifacts/component-boundaries.json", JSON.stringify({ edges, cycles, violations }, null, 2) + "\n");
 console.log(
   "Component dependency edges:",

@@ -14,7 +14,7 @@ import {
 import { DashboardTaskQueue, type DashboardTask } from "./dashboard-actions";
 import { EmptyState } from "./empty-state";
 import { CredentialCard, type CredentialCardRecord } from "./credential-card";
-import { EntityCard } from "./record-layout";
+import { CardCollection, EntityCard } from "./record-layout";
 import { EnrolledClassCard } from "./enrolled-class-card";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
@@ -159,8 +159,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
                 {upcoming.map((entry) => (
                   <EntityCard
                     key={entry.id}
-                    presentation="rich"
-                    density="compact"
+                    size="sm"
                     headingLevel="h4"
                     navigation="card"
                     openLabel="View"
@@ -304,7 +303,7 @@ export function LearnerDashboardPage({
                       {featured ? "Other classes" : "My classes"}
                     </Typography>
                     {otherClasses.length ? (
-                      <Grid columns={2} mobilePaging={otherClasses.length > 1 ? "Active class cards" : undefined}>
+                      <CardCollection size="lg" mobilePaging="Active class cards">
                         {otherClasses.map((item) => (
                           <EnrolledClassCard
                             key={item.id}
@@ -313,7 +312,7 @@ export function LearnerDashboardPage({
                             openLabel={item.next && item.resumeHref ? undefined : "View class"}
                           />
                         ))}
-                      </Grid>
+                      </CardCollection>
                     ) : (
                       <EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />
                     )}

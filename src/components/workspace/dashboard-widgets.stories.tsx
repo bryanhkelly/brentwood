@@ -165,3 +165,39 @@ export const DynamicBanner: Story = {
     await expect(canvas.queryByRole("region", { name: "Highlights" })).not.toBeInTheDocument();
   },
 };
+
+export const EditorialFeature: Story = {
+  render: () => (
+    <RotatingDashboardBanner
+      label="Featured learning"
+      presentation="feature"
+      autoAdvance={false}
+      items={[
+        {
+          id: "skills",
+          title: "Build digital skills",
+          subtitle: "Explore practical learning opportunities.",
+          href: "#skills",
+          label: "Explore digital skills",
+        },
+        {
+          id: "leadership",
+          title: "Lead with purpose",
+          subtitle: "Discover leadership workshops.",
+          href: "#leadership",
+          label: "Explore leadership",
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const banner = within(within(canvasElement).getByRole("region", { name: "Featured learning" }));
+    await expect(banner.getByRole("heading", { name: "Build digital skills" })).toBeVisible();
+    await expect(banner.getByRole("link", { name: "Explore digital skills" })).toHaveAttribute("href", "#skills");
+    await expect(banner.queryByRole("button", { name: "Pause highlights" })).not.toBeInTheDocument();
+    await userEvent.click(banner.getByRole("button", { name: "Next highlight" }));
+    await expect(banner.getByRole("heading", { name: "Lead with purpose" })).toBeVisible();
+    await userEvent.click(banner.getByRole("button", { name: "Previous highlight" }));
+    await expect(banner.getByRole("heading", { name: "Build digital skills" })).toBeVisible();
+  },
+};

@@ -47,3 +47,31 @@ When to use each core control, and what to use instead. The [developer guide](DE
 ## Theming and density
 
 Use `data-theme` and `data-density` on an ancestor, never component props or literal colors. Compact density is for dense operational tables and staff tools; learner and guardian experiences stay standard.
+
+## Cards
+
+EntityCard owns ordinary card presentation. Its orientation is vertical or horizontal; square is a vertical aspect-ratio treatment, not an independent engine. Sizes sm, md, lg and xl map to shared spacing and typography. Navigation is explicit: title links are the default and whole-card links are opt-in. Size and orientation are independent, as is media aspect. No legacy presentation, card density or consumer class override is supported. Primary actions occupy the lower inline-end of the footer; contextual actions belong in the header. Empty regions collapse. Never nest interactive content in whole-card links.
+
+PersonCard is the role-neutral identity composition over EntityCard and Avatar. Faculty, learners, guardians, trustees, staff and community members use the same card. The application supplies authorized names, roles, metadata and actions. Do not introduce role-specific presentation components. Specialized metric, credential and selection experiences retain distinct semantics; migrate their shared chrome only after regression verification.
+
+The matrix story covers twelve shape/size combinations. Acceptance requires rendered responsive and keyboard evidence, collection sizing, consumer migration and automated regression checks. Source migration is not complete card-family acceptance.
+
+CardCollection owns responsive collection tracks. Its default bounded arrangement keeps singleton and filtered results at the intended card scale. Explicit fill distributes available space; shelf provides a named, keyboard-focusable horizontal region; featured gives the first item prominence; list stacks full-width cards; ranked preserves caller-supplied rank order and list semantics. Rank labels remain content supplied by the caller. Use the existing collection owner rather than count-dependent Grid columns or presentation overrides. Existing mobile paging applies only to bounded collections. Dashboard preview cards delegate to CardCollection while retaining list semantics; raw collection geometry attributes are private to the owner. SelectionCard and DashboardMediaTile do not accept consumer className or style overrides.
+
+Credential and selection cards share the internal card surface contract while retaining their native link and label semantics. Credential collections consume CardCollection; command footers share the inline-end geometry. No analytics surface changes are included in this pass.
+
+My Learning, learner dashboards and professional profile collections consume the same bounded CardCollection contract. Enrolled class cards use horizontal large presentation; the featured resume hero remains an independent experience. Optional mobile paging preserves the existing accessible region and touch browsing behavior.
+
+Administrative related-record previews use CardCollection, and person records use PersonCard rather than a person-specific EntityCard layout. Learning-path collections also use CardCollection. Person links retain the exact accessible record name when rendered as independent title links.
+
+Horizontal media wraps using intrinsic card width, including in narrow desktop rails. Dashboard card previews share bounded collection tracks. The component boundary check rejects explicit card styling overrides in reference consumers. This guard complements, rather than replaces, visual and interaction regression tests.
+
+All card families, including metric and operational metric cards, share the internal surface and spacing scale. Credential artwork, selection controls and analytical content retain their own semantic structure; their outer spacing maps to the same size contract. Plain metric rows are not card surfaces.
+
+Account identity, integration connection, external session and detailed learning credential cards are semantic adapters over the ordinary card engine. Compact credential collections use the small track. The public export freeze remains sorted.
+
+Dashboard media tiles share card surface, spacing and footer geometry while retaining their image overlay. The boundary checker inventories named card functions across production components and reference routes, emits card-conformance.json and rejects missing canonical delegation. This is a structural guard, not proof of visual conformance or detection of every anonymous card.
+
+The card audit also inventories anonymous bordered card-colored surfaces and panel-tone Surface usages in card-surface-candidates.json for explicit semantic review. Candidates are not automatically violations: form sections, reporting panels and other non-card regions must be distinguished from record cards.
+
+The CARD-CLOSURE review matrix deliberately extends the existing capture set for canonical card shapes, arrangements and narrow-container behavior. CI preserves the rendered card review artifact at 320, 390, 430, 768, 1024, 1280, 1440, 1920 and 2560 CSS pixels; these captures are evidence, not visual approval.

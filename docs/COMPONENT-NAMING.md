@@ -2,7 +2,7 @@
 
 Public React components use PascalCase, describe their job rather than an originating screen, and have one implementation and one preferred name. Public prop types follow the component name when exported. Ordinary utilities and hooks use camelCase. Files use kebab-case; a cohesive family module may own multiple related components. Renaming a family file is not necessary to change the public API.
 
-The authoritative rename map is [component-names.mjs](../scripts/component-names.mjs). The catalog identifies canonical names and deprecated aliases, and installed-package smoke tests require alias identity. `npm run naming:check` blocks legacy imports in Brentwood source and tests. Do not introduce new usage of deprecated names. Use the canonical name when touching an existing consumer; remove old exports only after all consumers migrate and the release owner explicitly approves the compatibility break.
+The authoritative rename map is [component-names.mjs](../scripts/component-names.mjs). The catalog identifies canonical names and deprecated aliases, and installed-package smoke tests require alias identity. `npm run naming:check` blocks legacy imports in Brentwood source and tests. Do not introduce new usage of deprecated names. Use the canonical name when touching an existing consumer; remove old exports in the same coherent migration as affected consumers; the owner authorizes the V1 consolidation compatibility break. Preserve the approved production pin until verified downstream release acceptance.
 
 ## Purpose and consolidation
 
@@ -24,4 +24,4 @@ Field = one data-entry control; Fields = a related group; Picker = a selection c
 
 The existing source file names remain valid family identifiers during migration. Preserve Storybook story IDs and capture URLs; the catalog displays canonical names, not duplicate alias rows. No visual, token, authorization, or business semantics change solely because a name changes.
 
-The internal source and stories have been migrated to canonical bindings. The consumer verification job tests both the existing and migrated imports in a disposable Becomuna checkout. The approved Becomuna dependency is not changed by this branch. Migrate the consuming source only with a verified candidate package in an isolated checkout. Production pin promotion and eventual alias retirement require separate exact-revision acceptance.
+The internal source and stories have been migrated to canonical bindings. The consumer verification job tests both the existing and migrated imports in a disposable Becomuna checkout. The approved Becomuna dependency is not changed by this branch. Migrate the consuming source only with a verified candidate package in an isolated checkout. Alias retirement is part of the migration, not an indefinite future task. Production pin promotion requires separate exact-revision acceptance.

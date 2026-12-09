@@ -7,7 +7,7 @@ import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { QueryState } from "./query-state";
 import { Notice } from "./notice";
-import { RecordFacts } from "./record-layout";
+import { EntityCard } from "./record-layout";
 import { useBrentwood } from "../ui/provider";
 
 export type ExternalProvider = { id: string; label: string; icon?: ReactNode };
@@ -128,30 +128,14 @@ export function IntegrationConnectionCard({
   const { strings } = useBrentwood();
   const presentation = { ...connectionLabels[state.kind], label: strings.status.connection[state.kind] };
   return (
-    <Surface tone="panel" padding="standard">
-      <Stack>
-        <Inline justify="between" align="start">
-          <Inline>
-            {provider.icon}
-            <Typography as="h3" variant="subheading">
-              {provider.label}
-            </Typography>
-          </Inline>
-          <StatusBadge tone={presentation.tone}>{presentation.label}</StatusBadge>
-        </Inline>
-        <span role="status" aria-atomic="true" className="sr-only">
-          {provider.label}: {presentation.label}
-          {"detail" in state ? ": " + state.detail : ""}
-        </span>
-        {accountLabel && (
-          <RecordFacts items={[{ label: strings.integration.connectedAccount, value: accountLabel }]} columns={1} />
-        )}
-        {"detail" in state && (
-          <Typography as="p" variant="body">
-            {state.detail}
-          </Typography>
-        )}
-        <Inline>
+    <EntityCard
+      size="md"
+      title={provider.label}
+      leading={provider.icon}
+      status={<StatusBadge tone={presentation.tone}>{presentation.label}</StatusBadge>}
+      facts={accountLabel ? [{ label: strings.integration.connectedAccount, value: accountLabel }] : undefined}
+      actions={
+        <>
           {state.kind === "not-connected" && onConnect && (
             <Button disabled={disabled} onClick={onConnect}>
               {strings.integration.connect}
@@ -167,9 +151,15 @@ export function IntegrationConnectionCard({
               {strings.integration.reviewConnection}
             </Button>
           )}
-        </Inline>
-      </Stack>
-    </Surface>
+        </>
+      }
+    >
+      <span role="status" aria-atomic="true" className="sr-only">
+        {provider.label}: {presentation.label}
+        {"detail" in state ? ": " + state.detail : ""}
+      </span>
+      {"detail" in state && <Typography as="p">{state.detail}</Typography>}
+    </EntityCard>
   );
 }
 export type ExternalSessionState =
@@ -211,50 +201,38 @@ export function ExternalSessionCard({
   const status = { ...sessionLabels[state.kind], label: strings.status.session[state.kind] },
     href = safeExternalUrl(joinHref);
   return (
-    <Surface tone="panel" padding="standard">
-      <Stack>
-        <Inline justify="between" align="start">
-          <Typography as="h3" variant="subheading">
-            {title}
-          </Typography>
-          <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-        </Inline>
-        <Inline>
-          {provider.icon}
-          <Typography as="p" variant="caption">
-            {provider.label}
-          </Typography>
-        </Inline>
-        {timeLabel && (
-          <Typography as="p" variant="caption" tone="muted">
-            {timeLabel}
-          </Typography>
-        )}
-        {description && <Typography as="p">{description}</Typography>}
-        {"detail" in state && <Notice tone={state.kind === "failed" ? "danger" : "attention"}>{state.detail}</Notice>}
-        {state.kind === "ready" && (
-          <Inline>
-            {embedAllowed && onOpenEmbedded && (
-              <Button disabled={disabled} onClick={onOpenEmbedded}>
-                {strings.integration.openInWorkspace}
-              </Button>
-            )}
-            {externalAllowed && href && !disabled && (
-              <Button asChild variant="outline">
-                <a href={href} target="_blank" rel="noopener noreferrer">
-                  {strings.integration.openInNewTab}
-                </a>
-              </Button>
-            )}
-          </Inline>
-        )}
-        {state.kind === "failed" && onRetry && (
-          <Button variant="outline" disabled={disabled} className="self-start" onClick={onRetry}>
-            {strings.common.retry}
-          </Button>
-        )}
-      </Stack>
-    </Surface>
+    <EntityCard
+      size="md"
+      title={title}
+      leading={provider.icon}
+      subtitle={provider.label}
+      status={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
+      meta={timeLabel}
+      actions={
+        <>
+          {state.kind === "ready" && externalAllowed && href && !disabled && (
+            <Button asChild variant="outline">
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                {strings.integration.openInNewTab}
+              </a>
+            </Button>
+          )}
+          {state.kind === "ready" && embedAllowed && onOpenEmbedded && (
+            <Button disabled={disabled} onClick={onOpenEmbedded}>
+              {strings.integration.openInWorkspace}
+            </Button>
+          )}
+          {state.kind === "failed" && onRetry && (
+            <Button variant="outline" disabled={disabled} onClick={onRetry}>
+              {strings.common.retry}
+            </Button>
+          )}
+        </>
+      }
+    >
+      {description && <Typography as="p">{description}</Typography>}
+      {"detail" in state && <Notice tone={state.kind === "failed" ? "danger" : "attention"}>{state.detail}</Notice>}
+    </EntityCard>
   );
 }
 export type EmbeddedExperienceState =

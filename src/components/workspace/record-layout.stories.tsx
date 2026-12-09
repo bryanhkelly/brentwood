@@ -1,8 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { EntityCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
+import {
+  EntityCard,
+  PersonCard,
+  CardCollection,
+  RecordAttribution,
+  RecordHeader,
+  RecordLayout,
+  RecordFacts,
+} from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
+import { EnrolledClassCard as EnrolledClassCardComponent } from "./enrolled-class-card";
 import { Avatar, StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { BackNavigation } from "./page-navigation";
@@ -42,6 +51,8 @@ export const SchoolSiteDirectory: Story = {
           }
           openLabel="Site Today"
           href="#valor"
+          navigation="card"
+          headingLevel="h2"
         >
           Church partner information, programs and operations belong to the selected site record.
         </EntityCard>
@@ -51,6 +62,8 @@ export const SchoolSiteDirectory: Story = {
           meta="Pacific time"
           status={<StatusBadge tone="attention">Review needed</StatusBadge>}
           href="#riverside"
+          navigation="card"
+          headingLevel="h2"
         >
           The status example is illustrative and would be supplied by an authorized service.
         </EntityCard>
@@ -60,6 +73,8 @@ export const SchoolSiteDirectory: Story = {
           meta="Pacific time"
           status={<StatusBadge>Draft</StatusBadge>}
           href="#northside"
+          navigation="card"
+          headingLevel="h2"
         >
           Configuration progress is distinct from operational approval.
         </EntityCard>
@@ -342,7 +357,6 @@ export const RichEntityCards: Story = {
   render: () => (
     <div className="grid gap-4 bg-background p-5 sm:grid-cols-2">
       <EntityCard
-        presentation="rich"
         title="Wellness 101"
         eyebrow="Class"
         href="#wellness"
@@ -366,19 +380,17 @@ export const RichEntityCards: Story = {
       >
         Explore practical approaches to everyday wellness.
       </EntityCard>
-      <EntityCard
-        presentation="rich"
-        title="Jordan Williams"
+      <PersonCard
+        name="Jordan Williams"
         eyebrow="Instructor"
         href="#teacher"
-        leading={<Avatar name="Jordan Williams" photoSrc={examplePortrait} />}
-        subtitle="Community educator"
+        photoSrc={examplePortrait}
+        roles={["Community educator"]}
         meta="3 public classes"
       >
         Explore this educator's teaching portfolio and areas of expertise.
-      </EntityCard>
+      </PersonCard>
       <EntityCard
-        presentation="rich"
         title="Community open house"
         eyebrow="Event"
         href="#event"
@@ -391,7 +403,6 @@ export const RichEntityCards: Story = {
         Meet instructors and explore upcoming programs.
       </EntityCard>
       <EntityCard
-        presentation="rich"
         title="Community Learning Center"
         eyebrow="Learning site"
         href="#site"
@@ -416,13 +427,15 @@ export const RichEntityCards: Story = {
 export const CompactResumeCard: Story = {
   render: () => (
     <EntityCard
-      presentation="compact"
       title="Community Health Education"
       subtitle="Community University"
       href="#personal-learning/classes/demo-health?lesson=community-resources"
       openLabel="Continue"
       leading={<Avatar name="Community Health Education" shape="square" fallbackIcon="class" />}
       status={<StatusBadge tone="info">Scheduled</StatusBadge>}
+      orientation="horizontal"
+      size="sm"
+      navigation="card"
     >
       <p>Next: Community resources</p>
       <DashboardProgress label="Community Health Education progress" value={1} max={3} showLabel={false} />
@@ -445,33 +458,27 @@ export const CompactResumeCard: Story = {
 
 export const EnrolledClassCard: Story = {
   render: () => (
-    <EntityCard
-      presentation="rich"
-      navigation="card"
-      title="Community Health Education"
-      subtitle="Community University"
-      href="#/personal-learning/classes/demo-community?lesson=community-resources"
-      openLabel="Continue"
-      leading={<Avatar name="Community Health Education" shape="square" fallbackIcon="class" />}
-      meta="Hybrid"
-    >
-      <p>Instructor: Riley James</p>
-      <p>Next activity</p>
-      <p>Community resources</p>
-      <DashboardProgress
-        label="Community Health Education progress"
-        value={1}
-        max={3}
-        showLabel={false}
-        description="1 of 3 activities completed"
-      />
-    </EntityCard>
+    <EnrolledClassCardComponent
+      onOpen={() => {}}
+      item={{
+        id: "demo-community",
+        title: "Community Health Education",
+        organization: "Community University",
+        openAllowed: true,
+        href: "#/personal-learning/classes/demo-community",
+        resumeHref: "#/personal-learning/classes/demo-community?lesson=community-resources",
+        instructors: ["Riley James"],
+        next: "Community resources",
+        delivery: "Hybrid",
+        progress: { value: 1, max: 3, description: "1 of 3 activities completed" },
+      }}
+    />
   ),
   play: async ({ canvas, canvasElement }) => {
     const link = canvas.getByRole("link", { name: /Continue.*Community Health Education/ });
     await expect(link).toHaveAttribute("href", "#/personal-learning/classes/demo-community?lesson=community-resources");
     await expect(canvas.getByRole("heading", { name: "Community Health Education" })).toBeVisible();
-    await expect(canvas.getByText("Instructor: Riley James")).toBeVisible();
+    await expect(canvas.getByText("Riley James", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Community resources")).toBeVisible();
     await expect(canvas.getByText("1 of 3 activities completed")).toBeVisible();
     await expect(canvas.getByText("33%")).toBeVisible();
@@ -485,5 +492,138 @@ export const EnrolledClassCard: Story = {
     );
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
+  },
+};
+
+export const CanonicalCardMatrix: Story = {
+  render: () => (
+    <div className="space-y-6 bg-background p-4">
+      {(["vertical", "horizontal", "square"] as const).map((shape) => (
+        <section key={shape} aria-label={shape} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {(["sm", "md", "lg", "xl"] as const).map((size) => (
+            <PersonCard
+              key={size}
+              name={shape + " " + size}
+              roles={["Learner", "Volunteer"]}
+              orientation={shape === "horizontal" ? "horizontal" : "vertical"}
+              shape={shape === "square" ? "square" : "auto"}
+              size={size}
+              actions={<Button size="sm">View profile</Button>}
+            />
+          ))}
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const cards = [...canvasElement.querySelectorAll("[data-card-size]")];
+    await expect(cards).toHaveLength(12);
+    for (const card of cards) {
+      const footer = card.querySelector("[data-card-footer]")!;
+      const button = footer.querySelector("button")!;
+      await expect(button).toBeVisible();
+      await expect(["flex-end", "flow-end", "end"]).toContain(getComputedStyle(footer).justifyContent);
+      await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(card.getBoundingClientRect().right);
+      await expect(card.querySelector("a button, a a")).toBeNull();
+    }
+  },
+};
+
+export const SparseCardCollection: Story = {
+  render: () => (
+    <div className="space-y-4 bg-background p-4">
+      <CardCollection label="One person">
+        <PersonCard name="Jordan Williams" roles={["Faculty"]} />
+      </CardCollection>
+      <CardCollection label="Two people">
+        <PersonCard name="Jordan Williams" roles={["Faculty"]} />
+        <PersonCard name="Riley James" roles={["Learner"]} />
+      </CardCollection>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const collections = canvasElement.querySelectorAll("[data-card-collection]");
+    const first = collections[0].firstElementChild!;
+    const second = collections[1].firstElementChild!;
+    await expect(first.getBoundingClientRect().width).toBe(second.getBoundingClientRect().width);
+    await expect(first.getBoundingClientRect().width).toBeLessThanOrEqual(304);
+  },
+};
+
+export const CardInNarrowContainer: Story = {
+  render: () => (
+    <div className="w-64 max-w-full bg-background">
+      <EntityCard
+        orientation="horizontal"
+        size="md"
+        title="Learning opportunity"
+        visual={<span>Artwork</span>}
+        actions={<Button>Enroll</Button>}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("[data-entity-card]")!;
+    const media = card.querySelector("[data-card-media]")!;
+    const footer = card.querySelector("[data-card-footer]")!;
+    await expect(footer.getBoundingClientRect().top).toBeGreaterThanOrEqual(media.getBoundingClientRect().bottom);
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  },
+};
+
+export const CollectionArrangements: Story = {
+  render: () => (
+    <div className="space-y-6 bg-background p-4">
+      {(["bounded", "fill", "shelf", "featured", "list", "ranked"] as const).map((arrangement) => (
+        <section key={arrangement} aria-label={arrangement}>
+          <CardCollection arrangement={arrangement} size="sm" label={arrangement + " collection"}>
+            {["Learner", "Faculty", "Guardian", "Trustee", "Executive"].map((role, index) => (
+              <PersonCard
+                key={role}
+                name={role + " with an intentionally long display name"}
+                roles={[role]}
+                size="sm"
+                meta={arrangement === "ranked" ? "Rank " + (index + 1) : undefined}
+                actions={
+                  <Button size="sm" aria-label={"View profile of " + role}>
+                    View profile
+                  </Button>
+                }
+              />
+            ))}
+          </CardCollection>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const collections = [...canvasElement.querySelectorAll("[data-card-arrangement]")];
+    await expect(collections).toHaveLength(6);
+    const shelf = canvas.getByRole("region", { name: "shelf collection" });
+    shelf.focus();
+    await expect(shelf).toHaveFocus();
+    await expect(canvas.getByRole("list", { name: "ranked collection" }).children).toHaveLength(5);
+    for (const collection of collections) {
+      await expect(collection.querySelectorAll("[data-entity-card]")).toHaveLength(5);
+      await expect(collection.querySelector("a a, a button")).toBeNull();
+      const arrangement = collection.getAttribute("data-card-arrangement");
+      const cards = [...collection.querySelectorAll("[data-entity-card]")];
+      if (collection !== shelf) {
+        await expect(collection.scrollWidth).toBeLessThanOrEqual(collection.clientWidth + 1);
+      } else if (collection.clientWidth < 600) {
+        await expect(collection.scrollWidth).toBeGreaterThan(collection.clientWidth);
+      }
+      if (arrangement === "featured") {
+        await expect(cards[0].getBoundingClientRect().width).toBeGreaterThanOrEqual(collection.clientWidth - 1);
+      }
+      if (arrangement === "list" || arrangement === "ranked") {
+        for (const card of cards) {
+          await expect(card.getBoundingClientRect().width).toBeGreaterThanOrEqual(collection.clientWidth - 1);
+        }
+      }
+      if (arrangement === "bounded") {
+        await expect(cards[0].getBoundingClientRect().width).toBeLessThanOrEqual(224);
+      }
+    }
   },
 };

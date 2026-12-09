@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Textarea } from "../ui/textarea";
-import { Stack, Inline, Surface } from "../ui/layout";
+import { Stack, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { RecordFacts } from "./record-layout";
+import { CardCollection, EntityCard, RecordFacts } from "./record-layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { EmptyState } from "./empty-state";
@@ -278,25 +278,32 @@ export function EvidenceRecordCollection({
         {!items.length ? (
           <EmptyState title={strings.workflow.noEvidence} />
         ) : (
-          items.map((item) => (
-            <Surface key={item.id} tone="panel" padding="standard">
-              <Stack gap="compact">
-                <Inline justify="between" align="start">
-                  <Typography as="h3" variant="subheading">
-                    {item.title}
-                  </Typography>
+          <CardCollection arrangement="list">
+            {items.map((item) => (
+              <EntityCard
+                key={item.id}
+                title={item.title}
+                subtitle={[item.sourceLabel, item.dateLabel].filter(Boolean).join(" · ")}
+                status={
                   <StatusBadge tone={evidenceLabels[item.state].tone}>
                     {strings.status.evidence[item.state]}
                   </StatusBadge>
-                </Inline>
-                <Typography as="p" variant="caption" tone="muted">
-                  {[item.sourceLabel, item.dateLabel].filter(Boolean).join(" · ")}
-                </Typography>
-                {item.description && (
-                  <Typography as="p" className="[overflow-wrap:anywhere]">
-                    {item.description}
-                  </Typography>
-                )}
+                }
+                actions={
+                  item.reviewAllowed && onReview ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={disabled}
+                      aria-label={strings.common.reviewItem(item.title)}
+                      onClick={() => onReview(item.id)}
+                    >
+                      {strings.common.review}
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {item.description && <Typography as="p">{item.description}</Typography>}
                 {!!item.attachments?.length && (
                   <AttachmentCollection
                     label={strings.workflow.evidenceFiles(item.title)}
@@ -306,21 +313,9 @@ export function EvidenceRecordCollection({
                     disabled={disabled}
                   />
                 )}
-                {item.reviewAllowed && onReview && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="self-start"
-                    disabled={disabled}
-                    aria-label={strings.common.reviewItem(item.title)}
-                    onClick={() => onReview(item.id)}
-                  >
-                    {strings.common.review}
-                  </Button>
-                )}
-              </Stack>
-            </Surface>
-          ))
+              </EntityCard>
+            ))}
+          </CardCollection>
         )}
       </Stack>
     </section>

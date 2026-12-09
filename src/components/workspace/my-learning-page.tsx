@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { EmptyState } from "./empty-state";
@@ -9,6 +9,8 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import type { StatusTone } from "./workspace-panel";
 import { EnrolledClassCard } from "./enrolled-class-card";
+import { CardCollection } from "./record-layout";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { LearnerResumeHero } from "./learner-resume-hero";
 import type { LearnerDashboardClass } from "./learner-dashboard-page";
 
@@ -107,11 +109,11 @@ export function MyLearningPage({
         {partial && (
           <Notice tone="attention">Additional classes are available. Refine your workspace or load more.</Notice>
         )}
-        <Grid columns={3}>
+        <CardCollection size="lg">
           {visible.map((item) => (
             <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} presentation="history" headingLevel="h2" />
           ))}
-        </Grid>
+        </CardCollection>
       </QueryState>
     </Stack>
   );
@@ -123,34 +125,25 @@ export function MyLearningPage({
           <Typography as="h2" variant="section">
             Other classes in progress
           </Typography>
-          <Grid columns={3} mobilePaging={otherActive.length > 1 ? "Classes in progress cards" : undefined}>
+          <CardCollection size="lg" mobilePaging="Classes in progress cards">
             {otherActive.map((item) => (
               <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} />
             ))}
-          </Grid>
+          </CardCollection>
         </Stack>
       )}
       {!loading && !error && (
         <>
           <h2 className="sr-only">Learning progress and achievements</h2>
-          <Grid columns={3}>
+          <CardCollection arrangement="fill" size="sm" label="Learning progress">
             {[
               { label: "Total classes", value: classes.length },
               { label: "In progress", value: active.length },
               { label: "Completed", value: completed.length },
             ].map((metric) => (
-              <Surface key={metric.label} tone="panel" padding="standard">
-                <Stack gap="compact">
-                  <Typography as="p" variant="metric">
-                    {metric.value}
-                  </Typography>
-                  <Typography as="p" tone="muted">
-                    {metric.label}
-                  </Typography>
-                </Stack>
-              </Surface>
+              <OperationalMetricCard key={metric.label} label={metric.label} value={metric.value} />
             ))}
-          </Grid>
+          </CardCollection>
           {achievements}
         </>
       )}

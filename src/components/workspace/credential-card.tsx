@@ -1,11 +1,12 @@
 import { type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
-import { Inline, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
+import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
-import { RecordAttribution } from "./record-layout";
+import { CardCollection, RecordAttribution } from "./record-layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type AchievementKind = "digital_badge" | "completion_certificate";
@@ -145,10 +146,14 @@ export function CredentialCard({
   return (
     <article
       data-credential-card={presentation}
+      data-card-size={presentation === "featured" ? "md" : "sm"}
+      data-card-orientation={presentation === "featured" ? "vertical" : "horizontal"}
       data-credential-navigation={credentialHref ? "card" : undefined}
       className={cn(
-        "flex h-full w-full min-w-0 border border-border/70 bg-card transition-colors hover:border-border",
-        presentation === "featured" ? "flex-col gap-4 p-5" : "items-start gap-3 p-3",
+        cardSurfaceClass(credentialHref || canOpen ? "interactive" : "static"),
+        "flex h-full w-full",
+        cardSpacing[presentation === "featured" ? "md" : "sm"],
+        presentation === "featured" ? "flex-col" : "items-start",
         credentialHref && "relative isolate hover:border-primary focus-within:border-primary",
       )}
     >
@@ -163,8 +168,8 @@ export function CredentialCard({
           size={presentation === "featured" ? "card" : "compact"}
         />
       </div>
-      <div className="min-w-0 flex-1">
-        <Stack gap="compact">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Stack gap="compact" className="flex-1">
           <div className="min-w-0">
             <Typography
               as={headingLevel}
@@ -213,14 +218,14 @@ export function CredentialCard({
               <StatusBadge tone={visibleStatus.tone}>{visibleStatus.label}</StatusBadge>
             </div>
           )}
-          {canOpen && (
-            <Inline justify="end">
-              <Button size="sm" variant="outline" onClick={onOpen}>
-                View credential
-              </Button>
-            </Inline>
-          )}
         </Stack>
+        {canOpen && (
+          <div className={cardFooterClass} data-card-footer="">
+            <Button size="sm" variant="outline" onClick={onOpen}>
+              View credential
+            </Button>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -257,10 +262,7 @@ export function CredentialCollection({
   );
   return (
     <Stack gap="standard">
-      <div
-        className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),18rem))] items-stretch gap-3"
-        aria-label="Badges and certificates"
-      >
+      <CardCollection size="sm" label="Badges and certificates">
         {ordered.map((record) => (
           <CredentialCard
             key={record.id}
@@ -269,7 +271,7 @@ export function CredentialCollection({
             onOpen={onOpen ? () => onOpen(record.id) : undefined}
           />
         ))}
-      </div>
+      </CardCollection>
     </Stack>
   );
 }

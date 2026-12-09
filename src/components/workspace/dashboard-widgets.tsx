@@ -1,9 +1,13 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
-import { EntityCard } from "./record-layout";
+import { CardCollection, EntityCard } from "./record-layout";
+import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Typography } from "../ui/typography";
 
 /** Reusable dashboard progress: server-computed values only. */
 export function DashboardProgress({
@@ -163,35 +167,30 @@ export function DashboardPreviewList({
     );
   if (presentation === "cards")
     return (
-      <ul
-        className={cn("v7-layout v7-grid min-w-0", className)}
-        data-columns={columns}
-        data-gap="standard"
-        data-align="stretch"
-      >
-        {items.map((item) => (
-          <li key={item.id} className="min-w-0" data-dashboard-preview="card">
-            <EntityCard
-              presentation="rich"
-              className="h-full"
-              density={columns === 1 ? "compact" : "standard"}
-              navigation={item.primaryAction || item.actions ? undefined : "card"}
-              title={item.title}
-              href={item.href}
-              leading={item.leading}
-              subtitle={item.subtitle}
-              status={item.status}
-              meta={item.meta}
-              headerActions={item.actions}
-              actions={item.primaryAction}
-            >
-              {item.description && (
-                <p className="bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>
-              )}
-            </EntityCard>
-          </li>
-        ))}
-      </ul>
+      <div role="list" className={cn("min-w-0", className)}>
+        <CardCollection size={columns === 1 ? "sm" : "md"}>
+          {items.map((item) => (
+            <div key={item.id} role="listitem" className="min-w-0" data-dashboard-preview="card">
+              <EntityCard
+                size={columns === 1 ? "sm" : "md"}
+                navigation={item.primaryAction || item.actions ? undefined : "card"}
+                title={item.title}
+                href={item.href}
+                leading={item.leading}
+                subtitle={item.subtitle}
+                status={item.status}
+                meta={item.meta}
+                headerActions={item.actions}
+                actions={item.primaryAction}
+              >
+                {item.description && (
+                  <p className="bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>
+                )}
+              </EntityCard>
+            </div>
+          ))}
+        </CardCollection>
+      </div>
     );
   return (
     <ul className={cn("min-w-0 divide-y divide-border", className)}>
@@ -226,22 +225,23 @@ export function DashboardMediaTile({
   imageSrc,
   href,
   label,
-  className,
 }: {
   title: string;
   subtitle?: string;
   imageSrc?: string;
   href: string;
   label?: string;
-  className?: string;
 }) {
   return (
     <a
       href={href}
+      data-card-size="md"
+      data-card-orientation="vertical"
       aria-label={label ? [title, subtitle, label].filter(Boolean).join(" ") : undefined}
       className={cn(
-        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden border border-border bg-ink p-4 text-white v7-focus-boundary",
-        className,
+        cardSurfaceClass("interactive"),
+        cardSpacing.md,
+        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden bg-ink text-white v7-focus-boundary",
       )}
     >
       {imageSrc && (
@@ -253,7 +253,7 @@ export function DashboardMediaTile({
       />
       <span className="font-serif text-2xl leading-tight">{title}</span>
       {subtitle && <span className="mt-1 text-xs text-white/90">{subtitle}</span>}
-      <span className="absolute bottom-4 end-4 font-semibold" aria-hidden="true">
+      <span className={cardFooterClass} data-card-footer="" aria-hidden="true">
         →
       </span>
     </a>
@@ -281,7 +281,7 @@ export function RotatingDashboardBanner({
   items: readonly DashboardBannerItem[];
   label?: string;
   intervalMs?: number;
-  presentation?: "tile" | "hero";
+  presentation?: "tile" | "hero" | "feature";
   autoAdvance?: boolean;
 }) {
   const { strings } = useBrentwood();
@@ -348,7 +348,33 @@ export function RotatingDashboardBanner({
       }}
     >
       <div role="group" aria-roledescription={strings.dashboard.slide} aria-label={position}>
-        {presentation === "hero" || !item.href ? (
+        {presentation === "feature" ? (
+          <Surface tone="editorial" padding="relaxed">
+            <Grid columns={item.imageSrc ? 2 : 1} align="center" gap="relaxed">
+              <Stack gap="relaxed">
+                {item.publisher && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {item.publisher}
+                  </Typography>
+                )}
+                <Typography as="h2" variant="page">
+                  {item.title}
+                </Typography>
+                {item.subtitle && <Typography as="p">{item.subtitle}</Typography>}
+                {item.href && (
+                  <Inline justify="end">
+                    <Button asChild>
+                      <Link variant="standalone" href={item.href}>
+                        {item.label ?? item.title}
+                      </Link>
+                    </Button>
+                  </Inline>
+                )}
+              </Stack>
+              {item.imageSrc && <img src={item.imageSrc} alt="" className="aspect-video w-full object-cover" />}
+            </Grid>
+          </Surface>
+        ) : presentation === "hero" || !item.href ? (
           <div className="flex min-w-0 flex-wrap items-center gap-3 text-foreground">
             <div className="min-w-0 flex-1 basis-48 space-y-2">
               {item.publisher && <p className="text-xs text-muted-foreground">{item.publisher}</p>}
@@ -378,7 +404,7 @@ export function RotatingDashboardBanner({
       </div>
       {count > 1 && (
         <div
-          className="flex flex-wrap items-center gap-2"
+          className={cn("flex flex-wrap items-center gap-2", presentation === "feature" && "justify-end")}
           role="group"
           aria-label={strings.dashboard.bannerControls(label)}
         >
@@ -394,15 +420,27 @@ export function RotatingDashboardBanner({
               {userPaused ? strings.dashboard.playHighlights : strings.dashboard.pauseHighlights}
             </Button>
           )}
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => step(-1)}>
-            {strings.dashboard.previousHighlight}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={strings.dashboard.previousHighlight}
+            onClick={() => step(-1)}
+          >
+            <ChevronLeft aria-hidden="true" />
           </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => step(1)}>
-            {strings.dashboard.nextHighlight}
+          <Typography as="p" variant="caption" tone="muted">
+            {position}
+          </Typography>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={strings.dashboard.nextHighlight}
+            onClick={() => step(1)}
+          >
+            <ChevronRight aria-hidden="true" />
           </Button>
-          <p className="text-sm text-muted-foreground">
-            {item.title}, {position}
-          </p>
         </div>
       )}
       {reducedMotion && (

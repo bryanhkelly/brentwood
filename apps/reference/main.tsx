@@ -2127,7 +2127,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     {personalPrograms.map((program) => (
                       <EntityCard
                         key={program.id}
-                        presentation="rich"
                         eyebrow="Learning pathway"
                         title={program.title}
                         leading={<Avatar name={program.title} shape="square" fallbackIcon="program" />}
@@ -2456,8 +2455,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   {selectedEvidence.results.map((record) => (
                     <EntityCard
                       key={record.id}
-                      presentation="rich"
-                      density="compact"
+                      size="sm"
                       title={record.title}
                       subtitle={record.points + " / " + record.max + " points"}
                     >
@@ -2940,8 +2938,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 {publishedServices.slice(0, 4).map((service) => (
                   <EntityCard
                     key={service.id}
-                    presentation="rich"
-                    density="compact"
+                    size="sm"
                     title={service.title}
                     subtitle={service.category}
                     facts={[{ label: "Fee", value: "$" + service.fee.toLocaleString("en-US") }]}

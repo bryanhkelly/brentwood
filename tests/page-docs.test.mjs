@@ -48,3 +48,17 @@ test("require a complete surface classification and valid contextual parent", ()
   c.pages[0].surface = { kind: "contextual", parentPageId: "missing" };
   assert.ok(validate(c, state()).some((error) => error.startsWith("Invalid contextual parent:")));
 });
+
+test("consolidation assignments require valid unique intake entries and briefs", () => {
+  const s = state();
+  s.initiative = "v1-design-system-consolidation";
+  assert.ok(validate(catalog(), s).some((error) => error.startsWith("Invalid or missing intake entry")));
+  s.work[0].intake = "intake/p/README.md";
+  assert.deepEqual(validate(catalog(), s), []);
+  const missing = validate(catalog(), s, (path) => !path.endsWith("EXECUTION-BRIEF.md"));
+  assert.ok(missing.some((error) => error.startsWith("Missing intake brief")));
+  s.work.push({ id: "Q", status: "queued", spec: "work/Q.md", dependsOn: [], intake: s.work[0].intake });
+  assert.ok(validate(catalog(), s).some((error) => error.startsWith("Duplicate intake entry")));
+  s.work[1].intake = "intake/../README.md";
+  assert.ok(validate(catalog(), s).some((error) => error.startsWith("Invalid or missing intake entry")));
+});
