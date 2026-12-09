@@ -149,7 +149,7 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
                                 {row.title}
                               </Button>
                             ) : (
-                              <Typography className="font-semibold">{row.title}</Typography>
+                              <Typography weight="strong">{row.title}</Typography>
                             )}
                             {row.detail && (
                               <Typography variant="caption" tone="muted">

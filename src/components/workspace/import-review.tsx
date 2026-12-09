@@ -162,7 +162,7 @@ export function IdentityReconciliationPanel({
           {strings.imports.identityReconciliation}
         </Typography>
         <Inline justify="between">
-          <Typography as="p" className="font-semibold">
+          <Typography as="p" weight="strong">
             {record.sourceLabel}
           </Typography>
           <StatusBadge>{strings.status.reconciliation[record.state]}</StatusBadge>

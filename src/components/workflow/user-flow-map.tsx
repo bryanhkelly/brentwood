@@ -51,7 +51,7 @@ export function UserFlowMap({
                       {stage.nodes.map((node) => (
                         <li key={node.id} className="min-w-0 border-t border-border pt-3 [overflow-wrap:anywhere]">
                           <Inline>
-                            <Typography as="p" className="font-semibold">
+                            <Typography as="p" weight="strong">
                               {node.title}
                             </Typography>
                             {node.state && (

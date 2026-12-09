@@ -375,7 +375,7 @@ function AssistantConversation({
           )}
         </Inline>
       </div>
-      <Typography as="p" variant="caption" tone="muted" className="break-words leading-tight">
+      <Typography as="p" variant="caption" tone="muted" className="break-words">
         {context}
       </Typography>
     </header>

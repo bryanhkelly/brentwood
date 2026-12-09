@@ -105,7 +105,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
                     {metric.value}
                   </Typography>
                 </Inline>
-                <Typography as="p" variant="caption" className="font-semibold">
+                <Typography as="p" variant="caption" weight="strong">
                   {metric.label}
                 </Typography>
                 {metric.detail && (

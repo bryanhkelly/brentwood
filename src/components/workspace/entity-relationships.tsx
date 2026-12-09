@@ -53,7 +53,7 @@ export function SelectedEntityCollection({
                 <div className="flex min-w-0 flex-1 items-start gap-2">
                   {item.kind === "person" && <Avatar name={item.label} />}
                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <Typography as="p" className="font-semibold">
+                    <Typography as="p" weight="strong">
                       {item.label}
                     </Typography>
                     {item.detail && (

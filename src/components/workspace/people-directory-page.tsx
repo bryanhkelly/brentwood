@@ -103,7 +103,7 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
                         {row.name}
                       </Link>
                     ) : (
-                      <Typography as="span" className="font-semibold">
+                      <Typography as="span" weight="strong">
                         {row.name}
                       </Typography>
                     )}

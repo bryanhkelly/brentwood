@@ -174,7 +174,7 @@ export function CredentialCard({
             <Typography
               as={headingLevel}
               variant={presentation === "featured" ? "subheading" : "body"}
-              className="font-semibold"
+              weight="strong"
             >
               {credentialHref ? (
                 <Link

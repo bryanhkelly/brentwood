@@ -59,7 +59,7 @@ export function AssistantMessage({
         {evidence.length > 0 && (
           <section aria-label={strings.assistant.evidence}>
             <Stack gap="compact">
-              <Typography as="p" variant="caption" className="font-semibold">
+              <Typography as="p" variant="caption" weight="strong">
                 {strings.assistant.evidence}
               </Typography>
               <ul className="space-y-1 text-sm">

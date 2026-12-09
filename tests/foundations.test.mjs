@@ -193,3 +193,26 @@ test("focus uses one contiguous outline and preserves forced-colors visibility",
   );
   assert.match(css, /@media \(forced-colors: active\) \{[\s\S]*?outline: 2px solid Highlight !important;/);
 });
+
+// Explicit Typography consumers must use the role and weight contract, not utility overrides.
+// Analytics-owned files retain their separate migration ownership.
+test("non-analytics Typography consumers do not override font size, weight or leading", () => {
+  const root = new URL("../src/components/", import.meta.url);
+  const violations = [];
+  for (const path of readdirSync(root, { recursive: true })) {
+    if (!path.endsWith(".tsx") || /\\.(?:stories|test)\\.tsx$/.test(path)) continue;
+    if (/workspace[\\\\/](?:report-|stat-card|geographic-evidence|intelligence-pages)/.test(path)) continue;
+    const source = readFileSync(new URL(path, root), "utf8");
+    for (const match of source.matchAll(/<Typography\\b[\\s\\S]*?>/g)) {
+      const classes = /className="([^"]*)"/.exec(match[0])?.[1];
+      if (!classes) continue;
+      const overrides = classes.split(/\\s+/).filter((value) =>
+        /(?:^|:)(?:font-(?:medium|semibold|bold|normal|serif|sans)|text-(?:xs|sm|base|lg|xl|[2-9]xl)|leading-.*)$/.test(
+          value,
+        ),
+      );
+      if (overrides.length) violations.push(path + ": " + overrides.join(", "));
+    }
+  }
+  assert.deepEqual(violations, [], "Use canonical Typography roles and weight");
+});
