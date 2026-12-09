@@ -1652,7 +1652,10 @@ export function AdminExperience({
                 label="Enrollment options"
                 appearance="ghost"
                 items={[
-                  { id: policyPath, label: policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings" },
+                  {
+                    id: policyPath,
+                    label: policyPath.endsWith("/setup") ? "Set up enrollment" : "Enrollment settings",
+                  },
                   ...demoOfferings
                     .filter((offering) => offering.admission === "application")
                     .map((offering) => ({
