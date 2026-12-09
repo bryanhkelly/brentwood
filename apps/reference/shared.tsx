@@ -175,7 +175,7 @@ export function SharedExperience({
               <RecordFacts
                 items={[
                   { label: "Period", value: record.period },
-                  { label: "Description", value: record.detail ?? "Fictional reference record" },
+                  { label: "Description", value: record.detail ?? "Learning record" },
                   { label: "Status", value: record.status.label },
                   ...(record.result ? [{ label: "Result", value: record.result }] : []),
                   ...(assessment && persona === "dashboard"
@@ -442,7 +442,7 @@ export function SharedExperience({
                   ? "#" + personRecordPath("alex")
                   : undefined,
             body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
-            timeLabel: "Demo session",
+            timeLabel: "Date unavailable",
             own: post.sender === sender,
           }));
     const unread = (row: ReferenceThread) =>
@@ -465,7 +465,7 @@ export function SharedExperience({
         subject: row.subject,
         context: pilotClass.title,
         preview: row.posts.filter((post) => !post.hiddenReason).at(-1)?.body,
-        time: "Demo session",
+        time: "Date unavailable",
         unread: unread(row) ? String(unread(row)) + " unread" : undefined,
         kind: row.kind,
       })),
@@ -709,7 +709,7 @@ export function SharedExperience({
         deliveryHistory={
           <Panel
             title="Delivery history"
-            description="Delivery preferences are recorded when new demonstration events occur. No external messages are sent."
+            description="Choose how to receive new notifications. External delivery is not enabled."
           >
             <Stack>
               {notificationDeliveryHistory(persona, state).length ? (
