@@ -86,7 +86,7 @@ export function notificationItems(
                 item(
                   "enrollment",
                   "Enrollment review",
-                  "Review the demonstration enrollment queue.",
+                  "Review the enrollment queue.",
                   routes.enrollment.path,
                 ),
               ]
@@ -376,7 +376,7 @@ export function notificationDeliveryHistory(persona: Persona, state: PilotState)
       occurredAt: event.occurredAt,
       detail: event.channels.length
         ? event.channels
-            .map((channel) => (channel === "In-app" ? "In-app: available" : channel + ": simulation only"))
+            .map((channel) => (channel === "In-app" ? "In-app: available" : channel + ": external delivery unavailable"))
             .join(" · ")
         : "No channels enabled at creation",
       policy: "Email digest: " + event.digest + " · Quiet hours: " + (event.quietHours ? "enabled" : "disabled"),
