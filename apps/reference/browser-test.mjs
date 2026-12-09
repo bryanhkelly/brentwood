@@ -57,17 +57,22 @@ try {
     assert.equal(await page.locator("[data-product-shell]").count(), shell ? 1 : 0);
     assert.equal(await page.getByRole("main").count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    const frame = page.getByRole("main");
     await page.evaluate(() => document.fonts.ready);
-    if (await frame.evaluate((element) => element.classList.contains("can-page"))) {
-      const geometry = await frame.evaluate((main) => {
-        const style = getComputedStyle(main);
-        const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-        return {
-          edge: window.innerWidth < 640 ? 0.75 * rem : rem,
-          padding: [style.paddingTop, style.paddingLeft, style.paddingRight].map(Number.parseFloat),
-        };
-      });
+    // Route transitions can detach the previously located main before computed styles are read.
+    // Wait for a connected, rendered landmark with resolved geometry; still enforce the exact gutter.
+    const geometryHandle = await page.waitForFunction(() => {
+      const main = document.querySelector("main");
+      if (!main?.isConnected || !main.getClientRects().length) return false;
+      if (!main.classList.contains("can-page")) return { applies: false };
+      const style = getComputedStyle(main);
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const padding = [style.paddingTop, style.paddingLeft, style.paddingRight].map(Number.parseFloat);
+      if (!Number.isFinite(rem) || !padding.every(Number.isFinite)) return false;
+      return { applies: true, edge: window.innerWidth < 640 ? 0.75 * rem : rem, padding };
+    });
+    const geometry = await geometryHandle.jsonValue();
+    await geometryHandle.dispose();
+    if (geometry.applies) {
       assert.ok(
         geometry.padding.every((padding) => Math.abs(padding - geometry.edge) < 0.5),
         name + " shared page edges: " + JSON.stringify(geometry),
