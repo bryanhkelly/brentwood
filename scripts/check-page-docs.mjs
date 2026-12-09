@@ -95,11 +95,24 @@ export function validate(catalog, state, exists = () => true) {
     const next = new Set([...stack, id]);
     for (const dependency of item.dependsOn) visit(dependency, next);
   }
+  const intakePaths = new Set();
   for (const item of state.work) {
     if (!["queued", "in-progress", "blocked"].includes(item.status)) errors.push("Invalid active status: " + item.id);
     if (item.status === "in-progress" && !item.owner) errors.push("Missing owner: " + item.id);
     if (item.status === "blocked" && !item.reason) errors.push("Missing blocker: " + item.id);
     if (!exists("docs/development/" + item.spec)) errors.push("Missing work specification: " + item.spec);
+    if (state.initiative === "v1-design-system-consolidation" || item.intake !== undefined) {
+      if (typeof item.intake !== "string" || !/^intake\\/[a-z0-9]+(?:-[a-z0-9]+)*\\/README\\.md$/.test(item.intake)) {
+        errors.push("Invalid or missing intake entry: " + item.id);
+      } else {
+        if (intakePaths.has(item.intake)) errors.push("Duplicate intake entry: " + item.intake);
+        intakePaths.add(item.intake);
+        const entry = "docs/development/" + item.intake;
+        const brief = entry.replace(/README\\.md$/, "EXECUTION-BRIEF.md");
+        if (!exists(entry)) errors.push("Missing intake entry: " + entry);
+        if (!exists(brief)) errors.push("Missing intake brief: " + brief);
+      }
+    }
     visit(item.id, new Set());
   }
   return errors;

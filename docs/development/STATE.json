@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "initiative": "page-consolidation",
+  "initiative": "v1-design-system-consolidation",
   "integrationBranch": "main",
-  "coordination": "Integration owner serializes shared state, catalog decisions and release gates. Refresh refs and work ownership before changes. Independent review and exact integrated-revision acceptance are mandatory; no self-approved closure.",
+  "coordination": "Integration owner serializes shared contracts, state and acceptance. Queued is not assigned. Dependencies gate acceptance of dependent changes, not independent authorized inventory or implementation. Read the registered intake entry point on main; preserve concurrent work and require independent exact-revision acceptance.",
   "work": [
     {
       "id": "PAGE-INVENTORY",
@@ -10,33 +10,287 @@
       "owner": "lead page architecture",
       "title": "Reconcile page inventory and Storybook organization",
       "dependsOn": [],
-      "spec": "work/PAGE-INVENTORY.md"
-    },
-    {
-      "id": "PAGE-TEMPLATES",
-      "status": "in-progress",
-      "title": "Prove page templates and flagship learner Class",
-      "dependsOn": [
-        "PAGE-INVENTORY"
-      ],
-      "spec": "work/PAGE-TEMPLATES.md",
-      "owner": "lead page architecture"
-    },
-    {
-      "id": "CARD-CLOSURE",
-      "status": "in-progress",
-      "owner": "card architecture",
-      "title": "Verify canonical cards, complete migration and eliminate obsolete implementations",
-      "dependsOn": [],
-      "spec": "work/CARD-CLOSURE.md"
+      "spec": "work/PAGE-INVENTORY.md",
+      "intake": "intake/page-inventory/README.md"
     },
     {
       "id": "COMPONENT-CLOSURE",
       "status": "in-progress",
       "owner": "integration owner",
-      "title": "Coordinate remaining component consolidation and acceptance",
+      "title": "Coordinate V1 consolidation and independent acceptance",
       "dependsOn": [],
-      "spec": "work/COMPONENT-CLOSURE.md"
+      "spec": "work/COMPONENT-CLOSURE.md",
+      "intake": "intake/component-closure/README.md"
+    },
+    {
+      "id": "CARD-CLOSURE",
+      "status": "in-progress",
+      "owner": "card architecture",
+      "title": "Cards and collection arrangements",
+      "dependsOn": [
+        "FOUNDATIONS",
+        "ACTIONS"
+      ],
+      "spec": "work/CARD-CLOSURE.md",
+      "intake": "intake/card-closure/README.md"
+    },
+    {
+      "id": "PHYSICAL-LAYOUT",
+      "status": "queued",
+      "title": "Physical layout and responsive behavior",
+      "dependsOn": [
+        "FOUNDATIONS"
+      ],
+      "spec": "work/PHYSICAL-LAYOUT.md",
+      "intake": "intake/physical-layout/README.md"
+    },
+    {
+      "id": "HEADERS",
+      "status": "queued",
+      "title": "Page and entity/profile headers",
+      "dependsOn": [
+        "FOUNDATIONS",
+        "ACTIONS",
+        "PHYSICAL-LAYOUT"
+      ],
+      "spec": "work/HEADERS.md",
+      "intake": "intake/headers/README.md"
+    },
+    {
+      "id": "PAGE-TEMPLATES",
+      "status": "in-progress",
+      "owner": "lead page architecture",
+      "title": "Functional page patterns and sections",
+      "dependsOn": [
+        "PAGE-INVENTORY",
+        "PHYSICAL-LAYOUT",
+        "HEADERS",
+        "CARD-CLOSURE"
+      ],
+      "spec": "work/PAGE-TEMPLATES.md",
+      "intake": "intake/page-templates/README.md"
+    },
+    {
+      "id": "LISTS-TABLES",
+      "status": "queued",
+      "title": "Lists, rows and tables",
+      "dependsOn": [
+        "FOUNDATIONS",
+        "ACTIONS"
+      ],
+      "spec": "work/LISTS-TABLES.md",
+      "intake": "intake/lists-tables/README.md"
+    },
+    {
+      "id": "ACTIONS",
+      "status": "queued",
+      "title": "Buttons, links, actions and menus",
+      "dependsOn": [
+        "FOUNDATIONS"
+      ],
+      "spec": "work/ACTIONS.md",
+      "intake": "intake/actions/README.md"
+    },
+    {
+      "id": "FORMS",
+      "status": "queued",
+      "title": "Forms, fields and validation",
+      "dependsOn": [
+        "FOUNDATIONS",
+        "ACTIONS"
+      ],
+      "spec": "work/FORMS.md",
+      "intake": "intake/forms/README.md"
+    },
+    {
+      "id": "FOUNDATIONS",
+      "status": "queued",
+      "title": "Typography, tokens, spacing and density",
+      "dependsOn": [],
+      "spec": "work/FOUNDATIONS.md",
+      "intake": "intake/foundations/README.md"
+    },
+    {
+      "id": "NAVIGATION",
+      "status": "queued",
+      "title": "Navigation and contextual navigation",
+      "dependsOn": [
+        "ACTIONS",
+        "PHYSICAL-LAYOUT"
+      ],
+      "spec": "work/NAVIGATION.md",
+      "intake": "intake/navigation/README.md"
+    },
+    {
+      "id": "OVERLAYS",
+      "status": "queued",
+      "title": "Panels, drawers, dialogs and overlays",
+      "dependsOn": [
+        "PHYSICAL-LAYOUT",
+        "ACTIONS"
+      ],
+      "spec": "work/OVERLAYS.md",
+      "intake": "intake/overlays/README.md"
+    },
+    {
+      "id": "SEARCH-FILTERS",
+      "status": "queued",
+      "title": "Search, filtering and saved views",
+      "dependsOn": [
+        "LISTS-TABLES",
+        "FORMS",
+        "OVERLAYS"
+      ],
+      "spec": "work/SEARCH-FILTERS.md",
+      "intake": "intake/search-filters/README.md"
+    },
+    {
+      "id": "STATUS",
+      "status": "queued",
+      "title": "Status, progress and recognition",
+      "dependsOn": [
+        "FOUNDATIONS"
+      ],
+      "spec": "work/STATUS.md",
+      "intake": "intake/status/README.md"
+    },
+    {
+      "id": "ASYNC-STATES",
+      "status": "queued",
+      "title": "Empty, loading and error states",
+      "dependsOn": [
+        "STATUS",
+        "ACTIONS"
+      ],
+      "spec": "work/ASYNC-STATES.md",
+      "intake": "intake/async-states/README.md"
+    },
+    {
+      "id": "MEDIA",
+      "status": "queued",
+      "title": "Media, artwork and content",
+      "dependsOn": [
+        "FOUNDATIONS"
+      ],
+      "spec": "work/MEDIA.md",
+      "intake": "intake/media/README.md"
+    },
+    {
+      "id": "COMMUNICATIONS",
+      "status": "queued",
+      "title": "Messaging, composition and discussions",
+      "dependsOn": [
+        "MEDIA",
+        "OVERLAYS",
+        "PHYSICAL-LAYOUT",
+        "FORMS",
+        "LISTS-TABLES"
+      ],
+      "spec": "work/COMMUNICATIONS.md",
+      "intake": "intake/communications/README.md"
+    },
+    {
+      "id": "DISCOVERY",
+      "status": "queued",
+      "title": "Discovery and editorial experiences",
+      "dependsOn": [
+        "CARD-CLOSURE",
+        "PAGE-TEMPLATES",
+        "SEARCH-FILTERS",
+        "MEDIA"
+      ],
+      "spec": "work/DISCOVERY.md",
+      "intake": "intake/discovery/README.md"
+    },
+    {
+      "id": "QUESTIONNAIRE",
+      "status": "queued",
+      "title": "Questionnaires, surveys and assessments",
+      "dependsOn": [
+        "FORMS",
+        "PAGE-TEMPLATES"
+      ],
+      "spec": "work/QUESTIONNAIRE.md",
+      "intake": "intake/questionnaire/README.md"
+    },
+    {
+      "id": "CALENDAR",
+      "status": "queued",
+      "title": "Calendar and scheduling",
+      "dependsOn": [
+        "PHYSICAL-LAYOUT",
+        "HEADERS",
+        "ACTIONS"
+      ],
+      "spec": "work/CALENDAR.md",
+      "intake": "intake/calendar/README.md",
+      "pullRequests": [
+        44
+      ]
+    },
+    {
+      "id": "INTELLIGENCE",
+      "status": "queued",
+      "title": "Intelligence and reporting",
+      "dependsOn": [
+        "CARD-CLOSURE",
+        "HEADERS",
+        "PAGE-TEMPLATES"
+      ],
+      "spec": "work/INTELLIGENCE.md",
+      "intake": "intake/intelligence/README.md",
+      "pullRequests": [
+        41
+      ]
+    },
+    {
+      "id": "COPY",
+      "status": "queued",
+      "title": "Copy, terminology and information architecture",
+      "dependsOn": [
+        "HEADERS"
+      ],
+      "spec": "work/COPY.md",
+      "intake": "intake/copy/README.md"
+    },
+    {
+      "id": "ENFORCEMENT",
+      "status": "queued",
+      "title": "Architecture enforcement and regression prevention",
+      "dependsOn": [],
+      "spec": "work/ENFORCEMENT.md",
+      "intake": "intake/enforcement/README.md"
+    },
+    {
+      "id": "REFERENCE-ACCEPTANCE",
+      "status": "queued",
+      "title": "Reference application migration and integrated acceptance",
+      "dependsOn": [
+        "PAGE-INVENTORY",
+        "CARD-CLOSURE",
+        "PHYSICAL-LAYOUT",
+        "HEADERS",
+        "PAGE-TEMPLATES",
+        "LISTS-TABLES",
+        "ACTIONS",
+        "FORMS",
+        "FOUNDATIONS",
+        "NAVIGATION",
+        "OVERLAYS",
+        "SEARCH-FILTERS",
+        "STATUS",
+        "ASYNC-STATES",
+        "MEDIA",
+        "COMMUNICATIONS",
+        "DISCOVERY",
+        "QUESTIONNAIRE",
+        "CALENDAR",
+        "INTELLIGENCE",
+        "COPY",
+        "ENFORCEMENT"
+      ],
+      "spec": "work/REFERENCE-ACCEPTANCE.md",
+      "intake": "intake/reference-acceptance/README.md"
     }
   ],
   "deferred": [
