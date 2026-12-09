@@ -2150,11 +2150,7 @@ try {
   await page.reload();
   await page.getByText("National leadership training completion", { exact: true }).waitFor();
   await page.goto(origin + "/#/intelligence");
-  await expectMetric(
-    page.getByRole("region", { name: "Current participation" }),
-    "National initiative completions",
-    2,
-  );
+  await expectMetric(page.getByRole("region", { name: "Current participation" }), "National initiative completions", 2);
   // Adult learning: retain individual lesson context and reconcile learner and registrar projections.
   for (const [id, title, lesson, slug] of [
     ["demo-finance", "Financial Wellness", "Saving", "saving"],
@@ -2299,11 +2295,7 @@ try {
   await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
   await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
   await page.goto(origin + "/#/intelligence");
-  await expectMetric(
-    page.getByRole("region", { name: "Current participation" }),
-    "National initiative completions",
-    3,
-  );
+  await expectMetric(page.getByRole("region", { name: "Current participation" }), "National initiative completions", 3);
   await page.goto(origin + "/#/learning/classes/demo-secondary");
   for (const lesson of ["Orientation", "Academic planning"]) {
     await page.getByRole("button", { name: "Open " + lesson, exact: true }).click();

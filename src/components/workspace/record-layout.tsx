@@ -290,10 +290,7 @@ export function RecordFacts({
             data-type="body"
             data-tone="default"
             data-weight={variant === "tiles" ? "strong" : undefined}
-            className={cn(
-              "v7-type min-w-0 wrap-break-word",
-              variant !== "inline" && "mt-1",
-            )}
+            className={cn("v7-type min-w-0 wrap-break-word", variant !== "inline" && "mt-1")}
           >
             {item.value}
           </dd>

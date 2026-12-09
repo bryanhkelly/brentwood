@@ -108,7 +108,8 @@ export function TeachingDashboardPage({
                         <Typography
                           as="p"
                           variant="caption"
-                          weight="strong" className="uppercase tracking-widest text-primary"
+                          weight="strong"
+                          className="uppercase tracking-widest text-primary"
                         >
                           {session.heading}
                         </Typography>
