@@ -1200,6 +1200,20 @@ try {
       await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
     await verifySurface(name);
   }
+  // Mobile correspondence: verify actual reference route, visible composer and return navigation.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin + "/#/messages");
+  await page.locator('[data-conversation-id="welcome"] button').click();
+  const reply = page.getByRole("textbox", { name: /^Message(?:\s|$)/ });
+  await reply.waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const replyBox = await reply.boundingBox();
+  const bottomNav = await page.getByRole("navigation", { name: "Mobile primary destinations" }).boundingBox();
+  assert.ok(replyBox && replyBox.y >= 0 && replyBox.y + replyBox.height <= (bottomNav?.y ?? 844));
+  await verifySurface("mobile-private-conversation");
+  await page.getByRole("button", { name: "Back to conversations" }).click();
+  await page.locator('[data-conversation-id="welcome"] button').waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
   // Calendar quick preview and scoped record round trip use the same canonical record.
   await page.goto(origin + "/#/teaching");
   await page.goto(origin + "/#/calendar?date=2026-12-09&scope=class");
