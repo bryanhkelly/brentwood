@@ -131,26 +131,29 @@ export function MyLearningPage({
         </Stack>
       )}
       {!loading && !error && (
-        <Grid columns={3}>
-          {[
-            { label: "Total classes", value: classes.length },
-            { label: "In progress", value: active.length },
-            { label: "Completed", value: completed.length },
-          ].map((metric) => (
-            <Surface key={metric.label} tone="panel" padding="standard">
-              <Stack gap="compact">
-                <Typography as="p" variant="metric">
-                  {metric.value}
-                </Typography>
-                <Typography as="p" tone="muted">
-                  {metric.label}
-                </Typography>
-              </Stack>
-            </Surface>
-          ))}
-        </Grid>
+        <>
+          <h2 className="sr-only">Learning progress and achievements</h2>
+          <Grid columns={3}>
+            {[
+              { label: "Total classes", value: classes.length },
+              { label: "In progress", value: active.length },
+              { label: "Completed", value: completed.length },
+            ].map((metric) => (
+              <Surface key={metric.label} tone="panel" padding="standard">
+                <Stack gap="compact">
+                  <Typography as="p" variant="metric">
+                    {metric.value}
+                  </Typography>
+                  <Typography as="p" tone="muted">
+                    {metric.label}
+                  </Typography>
+                </Stack>
+              </Surface>
+            ))}
+          </Grid>
+          {achievements}
+        </>
       )}
-      {!loading && !error && achievements}
       {overview}
     </Stack>
   );
