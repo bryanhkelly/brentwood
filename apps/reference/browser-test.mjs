@@ -2084,14 +2084,14 @@ try {
   await page.waitForURL("**/#/teaching/classes/**");
   // A shared report route must preserve the home persona rather than redirecting to an executive scope.
   for (const [home, scope] of [
-    ["/", "My learning intelligence"],
-    ["/family", "Family intelligence"],
-    ["/teaching", "Teaching intelligence"],
-    ["/teaching/practice", "Practice intelligence"],
-    ["/facilitation", "Room intelligence"],
-    ["/registrar", "Enrollment intelligence"],
-    ["/site-overview", "Site intelligence"],
-    ["/platform/accounts", "Platform intelligence"],
+    ["/", "Alex Morgan · own learning"],
+    ["/family", "Morgan family · authorized students"],
+    ["/teaching", "Assigned teaching portfolio"],
+    ["/teaching/practice", "Independent educator · own offerings"],
+    ["/facilitation", "Assigned physical room"],
+    ["/registrar", "· pilot enrollment"],
+    ["/site-overview", "· local learning"],
+    ["/platform/accounts", "Reference role-grant registry"],
   ]) {
     await page.goto(origin + "/#" + home);
     await page.locator(".can-home-hero").waitFor();
@@ -2103,7 +2103,8 @@ try {
       await page.getByRole("link", { name: "View reporting", exact: true }).click();
     }
     await page.getByRole("heading", { name: "Reporting & Intelligence", exact: true }).waitFor();
-    await page.getByText(scope, { exact: true }).waitFor();
+    // The shared page header no longer renders decorative eyebrows. Verify actual visible scope instead.
+    await page.getByRole("main").locator("header").getByText(scope, { exact: false }).first().waitFor();
   }
   // National initiative: registration, learning, persistence and executive reconciliation.
   await page.goto(origin + "/#/register/demo-leadership");
