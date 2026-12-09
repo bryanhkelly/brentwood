@@ -247,7 +247,7 @@ export function CommunityEventsExperience({
       <>
         <CollaborationDirectoryPage
           kind="events"
-          context="Community events · Shared fictional ecosystem"
+          context="Community events"
           query={query}
           onQueryChange={setQuery}
           filters={
