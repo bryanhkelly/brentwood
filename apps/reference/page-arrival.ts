@@ -39,7 +39,11 @@ export function usePageArrival(path: string, enabled = true, context = "") {
       (requested && recent.current.get(key)) || { top: 0, left: 0 };
     window.history.replaceState({ ...window.history.state, [historyField]: { key, id } }, "");
     if (prior !== null && prior !== key) {
-      document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
+      const main = document.querySelector<HTMLElement>("main");
+      const heading = Array.from(main?.querySelectorAll<HTMLElement>("[data-arrival-focus]") ?? []).find(
+        (element) => element.getClientRects().length > 0 && !element.closest("[hidden]"),
+      );
+      (heading ?? main)?.focus({ preventScroll: true });
     }
     window.scrollTo({ ...position, behavior: "instant" });
     function remember() {
