@@ -10,6 +10,7 @@ export function Typography({
   as: Element = "span",
   variant: visualRole = "body",
   tone = "default",
+  weight = "normal",
   children,
   className,
   ...props
@@ -17,10 +18,18 @@ export function Typography({
   as?: TypographyElement;
   variant?: TypographyRole;
   tone?: "default" | "muted" | "inherit";
+  /** Emphasize text without changing its semantic size or heading level. */
+  weight?: "normal" | "strong";
   children?: ReactNode;
 }) {
   return (
-    <Element {...props} data-type={visualRole} data-tone={tone} className={cn("v7-type", className)}>
+    <Element
+      {...props}
+      data-type={visualRole}
+      data-tone={tone}
+      data-weight={weight === "strong" ? "strong" : undefined}
+      className={cn("v7-type", className)}
+    >
       {children}
     </Element>
   );

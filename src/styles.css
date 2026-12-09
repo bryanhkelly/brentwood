@@ -1262,6 +1262,9 @@ body {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.025em;
 }
+.v7-type[data-weight="strong"] {
+  font-weight: 600;
+}
 .v7-type[data-tone="muted"] {
   color: var(--muted-foreground);
 }

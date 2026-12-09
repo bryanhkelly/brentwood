@@ -95,6 +95,9 @@ test("layout spacing and surface padding consume the semantic spacing roles", ()
     assert.equal(ruleBody(`.v7-surface[data-padding="${role}"]`).trim(), `padding: var(--space-${role});`);
   }
 });
+test("strong typography owns weight without changing size or line height", () => {
+  assert.equal(ruleBody('.v7-type[data-weight="strong"]').trim(), "font-weight: 600;");
+});
 test("dark theme overrides every light color token", () => {
   const missing = Object.keys(light).filter((name) => !(name in hexTokens(darkBody)));
   assert.deepEqual(missing, []);

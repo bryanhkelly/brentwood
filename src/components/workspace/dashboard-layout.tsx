@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { Button } from "../ui/button";
+import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";
 import { useBrentwood } from "../ui/provider";
@@ -123,8 +124,14 @@ export function DashboardShortcut({
             </span>
           )}
           <span className="min-w-0 flex-1 wrap-break-word">
-            <span className="block text-sm font-semibold leading-5">{title}</span>
-            {description && <span className="mt-0.5 block text-xs leading-4 text-muted-foreground">{description}</span>}
+            <Typography weight="strong" className="block">
+              {title}
+            </Typography>
+            {description && (
+              <Typography variant="caption" tone="muted" className="mt-0.5 block">
+                {description}
+              </Typography>
+            )}
           </span>
           <span
             className="shrink-0 text-muted-foreground transition-colors group-hover:text-primary"

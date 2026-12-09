@@ -145,13 +145,19 @@ export function RecordHeader({
           >
             {title}
           </PageTitle>
-          {subtitle && <div className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</div>}
+          {subtitle && (
+            <Typography as="div" tone="muted" className="mt-2">
+              {subtitle}
+            </Typography>
+          )}
           {status && <div className="mt-2 flex flex-wrap items-center gap-2">{status}</div>}
           {!!metadata?.length && (
             <dl className="mt-3 flex min-w-0 flex-wrap gap-x-5 gap-y-2 text-sm">
               {metadata.map((fact, index) => (
                 <div key={fact.id ?? index} className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">{fact.label}</dt>
+                  <dt className="v7-type" data-type="caption" data-tone="muted">
+                    {fact.label}
+                  </dt>
                   <dd className="mt-0.5 wrap-break-word">{fact.value}</dd>
                 </div>
               ))}
@@ -275,12 +281,16 @@ export function RecordFacts({
             variant === "inline" && "flex flex-wrap items-baseline gap-2",
           )}
         >
-          <dt className="text-xs text-muted-foreground">{item.label}</dt>
+          <dt className="v7-type" data-type="caption" data-tone="muted">
+            {item.label}
+          </dt>
           <dd
+            data-type="body"
+            data-tone="default"
+            data-weight={variant === "tiles" ? "strong" : undefined}
             className={cn(
-              "min-w-0 wrap-break-word text-foreground",
+              "v7-type min-w-0 wrap-break-word",
               variant !== "inline" && "mt-1",
-              variant === "tiles" && "font-semibold",
             )}
           >
             {item.value}
