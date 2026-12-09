@@ -1589,8 +1589,9 @@ try {
   // The canonical return goes to conversational Launch Studio. Exercise the retained
   // operational authorization route explicitly instead of expecting legacy stages there.
   await page.waitForURL("**/#/organizations/community/sites/center/launch");
-  await page.getByRole("link", { name: "Opening", exact: true }).waitFor();
-  await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
+  await page.getByRole("link", { name: "Opening", exact: true }).click();
+  await page.getByRole("link", { name: "Review operational authorization" }).click();
+  await page.waitForURL("**/launch?legacy=1");
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
   await page.getByRole("button", { name: "Request content preparation" }).click();
   await page.getByRole("button", { name: "Observe example processing" }).click();
