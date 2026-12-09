@@ -1302,6 +1302,7 @@ try {
   await page.goto(lifecycleEventUrl);
   await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
   await page.goto(origin + "/#/events");
+  await page.getByRole("button", { name: "Create event", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("button", { name: "Start event" }).click();
   await page.getByRole("button", { name: "Present", exact: true }).click();
@@ -1318,6 +1319,7 @@ try {
   await page.getByRole("tab", { name: "Follow-up" }).click();
   assert.equal(await page.getByRole("textbox", { name: "Feedback", exact: true }).inputValue(), "Excellent workshop.");
   await page.goto(origin + "/#/events");
+  await page.getByRole("button", { name: "Create event", exact: true }).waitFor();
   await page.goto(lifecycleEventUrl);
   await page.getByRole("tab", { name: "Reporting" }).click();
   await page.getByText("Feedback responses", { exact: true }).waitFor();
