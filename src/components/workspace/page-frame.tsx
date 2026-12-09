@@ -117,9 +117,7 @@ export function PageHeader({
       >
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 [overflow-wrap:anywhere]">
-            <PageTitle id={titleId} className="mt-2">
-              {title}
-            </PageTitle>
+            <PageTitle id={titleId}>{title}</PageTitle>
             {subtitle && (
               <Typography
                 as="div"
@@ -131,7 +129,11 @@ export function PageHeader({
               </Typography>
             )}
           </div>
-          {actions && <Inline className="max-w-full">{actions}</Inline>}
+          {actions && (
+            <Inline justify="end" className="ms-auto max-w-full">
+              {actions}
+            </Inline>
+          )}
         </div>
         {children}
       </header>

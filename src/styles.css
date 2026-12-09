@@ -263,7 +263,7 @@
   --danger: #c93232;
   /* Information is teal, distinct from the blue used for primary actions and focus. */
   --info: #0f766e;
-  /* Selection is violet, distinct from action fill, information, and status. */
+  /* Selection uses primary blue with a distinct surface; information and status retain semantic hues. */
   --selection: #135fdb;
   --selection-surface: #eaf1ff;
   --selection-foreground: #ffffff;

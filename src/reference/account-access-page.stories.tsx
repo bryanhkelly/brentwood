@@ -73,6 +73,9 @@ export const LegacyAccessInteractive: Story = {
   render: () => <LegacyAccessExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Access Becomuna", level: 1 })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "Account access" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "Account access" })).not.toBeInTheDocument();
     const email = canvas.getByRole("textbox", { name: "Email address" });
     await userEvent.type(email, "visitor@example.test");
     await userEvent.keyboard("{Enter}");

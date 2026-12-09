@@ -4,9 +4,8 @@ import { Checkbox } from "../ui/choice";
 import { Field } from "../ui/field";
 import { FormErrorSummary } from "../ui/form-error-summary";
 import { Input } from "../ui/input";
-import { Grid, Stack } from "../ui/layout";
+import { Grid, Stack, Surface } from "../ui/layout";
 import { PageFrame, PageHeader } from "./page-frame";
-import { Panel } from "./workspace-panel";
 import { Notice } from "./notice";
 
 export type AccountAccessPageProps = {
@@ -83,8 +82,8 @@ export function AccountAccessPage({
 
   return (
     <PageFrame width="reading" aria-labelledby={id + "-title"}>
-      <PageHeader titleId={id + "-title"} title={title} eyebrow="Account access" subtitle={subtitle} />
-      <Panel title="Account access">
+      <PageHeader titleId={id + "-title"} title={title} subtitle={subtitle} />
+      <Surface tone="panel" padding="relaxed" role="region" aria-label="Account access">
         <Stack gap="relaxed">
           {errors.length > 0 && <FormErrorSummary ref={summaryRef} errors={errors} />}
           <form
@@ -187,7 +186,7 @@ export function AccountAccessPage({
           {feedback}
           {secondaryActions && <Stack gap="compact">{secondaryActions}</Stack>}
         </Stack>
-      </Panel>
+      </Surface>
     </PageFrame>
   );
 }

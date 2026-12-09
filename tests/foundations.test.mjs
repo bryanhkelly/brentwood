@@ -14,6 +14,11 @@ function ruleBody(selector) {
 const light = hexTokens(ruleBody(":root"));
 const darkBody = ruleBody('[data-theme="dark"]');
 const themes = { light, dark: { ...light, ...hexTokens(darkBody) } };
+test("selection follows the blue action family in both themes", () => {
+  for (const palette of Object.values(themes)) {
+    assert.equal(palette.selection, palette.primary);
+  }
+});
 test("system theme mirrors the dark theme exactly", () => {
   assert.equal(ruleBody('[data-theme="system"]'), darkBody);
 });

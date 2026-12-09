@@ -369,7 +369,7 @@ export function LearnerClassPage({
           />
         )
       ) : (
-        <PageHeader titleId={titleId} eyebrow="My learning" title="Class" />
+        <PageHeader titleId={titleId} title="Class" />
       )}
       {state.kind === "loading" ? (
         <QueryState loading="Loading class…" />
