@@ -142,23 +142,49 @@ for (const node of graph.keys()) {
 }
 // Ordinary card presentation has a single owner. Semantic adapters must not override it.
 const referenceRoot = path.resolve("apps/reference");
+const canonicalCards = new Set(["EntityCard", "PersonCard", "CardCollection"]);
+const forbiddenCardProps = new Set(["className", "style", "presentation", "density", "coverPresentation"]);
 for (const entry of readdirSync(referenceRoot, { recursive: true }).map(String)) {
   if (!/\.tsx$/.test(entry) || entry.split(path.sep).some((part) => ["dist", "node_modules"].includes(part))) continue;
   const full = path.join(referenceRoot, entry);
   const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+  const cardNames = new Set(canonicalCards);
+  const namespaces = new Set();
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement)) continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (bindings && ts.isNamedImports(bindings)) {
+      for (const item of bindings.elements) {
+        if (canonicalCards.has((item.propertyName ?? item.name).text)) cardNames.add(item.name.text);
+      }
+    }
+    if (bindings && ts.isNamespaceImport(bindings)) namespaces.add(bindings.name.text);
+  }
+  function isCard(expression) {
+    return (
+      (ts.isIdentifier(expression) && cardNames.has(expression.text)) ||
+      (ts.isPropertyAccessExpression(expression) &&
+        namespaces.has(expression.expression.getText(source)) &&
+        canonicalCards.has(expression.name.text))
+    );
+  }
+  // Resolve local aliases to a fixed point, including chains declared out of order.
+  let previousSize;
+  do {
+    previousSize = cardNames.size;
+    function collectAliases(node) {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && isCard(node.initializer))
+        cardNames.add(node.name.text);
+      ts.forEachChild(node, collectAliases);
+    }
+    collectAliases(source);
+  } while (previousSize !== cardNames.size);
   function checkCards(node) {
-    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && isCard(node.tagName)) {
       const name = node.tagName.getText(source);
-      if (["EntityCard", "PersonCard", "CardCollection"].includes(name)) {
-        for (const attribute of node.attributes.properties) {
-          if (
-            ts.isJsxAttribute(attribute) &&
-            ["className", "style", "presentation", "density", "coverPresentation"].includes(
-              attribute.name.getText(source),
-            )
-          ) {
-            addViolation("apps/reference/" + entry, name, "Card presentation override");
-          }
+      for (const attribute of node.attributes.properties) {
+        if (ts.isJsxAttribute(attribute) && forbiddenCardProps.has(attribute.name.getText(source))) {
+          addViolation("apps/reference/" + entry, name, "Card presentation override");
         }
       }
     }
@@ -180,9 +206,16 @@ for (const base of [root, referenceRoot]) {
     const full = path.join(base, entry);
     const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
     function inspect(node) {
-      if (ts.isFunctionDeclaration(node) && node.name && /(?:Card|MediaTile)$/.test(node.name.text) && node.body) {
+      const declarationBody = ts.isFunctionDeclaration(node)
+        ? node.body
+        : ts.isVariableDeclaration(node) &&
+            node.initializer &&
+            (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))
+          ? node.initializer.body
+          : undefined;
+      if (declarationBody && node.name && ts.isIdentifier(node.name) && /(?:Card|MediaTile)$/.test(node.name.text)) {
         const name = node.name.text;
-        const body = node.body.getText(source);
+        const body = declarationBody.getText(source);
         const shared = cardOwners.has(name)
           ? /\bcardSurfaceClass\s*\(/.test(body)
           : [...cardDelegates].some((delegate) => new RegExp("<" + delegate + "\\b").test(body));
