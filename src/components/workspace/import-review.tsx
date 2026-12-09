@@ -105,7 +105,7 @@ export function ImportPreview({
             pagination={pagination}
             empty={<EmptyState title={strings.imports.noValidation} />}
           />
-          <label className="flex items-start gap-2 text-sm">
+          <label data-type="body" className="v7-type flex items-start gap-[var(--space-compact)]">
             <Checkbox
               checked={confirmed}
               disabled={locked || !canReview}
@@ -205,7 +205,7 @@ export function IdentityReconciliationPanel({
             )}
             {record.state !== "approved" && (
               <>
-                <label className="flex gap-2 text-sm">
+                <label data-type="body" className="v7-type flex gap-[var(--space-compact)]">
                   <Checkbox
                     checked={confirmed}
                     disabled={locked || !selected}

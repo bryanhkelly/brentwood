@@ -263,7 +263,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                   <Avatar name={detail.participant.name} photoSrc={detail.participant.photoSrc} />
                                 )}
                                 <Stack gap="none" className="min-w-0 flex-1">
-                                  <h2 ref={heading} tabIndex={-1} className="font-semibold [overflow-wrap:anywhere]">
+                                  <h2 ref={heading} tabIndex={-1} data-type="subheading" className="v7-type">
                                     {detail.participant?.href ? (
                                       <Link variant="entity" href={detail.participant.href}>
                                         {detail.title}

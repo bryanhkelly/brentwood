@@ -180,11 +180,11 @@ export function AttachmentCollection({
                           {item.relativePath}
                         </Typography>
                       )}
-                      <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                      <Typography as="p" variant="caption" tone="muted">
                         {[item.size === undefined ? undefined : sizeLabel(item.size), item.mimeType, item.dateLabel]
                           .filter(Boolean)
                           .join(" · ")}
-                      </p>
+                      </Typography>
                     </div>
                   </div>
                   <div role="status" aria-atomic="true" className="min-w-0">

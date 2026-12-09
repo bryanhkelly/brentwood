@@ -141,7 +141,7 @@ export function AccountAccessPage({
               )}
               {registering && registration && (
                 <>
-                  <label className="flex items-start gap-3 text-sm leading-6">
+                  <label data-type="body" className="v7-type flex items-start gap-[var(--space-standard)]">
                     <Checkbox
                       required
                       disabled={pending}

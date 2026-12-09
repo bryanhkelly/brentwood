@@ -34,25 +34,26 @@ export function DashboardProgress({
   const valid = Number.isFinite(value) && Number.isFinite(max) && max > 0 && value >= 0 && value <= max;
   const progress = valid ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   return (
-    <div className={cn("min-w-0 space-y-2", className)}>
+    <div className={cn("min-w-0 space-y-[var(--space-compact)]", className)}>
       <div
         className={cn(
-          "flex items-center gap-3 text-xs",
+          "flex items-center gap-[var(--space-standard)]",
           showLabel ? "justify-between" : size === "featured" ? "justify-start" : "justify-end",
         )}
       >
-        {showLabel && <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{label}</span>}
-        <span
+        {showLabel && (
+          <Typography variant="caption" weight="strong" className="min-w-0">
+            {label}
+          </Typography>
+        )}
+        <Typography
           data-progress-value=""
-          className={cn(
-            "shrink-0 whitespace-nowrap tabular-nums",
-            size === "featured"
-              ? "text-3xl font-semibold leading-none tracking-tight text-foreground"
-              : "text-muted-foreground",
-          )}
+          variant={size === "featured" ? "metric" : "caption"}
+          tone={size === "featured" ? "default" : "muted"}
+          className="shrink-0 whitespace-nowrap tabular-nums"
         >
           {valid ? `${Math.round(progress)}%` : strings.common.unavailable}
-        </span>
+        </Typography>
       </div>
       {valid ? (
         <div
@@ -69,11 +70,15 @@ export function DashboardProgress({
           />
         </div>
       ) : (
-        <div role="status" className="text-xs text-muted-foreground">
+        <Typography as="div" role="status" variant="caption" tone="muted">
           {strings.dashboard.progressUnverified}
-        </div>
+        </Typography>
       )}
-      {description && <p className="text-xs text-muted-foreground">{description}</p>}
+      {description && (
+        <Typography as="p" variant="caption" tone="muted">
+          {description}
+        </Typography>
+      )}
     </div>
   );
 }
@@ -99,28 +104,36 @@ export function DashboardTimeline({
   const emptyMessage = emptyMessageProp ?? strings.schedule.nothingScheduled;
   if (!entries.length)
     return (
-      <p className="text-xs text-muted-foreground" role="status">
+      <Typography as="p" role="status" variant="caption" tone="muted">
         {emptyMessage}
-      </p>
+      </Typography>
     );
   return (
     <ol className={cn("min-w-0 divide-y divide-border", className)}>
       {entries.map((entry) => (
-        <li key={entry.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 py-3 first:pt-0">
-          <time className="text-xs tabular-nums text-muted-foreground">{entry.time}</time>
+        <li key={entry.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-[var(--space-standard)] py-[var(--space-standard)] first:pt-0">
+          <time data-type="caption" data-tone="muted" className="v7-type tabular-nums">
+            {entry.time}
+          </time>
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
               {entry.href ? (
-                <Link variant="entity" href={entry.href} className="min-w-0 text-sm font-semibold">
-                  {entry.title}
-                </Link>
+                <Typography as="h3" weight="strong" className="min-w-0">
+                  <Link variant="entity" href={entry.href}>
+                    {entry.title}
+                  </Link>
+                </Typography>
               ) : (
-                <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{entry.title}</h3>
+                <Typography as="h3" weight="strong" className="min-w-0">
+                  {entry.title}
+                </Typography>
               )}
               {entry.status}
             </div>
             {entry.description && (
-              <p className="mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">{entry.description}</p>
+              <Typography as="p" variant="caption" tone="muted" className="mt-1">
+                {entry.description}
+              </Typography>
             )}
           </div>
         </li>
@@ -161,9 +174,9 @@ export function DashboardPreviewList({
   const emptyMessage = emptyMessageProp ?? strings.dashboard.noItems;
   if (!items.length)
     return (
-      <p role="status" className="text-xs text-muted-foreground">
+      <Typography as="p" role="status" variant="caption" tone="muted">
         {emptyMessage}
-      </p>
+      </Typography>
     );
   if (presentation === "cards")
     return (
@@ -184,7 +197,9 @@ export function DashboardPreviewList({
                 actions={item.primaryAction}
               >
                 {item.description && (
-                  <p className="bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>
+                  <Typography as="p" variant="caption" weight="medium" className="bg-muted/50 p-[var(--space-compact)]">
+                    {item.description}
+                  </Typography>
                 )}
               </EntityCard>
             </div>
@@ -198,15 +213,23 @@ export function DashboardPreviewList({
         <li key={item.id}>
           <a
             href={item.href}
-            className="group flex min-w-0 items-center justify-between gap-4 py-3 text-foreground transition-colors hover:bg-muted/30 v7-focus-boundary"
+            className="group flex min-w-0 items-center justify-between gap-[var(--space-standard)] py-[var(--space-standard)] text-foreground transition-colors hover:bg-muted/30 v7-focus-boundary"
           >
             {item.leading && <span className="shrink-0">{item.leading}</span>}
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold group-hover:underline group-focus-visible:underline">
+              <Typography variant="caption" weight="strong" className="block group-hover:underline group-focus-visible:underline">
                 {item.title}
-              </span>
-              {item.description && <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>}
-              {item.meta && <span className="mt-1 block text-2xs text-muted-foreground">{item.meta}</span>}
+              </Typography>
+              {item.description && (
+                <Typography variant="caption" tone="muted" className="mt-1 block">
+                  {item.description}
+                </Typography>
+              )}
+              {item.meta && (
+                <Typography variant="caption" tone="muted" className="mt-1 block">
+                  {item.meta}
+                </Typography>
+              )}
             </span>
             {item.status}
             <span className="text-primary" aria-hidden="true">

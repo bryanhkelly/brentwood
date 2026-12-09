@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Switch } from "../ui/choice";
 import { Inline, SettingsList, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
+import { Label } from "../ui/label";
 import { ProductIcon } from "../ui/product-icon";
 import { ProgressBar } from "../ui/progress";
 import { Tooltip } from "../ui/tooltip";
@@ -203,7 +204,7 @@ export function GuidancePreferences({
       </Typography>
       <SettingsList>
         <Inline justify="between">
-          <label htmlFor={tours}>Suggest training tours</label>
+          <Label htmlFor={tours}>Suggest training tours</Label>
           <Switch
             id={tours}
             checked={level !== "Off" && state.showTours}
@@ -212,7 +213,7 @@ export function GuidancePreferences({
           />
         </Inline>
         <Inline justify="between">
-          <label htmlFor={announcements}>Suggest new feature updates</label>
+          <Label htmlFor={announcements}>Suggest new feature updates</Label>
           <Switch
             id={announcements}
             checked={level !== "Off" && state.showAnnouncements}

@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Button } from "../ui/button";
+import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
 
@@ -136,10 +137,14 @@ export function GuidedSetupShell({
     >
       {showHeader && (
         <header className="border-b border-border px-5 py-5 sm:px-6">
-          <h2 id={titleId} className="text-lg font-semibold">
+          <Typography as="h2" id={titleId} variant="section">
             {title}
-          </h2>
-          {description && <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>}
+          </Typography>
+          {description && (
+            <Typography as="p" tone="muted" className="mt-1 max-w-2xl">
+              {description}
+            </Typography>
+          )}
         </header>
       )}
       <GuidedSetupProgress
