@@ -216,8 +216,7 @@ export function VirtualMeeting({
   const stage = (
     <Stack>
       <Notice tone="info">
-        Device access, recording, attendance tracking and
-        messages to real people.
+        Device access, recording, attendance tracking and external messaging are not enabled.
       </Notice>
       {phase === "lobby" ? (
         <Panel title="Get ready to join" description="Choose your simulated microphone and camera settings.">
