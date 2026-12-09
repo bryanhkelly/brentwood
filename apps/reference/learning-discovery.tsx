@@ -1150,6 +1150,9 @@ export function PublicCommunityRelatedProfile({
             rows: program.offerings.map((offering) => ({
               id: offering.id,
               name: offering.title,
+              description: publicOfferingEditorial(offering.id)?.overview ?? offering.description,
+              photoSrc: offeringProfileBrand(offering).imageSrc,
+              detail: offering.delivery,
               version: "Reference",
               participation: "Free",
               openAllowed: true,
@@ -1160,6 +1163,7 @@ export function PublicCommunityRelatedProfile({
             rows: program.faculty.map((person) => ({
               id: person.id,
               name: person.name,
+              description: person.biography,
               role: person.role,
               openAllowed: true,
               href: publicFacultyHref(person.id),
@@ -1167,28 +1171,6 @@ export function PublicCommunityRelatedProfile({
           },
         },
       }}
-      overviewContent={
-        <Stack gap="relaxed">
-          {program.offerings.length > 0 && (
-            <Panel title="Explore the learning pathway">
-              <Grid columns={2}>
-                {program.offerings.map((offering) => (
-                  <LearningOfferingCard key={offering.id} offering={offering} />
-                ))}
-              </Grid>
-            </Panel>
-          )}
-          {program.faculty.length > 0 && (
-            <Panel title="Meet the faculty">
-              <Grid columns={2}>
-                {program.faculty.map((person) => (
-                  <CommunityFacultyCard key={person.id} id={person.id} />
-                ))}
-              </Grid>
-            </Panel>
-          )}
-        </Stack>
-      }
       breadcrumbs={<BackNavigation onBack={onReturn} />}
     />
   );

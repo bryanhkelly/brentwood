@@ -99,6 +99,15 @@ export function PersonProfilePage({
       </Inline>
     </Panel>
   );
+  const facts = !!profile.facts?.length && (
+    <Panel title="Profile information">
+      <RecordFacts items={profile.facts} />
+    </Panel>
+  );
+  const hasMainContent = !!(
+    profile.biography || profile.background?.length || profile.portfolio?.length || profile.connections?.length
+  );
+  const hasRail = !!rail || (hasMainContent && !!(expertise || facts));
   const overview = (
     <Stack gap="standard">
       {profile.biography && (
@@ -108,7 +117,7 @@ export function PersonProfilePage({
           </Typography>
         </Panel>
       )}
-      {!rail && expertise}
+      {!hasRail && expertise}
       {!!profile.background?.length && (
         <Panel title="Background and qualifications">
           <RecordFacts items={profile.background} />
@@ -140,11 +149,7 @@ export function PersonProfilePage({
           </Grid>
         </Panel>
       )}
-      {!!profile.facts?.length && (
-        <Panel title="Profile information">
-          <RecordFacts items={profile.facts} />
-        </Panel>
-      )}
+      {!hasRail && facts}
       {!!profile.connections?.length && (
         <Panel title="Connections">
           <Stack gap="none" className="divide-y divide-border">
@@ -196,10 +201,11 @@ export function PersonProfilePage({
           )
         }
         rail={
-          rail && (
+          hasRail && (
             <Stack>
               {rail}
               {expertise}
+              {facts}
             </Stack>
           )
         }

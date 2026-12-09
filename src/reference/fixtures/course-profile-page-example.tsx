@@ -66,17 +66,21 @@ export function CourseExample({ manage = true }: { manage?: boolean }) {
             },
             objectives: (
               <Panel title="Objectives">
-                <p>Example authorized objectives content.</p>
+                <ul>
+                  <li>Evaluate the reliability of information found online.</li>
+                  <li>Use digital tools to organize everyday tasks.</li>
+                  <li>Practice responsible AI use and protect private information.</li>
+                </ul>
               </Panel>
             ),
             assets: (
               <Panel title="Resources and rights">
-                <p>Example authorized resources and rights content.</p>
+                <p>Reference curriculum exercises and practice materials. No external license is granted by this demo.</p>
               </Panel>
             ),
             reviews: manage ? (
               <Panel title="Reviews and publication">
-                <p>Example authorized reviews and publication content.</p>
+                <p>Version 2 is the approved example revision. Review changes before distributing a new version.</p>
               </Panel>
             ) : undefined,
           },

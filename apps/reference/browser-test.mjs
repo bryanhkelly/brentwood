@@ -57,8 +57,8 @@ try {
     assert.equal(await page.locator("[data-product-shell]").count(), shell ? 1 : 0);
     assert.equal(await page.getByRole("main").count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    const frame = page.locator("main.can-page");
-    if (await frame.count()) {
+    const frame = page.getByRole("main");
+    if (await frame.evaluate((element) => element.classList.contains("can-page"))) {
       const geometry = await frame.evaluate((main) => {
         const style = getComputedStyle(main);
         const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -1966,6 +1966,7 @@ try {
   await verifySurface("website-independent-educator-registration");
   await page.goto(origin + "/#/people/independent-educator");
   await page.getByRole("heading", { name: "Marcus Johnson", exact: true }).waitFor();
+  await page.getByRole("region", { name: "Professional services", exact: true }).waitFor();
   await verifySurface("independent-educator-profile");
   await page.goto(origin + "/#/people/teacher");
   await page.getByRole("heading", { name: "Jordan M. Williams", exact: true }).waitFor();
@@ -1974,6 +1975,9 @@ try {
   await page.getByRole("region", { name: "Background and qualifications" }).getByText("Teaching approach").waitFor();
   await page.getByRole("region", { name: "Areas of expertise" }).waitFor();
   assert.equal(await page.getByText("AI for Small Business", { exact: true }).count(), 0);
+  await page.goto(origin + "/#/people/record/teacher");
+  await page.getByRole("heading", { name: "Jordan M. Williams", exact: true }).waitFor();
+  await page.getByRole("region", { name: "Current teaching", exact: true }).getByText("Working with AI").waitFor();
   // Entity names remain native links; hover and keyboard focus disclose the underline.
   await page.goto(origin + "/#/organizations/community/people");
   await page
@@ -1996,6 +2000,7 @@ try {
   assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "underline");
   await learnerLink.click();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
+  await page.getByRole("region", { name: "Teaching and learning portfolio" }).getByRole("link", { name: "AI & Digital Skills" }).waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
   await page.getByRole("main").getByRole("link", { name: "People", exact: true }).click();

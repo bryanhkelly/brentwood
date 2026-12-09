@@ -2682,7 +2682,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
-  } else if (route.kind === "personRecord") {
+  } else if (
+    route.kind === "personRecord" &&
+    !(
+      (activeRole === "siteHome" || activeRole === "registrar") &&
+      (route.personId === "teacher" ||
+        (route.personId === "independent-educator" && state.practice.affiliations.center === "active"))
+    )
+  ) {
     const learner = enrolledPeople(state).find((person) => person.id === route.personId);
     const staff = launchTeamProjection(state).find((person) => person.id === route.personId);
     const administrator = activeRole === "siteHome" || activeRole === "registrar";
@@ -2727,6 +2734,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 profile: {
                   name: learner?.label ?? staff?.name ?? "",
                   subtitle: learner ? "Learner" : (staff?.role ?? ""),
+                  headerMetadata: [
+                    { label: "Learning site", value: siteProjection(state).site },
+                    ...(learner?.detail ? [{ label: "Learning context", value: learner.detail }] : []),
+                  ],
+                  biography: staff?.responsibility,
+                  portfolio: learner
+                    ? [
+                        {
+                          id: pilotClass.id,
+                          title: pilotClass.title,
+                          detail: pilotClass.delivery,
+                          description: pilotClass.description,
+                          imageSrc: exampleClassArtwork,
+                          facts: [{ label: "Sessions", value: String(pilotLessons.length) }],
+                          href: activeRole === "registrar" ? undefined : "#" + relatedClass,
+                          openAllowed: activeRole !== "registrar",
+                        },
+                      ]
+                    : undefined,
                   facts: [
                     {
                       label: "Site",
@@ -2743,18 +2769,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       ? [
                           {
                             label: "Class",
-                            value:
-                              activeRole === "registrar" ? (
-                                pilotClass.title
-                              ) : (
-                                <Link variant="entity" href={"#" + relatedClass}>
-                                  {pilotClass.title}
-                                </Link>
-                              ),
+                            value: pilotClass.title,
                           },
                         ]
                       : []),
-                    ...(staff ? [{ label: "Responsibility", value: staff.responsibility }] : []),
+                    ...(staff ? [{ label: "Assignment", value: staff.role }] : []),
                   ],
                 },
               }
@@ -2762,7 +2781,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
       />
     );
-  } else if (route.kind === "teacher") {
+  } else if (route.kind === "teacher" || (route.kind === "personRecord" && route.personId === "teacher")) {
     const classHref =
       activeRole === "teaching"
         ? "#" + staffClassPath(pilotClass.id, "instructor")
@@ -2817,6 +2836,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             ],
           },
         }}
+        breadcrumbs={
+          route.kind === "personRecord" && (
+            <Link href={"#" + (activeRole === "registrar" ? routes.enrollment.path : routes.people.path)}>
+              {activeRole === "registrar" ? "Enrollment" : "People"}
+            </Link>
+          )
+        }
         actions={
           <Inline>
             {activeRole === "dashboard" && <Button onClick={openInstructorMessage}>Message instructor</Button>}
@@ -2858,7 +2884,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpenPortfolioItem={open}
       />
     );
-  } else if (route.kind === "publicEducator") {
+  } else if (
+    route.kind === "publicEducator" ||
+    (route.kind === "personRecord" && route.personId === "independent-educator")
+  ) {
+    const publishedOfferings = state.practice.offerings.filter((item) => item.status === "published");
+    const publishedServices = state.professional.services.filter((item) => item.status === "published");
+    const affiliations = Object.entries(state.practice.affiliations)
+      .filter(([, status]) => status === "active")
+      .map(([id]) => practiceSiteName(id === "center" ? "center" : "east-bay", siteProjection(state).site));
     page = (
       <PersonProfilePage
         state={{
@@ -2868,22 +2902,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             subtitle: state.educatorPublicProfile.title,
             biography: state.educatorPublicProfile.biography,
             expertise: state.educatorPublicProfile.expertise.split("\n").filter(Boolean),
-            facts: [
-              { label: "Practice", value: "Independent educator" },
-              {
-                label: "Faculty affiliation",
-                value:
-                  Object.entries(state.practice.affiliations)
-                    .filter(([, status]) => status === "active")
-                    .map(([id]) =>
-                      practiceSiteName(id === "center" ? "center" : "east-bay", siteProjection(state).site),
-                    )
-                    .join(", ") || "Not active",
-              },
+            headerMetadata: [{ label: "Practice", value: "Independent educator" }],
+            summary: [
+              { id: "offerings", label: "Published classes", value: String(publishedOfferings.length) },
+              { id: "services", label: "Published services", value: String(publishedServices.length) },
             ],
-            portfolio: state.practice.offerings
-              .filter((item) => item.status === "published")
-              .map((item) => ({
+            facts: affiliations.length ? [{ label: "Faculty affiliations", value: affiliations.join(" · ") }] : [],
+            portfolio: publishedOfferings.map((item) => ({
                 id: item.id,
                 title: item.title,
                 detail: practiceSiteName(item.site, siteProjection(state).site),
@@ -2896,7 +2921,34 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               })),
           },
         }}
+        breadcrumbs={
+          route.kind === "personRecord" && (
+            <Link href={"#" + (activeRole === "registrar" ? routes.enrollment.path : routes.people.path)}>
+              {activeRole === "registrar" ? "Enrollment" : "People"}
+            </Link>
+          )
+        }
         actions={<Button onClick={() => navigate(routes.serviceDiscovery.path)}>Explore professional services</Button>}
+        rail={
+          publishedServices.length > 0 && (
+            <Panel title="Professional services">
+              <Stack>
+                {publishedServices.slice(0, 4).map((service) => (
+                  <EntityCard
+                    key={service.id}
+                    presentation="rich"
+                    density="compact"
+                    title={service.title}
+                    subtitle={service.category}
+                    facts={[{ label: "Fee", value: "$" + service.fee.toLocaleString("en-US") }]}
+                  >
+                    {service.description}
+                  </EntityCard>
+                ))}
+              </Stack>
+            </Panel>
+          )
+        }
         onOpenPortfolioItem={(id) => navigate(educatorClassPath(id, "registration"))}
       />
     );

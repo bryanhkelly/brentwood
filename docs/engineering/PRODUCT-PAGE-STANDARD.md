@@ -42,6 +42,8 @@ Use one PersonProfilePage composition for all authorized person identities. Show
 
 ## Profile information completeness
 
+Aliases for the same faculty identity must converge on the same profile composition and published data. Retain directory return context and the original role/affiliation gates. PersonProfilePage owns placement of expertise and factual context when substantive overview content exists. Organization, deployment, program and class overview previews inherit from their named record compositions; provide authorized row descriptions, identity art and facts rather than adding a parallel overview implementation. Never expose a roster as a public preview or treat private drafts as published information. Verify actual reference routes, not only Storybook fixtures.
+
 A profile is a decision-support destination, not a directory row expanded into a page. Use the existing record header, rich EntityCard, RecordFacts, panels, tabs and contextual rail. Prioritize narrative, relevant actions and independent relationship destinations before administrative detail.
 
 Target coverage, subject to authorization and actual published data:

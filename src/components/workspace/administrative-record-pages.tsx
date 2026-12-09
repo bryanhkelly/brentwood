@@ -44,6 +44,7 @@ type RelatedRow = {
   name: string;
   detail?: string;
   photoSrc?: string;
+  description?: string;
   status?: { label: string; tone: StatusTone };
   openAllowed?: boolean;
   href?: string;
@@ -158,7 +159,7 @@ function RelatedPreview<T extends RelatedRow>({
         </Button>
       }
     >
-      <Grid columns={2}>
+      <Grid columns={collection.rows.length === 1 ? 1 : 2}>
         {collection.rows.slice(0, 4).map((row) => (
           <EntityCard
             key={row.id}
@@ -166,7 +167,11 @@ function RelatedPreview<T extends RelatedRow>({
             density="compact"
             title={row.name}
             subtitle={row.detail}
-            leading={people ? <Avatar name={row.name} photoSrc={row.photoSrc} /> : undefined}
+            leading={
+              people || row.photoSrc ? (
+                <Avatar name={row.name} photoSrc={row.photoSrc} shape={people ? "circle" : "square"} />
+              ) : undefined
+            }
             href={row.openAllowed ? row.href : undefined}
             facts={facts(row)}
             status={row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
@@ -177,7 +182,9 @@ function RelatedPreview<T extends RelatedRow>({
                 </Button>
               ) : undefined
             }
-          />
+          >
+            {row.description}
+          </EntityCard>
         ))}
       </Grid>
       {collection.rows.length > 4 && (
@@ -328,7 +335,33 @@ export function OrganizationRecordPage(props: OrganizationRecordPageProps) {
       ),
     });
   }
-  return <AdministrativeRecord {...props} label="Organization" identityKind="organization" sections={sections} />;
+  return (
+    <AdministrativeRecord
+      {...props}
+      label="Organization"
+      identityKind="organization"
+      sections={sections}
+      overviewPreview={
+        <>
+          <RelatedPreview
+            title="Learning sites"
+            collection={record?.sites}
+            facts={(row) => [
+              { label: "Type", value: row.kind },
+              { label: "Time zone", value: row.timezone },
+            ]}
+            onViewAll={() => props.onTabChange("sites")}
+          />
+          <RelatedPreview
+            title="Operations overview"
+            collection={record?.operations}
+            facts={(row) => [{ label: "Type", value: row.kind }]}
+            onViewAll={() => props.onTabChange("operations")}
+          />
+        </>
+      }
+    />
+  );
 }
 
 export type DeploymentRecordPageProps = RecordControls<
@@ -358,7 +391,25 @@ export function DeploymentRecordPage(props: DeploymentRecordPageProps) {
       ),
     });
   }
-  return <AdministrativeRecord {...props} label="Deployment" identityKind="deployment" sections={sections} />;
+  return (
+    <AdministrativeRecord
+      {...props}
+      label="Deployment"
+      identityKind="deployment"
+      sections={sections}
+      overviewPreview={
+        <RelatedPreview
+          title="Learning classes"
+          collection={record?.classes}
+          facts={(row) => [
+            { label: "Delivery", value: row.delivery },
+            { label: "Sessions", value: row.sessions },
+          ]}
+          onViewAll={() => props.onTabChange("classes")}
+        />
+      }
+    />
+  );
 }
 
 export type ClassAdministrationPageProps = RecordControls<
@@ -459,7 +510,37 @@ export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
       ),
     });
   }
-  return <AdministrativeRecord {...props} label="Class" identityKind="class" sections={sections} />;
+  return (
+    <AdministrativeRecord
+      {...props}
+      label="Class"
+      identityKind="class"
+      sections={sections}
+      overviewPreview={
+        <>
+          <RelatedPreview
+            title="Teaching team"
+            collection={record?.staff}
+            people
+            facts={(row) => [{ label: "Role", value: row.role }]}
+            onViewAll={() => props.onTabChange("staff")}
+          />
+          <RelatedPreview
+            title="Session schedule"
+            collection={record?.schedule}
+            facts={(row) => [{ label: "Scheduled", value: row.planned }]}
+            onViewAll={() => props.onTabChange("schedule")}
+          />
+          <RelatedPreview
+            title="Curriculum overview"
+            collection={record?.curriculum}
+            facts={(row) => [{ label: "Pinned version", value: row.version }]}
+            onViewAll={() => props.onTabChange("curriculum")}
+          />
+        </>
+      }
+    />
+  );
 }
 
 export type EventProfilePageProps = RecordControls<
@@ -787,15 +868,33 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
       identityKind="program"
       sections={sections}
       overviewPreview={
-        <RelatedPreview
-          title="Program deployments"
-          collection={record?.deployments}
-          facts={(row) => [
-            { label: "Operation", value: row.operation },
-            { label: "Offering version", value: row.version },
-          ]}
-          onViewAll={() => props.onTabChange("deployments")}
-        />
+        <>
+          <RelatedPreview
+            title="Explore the learning pathway"
+            collection={record?.offerings}
+            facts={(row) => [
+              { label: "Version", value: row.version },
+              { label: "Participation", value: row.participation },
+            ]}
+            onViewAll={() => props.onTabChange("offerings")}
+          />
+          <RelatedPreview
+            title="Meet the faculty"
+            collection={record?.faculty}
+            people
+            facts={(row) => [{ label: "Role", value: row.role }]}
+            onViewAll={() => props.onTabChange("faculty")}
+          />
+          <RelatedPreview
+            title="Program deployments"
+            collection={record?.deployments}
+            facts={(row) => [
+              { label: "Operation", value: row.operation },
+              { label: "Offering version", value: row.version },
+            ]}
+            onViewAll={() => props.onTabChange("deployments")}
+          />
+        </>
       }
     />
   );
