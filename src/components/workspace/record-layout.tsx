@@ -479,21 +479,35 @@ export function PersonCard({
   );
 }
 
-/** Bounded collection tracks stay stable when results are filtered or sparse. */
+/** Card tracks and arrangements are owned by the collection, never the consuming page. */
 export function CardCollection({
   size = "md",
   children,
   label,
   mobilePaging,
+  arrangement = "bounded",
 }: {
   size?: "sm" | "md" | "lg" | "xl";
   children: React.ReactNode;
   label?: string;
   mobilePaging?: string;
+  /** Ranked collections preserve caller-supplied rank order; rank labels are content, not inferred. */
+  arrangement?: "bounded" | "fill" | "shelf" | "featured" | "list" | "ranked";
 }) {
+  const shelf = arrangement === "shelf";
   return (
-    <Grid data-card-collection={size} aria-label={label} mobilePaging={mobilePaging}>
-      {children}
+    <Grid
+      data-card-collection={size}
+      data-card-arrangement={arrangement}
+      aria-label={label}
+      mobilePaging={arrangement === "bounded" ? mobilePaging : undefined}
+      role={shelf ? "region" : arrangement === "ranked" ? "list" : undefined}
+      tabIndex={shelf ? 0 : undefined}
+      className={shelf ? "v7-focus-boundary" : undefined}
+    >
+      {arrangement === "ranked"
+        ? React.Children.map(children, (child) => child != null && <div role="listitem">{child}</div>)
+        : children}
     </Grid>
   );
 }
