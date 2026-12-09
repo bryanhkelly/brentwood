@@ -20,6 +20,7 @@
     "test:publish": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles.css fonts.css",
     "test:package": "node scripts/smoke-package.mjs",
     "build:catalog": "node scripts/generate-catalog.mjs",
+    "audit:foundations": "node scripts/audit-foundation-consumers.mjs",
     "audit:utilization": "npm run build:catalog && node scripts/component-utilization.mjs",
     "naming:check": "node scripts/migrate-brentwood-names.mjs . --check --internal && node scripts/check-doc-names.mjs",
     "review:foundation": "node scripts/capture-foundation-review.mjs",
