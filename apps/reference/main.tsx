@@ -2204,7 +2204,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             content: (
               <Stack gap="relaxed">
                 <LearningCollections {...discoveryProps} profile={learningPreferences} />
-                <LearningDiscovery {...discoveryProps} offerings={recommendations} searchable />
+                <LearningDiscovery
+                  {...discoveryProps}
+                  offerings={[
+                    ...recommendations,
+                    ...personalLearningOfferings.filter((offering) => Object.hasOwn(personalPlacements, offering.id)),
+                  ]}
+                  searchable
+                />
                 {["adult", "olderAdult", "teaching"].includes(activeRole) && (
                   <CommunityDiscovery
                     events={state.communityEvents}

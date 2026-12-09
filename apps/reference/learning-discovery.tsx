@@ -325,19 +325,23 @@ export function LearningDiscovery({
   const [query, setQuery] = useState("");
   const [site, setSite] = useState("");
   const [institution, setInstitution] = useState("");
-  const filtered = !!(query.trim() || institution || site);
+  const [format, setFormat] = useState("");
+  const filtered = !!(query.trim() || institution || site || format);
   const clearFilters = () => {
     setQuery("");
     setInstitution("");
     setSite("");
+    setFormat("");
   };
   const institutions = publicInstitutions().filter((item) =>
     offerings.some((offering) => offering.organization === item.name),
   );
   const sites = [...new Set(offerings.map((offering) => offering.site))].sort();
+  const formats = [...new Set(offerings.map((offering) => offering.delivery))].sort();
   const visible = offerings.filter(
     (offering) =>
       (!site || offering.site === site) &&
+      (!format || offering.delivery === format) &&
       (!institution ||
         publicInstitutions().some((item) => item.id === institution && item.name === offering.organization)) &&
       publicOfferingSearchText(offering).includes(query.trim().toLowerCase()),
@@ -346,7 +350,7 @@ export function LearningDiscovery({
     <Panel title={title}>
       <Stack>
         {searchable && (
-          <Grid columns={3}>
+          <Grid columns={4}>
             <Field label="Find a class">
               <Input
                 value={query}
@@ -368,6 +372,16 @@ export function LearningDiscovery({
               <Select value={site} onChange={(event) => setSite(event.target.value)}>
                 <option value="">All available sites</option>
                 {sites.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Learning format">
+              <Select value={format} onChange={(event) => setFormat(event.target.value)}>
+                <option value="">All formats</option>
+                {formats.map((name) => (
                   <option key={name} value={name}>
                     {name}
                   </option>

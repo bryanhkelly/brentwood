@@ -349,14 +349,21 @@ export function RotatingDashboardBanner({
     >
       <div role="group" aria-roledescription={strings.dashboard.slide} aria-label={position}>
         {presentation === "hero" || !item.href ? (
-          <div className="space-y-1 text-foreground">
-            <p className="text-base font-semibold [overflow-wrap:anywhere]">{item.title}</p>
-            {item.subtitle && <p className="text-sm [overflow-wrap:anywhere]">{item.subtitle}</p>}
-            {item.publisher && <p className="text-xs text-muted-foreground">{item.publisher}</p>}
-            {item.href && (
-              <a href={item.href} className="text-sm font-medium text-primary underline underline-offset-4">
-                {item.label ?? item.title}
-              </a>
+          <div className="flex min-w-0 flex-wrap items-center gap-3 text-foreground">
+            <div className="min-w-0 flex-1 basis-48 space-y-2">
+              {item.publisher && <p className="text-xs text-muted-foreground">{item.publisher}</p>}
+              <p className="text-lg font-semibold [overflow-wrap:anywhere]">{item.title}</p>
+              {item.subtitle && <p className="text-sm [overflow-wrap:anywhere]">{item.subtitle}</p>}
+              {item.href && (
+                <Button asChild size="sm">
+                  <Link variant="standalone" href={item.href}>
+                    {item.label ?? item.title}
+                  </Link>
+                </Button>
+              )}
+            </div>
+            {item.imageSrc && (
+              <img src={item.imageSrc} alt="" className="size-24 shrink-0 border border-border object-cover" />
             )}
           </div>
         ) : (
