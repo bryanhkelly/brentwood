@@ -58,6 +58,7 @@ try {
     assert.equal(await page.getByRole("main").count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     const frame = page.getByRole("main");
+    await page.evaluate(() => document.fonts.ready);
     if (await frame.evaluate((element) => element.classList.contains("can-page"))) {
       const geometry = await frame.evaluate((main) => {
         const style = getComputedStyle(main);
@@ -69,7 +70,7 @@ try {
       });
       assert.ok(
         geometry.padding.every((padding) => Math.abs(padding - geometry.edge) < 0.5),
-        name + " shared page edges",
+        name + " shared page edges: " + JSON.stringify(geometry),
       );
     }
     await page.evaluate(() => window.scrollTo(0, 0));
