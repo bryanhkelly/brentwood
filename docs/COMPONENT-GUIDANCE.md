@@ -71,3 +71,5 @@ All card families, including metric and operational metric cards, share the inte
 Account identity, integration connection, external session and detailed learning credential cards are semantic adapters over the ordinary card engine. Compact credential collections use the small track. The public export freeze remains sorted.
 
 Dashboard media tiles share card surface, spacing and footer geometry while retaining their image overlay. The boundary checker inventories named card functions across production components and reference routes, emits card-conformance.json and rejects missing canonical delegation. This is a structural guard, not proof of visual conformance or detection of every anonymous card.
+
+The card audit also inventories anonymous bordered card-colored surfaces and panel-tone Surface usages in card-surface-candidates.json for explicit semantic review. Candidates are not automatically violations: form sections, reporting panels and other non-card regions must be distinguished from record cards.

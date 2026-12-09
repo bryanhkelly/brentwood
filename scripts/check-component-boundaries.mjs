@@ -163,12 +163,14 @@ for (const entry of readdirSync(referenceRoot, { recursive: true }).map(String))
 }
 // Inventory named card implementations, including non-exported helpers.
 const cardInventory = [];
+const cardCandidates = [];
 const cardOwners = new Set(["EntityCard", "CredentialCard", "SelectionCard", "MetricCardLayout", "DashboardMediaTile"]);
 const cardDelegates = new Set([...cardOwners, "PersonCard", "MetricCard", "OperationalMetricCard"]);
 for (const base of [root, referenceRoot]) {
   for (const entry of readdirSync(base, { recursive: true }).map(String)) {
     if (!/\.tsx$/.test(entry) || /\.stories\.tsx$/.test(entry)) continue;
-    if (entry.split(path.sep).some((part) => ["dist", "node_modules", "fixtures", ".wrangler"].includes(part))) continue;
+    if (entry.split(path.sep).some((part) => ["dist", "node_modules", "fixtures", ".wrangler"].includes(part)))
+      continue;
     if (base === root && !entry.startsWith("components" + path.sep)) continue;
     const full = path.join(base, entry);
     const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
@@ -183,6 +185,20 @@ for (const base of [root, referenceRoot]) {
         cardInventory.push({ file, name, shared });
         if (!shared) addViolation(file, name, "Named card lacks canonical presentation delegation");
       }
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName.getText(source);
+        const attributes = node.attributes.properties.filter(ts.isJsxAttribute);
+        const classes = attributes.find((attribute) => attribute.name.getText(source) === "className");
+        const classText = classes?.initializer?.getText(source) ?? "";
+        const panelTone = attributes.some(
+          (attribute) => attribute.name.getText(source) === "tone" && attribute.initializer?.getText(source) === '"panel"',
+        );
+        if ((/\bborder\b/.test(classText) && /\bbg-card\b/.test(classText)) || (tag === "Surface" && panelTone)) {
+          const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+          const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+          cardCandidates.push({ file, line, tag, reason: "Review card-like surface; panels may be legitimate" });
+        }
+      }
       ts.forEachChild(node, inspect);
     }
     inspect(source);
@@ -190,6 +206,7 @@ for (const base of [root, referenceRoot]) {
 }
 mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/card-conformance.json", JSON.stringify(cardInventory, null, 2) + "\n");
+writeFileSync("artifacts/card-surface-candidates.json", JSON.stringify(cardCandidates, null, 2) + "\n");
 writeFileSync("artifacts/component-boundaries.json", JSON.stringify({ edges, cycles, violations }, null, 2) + "\n");
 console.log(
   "Component dependency edges:",
