@@ -1200,7 +1200,8 @@ try {
       await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
     await verifySurface(name);
   }
-  // Mobile correspondence: verify actual reference route, visible composer and return navigation.
+  // Mobile correspondence: enter the authorized learner workspace before opening the inbox.
+  await resetFixture();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin + "/#/messages");
   await page.locator('[data-conversation-id="welcome"] button').click();
