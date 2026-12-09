@@ -130,7 +130,7 @@ export function GuardianDashboardPage({
                 profileLearner ? undefined : learners ? (
                   <DashboardPanel title="Your students">
                     {learners.length ? (
-                      <Grid columns={2}>
+                      <Grid columns={2} mobilePaging={learners.length > 1 ? "Student learning cards" : undefined}>
                         {learners.map((student) => (
                           <EntityCard
                             key={student.id}

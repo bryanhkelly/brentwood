@@ -110,7 +110,7 @@ export function StaffHome({
       related={
         <Stack gap="relaxed">
           <Panel title="My classes" actions={<Link href={"#" + routes.myTeaching.path}>View teaching portfolio</Link>}>
-            <Grid columns={2}>
+            <Grid columns={2} mobilePaging={portfolio.length > 1 ? "Assigned class cards" : undefined}>
               {portfolio.map((entry) => (
                 <EntityCard
                   key={entry.id}

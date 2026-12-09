@@ -122,7 +122,7 @@ export function MyLearningPage({
           <Typography as="h2" variant="section">
             Other classes in progress
           </Typography>
-          <Grid columns={3}>
+          <Grid columns={3} mobilePaging={otherActive.length > 1 ? "Classes in progress cards" : undefined}>
             {otherActive.map((item) => (
               <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} />
             ))}

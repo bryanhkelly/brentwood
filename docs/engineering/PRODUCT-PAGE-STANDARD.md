@@ -40,6 +40,10 @@ Professional portfolio previews use the shared rich EntityCard in an adaptive gr
 
 Use one PersonProfilePage composition for all authorized person identities. Show a real owner-supplied photo when available, otherwise initials, with name, role or context, readable biography and explicitly authorized connections. Person identity, account security, relationships, professional background, qualifications and published faculty biographies remain separate projections. Do not show hidden fields merely because a role is selected; omit unauthorized tabs and commands entirely. Professional edits create private versions; publication and consent require independent actions and verified state. Keep the account access and security pages separate. For launch faculty and class instructor views reuse the authorized published professional snapshot, not an unsaved draft.
 
+## Mobile collections and profile information
+
+The shared Grid mobilePaging option is for bounded browse collections, not transactional lists or full search results. On narrow screens it supports native scroll snapping, a visible next card and keyboard access; desktop remains a responsive grid. No automatic rotation. Shared ProductShell primary mobile destinations retain a More drawer and omit bottom navigation in account or immersive modes. Optional professional experience, education, credentials, publications and featured media sections render only authorized supplied content.
+
 ## Profile information completeness
 
 Aliases for the same faculty identity must converge on the same profile composition and published data. Retain directory return context and the original role/affiliation gates. PersonProfilePage owns placement of expertise and factual context when substantive overview content exists. Organization, deployment, program and class overview previews inherit from their named record compositions; provide authorized row descriptions, identity art and facts rather than adding a parallel overview implementation. Never expose a roster as a public preview or treat private drafts as published information. Verify actual reference routes, not only Storybook fixtures.

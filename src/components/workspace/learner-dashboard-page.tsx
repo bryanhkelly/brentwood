@@ -304,7 +304,7 @@ export function LearnerDashboardPage({
                       {featured ? "Other classes" : "My classes"}
                     </Typography>
                     {otherClasses.length ? (
-                      <Grid columns={2}>
+                      <Grid columns={2} mobilePaging={otherClasses.length > 1 ? "Active class cards" : undefined}>
                         {otherClasses.map((item) => (
                           <EnrolledClassCard
                             key={item.id}

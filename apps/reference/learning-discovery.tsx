@@ -697,7 +697,7 @@ export function LearningCollections({
             />
           </Stack>
         ) : (
-          <Grid columns={3}>
+          <Grid columns={3} mobilePaging={collections.length > 1 ? "Learning collection cards" : undefined}>
             {collections.map((item) => {
               const progress = collectionProgress(item.id, placements);
               return (
@@ -805,7 +805,7 @@ export function PublicInstitutionProfile({
   ];
   const learning = (
     <Panel title="Explore classes">
-      <Grid columns={3}>
+      <Grid columns={3} mobilePaging={offerings.length > 1 ? "Institution class cards" : undefined}>
         {offerings.map((offering) => (
           <LearningOfferingCard key={offering.id} offering={offering} />
         ))}
@@ -815,7 +815,10 @@ export function PublicInstitutionProfile({
   const facultyPanel = (
     <Panel title="Faculty and educators">
       {profile.faculty.length ? (
-        <Grid columns={profile.faculty.length > 1 ? 2 : 1}>
+        <Grid
+          columns={profile.faculty.length > 1 ? 2 : 1}
+          mobilePaging={profile.faculty.length > 1 ? "Faculty cards" : undefined}
+        >
           {profile.faculty.map((person) => (
             <CommunityFacultyCard key={person.id} id={person.id} />
           ))}
@@ -831,7 +834,10 @@ export function PublicInstitutionProfile({
   const programsPanel = (
     <Panel title="Programs">
       {profile.programs.length ? (
-        <Grid columns={profile.programs.length > 1 ? 2 : 1}>
+        <Grid
+          columns={profile.programs.length > 1 ? 2 : 1}
+          mobilePaging={profile.programs.length > 1 ? "Program cards" : undefined}
+        >
           {profile.programs.map((program) => (
             <CommunityProgramCard key={program.id} id={program.id} />
           ))}

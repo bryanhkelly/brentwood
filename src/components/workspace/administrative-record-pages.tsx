@@ -159,7 +159,10 @@ function RelatedPreview<T extends RelatedRow>({
         </Button>
       }
     >
-      <Grid columns={collection.rows.length === 1 ? 1 : 2}>
+      <Grid
+        columns={collection.rows.length === 1 ? 1 : 2}
+        mobilePaging={collection.rows.length > 1 ? title + " cards" : undefined}
+      >
         {collection.rows.slice(0, 4).map((row) => (
           <EntityCard
             key={row.id}

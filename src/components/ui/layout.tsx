@@ -39,16 +39,21 @@ export function Grid({
   gap = "standard",
   align = "stretch",
   columns = 2,
+  mobilePaging,
   className,
   ...props
-}: LayoutProps & { columns?: 1 | 2 | 3 | 4 }) {
+}: LayoutProps & { columns?: 1 | 2 | 3 | 4; mobilePaging?: string }) {
   return (
     <div
       {...props}
       data-gap={gap}
       data-align={align}
       data-columns={columns}
-      className={cn("v7-layout v7-grid", className)}
+      data-mobile-paging={mobilePaging ? "" : undefined}
+      role={mobilePaging ? "region" : props.role}
+      aria-label={mobilePaging ?? props["aria-label"]}
+      tabIndex={mobilePaging ? 0 : props.tabIndex}
+      className={cn("v7-layout v7-grid", mobilePaging && "v7-focus-boundary", className)}
     />
   );
 }

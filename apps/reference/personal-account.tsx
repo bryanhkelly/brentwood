@@ -31,9 +31,11 @@ import {
   Stack,
   Typography,
 } from "@becomuna/brentwood";
-import { accountSectionPath, accountSections, routes, type AccountSection } from "./routes";
+import { accountSectionPath, accountSections, classPath, routes, type AccountSection } from "./routes";
 import { type Persona, homeFor } from "./persona";
 import type { PilotState } from "./state";
+import { personalLearningOfferings } from "./ecosystem-state";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { LearningPreferenceFields } from "./learning-preference-fields";
 import { learningPreferenceDraft, type ParticipantProfile } from "./participant-intelligence";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export";
@@ -449,6 +451,10 @@ export function AccountExperience({
   const professional = persona === "practice" || persona === "teaching";
 
   if (section === "profile") {
+    const placements = state.personalLearning[persona] ?? {};
+    const personalClasses = personalLearningOfferings.filter((item) => Object.hasOwn(placements, item.id));
+    const student = persona === "dashboard";
+    const personalLearner = ["adult", "olderAdult", "teaching"].includes(persona);
     return (
       <PersonProfilePage
         eyebrow="My account"
@@ -503,6 +509,31 @@ export function AccountExperience({
                 ? [{ id: "completed", label: "Activities completed", value: String(state.completed.length) }]
                 : undefined,
             background: values.goals ? [{ label: "Learning goals", value: values.goals }] : undefined,
+            portfolio: student
+              ? [
+                  {
+                    id: pilotClass.id,
+                    title: pilotClass.title,
+                    description: pilotClass.description,
+                    detail: pilotClass.delivery,
+                    facts: [
+                      { label: "Activities completed", value: state.completed.length + " / " + pilotLessons.length },
+                    ],
+                    href: "#" + classPath(pilotClass.id),
+                    openAllowed: true,
+                  },
+                ]
+              : personalLearner
+                ? personalClasses.map((item) => ({
+                    id: item.id,
+                    title: item.title,
+                    description: item.description,
+                    detail: item.delivery,
+                    facts: [{ label: "Activities completed", value: String(placements[item.id]?.length ?? 0) }],
+                    href: "#" + routes.learning.path,
+                    openAllowed: true,
+                  }))
+                : undefined,
             expertise:
               identity.professional?.expertise.split("\n").filter(Boolean) ??
               values.interests
@@ -539,6 +570,9 @@ export function AccountExperience({
               {destination("Privacy & visibility", accountSectionPath("privacy"))}
               {persona === "dashboard" && destination("My credentials", routes.credentials.path)}
               {persona === "dashboard" && destination("My activity", routes.activity.path)}
+              {persona === "family" && destination("My family learning overview", routes.family.path)}
+              {persona === "family" && destination("Authorized learner relationships", accountSectionPath("family"))}
+              {personalLearner && destination("My learning preferences", accountSectionPath("learning"))}
             </Stack>
           </Panel>
         }

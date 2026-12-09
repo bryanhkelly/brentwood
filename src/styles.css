@@ -1104,6 +1104,33 @@ body {
 .v7-grid[data-columns="4"] {
   --grid-columns: 4;
 }
+/* Browse collections page naturally on touch screens; never auto-rotate. */
+@media (max-width: 639px) {
+  .v7-grid[data-mobile-paging]:has(> :nth-child(2)) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(88%, 22rem);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    padding-block-end: 0.5rem;
+  }
+  .v7-grid[data-mobile-paging] > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  [data-mobile-bottom-navigation] {
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+  [data-mobile-navigation-active] {
+    padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media print {
+  [data-mobile-bottom-navigation] {
+    display: none !important;
+  }
+}
 .v7-surface {
   min-width: 0;
   overflow-wrap: anywhere;

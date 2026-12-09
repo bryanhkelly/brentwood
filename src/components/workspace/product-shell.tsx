@@ -371,6 +371,7 @@ export function ProductShell({
   navigationMode = "workspace",
   homePresentation,
   systemAnnouncements,
+  mobileDestinations = [],
   onNavigate,
 }: {
   groups: readonly ProductNavigationGroup[];
@@ -397,6 +398,8 @@ export function ProductShell({
   onCollapsedChange?: (value: boolean) => void;
   navigationMode?: "workspace" | "account" | "none";
   homePresentation?: HomePresentation;
+  /** Caller-selected primary destinations. Remaining routes stay in the navigation drawer. */
+  mobileDestinations?: readonly ProductNavigationItem[];
   /** Authorized active broadcasts, independent of personal notification preferences and unread counts. */
   systemAnnouncements?: ComponentProps<typeof SystemAnnouncementChannel>;
   onNavigate?: (item: ProductNavigationItem, event: MouseEvent<HTMLAnchorElement>) => void;
@@ -407,6 +410,7 @@ export function ProductShell({
   const compactDesktop = useSyncExternalStore(subscribeCompactDesktop, compactDesktopSnapshot, () => false);
   const isCollapsed = collapsed ?? localCollapsed ?? (automaticCollapse && compactDesktop);
   const hasNavigation = navigationMode !== "none";
+  const showMobileNavigation = navigationMode === "workspace" && mobileDestinations.length > 0;
   const mode = navigationMode === "account" ? "account" : "workspace";
   const navId = useId(),
     mobileId = useId(),
@@ -460,6 +464,7 @@ export function ProductShell({
     <div
       ref={shellRef}
       data-product-shell=""
+      data-mobile-navigation-active={showMobileNavigation ? "" : undefined}
       className={cn(
         "min-h-dvh bg-background text-foreground lg:grid",
         !hasNavigation
@@ -593,6 +598,39 @@ export function ProductShell({
           </div>
         </div>
       </div>
+      {showMobileNavigation && (
+        <nav
+          data-mobile-bottom-navigation=""
+          aria-label="Mobile primary destinations"
+          className="fixed inset-x-0 bottom-0 z-30 flex min-h-16 items-stretch border-t border-border bg-card sm:hidden"
+        >
+          {mobileDestinations.slice(0, 4).map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              aria-current={item.current ? "page" : undefined}
+              onClick={(event) => onNavigate?.(item, event)}
+              className={cn(
+                "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-xs v7-focus-boundary",
+                item.current ? "font-semibold text-primary" : "text-muted-foreground",
+              )}
+            >
+              {item.icon}
+              <span className="max-w-full truncate">{item.label}</span>
+            </a>
+          ))}
+          <Button
+            variant="ghost"
+            className="h-auto min-w-0 flex-1 flex-col gap-1 rounded-none px-1 py-2 text-xs"
+            aria-expanded={mobileOpen}
+            aria-controls={mobileOpen ? mobileId : undefined}
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu aria-hidden="true" />
+            More
+          </Button>
+        </nav>
+      )}
       {hasNavigation && (
         <Modal
           id={mobileId}

@@ -23,6 +23,11 @@ export type PersonProfileData = {
   facts?: readonly RecordFact[];
   summary?: readonly { id: string; label: string; value: string; detail?: string }[];
   background?: readonly RecordFact[];
+  experience?: readonly RecordFact[];
+  education?: readonly RecordFact[];
+  credentials?: readonly RecordFact[];
+  publications?: readonly RecordFact[];
+  featuredMedia?: readonly { id: string; title: string; description?: string; imageSrc?: string; href?: string }[];
   portfolio?: readonly {
     id: string;
     title: string;
@@ -125,7 +130,10 @@ export function PersonProfilePage({
       )}
       {!!profile.portfolio?.length && (
         <Panel title="Teaching and learning portfolio">
-          <Grid columns={profile.portfolio.length === 1 ? 1 : 2}>
+          <Grid
+            columns={profile.portfolio.length === 1 ? 1 : 2}
+            mobilePaging={profile.portfolio.length > 1 ? "Teaching and learning portfolio cards" : undefined}
+          >
             {profile.portfolio.map((item) => (
               <EntityCard
                 key={item.id}
@@ -144,6 +152,36 @@ export function PersonProfilePage({
                 }
               >
                 {item.description ?? item.detail}
+              </EntityCard>
+            ))}
+          </Grid>
+        </Panel>
+      )}
+      {[
+        { title: "Professional experience", items: profile.experience },
+        { title: "Education", items: profile.education },
+        { title: "Credentials", items: profile.credentials },
+        { title: "Publications", items: profile.publications },
+      ].map(
+        (section) =>
+          !!section.items?.length && (
+            <Panel key={section.title} title={section.title}>
+              <RecordFacts items={section.items} columns={1} />
+            </Panel>
+          ),
+      )}
+      {!!profile.featuredMedia?.length && (
+        <Panel title="Featured media">
+          <Grid columns={2} mobilePaging={profile.featuredMedia.length > 1 ? "Featured media cards" : undefined}>
+            {profile.featuredMedia.map((media) => (
+              <EntityCard
+                key={media.id}
+                presentation="rich"
+                title={media.title}
+                leading={media.imageSrc && <Avatar name={media.title} photoSrc={media.imageSrc} shape="square" />}
+                href={media.href}
+              >
+                {media.description}
               </EntityCard>
             ))}
           </Grid>

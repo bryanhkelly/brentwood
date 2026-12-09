@@ -77,7 +77,7 @@ export function RecordHeader({
       data-record-presentation={presentation}
       className={cn(
         "min-w-0 border-b border-border pb-5",
-        presentation === "profile" && "border bg-card p-4 sm:p-6",
+        presentation === "profile" && "border bg-card p-3 sm:p-6",
         className,
       )}
     >
@@ -167,7 +167,7 @@ export function RecordHeader({
         )}
       </div>
       {!!summary?.length && (
-        <Grid columns={4} aria-label="Profile summary" className="mt-5">
+        <Grid columns={4} aria-label="Profile summary" className="mt-3 sm:mt-5">
           {summary.map((metric) => (
             <Surface key={metric.id} tone="panel" padding="standard">
               <Stack gap="compact">

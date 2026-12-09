@@ -3543,6 +3543,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onCollapsedChange={(collapsed) =>
           saveAccountValues({ ...accountValues, navigationLayout: collapsed ? "Icons only" : "Expanded" })
         }
+        mobileDestinations={
+          route.kind === "launch"
+            ? []
+            : primary.map((entry) => ({
+                id: entry.path,
+                label: entry.label,
+                icon: <ProductIcon name={entry.icon} />,
+                href: "#" + entry.path,
+                current: entry.path === selectedPrimary,
+              }))
+        }
         groups={
           inAccount || focusMode
             ? []
