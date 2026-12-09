@@ -104,7 +104,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
       <PageHeader
         title={title}
         titleId={titleId}
-        className={cn(props.mobileMode === "detail" && "hidden md:block")}
+        className={cn(ready && props.mobileMode === "detail" && "hidden md:block")}
         actions={
           ready && (
             <Inline>
@@ -276,7 +276,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                   </Stack>
                                 </Inline>
                               </Inline>
-                              {(detail.actions || detail.facts?.length) && (
+                              {(detail.actions || !!detail.facts?.length) && (
                                 <details className="min-w-0 text-sm">
                                   <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
                                     Conversation details and actions
