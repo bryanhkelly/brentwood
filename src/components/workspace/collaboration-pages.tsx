@@ -377,63 +377,63 @@ export function CalendarPage(props: CalendarPageProps) {
                   }
                   trailing={props.filters}
                   sidebar={props.sidebar && <aside aria-label="Calendar sources">{props.sidebar}</aside>}
-                      tabs={[
-                        {
-                          id: "month",
-                          label: "Month",
-                          content: (
-                            <MonthCalendar
-                              {...shared}
-                              label="Month calendar"
-                              hideHeading
-                              weekdays={props.weekdays}
-                              cells={props.cells}
-                              onDayOverflow={(date) => {
-                                props.onDateChange(date);
-                                props.onViewChange("day");
-                              }}
-                            />
-                          ),
-                        },
-                        {
-                          id: "week",
-                          label: "Week",
-                          content: (
-                            <WeekCalendar
-                              {...shared}
-                              label="Week calendar"
-                              days={props.weekDays}
-                              presentation={props.timeGrid ? "time-grid" : "overview"}
-                              onSlotSelect={props.onSlotSelect}
-                            />
-                          ),
-                        },
-                        {
-                          id: "day",
-                          label: "Day",
-                          content: (
-                            <WeekCalendar
-                              {...shared}
-                              label="Day calendar"
-                              days={props.weekDays.filter((day) => day.date === props.selectedDate)}
-                              presentation={props.timeGrid ? "time-grid" : "overview"}
-                              onSlotSelect={props.onSlotSelect}
-                            />
-                          ),
-                        },
-                        {
-                          id: "agenda",
-                          label: "Agenda",
-                          content: (
-                            <WeeklyAgenda
-                              {...shared}
-                              label="Weekly agenda"
-                              days={props.weekDays}
-                              range={props.timeGrid}
-                            />
-                          ),
-                        },
-                      ]}
+                  tabs={[
+                    {
+                      id: "month",
+                      label: "Month",
+                      content: (
+                        <MonthCalendar
+                          {...shared}
+                          label="Month calendar"
+                          hideHeading
+                          weekdays={props.weekdays}
+                          cells={props.cells}
+                          onDayOverflow={(date) => {
+                            props.onDateChange(date);
+                            props.onViewChange("day");
+                          }}
+                        />
+                      ),
+                    },
+                    {
+                      id: "week",
+                      label: "Week",
+                      content: (
+                        <WeekCalendar
+                          {...shared}
+                          label="Week calendar"
+                          days={props.weekDays}
+                          presentation={props.timeGrid ? "time-grid" : "overview"}
+                          onSlotSelect={props.onSlotSelect}
+                        />
+                      ),
+                    },
+                    {
+                      id: "day",
+                      label: "Day",
+                      content: (
+                        <WeekCalendar
+                          {...shared}
+                          label="Day calendar"
+                          days={props.weekDays.filter((day) => day.date === props.selectedDate)}
+                          presentation={props.timeGrid ? "time-grid" : "overview"}
+                          onSlotSelect={props.onSlotSelect}
+                        />
+                      ),
+                    },
+                    {
+                      id: "agenda",
+                      label: "Agenda",
+                      content: (
+                        <WeeklyAgenda
+                          {...shared}
+                          label="Weekly agenda"
+                          days={props.weekDays}
+                          range={props.timeGrid}
+                        />
+                      ),
+                    },
+                  ]}
                 />
                 <Typography variant="caption" tone="muted">
                   {[props.timezone, props.context].filter(Boolean).join(" · ")}
