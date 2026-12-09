@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ReferenceAsk } from "./ask";
-import { useManualRouteScrollRestoration, usePageArrival } from "./page-arrival";
+import { returnToVisitedPage, useManualRouteScrollRestoration, usePageArrival } from "./page-arrival";
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath } from "./routes";
@@ -1410,6 +1410,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const canFocus = [
     "learning",
     "class",
+    "virtualMeeting",
     "personalLearningClass",
     "staffClass",
     "curriculumDetail",
@@ -1911,7 +1912,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         follows={institutionFollows}
         onFollowChange={changeFollow}
         kind={route.kind === "publicLearningSite" ? "site" : "institution"}
-        onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))}
+        onReturn={() => returnToVisitedPage(profileTrail.current.at(-1) ?? homeFor(activeRole))}
       />
     );
   } else if (route.kind === "publicFaculty" || route.kind === "publicProgram") {
@@ -1920,7 +1921,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={route.kind + route.id}
         id={route.id}
         kind={route.kind === "publicFaculty" ? "faculty" : "program"}
-        onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))}
+        onReturn={() => returnToVisitedPage(profileTrail.current.at(-1) ?? homeFor(activeRole))}
       />
     );
   } else if (route.kind === "publicLearning") {
@@ -1948,7 +1949,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <PublicLearningDetails
         offering={offering}
         website={state.website}
-        onReturn={() => navigate(profileTrail.current.at(-1) ?? homeFor(activeRole))}
+        onReturn={() => returnToVisitedPage(profileTrail.current.at(-1) ?? homeFor(activeRole))}
         actionLabel={registered ? "Open my class" : personal ? "Confirm free registration" : "View registration"}
         onContinue={() => {
           if (personal) registerPersonal();
@@ -3501,7 +3502,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             ? {
                 ...greeting,
                 wallpaper: accountValues.homeWallpaper !== "Hide",
-
                 calendar: <HomeCalendar key={activeRole} state={state} persona={activeRole} />,
                 intelligence: ["practice", "siteHome", "platform"].includes(activeRole) ? (
                   <WorkspaceIntelligenceSummary scope={measures} />
@@ -3730,8 +3730,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         {page}
         {instructorMessageOpen &&
           activeRole === "dashboard" &&
-          route.kind === "class" &&
-          route.classId === pilotClass.id &&
+          ((route.kind === "class" && route.classId === pilotClass.id) || route.kind === "teacher") &&
           guidancePanelTarget &&
           createPortal(
             <InstructorMessagePanel
@@ -3883,7 +3882,7 @@ function ReferenceGate() {
         events={readState().communityEvents}
         website={readState().website}
         kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"}
-        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
       />
     );
   }
@@ -3893,7 +3892,7 @@ function ReferenceGate() {
         key={publicRoute.kind + publicRoute.id}
         id={publicRoute.id}
         kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"}
-        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
       />
     );
   }
@@ -3902,7 +3901,7 @@ function ReferenceGate() {
       <PublicEventDetails
         id={publicRoute.id}
         events={readState().communityEvents}
-        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
         onContinue={() => {
           updateEmail(demoEmail("adult"));
           setShowSignIn(true);
@@ -3916,7 +3915,7 @@ function ReferenceGate() {
       <PublicLearningDetails
         offering={offering}
         website={readState().website}
-        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
         actionLabel="Sign in to register"
         onContinue={() => {
           updateEmail(demoEmail("adult"));
@@ -3926,7 +3925,7 @@ function ReferenceGate() {
     ) : (
       <NotFoundPage
         message="Public offering unavailable."
-        onReturn={() => navigate(publicTrail.current.at(-1) ?? "/")}
+        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
       />
     );
   }

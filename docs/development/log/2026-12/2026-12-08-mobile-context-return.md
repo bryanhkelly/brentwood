@@ -1,0 +1,3 @@
+# Mobile context and return navigation — 2026-12-08
+
+Add age-appropriate older adult synthetic portrait, directory portrait projection, occupied support-dock bottom sheet without remounting portals, virtual meeting focus-mode eligibility, and role-scoped history/explicit profile return scroll restoration. Repair instructor message portal eligibility for the learner instructor profile. Preserve real identity initials, upload precedence, simulation disclosures and owner permissions. Source implementation only; no new named public exports, screens or dependencies. Fresh CI and browser review needed; no comprehensive visual acceptance claim. Institutional composition and remaining entity artwork still require review.

@@ -153,3 +153,7 @@ Use existing rich EntityCards for curated learning collections, with a useful de
 ### Fictional reference identity imagery
 
 Use stable, locally bundled synthetic photographic portraits for explicitly fictional adult demo people. Never use generated photos to imply the appearance of real people, named institutional leaders, or unknown minors. Use clean initials where an appropriate photo is unavailable. User-supplied photos retain precedence. Use the same portrait across identity, profile, and card surfaces; do not rotate or derive portraits from sensitive attributes. Retain authorized institutional branding independently.
+
+### Mobile contextual and return navigation
+
+Keep an occupied supplemental dock on the same mounted portal target. On narrow screens it is a nonmodal bottom sheet with the existing close control, not a second instance of the tool. Virtual meeting routes support workspace focus mode. New route arrivals start at the top; browser history entries and explicit profile returns can restore their role-scoped, bounded in-memory scroll positions. A reload does not promise restoration. Preserve local tab navigation and authorization.

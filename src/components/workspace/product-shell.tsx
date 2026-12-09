@@ -571,6 +571,7 @@ export function ProductShell({
             ref={dockRef}
             data-support-panel-size={supportPanelSize}
             data-support-panel-expanded={supportPanelExpanded ? "" : undefined}
+            data-mobile-context-sheet={supportPanelOccupied && !supportPanelExpanded ? "" : undefined}
             className={cn(
               "empty:hidden min-w-0",
               supportPanelExpanded

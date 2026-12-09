@@ -44,6 +44,7 @@ import {
   validLaunchFunding,
 } from "../../src/reference/fixtures/site-launch-state";
 import {
+  demoPortrait,
   exampleClassArtwork,
   exampleOrganizationMark,
   exampleSiteArtwork,
@@ -772,6 +773,7 @@ export function AdminExperience({
               ]
                 .map((person) => ({
                   ...person,
+                  photoSrc: demoPortrait(person.id),
                   profileHref: "#" + personRecordPath(person.id),
                   scopeHref: "#" + routes.site.path,
                 }))

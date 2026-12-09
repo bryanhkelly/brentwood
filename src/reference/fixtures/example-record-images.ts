@@ -8,6 +8,7 @@ const portraits: Readonly<Record<string, string>> = {
   teacher: new URL("./portraits/08.jpg", import.meta.url).href,
   "independent-educator": new URL("./portraits/07.jpg", import.meta.url).href,
   adult: new URL("./portraits/13.jpg", import.meta.url).href,
+  olderAdult: new URL("./portraits/older-adult.webp", import.meta.url).href,
   family: new URL("./portraits/04.jpg", import.meta.url).href,
   "shcu-maya-thompson": new URL("./portraits/16.jpg", import.meta.url).href,
   "cln-jordan-reed": new URL("./portraits/02.jpg", import.meta.url).href,
