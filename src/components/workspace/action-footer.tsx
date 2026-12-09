@@ -29,13 +29,13 @@ export function ActionFooter({
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-3",
         layout === "form"
-          ? "mt-8 justify-end border-t border-border/60 pt-6"
+          ? "mt-4 justify-end border-t border-border/60 pt-3 sm:mt-8 sm:pt-6"
           : layout === "dialog"
-            ? "mt-5 justify-end"
+            ? "mt-3 justify-end sm:mt-5"
             : layout === "step"
-              ? "mt-3 justify-between border-t border-border/60 pt-5"
+              ? "mt-3 justify-between border-t border-border/60 pt-3 sm:pt-5"
               : "mt-3",
-        sticky && layout !== "dialog" && "sticky bottom-0 z-10 border-t border-border bg-background py-3",
+        sticky && layout !== "dialog" && "sticky bottom-[var(--conversation-bottom-reserve,0px)] z-10 border-t border-border bg-background py-3",
         className,
       )}
     >
