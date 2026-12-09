@@ -57,18 +57,23 @@ function lifecycle(item: Announcement, clock: number) {
   return "Active";
 }
 
+const referenceContext: Announcement = {
+  id: "reference-context",
+  audience: "all",
+  tone: "neutral",
+  title: "Reference environment",
+  description: "This workspace uses fictional data. Changes stay in this browser.",
+  dismissible: true,
+};
+
+/** The single environment disclosure for public and sign-in routes without the product shell. */
+export function ReferenceEnvironmentNotice() {
+  return <SystemAnnouncementChannel items={[referenceContext]} />;
+}
+
 function initial(): DemoState {
   return {
-    items: [
-      {
-        id: "reference-context",
-        audience: "all",
-        tone: "neutral",
-        title: "Reference environment",
-        description: "This workspace uses fictional data. Changes stay in this browser.",
-        dismissible: true,
-      },
-    ],
+    items: [referenceContext],
     hidden: {},
     acknowledged: {},
   };
