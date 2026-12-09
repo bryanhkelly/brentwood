@@ -35,7 +35,9 @@ export function ActionFooter({
             : layout === "step"
               ? "mt-3 justify-between border-t border-border/60 pt-3 sm:pt-5"
               : "mt-3",
-        sticky && layout !== "dialog" && "sticky bottom-[var(--mobile-navigation-reserve,0px)] z-10 border-t border-border bg-background py-3",
+        sticky &&
+          layout !== "dialog" &&
+          "sticky bottom-[var(--mobile-navigation-reserve,0px)] z-10 border-t border-border bg-background py-3",
         className,
       )}
     >
