@@ -124,7 +124,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
                       {row.name}
                     </Button>
                   ) : (
-                    <Typography className="font-semibold">{row.name}</Typography>
+                    <Typography weight="strong">{row.name}</Typography>
                   )}
                   {row.reference && (
                     <Typography variant="caption" tone="muted">

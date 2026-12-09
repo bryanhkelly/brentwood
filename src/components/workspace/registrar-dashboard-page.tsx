@@ -125,7 +125,7 @@ export function RegistrarDashboardPage({
                           <Inline wrap={false}>
                             <Avatar name={row.name} photoSrc={row.photoSrc} />
                             <Stack gap="none">
-                              <Typography className="font-semibold">{row.name}</Typography>
+                              <Typography weight="strong">{row.name}</Typography>
                               <Typography variant="caption" tone="muted">
                                 {row.id}
                               </Typography>

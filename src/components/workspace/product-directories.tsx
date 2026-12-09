@@ -78,7 +78,7 @@ function EntityDirectory<T extends EntityRow>({
                       {row.name}
                     </Button>
                   ) : (
-                    <Typography className="font-semibold">{row.name}</Typography>
+                    <Typography weight="strong">{row.name}</Typography>
                   )}
                   {row.detail && (
                     <Typography variant="caption" tone="muted">

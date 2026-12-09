@@ -9,3 +9,7 @@ Target: main. Source revision: `a1249863c5f4f7b77ee62a15a3946582ba2bec77`. Owner
 - Source revision CI passed all five browser matrix jobs but failed verification, reference browser and performance. Whole-library size was 183.6 kB against 150 kB; preserve the owner-recorded deferral in [OPEN-GAPS](../../../OPEN-GAPS.md) and do not relax the budget. New revision checks, full consumer inventory, independent rendered/accessibility review and integrated acceptance are outstanding.
 
 No change to the approved package pin, budgets, card contracts or analytics implementation. Local full build unavailable in the connector session; rely on actual exact-revision CI and independent review before closure.
+
+## Consumer migration checkpoint
+
+Added the canonical Typography strong weight (size and line height unchanged), migrated explicit emphasis in learner class, profile, directory, enrollment, administrative and registrar/program pages; migrated field descriptions/errors, dashboard shortcuts, record fact labels and matrix detail text. Storybook now checks computed emphasis size, line height and weight. Native labels and description-list semantics remain intact. Some text line heights now intentionally follow the semantic role instead of local utilities. Full inventory and zero-override acceptance remain outstanding; do not represent this checkpoint as final acceptance. The owner-deferred performance gate remains unchanged.

@@ -137,7 +137,7 @@ export function ProgramAdministrationPage({
                             <span className="min-w-0 [overflow-wrap:anywhere]">{row.name}</span>
                           </Button>
                         ) : (
-                          <Typography className="font-semibold">{row.name}</Typography>
+                          <Typography weight="strong">{row.name}</Typography>
                         )}
                         <Typography variant="caption" tone="muted">
                           {row.site}
