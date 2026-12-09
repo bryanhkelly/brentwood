@@ -1,20 +1,37 @@
 import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "../ui/button";
-import { Field } from "../ui/field";
-import { Input } from "../ui/input";
-import { Inline, Stack, Surface } from "../ui/layout";
-import { Link } from "../ui/link";
-import { Popover } from "../ui/popover";
-import { Typography } from "../ui/typography";
-import {
+import type { GuidedExperienceProps } from "./guided-experience";
+import type { Button } from "../ui/button";
+import type { Field } from "../ui/field";
+import type { Input } from "../ui/input";
+import type { Inline, Stack, Surface } from "../ui/layout";
+import type { Link } from "../ui/link";
+import type { Popover } from "../ui/popover";
+import type { Typography } from "../ui/typography";
+import type {
   FeatureAnnouncement,
   GuidancePanel,
   GuidancePreferences,
   HelpLauncher,
   TeachingCallout,
 } from "./guidance-patterns";
-import type { GuidedExperienceProps } from "./guided-experience";
+
+type GuidanceControls = {
+  Button: typeof Button;
+  Field: typeof Field;
+  Input: typeof Input;
+  Inline: typeof Inline;
+  Stack: typeof Stack;
+  Surface: typeof Surface;
+  Link: typeof Link;
+  Popover: typeof Popover;
+  Typography: typeof Typography;
+  FeatureAnnouncement: typeof FeatureAnnouncement;
+  GuidancePanel: typeof GuidancePanel;
+  GuidancePreferences: typeof GuidancePreferences;
+  HelpLauncher: typeof HelpLauncher;
+  TeachingCallout: typeof TeachingCallout;
+};
 
 /** One controlled experience, with a persistent dock and optional contextual callouts. */
 export default function GuidedExperienceContent({
@@ -33,7 +50,24 @@ export default function GuidedExperienceContent({
   path,
   embedded = false,
   onExit,
-}: GuidedExperienceProps) {
+  controls,
+}: GuidedExperienceProps & { controls: GuidanceControls }) {
+  const {
+    Button,
+    Field,
+    Input,
+    Inline,
+    Stack,
+    Surface,
+    Link,
+    Popover,
+    Typography,
+    FeatureAnnouncement,
+    GuidancePanel,
+    GuidancePreferences,
+    HelpLauncher,
+    TeachingCallout,
+  } = controls;
   const [open, setOpen] = useState(embedded);
   const [view, setView] = useState<"library" | "tour" | "preferences">("library");
   const [query, setQuery] = useState("");
