@@ -57,6 +57,21 @@ try {
     assert.equal(await page.locator("[data-product-shell]").count(), shell ? 1 : 0);
     assert.equal(await page.getByRole("main").count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    const frame = page.locator("main.can-page");
+    if (await frame.count()) {
+      const geometry = await frame.evaluate((main) => {
+        const style = getComputedStyle(main);
+        const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return {
+          edge: window.innerWidth < 640 ? 0.75 * rem : rem,
+          padding: [style.paddingTop, style.paddingLeft, style.paddingRight].map(Number.parseFloat),
+        };
+      });
+      assert.ok(
+        geometry.padding.every((padding) => Math.abs(padding - geometry.edge) < 0.5),
+        name + " shared page edges",
+      );
+    }
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: "artifacts/reference-application/" + name + ".png", fullPage: true });
   }

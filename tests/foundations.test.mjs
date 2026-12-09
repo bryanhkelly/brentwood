@@ -14,6 +14,14 @@ function ruleBody(selector) {
 const light = hexTokens(ruleBody(":root"));
 const darkBody = ruleBody('[data-theme="dark"]');
 const themes = { light, dark: { ...light, ...hexTokens(darkBody) } };
+test("all PageFrame widths share one responsive outer gutter", () => {
+  assert.deepEqual(
+    [...css.matchAll(/--page-gutter:\s*([^;]+);/g)].map((match) => match[1].trim()),
+    ["1rem", "0.75rem"],
+  );
+  assert.match(ruleBody(":root"), /--page-pad-top: var\(--page-gutter\);/);
+  assert.ok(!css.includes(".can-page[data-dashboard-page] {"));
+});
 test("selection follows the blue action family in both themes", () => {
   for (const palette of Object.values(themes)) {
     assert.equal(palette.selection, palette.primary);

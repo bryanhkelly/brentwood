@@ -214,17 +214,17 @@ export function RecordLayout({
   const activityLabel = activityLabelProp ?? strings.records.activity;
   const railLabel = railLabelProp ?? strings.records.relatedContext;
   return (
-    <div className={cn("can-record-layout min-w-0 space-y-5", className)}>
+    <div className={cn("can-record-layout min-w-0 space-y-3", className)}>
       {header}
       {navigation && (
         <DetailNavigation label={strings.records.sections} variant="record">
           {navigation}
         </DetailNavigation>
       )}
-      <div className="can-record-grid grid min-w-0 items-start gap-5" data-rail={!!rail}>
-        <div className="min-w-0 space-y-5">{main}</div>
+      <div className="can-record-grid grid min-w-0 items-start gap-3" data-rail={!!rail}>
+        <div className="min-w-0 space-y-3">{main}</div>
         {rail && (
-          <aside aria-label={railLabel} className="min-w-0 space-y-4">
+          <aside aria-label={railLabel} className="min-w-0 space-y-3">
             {rail}
           </aside>
         )}

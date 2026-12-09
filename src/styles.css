@@ -144,7 +144,7 @@
   --space-relaxed: 1.5rem;
   --space-section: 2rem;
   --space-dashboard-block: 0.75rem;
-  --space-dashboard-edge: 1rem;
+  --space-dashboard-edge: var(--page-gutter);
   --grid-min-column: 16rem;
   --type-page-size: clamp(2rem, 2.8vw, 2.5rem);
   --type-page-line: 1.15;
@@ -189,7 +189,7 @@
   --sidebar-width: 15rem;
   --sidebar-collapsed-width: 4.5rem;
   --page-gutter: 1rem;
-  --page-pad-top: 1.5rem;
+  --page-pad-top: var(--page-gutter);
   --page-pad-bottom: 3rem;
   --content-reading: 48rem;
   --content-standard: 64rem;
@@ -789,13 +789,10 @@ body {
   color: var(--foreground);
   padding: var(--page-pad-top) var(--page-gutter) var(--page-pad-bottom);
 }
-/* Dashboard edges are separate from the spacious reading and record page gutters. */
-.can-page[data-dashboard-page] {
-  padding: var(--space-dashboard-edge) var(--space-dashboard-edge) var(--page-pad-bottom);
-}
+/* All PageFrame widths share the same outer edge. */
 @media (max-width: 639px) {
-  .can-page[data-dashboard-page] {
-    --space-dashboard-edge: var(--space-dashboard-block);
+  :root {
+    --page-gutter: 0.75rem;
   }
 }
 .can-page-frame {
@@ -1017,18 +1014,6 @@ body {
 .can-dashboard :is(h1, h2, h3) {
   text-wrap: balance;
 }
-@media (min-width: 640px) {
-  :root {
-    --page-gutter: 1.5rem;
-    --page-pad-top: 2.25rem;
-  }
-}
-@media (min-width: 1280px) {
-  :root {
-    --page-gutter: 2.5rem;
-  }
-}
-
 .can-entity-card {
   border: 1px solid var(--border);
   background: var(--card);

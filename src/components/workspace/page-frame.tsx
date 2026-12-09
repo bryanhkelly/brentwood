@@ -10,7 +10,7 @@ export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
 /**
  * The only element that may render a workspace `<main>`. It applies the shell
- * gutter. Wide workspaces expand before centering at their maximum;
+ * gutter (16px tablet/desktop, 12px mobile). Wide workspaces expand before centering at their maximum;
  * reading pages center by default and standard pages retain their start alignment.
  */
 export function PageFrame({
