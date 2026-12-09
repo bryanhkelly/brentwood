@@ -74,7 +74,7 @@ export function Surface({
 /** Divided, responsive setting rows within a panel. No application-specific styling is needed. */
 export function SettingsList({ children }: { children: ComponentProps<"div">["children"] }) {
   return (
-    <div className="min-w-0 divide-y divide-border [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+    <div className="min-w-0 divide-y divide-border [&>*]:py-[var(--space-standard)] [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {children}
     </div>
   );

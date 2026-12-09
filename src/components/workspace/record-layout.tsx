@@ -152,13 +152,15 @@ export function RecordHeader({
           )}
           {status && <div className="mt-2 flex flex-wrap items-center gap-2">{status}</div>}
           {!!metadata?.length && (
-            <dl className="mt-3 flex min-w-0 flex-wrap gap-x-5 gap-y-2 text-sm">
+            <dl className="mt-3 flex min-w-0 flex-wrap gap-x-5 gap-y-2">
               {metadata.map((fact, index) => (
                 <div key={fact.id ?? index} className="min-w-0">
                   <dt className="v7-type" data-type="caption" data-tone="muted">
                     {fact.label}
                   </dt>
-                  <dd className="mt-0.5 wrap-break-word">{fact.value}</dd>
+                  <dd className="v7-type mt-0.5 wrap-break-word" data-type="body">
+                    {fact.value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -264,9 +266,9 @@ export function RecordFacts({
     <dl
       aria-label={label}
       className={cn(
-        "min-w-0 text-sm",
+        "min-w-0",
         variant === "inline" ? "flex flex-wrap items-center" : "grid",
-        density === "compact" ? "gap-2" : "gap-4",
+        density === "compact" ? "gap-[var(--space-compact)]" : "gap-[var(--space-standard)]",
         variant !== "inline" && columns === 2 && "sm:grid-cols-2",
         variant !== "inline" && columns === 3 && "sm:grid-cols-3",
         className,

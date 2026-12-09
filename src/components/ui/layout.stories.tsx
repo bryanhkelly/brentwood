@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Button, Field, Grid, Inline, Input, Select, Stack, Surface } from "../../index";
+import { Button, Field, Grid, Inline, Input, Select, SettingsList, Stack, Surface } from "../../index";
 
 const meta = { title: "01 Foundations/Layout and controls", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -156,5 +156,40 @@ export const ContainerWidths: Story = {
       grid.dataset.gap = originalGap!;
       grid.dataset.columns = originalColumns!;
     }
+  },
+};
+
+export const NestedSpacingOwnership: Story = {
+  render: () => (
+    <Stack gap="section">
+      <div data-density="compact">
+        <Stack data-testid="compact-scope" gap="standard">
+          <Surface data-testid="compact-padding" padding="standard">
+            Compact surface
+          </Surface>
+          <div data-density="standard">
+            <Stack data-testid="restored-scope" gap="standard">
+              <Surface data-testid="restored-padding" padding="standard">
+                Restored surface
+              </Surface>
+              <SettingsList>
+                <div>First setting</div>
+                <div data-testid="settings-row">Second setting</div>
+                <div>Last setting</div>
+              </SettingsList>
+            </Stack>
+          </div>
+        </Stack>
+      </div>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const view = canvasElement.ownerDocument.defaultView!;
+    const style = (id: string) => view.getComputedStyle(canvas.getByTestId(id));
+    await expect(style("compact-scope").gap).toBe(style("compact-padding").paddingTop);
+    await expect(style("restored-scope").gap).toBe(style("restored-padding").paddingTop);
+    await expect(parseFloat(style("restored-scope").gap)).toBeGreaterThan(parseFloat(style("compact-scope").gap));
+    await expect(style("settings-row").paddingTop).toBe(style("restored-scope").gap);
   },
 };

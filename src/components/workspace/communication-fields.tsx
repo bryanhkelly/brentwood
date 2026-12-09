@@ -111,7 +111,11 @@ export function MessageComposer({
             }
           }}
         >
-          <legend className={compact ? "sr-only" : "font-semibold"}>{label}</legend>
+          <legend className={compact ? "sr-only" : undefined}>
+            <Typography weight="strong" variant="subheading">
+              {label}
+            </Typography>
+          </legend>
           {recipients}
           {showSubject && (
             <Field label={strings.communication.subject} error={subjectError}>
@@ -322,7 +326,9 @@ export function NotificationPreferenceFields({
             className="min-w-0 space-y-2 border border-border p-3"
             disabled={disabled || readOnly}
           >
-            <legend className="font-semibold">{item.label}</legend>
+            <legend>
+              <Typography variant="subheading">{item.label}</Typography>
+            </legend>
             {item.description && (
               <Typography as="p" variant="caption" tone="muted">
                 {item.description}
@@ -330,7 +336,7 @@ export function NotificationPreferenceFields({
             )}
             <Stack gap="compact">
               {item.channels.map((channel) => (
-                <label key={channel.id} className="flex min-w-0 min-h-11 items-start gap-2 text-sm">
+                <label key={channel.id} data-type="body" className="v7-type flex min-w-0 min-h-11 items-start gap-2">
                   <Checkbox
                     className="mt-1"
                     checked={item.enabled.includes(channel.id)}
@@ -382,7 +388,9 @@ export function AnnouncementFields({
   const { strings } = useBrentwood();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">{strings.communication.announcementDetails}</legend>
+      <legend>
+        <Typography variant="subheading">{strings.communication.announcementDetails}</Typography>
+      </legend>
       <Field label={strings.communication.announcementTitle} required error={errors.title}>
         <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} />
       </Field>

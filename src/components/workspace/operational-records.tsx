@@ -49,7 +49,9 @@ export function StructuralTemplatePicker({
   const group = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">{strings.operations.chooseLayout}</legend>
+      <legend>
+        <Typography variant="subheading">{strings.operations.chooseLayout}</Typography>
+      </legend>
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)]">
         <Stack gap="compact">
           {options.map((option) => (
