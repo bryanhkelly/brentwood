@@ -5,6 +5,8 @@ import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
 import { EntityCard } from "./record-layout";
 import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Typography } from "../ui/typography";
 
 /** Reusable dashboard progress: server-computed values only. */
 export function DashboardProgress({
@@ -285,7 +287,7 @@ export function RotatingDashboardBanner({
   items: readonly DashboardBannerItem[];
   label?: string;
   intervalMs?: number;
-  presentation?: "tile" | "hero";
+  presentation?: "tile" | "hero" | "feature";
   autoAdvance?: boolean;
 }) {
   const { strings } = useBrentwood();
@@ -352,7 +354,33 @@ export function RotatingDashboardBanner({
       }}
     >
       <div role="group" aria-roledescription={strings.dashboard.slide} aria-label={position}>
-        {presentation === "hero" || !item.href ? (
+        {presentation === "feature" ? (
+          <Surface tone="editorial" padding="relaxed">
+            <Grid columns={item.imageSrc ? 2 : 1} align="center" gap="relaxed">
+              <Stack gap="relaxed">
+                {item.publisher && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {item.publisher}
+                  </Typography>
+                )}
+                <Typography as="h2" variant="page">
+                  {item.title}
+                </Typography>
+                {item.subtitle && <Typography as="p">{item.subtitle}</Typography>}
+                {item.href && (
+                  <Inline justify="end">
+                    <Button asChild>
+                      <Link variant="standalone" href={item.href}>
+                        {item.label ?? item.title}
+                      </Link>
+                    </Button>
+                  </Inline>
+                )}
+              </Stack>
+              {item.imageSrc && <img src={item.imageSrc} alt="" className="aspect-video w-full object-cover" />}
+            </Grid>
+          </Surface>
+        ) : presentation === "hero" || !item.href ? (
           <div className="flex min-w-0 flex-wrap items-center gap-3 text-foreground">
             <div className="min-w-0 flex-1 basis-48 space-y-2">
               {item.publisher && <p className="text-xs text-muted-foreground">{item.publisher}</p>}

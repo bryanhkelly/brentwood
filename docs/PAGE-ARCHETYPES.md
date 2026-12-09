@@ -34,7 +34,7 @@ Status: composition specification, not an additional application framework. Foun
 | Conversation                | Messages, announcements and notifications                             | Collection/master-detail + conversation content + composer                            | Interactive + selected-thread capture; real transport remains app-owned                         |
 | Editor studio               | Curriculum and assessment content, configuration and blueprints       | PageFrame + PageHeader + StudioLayout + Field + preview + ActionFooter                | Editor + assessment-authoring captures                                                          |
 
-These are 13 initial page composition families, not a fixed ceiling. The source comparison identified editor studio as an additional family and split review as a specialized master-detail variant. Use credit-neutral terminology. Noncredit learning can have assessment, scores, attendance and progress. Avoid embedding academic policy in primitives.
+These are 14 initial page composition families, not a fixed ceiling. The source comparison identified editor studio as an additional family and split review as a specialized master-detail variant. Use credit-neutral terminology. Noncredit learning can have assessment, scores, attendance and progress. Avoid embedding academic policy in primitives.
 
 ## Delivery sequence
 
@@ -46,3 +46,41 @@ These are 13 initial page composition families, not a fixed ceiling. The source 
 ## Acceptance per archetype
 
 Record source revision, intended components, actual rendered evidence at 320/390/768/1280/1440px, keyboard and focus behavior, normal/loading/error/empty states where applicable, and the interactions executed. Review any new component against existing capabilities before adding exports. Maintain green clean-install/package/Storybook checks. Keep gaps explicit; a planned archetype is not a delivered implementation.
+
+## Canonical layout portfolio
+
+Owner-approved direction, implementation and visual acceptance pending. These seventeen patterns are compositions, not seventeen layout engines. Retain the existing archetype evidence above until each consumer is migrated.
+
+| Pattern | Owning composition / intended reuse |
+| --- | --- |
+| Standard | PageFrame and Stack |
+| Dashboard | DashboardLayout |
+| Collection | Grid or DirectoryTable with shared filters |
+| Record detail | RecordLayout and RecordHeader |
+| Split pane | MasterDetailWorkspace; conversation and resource review |
+| Focused | Immersive shell and bounded content, optional contextual rail |
+| Three column | StudioLayout |
+| Full canvas | Available workspace geometry; schedule and matrix |
+| Form | Field, Stack and ActionFooter |
+| Discovery | Feature-led collections using canonical cards |
+| Editorial | Curated feature and collection sections |
+| Landing | Introductory authenticated product composition; public website renderer remains separate |
+| Guided workflow | Controlled steps, progress and ActionFooter |
+| Instructional | LearnerClassPage and InstructionalMedia |
+| Analytical | Existing report workspace and intelligence contracts |
+| Document | Reading-width PageFrame and existing document preview |
+| Questionnaire / Assessment | Shared controlled question sections and participation composition |
+
+Reuse current PageFrame width tokens until a verified migration establishes any additional widths. Share container-aware region behavior, scroll ownership, gutters, sticky actions and narrow-screen reading order. Do not introduce route-specific geometry or a runtime page builder.
+
+### Section contracts
+
+Seven section families: feature, collection, editorial, summary, activity, content and question. Feature variants include static hero, split, banner, mosaic, paired and immersive presentation; reuse RotatingDashboardBanner for carousel mechanics, including explicit pause and reduced motion. Collection variants include grid, shelf, ranked, people, featured and list; arrangement is separate from card anatomy. Coordinate canonical card contracts with the card workstream. Discovery keeps search visible and filters usable on mobile. No fabricated merchandising or business data.
+
+### Questionnaire and assessment
+
+Reuse Field and existing controls for short/long text, single/multiple choice, rating, numeric, date/time and file responses; extend for matrix, ranking, matching, ordering and visual responses only after inspecting existing controls. Question identity, prompt, description, required state, controlled response, errors and disabled/read-only state are common. All-at-once, section and single-question delivery are independent of response type. Navigation, progress, timer, review flags, save status and submission permissions are supplied by the caller. Do not infer scoring, branching, anonymity, attempt rules, deadlines, persistence or result release. Preserve SurveyInvitationPage and existing assessment workflow contracts during migration; authoring uses StudioLayout, review uses split pane or record detail, analytics uses existing report contracts.
+
+### Implementation acceptance
+
+Provide a Layout Lab, Page Pattern Gallery and Section Gallery using actual Brentwood compositions, not a second renderer. Inventory and migrate existing consumers, preserve story identifiers and public API compatibility, remove redundant structural implementations only after migration. Exercise 320, 390, 768, 1024, 1280, 1440, 1920 and 2560px widths, open navigation and contextual panels, keyboard/zoom and state transitions. Record exact revision, actual checks, screenshots and unresolved gaps. No visual acceptance without rendered evidence. Do not change card or analytics ownership independently.
