@@ -65,3 +65,5 @@ My Learning, learner dashboards and professional profile collections consume the
 Administrative related-record previews use CardCollection, and person records use PersonCard rather than a person-specific EntityCard layout. Learning-path collections also use CardCollection. Person links retain the exact accessible record name when rendered as independent title links.
 
 Horizontal media wraps using intrinsic card width, including in narrow desktop rails. Dashboard card previews share bounded collection tracks. The component boundary check rejects explicit card styling overrides in reference consumers. This guard complements, rather than replaces, visual and interaction regression tests.
+
+All card families, including metric and operational metric cards, share the internal surface and spacing scale. Credential artwork, selection controls and analytical content retain their own semantic structure; their outer spacing maps to the same size contract. Plain metric rows are not card surfaces.

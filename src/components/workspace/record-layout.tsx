@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
-import { cardFooterClass, cardSurfaceClass } from "./card-foundation";
+import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { cn } from "../../lib/utils";
 import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
@@ -369,12 +369,7 @@ export function EntityCard(props: EntityCardProps) {
     !props.actions &&
     !props.headerActions;
   const horizontal = orientation === "horizontal" && shape !== "square";
-  const spacing = {
-    sm: "gap-2 p-2",
-    md: "gap-3 p-4",
-    lg: "gap-4 p-6",
-    xl: "gap-5 p-8",
-  }[size];
+  const spacing = cardSpacing[size];
   const cardClassName = cn(
     cardSurfaceClass(navigable ? "interactive" : "static"),
     "v7-entity-card flex h-full w-full flex-col",

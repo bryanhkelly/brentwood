@@ -1,6 +1,7 @@
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../../lib/utils";
+import { cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { Typography } from "../ui/typography";
 
 type LayoutProps = {
@@ -57,12 +58,14 @@ export function MetricCardLayout({
   return (
     <Comp
       data-metric-emphasis={emphasis}
+      data-card-size={emphasis === "compact" ? "sm" : emphasis === "hero" ? "lg" : "md"}
+      data-card-orientation="vertical"
       className={cn(
         "block min-w-0 text-start [overflow-wrap:anywhere]",
         surface === "panel"
           ? cn(
-              "border border-border bg-card",
-              emphasis === "compact" ? "p-3" : emphasis === "hero" ? "p-4 sm:p-5" : "p-5",
+              cardSurfaceClass(asChild ? "interactive" : "static"),
+              cardSpacing[emphasis === "compact" ? "sm" : emphasis === "hero" ? "lg" : "md"],
             )
           : "border-t border-border py-3",
         asChild && "transition-colors hover:border-primary v7-focus-boundary",

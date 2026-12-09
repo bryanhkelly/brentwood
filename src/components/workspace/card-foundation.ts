@@ -11,3 +11,11 @@ export function cardSurfaceClass(state: "static" | "interactive" | "selected" | 
 }
 
 export const cardFooterClass = "mt-auto flex min-w-0 flex-wrap items-end justify-end gap-2";
+
+/** The only spacing scale for ordinary, selectable and analytical card surfaces. */
+export const cardSpacing = {
+  sm: "gap-2 p-2",
+  md: "gap-3 p-4",
+  lg: "gap-4 p-6",
+  xl: "gap-5 p-8",
+} as const;

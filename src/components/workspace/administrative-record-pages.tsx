@@ -8,7 +8,15 @@ import { DirectoryTable, type DirectoryColumn, type DirectoryRowAction } from ".
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { CardCollection, EntityCard, PersonCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
+import {
+  CardCollection,
+  EntityCard,
+  PersonCard,
+  RecordFacts,
+  RecordHeader,
+  RecordLayout,
+  type RecordFact,
+} from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 type RecordIdentity = {

@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Stack } from "../ui/layout";
-import { cardFooterClass, cardSurfaceClass } from "./card-foundation";
+import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
@@ -146,11 +146,14 @@ export function CredentialCard({
   return (
     <article
       data-credential-card={presentation}
+      data-card-size={presentation === "featured" ? "md" : "sm"}
+      data-card-orientation={presentation === "featured" ? "vertical" : "horizontal"}
       data-credential-navigation={credentialHref ? "card" : undefined}
       className={cn(
         cardSurfaceClass(credentialHref || canOpen ? "interactive" : "static"),
         "flex h-full w-full",
-        presentation === "featured" ? "flex-col gap-4 p-5" : "items-start gap-3 p-3",
+        cardSpacing[presentation === "featured" ? "md" : "sm"],
+        presentation === "featured" ? "flex-col" : "items-start",
         credentialHref && "relative isolate hover:border-primary focus-within:border-primary",
       )}
     >

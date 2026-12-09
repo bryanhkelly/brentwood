@@ -2,7 +2,7 @@ import { useId, type ChangeEvent, type ReactNode } from "react";
 import { Checkbox, Radio } from "../ui/choice";
 import { Label } from "../ui/label";
 import { cn } from "../../lib/utils";
-import { cardSurfaceClass } from "./card-foundation";
+import { cardSpacing, cardSurfaceClass } from "./card-foundation";
 
 export type SelectionCardProps = {
   kind: "checkbox" | "radio";
@@ -43,11 +43,14 @@ export function SelectionCard({
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.checked);
   return (
     <Label
+      data-card-size={compact ? "sm" : "md"}
+      data-card-orientation="horizontal"
       className={cn(
         cardSurfaceClass(disabled ? "disabled" : checked ? "selected" : "interactive"),
         !disabled && "cursor-pointer",
         "text-sm",
-        compact ? "flex min-h-11 items-start gap-3 p-3" : "flex min-h-20 items-start gap-3 p-4",
+        cardSpacing[compact ? "sm" : "md"],
+        compact ? "flex min-h-11 items-start" : "flex min-h-20 items-start",
         className,
       )}
     >
