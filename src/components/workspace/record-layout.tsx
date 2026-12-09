@@ -327,6 +327,9 @@ type EntityCardBaseProps = {
   /** Secondary commands, separate from the primary action in the footer. */
   headerActions?: React.ReactNode;
   coverImageSrc?: string;
+  /** Media cards preserve a standard visual area; banners retain the compact institutional treatment. */
+  coverPresentation?: "banner" | "media";
+  coverImageFit?: "cover" | "contain";
   /** Entity-specific visual artwork, independent of the surrounding card chrome. */
   visual?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
@@ -393,7 +396,15 @@ export function EntityCard(props: EntityCardProps) {
     const body = (
       <>
         {props.coverImageSrc && (
-          <img src={props.coverImageSrc} alt="" className="aspect-[3/1] w-full border-b border-border object-cover" />
+          <img
+            src={props.coverImageSrc}
+            alt=""
+            className={cn(
+              "w-full border-b border-border bg-muted",
+              props.coverPresentation === "media" ? "aspect-video" : "aspect-[3/1]",
+              props.coverImageFit === "contain" ? "object-contain" : "object-cover",
+            )}
+          />
         )}
         {props.visual && (
           <div className="flex justify-center border-b border-border/70 bg-muted/30 px-4 py-5">{props.visual}</div>
