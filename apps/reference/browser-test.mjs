@@ -1969,6 +1969,10 @@ try {
   await verifySurface("independent-educator-profile");
   await page.goto(origin + "/#/people/teacher");
   await page.getByRole("heading", { name: "Jordan M. Williams", exact: true }).waitFor();
+  const teachingProfile = page.getByRole("region", { name: "Current teaching", exact: true });
+  await teachingProfile.getByText("Working with AI", { exact: true }).waitFor();
+  await page.getByRole("region", { name: "Background and qualifications" }).getByText("Teaching approach").waitFor();
+  await page.getByRole("region", { name: "Areas of expertise" }).waitFor();
   assert.equal(await page.getByText("AI for Small Business", { exact: true }).count(), 0);
   // Entity names remain native links; hover and keyboard focus disclose the underline.
   await page.goto(origin + "/#/organizations/community/people");

@@ -65,7 +65,7 @@ export function PersonProfilePage({
   actions,
   rail,
   breadcrumbs,
-  eyebrow = "People",
+  eyebrow = "",
   alignment = "start",
   onRetry,
   onOpenPortfolioItem,
@@ -85,8 +85,22 @@ export function PersonProfilePage({
     );
   }
   const profile = state.profile;
+  const expertise = !!profile.expertise?.length && (
+    <Panel title="Areas of expertise">
+      <Inline>
+        {profile.expertise.map((topic, index) => (
+          <span
+            key={index}
+            className="min-w-0 max-w-full wrap-break-word border border-border bg-muted px-3 py-2 text-sm"
+          >
+            {topic}
+          </span>
+        ))}
+      </Inline>
+    </Panel>
+  );
   const overview = (
-    <Stack gap="relaxed">
+    <Stack gap="standard">
       {profile.biography && (
         <Panel title="About">
           <Typography as="p" variant="reading" className="max-w-prose wrap-break-word whitespace-pre-wrap">
@@ -94,20 +108,7 @@ export function PersonProfilePage({
           </Typography>
         </Panel>
       )}
-      {!!profile.expertise?.length && (
-        <Panel title="Areas of expertise">
-          <Inline>
-            {profile.expertise.map((topic, index) => (
-              <span
-                key={index}
-                className="min-w-0 max-w-full wrap-break-word border border-border bg-muted px-3 py-2 text-sm"
-              >
-                {topic}
-              </span>
-            ))}
-          </Inline>
-        </Panel>
-      )}
+      {!rail && expertise}
       {!!profile.background?.length && (
         <Panel title="Background and qualifications">
           <RecordFacts items={profile.background} />
@@ -115,7 +116,7 @@ export function PersonProfilePage({
       )}
       {!!profile.portfolio?.length && (
         <Panel title="Teaching and learning portfolio">
-          <Grid columns={2}>
+          <Grid columns={profile.portfolio.length === 1 ? 1 : 2}>
             {profile.portfolio.map((item) => (
               <EntityCard
                 key={item.id}
@@ -194,7 +195,14 @@ export function PersonProfilePage({
             overview
           )
         }
-        rail={rail}
+        rail={
+          rail && (
+            <Stack>
+              {rail}
+              {expertise}
+            </Stack>
+          )
+        }
       />
     </PageFrame>
   );

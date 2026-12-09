@@ -2781,16 +2781,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             photoSrc: examplePortrait,
             biography: state.publicProfile.biography,
             expertise: state.publicProfile.expertise.split("\n").filter(Boolean),
-            facts: [
+            headerMetadata: [
+              { label: "Teaching area", value: "Digital skills and responsible AI" },
+              { label: "Learning format", value: pilotClass.delivery },
+            ],
+            summary: [
+              { id: "programs", label: "Current teaching program", value: "1", detail: "Pilot program" },
+              { id: "sessions", label: "Learning sessions", value: String(pilotLessons.length) },
+            ],
+            background: [
               {
-                label: "Current class",
-                value: classHref ? (
-                  <Link variant="entity" href={classHref}>
-                    {pilotClass.title}
-                  </Link>
-                ) : (
-                  pilotClass.title
-                ),
+                label: "Teaching approach",
+                value: "Practical demonstrations, guided exercises, independent source checking and reflection.",
+              },
+              {
+                label: "Instructional focus",
+                value: "Applying digital tools to everyday tasks while protecting sensitive information.",
               },
             ],
             portfolio: [
@@ -2798,7 +2804,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 id: pilotClass.id,
                 title: pilotClass.title,
                 detail: pilotClass.delivery,
-                description: pilotClass.description,
+                description:
+                  pilotClass.description + ". Learn to use AI responsibly, evaluate information and improve everyday workflows.",
                 imageSrc: exampleClassArtwork,
                 facts: [
                   { label: "Schedule", value: pilotClass.dates },
@@ -2810,7 +2817,44 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             ],
           },
         }}
-        actions={<Link href={"#" + calendarPath(undefined, undefined, "faculty")}>View faculty schedule</Link>}
+        actions={
+          <Inline>
+            {activeRole === "dashboard" && <Button onClick={openInstructorMessage}>Message instructor</Button>}
+            <Button asChild variant="outline">
+              <Link href={"#" + calendarPath(undefined, undefined, "faculty")}>View faculty schedule</Link>
+            </Button>
+          </Inline>
+        }
+        rail={
+          <Panel title="Current teaching">
+            <Stack>
+              <Typography as="p" variant="subheading">
+                {pilotClass.title}
+              </Typography>
+              <Typography as="p" variant="caption" tone="muted">
+                {pilotClass.dates} · {pilotClass.delivery}
+              </Typography>
+              <Stack gap="compact">
+                {pilotLessons.map((lesson) => (
+                  <Inline key={lesson.id} align="start" wrap={false}>
+                    <ProductIcon name="class" size="compact" />
+                    <Stack gap="none">
+                      <Typography as="p" variant="caption" tone="muted">
+                        {lesson.detail}
+                      </Typography>
+                      <Typography as="p">{lesson.title}</Typography>
+                    </Stack>
+                  </Inline>
+                ))}
+              </Stack>
+              {classHref && (
+                <Button asChild>
+                  <Link href={classHref}>View class</Link>
+                </Button>
+              )}
+            </Stack>
+          </Panel>
+        }
         onOpenPortfolioItem={open}
       />
     );
