@@ -14,7 +14,7 @@ import { returnToVisitedPage, useManualRouteScrollRestoration, usePageArrival } 
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath } from "./routes";
-import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
+import { ReferenceEnvironmentNotice, useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
 import {
   AccountAccessPage,
   ProductAccountMenu,
@@ -3878,99 +3878,107 @@ function ReferenceGate() {
     setInvalid(false);
   }
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
-  const publicRoute = resolveRoute(publicPath);
-  if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
+  function renderPublicRoute() {
+    const publicRoute = resolveRoute(publicPath);
+    if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
+      return (
+        <PublicInstitutionProfile
+          key={publicRoute.kind + publicRoute.id}
+          id={publicRoute.id}
+          events={readState().communityEvents}
+          website={readState().website}
+          kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"}
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+        />
+      );
+    }
+    if ((publicRoute.kind === "publicFaculty" || publicRoute.kind === "publicProgram") && !showSignIn) {
+      return (
+        <PublicCommunityRelatedProfile
+          key={publicRoute.kind + publicRoute.id}
+          id={publicRoute.id}
+          kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"}
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+        />
+      );
+    }
+    if (publicRoute.kind === "publicEvent" && !showSignIn) {
+      return (
+        <PublicEventDetails
+          id={publicRoute.id}
+          events={readState().communityEvents}
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+          onContinue={() => {
+            updateEmail(demoEmail("adult"));
+            setShowSignIn(true);
+          }}
+        />
+      );
+    }
+    if (publicRoute.kind === "publicLearning" && !showSignIn) {
+      const offering = publicLearningOffering(publicRoute.offeringId);
+      return offering ? (
+        <PublicLearningDetails
+          offering={offering}
+          website={readState().website}
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+          actionLabel="Sign in to register"
+          onContinue={() => {
+            updateEmail(demoEmail("adult"));
+            setShowSignIn(true);
+          }}
+        />
+      ) : (
+        <NotFoundPage
+          message="Public offering unavailable."
+          onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+        />
+      );
+    }
     return (
-      <PublicInstitutionProfile
-        key={publicRoute.kind + publicRoute.id}
-        id={publicRoute.id}
-        events={readState().communityEvents}
-        website={readState().website}
-        kind={publicRoute.kind === "publicLearningSite" ? "site" : "institution"}
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-      />
-    );
-  }
-  if ((publicRoute.kind === "publicFaculty" || publicRoute.kind === "publicProgram") && !showSignIn) {
-    return (
-      <PublicCommunityRelatedProfile
-        key={publicRoute.kind + publicRoute.id}
-        id={publicRoute.id}
-        kind={publicRoute.kind === "publicFaculty" ? "faculty" : "program"}
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-      />
-    );
-  }
-  if (publicRoute.kind === "publicEvent" && !showSignIn) {
-    return (
-      <PublicEventDetails
-        id={publicRoute.id}
-        events={readState().communityEvents}
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-        onContinue={() => {
-          updateEmail(demoEmail("adult"));
-          setShowSignIn(true);
+      <AccountAccessPage
+        title="Sign in to Becomuna"
+        subtitle="Choose an account and enter the displayed access code."
+        method="access-code"
+        email={email}
+        onEmailChange={updateEmail}
+        credential={code}
+        onCredentialChange={(value) => {
+          setCode(value);
+          setInvalid(false);
         }}
-      />
-    );
-  }
-  if (publicRoute.kind === "publicLearning" && !showSignIn) {
-    const offering = publicLearningOffering(publicRoute.offeringId);
-    return offering ? (
-      <PublicLearningDetails
-        offering={offering}
-        website={readState().website}
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-        actionLabel="Sign in to register"
-        onContinue={() => {
-          updateEmail(demoEmail("adult"));
-          setShowSignIn(true);
-        }}
-      />
-    ) : (
-      <NotFoundPage
-        message="Public offering unavailable."
-        onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
+        emailError={invalid && !identity ? "Select an account." : undefined}
+        credentialError={invalid && code !== "000000" ? "Enter access code 000000." : undefined}
+        onSubmit={signIn}
+        feedback={<Notice>Access code: 000000. Do not enter real credentials.</Notice>}
+        secondaryActions={
+          <Field label="Account">
+            <Select
+              value={identity ?? ""}
+              onChange={(event) => {
+                const next = personas.find((item) => item === event.target.value);
+                if (next) updateEmail(demoEmail(next));
+              }}
+            >
+              <option value="" disabled>
+                Select an account
+              </option>
+              {personas.map((item) => (
+                <option key={item} value={item}>
+                  {demoLabels[item]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        }
       />
     );
   }
   return (
-    <AccountAccessPage
-      title="Sign in to Becomuna"
-      subtitle="Choose an account and enter the displayed access code."
-      method="access-code"
-      email={email}
-      onEmailChange={updateEmail}
-      credential={code}
-      onCredentialChange={(value) => {
-        setCode(value);
-        setInvalid(false);
-      }}
-      emailError={invalid && !identity ? "Select an account." : undefined}
-      credentialError={invalid && code !== "000000" ? "Enter access code 000000." : undefined}
-      onSubmit={signIn}
-      feedback={<Notice>Access code: 000000. Do not enter real credentials.</Notice>}
-      secondaryActions={
-        <Field label="Account">
-          <Select
-            value={identity ?? ""}
-            onChange={(event) => {
-              const next = personas.find((item) => item === event.target.value);
-              if (next) updateEmail(demoEmail(next));
-            }}
-          >
-            <option value="" disabled>
-              Select an account
-            </option>
-            {personas.map((item) => (
-              <option key={item} value={item}>
-                {demoLabels[item]}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      }
-    />
+    <>
+      <ReferenceEnvironmentNotice />
+      {renderPublicRoute()}
+    </>
   );
 }
 
