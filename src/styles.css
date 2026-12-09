@@ -917,6 +917,35 @@ body {
   font-family: var(--font-sans);
   container: workspace-dashboard / inline-size;
 }
+/* Activity heroes respond to their own allocated width, including beside a dashboard rail or dock. */
+[data-activity-hero] {
+  container: activity-hero / inline-size;
+}
+[data-activity-hero-layout] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-activity-hero-primary],
+[data-activity-hero-context] {
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+}
+[data-activity-hero-context] {
+  border-block-start: 1px solid var(--editorial-border);
+}
+@container activity-hero (min-width: 42rem) {
+  [data-activity-hero-layout][data-has-context="true"] {
+    grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
+  }
+  [data-activity-hero-primary] {
+    padding: 2rem;
+  }
+  [data-activity-hero-context] {
+    padding: 1.5rem;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--editorial-border);
+  }
+}
 /* One compact gutter for major dashboard blocks, independent of card interior spacing. */
 .can-dashboard,
 .can-dashboard-grid,

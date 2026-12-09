@@ -259,6 +259,30 @@ try {
           assert.ok(Math.abs(dashboard.y - (hero.y + hero.height) - 12) < 1, "hero to dashboard gap");
         }
       }
+      const activityHeroes = await page.locator("[data-activity-hero]").evaluateAll((heroes) =>
+        heroes.flatMap((hero) => {
+          const primary = hero.querySelector("[data-activity-hero-primary]");
+          const context = hero.querySelector("[data-activity-hero-context]");
+          if (!primary || !context) return [];
+          const a = primary.getBoundingClientRect();
+          const b = context.getBoundingClientRect();
+          const style = getComputedStyle(context);
+          const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+          const split = hero.clientWidth >= 42 * rem;
+          return [
+            {
+              aligned: split ? Math.abs(a.top - b.top) < 1 : Math.abs(a.bottom - b.top) < 1,
+              divider: split
+                ? Number.parseFloat(style.borderInlineStartWidth)
+                : Number.parseFloat(style.borderBlockStartWidth),
+              fits: primary.scrollWidth <= primary.clientWidth + 1 && context.scrollWidth <= context.clientWidth + 1,
+            },
+          ];
+        }),
+      );
+      for (const hero of activityHeroes) {
+        assert.ok(hero.aligned && hero.divider === 1 && hero.fits, persona + " " + label + " activity hero");
+      }
       await verifySurface("home-consistency-" + persona + "-" + label);
     }
   }
