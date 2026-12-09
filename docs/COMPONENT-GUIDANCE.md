@@ -56,7 +56,7 @@ PersonCard is the role-neutral identity composition over EntityCard and Avatar. 
 
 The matrix story covers twelve shape/size combinations. Acceptance requires rendered responsive and keyboard evidence, collection sizing, consumer migration and automated regression checks. Source migration is not complete card-family acceptance.
 
-CardCollection owns bounded responsive collection tracks. Its size matches the intended card scale; a singleton or filtered result must not expand to the width of the page. Use it for ordinary browsing collections rather than count-dependent Grid column choices.
+CardCollection owns responsive collection tracks. Its default bounded arrangement keeps singleton and filtered results at the intended card scale. Explicit fill distributes available space; shelf provides a named, keyboard-focusable horizontal region; featured gives the first item prominence; list stacks full-width cards; ranked preserves caller-supplied rank order and list semantics. Rank labels remain content supplied by the caller. Use the existing collection owner rather than count-dependent Grid columns or presentation overrides. Existing mobile paging applies only to bounded collections.
 
 Credential and selection cards share the internal card surface contract while retaining their native link and label semantics. Credential collections consume CardCollection; command footers share the inline-end geometry. No analytics surface changes are included in this pass.
 
