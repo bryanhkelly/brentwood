@@ -196,6 +196,7 @@ function Inbox({ detailFirst = false, composeFirst = false }: { detailFirst?: bo
                   context: row.context,
                   participant: { name: row.title, photoSrc: "photoSrc" in row ? row.photoSrc : undefined },
                   messages: messages[selected] ?? [],
+                  presentation: "chat",
                   actions: unread.includes(selected) && (
                     <Button
                       variant="outline"
@@ -232,8 +233,10 @@ export const RetryInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("textbox", { name: /^Message\b/ })).toHaveAttribute("placeholder", "Message");
-    await expect(canvas.queryByRole("button", { name: "Mark read" })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByText("Conversation details and actions"));
+    const disclosure = canvas.getByText("Conversation details and actions");
+    await expect(disclosure.closest("details")).not.toHaveAttribute("open");
+    await userEvent.click(disclosure);
+    await expect(disclosure.closest("details")).toHaveAttribute("open");
     await userEvent.click(canvas.getByRole("button", { name: "Mark read" }));
     await userEvent.type(canvas.getByRole("textbox", { name: /^Message\b/ }), "Thanks for the feedback.");
     await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
