@@ -322,7 +322,7 @@ export function LearnerClassPage({
             data-mini-player={pinned ? "true" : undefined}
             className={
               pinned
-                ? "fixed bottom-[calc(1rem+var(--conversation-bottom-reserve,0px))] end-4 z-40 w-[min(22rem,calc(100vw-2rem))] border border-border bg-card shadow-lg"
+                ? "fixed bottom-[calc(1rem+var(--mobile-navigation-reserve,0px))] end-4 z-40 w-[min(22rem,calc(100vw-2rem))] border border-border bg-card shadow-lg"
                 : undefined
             }
           >
