@@ -1896,15 +1896,15 @@ try {
   await page.getByText("Noncredit workshop completion", { exact: true }).waitFor();
   await verifySurface("confirmed-completion");
   await page.goto(origin + "/#/completion");
-  await page.getByLabel("Simulated credential responsibility").selectOption("reference-author");
+  await page.getByLabel("Credential responsibility").selectOption("reference-author");
   await page.getByLabel("Credential title").fill("Digital skills badge");
   await page.getByLabel("Credential type").selectOption("digital_badge");
   await page.getByRole("button", { name: "Create credential draft" }).click();
   assert.equal(await page.getByRole("button", { name: "Approve and publish Digital skills badge" }).isDisabled(), true);
-  await page.getByLabel("Simulated credential responsibility").selectOption("reference-approver");
+  await page.getByLabel("Credential responsibility").selectOption("reference-approver");
   await page.getByRole("button", { name: "Approve and publish Digital skills badge" }).click();
   await page.getByLabel("Credential version to issue").selectOption("definition-1-1");
-  await page.getByLabel("Simulated credential responsibility").selectOption("reference-issuer");
+  await page.getByLabel("Credential responsibility").selectOption("reference-issuer");
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
   // The completion workspace has an explicit transition to the learner's wallet.
   await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
@@ -1914,7 +1914,7 @@ try {
     .getByRole("link", { name: "Digital skills badge", exact: true })
     .waitFor();
   await page.goto(origin + "/#/completion");
-  await page.getByLabel("Simulated credential responsibility").selectOption("reference-revoker");
+  await page.getByLabel("Credential responsibility").selectOption("reference-revoker");
   await page.getByLabel("Revocation reason").fill("Issuer correction");
   await page.getByRole("button", { name: "Revoke award 2" }).click();
   // The completion workspace has an explicit transition to the learner's wallet.
