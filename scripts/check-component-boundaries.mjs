@@ -147,7 +147,10 @@ const cardInventory = [];
 const cardCandidates = [];
 for (const base of [root, referenceRoot]) {
   for (const entry of readdirSync(base, { recursive: true }).map(String)) {
-    if (!/\.tsx$/.test(entry) || entry.split(path.sep).some((part) => ["dist", "node_modules", ".wrangler"].includes(part)))
+    if (
+      !/\.tsx$/.test(entry) ||
+      entry.split(path.sep).some((part) => ["dist", "node_modules", ".wrangler"].includes(part))
+    )
       continue;
     const full = path.join(base, entry);
     const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);

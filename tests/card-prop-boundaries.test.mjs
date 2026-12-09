@@ -47,7 +47,7 @@ test("nested and conditional spread props cannot hide obsolete contracts", () =>
 test("removed renderLink is rejected and unresolved spreads are reported for review", () => {
   const source = ts.createSourceFile(
     "fixture.tsx",
-    '<EntityCard renderLink={makeLink} {...externalProps} />;',
+    "<EntityCard renderLink={makeLink} {...externalProps} />;",
     ts.ScriptTarget.Latest,
     true,
     ts.ScriptKind.TSX,
@@ -63,4 +63,12 @@ test("removed renderLink is rejected and unresolved spreads are reported for rev
   assert.equal(violations.length, 1);
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].line, 1);
+});
+
+test("raw collection geometry and specialized card overrides are rejected", () => {
+  const violations = inspect(
+    '<div data-card-collection="md" />; <SelectionCard className="custom" />; <DashboardMediaTile style={{}} />;',
+  );
+  assert.equal(violations.length, 3);
+  assert.ok(violations.some(({ reason }) => reason.includes("geometry belongs to CardCollection")));
 });

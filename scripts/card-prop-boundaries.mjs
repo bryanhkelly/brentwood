@@ -1,7 +1,14 @@
 import ts from "typescript";
 
-const canonicalCards = new Set(["EntityCard", "PersonCard", "CardCollection"]);
-const forbiddenCardProps = new Set(["className", "style", "presentation", "density", "coverPresentation", "renderLink"]);
+const canonicalCards = new Set(["EntityCard", "PersonCard", "CardCollection", "SelectionCard", "DashboardMediaTile"]);
+const forbiddenCardProps = new Set([
+  "className",
+  "style",
+  "presentation",
+  "density",
+  "coverPresentation",
+  "renderLink",
+]);
 
 /** Inspect statically resolvable card aliases and forbidden presentation props. */
 export function checkCardProps(source, file, addViolation, addCandidate = () => {}) {
@@ -68,6 +75,17 @@ export function checkCardProps(source, file, addViolation, addCandidate = () => 
     });
   }
   function checkCards(node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      if (file !== "src/components/workspace/record-layout.tsx") {
+        for (const attribute of node.attributes.properties) {
+          if (
+            ts.isJsxAttribute(attribute) &&
+            ["data-card-collection", "data-card-arrangement"].includes(attribute.name.getText(source))
+          )
+            addViolation(file, node.tagName.getText(source), "Card collection geometry belongs to CardCollection");
+        }
+      }
+    }
     if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && isCard(node.tagName)) {
       const name = node.tagName.getText(source);
       for (const attribute of node.attributes.properties) {
