@@ -91,8 +91,7 @@ export function MasterDetailWorkspace({
         className={cn(
           "grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]",
           navigation && "lg:grid-cols-[minmax(10rem,13rem)_minmax(17rem,22rem)_minmax(0,1fr)]",
-          presentation === "conversation" &&
-            "md:h-[75dvh] md:min-h-0 md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
+          presentation === "conversation" && "md:h-[75dvh] md:min-h-0 md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
         )}
       >
         {navigation && (
