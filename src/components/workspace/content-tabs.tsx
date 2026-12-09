@@ -10,11 +10,17 @@ export function ContentTabs({
   selected,
   onChange,
   label,
+  leading,
+  trailing,
+  sidebar,
 }: {
   tabs: readonly ContentTab[];
   selected: string;
   onChange: (id: string) => void;
   label: string;
+  leading?: ReactNode;
+  trailing?: ReactNode;
+  sidebar?: ReactNode;
 }) {
   const prefix = useId();
   const tabList = useRef<HTMLDivElement>(null);
@@ -63,11 +69,13 @@ export function ContentTabs({
   }
   return (
     <div className="min-w-0">
+      <div className={cn((leading || trailing) && "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border")}>
+        {leading}
       <div
         ref={tabList}
         role="tablist"
         aria-label={label}
-        className="flex min-w-0 overflow-x-auto border-b border-border"
+        className={cn("flex min-w-0 overflow-x-auto", !(leading || trailing) && "border-b border-border")}
       >
         {tabs.map((tab, index) => (
           <button
@@ -92,6 +100,11 @@ export function ContentTabs({
           </button>
         ))}
       </div>
+        {trailing}
+      </div>
+      <div className={cn(sidebar && "grid min-w-0 gap-3 pt-3 lg:grid-cols-[13rem_minmax(0,1fr)]")}>
+        {sidebar}
+        <div className="min-w-0">
       {tabs.map((tab, index) => (
         <div
           key={tab.id}
@@ -100,11 +113,13 @@ export function ContentTabs({
           aria-labelledby={prefix + "-tab-" + index}
           tabIndex={index === active ? 0 : -1}
           hidden={index !== active}
-          className="min-w-0 pt-4 v7-focus-unbordered"
+          className={cn("min-w-0 v7-focus-unbordered", !sidebar && "pt-4")}
         >
           {tab.content}
         </div>
       ))}
+        </div>
+      </div>
     </div>
   );
 }
