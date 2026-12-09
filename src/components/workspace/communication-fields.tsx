@@ -134,20 +134,22 @@ export function MessageComposer({
             type="submit"
             size={reply && state.kind !== "failed" ? "icon" : "default"}
             aria-label={
-              state.kind === "failed" ? "Retry send" : state.kind === "sending" ? strings.communication.sending : sendLabel
+              state.kind === "failed"
+                ? "Retry send"
+                : state.kind === "sending"
+                  ? strings.communication.sending
+                  : sendLabel
             }
             title={reply && state.kind === "editing" ? sendLabel : undefined}
             disabled={locked || !canSend || !value.body.trim()}
             loading={state.kind === "sending"}
             loadingLabel={reply ? undefined : strings.communication.sending}
           >
-            {state.kind === "failed" ? (
-              "Retry send"
-            ) : reply ? (
-              state.kind !== "sending" && <ArrowUp aria-hidden="true" />
-            ) : (
-              sendLabel
-            )}
+            {state.kind === "failed"
+              ? "Retry send"
+              : reply
+                ? state.kind !== "sending" && <ArrowUp aria-hidden="true" />
+                : sendLabel}
           </Button>
         </ActionFooter>
       </div>
