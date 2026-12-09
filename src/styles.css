@@ -157,6 +157,8 @@
   --type-section-line: 1.15;
   --type-subheading-size: 1rem;
   --type-subheading-line: 1.5;
+  --type-label-size: 0.875rem;
+  --type-label-line: 1.25rem;
   --type-body-size: 0.875rem;
   --type-body-line: 1.5;
   --type-reading-size: 1rem;
@@ -845,15 +847,6 @@ body {
   text-transform: uppercase;
   color: var(--eyebrow-color);
 }
-.can-page-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: var(--type-page-size);
-  line-height: var(--type-page-line);
-  letter-spacing: -0.01em;
-  color: var(--foreground);
-  text-wrap: balance;
-}
 .can-workspace-header[data-appearance="dashboard"] :is(.can-eyebrow, .can-page-title) {
   color: var(--primary-foreground);
 }
@@ -913,11 +906,6 @@ body {
   .can-home-hero[data-wallpaper="true"] {
     background-image: none;
   }
-}
-.can-page-title[data-variant="record"] {
-  font-size: var(--type-record-size);
-  line-height: var(--type-record-line);
-  letter-spacing: 0;
 }
 /* Route-arrival focus is on a non-interactive heading, not an action. */
 .can-page-title[data-arrival-focus][tabindex="-1"]:focus {
@@ -1211,13 +1199,24 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.v7-type[data-type="page"] {
+.can-page-title,
+.v7-type[data-type="page"],
+.v7-type[data-type="record"] {
   font-family: var(--font-serif);
   font-size: var(--type-page-size);
   line-height: var(--type-page-line);
   font-weight: 400;
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+.can-page-title {
+  color: var(--foreground);
+}
+.can-page-title[data-variant="record"],
+.v7-type[data-type="record"] {
+  font-size: var(--type-record-size);
+  line-height: var(--type-record-line);
+  letter-spacing: 0;
 }
 .v7-type[data-type="section"] {
   font-family: var(--font-serif);
@@ -1230,6 +1229,12 @@ body {
   font-size: var(--type-subheading-size);
   line-height: var(--type-subheading-line);
   font-weight: 600;
+}
+.v7-type[data-type="label"] {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: 500;
 }
 .v7-type[data-type="body"] {
   font-family: var(--font-sans);
