@@ -160,7 +160,9 @@ export const ApplicantRecord: Story = {
     await expect(eyebrow).toHaveClass("sr-only");
     const subtitle = canvas.getByText("Valor Academy · Grade 9 · Application submitted October 29");
     const edge = getComputedStyle(heading).direction === "rtl" ? "right" : "left";
-    await expect(Math.abs(heading.getBoundingClientRect()[edge] - subtitle.getBoundingClientRect()[edge])).toBeLessThan(1);
+    await expect(Math.abs(heading.getBoundingClientRect()[edge] - subtitle.getBoundingClientRect()[edge])).toBeLessThan(
+      1,
+    );
     await expect(heading).toHaveFocus();
     const style = heading.ownerDocument.defaultView!.getComputedStyle(heading);
     await expect(style.outlineStyle).toBe("none");
