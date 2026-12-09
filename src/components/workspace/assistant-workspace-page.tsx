@@ -301,7 +301,7 @@ function AssistantConversation({
   const toolbar = (
     <header className="shrink-0 border-b border-border px-3 py-2">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
-        <Typography as={mode === "panel" ? "h2" : "h1"} id={titleId} variant="section" tabIndex={-1}>
+        <Typography as={mode === "panel" ? "h2" : "h1"} id={titleId} variant="subheading" tabIndex={-1}>
           {title}
         </Typography>
         <Inline gap="none">
@@ -375,7 +375,7 @@ function AssistantConversation({
           )}
         </Inline>
       </div>
-      <Typography as="p" variant="caption" tone="muted" className="break-words">
+      <Typography as="p" variant="caption" tone="muted" className="break-words leading-tight">
         {context}
       </Typography>
     </header>
@@ -449,7 +449,7 @@ function AssistantConversation({
           <div className="shrink-0 px-3 pb-3">
             <div className="mx-auto max-w-3xl">
               <form
-                className="border border-input bg-card"
+                className="rounded-lg border border-input bg-card"
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (draft.trim()) {
@@ -470,7 +470,7 @@ function AssistantConversation({
                   value={draft}
                   onChange={(event) => onDraftChange(event.target.value)}
                   maxLength={4000}
-                  className="min-h-16 resize-none border-0"
+                  className="min-h-12 resize-none border-0"
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                       event.preventDefault();
@@ -506,7 +506,7 @@ function AssistantConversation({
                   </Tooltip>
                 </div>
               </form>
-              <Typography as="p" variant="caption" tone="muted" className="mt-2 text-center">
+              <Typography as="p" variant="caption" tone="muted" className="mt-1 text-center">
                 {boundary}
               </Typography>
             </div>
