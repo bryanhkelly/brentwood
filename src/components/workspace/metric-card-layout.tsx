@@ -33,13 +33,10 @@ export function MetricCardLayout({
   const Comp = asChild ? Slot : "div";
   const content = (
     <>
-      <Typography variant="body" className="block font-medium">
+      <Typography variant="label" className="block">
         {label}
       </Typography>
-      <Typography
-        variant="metric"
-        className={cn("mt-2 block tabular-nums", emphasis === "hero" && "text-3xl sm:text-4xl")}
-      >
+      <Typography variant="metric" className="mt-2 block">
         {value}
       </Typography>
       {details}
@@ -90,7 +87,11 @@ export function MetricComparisonLabel({
     attention: "text-warning",
     danger: "text-danger",
   } as const;
-  return <span className={cn("mt-2 block text-xs font-medium", tones[tone])}>{label}</span>;
+  return (
+    <Typography variant="caption" tone="inherit" weight="medium" className={cn("mt-2 block", tones[tone])}>
+      {label}
+    </Typography>
+  );
 }
 
 /** Plain caller-provided operational values, without report formatting dependencies. */

@@ -19,7 +19,7 @@ export function Typography({
   variant?: TypographyRole;
   tone?: "default" | "muted" | "inherit";
   /** Emphasize text without changing its semantic size or heading level. */
-  weight?: "normal" | "strong";
+  weight?: "normal" | "medium" | "strong";
   children?: ReactNode;
 }) {
   return (
@@ -27,7 +27,7 @@ export function Typography({
       {...props}
       data-type={visualRole}
       data-tone={tone}
-      data-weight={weight === "strong" ? "strong" : undefined}
+      data-weight={weight === "normal" ? undefined : weight}
       className={cn("v7-type", className)}
     >
       {children}
