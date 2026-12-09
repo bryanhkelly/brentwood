@@ -216,7 +216,7 @@ export function VirtualMeeting({
   const stage = (
     <Stack>
       <Notice tone="info">
-        Simulation only. Controls change this local demonstration; no device access, recording, actual attendance, or
+        Device access, recording, attendance tracking and
         messages to real people.
       </Notice>
       {phase === "lobby" ? (
@@ -373,7 +373,7 @@ export function VirtualMeeting({
         header={
           <PageHeader
             title={title}
-            subtitle="Fictional interactive meeting · no live audio or video"
+            subtitle="No live audio or video"
             actions={
               <Button variant="outline" onClick={onReturn}>
                 Return to workspace
