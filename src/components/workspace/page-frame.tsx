@@ -42,10 +42,17 @@ export function PageEyebrow({ className, ...props }: React.ComponentProps<"p">) 
   return <p {...props} className={cn("can-eyebrow", className)} />;
 }
 
-export function PageTitle({ className, ...props }: React.ComponentProps<"h1">) {
+export function PageTitle({ className, tabIndex = -1, ...props }: React.ComponentProps<"h1">) {
   // Content arrives through props.children.
   // eslint-disable-next-line jsx-a11y/heading-has-content
-  return <h1 {...props} className={cn("can-page-title", className)} />;
+  return (
+    <h1
+      {...props}
+      tabIndex={tabIndex}
+      data-arrival-focus={tabIndex === -1 ? "" : undefined}
+      className={cn("can-page-title", className)}
+    />
+  );
 }
 
 export function PageHeader({
