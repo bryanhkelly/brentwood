@@ -141,6 +141,18 @@ jobs:
         env:
           BRENTWOOD_REVIEW_CASES: enrollment-applications,enrollment-application-review,enrollment-placements,enrollment-waitlist,enrollment-capacity,enrollment-history,registration-adult,registration-family,registration-waitlist,registration-held-seat,registration-confirmed
           BRENTWOOD_REVIEW_WIDTHS: "1440"
+      - name: Capture canonical card review matrix
+        run: npm run review:foundation
+        env:
+          BRENTWOOD_CARD_REVIEW: "1"
+          BRENTWOOD_REVIEW_CASES: canonical-card-matrix,card-collection-arrangements,card-narrow-container
+          BRENTWOOD_REVIEW_WIDTHS: "320,390,430,768,1024,1280,1440,1920,2560"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: card-review-png
+          path: artifacts/card-review/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

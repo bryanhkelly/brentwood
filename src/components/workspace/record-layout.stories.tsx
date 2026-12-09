@@ -582,8 +582,9 @@ export const CollectionArrangements: Story = {
                 key={role}
                 name={role + " with an intentionally long display name"}
                 roles={[role]}
+                size="sm"
                 meta={arrangement === "ranked" ? "Rank " + (index + 1) : undefined}
-                actions={<Button size="sm">View profile</Button>}
+                actions={<Button size="sm" aria-label={"View profile of " + role}>View profile</Button>}
               />
             ))}
           </CardCollection>
@@ -601,8 +602,23 @@ export const CollectionArrangements: Story = {
     for (const collection of collections) {
       await expect(collection.querySelectorAll("[data-entity-card]")).toHaveLength(5);
       await expect(collection.querySelector("a a, a button")).toBeNull();
+      const arrangement = collection.getAttribute("data-card-arrangement");
+      const cards = [...collection.querySelectorAll("[data-entity-card]")];
       if (collection !== shelf) {
         await expect(collection.scrollWidth).toBeLessThanOrEqual(collection.clientWidth + 1);
+      } else if (collection.clientWidth < 600) {
+        await expect(collection.scrollWidth).toBeGreaterThan(collection.clientWidth);
+      }
+      if (arrangement === "featured") {
+        await expect(cards[0].getBoundingClientRect().width).toBeGreaterThanOrEqual(collection.clientWidth - 1);
+      }
+      if (arrangement === "list" || arrangement === "ranked") {
+        for (const card of cards) {
+          await expect(card.getBoundingClientRect().width).toBeGreaterThanOrEqual(collection.clientWidth - 1);
+        }
+      }
+      if (arrangement === "bounded") {
+        await expect(cards[0].getBoundingClientRect().width).toBeLessThanOrEqual(224);
       }
     }
   },

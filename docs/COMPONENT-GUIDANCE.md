@@ -73,3 +73,5 @@ Account identity, integration connection, external session and detailed learning
 Dashboard media tiles share card surface, spacing and footer geometry while retaining their image overlay. The boundary checker inventories named card functions across production components and reference routes, emits card-conformance.json and rejects missing canonical delegation. This is a structural guard, not proof of visual conformance or detection of every anonymous card.
 
 The card audit also inventories anonymous bordered card-colored surfaces and panel-tone Surface usages in card-surface-candidates.json for explicit semantic review. Candidates are not automatically violations: form sections, reporting panels and other non-card regions must be distinguished from record cards.
+
+The CARD-CLOSURE review matrix deliberately extends the existing capture set for canonical card shapes, arrangements and narrow-container behavior. CI preserves the rendered card review artifact at 320, 390, 430, 768, 1024, 1280, 1440, 1920 and 2560 CSS pixels; these captures are evidence, not visual approval.
