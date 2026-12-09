@@ -13,6 +13,7 @@ import { EmptyState } from "./empty-state";
 import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-workspace";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
+import { BackNavigation } from "./page-navigation";
 import { QueryState } from "./query-state";
 import { RecordAttribution, RecordFacts, type RecordFact } from "./record-layout";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
@@ -102,19 +103,17 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
   }, [props.selected, props.mobileMode, detail]);
   const ready = props.threads.kind === "ready";
   const back = (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label="Back to conversations"
-      className="shrink-0 md:hidden"
-      onClick={() => {
-        focusIntent.current = "list";
-        lastSelection.current = props.selected;
-        props.onBack();
-      }}
-    >
-      <ProductIcon name="back" />
-    </Button>
+    <div className="shrink-0 md:hidden">
+      <BackNavigation
+        label="Back to conversations"
+        presentation="icon"
+        onBack={() => {
+          focusIntent.current = "list";
+          lastSelection.current = props.selected;
+          props.onBack();
+        }}
+      />
+    </div>
   );
   return (
     <PageFrame width="dashboard" id="main-content" aria-labelledby={titleId}>
@@ -282,7 +281,11 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                 </Stack>
                               </Inline>
                             </div>
-                            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-2">
+                            <section
+                              aria-label="Conversation content"
+                              tabIndex={0}
+                              className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-2 v7-focus-boundary"
+                            >
                               {detail.subject && detail.subject !== detail.title && (
                                 <Typography as="h3" variant="subheading">
                                   {detail.subject}
@@ -312,7 +315,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                 attachmentActions={props.attachmentActions}
                               />
                               {detail.messageControls}
-                            </div>
+                            </section>
                             {detail.composer && (
                               <div className="shrink-0 border-t border-border bg-card pt-2">
                                 <MessageComposer compact {...detail.composer} />
