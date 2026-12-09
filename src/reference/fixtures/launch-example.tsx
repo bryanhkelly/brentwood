@@ -246,7 +246,7 @@ export function LaunchExample({
             {requireAuthorization && (
               <Panel
                 title="Operating authorization"
-                description="Independent fictional authorization based on the current qualification and reviewed evidence."
+                description="Independent authorization based on the current qualification and reviewed evidence."
               >
                 <Stack>
                   <RecordFacts
@@ -471,7 +471,7 @@ export function LaunchExample({
           </Stack>
         ),
       }}
-      footnote="Reference demo only. All site, website, preparation and enrollment records are fictional and browser-local."
+      footnote="Review all readiness requirements before opening enrollment."
     />
   );
 }
