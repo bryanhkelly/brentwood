@@ -62,7 +62,8 @@ export function MasterDetailWorkspace({
         className={cn(
           "grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]",
           navigation && "lg:grid-cols-[minmax(10rem,13rem)_minmax(17rem,22rem)_minmax(0,1fr)]",
-          presentation === "conversation" && "min-h-[65dvh] md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
+          presentation === "conversation" &&
+            "md:h-[75dvh] md:min-h-0 md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
         )}
       >
         {navigation && (
@@ -81,7 +82,7 @@ export function MasterDetailWorkspace({
           className={cn(
             "min-w-0 border-b border-border md:block md:border-b-0 md:border-e",
             mobileMode === "detail" && "hidden",
-            presentation === "conversation" && "md:max-h-[75dvh] md:overflow-y-auto",
+            presentation === "conversation" && "md:min-h-0 md:overflow-y-auto",
           )}
         >
           {list}
@@ -91,7 +92,8 @@ export function MasterDetailWorkspace({
           className={cn(
             "min-w-0 md:block",
             mobileMode === "list" && "hidden",
-            presentation === "conversation" && "md:max-h-[75dvh] md:overflow-y-auto",
+            presentation === "conversation" &&
+              "h-[max(20rem,calc(100dvh-var(--product-header-height,0px)-var(--conversation-bottom-reserve,0px)-3rem))] md:h-full md:min-h-0 md:overflow-hidden",
           )}
         >
           {detail}
