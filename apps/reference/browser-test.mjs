@@ -204,7 +204,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByLabel("Access code").fill("111111");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByText("Use the fictional access code 000000.", { exact: true }).waitFor();
+  await page.getByText("Enter access code 000000.", { exact: true }).waitFor();
   await page.getByLabel("Access code").fill("000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
@@ -551,7 +551,7 @@ try {
     .getByRole("dialog", { name: "Confirm proposed action" })
     .getByRole("button", { name: "Confirm action" })
     .click();
-  await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).waitFor();
+  await page.getByText(/Morgan Chen was enrolled in the program/).waitFor();
   await verifySurface("ask-panel");
   await page.setViewportSize({ width: 320, height: 900 });
   await verifySurface("ask-panel-mobile");
@@ -625,7 +625,7 @@ try {
   await page.getByRole("textbox", { name: "Message Ask" }).waitFor({ state: "hidden" });
   await page.reload();
   await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).waitFor();
+  await page.getByText(/Morgan Chen was enrolled in the program/).waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("textbox", { name: "Message Ask" }).waitFor({ state: "hidden" });
   await page.goto(origin + "/#/assistant");
@@ -637,7 +637,7 @@ try {
   await page.getByRole("table", { name: "Roster" }).getByText("Morgan Chen", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   await page.getByRole("heading", { name: "What can I help you with?", exact: true }).waitFor();
-  assert.equal(await page.getByText(/Morgan Chen was enrolled in the fictional pilot/).count(), 0);
+  assert.equal(await page.getByText(/Morgan Chen was enrolled in the program/).count(), 0);
   const rosterOrigin = page.url();
   await page.getByRole("button", { name: "Open full Ask workspace", exact: true }).click();
   await page.getByRole("heading", { name: "Ask", exact: true, level: 1 }).waitFor();
@@ -1651,15 +1651,15 @@ try {
   await page
     .getByRole("textbox", { name: /^Qualification review note/ })
     .fill("Fictional evidence verified for this demonstration.");
-  await page.getByRole("button", { name: "Record demo readiness recommendation" }).click();
-  await page.getByText("Demo review ready", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Record readiness recommendation" }).click();
+  await page.getByText("Review ready", { exact: true }).waitFor();
   await page.reload();
   await stages.getByRole("button", { name: "Prepare", exact: true }).click();
   assert.equal(await page.getByRole("textbox", { name: "Room or learning space" }).inputValue(), "Room A");
   assert.equal(await page.getByRole("combobox", { name: /Dec 1 · Source evaluation space/ }).inputValue(), "room-1");
   assert.equal(await page.getByLabel(/^Digital evidence date/).inputValue(), "2026-12-09");
   assert.equal(await page.getByLabel(/^Digital evidence start time/).inputValue(), "14:30");
-  await page.getByText("Demo review ready", { exact: true }).waitFor();
+  await page.getByText("Review ready", { exact: true }).waitFor();
   for (const title of [
     "Program Catalog",
     "Facilities & Resources",
@@ -1933,7 +1933,7 @@ try {
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
   await page.goto(origin + "/#/teaching");
   await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
-  await page.getByLabel("Demo identity").selectOption("teaching");
+  await page.getByLabel("Account").selectOption("teaching");
   await page.getByLabel("Access code").fill("000000");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
@@ -2269,9 +2269,9 @@ try {
   await page.getByRole("button", { name: "Issue completion achievement" }).click();
   await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
   await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
-  await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
+  await page.getByText("Noncredit ministry certificate", { exact: true }).waitFor();
   await page.reload();
-  await page.getByText("Fictional noncredit ministry certificate", { exact: true }).waitFor();
+  await page.getByText("Noncredit ministry certificate", { exact: true }).waitFor();
   await page.goto(origin + "/#/completion/network-local");
   assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
   await page.goto(origin + "/#/learning/classes/network-local");
@@ -2316,7 +2316,7 @@ try {
   await page.goto(origin + "/#/organizations/secondary-academy");
   await page.getByRole("link", { name: "Organization reporting", exact: true }).click();
   await page
-    .getByText("Grades 6–12 Academy · fictional records · Current reference snapshot", { exact: true })
+    .getByText("Grades 6–12 Academy · Current reference snapshot", { exact: true })
     .waitFor();
   await page.reload();
   await page.getByRole("link", { name: "Organization profile", exact: true }).waitFor();
@@ -2324,7 +2324,7 @@ try {
   await page.getByRole("link", { name: "Regional Jurisdiction", exact: true }).click();
   await page.getByRole("link", { name: "Local Congregation", exact: true }).click();
   await page
-    .getByText("Local Congregation · fictional records · Current reference snapshot", { exact: true })
+    .getByText("Local Congregation · Current reference snapshot", { exact: true })
     .waitFor();
   // Conference actions are shared across guardian and teacher workspaces.
   await page.goto(origin + "/#/family");
