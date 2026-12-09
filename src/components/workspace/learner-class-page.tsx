@@ -322,7 +322,7 @@ export function LearnerClassPage({
             data-mini-player={pinned ? "true" : undefined}
             className={
               pinned
-                ? "fixed bottom-4 end-4 z-40 w-[min(22rem,calc(100vw-2rem))] border border-border bg-card shadow-lg"
+                ? "fixed bottom-[calc(1rem+var(--conversation-bottom-reserve,0px))] end-4 z-40 w-[min(22rem,calc(100vw-2rem))] border border-border bg-card shadow-lg"
                 : undefined
             }
           >
@@ -428,7 +428,7 @@ export function LearnerClassPage({
       ) : state.kind === "restricted" ? (
         <Notice tone="attention">{state.message}</Notice>
       ) : (
-        <Stack gap="relaxed" className="mt-6">
+        <Stack gap="relaxed" className="mt-3 sm:mt-6">
           <div
             className={
               hasTools && toolsVisible
