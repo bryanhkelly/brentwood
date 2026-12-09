@@ -88,7 +88,8 @@ export function MyLearningPage({
         {(["all", "active", "completed"] as const).map((value) => (
           <Button
             key={value}
-            variant={filter === value ? undefined : "outline"}
+            variant={filter === value ? "selection-chip-selected" : "selection-chip"}
+            size="chip-standard"
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
           >
@@ -136,9 +137,9 @@ export function MyLearningPage({
             { label: "In progress", value: active.length },
             { label: "Completed", value: completed.length },
           ].map((metric) => (
-            <Surface key={metric.label} tone="panel" padding="relaxed">
-              <Stack>
-                <Typography as="h2" variant="subheading">
+            <Surface key={metric.label} tone="panel" padding="standard">
+              <Stack gap="compact">
+                <Typography as="p" variant="metric">
                   {metric.value}
                 </Typography>
                 <Typography as="p" tone="muted">
@@ -157,7 +158,6 @@ export function MyLearningPage({
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        eyebrow="Learning"
         title="My Learning"
         subtitle={
           learnerName
@@ -166,7 +166,7 @@ export function MyLearningPage({
         }
         actions={actions}
       />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="relaxed" className="mt-3 sm:mt-6">
         {relatedNavigation}
         {sections && !loading && !error ? (
           <ContentTabs
