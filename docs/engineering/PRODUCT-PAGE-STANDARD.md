@@ -26,6 +26,22 @@ Professional portfolio previews use the shared rich EntityCard in an adaptive gr
 
 Use one PersonProfilePage composition for all authorized person identities. Show a real owner-supplied photo when available, otherwise initials, with name, role or context, readable biography and explicitly authorized connections. Person identity, account security, relationships, professional background, qualifications and published faculty biographies remain separate projections. Do not show hidden fields merely because a role is selected; omit unauthorized tabs and commands entirely. Professional edits create private versions; publication and consent require independent actions and verified state. Keep the account access and security pages separate. For launch faculty and class instructor views reuse the authorized published professional snapshot, not an unsaved draft.
 
+## Profile information completeness
+
+A profile is a decision-support destination, not a directory row expanded into a page. Use the existing record header, rich EntityCard, RecordFacts, panels, tabs and contextual rail. Prioritize narrative, relevant actions and independent relationship destinations before administrative detail.
+
+Target coverage, subject to authorization and actual published data:
+
+- Faculty and professional: biography, teaching philosophy, expertise, experience, education, qualifications, published work, teaching portfolio, affiliations and availability.
+- Class and workshop: audience, objectives, outline, preparation, schedule, delivery, fees, enrollment and completion requirements, instructor, provider, programs and related learning.
+- Course and curriculum: objectives, units, authors, resources, estimated duration, assessment, version and licensing.
+- Program: purpose, pathway, classes, faculty, formats, eligibility, completion, credentials, outcomes and provider.
+- Institution and site: mission, history, leadership, faculty, programs, classes, locations, facilities, accessibility, hours, contact, announcements and events. Distinguish site-specific facts from provider information.
+- Event and study group: purpose, agenda, host or facilitator, schedule, venue, participation, resources and associated learning.
+- Learner and guardian: authorized progress, history, goals, interests, achievements, credentials, relationships and appropriate actions. Not a public social profile by default.
+
+Do not invent qualifications, ratings, hours, availability, affiliations, outcomes, contact details or credentials. Keep reference editorial fixtures explicitly fictional. Rich portfolio cards can include supplied artwork, description and facts independently of navigation authority. Published class topics are not automatically objectives or sessions. Track missing fields and owner dependencies before acceptance.
+
 ## Administrative records
 
 Use the shared record header, overview facts, controlled content tabs and named related collections for organization, deployment and native Class records. A missing collection is not an authorized empty result. Preserve read and command permissions per collection and per row; caller-owned pagination, pending states and related actions remain independent. Use recognizable names, avatars for people and authorized record navigation. Do not infer publication, placement, attendance, credentials or access from a displayed record. Lifecycle forms and credential commands require their own complete contracts and verification.

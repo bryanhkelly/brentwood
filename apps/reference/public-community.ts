@@ -21,6 +21,7 @@ const faculty = [
     biography:
       "Illustrative instructor for the SHCU demonstration, helping adult learners build confidence with everyday technology.",
     expertise: ["Digital literacy", "AI foundations"],
+    teachingApproach: "Guided demonstrations, practical exercises and time to review unfamiliar concepts.",
     offeringIds: ["demo-shcu-digital"],
   },
   {
@@ -32,6 +33,7 @@ const faculty = [
     biography:
       "Fictional reference educator who introduces adults to everyday financial concepts and questions to consider when planning retirement.",
     expertise: ["Financial literacy", "Retirement education"],
+    teachingApproach: "Plain-language explanations, practical examples and questions to discuss with qualified advisers.",
     offeringIds: ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
   },
   {
@@ -42,6 +44,7 @@ const faculty = [
     role: "Digital literacy educator",
     biography: "Fictional reference educator focused on approachable technology learning and online safety for adults.",
     expertise: ["Digital literacy", "Online safety"],
+    teachingApproach: "Step-by-step demonstrations and practice with familiar everyday technology.",
     offeringIds: ["demo-technology", "demo-online-safety"],
   },
   {
@@ -53,6 +56,7 @@ const faculty = [
     biography:
       "Fictional reference educator who helps adults explore general health education and community resources.",
     expertise: ["Community health education", "Community resources"],
+    teachingApproach: "Accessible group learning about general health education and community resources.",
     offeringIds: ["demo-community"],
   },
 ] as const;
@@ -141,6 +145,55 @@ export function publicOfferingRelationships(id: string) {
     faculty: faculty.filter((item) => publicFaculty(item.id)?.offerings.some((entry) => entry.id === id)),
     programs: programs.filter((item) => publicProgram(item.id)?.offerings.some((entry) => entry.id === id)),
   };
+}
+
+/** Illustrative public editorial copy, not operational enrollment rules. */
+const offeringEditorial: Readonly<
+  Record<string, { overview: string; audience: string; objectives: readonly string[]; preparation: string }>
+> = {
+  "demo-shcu-digital": {
+    overview:
+      "Explore everyday digital tools and the foundations of artificial intelligence through guided examples and practical application.",
+    audience: "Adults exploring digital skills and introductory AI.",
+    objectives: [
+      "Recognize common digital tools and their uses.",
+      "Describe basic AI concepts in everyday language.",
+      "Practice applying a digital or AI tool to a familiar task.",
+      "Review responsible use and identify a next learning step.",
+    ],
+    preparation: "Review any joining or device instructions provided by the institution before attending.",
+  },
+  "demo-ira-rollovers": {
+    overview: "An introductory educational workshop about retirement account rollover options.",
+    audience: "Adults interested in understanding retirement account options.",
+    objectives: [
+      "Recognize common rollover and transfer concepts.",
+      "Identify questions about costs, timing and account rules to discuss with a qualified adviser.",
+    ],
+    preparation: "Bring general questions, not personal account numbers or financial documents.",
+  },
+  "demo-online-safety": {
+    overview: "Practice spotting suspicious messages and making safer choices when using everyday digital services.",
+    audience: "Adults who want to build confidence with online safety.",
+    objectives: [
+      "Recognize common warning signs in suspicious messages.",
+      "Practice checking a message before responding or opening a link.",
+    ],
+    preparation: "Use fictional examples; do not bring passwords or private messages.",
+  },
+  "demo-technology": {
+    overview: "Build everyday digital confidence through six introductory sessions and guided practice.",
+    audience: "Older adults interested in using technology for everyday tasks.",
+    objectives: [
+      "Practice common device, internet and email tasks.",
+      "Explore video calls and safer online habits.",
+    ],
+    preparation: "Check the provider's device and joining instructions before attending.",
+  },
+};
+
+export function publicOfferingEditorial(id: string) {
+  return publicLearningOffering(id) ? offeringEditorial[id] : undefined;
 }
 
 /** Search only offering metadata and explicitly public educator and program relationships. */

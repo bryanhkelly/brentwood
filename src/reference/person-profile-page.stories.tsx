@@ -127,7 +127,14 @@ const demoInstructor: PersonProfileData = {
     { label: "Response time", value: "Typically within 3 hours" },
   ],
   portfolio: [
-    { id: "logic", title: "Logic II", detail: "Propositional and modal logic · Instructor-led", openAllowed: true },
+    {
+      id: "logic",
+      title: "Logic II",
+      detail: "Instructor-led",
+      description: "Propositional and modal logic through guided reasoning exercises.",
+      facts: [{ label: "Format", value: "Discussion and practice" }],
+      openAllowed: true,
+    },
     { id: "rhetoric", title: "Rhetoric seminar", detail: "Classical persuasion · Instructor-led", href: "#restricted" },
     { id: "composition", title: "Composition workshop", openAllowed: true, href: "#composition" },
   ],
@@ -164,6 +171,8 @@ export const InstructorPortfolio: Story = {
     await expect(canvas.getByText("96", { exact: true })).toBeVisible();
     const portfolio = within(canvas.getByRole("region", { name: "Teaching and learning portfolio" }));
     await expect(portfolio.getAllByRole("article")).toHaveLength(3);
+    await expect(portfolio.getByText("Propositional and modal logic through guided reasoning exercises.")).toBeVisible();
+    await expect(portfolio.getByText("Discussion and practice")).toBeVisible();
     await expect(portfolio.getByRole("link", { name: "Composition workshop" })).toHaveAttribute("href", "#composition");
     await expect(portfolio.queryByRole("link", { name: "Rhetoric seminar" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Schedule meeting" }));

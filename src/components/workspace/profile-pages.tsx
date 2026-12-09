@@ -23,7 +23,16 @@ export type PersonProfileData = {
   facts?: readonly RecordFact[];
   summary?: readonly { id: string; label: string; value: string; detail?: string }[];
   background?: readonly RecordFact[];
-  portfolio?: readonly { id: string; title: string; detail?: string; openAllowed?: boolean; href?: string }[];
+  portfolio?: readonly {
+    id: string;
+    title: string;
+    detail?: string;
+    description?: string;
+    imageSrc?: string;
+    facts?: readonly RecordFact[];
+    openAllowed?: boolean;
+    href?: string;
+  }[];
   biography?: string;
   expertise?: readonly string[];
   connections?: readonly { id: string; name: string; detail: string; photoSrc?: string }[];
@@ -112,6 +121,9 @@ export function PersonProfilePage({
                 key={item.id}
                 presentation="rich"
                 title={item.title}
+                subtitle={item.description ? item.detail : undefined}
+                leading={item.imageSrc && <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" />}
+                facts={item.facts}
                 href={item.openAllowed ? item.href : undefined}
                 actions={
                   item.openAllowed && !item.href && onOpenPortfolioItem ? (
@@ -121,7 +133,7 @@ export function PersonProfilePage({
                   ) : undefined
                 }
               >
-                {item.detail}
+                {item.description ?? item.detail}
               </EntityCard>
             ))}
           </Grid>

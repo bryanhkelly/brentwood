@@ -60,6 +60,7 @@ import {
   publicFacultyHref,
   publicProgram,
   publicOfferingRelationships,
+  publicOfferingEditorial,
   publicOfferingSearchText,
   relatedPublicOfferings,
 } from "./public-community";
@@ -468,6 +469,7 @@ export function PublicLearningDetails({
   const relationships = publicOfferingRelationships(offering.id);
   const attribution = offeringAttribution(offering, website);
   const related = relatedPublicOfferings(offering.id);
+  const editorial = publicOfferingEditorial(offering.id);
   const date = offering.schedule ? communityDateLabel(offering.schedule.date, "long") : undefined;
   const timeLabel = offering.schedule ? communityTimeRange(offering.schedule.start, offering.schedule.end) : undefined;
   const isWorkshop = offering.experienceProfile === "community-workshop";
@@ -498,29 +500,48 @@ export function PublicLearningDetails({
           main={
             <Stack gap="relaxed">
               <Panel title="About this class">
-                <Stack gap="relaxed">
+                <Stack>
                   <Typography as="p" variant="reading">
-                    {offering.description}
+                    {editorial?.overview ?? offering.description}
                   </Typography>
-                  <Stack gap="compact">
-                    <Typography as="h3" variant="subheading">
-                      What you'll learn
-                    </Typography>
-                    <Stack gap="compact" role="list">
-                      {offering.lessons.map((lesson) => (
-                        <Inline key={lesson} align="start" role="listitem">
-                          <ProductIcon name="class" size="compact" />
-                          <Typography as="span">{lesson}</Typography>
-                        </Inline>
-                      ))}
-                    </Stack>
-                  </Stack>
-                  <Typography as="p" tone="muted" variant="caption">
-                    {isWorkshop ? "Community workshop" : "Community learning class"} · {offering.lessons.length}{" "}
-                    {offering.lessons.length === 1 ? "topic" : "topics"}
-                  </Typography>
+                  <RecordFacts
+                    items={[
+                      { label: "Learning experience", value: isWorkshop ? "Community workshop" : "Learning class" },
+                      { label: "Topics", value: String(offering.lessons.length) },
+                      ...(editorial ? [{ label: "Who this is for", value: editorial.audience }] : []),
+                    ]}
+                  />
                 </Stack>
               </Panel>
+              {editorial && (
+                <Panel title="What you'll learn">
+                  <Stack role="list">
+                    {editorial.objectives.map((objective) => (
+                      <Inline key={objective} align="start" role="listitem" wrap={false}>
+                        <ProductIcon name="class" size="compact" />
+                        <Typography as="span">{objective}</Typography>
+                      </Inline>
+                    ))}
+                  </Stack>
+                </Panel>
+              )}
+              <Panel title="Class outline">
+                <Stack gap="compact" role="list">
+                  {offering.lessons.map((lesson, index) => (
+                    <Inline key={lesson} align="start" role="listitem" wrap={false}>
+                      <Typography as="span" tone="muted" variant="caption">
+                        {String(index + 1).padStart(2, "0")}
+                      </Typography>
+                      <Typography as="span">{lesson}</Typography>
+                    </Inline>
+                  ))}
+                </Stack>
+              </Panel>
+              {editorial && (
+                <Panel title="Before you attend">
+                  <Typography as="p">{editorial.preparation}</Typography>
+                </Panel>
+              )}
             </Stack>
           }
           rail={
@@ -541,6 +562,15 @@ export function PublicLearningDetails({
                     ...(timeLabel ? [{ label: "Time", value: timeLabel }] : []),
                     { label: "Where", value: <RecordAttribution {...attribution.site} /> },
                     { label: "Format", value: offering.delivery },
+                    {
+                      label: "Registration",
+                      value:
+                        offering.admission === "guardian"
+                          ? "Guardian consent required"
+                          : offering.admission === "application"
+                            ? "Application and review"
+                            : "Direct registration",
+                    },
                   ]}
                 />
                 <Inline>{registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}</Inline>
@@ -663,11 +693,7 @@ export function LearningCollections({
                   title={item.title}
                   meta={progress.total + (progress.total === 1 ? " class" : " classes")}
                   actions={
-                    <Button
-                      variant="outline"
-                      aria-label={"Explore " + item.title}
-                      onClick={() => setSelected(item.id)}
-                    >
+                    <Button variant="outline" aria-label={"Explore " + item.title} onClick={() => setSelected(item.id)}>
                       Explore
                     </Button>
                   }
@@ -753,6 +779,8 @@ export function PublicInstitutionProfile({
   const brand = site ? siteProfileBrand(site.id, website) : institutionProfileBrand(institution.id);
   const institutionBrand = institutionProfileBrand(institution.id);
   const offerings = site?.offerings ?? institution.offerings;
+  const formats = [...new Set(offerings.map((offering) => offering.delivery))];
+  const expertise = [...new Set(profile.faculty.flatMap((person) => [...person.expertise]))];
   const sites = [
     ...new Map(
       institution.offerings.flatMap((offering) => {
@@ -834,9 +862,19 @@ export function PublicInstitutionProfile({
           </Typography>
         )}
         <Typography as="p" variant="reading">
-          {brand.about ?? profile.editorial?.about ?? institution.kind}
+          {brand.about ??
+            (site
+              ? "Explore the public classes and learning opportunities at this reference learning site."
+              : (profile.editorial?.about ?? institution.kind))}
         </Typography>
-        {profile.editorial?.community && <Typography as="p">{profile.editorial.community}</Typography>}
+        {!site && profile.editorial?.community && <Typography as="p">{profile.editorial.community}</Typography>}
+        <RecordFacts
+          items={[
+            { label: "Learning formats", value: formats.join(" · ") },
+            ...(expertise.length ? [{ label: "Areas of learning", value: expertise.join(" · ") }] : []),
+            ...(!site ? [{ label: "Public learning sites", value: String(sites.length) }] : []),
+          ]}
+        />
       </Stack>
     </Panel>
   );
@@ -909,6 +947,7 @@ export function PublicInstitutionProfile({
             metadata={[
               { label: "Public classes", value: String(offerings.length) },
               { label: "Public programs", value: String(profile.programs.length) },
+              { label: "Published faculty", value: String(profile.faculty.length) },
             ]}
             actions={
               !site &&
@@ -938,14 +977,14 @@ export function PublicInstitutionProfile({
                   label: "Overview",
                   content: (
                     <Stack gap="relaxed">
+                      {about}
                       {learning}
-                      {news}
-                      {relationship}
                       {profile.programs.length > 0 && programsPanel}
                       {profile.faculty.length > 0 && facultyPanel}
                       {sitesPanel}
                       {profile.events.length > 0 && eventsPanel}
-                      {about}
+                      {news}
+                      {relationship}
                     </Stack>
                   ),
                 },
@@ -985,6 +1024,13 @@ export function PublicCommunityRelatedProfile({
   if (kind === "faculty") {
     const person = publicFaculty(id);
     if (!person) return <NotFoundPage message="Public faculty profile unavailable." onReturn={onReturn} />;
+    const programs = [
+      ...new Map(
+        person.offerings
+          .flatMap((offering) => publicOfferingRelationships(offering.id).programs)
+          .map((program) => [program.id, program] as const),
+      ).values(),
+    ];
     return (
       <PersonProfilePage
         eyebrow="Community learning / Faculty"
@@ -995,6 +1041,7 @@ export function PublicCommunityRelatedProfile({
             subtitle: person.role,
             biography: person.biography,
             expertise: person.expertise,
+            background: [{ label: "Teaching approach", value: person.teachingApproach }],
             headerMetadata: [
               {
                 label: "Institution",
@@ -1003,6 +1050,11 @@ export function PublicCommunityRelatedProfile({
             ],
             facts: [
               { label: "Profile", value: "Fictional reference educator" },
+              { label: "Public classes", value: String(person.offerings.length) },
+              {
+                label: "Teaching formats",
+                value: [...new Set(person.offerings.map((item) => item.delivery))].join(" · "),
+              },
               {
                 label: "Learning site",
                 value: <RecordAttribution name={person.site.name} href={"#/community/sites/" + person.site.id} />,
@@ -1012,11 +1064,31 @@ export function PublicCommunityRelatedProfile({
               id: offering.id,
               title: offering.title,
               detail: offering.delivery,
+              description: publicOfferingEditorial(offering.id)?.overview ?? offering.description,
+              imageSrc: offeringProfileBrand(offering).imageSrc,
+              facts: [
+                { label: "Topics", value: String(offering.lessons.length) },
+                {
+                  label: "Schedule",
+                  value: offering.schedule ? communityDateLabel(offering.schedule.date) : "Not published",
+                },
+              ],
               href: "#" + publicLearningPath(offering.id),
               openAllowed: true,
             })),
           },
         }}
+        rail={
+          programs.length > 0 && (
+            <Panel title="Related programs">
+              <Stack>
+                {programs.map((program) => (
+                  <CommunityProgramCard key={program.id} id={program.id} />
+                ))}
+              </Stack>
+            </Panel>
+          )
+        }
         breadcrumbs={<BackNavigation onBack={onReturn} />}
       />
     );
@@ -1049,6 +1121,12 @@ export function PublicCommunityRelatedProfile({
           ],
           facts: [
             { label: "Program", value: "Fictional reference program" },
+            { label: "Public classes", value: String(program.offerings.length) },
+            { label: "Faculty", value: String(program.faculty.length) },
+            {
+              label: "Learning formats",
+              value: [...new Set(program.offerings.map((item) => item.delivery))].join(" · "),
+            },
             {
               label: "Learning site",
               value: <RecordAttribution name={program.site.name} href={"#/community/sites/" + program.site.id} />,
@@ -1075,6 +1153,28 @@ export function PublicCommunityRelatedProfile({
           },
         },
       }}
+      overviewContent={
+        <Stack gap="relaxed">
+          {program.offerings.length > 0 && (
+            <Panel title="Explore the learning pathway">
+              <Grid columns={2}>
+                {program.offerings.map((offering) => (
+                  <LearningOfferingCard key={offering.id} offering={offering} />
+                ))}
+              </Grid>
+            </Panel>
+          )}
+          {program.faculty.length > 0 && (
+            <Panel title="Meet the faculty">
+              <Grid columns={2}>
+                {program.faculty.map((person) => (
+                  <CommunityFacultyCard key={person.id} id={person.id} />
+                ))}
+              </Grid>
+            </Panel>
+          )}
+        </Stack>
+      }
       breadcrumbs={<BackNavigation onBack={onReturn} />}
     />
   );

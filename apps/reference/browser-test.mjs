@@ -88,6 +88,12 @@ try {
   await page.getByRole("button", { name: "Back", exact: true }).waitFor();
   await page.getByRole("heading", { name: "About this class", exact: true }).waitFor();
   await page
+    .getByRole("region", { name: "What you'll learn", exact: true })
+    .getByText("Recognize common digital tools and their uses.")
+    .waitFor();
+  await page.getByRole("region", { name: "Class outline", exact: true }).getByText("AI basics", { exact: true }).waitFor();
+  await page.getByRole("region", { name: "Before you attend", exact: true }).waitFor();
+  await page
     .getByRole("complementary", { name: "Registration and schedule", exact: true })
     .getByText("Free", { exact: true })
     .waitFor();
@@ -108,11 +114,24 @@ try {
     .getByRole("link", { name: "South Hayward Community University", exact: true })
     .click();
   await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
+  await page
+    .getByRole("region", { name: "About this institution", exact: true })
+    .getByText("Areas of learning", { exact: true })
+    .waitFor();
   await verifySurface("public-shcu-institution", false);
   await page.getByRole("tab", { name: "Faculty", exact: true }).click();
   await page.getByRole("link", { name: /Maya Thompson/ }).click();
   await page.getByRole("heading", { name: "Maya Thompson", exact: true }).waitFor();
   await assertPageArrival();
+  await page.getByText("Guided demonstrations, practical exercises and time to review unfamiliar concepts.").waitFor();
+  await page
+    .getByRole("region", { name: "Teaching and learning portfolio", exact: true })
+    .getByText("Topics", { exact: true })
+    .waitFor();
+  await page
+    .getByRole("region", { name: "Related programs", exact: true })
+    .getByRole("link", { name: "Digital Confidence", exact: true })
+    .waitFor();
   await verifySurface("public-shcu-faculty", false);
   await page
     .locator("[data-record-presentation=profile]")
@@ -121,6 +140,14 @@ try {
   await page.getByRole("tab", { name: "Learning", exact: true }).click();
   await page.getByRole("link", { name: /Digital Confidence/ }).click();
   await page.getByRole("heading", { name: "Digital Confidence", exact: true }).waitFor();
+  await page
+    .getByRole("region", { name: "Explore the learning pathway", exact: true })
+    .getByRole("link", { name: "Digital Skills & AI Foundations", exact: true })
+    .waitFor();
+  await page
+    .getByRole("region", { name: "Meet the faculty", exact: true })
+    .getByRole("link", { name: "Maya Thompson", exact: true })
+    .waitFor();
   await verifySurface("public-shcu-program", false);
   await page
     .locator("[data-record-presentation=profile]")
