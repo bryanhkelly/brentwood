@@ -100,6 +100,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "aria-disabled"?: React.AriaAttributes["aria-disabled"];
         type?: React.ComponentProps<"button">["type"];
         disabled?: boolean;
+        href?: string;
+        role?: React.AriaRole;
+        onAuxClickCapture?: React.MouseEventHandler<HTMLElement>;
         "aria-busy"?: React.AriaAttributes["aria-busy"];
         onClickCapture?: React.MouseEventHandler<HTMLElement>;
       }>;
@@ -109,15 +112,20 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             disabled: Boolean(inactive),
           })
         : child;
+      const preventActivation: React.MouseEventHandler<HTMLElement> = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
       const guardedChild = inactive
         ? React.cloneElement(normalizedChild, {
+            // A native anchor without href cannot navigate through the context menu,
+            // middle click or browser shortcuts. Preserve its accessible link role.
+            ...(child.type === "a" ? { href: undefined, role: "link" as const } : {}),
             tabIndex: -1,
             "aria-disabled": true,
             "aria-busy": loading || normalizedChild.props["aria-busy"] || props["aria-busy"] || undefined,
-            onClickCapture: (event) => {
-              event.preventDefault();
-              event.stopPropagation();
-            },
+            onClickCapture: preventActivation,
+            onAuxClickCapture: preventActivation,
           })
         : normalizedChild;
       return (
@@ -125,17 +133,23 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           ref={ref}
           data-guidance-id={guidanceId}
           {...props}
-          className={cn(classes, inactive && "pointer-events-none")}
+          className={classes}
           aria-busy={loading || props["aria-busy"] || undefined}
           aria-disabled={inactive || props["aria-disabled"] || undefined}
           tabIndex={inactive ? -1 : props.tabIndex}
           onClickCapture={(event) => {
             if (inactive) {
-              event.preventDefault();
-              event.stopPropagation();
+              preventActivation(event);
               return;
             }
             props.onClickCapture?.(event as React.MouseEvent<HTMLButtonElement>);
+          }}
+          onAuxClickCapture={(event) => {
+            if (inactive) {
+              preventActivation(event);
+              return;
+            }
+            props.onAuxClickCapture?.(event as React.MouseEvent<HTMLButtonElement>);
           }}
         >
           {guardedChild}

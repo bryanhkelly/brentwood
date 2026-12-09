@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { logicalArrowKey } from "../../lib/direction";
 
-const focusable = "button:not(:disabled),a[href],[role='checkbox'],[role='radio'],select:not(:disabled)";
+const focusable = "button,a[href],[role='checkbox'],[role='radio'],select";
 const textEntry = "input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,[contenteditable='true']";
 
 /**
@@ -22,17 +22,20 @@ export function Toolbar({
   className?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const current = useRef(0);
-  const items = () =>
+  const current = useRef<HTMLElement | null>(null);
+  const controls = () =>
     Array.from(root.current?.querySelectorAll<HTMLElement>(focusable + "," + textEntry) ?? []).filter(
-      (item) => !item.closest("[hidden],[inert]"),
+      (item) => item.closest('[role="toolbar"]') === root.current,
     );
+  const available = (item: HTMLElement) =>
+    !item.matches(":disabled") && !item.closest("[hidden],[inert],[aria-disabled='true']");
+  const items = () => controls().filter(available);
   function sync() {
-    const all = items();
-    if (!all.length) return;
-    current.current = Math.min(current.current, all.length - 1);
-    all.forEach((item, index) => {
-      item.tabIndex = index === current.current ? 0 : -1;
+    const all = controls();
+    const enabled = all.filter(available);
+    if (!current.current || !enabled.includes(current.current)) current.current = enabled[0] ?? null;
+    all.forEach((item) => {
+      item.tabIndex = item === current.current ? 0 : -1;
     });
   }
   useEffect(() => {
@@ -44,7 +47,7 @@ export function Toolbar({
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["disabled", "hidden"],
+      attributeFilter: ["disabled", "hidden", "inert", "aria-disabled", "href"],
     });
     return () => observer.disconnect();
   });
@@ -63,9 +66,9 @@ export function Toolbar({
     else if (event.key === "End" && !inText) target = all.length - 1;
     if (target < 0) return;
     event.preventDefault();
-    current.current = target;
+    current.current = all[target] ?? null;
     sync();
-    all[target]?.focus();
+    current.current?.focus();
   }
   return (
     <div
@@ -75,9 +78,9 @@ export function Toolbar({
       aria-orientation={orientation}
       onKeyDown={onKeyDown}
       onFocus={(event) => {
-        const index = items().indexOf(event.target as HTMLElement);
-        if (index >= 0 && index !== current.current) {
-          current.current = index;
+        const item = event.target as HTMLElement;
+        if (items().includes(item) && item !== current.current) {
+          current.current = item;
           sync();
         }
       }}

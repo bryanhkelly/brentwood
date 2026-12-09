@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   BrentwoodProvider,
   Button,
@@ -201,15 +201,27 @@ export const Segmented: Story = {
 
 function EditorToolbar() {
   const [last, setLast] = useState("None");
+  const [italicDisabled, setItalicDisabled] = useState(false);
   return (
     <Stack>
-      <Button variant="ghost">Before toolbar</Button>
+      <Button variant="ghost" onClick={() => setItalicDisabled((value) => !value)}>
+        Before toolbar
+      </Button>
       <Toolbar label="Text formatting">
         {["Bold", "Italic", "Link", "Clear"].map((name) => (
-          <Button key={name} variant="outline" size="sm" disabled={name === "Link"} onClick={() => setLast(name)}>
+          <Button
+            key={name}
+            variant="outline"
+            size="sm"
+            disabled={name === "Link" || (name === "Italic" && italicDisabled)}
+            onClick={() => setLast(name)}
+          >
             {name}
           </Button>
         ))}
+        <Button asChild loading>
+          <a href="#pending">Pending preview</a>
+        </Button>
       </Toolbar>
       <Button variant="ghost">After toolbar</Button>
       <p role="status">Last command: {last}</p>
@@ -229,6 +241,11 @@ export const ToolbarKeyboard: Story = {
     // Disabled controls are skipped.
     await userEvent.keyboard(forward);
     await expect(canvas.getByRole("button", { name: "Clear" })).toHaveFocus();
+    const pending = canvas.getByRole("link", { name: "Pending preview" });
+    await expect(pending).toHaveAttribute("aria-disabled", "true");
+    await expect(pending).toHaveAttribute("tabindex", "-1");
+    await userEvent.keyboard(forward);
+    await expect(canvas.getByRole("button", { name: "Bold" })).toHaveFocus();
     await userEvent.keyboard("{Home}{Enter}");
     await expect(canvas.getByText("Last command: Bold")).toBeVisible();
     // One Tab stop: Tab leaves the toolbar, Shift+Tab returns to the last focused control.
@@ -236,7 +253,17 @@ export const ToolbarKeyboard: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "After toolbar" })).toHaveFocus();
     await userEvent.tab({ shift: true });
-    await expect(canvas.getByRole("button", { name: "Italic" })).toHaveFocus();
+    const italic = canvas.getByRole("button", { name: "Italic" });
+    await expect(italic).toHaveFocus();
+    // A command can become unavailable while the toolbar retains its mounted controls.
+    await userEvent.click(canvas.getByRole("button", { name: "Before toolbar" }));
+    await waitFor(() => expect(italic).toHaveAttribute("tabindex", "-1"));
+    await expect(italic).toBeDisabled();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Bold" })).toHaveFocus();
+    await userEvent.keyboard(forward);
+    await expect(canvas.getByRole("button", { name: "Clear" })).toHaveFocus();
+    await expect(pending).toHaveAttribute("tabindex", "-1");
   },
 };
 
