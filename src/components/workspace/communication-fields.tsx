@@ -133,7 +133,9 @@ export function MessageComposer({
           <Button
             type="submit"
             size={reply && state.kind !== "failed" ? "icon" : "default"}
-            aria-label={state.kind === "failed" ? "Retry send" : sendLabel}
+            aria-label={
+              state.kind === "failed" ? "Retry send" : state.kind === "sending" ? strings.communication.sending : sendLabel
+            }
             title={reply && state.kind === "editing" ? sendLabel : undefined}
             disabled={locked || !canSend || !value.body.trim()}
             loading={state.kind === "sending"}
