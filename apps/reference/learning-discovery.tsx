@@ -27,6 +27,7 @@ import {
   EntityCard,
   StatusBadge,
   RecordAttribution,
+  RotatingDashboardBanner,
   NotFoundPage,
   Stack,
   Typography,
@@ -361,6 +362,20 @@ export function LearningDiscovery({
         publicInstitutions().some((item) => item.id === institution && item.name === offering.organization)) &&
       publicOfferingSearchText(offering).includes(query.trim().toLowerCase()),
   );
+  // The reference fixture uses the first three distinct public offerings in caller order.
+  // Production editorial selection belongs to the application, not the design system.
+  const featured = offerings
+    .filter((offering, index) => offerings.findIndex((item) => item.id === offering.id) === index)
+    .slice(0, 3)
+    .map((offering) => ({
+      id: offering.id,
+      title: offering.title,
+      subtitle: offering.description,
+      publisher: offering.organization,
+      imageSrc: offeringProfileBrand(offering).coverImageSrc ?? offeringProfileBrand(offering).imageSrc,
+      href: "#" + publicLearningPath(offering.id),
+      label: "Explore class",
+    }));
   const scopeFilters = (
     <>
       <Field label="Providing institution">
@@ -441,6 +456,14 @@ export function LearningDiscovery({
               </Button>
             )}
           </Inline>
+        )}
+        {searchable && !filtered && featured.length > 0 && (
+          <RotatingDashboardBanner
+            items={featured}
+            label="Featured learning"
+            presentation="feature"
+            autoAdvance={false}
+          />
         )}
         {visible.length === 0 && <EmptyState title={empty} kind={filtered ? "matches" : "records"} />}
         <Grid columns={3}>
