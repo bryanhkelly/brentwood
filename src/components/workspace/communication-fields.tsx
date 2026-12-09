@@ -188,9 +188,7 @@ export function ConversationThread({
                 tone={presentation === "cards" ? (message.own ? "subtle" : "panel") : "plain"}
                 padding={presentation === "chat" ? "none" : "standard"}
                 className={
-                  presentation === "chat"
-                    ? cn("w-fit max-w-[90%] sm:max-w-[80%]", message.own && "ms-auto")
-                    : undefined
+                  presentation === "chat" ? cn("w-fit max-w-[90%] sm:max-w-[80%]", message.own && "ms-auto") : undefined
                 }
               >
                 <Stack gap="compact">
@@ -229,6 +227,7 @@ export function ConversationThread({
                   )}
                   <Typography
                     as="p"
+                    tone={presentation === "chat" ? "inherit" : "default"}
                     className={cn(
                       "whitespace-pre-wrap [overflow-wrap:anywhere]",
                       presentation === "chat" && "rounded-lg px-3 py-2",
