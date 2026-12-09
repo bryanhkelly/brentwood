@@ -55,3 +55,45 @@ export const SideBySide: Story = {
     await expect(height("Compact")).toBeLessThan(height("Standard"));
   },
 };
+
+/** A nested standard region must restore spacing and control sizing in either outer density. */
+export const NestedDensity: Story = {
+  render: () => (
+    <Stack gap="section">
+      <Stack data-density="standard" data-testid="baseline">
+        <Button>Baseline</Button>
+        <Typography>Standard spacing</Typography>
+      </Stack>
+      <Stack data-density="compact" data-testid="outer-compact">
+        <Button>Compact outer</Button>
+        <Stack data-density="standard" data-testid="reset-compact">
+          <Button>Restored from compact</Button>
+          <Typography>Standard spacing</Typography>
+        </Stack>
+      </Stack>
+      <Stack data-density="comfortable" data-testid="outer-comfortable">
+        <Button>Comfortable outer</Button>
+        <Stack data-density="standard" data-testid="reset-comfortable">
+          <Button>Restored from comfortable</Button>
+          <Typography>Standard spacing</Typography>
+        </Stack>
+      </Stack>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const gap = (id: string) => parseFloat(getComputedStyle(canvas.getByTestId(id)).rowGap);
+    const height = (name: string) => canvas.getByRole("button", { name }).getBoundingClientRect().height;
+    await expect(gap("outer-compact")).toBeLessThan(gap("baseline"));
+    await expect(gap("outer-comfortable")).toBeGreaterThan(gap("baseline"));
+    await expect(height("Compact outer")).toBeLessThan(height("Baseline"));
+    await expect(height("Comfortable outer")).toBeGreaterThan(height("Baseline"));
+    for (const [id, name] of [
+      ["reset-compact", "Restored from compact"],
+      ["reset-comfortable", "Restored from comfortable"],
+    ]) {
+      await expect(gap(id)).toBe(gap("baseline"));
+      await expect(height(name)).toBe(height("Baseline"));
+    }
+  },
+};
