@@ -850,7 +850,7 @@ try {
   await topic.click();
   await page.getByRole("region", { name: "Discussion responses" }).waitFor();
   await page
-    .getByRole("textbox", { name: "Message", exact: true })
+    .getByRole("textbox", { name: /^Message(?:\s|$)/ })
     .fill("Compare the original evidence with another source.");
   await page.getByRole("button", { name: "Post reply", exact: true }).click();
   await page.getByText("Compare the original evidence with another source.", { exact: true }).waitFor();

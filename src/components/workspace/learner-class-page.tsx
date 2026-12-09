@@ -129,8 +129,6 @@ export function LearnerClassPage({
   const outlineId = useId();
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [chaptersHidden, setChaptersHidden] = useState(false);
-  const [mini, setMini] = useState(false);
-  const [miniDismissed, setMiniDismissed] = useState(false);
   const mediaAnchor = useRef<HTMLDivElement>(null);
   const mediaContainer = useRef<HTMLDivElement>(null);
   const [toolsHidden, setToolsHidden] = useState(false);
@@ -148,25 +146,31 @@ export function LearnerClassPage({
   const activityOutline = !participation || (state.kind === "ready" && state.activities.length > 0);
   const activities = state.kind === "ready" ? state.activities : [];
   const videoFocus = focused && state.kind === "ready" && state.delivery.kind === "recorded" && !participation;
-  const readyRecording = state.kind === "ready" && state.delivery.kind === "recorded" && state.delivery.media.state.kind === "ready";
+  const readyRecording =
+    state.kind === "ready" && state.delivery.kind === "recorded" && state.delivery.media.state.kind === "ready";
   const toolsVisible = videoFocus ? !chaptersHidden : focused ? outlineOpen : !toolsHidden;
-  useEffect(() => {
-    setMiniDismissed(false);
-    setMini(false);
-  }, [selectedActivityId, videoFocus, live]);
+  const playerContext = JSON.stringify([selectedActivityId, videoFocus, live, readyRecording]);
+  const [player, setPlayer] = useState({ context: playerContext, above: false, dismissed: false });
+  if (player.context !== playerContext) {
+    setPlayer({ context: playerContext, above: false, dismissed: false });
+  }
   useEffect(() => {
     const anchor = mediaAnchor.current;
     if (!videoFocus || live || !readyRecording || !anchor) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry) return;
       const above = !entry.isIntersecting && entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0);
-      setMini(above);
-      if (entry.isIntersecting) setMiniDismissed(false);
+      setPlayer((previous) =>
+        previous.context === playerContext
+          ? { ...previous, above, dismissed: entry.isIntersecting ? false : previous.dismissed }
+          : previous,
+      );
     });
     observer.observe(anchor);
     return () => observer.disconnect();
-  }, [videoFocus, live, readyRecording, selectedActivityId]);
-  const pinned = videoFocus && !live && readyRecording && mini && !miniDismissed;
+  }, [videoFocus, live, readyRecording, playerContext]);
+  const pinned =
+    videoFocus && !live && readyRecording && player.context === playerContext && player.above && !player.dismissed;
   const selectedIndex = activities.findIndex((item) => item.id === selectedActivityId);
   const previousActivity = selectedIndex > 0 ? activities[selectedIndex - 1] : undefined;
   const nextActivity = selectedIndex >= 0 ? activities[selectedIndex + 1] : undefined;
@@ -291,17 +295,25 @@ export function LearnerClassPage({
           <div
             ref={mediaContainer}
             data-mini-player={pinned ? "true" : undefined}
-            className={pinned ? "fixed bottom-4 end-4 z-40 w-[min(22rem,calc(100vw-2rem))] border border-border bg-card shadow-lg" : undefined}
+            className={
+              pinned
+                ? "fixed bottom-4 end-4 z-40 w-[min(22rem,calc(100vw-2rem))] border border-border bg-card shadow-lg"
+                : undefined
+            }
           >
             {pinned && (
               <Inline justify="between" align="center">
                 <Button variant="ghost" size="sm" onClick={() => mediaAnchor.current?.scrollIntoView({ block: "center" })}>
                   Expand player
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => {
-                  mediaContainer.current?.querySelector("video")?.pause();
-                  setMiniDismissed(true);
-                }}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    mediaContainer.current?.querySelector("video")?.pause();
+                    setPlayer((previous) => ({ ...previous, dismissed: true }));
+                  }}
+                >
                   Dismiss player
                 </Button>
               </Inline>
@@ -323,7 +335,9 @@ export function LearnerClassPage({
               size="sm"
               aria-expanded={toolsVisible}
               aria-controls={outlineId}
-              onClick={() => (videoFocus ? setChaptersHidden(!chaptersHidden) : focused ? setOutlineOpen(!outlineOpen) : setToolsHidden(!toolsHidden))}
+              onClick={() =>
+                videoFocus ? setChaptersHidden(!chaptersHidden) : focused ? setOutlineOpen(!outlineOpen) : setToolsHidden(!toolsHidden)
+              }
             >
               {toolsVisible ? "Hide class outline" : "Show class outline"}
             </Button>
@@ -402,7 +416,11 @@ export function LearnerClassPage({
             {activityOutline && (
               <aside id={outlineId} aria-label="Classroom tools" hidden={!toolsVisible}>
                 <Stack gap="relaxed">
-                  {videoFocus && <Typography as="h3" variant="subheading">Class outline</Typography>}
+                  {videoFocus && (
+                    <Typography as="h3" variant="subheading">
+                      Class outline
+                    </Typography>
+                  )}
                   {state.progress && <DashboardProgress {...state.progress} />}
                   <LearningActivityList
                     label="Class activities"

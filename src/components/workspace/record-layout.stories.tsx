@@ -417,6 +417,7 @@ export const CompactResumeCard: Story = {
       href="#personal-learning/classes/demo-health?lesson=community-resources"
       openLabel="Continue"
       leading={<Avatar name="Community Health Education" shape="square" fallbackIcon="class" />}
+      status={<StatusBadge tone="info">Scheduled</StatusBadge>}
     >
       <p>Next: Community resources</p>
       <DashboardProgress label="Community Health Education progress" value={1} max={3} showLabel={false} />
@@ -431,6 +432,7 @@ export const CompactResumeCard: Story = {
       "1",
     );
     await expect(canvas.getByText("33%")).toBeVisible();
+    await expect(canvas.getByText("Scheduled")).toBeVisible();
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
   },
@@ -468,7 +470,9 @@ export const EnrolledClassCard: Story = {
     await expect(canvas.getByText("Community resources")).toBeVisible();
     await expect(canvas.getByText("1 of 3 activities completed")).toBeVisible();
     await expect(canvas.getByText("33%")).toBeVisible();
-    await expect(canvas.getByText("Hybrid")).toBeVisible();
+    const metadata = canvas.getByText("Hybrid");
+    await expect(metadata).toBeVisible();
+    await expect(metadata.parentElement?.querySelector("svg")).not.toBeNull();
     await expect(canvas.queryByText("Community Health Education progress")).not.toBeInTheDocument();
     await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute(
       "aria-valuenow",

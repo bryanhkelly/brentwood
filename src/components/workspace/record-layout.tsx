@@ -348,12 +348,13 @@ export function EntityCard(props: EntityCardProps) {
       <>
         {leading && <div className="shrink-0 self-start">{leading}</div>}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="min-w-0">
+          <div className="min-w-0 wrap-break-word">
             <Typography as={Heading} variant="subheading">
               {title}
             </Typography>
             {subtitle && <div className="mt-0.5 text-xs text-muted-foreground">{subtitle}</div>}
           </div>
+          {status && <div className="flex flex-wrap gap-2">{status}</div>}
           {children}
           {meta && (
             <Typography as="p" variant="caption" tone="muted">
@@ -433,11 +434,16 @@ export function EntityCard(props: EntityCardProps) {
           {status && <div className="flex flex-wrap gap-2">{status}</div>}
           {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
           {props.facts && props.facts.length > 0 && <RecordFacts items={props.facts} columns={1} density="compact" />}
-          {meta && <div className="mt-auto min-w-0 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
-          {cardNavigation && (
-            <div className="mt-auto flex justify-end">
-              <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground group-hover:text-primary" />
+          {cardNavigation ? (
+            <div className="mt-auto flex min-w-0 items-center justify-end gap-3">
+              {meta && <div className="min-w-0 flex-1 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
+              <ChevronRight
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground group-hover:text-primary"
+              />
             </div>
+          ) : (
+            meta && <div className="mt-auto min-w-0 wrap-break-word text-xs text-muted-foreground">{meta}</div>
           )}
           {!cardNavigation && props.actions && (
             <div
