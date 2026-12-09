@@ -74,9 +74,11 @@ export function MonthCalendar({
   onDayOverflow,
   density = "standard",
   showSelectedAgenda = true,
+  hideHeading = false,
 }: CalendarProps & {
   density?: "standard" | "compact";
   showSelectedAgenda?: boolean;
+  hideHeading?: boolean;
   weekdays: readonly string[];
   cells: readonly (ScheduleDay | null)[];
 }) {
@@ -86,7 +88,7 @@ export function MonthCalendar({
     const selectedEntries = entries.filter((entry) => entry.date === selectedDate);
     return (
       <section aria-labelledby={heading} className="min-w-0">
-        <Typography as="h2" variant="subheading" id={heading} className="mb-3">
+        <Typography as="h2" variant="subheading" id={heading} className={hideHeading ? "sr-only" : "mb-3"}>
           {label}
         </Typography>
         <table className="w-full table-fixed border-collapse" aria-label={label}>
@@ -163,7 +165,7 @@ export function MonthCalendar({
   }
   return (
     <section aria-labelledby={heading} className="min-w-0">
-      <Typography as="h2" variant="section" id={heading} className="mb-3">
+      <Typography as="h2" variant="section" id={heading} className={hideHeading ? "sr-only" : "mb-3"}>
         {label}
       </Typography>
       {/* A scrollable region must be focusable so keyboard users can scroll it (WCAG 2.1.1). */}
@@ -198,8 +200,8 @@ export function MonthCalendar({
                     <td
                       key={index}
                       className={cn(
-                        "h-28 border-b border-e border-border p-1 align-top last:border-e-0",
-                        day?.date === selectedDate && "bg-accent",
+                        "h-24 border-b border-e border-border p-1 align-top last:border-e-0",
+                        !day && "bg-muted/30",
                       )}
                     >
                       {day && (
@@ -210,7 +212,7 @@ export function MonthCalendar({
                             aria-label={day.shortLabel + " — " + day.label}
                             aria-pressed={day.date === selectedDate}
                             aria-current={day.today ? "date" : undefined}
-                            className="w-full justify-start"
+                            className="min-h-8 w-8 justify-center px-0 tabular-nums"
                             onClick={() => onDateChange(day.date)}
                           >
                             {day.shortLabel}
@@ -221,7 +223,7 @@ export function MonthCalendar({
                               variant="outline"
                               size="sm"
                               className={cn(
-                                "h-auto w-full justify-start text-start [overflow-wrap:anywhere]",
+                                "min-h-8 h-auto w-full justify-start border-0 border-s-2 px-1.5 py-1 text-start [overflow-wrap:anywhere]",
                                 eventAppearance(item),
                               )}
                               aria-label={item.title}
@@ -230,11 +232,13 @@ export function MonthCalendar({
                               preview={preview}
                               onOpen={onEntryOpen}
                             >
-                              <span className="min-w-0 truncate">
+                              <span className="min-w-0 leading-tight">
                                 {!item.allDay && item.startMinute !== undefined && (
-                                  <span className="me-1 font-normal">{item.timeLabel.split("–")[0]} ·</span>
+                                  <span className="block truncate text-[0.6875rem] font-normal">
+                                    {item.timeLabel.split("–")[0]}
+                                  </span>
                                 )}
-                                {item.title}
+                                <span className="line-clamp-2">{item.title}</span>
                               </span>
                             </CalendarEventPreview>
                           ))}
