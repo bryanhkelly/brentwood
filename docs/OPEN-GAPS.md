@@ -31,7 +31,7 @@ Do not declare the whole system locked or tag a stable version until technical c
 2. **Screen-reader verification.** Run the full checklist, including the toast accessible-name correction and always-mounted live regions, with real assistive technology before promotion.
 3. **Cross-browser baseline.** Firefox/WebKit and RTL are required candidate checks; exact-revision results remain pending.
 4. **Interface text in patterns and domain components.** Non-analytics components read their built-in defaults from `BrentwoodProvider`; applications supply translations. Report numeric and currency presentation uses the provider locale and explicit source currency; analytical interface-copy translation remains a separate workstream.
-5. **Whole-library size headroom.** The owner-approved whole-library initial JavaScript limit is 150 kB gzip. Run 47767795142 measured 162.0 kB; Button-only (13.6/16 kB) and core controls (23.7/28 kB) passed. Optimize measured contributors and preserve the existing budgets; no new threshold is authorized. Record exact-revision evidence before promotion.
+5. **Whole-library size headroom.** The owner-approved whole-library initial JavaScript limit is 150 kB gzip. Run 48217090355 on `1d02ad0` measured 184.3 kB; Button-only (13.5/16 kB) and core controls (23.8/28 kB) passed. Optimize measured contributors and preserve the existing budgets; no new threshold is authorized. Record exact-revision evidence before promotion.
 6. **Consuming-app Pass 1** against a pinned tarball ([application integration](APPLICATION-INTEGRATION.md)). This is application-owned.
 
 ## Open gaps: analytics (intelligence workstream)
