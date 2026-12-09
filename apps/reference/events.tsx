@@ -352,7 +352,6 @@ export function CommunityEventsExperience({
               { label: "Available places", value: String(counts.available) },
               ...(own ? [{ label: "Your registration", value: own.status }] : []),
             ],
-            agenda: <Typography as="p">{event.description || "No agenda has been provided."}</Typography>,
             hosts: { rows: [{ id: event.owner, name: names[event.owner], role: "Organizer" }] },
             registrations: owner
               ? {

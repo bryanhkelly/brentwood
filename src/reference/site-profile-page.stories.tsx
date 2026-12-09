@@ -125,6 +125,10 @@ export const Interactive: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("North Learning Center");
+    const spaces = within(canvas.getByRole("region", { name: "Learning spaces" }));
+    await expect(spaces.getByRole("heading", { name: "Room A" })).toBeVisible();
+    await expect(spaces.getByText("24", { exact: true })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "Site team" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "View programs" }));
     await userEvent.click(canvas.getByRole("button", { name: "Digital skills" }));
     await expect(canvas.getByRole("dialog", { name: "Digital skills" })).toBeVisible();
@@ -138,6 +142,7 @@ export const ReadOnly: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("button", { name: "Manage site" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("tab", { name: "Site management" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("region", { name: "Site team" })).not.toBeInTheDocument();
   },
 };
 export const Restricted: Story = {

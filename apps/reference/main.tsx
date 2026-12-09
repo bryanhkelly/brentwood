@@ -2756,7 +2756,19 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               },
             ],
             portfolio: [
-              { id: pilotClass.id, title: pilotClass.title, openAllowed: Boolean(classHref), href: classHref },
+              {
+                id: pilotClass.id,
+                title: pilotClass.title,
+                detail: pilotClass.delivery,
+                description: pilotClass.description,
+                imageSrc: exampleClassArtwork,
+                facts: [
+                  { label: "Schedule", value: pilotClass.dates },
+                  { label: "Sessions", value: String(pilotLessons.length) },
+                ],
+                openAllowed: Boolean(classHref),
+                href: classHref,
+              },
             ],
           },
         }}
@@ -2793,6 +2805,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 id: item.id,
                 title: item.title,
                 detail: practiceSiteName(item.site, siteProjection(state).site),
+                facts: [
+                  { label: "Starts", value: item.start },
+                  { label: "Tuition", value: item.tuition === 0 ? "Free" : "$" + item.tuition.toLocaleString("en-US") },
+                ],
                 openAllowed: true,
                 href: "#" + educatorClassPath(item.id, "registration"),
               })),

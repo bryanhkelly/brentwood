@@ -108,6 +108,7 @@ export const Attendee: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("tab", { name: "RSVPs and check-in" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("region", { name: "Meet the hosts" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: /^RSVP$/ }));
     await expect(canvas.getByRole("button", { name: "RSVP confirmed" })).toBeDisabled();
   },

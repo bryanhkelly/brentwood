@@ -171,7 +171,9 @@ export const InstructorPortfolio: Story = {
     await expect(canvas.getByText("96", { exact: true })).toBeVisible();
     const portfolio = within(canvas.getByRole("region", { name: "Teaching and learning portfolio" }));
     await expect(portfolio.getAllByRole("article")).toHaveLength(3);
-    await expect(portfolio.getByText("Propositional and modal logic through guided reasoning exercises.")).toBeVisible();
+    await expect(
+      portfolio.getByText("Propositional and modal logic through guided reasoning exercises."),
+    ).toBeVisible();
     await expect(portfolio.getByText("Discussion and practice")).toBeVisible();
     await expect(portfolio.getByRole("link", { name: "Composition workshop" })).toHaveAttribute("href", "#composition");
     await expect(portfolio.queryByRole("link", { name: "Rhetoric seminar" })).not.toBeInTheDocument();

@@ -1,14 +1,14 @@
 import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Inline, Stack } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DirectoryTable, type DirectoryColumn, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
+import { EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 type RecordIdentity = {
@@ -133,6 +133,62 @@ function RelatedRecords<T extends RelatedRow>({
   );
 }
 
+/** Bounded overview of the supplied page of an authorized collection.
+ * Mutations, loading/errors and pagination remain in the owning detailed tab. */
+function RelatedPreview<T extends RelatedRow>({
+  title,
+  collection,
+  facts,
+  people = false,
+  onViewAll,
+}: {
+  title: string;
+  collection?: RelatedCollection<T>;
+  facts: (row: T) => readonly RecordFact[];
+  people?: boolean;
+  onViewAll: () => void;
+}) {
+  if (!collection || collection.loading || collection.error || !collection.rows.length) return null;
+  return (
+    <Panel
+      title={title}
+      actions={
+        <Button variant="outline" size="sm" onClick={onViewAll}>
+          View details<span className="sr-only">: {title}</span>
+        </Button>
+      }
+    >
+      <Grid columns={2}>
+        {collection.rows.slice(0, 4).map((row) => (
+          <EntityCard
+            key={row.id}
+            presentation="rich"
+            density="compact"
+            title={row.name}
+            subtitle={row.detail}
+            leading={people ? <Avatar name={row.name} photoSrc={row.photoSrc} /> : undefined}
+            href={row.openAllowed ? row.href : undefined}
+            facts={facts(row)}
+            status={row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
+            actions={
+              row.openAllowed && !row.href && collection.onOpen ? (
+                <Button variant="outline" size="sm" onClick={() => collection.onOpen?.(row.id)}>
+                  Open<span className="sr-only"> {row.name}</span>
+                </Button>
+              ) : undefined
+            }
+          />
+        ))}
+      </Grid>
+      {collection.rows.length > 4 && (
+        <Typography as="p" variant="caption" tone="muted" className="mt-3">
+          Showing 4 of {collection.rows.length} records on the current page.
+        </Typography>
+      )}
+    </Panel>
+  );
+}
+
 /** Shared record anatomy; the named product pages below own their domain sections.
  * Missing collections are not equivalent to authorized, empty collections. */
 function AdministrativeRecord<T extends RecordIdentity>({
@@ -147,8 +203,10 @@ function AdministrativeRecord<T extends RecordIdentity>({
   rail,
   additionalTabs = [],
   overviewContent,
+  overviewPreview,
   onRetry,
 }: RecordControls<T> & {
+  overviewPreview?: ReactNode;
   label: string;
   identityKind: "organization" | "deployment" | "class" | "site" | "program" | "event" | "study-group" | "course";
   sections: readonly ContentTab[];
@@ -190,17 +248,20 @@ function AdministrativeRecord<T extends RecordIdentity>({
                   label: "Overview",
                   content: (
                     <Stack gap="relaxed">
-                      <Panel title={label + " details"}>
-                        <Stack>
-                          {state.record.description && (
-                            <Typography as="p" variant="reading">
-                              {state.record.description}
-                            </Typography>
-                          )}
-                          <RecordFacts items={state.record.facts} />
-                        </Stack>
-                      </Panel>
+                      {(state.record.description || state.record.facts.length > 0) && (
+                        <Panel title={label + " details"}>
+                          <Stack>
+                            {state.record.description && (
+                              <Typography as="p" variant="reading" className="max-w-prose whitespace-pre-wrap">
+                                {state.record.description}
+                              </Typography>
+                            )}
+                            {state.record.facts.length > 0 && <RecordFacts items={state.record.facts} />}
+                          </Stack>
+                        </Panel>
+                      )}
                       {overviewContent}
+                      {overviewPreview}
                     </Stack>
                   ),
                 },
@@ -452,7 +513,23 @@ export function EventProfilePage(props: EventProfilePageProps) {
   }
   if (record?.resources) sections.push({ id: "resources", label: "Resources", content: record.resources });
   if (record?.updates) sections.push({ id: "updates", label: "Updates", content: record.updates });
-  return <AdministrativeRecord {...props} label="Event" identityKind="event" sections={sections} />;
+  return (
+    <AdministrativeRecord
+      {...props}
+      label="Event"
+      identityKind="event"
+      sections={sections}
+      overviewPreview={
+        <RelatedPreview
+          title="Meet the hosts"
+          collection={record?.hosts}
+          people
+          facts={(row) => [{ label: "Role", value: row.role }]}
+          onViewAll={() => props.onTabChange("hosts")}
+        />
+      }
+    />
+  );
 }
 
 export type StudyGroupProfilePageProps = RecordControls<
@@ -508,7 +585,25 @@ export function StudyGroupProfilePage(props: StudyGroupProfilePageProps) {
     });
   }
   if (record?.moderation) sections.push({ id: "moderation", label: "Moderation", content: record.moderation });
-  return <AdministrativeRecord {...props} label="Study group" identityKind="study-group" sections={sections} />;
+  return (
+    <AdministrativeRecord
+      {...props}
+      label="Study group"
+      identityKind="study-group"
+      sections={sections}
+      overviewPreview={
+        <RelatedPreview
+          title="Study sessions"
+          collection={record?.sessions}
+          facts={(row) => [
+            { label: "Starts", value: row.starts },
+            { label: "Location", value: row.location },
+          ]}
+          onViewAll={() => props.onTabChange("sessions")}
+        />
+      }
+    />
+  );
 }
 
 export type SiteProfilePageProps = RecordControls<
@@ -581,7 +676,43 @@ export function SiteProfilePage(props: SiteProfilePageProps) {
   if (record?.conferences)
     sections.push({ id: "conferences", label: "Teacher conferences", content: record.conferences });
   if (record?.management) sections.push({ id: "management", label: "Site management", content: record.management });
-  return <AdministrativeRecord {...props} label="Site" identityKind="site" sections={sections} />;
+  return (
+    <AdministrativeRecord
+      {...props}
+      label="Site"
+      identityKind="site"
+      sections={sections}
+      overviewPreview={
+        <>
+          <RelatedPreview
+            title="Learning programs"
+            collection={record?.programs}
+            facts={(row) => [
+              { label: "Audience", value: row.audience },
+              { label: "Enrollment", value: row.enrollment },
+            ]}
+            onViewAll={() => props.onTabChange("programs")}
+          />
+          <RelatedPreview
+            title="Learning spaces"
+            collection={record?.spaces}
+            facts={(row) => [
+              { label: "Type", value: row.kind },
+              { label: "Capacity", value: row.capacity },
+            ]}
+            onViewAll={() => props.onTabChange("spaces")}
+          />
+          <RelatedPreview
+            title="Site team"
+            collection={record?.staff}
+            people
+            facts={(row) => [{ label: "Assignment", value: row.role }]}
+            onViewAll={() => props.onTabChange("staff")}
+          />
+        </>
+      }
+    />
+  );
 }
 
 export type ProgramProfilePageProps = RecordControls<
@@ -649,7 +780,25 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
   if (record?.outcomes) sections.push({ id: "outcomes", label: "Outcomes", content: record.outcomes });
   if (record?.versionImpact)
     sections.push({ id: "versionImpact", label: "Version impact", content: record.versionImpact });
-  return <AdministrativeRecord {...props} label="Program" identityKind="program" sections={sections} />;
+  return (
+    <AdministrativeRecord
+      {...props}
+      label="Program"
+      identityKind="program"
+      sections={sections}
+      overviewPreview={
+        <RelatedPreview
+          title="Program deployments"
+          collection={record?.deployments}
+          facts={(row) => [
+            { label: "Operation", value: row.operation },
+            { label: "Offering version", value: row.version },
+          ]}
+          onViewAll={() => props.onTabChange("deployments")}
+        />
+      }
+    />
+  );
 }
 
 export type CourseProfilePageProps = RecordControls<
@@ -720,5 +869,23 @@ export function CourseProfilePage(props: CourseProfilePageProps) {
   if (record?.objectives) sections.push({ id: "objectives", label: "Objectives", content: record.objectives });
   if (record?.assets) sections.push({ id: "assets", label: "Resources and rights", content: record.assets });
   if (record?.reviews) sections.push({ id: "reviews", label: "Reviews and publication", content: record.reviews });
-  return <AdministrativeRecord {...props} label="Course" identityKind="course" sections={sections} />;
+  return (
+    <AdministrativeRecord
+      {...props}
+      label="Course"
+      identityKind="course"
+      sections={sections}
+      overviewPreview={
+        <RelatedPreview
+          title="Curriculum at a glance"
+          collection={record?.units}
+          facts={(row) => [
+            { label: "Lessons", value: row.lessons },
+            { label: "Activities", value: row.activities },
+          ]}
+          onViewAll={() => props.onTabChange("units")}
+        />
+      }
+    />
+  );
 }

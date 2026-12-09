@@ -14,6 +14,8 @@ export const Member: Story = {
   render: () => <StudyGroupExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const sessions = within(canvas.getByRole("region", { name: "Study sessions" }));
+    await expect(sessions.getByRole("heading", { name: "Weekly practice" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "View sessions" }));
     await userEvent.click(canvas.getByRole("button", { name: "Weekly practice" }));
     await expect(canvas.getByText("Weekly practice · Dec 9 · 4:00 PM Pacific")).toBeVisible();
@@ -27,6 +29,7 @@ export const Visitor: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("tab", { name: "Discussion" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("tab", { name: "Members" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("region", { name: "Study sessions" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Request to join" }));
     await expect(canvas.getByRole("button", { name: "Request pending" })).toBeDisabled();
   },

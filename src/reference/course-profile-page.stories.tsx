@@ -15,6 +15,9 @@ export const Interactive: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Practical Digital Skills");
+    const preview = within(canvas.getByRole("region", { name: "Curriculum at a glance" }));
+    await expect(preview.getByRole("heading", { name: "Evaluating information" })).toBeVisible();
+    await expect(preview.getByText("Lessons", { exact: true })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "View curriculum" }));
     await userEvent.click(canvas.getByRole("button", { name: "Evaluating information" }));
     await expect(canvas.getByRole("dialog", { name: "Evaluating information" })).toBeVisible();

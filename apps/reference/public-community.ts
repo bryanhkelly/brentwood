@@ -33,7 +33,8 @@ const faculty = [
     biography:
       "Fictional reference educator who introduces adults to everyday financial concepts and questions to consider when planning retirement.",
     expertise: ["Financial literacy", "Retirement education"],
-    teachingApproach: "Plain-language explanations, practical examples and questions to discuss with qualified advisers.",
+    teachingApproach:
+      "Plain-language explanations, practical examples and questions to discuss with qualified advisers.",
     offeringIds: ["demo-finance", "demo-ira-rollovers", "demo-social-security"],
   },
   {
@@ -184,10 +185,7 @@ const offeringEditorial: Readonly<
   "demo-technology": {
     overview: "Build everyday digital confidence through six introductory sessions and guided practice.",
     audience: "Older adults interested in using technology for everyday tasks.",
-    objectives: [
-      "Practice common device, internet and email tasks.",
-      "Explore video calls and safer online habits.",
-    ],
+    objectives: ["Practice common device, internet and email tasks.", "Explore video calls and safer online habits."],
     preparation: "Check the provider's device and joining instructions before attending.",
   },
 };

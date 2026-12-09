@@ -91,7 +91,10 @@ try {
     .getByRole("region", { name: "What you'll learn", exact: true })
     .getByText("Recognize common digital tools and their uses.")
     .waitFor();
-  await page.getByRole("region", { name: "Class outline", exact: true }).getByText("AI basics", { exact: true }).waitFor();
+  await page
+    .getByRole("region", { name: "Class outline", exact: true })
+    .getByText("AI basics", { exact: true })
+    .waitFor();
   await page.getByRole("region", { name: "Before you attend", exact: true }).waitFor();
   await page
     .getByRole("complementary", { name: "Registration and schedule", exact: true })

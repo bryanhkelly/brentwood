@@ -44,6 +44,8 @@ Do not invent qualifications, ratings, hours, availability, affiliations, outcom
 
 ## Administrative records
 
+Overview pages can expose a bounded preview of an already-authorized related collection using existing rich cards. Show at most four records from the supplied page, with actual relevant facts and permitted navigation, plus a direct route to the full tab. Do not mount a duplicate table, duplicate commands, infer total counts from a paginated page, or preview stale/error/loading collections. Omit missing collections entirely; never expose restricted group sessions, roster entries, staff or registrants. Do not substitute a description for an actual event agenda.
+
 Use the shared record header, overview facts, controlled content tabs and named related collections for organization, deployment and native Class records. A missing collection is not an authorized empty result. Preserve read and command permissions per collection and per row; caller-owned pagination, pending states and related actions remain independent. Use recognizable names, avatars for people and authorized record navigation. Do not infer publication, placement, attendance, credentials or access from a displayed record. Lifecycle forms and credential commands require their own complete contracts and verification.
 
 ## Competitive experience and information completeness
