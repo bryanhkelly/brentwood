@@ -45,10 +45,10 @@ export function CredentialControls({
     <Panel title="Credential definitions and issuance" description="Versioned noncredit recognition for this offering">
       <Stack>
         <Notice>
-          Fictional authority simulation. Authors and approvers are distinct; neither attendance nor academic credit is
+          Authors and approvers are distinct; neither attendance nor academic credit is
           inferred.
         </Notice>
-        <Field label="Simulated credential responsibility">
+        <Field label="Credential responsibility">
           <Select value={actor} onChange={(event) => setActor(event.target.value)}>
             <option value="reference-author">Definition author</option>
             <option value="reference-approver">Independent approver</option>
