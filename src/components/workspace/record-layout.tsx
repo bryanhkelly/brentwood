@@ -377,8 +377,8 @@ export function EntityCard(props: EntityCardProps) {
   }[size];
   const cardClassName = cn(
     cardSurfaceClass(navigable ? "interactive" : "static"),
-    "flex h-full w-full flex-col",
-    horizontal && "sm:flex-row",
+    "v7-entity-card flex h-full w-full flex-col",
+    horizontal && "v7-card-horizontal",
     shape === "square" && "aspect-square",
     navigable && "group hover:border-primary v7-focus-boundary",
     className,
@@ -389,7 +389,7 @@ export function EntityCard(props: EntityCardProps) {
       {media && (
         <div
           data-card-media=""
-          className={cn("min-w-0 overflow-hidden bg-muted", horizontal ? "w-full sm:w-1/3 sm:shrink-0" : "w-full")}
+          className={cn("min-w-0 overflow-hidden bg-muted", horizontal ? "v7-card-side-media" : "w-full")}
         >
           {props.coverImageSrc && (
             <img

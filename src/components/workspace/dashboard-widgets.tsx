@@ -165,7 +165,7 @@ export function DashboardPreviewList({
     return (
       <ul
         className={cn("v7-layout v7-grid min-w-0", className)}
-        data-columns={columns}
+        data-card-collection={columns === 1 ? "sm" : "md"}
         data-gap="standard"
         data-align="stretch"
       >

@@ -140,6 +140,27 @@ for (const node of graph.keys()) {
     for (const next of graph.get(to) ?? []) if (!seen.has(next)) queue.push([...route, next]);
   }
 }
+// Ordinary card presentation has a single owner. Semantic adapters must not override it.
+const referenceRoot = path.resolve("apps/reference");
+for (const entry of readdirSync(referenceRoot, { recursive: true }).map(String)) {
+  if (!/\.tsx$/.test(entry) || entry.split(path.sep).some((part) => ["dist", "node_modules"].includes(part))) continue;
+  const full = path.join(referenceRoot, entry);
+  const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+  function checkCards(node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const name = node.tagName.getText(source);
+      if (["EntityCard", "PersonCard", "CardCollection"].includes(name)) {
+        for (const attribute of node.attributes.properties) {
+          if (ts.isJsxAttribute(attribute) && ["className", "style"].includes(attribute.name.getText(source))) {
+            addViolation("apps/reference/" + entry, name, "Card presentation override");
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, checkCards);
+  }
+  checkCards(source);
+}
 mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/component-boundaries.json", JSON.stringify({ edges, cycles, violations }, null, 2) + "\n");
 console.log(

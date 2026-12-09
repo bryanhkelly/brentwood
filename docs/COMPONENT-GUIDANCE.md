@@ -63,3 +63,5 @@ Credential and selection cards share the internal card surface contract while re
 My Learning, learner dashboards and professional profile collections consume the same bounded CardCollection contract. Enrolled class cards use horizontal large presentation; the featured resume hero remains an independent experience. Optional mobile paging preserves the existing accessible region and touch browsing behavior.
 
 Administrative related-record previews use CardCollection, and person records use PersonCard rather than a person-specific EntityCard layout. Learning-path collections also use CardCollection. Person links retain the exact accessible record name when rendered as independent title links.
+
+Horizontal media wraps using intrinsic card width, including in narrow desktop rails. Dashboard card previews share bounded collection tracks. The component boundary check rejects explicit card styling overrides in reference consumers. This guard complements, rather than replaces, visual and interaction regression tests.

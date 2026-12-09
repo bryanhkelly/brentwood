@@ -550,3 +550,25 @@ export const SparseCardCollection: Story = {
     await expect(first.getBoundingClientRect().width).toBeLessThanOrEqual(304);
   },
 };
+
+export const CardInNarrowContainer: Story = {
+  render: () => (
+    <div className="w-64 max-w-full bg-background">
+      <EntityCard
+        presentation="rich"
+        orientation="horizontal"
+        size="md"
+        title="Learning opportunity"
+        visual={<span>Artwork</span>}
+        actions={<Button>Enroll</Button>}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("[data-entity-card]")!;
+    const media = card.querySelector("[data-card-media]")!;
+    const footer = card.querySelector("[data-card-footer]")!;
+    await expect(footer.getBoundingClientRect().top).toBeGreaterThanOrEqual(media.getBoundingClientRect().bottom);
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  },
+};
