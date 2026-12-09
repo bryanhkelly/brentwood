@@ -96,7 +96,7 @@ export const demoOfferings: readonly DemoOffering[] = [
     delivery: "Hybrid",
     capacity: 24,
     admission: "direct",
-    description: "Fictional SHCU demonstration offering; not an announced or actual class.",
+    description: "Explore essential digital skills and practical applications of artificial intelligence.",
     lessons: ["Digital foundations", "AI basics", "Practical application", "Review"],
   },
   {
