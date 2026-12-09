@@ -25,6 +25,7 @@ import {
   ProgramProfilePage,
   EmptyState,
   EntityCard,
+  CardCollection,
   StatusBadge,
   RecordAttribution,
   NotFoundPage,
@@ -443,7 +444,7 @@ export function LearningDiscovery({
           </Inline>
         )}
         {visible.length === 0 && <EmptyState title={empty} kind={filtered ? "matches" : "records"} />}
-        <Grid columns={3}>
+        <CardCollection>
           {visible.map((offering) => {
             const registered = Object.hasOwn(placements, offering.id);
             const reason = learningRecommendationReason(offering, placements, goals, preferences);
@@ -495,7 +496,7 @@ export function LearningDiscovery({
               />
             );
           })}
-        </Grid>
+        </CardCollection>
       </Stack>
     </Panel>
   );
@@ -641,11 +642,11 @@ export function PublicLearningDetails({
         />
         <Panel title="Your instructor">
           {relationships.faculty.length ? (
-            <Grid columns={relationships.faculty.length > 1 ? 2 : 1}>
+            <CardCollection> 1 ? 2 : 1}>
               {relationships.faculty.map((person) => (
                 <CommunityFacultyCard key={person.id} id={person.id} />
               ))}
-            </Grid>
+            </CardCollection>
           ) : (
             <Typography as="p" tone="muted">
               Instructor details have not been published.
@@ -653,31 +654,31 @@ export function PublicLearningDetails({
           )}
         </Panel>
         <Panel title="About the provider">
-          <Grid columns={2}>
+          <CardCollection>
             {attribution.provider.href && (
               <CommunityInstitutionCard id={attribution.provider.href.split("/").at(-1)!} />
             )}
             {attribution.site.href && (
               <CommunitySiteCard id={attribution.site.href.split("/").at(-1)!} website={website} />
             )}
-          </Grid>
+          </CardCollection>
         </Panel>
         {relationships.programs.length > 0 && (
           <Panel title="Part of a program">
-            <Grid columns={2}>
+            <CardCollection>
               {relationships.programs.map((program) => (
                 <CommunityProgramCard key={program.id} id={program.id} />
               ))}
-            </Grid>
+            </CardCollection>
           </Panel>
         )}
         {related.length > 0 && (
           <Panel title="You might also like">
-            <Grid columns={2}>
+            <CardCollection>
               {related.map((item) => (
                 <LearningOfferingCard key={item.id} offering={item} />
               ))}
-            </Grid>
+            </CardCollection>
           </Panel>
         )}
       </Stack>
@@ -788,7 +789,7 @@ export function CommunityDiscovery({
             No additional published events are available.
           </Typography>
         )}
-        <Grid columns={3}>
+        <CardCollection>
           {suggestions.map(({ event, reason }) => (
             <CommunityEventCard
               key={event.id}
@@ -797,7 +798,7 @@ export function CommunityDiscovery({
               reason={reason}
             />
           ))}
-        </Grid>
+        </CardCollection>
       </Stack>
     </Panel>
   );
@@ -847,24 +848,23 @@ export function PublicInstitutionProfile({
   ];
   const learning = (
     <Panel title="Explore classes">
-      <Grid columns={3} mobilePaging={offerings.length > 1 ? "Institution class cards" : undefined}>
+      <CardCollection> 1 ? "Institution class cards" : undefined}>
         {offerings.map((offering) => (
           <LearningOfferingCard key={offering.id} offering={offering} />
         ))}
-      </Grid>
+      </CardCollection>
     </Panel>
   );
   const facultyPanel = (
     <Panel title="Faculty and educators">
       {profile.faculty.length ? (
-        <Grid
-          columns={profile.faculty.length > 1 ? 2 : 1}
+        <CardCollection> 1 ? 2 : 1}
           mobilePaging={profile.faculty.length > 1 ? "Faculty cards" : undefined}
         >
           {profile.faculty.map((person) => (
             <CommunityFacultyCard key={person.id} id={person.id} />
           ))}
-        </Grid>
+        </CardCollection>
       ) : (
         <EmptyState
           title="No published faculty profiles"
@@ -876,14 +876,13 @@ export function PublicInstitutionProfile({
   const programsPanel = (
     <Panel title="Programs">
       {profile.programs.length ? (
-        <Grid
-          columns={profile.programs.length > 1 ? 2 : 1}
+        <CardCollection> 1 ? 2 : 1}
           mobilePaging={profile.programs.length > 1 ? "Program cards" : undefined}
         >
           {profile.programs.map((program) => (
             <CommunityProgramCard key={program.id} id={program.id} />
           ))}
-        </Grid>
+        </CardCollection>
       ) : (
         <EmptyState title="No published programs" description="Individual classes may still be available." />
       )}
@@ -892,21 +891,21 @@ export function PublicInstitutionProfile({
   const sitesPanel =
     !site && sites.length > 0 ? (
       <Panel title="Learning sites">
-        <Grid columns={2}>
+        <CardCollection>
           {sites.map(([href]) => (
             <CommunitySiteCard key={href} id={href.split("/").at(-1)!} website={website} />
           ))}
-        </Grid>
+        </CardCollection>
       </Panel>
     ) : undefined;
   const eventsPanel = (
     <Panel title="Public events">
       {profile.events.length ? (
-        <Grid columns={3}>
+        <CardCollection>
           {profile.events.map((event) => (
             <CommunityEventCard key={event.id} event={event} href={"#" + publicEventPath(event.id)} />
           ))}
-        </Grid>
+        </CardCollection>
       ) : (
         <EmptyState
           title="No public events listed"
@@ -1311,10 +1310,10 @@ export function PublicEventDetails({
         />
         {site && (
           <Panel title="About the host">
-            <Grid columns={2}>
+            <CardCollection>
               <CommunityInstitutionCard id={site.institution.id} />
               <CommunitySiteCard id={site.id} />
-            </Grid>
+            </CardCollection>
           </Panel>
         )}
       </Stack>

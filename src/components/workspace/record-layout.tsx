@@ -387,10 +387,7 @@ export function EntityCard(props: EntityCardProps) {
       {media && (
         <div
           data-card-media=""
-          className={cn(
-            "min-w-0 overflow-hidden bg-muted",
-            horizontal ? "w-full sm:w-1/3 sm:shrink-0" : "w-full",
-          )}
+          className={cn("min-w-0 overflow-hidden bg-muted", horizontal ? "w-full sm:w-1/3 sm:shrink-0" : "w-full")}
         >
           {props.coverImageSrc && (
             <img
@@ -439,7 +436,10 @@ export function EntityCard(props: EntityCardProps) {
               </span>
             )}
             {!navigable && props.actions && (
-              <div data-entity-card-actions="" className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+              <div
+                data-entity-card-actions=""
+                className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2"
+              >
                 {props.actions}
               </div>
             )}
@@ -498,7 +498,26 @@ export function PersonCard({
       size={size}
       title={name}
       subtitle={roles?.join(" · ")}
-      leading={<Avatar name={name} photoSrc={photoSrc} size={size === "lg" || size === "xl" ? "profile" : "standard"} />}
+      leading={
+        <Avatar name={name} photoSrc={photoSrc} size={size === "lg" || size === "xl" ? "profile" : "standard"} />
+      }
     />
+  );
+}
+
+/** Bounded collection tracks stay stable when results are filtered or sparse. */
+export function CardCollection({
+  size = "md",
+  children,
+  label,
+}: {
+  size?: "sm" | "md" | "lg" | "xl";
+  children: React.ReactNode;
+  label?: string;
+}) {
+  return (
+    <Grid data-card-collection={size} aria-label={label}>
+      {children}
+    </Grid>
   );
 }

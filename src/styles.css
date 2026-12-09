@@ -1558,3 +1558,19 @@ dialog[data-v7-modal-active] {
     outline-color: Highlight;
   }
 }
+
+/* Card tracks are bounded independently of result count. */
+.v7-grid[data-card-collection] {
+  --card-track: 19rem;
+  grid-template-columns: repeat(auto-fill, minmax(0, min(100%, var(--card-track))));
+  justify-content: start;
+}
+.v7-grid[data-card-collection="sm"] {
+  --card-track: 14rem;
+}
+.v7-grid[data-card-collection="lg"] {
+  --card-track: 25rem;
+}
+.v7-grid[data-card-collection="xl"] {
+  --card-track: 36rem;
+}

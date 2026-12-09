@@ -55,3 +55,5 @@ EntityCard owns ordinary card presentation. Its orientation is vertical or horiz
 PersonCard is the role-neutral identity composition over EntityCard and Avatar. Faculty, learners, guardians, trustees, staff and community members use the same card. The application supplies authorized names, roles, metadata and actions. Do not introduce role-specific presentation components. Specialized metric, credential and selection experiences retain distinct semantics; migrate their shared chrome only after regression verification.
 
 The matrix story covers twelve shape/size combinations. Acceptance requires rendered responsive and keyboard evidence, collection sizing, consumer migration and automated regression checks. This initial source change is not complete card-family acceptance.
+
+CardCollection owns bounded responsive collection tracks. Its size matches the intended card scale; a singleton or filtered result must not expand to the width of the page. Use it for ordinary browsing collections rather than count-dependent Grid column choices.

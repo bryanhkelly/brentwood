@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { EntityCard, PersonCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
+import { EntityCard, PersonCard, CardCollection, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
 import { Avatar, StatusBadge } from "./workspace-panel";
@@ -519,5 +519,26 @@ export const CanonicalCardMatrix: Story = {
       await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(card.getBoundingClientRect().right);
       await expect(card.querySelector("a button, a a")).toBeNull();
     }
+  },
+};
+
+export const SparseCardCollection: Story = {
+  render: () => (
+    <div className="space-y-4 bg-background p-4">
+      <CardCollection label="One person">
+        <PersonCard name="Jordan Williams" roles={["Faculty"]} />
+      </CardCollection>
+      <CardCollection label="Two people">
+        <PersonCard name="Jordan Williams" roles={["Faculty"]} />
+        <PersonCard name="Riley James" roles={["Learner"]} />
+      </CardCollection>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const collections = canvasElement.querySelectorAll("[data-card-collection]");
+    const first = collections[0].firstElementChild!;
+    const second = collections[1].firstElementChild!;
+    await expect(first.getBoundingClientRect().width).toBe(second.getBoundingClientRect().width);
+    await expect(first.getBoundingClientRect().width).toBeLessThanOrEqual(304);
   },
 };
