@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
+import { cardFooterClass, cardSurfaceClass } from "./card-foundation";
 import { cn } from "../../lib/utils";
 import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
@@ -375,7 +376,8 @@ export function EntityCard(props: EntityCardProps) {
     xl: "gap-5 p-8",
   }[size];
   const cardClassName = cn(
-    "flex h-full min-w-0 w-full flex-col border border-border/70 bg-card transition-colors",
+    cardSurfaceClass(navigable ? "interactive" : "static"),
+    "flex h-full w-full flex-col",
     horizontal && "sm:flex-row",
     shape === "square" && "aspect-square",
     navigable && "group hover:border-primary v7-focus-boundary",
@@ -427,7 +429,7 @@ export function EntityCard(props: EntityCardProps) {
         {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
         {!!props.facts?.length && <RecordFacts items={props.facts} columns={1} density="compact" />}
         {(meta || navigable || props.actions) && (
-          <div className="mt-auto flex min-w-0 flex-wrap items-end justify-end gap-2" data-card-footer="">
+          <div className={cardFooterClass} data-card-footer="">
             {meta && <div className="me-auto min-w-0 flex-1 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
             {navigable && (
               <span className="flex shrink-0 items-center gap-1 text-primary" aria-hidden="true">

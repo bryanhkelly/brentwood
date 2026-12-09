@@ -642,7 +642,7 @@ export function PublicLearningDetails({
         />
         <Panel title="Your instructor">
           {relationships.faculty.length ? (
-            <CardCollection> 1 ? 2 : 1}>
+            <CardCollection>
               {relationships.faculty.map((person) => (
                 <CommunityFacultyCard key={person.id} id={person.id} />
               ))}
@@ -848,7 +848,7 @@ export function PublicInstitutionProfile({
   ];
   const learning = (
     <Panel title="Explore classes">
-      <CardCollection> 1 ? "Institution class cards" : undefined}>
+      <CardCollection>
         {offerings.map((offering) => (
           <LearningOfferingCard key={offering.id} offering={offering} />
         ))}
@@ -858,9 +858,7 @@ export function PublicInstitutionProfile({
   const facultyPanel = (
     <Panel title="Faculty and educators">
       {profile.faculty.length ? (
-        <CardCollection> 1 ? 2 : 1}
-          mobilePaging={profile.faculty.length > 1 ? "Faculty cards" : undefined}
-        >
+        <CardCollection>
           {profile.faculty.map((person) => (
             <CommunityFacultyCard key={person.id} id={person.id} />
           ))}
@@ -876,9 +874,7 @@ export function PublicInstitutionProfile({
   const programsPanel = (
     <Panel title="Programs">
       {profile.programs.length ? (
-        <CardCollection> 1 ? 2 : 1}
-          mobilePaging={profile.programs.length > 1 ? "Program cards" : undefined}
-        >
+        <CardCollection>
           {profile.programs.map((program) => (
             <CommunityProgramCard key={program.id} id={program.id} />
           ))}

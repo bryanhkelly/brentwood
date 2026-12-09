@@ -515,7 +515,7 @@ export const CanonicalCardMatrix: Story = {
       const footer = card.querySelector("[data-card-footer]")!;
       const button = footer.querySelector("button")!;
       await expect(button).toBeVisible();
-      await expect(getComputedStyle(footer).justifyContent).toBe("flex-end");
+      await expect(["flex-end", "flow-end", "end"]).toContain(getComputedStyle(footer).justifyContent);
       await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(card.getBoundingClientRect().right);
       await expect(card.querySelector("a button, a a")).toBeNull();
     }
