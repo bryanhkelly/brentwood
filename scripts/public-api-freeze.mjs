@@ -200,6 +200,7 @@ export const FROZEN_FOUNDATION_VALUES = [
   "Panel",
   "PeopleDirectoryPage",
   "PercentageField",
+  "PersonCard",
   "PersonMark",
   "PersonProfilePage",
   "PersonalActivityPage",

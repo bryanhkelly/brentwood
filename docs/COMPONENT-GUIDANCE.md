@@ -47,3 +47,11 @@ When to use each core control, and what to use instead. The [developer guide](DE
 ## Theming and density
 
 Use `data-theme` and `data-density` on an ancestor, never component props or literal colors. Compact density is for dense operational tables and staff tools; learner and guardian experiences stay standard.
+
+## Cards
+
+EntityCard owns ordinary card presentation. Its orientation is vertical or horizontal; square is a vertical aspect-ratio treatment, not an independent engine. Sizes sm, md, lg and xl map to shared spacing and typography. Legacy presentation and density props remain migration defaults, not independent markup paths. Primary actions occupy the lower inline-end of the footer; contextual actions belong in the header. Empty regions collapse. Never nest interactive content in whole-card links.
+
+PersonCard is the role-neutral identity composition over EntityCard and Avatar. Faculty, learners, guardians, trustees, staff and community members use the same card. The application supplies authorized names, roles, metadata and actions. Do not introduce role-specific presentation components. Specialized metric, credential and selection experiences retain distinct semantics; migrate their shared chrome only after regression verification.
+
+The matrix story covers twelve shape/size combinations. Acceptance requires rendered responsive and keyboard evidence, collection sizing, consumer migration and automated regression checks. This initial source change is not complete card-family acceptance.

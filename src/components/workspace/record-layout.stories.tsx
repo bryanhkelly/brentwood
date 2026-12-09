@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { EntityCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
+import { EntityCard, PersonCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
 import { Avatar, StatusBadge } from "./workspace-panel";
@@ -485,5 +485,39 @@ export const EnrolledClassCard: Story = {
     );
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
+  },
+};
+
+export const CanonicalCardMatrix: Story = {
+  render: () => (
+    <div className="space-y-6 bg-background p-4">
+      {(["vertical", "horizontal", "square"] as const).map((shape) => (
+        <section key={shape} aria-label={shape} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {(["sm", "md", "lg", "xl"] as const).map((size) => (
+            <PersonCard
+              key={size}
+              name={shape + " " + size}
+              roles={["Learner", "Volunteer"]}
+              orientation={shape === "horizontal" ? "horizontal" : "vertical"}
+              shape={shape === "square" ? "square" : "auto"}
+              size={size}
+              actions={<Button size="sm">View profile</Button>}
+            />
+          ))}
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const cards = [...canvasElement.querySelectorAll("[data-card-size]")];
+    await expect(cards).toHaveLength(12);
+    for (const card of cards) {
+      const footer = card.querySelector("[data-card-footer]")!;
+      const button = footer.querySelector("button")!;
+      await expect(button).toBeVisible();
+      await expect(getComputedStyle(footer).justifyContent).toBe("flex-end");
+      await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(card.getBoundingClientRect().right);
+      await expect(card.querySelector("a button, a a")).toBeNull();
+    }
   },
 };

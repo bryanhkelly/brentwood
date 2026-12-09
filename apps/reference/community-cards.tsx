@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   Avatar,
   EntityCard,
+  PersonCard,
   RecordAttribution,
   Inline,
   Stack,
@@ -126,25 +127,21 @@ export function LearningOfferingCard({
   );
 }
 
+/** Public faculty lookup only; presentation is shared by all people. */
 export function CommunityFacultyCard({ id }: { id: string }) {
   const person = publicFaculty(id);
   if (!person) return null;
   return (
-    <EntityCard
-      presentation="rich"
-      title={person.name}
+    <PersonCard
+      name={person.name}
+      photoSrc={demoPortrait(person.id)}
+      roles={[person.role]}
       href={publicFacultyHref(person.id)}
-      eyebrow="Instructor"
-      subtitle={person.role}
-      leading={<Avatar name={person.name} photoSrc={demoPortrait(person.id)} />}
-      facts={[
-        { label: "Institution", value: <RecordAttribution {...institutionAttribution(person.institution.name)} /> },
-        { label: "Areas of teaching", value: person.expertise.join(" · ") },
-      ]}
-      meta={person.offerings.length + " public classes · Demo educator"}
-    >
-      {person.biography}
-    </EntityCard>
+      navigation="card"
+      orientation="vertical"
+      size="md"
+      meta={person.expertise.join(" · ")}
+    />
   );
 }
 
