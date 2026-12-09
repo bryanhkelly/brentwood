@@ -1209,10 +1209,17 @@ try {
   const reply = page.getByRole("textbox", { name: /^Message(?:\s|$)/ });
   await reply.waitFor();
   await page.evaluate(() => window.scrollTo(0, 0));
+  await verifySurface("mobile-private-conversation");
   const replyBox = await reply.boundingBox();
   const bottomNav = await page.getByRole("navigation", { name: "Mobile primary destinations" }).boundingBox();
-  assert.ok(replyBox && replyBox.y >= 0 && replyBox.y + replyBox.height <= (bottomNav?.y ?? 844));
-  await verifySurface("mobile-private-conversation");
+  const sendBox = await page.getByRole("button", { name: "Send message", exact: true }).boundingBox();
+  assert.ok(
+    replyBox &&
+      sendBox &&
+      replyBox.y >= 0 &&
+      Math.max(replyBox.y + replyBox.height, sendBox.y + sendBox.height) <= (bottomNav?.y ?? 844),
+    "Mobile composer clearance: " + JSON.stringify({ replyBox, sendBox, bottomNav }),
+  );
   await page.getByRole("button", { name: "Back to conversations" }).click();
   await page.locator('[data-conversation-id="welcome"] button').waitFor();
   await page.goto(origin + "/#/calendar");
