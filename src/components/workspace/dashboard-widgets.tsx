@@ -4,6 +4,7 @@ import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
 import { EntityCard } from "./record-layout";
+import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 
 /** Reusable dashboard progress: server-computed values only. */
 export function DashboardProgress({
@@ -237,9 +238,13 @@ export function DashboardMediaTile({
   return (
     <a
       href={href}
+      data-card-size="md"
+      data-card-orientation="vertical"
       aria-label={label ? [title, subtitle, label].filter(Boolean).join(" ") : undefined}
       className={cn(
-        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden border border-border bg-ink p-4 text-white v7-focus-boundary",
+        cardSurfaceClass("interactive"),
+        cardSpacing.md,
+        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden bg-ink text-white v7-focus-boundary",
         className,
       )}
     >
@@ -252,7 +257,7 @@ export function DashboardMediaTile({
       />
       <span className="font-serif text-2xl leading-tight">{title}</span>
       {subtitle && <span className="mt-1 text-xs text-white/90">{subtitle}</span>}
-      <span className="absolute bottom-4 end-4 font-semibold" aria-hidden="true">
+      <span className={cardFooterClass} data-card-footer="" aria-hidden="true">
         →
       </span>
     </a>

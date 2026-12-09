@@ -69,3 +69,5 @@ Horizontal media wraps using intrinsic card width, including in narrow desktop r
 All card families, including metric and operational metric cards, share the internal surface and spacing scale. Credential artwork, selection controls and analytical content retain their own semantic structure; their outer spacing maps to the same size contract. Plain metric rows are not card surfaces.
 
 Account identity, integration connection, external session and detailed learning credential cards are semantic adapters over the ordinary card engine. Compact credential collections use the small track. The public export freeze remains sorted.
+
+Dashboard media tiles share card surface, spacing and footer geometry while retaining their image overlay. The boundary checker inventories named card functions across production components and reference routes, emits card-conformance.json and rejects missing canonical delegation. This is a structural guard, not proof of visual conformance or detection of every anonymous card.
