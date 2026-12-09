@@ -1214,6 +1214,11 @@ try {
   await verifySurface("mobile-private-conversation");
   await page.getByRole("button", { name: "Back to conversations" }).click();
   await page.locator('[data-conversation-id="welcome"] button').waitFor();
+  await page.goto(origin + "/#/calendar");
+  await page.getByRole("tab", { name: "Agenda", selected: true }).waitFor();
+  await page.getByRole("tab", { name: "Month" }).click();
+  await page.reload();
+  await page.getByRole("tab", { name: "Month", selected: true }).waitFor();
   await page.setViewportSize({ width: 1440, height: 900 });
   // Calendar quick preview and scoped record round trip use the same canonical record.
   await page.goto(origin + "/#/teaching");
