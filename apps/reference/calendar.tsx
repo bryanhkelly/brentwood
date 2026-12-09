@@ -495,6 +495,8 @@ export function ReferenceCalendar({
   const setDate = (value: string) => go(calendarPath(value, undefined, scope));
   const preferenceKey = "brentwood-reference:calendar:" + persona;
   const adult = persona === "adult" || persona === "olderAdult";
+  const defaultView = (): CalendarPageProps["view"] =>
+    adult || window.matchMedia("(max-width: 639px)").matches ? "agenda" : "month";
   const defaultSources = sources.filter((source) => source !== "Discover classes");
   const [discoveryMode, setDiscoveryMode] = useState<"schedule" | "recommended" | "all">("schedule");
   const [preferences] = useState(() => {
@@ -502,15 +504,13 @@ export function ReferenceCalendar({
       const raw = JSON.parse(localStorage.getItem(preferenceKey) ?? "{}");
       const view: CalendarPageProps["view"] = ["month", "week", "day", "agenda"].includes(raw.view)
         ? raw.view
-        : adult
-          ? "agenda"
-          : "month";
+        : defaultView();
       const active: Source[] = Array.isArray(raw.sources)
         ? sources.filter((source) => raw.sources.includes(source))
         : [...defaultSources];
       return { view, active, query: typeof raw.query === "string" ? raw.query.slice(0, 200) : "" };
     } catch {
-      return { view: adult ? ("agenda" as const) : ("month" as const), active: [...defaultSources], query: "" };
+      return { view: defaultView(), active: [...defaultSources], query: "" };
     }
   });
   const [view, setView] = useState<CalendarPageProps["view"]>(preferences.view);
