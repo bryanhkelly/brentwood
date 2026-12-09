@@ -125,7 +125,7 @@ export function LaunchConversation({
           items={attachments}
           multiple
           constraints={{ maxFiles: 10 }}
-          description="Reference demo: only file names are retained, not file contents."
+          description="Only file names are retained, not file contents."
           onSelectFiles={(results) =>
             save({
               evidence: [
@@ -143,7 +143,7 @@ export function LaunchConversation({
         <Panel title={config.artifacts[0]} description="A working draft that evolves as you share information.">
           <Stack gap="relaxed">
             {limitReached && (
-              <Notice tone="attention">This local demo thread is full. Your unsent message has been retained.</Notice>
+              <Notice tone="attention">This conversation is full. Your unsent message has been retained.</Notice>
             )}
             <Typography as="p" variant="body">
               {state.launch.savedName || "Community learning initiative"}
@@ -177,7 +177,7 @@ export function LaunchConversation({
               </Link>
             ))}
             <Typography as="p" variant="caption" tone="muted">
-              Reference demo · Saved locally. Follow-up questions are scripted; no live AI or operational actions.
+              Saved locally. Live AI and operational actions are not enabled.
             </Typography>
           </Stack>
         </Panel>
