@@ -16,5 +16,5 @@ Verify exact-revision CI, fix remaining failures, inspect actual desktop/mobile 
 
 ## References
 
-- [Product page standard](../../engineering/PRODUCT-PAGE-STANDARD.md)
-- [Open gaps](../../OPEN-GAPS.md)
+- [Product page standard](../../../engineering/PRODUCT-PAGE-STANDARD.md)
+- [Open gaps](../../../OPEN-GAPS.md)
