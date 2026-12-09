@@ -120,7 +120,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "activities",
             "Activities completed",
             Object.values(placements).reduce((sum, lessons) => sum + lessons.length, 0),
-            "Personal fictional learning activities.",
+            "Personal learning activities.",
             routes.learning.path,
           ),
           m(
@@ -141,7 +141,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "credentials",
             "Credentials earned",
             personalCredentialProjection(persona, placements).length,
-            "Issued fictional credentials, distinct from activity completion.",
+            "Issued credentials, distinct from activity completion.",
             routes.learning.path,
           ),
           m(
@@ -176,14 +176,14 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           {
             ...personal[0]!,
             value: p.value + Object.values(state.ecosystem).reduce((total, lessons) => total + lessons.length, 0),
-            definition: "Completed activities in the pilot and enrolled fictional offerings.",
+            definition: "Completed activities in enrolled offerings.",
           },
           ...personal.slice(1),
           m(
             "additional-completions",
             "Additional classes completed",
             demoCompletionCount(state.ecosystem, availableOfferings),
-            "Enrolled additional offerings with all required demonstration activities completed.",
+            "Enrolled additional offerings with all required activities completed.",
             routes.learning.path,
           ),
         ],
@@ -325,7 +325,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "registrations",
             "Confirmed registrations",
             state.practice.offerings.filter((row) => row.registered).length,
-            "Own offerings with confirmed fictional registrations.",
+            "Own offerings with confirmed registrations.",
           ),
           m(
             "settlements",
@@ -419,7 +419,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
     case "intelligence":
       return {
         title: "Network intelligence",
-        scope: "National Denomination · fictional initiative evidence",
+        scope: "National Denomination · initiative evidence",
         measures: [
           m(
             "enrolled",
@@ -459,7 +459,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "grants",
             "Role grant records",
             state.grantRegistry.grants.length,
-            "Number of fictional role grant records.",
+            "Number of role grant records.",
             routes.platform.path,
           ),
           m(
@@ -472,7 +472,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
             "history",
             "Governance history entries",
             state.grantRegistry.history.length,
-            "Recorded fictional grant history entries.",
+            "Recorded grant history entries.",
           ),
         ],
       };
@@ -742,7 +742,7 @@ export function ScopedReporting({
         activeSection={isShcu ? reportSection : undefined}
         measures={visibleMeasures.map((item) => ({
           ...item,
-          context: context(item.id, item.definition, "Shared fictional ecosystem state"),
+          context: context(item.id, item.definition, "Participation records"),
         }))}
         visuals={
           isShcu && reportSection === "demand" && visibleMeasures.some((item) => item.value !== null)
@@ -800,7 +800,7 @@ export function ScopedReporting({
                     id: "evidence",
                     label: "Outcome evidence",
                     detail:
-                      "Reviewed completion, attendance and credentials are not yet available in this demonstration.",
+                      "Reviewed completion, attendance and credentials are not yet available.",
                   },
                 ];
               })()
@@ -874,12 +874,12 @@ export function ScopedReporting({
             )
           )
         }
-        dataLabel="Fictional current snapshot"
+        dataLabel="Current snapshot"
         notice={
           <Notice>
             {isShcu
-              ? "Fictional SHCU demonstration only. No real institutional activity, national history or funding data is included."
-              : "Illustrative current evidence. No historical series or production outcomes are implied."}
+              ? "Scope: SHCU class participation. National history and funding data are excluded."
+              : "Current period only. Historical comparisons are not included."}
           </Notice>
         }
         footer={
@@ -952,7 +952,7 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
     <PageFrame width="dashboard">
       <PageHeader
         title="South Hayward Community University"
-        subtitle="Executive sponsor · fictional reference experience"
+        subtitle="Executive sponsor"
       />
       <DashboardLayout
         tasks={
@@ -971,9 +971,6 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
         }
         primary={
           <Stack gap="standard">
-            <Notice>
-              Fictional SHCU reference experience. These are simulated placements, not actual institutional results.
-            </Notice>
             <DashboardPanel
               title="SHCU executive intelligence"
               action={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
@@ -983,7 +980,7 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
                 <MetricCard
                   label="Class registrations"
                   value={registrations.length}
-                  hint="Confirmed fictional placements"
+                  hint="Confirmed placements"
                 />
                 <MetricCard label="Started learning" value={started.length} hint="At least one completed activity" />
                 <MetricCard
@@ -1002,7 +999,7 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
                   title: "Learning participation",
                   description: "Nested stages in the current SHCU placement population.",
                   valueLabel: "Registrations",
-                  population: "SHCU fictional class placements",
+                  population: "SHCU class placements",
                   nestedCohort: true,
                   points: [
                     { id: "registered", label: "Registered", value: registrations.length },
