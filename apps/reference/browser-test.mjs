@@ -891,6 +891,28 @@ try {
   await page.getByRole("tab", { name: "My notes" }).click();
   await player.waitFor();
   await page.getByRole("tab", { name: "Overview" }).click();
+  await page.getByRole("button", { name: "Focus mode", exact: true }).click();
+  await player.waitFor();
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const originalVideo = await player.elementHandle();
+  const anchor = page.locator("[data-recording-anchor]");
+  await anchor.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const header = document.querySelector("[data-product-context]")?.closest("header");
+    const top = header ? header.getBoundingClientRect().bottom : 0;
+    window.scrollBy(0, rect.top + rect.height * 0.55 - top);
+  });
+  const miniPlayer = page.locator('[data-mini-player="true"]');
+  await miniPlayer.waitFor();
+  assert.equal(await miniPlayer.locator("video").evaluate((video, original) => video === original, originalVideo), true);
+  assert.ok(await anchor.evaluate((element) => element.getBoundingClientRect().bottom > 0));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await miniPlayer.waitFor({ state: "detached" });
+  assert.equal(await player.evaluate((video, original) => video === original, originalVideo), true);
+  await originalVideo.dispose();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Exit focus mode", exact: true }).click();
   await page.getByRole("button", { name: "Live classroom", exact: true }).click();
   await page.getByRole("link", { name: "Join virtual meeting" }).click();
   await page.getByRole("button", { name: "Microphone off", exact: true }).click();

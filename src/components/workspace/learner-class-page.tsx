@@ -157,17 +157,40 @@ export function LearnerClassPage({
   useEffect(() => {
     const anchor = mediaAnchor.current;
     if (!videoFocus || live || !readyRecording || !anchor) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry) return;
-      const above = !entry.isIntersecting && entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0);
-      setPlayer((previous) =>
-        previous.context === playerContext
-          ? { ...previous, above, dismissed: entry.isIntersecting ? false : previous.dismissed }
-          : previous,
-      );
-    });
+    const header = anchor.closest("[data-product-shell]")?.querySelector("[data-product-context]")?.closest("header");
+    let frame = 0;
+    function update() {
+      frame = 0;
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      const top = header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0;
+      const hiddenFraction = (Math.max(0, top) - rect.top) / rect.height;
+      setPlayer((previous) => {
+        if (previous.context !== playerContext) return previous;
+        // Hysteresis prevents flicker at the transition boundary. The anchor retains its full-size footprint.
+        const above = hiddenFraction >= (previous.above ? 0.4 : 0.5);
+        const dismissed = above && previous.dismissed;
+        return above === previous.above && dismissed === previous.dismissed
+          ? previous
+          : { ...previous, above, dismissed };
+      });
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    const observer = new ResizeObserver(schedule);
     observer.observe(anchor);
-    return () => observer.disconnect();
+    if (header) observer.observe(header);
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    schedule();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
   }, [videoFocus, live, readyRecording, playerContext]);
   const pinned =
     videoFocus && !live && readyRecording && player.context === playerContext && player.above && !player.dismissed;
@@ -291,7 +314,12 @@ export function LearnerClassPage({
             </Inline>
           )}
         </Inline>
-        <div ref={mediaAnchor} hidden={!!state.liveClassroom && live} className={pinned ? "aspect-video" : undefined}>
+        <div
+          ref={mediaAnchor}
+          data-recording-anchor=""
+          hidden={!!state.liveClassroom && live}
+          className={readyRecording && !live ? "aspect-video" : undefined}
+        >
           <div
             ref={mediaContainer}
             data-mini-player={pinned ? "true" : undefined}

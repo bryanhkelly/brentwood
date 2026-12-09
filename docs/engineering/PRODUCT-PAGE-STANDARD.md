@@ -8,6 +8,10 @@ CAN OS supplies retained functional intent; Brentwood owns the fixed product pre
 
 Use existing archetypes and components. Promote proven compositions to typed React exports with caller-provided view data, capability decisions, action callbacks and interaction states. Storybook and Becomuna must consume the same page export. Keep route adapters and synchronization outside Brentwood. Pages receive only authorized projections and do not infer completion or access. Build-time generation is allowed for standard pages; generated pages follow the same review and type contract as engineered pages. Do not introduce a new runtime framework. Class details and instructor context precede media. Extend InstructionalMedia rather than inventing a competing player.
 
+## Focused classroom recording
+
+Once an authorized recorded lesson is opened in focus mode, transition the same video element into a floating player when half of its original frame has scrolled above the visible workspace edge (below the sticky header when present). Restore full size when less than 40% is obscured, avoiding threshold flicker. Keep the original frame footprint, playback and caption controls intact; do not create another player or add artificial page length. Expand returns to the original frame; dismiss pauses playback until the learner returns to it. Idle, loading, unavailable, synchronized and live states do not float.
+
 ## Shared page geometry
 
 All normal PageFrame widths share 16px (1rem) outer top and inline padding on tablet/desktop and 12px (0.75rem) on mobile. Content width and alignment remain independent. Shared RecordLayout and DashboardLayout use 12px major-region gaps. Preserve panel interiors and intentional immersive/print layouts. No route-specific gutter overrides. Verify computed page edges across existing capture surfaces.
