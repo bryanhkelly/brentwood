@@ -1155,6 +1155,7 @@ body {
     padding-block-end: calc(var(--page-pad-bottom) + 5rem);
   }
   [data-mobile-navigation-active] {
+    --conversation-bottom-reserve: calc(4rem + env(safe-area-inset-bottom, 0px));
     padding-block-end: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 }
