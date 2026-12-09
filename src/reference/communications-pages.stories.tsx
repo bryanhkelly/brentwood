@@ -231,6 +231,10 @@ export const RetryInteraction: Story = {
   render: () => <Inbox detailFirst />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByRole("textbox", { name: /^Message\b/ })).toHaveAttribute("placeholder", "Message");
+    await expect(canvas.queryByRole("button", { name: "Mark read" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByText("Conversation details and actions"));
+    await userEvent.click(canvas.getByRole("button", { name: "Mark read" }));
     await userEvent.type(canvas.getByRole("textbox", { name: /^Message\b/ }), "Thanks for the feedback.");
     await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
     await expect(canvas.getByRole("textbox", { name: /^Message\b/ })).toHaveValue("Thanks for the feedback.");
