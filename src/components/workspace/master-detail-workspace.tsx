@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/provider";
@@ -38,6 +38,35 @@ export function MasterDetailWorkspace({
   className?: string;
 }) {
   const { strings } = useBrentwood();
+  const detailPane = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const pane = detailPane.current;
+    if (!pane || presentation !== "conversation" || mobileMode !== "detail") return;
+    const shell = pane.closest("[data-product-shell]");
+    const mobile = window.matchMedia("(max-width: 767px)");
+    function measure() {
+      if (!pane || !mobile.matches || !pane.getClientRects().length) return;
+      const top = pane.getBoundingClientRect().top + window.scrollY;
+      const nav = shell?.querySelector("[data-mobile-bottom-navigation]");
+      const reserve = nav?.getBoundingClientRect().height ?? 0;
+      const viewport = window.visualViewport?.height ?? window.innerHeight;
+      pane.style.setProperty("--conversation-available-height", `${Math.max(0, viewport - top - reserve - 2)}px`);
+    }
+    const observer = new ResizeObserver(measure);
+    if (shell) observer.observe(shell);
+    observer.observe(document.documentElement);
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    mobile.addEventListener("change", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+      mobile.removeEventListener("change", measure);
+      pane.style.removeProperty("--conversation-available-height");
+    };
+  }, [mobileMode, presentation]);
   return (
     <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
       {presentation !== "conversation" && (
@@ -88,12 +117,13 @@ export function MasterDetailWorkspace({
           {list}
         </section>
         <section
+          ref={detailPane}
           aria-label={strings.records.selectedDetails}
           className={cn(
             "min-w-0 md:block",
             mobileMode === "list" && "hidden",
             presentation === "conversation" &&
-              "h-[max(20rem,calc(100dvh-var(--product-header-height,0px)-var(--mobile-navigation-reserve,0px)-3rem))] md:h-full md:min-h-0 md:overflow-hidden",
+              "h-[max(12rem,var(--conversation-available-height,60dvh))] md:h-full md:min-h-0 md:overflow-hidden",
           )}
         >
           {detail}
