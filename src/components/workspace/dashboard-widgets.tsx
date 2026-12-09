@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
@@ -410,7 +411,7 @@ export function RotatingDashboardBanner({
       </div>
       {count > 1 && (
         <div
-          className="flex flex-wrap items-center gap-2"
+          className={cn("flex flex-wrap items-center gap-2", presentation === "feature" && "justify-end")}
           role="group"
           aria-label={strings.dashboard.bannerControls(label)}
         >
@@ -426,15 +427,27 @@ export function RotatingDashboardBanner({
               {userPaused ? strings.dashboard.playHighlights : strings.dashboard.pauseHighlights}
             </Button>
           )}
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => step(-1)}>
-            {strings.dashboard.previousHighlight}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={strings.dashboard.previousHighlight}
+            onClick={() => step(-1)}
+          >
+            <ChevronLeft aria-hidden="true" />
           </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => step(1)}>
-            {strings.dashboard.nextHighlight}
+          <Typography as="p" variant="caption" tone="muted">
+            {position}
+          </Typography>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={strings.dashboard.nextHighlight}
+            onClick={() => step(1)}
+          >
+            <ChevronRight aria-hidden="true" />
           </Button>
-          <p className="text-sm text-muted-foreground">
-            {item.title}, {position}
-          </p>
         </div>
       )}
       {reducedMotion && (

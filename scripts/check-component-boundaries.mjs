@@ -191,7 +191,8 @@ for (const base of [root, referenceRoot]) {
         const classes = attributes.find((attribute) => attribute.name.getText(source) === "className");
         const classText = classes?.initializer?.getText(source) ?? "";
         const panelTone = attributes.some(
-          (attribute) => attribute.name.getText(source) === "tone" && attribute.initializer?.getText(source) === '"panel"',
+          (attribute) =>
+            attribute.name.getText(source) === "tone" && attribute.initializer?.getText(source) === '"panel"',
         );
         if ((/\bborder\b/.test(classText) && /\bbg-card\b/.test(classText)) || (tag === "Surface" && panelTone)) {
           const file = path.relative(process.cwd(), full).split(path.sep).join("/");

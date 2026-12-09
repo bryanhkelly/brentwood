@@ -49,29 +49,26 @@ Record source revision, intended components, actual rendered evidence at 320/390
 
 ## Canonical layout portfolio
 
-Owner-approved direction, implementation and visual acceptance pending. These seventeen patterns are compositions, not seventeen layout engines. Retain the existing archetype evidence above until each consumer is migrated.
+Owner-approved direction; implementation and rendered acceptance remain pending. Physical geometry, functional page patterns and content sections are independent contracts, not competing page engines. The following hierarchy supersedes the flat seventeen-pattern inventory. Retain the existing archetype evidence above until each consumer is migrated.
 
-| Pattern | Owning composition / intended reuse |
-| --- | --- |
-| Standard | PageFrame and Stack |
-| Dashboard | DashboardLayout |
-| Collection | Grid or DirectoryTable with shared filters |
-| Record detail | RecordLayout and RecordHeader |
-| Split pane | MasterDetailWorkspace; conversation and resource review |
-| Focused | Immersive shell and bounded content, optional contextual rail |
-| Three column | StudioLayout |
-| Full canvas | Available workspace geometry; schedule and matrix |
-| Form | Field, Stack and ActionFooter |
-| Discovery | Feature-led collections using canonical cards |
-| Editorial | Curated feature and collection sections |
-| Landing | Introductory authenticated product composition; public website renderer remains separate |
-| Guided workflow | Controlled steps, progress and ActionFooter |
-| Instructional | LearnerClassPage and InstructionalMedia |
-| Analytical | Existing report workspace and intelligence contracts |
-| Document | Reading-width PageFrame and existing document preview |
-| Questionnaire / Assessment | Shared controlled question sections and participation composition |
+### Physical geometry
+
+- Single column: PageFrame and Stack.
+- Two column: shared main and supporting regions, including RecordLayout and DashboardLayout.
+- Three column: StudioLayout and shared editor regions.
+- Split pane: MasterDetailWorkspace and controlled selection.
+- Full canvas: available workspace geometry for schedule, matrix and other spatial tasks.
+- Focused: immersive shell and bounded content with an optional contextual region.
+
+### Functional page patterns
+
+Dashboard, Discovery, Collection, Record detail, Form, Questionnaire / Assessment, Instructional, Analytical, Document, Editorial, Landing and Guided workflow. Standard pages use single-column geometry with ordinary content sections. Public websites remain outside Brentwood.
 
 Reuse current PageFrame width tokens until a verified migration establishes any additional widths. Share container-aware region behavior, scroll ownership, gutters, sticky actions and narrow-screen reading order. Do not introduce route-specific geometry or a runtime page builder.
+
+### Breaking contract cleanup
+
+Remove redundant legacy properties and aliases in the same coherent change as their consumers. Do not leave permanent compatibility defaults. Card size, orientation, shape, media geometry and explicit navigation must have independent meanings. Global density is a workspace preference, not a second card sizing system. Headers share title, navigation and action geometry across standard, collection, entity and focused compositions. Do not infer permissions or business state from presentation.
 
 ### Section contracts
 

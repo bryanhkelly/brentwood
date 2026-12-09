@@ -108,7 +108,7 @@ export function PageHeader({
       {breadcrumbs && (
         <nav
           aria-label={strings.shell.breadcrumb}
-          className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+          className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
         >
           {breadcrumbs}
         </nav>
