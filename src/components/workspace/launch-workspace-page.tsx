@@ -11,7 +11,7 @@ import { Grid, Inline, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
 import { Link } from "../ui/link";
 import { PageFrame, PageHeader } from "./page-frame";
-import { RecordFacts } from "./record-layout";
+import { CardCollection, EntityCard, RecordFacts } from "./record-layout";
 import { StatusBadge, Panel } from "./workspace-panel";
 import { Typography } from "../ui/typography";
 
@@ -263,31 +263,25 @@ export function LaunchWorkspacePage({
         {stage === "Overview" && (
           <Stack gap="relaxed">
             <Panel title="Your path to launch" description="Saved milestones do not constitute operational approval.">
-              <Grid columns={2} gap="standard">
+              <CardCollection arrangement="fill" size="lg" label="Launch milestones">
                 {stageState.map((item) => (
-                  <div key={item.label} className="min-w-0 border border-border bg-card p-4">
-                    <Stack gap="compact">
-                      <Typography as="h3" variant="subheading">
-                        {item.label}
-                      </Typography>
-                      <Typography as="p" variant="body" tone="muted">
-                        {item.detail}
-                      </Typography>
+                  <EntityCard
+                    key={item.label}
+                    title={item.label}
+                    subtitle={item.detail}
+                    status={
                       <StatusBadge tone={item.done ? "success" : "neutral"}>
                         {item.done ? "Recorded complete" : "Not complete"}
                       </StatusBadge>
-                      <Button
-                        className="self-start"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => onStageChange(item.label as LaunchStage)}
-                      >
+                    }
+                    actions={
+                      <Button size="sm" variant="outline" onClick={() => onStageChange(item.label as LaunchStage)}>
                         Review {item.label}
                       </Button>
-                    </Stack>
-                  </div>
+                    }
+                  />
                 ))}
-              </Grid>
+              </CardCollection>
             </Panel>
             <Panel title="Current site status">
               <RecordFacts

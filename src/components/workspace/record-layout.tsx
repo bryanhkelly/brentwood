@@ -1,10 +1,11 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { cn } from "../../lib/utils";
 import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
-import { Grid, Stack, Surface } from "../ui/layout";
+import { Grid } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
@@ -168,25 +169,13 @@ export function RecordHeader({
         )}
       </div>
       {!!summary?.length && (
-        <Grid columns={4} aria-label="Profile summary" className="mt-3 sm:mt-5">
-          {summary.map((metric) => (
-            <Surface key={metric.id} tone="panel" padding="standard">
-              <Stack gap="compact">
-                <Typography as="p" variant="caption" tone="muted">
-                  {metric.label}
-                </Typography>
-                <Typography as="p" variant="metric">
-                  {metric.value}
-                </Typography>
-                {metric.detail && (
-                  <Typography as="p" variant="caption" tone="muted">
-                    {metric.detail}
-                  </Typography>
-                )}
-              </Stack>
-            </Surface>
-          ))}
-        </Grid>
+        <div className="mt-3 sm:mt-5">
+          <CardCollection arrangement="fill" size="sm" label="Profile summary">
+            {summary.map((metric) => (
+              <OperationalMetricCard key={metric.id} label={metric.label} value={metric.value} hint={metric.detail} />
+            ))}
+          </CardCollection>
+        </div>
       )}
     </header>
   );

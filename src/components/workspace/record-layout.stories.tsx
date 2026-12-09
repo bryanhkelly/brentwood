@@ -584,7 +584,11 @@ export const CollectionArrangements: Story = {
                 roles={[role]}
                 size="sm"
                 meta={arrangement === "ranked" ? "Rank " + (index + 1) : undefined}
-                actions={<Button size="sm" aria-label={"View profile of " + role}>View profile</Button>}
+                actions={
+                  <Button size="sm" aria-label={"View profile of " + role}>
+                    View profile
+                  </Button>
+                }
               />
             ))}
           </CardCollection>

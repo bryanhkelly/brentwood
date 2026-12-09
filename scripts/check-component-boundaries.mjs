@@ -177,7 +177,7 @@ for (const base of [root, referenceRoot]) {
             (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))
           ? node.initializer.body
           : undefined;
-      if (declarationBody && node.name && ts.isIdentifier(node.name) && /(?:Card|MediaTile)$/.test(node.name.text)) {
+      if (declarationBody && node.name && ts.isIdentifier(node.name) && /(?:Card|CardLayout|MediaTile)$/.test(node.name.text)) {
         const name = node.name.text;
         const body = declarationBody.getText(source);
         const shared = cardOwners.has(name)
