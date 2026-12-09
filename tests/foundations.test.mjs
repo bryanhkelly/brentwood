@@ -60,6 +60,25 @@ test("standard density restores :root sizing", () => {
   assert.deepEqual(Object.keys(restore).sort(), [...compact].sort());
   for (const [name, value] of Object.entries(restore)) assert.equal(value, rootAll[name], name);
 });
+test("density resets use immutable default tokens rather than duplicate literals", () => {
+  const root = Object.fromEntries(
+    [...ruleBody(":root").matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+  );
+  const reset = ruleBody('[data-density="standard"]:not(.v7-table)');
+  const compact = ruleBody('[data-density="compact"]:not(.v7-table)');
+  const comfortable = ruleBody('[data-density="comfortable"]:not(.v7-table)');
+  const names = [...reset.matchAll(/--([\w-]+):/g)].map((m) => m[1]);
+  for (const name of names) {
+    assert.equal(root[name], "var(--" + name + "-default)");
+    assert.match(root[name + "-default"], /^\d+(?:\.\d+)?rem$/);
+    assert.ok(!compact.includes("--" + name + "-default:"));
+    assert.ok(!comfortable.includes("--" + name + "-default:"));
+  }
+  assert.deepEqual(
+    [...comfortable.matchAll(/--([\w-]+):/g)].map((m) => m[1]).sort(),
+    names.sort(),
+  );
+});
 test("dark theme overrides every light color token", () => {
   const missing = Object.keys(light).filter((name) => !(name in hexTokens(darkBody)));
   assert.deepEqual(missing, []);
