@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
-import { Avatar } from "./workspace-panel";
+import { PersonCard } from "./record-layout";
 
 /** Account navigation belongs inside the account experience, never in workspace navigation. */
 export function AccountPageNavigation({
@@ -39,27 +39,26 @@ export function AccountIdentityCard({
   profileLabel: string;
 }) {
   return (
-    <section
-      aria-label="Account identity"
-      className="flex min-w-0 flex-wrap items-center gap-3 border border-border bg-card p-4"
-    >
-      <Avatar name={name} photoSrc={photoSrc} />
-      <div className="min-w-0 flex-1">
-        <Typography as="h2" variant="subheading">
-          {name}
-        </Typography>
-        <Typography as="p" tone="muted">
-          {detail}
-        </Typography>
+    <section aria-label="Account identity">
+      <PersonCard
+        name={name}
+        photoSrc={photoSrc}
+        detail={detail}
+        headingLevel="h2"
+        orientation="horizontal"
+        size="md"
+        actions={
+          <Link href={profileHref} variant="standalone">
+            {profileLabel}
+          </Link>
+        }
+      >
         {email && (
           <Typography as="p" variant="caption" tone="muted">
             {email}
           </Typography>
         )}
-      </div>
-      <Link href={profileHref} variant="standalone">
-        {profileLabel}
-      </Link>
+      </PersonCard>
     </section>
   );
 }

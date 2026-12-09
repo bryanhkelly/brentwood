@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { EntityCard, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
+import {
+  EntityCard,
+  PersonCard,
+  CardCollection,
+  RecordAttribution,
+  RecordHeader,
+  RecordLayout,
+  RecordFacts,
+} from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
 import { Avatar, StatusBadge } from "./workspace-panel";
@@ -485,5 +493,82 @@ export const EnrolledClassCard: Story = {
     );
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
+  },
+};
+
+export const CanonicalCardMatrix: Story = {
+  render: () => (
+    <div className="space-y-6 bg-background p-4">
+      {(["vertical", "horizontal", "square"] as const).map((shape) => (
+        <section key={shape} aria-label={shape} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {(["sm", "md", "lg", "xl"] as const).map((size) => (
+            <PersonCard
+              key={size}
+              name={shape + " " + size}
+              roles={["Learner", "Volunteer"]}
+              orientation={shape === "horizontal" ? "horizontal" : "vertical"}
+              shape={shape === "square" ? "square" : "auto"}
+              size={size}
+              actions={<Button size="sm">View profile</Button>}
+            />
+          ))}
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const cards = [...canvasElement.querySelectorAll("[data-card-size]")];
+    await expect(cards).toHaveLength(12);
+    for (const card of cards) {
+      const footer = card.querySelector("[data-card-footer]")!;
+      const button = footer.querySelector("button")!;
+      await expect(button).toBeVisible();
+      await expect(["flex-end", "flow-end", "end"]).toContain(getComputedStyle(footer).justifyContent);
+      await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(card.getBoundingClientRect().right);
+      await expect(card.querySelector("a button, a a")).toBeNull();
+    }
+  },
+};
+
+export const SparseCardCollection: Story = {
+  render: () => (
+    <div className="space-y-4 bg-background p-4">
+      <CardCollection label="One person">
+        <PersonCard name="Jordan Williams" roles={["Faculty"]} />
+      </CardCollection>
+      <CardCollection label="Two people">
+        <PersonCard name="Jordan Williams" roles={["Faculty"]} />
+        <PersonCard name="Riley James" roles={["Learner"]} />
+      </CardCollection>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const collections = canvasElement.querySelectorAll("[data-card-collection]");
+    const first = collections[0].firstElementChild!;
+    const second = collections[1].firstElementChild!;
+    await expect(first.getBoundingClientRect().width).toBe(second.getBoundingClientRect().width);
+    await expect(first.getBoundingClientRect().width).toBeLessThanOrEqual(304);
+  },
+};
+
+export const CardInNarrowContainer: Story = {
+  render: () => (
+    <div className="w-64 max-w-full bg-background">
+      <EntityCard
+        presentation="rich"
+        orientation="horizontal"
+        size="md"
+        title="Learning opportunity"
+        visual={<span>Artwork</span>}
+        actions={<Button>Enroll</Button>}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("[data-entity-card]")!;
+    const media = card.querySelector("[data-card-media]")!;
+    const footer = card.querySelector("[data-card-footer]")!;
+    await expect(footer.getBoundingClientRect().top).toBeGreaterThanOrEqual(media.getBoundingClientRect().bottom);
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
   },
 };

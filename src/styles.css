@@ -1558,3 +1558,39 @@ dialog[data-v7-modal-active] {
     outline-color: Highlight;
   }
 }
+
+/* Card tracks are bounded independently of result count. */
+.v7-grid[data-card-collection] {
+  --card-track: 19rem;
+  grid-template-columns: repeat(auto-fill, minmax(0, min(100%, var(--card-track))));
+  justify-content: start;
+}
+.v7-grid[data-card-collection="sm"] {
+  --card-track: 14rem;
+}
+.v7-grid[data-card-collection="lg"] {
+  --card-track: 25rem;
+}
+.v7-grid[data-card-collection="xl"] {
+  --card-track: 36rem;
+}
+
+@media (max-width: 639px) {
+  .v7-grid[data-card-collection][data-mobile-paging]:has(> :nth-child(2)) {
+    grid-template-columns: none;
+    grid-auto-columns: min(88%, var(--card-track));
+  }
+}
+
+/* Horizontal media wraps according to allocated width rather than viewport width. */
+.v7-card-horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.v7-card-horizontal > .v7-card-side-media {
+  flex: 1 1 8rem;
+  min-width: min(100%, 8rem);
+}
+.v7-card-horizontal > :last-child {
+  flex: 3 1 15rem;
+}

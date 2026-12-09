@@ -5,10 +5,10 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
-import { Stack, Inline, Surface } from "../ui/layout";
+import { Stack, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
-import { RecordFacts } from "./record-layout";
+import { EntityCard } from "./record-layout";
 import { CredentialArtwork, type AchievementKind, type AchievementMotif } from "./credential-card";
 import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
 import { SelectionCard } from "./selection-card";
@@ -443,49 +443,47 @@ export function LearningCredentialCard({
 }) {
   const { strings } = useBrentwood();
   return (
-    <Surface tone="panel" padding="standard">
-      <Stack>
-        {credential.state !== "pending" && (
-          <Inline justify="center">
-            <CredentialArtwork
-              kind={credential.kind}
-              motif={credential.motif}
-              imageSrc={credential.artworkSrc}
-              size="hero"
-            />
-          </Inline>
-        )}
-        <Inline justify="between" align="start">
-          <Typography as="h2" variant="subheading">
-            {credential.title}
-          </Typography>
-          <StatusBadge tone={credentialLabels[credential.state].tone}>
-            {strings.status.credential[credential.state]}
-          </StatusBadge>
-        </Inline>
-        <RecordFacts
-          items={[
-            { label: strings.education.credential_recipient, value: credential.recipient },
-            { label: strings.education.credential_issuer, value: credential.issuer },
-            ...(credential.issuedLabel
-              ? [{ label: strings.education.credential_issued, value: credential.issuedLabel }]
-              : []),
-            ...(credential.identifier
-              ? [{ label: strings.education.credential_reference, value: credential.identifier }]
-              : []),
-          ]}
-        />
-        {credential.detail && <Typography as="p">{credential.detail}</Typography>}
-        {!!credential.attachments?.length && (
-          <AttachmentCollection
-            label={strings.education.credentials}
-            items={credential.attachments}
-            actions={attachmentActions}
-            readOnly
+    <EntityCard
+      presentation="rich"
+      size="lg"
+      headingLevel="h2"
+      title={credential.title}
+      visual={
+        credential.state !== "pending" && (
+          <CredentialArtwork
+            kind={credential.kind}
+            motif={credential.motif}
+            imageSrc={credential.artworkSrc}
+            size="hero"
           />
-        )}
-        {action}
-      </Stack>
-    </Surface>
+        )
+      }
+      status={
+        <StatusBadge tone={credentialLabels[credential.state].tone}>
+          {strings.status.credential[credential.state]}
+        </StatusBadge>
+      }
+      facts={[
+        { label: strings.education.credential_recipient, value: credential.recipient },
+        { label: strings.education.credential_issuer, value: credential.issuer },
+        ...(credential.issuedLabel
+          ? [{ label: strings.education.credential_issued, value: credential.issuedLabel }]
+          : []),
+        ...(credential.identifier
+          ? [{ label: strings.education.credential_reference, value: credential.identifier }]
+          : []),
+      ]}
+      actions={action}
+    >
+      {credential.detail && <Typography as="p">{credential.detail}</Typography>}
+      {!!credential.attachments?.length && (
+        <AttachmentCollection
+          label={strings.education.credentials}
+          items={credential.attachments}
+          actions={attachmentActions}
+          readOnly
+        />
+      )}
+    </EntityCard>
   );
 }

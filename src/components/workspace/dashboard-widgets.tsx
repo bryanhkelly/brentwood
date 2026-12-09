@@ -4,6 +4,7 @@ import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
 import { EntityCard } from "./record-layout";
+import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 
@@ -167,7 +168,7 @@ export function DashboardPreviewList({
     return (
       <ul
         className={cn("v7-layout v7-grid min-w-0", className)}
-        data-columns={columns}
+        data-card-collection={columns === 1 ? "sm" : "md"}
         data-gap="standard"
         data-align="stretch"
       >
@@ -175,8 +176,7 @@ export function DashboardPreviewList({
           <li key={item.id} className="min-w-0" data-dashboard-preview="card">
             <EntityCard
               presentation="rich"
-              className="h-full"
-              density={columns === 1 ? "compact" : "standard"}
+              size={columns === 1 ? "sm" : "md"}
               navigation={item.primaryAction || item.actions ? undefined : "card"}
               title={item.title}
               href={item.href}
@@ -240,9 +240,13 @@ export function DashboardMediaTile({
   return (
     <a
       href={href}
+      data-card-size="md"
+      data-card-orientation="vertical"
       aria-label={label ? [title, subtitle, label].filter(Boolean).join(" ") : undefined}
       className={cn(
-        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden border border-border bg-ink p-4 text-white v7-focus-boundary",
+        cardSurfaceClass("interactive"),
+        cardSpacing.md,
+        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden bg-ink text-white v7-focus-boundary",
         className,
       )}
     >
@@ -255,7 +259,7 @@ export function DashboardMediaTile({
       />
       <span className="font-serif text-2xl leading-tight">{title}</span>
       {subtitle && <span className="mt-1 text-xs text-white/90">{subtitle}</span>}
-      <span className="absolute bottom-4 end-4 font-semibold" aria-hidden="true">
+      <span className={cardFooterClass} data-card-footer="" aria-hidden="true">
         →
       </span>
     </a>

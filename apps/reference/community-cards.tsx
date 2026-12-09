@@ -1,16 +1,6 @@
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import type { ReactNode } from "react";
-import {
-  Avatar,
-  EntityCard,
-  RecordAttribution,
-  Inline,
-  Stack,
-  Surface,
-  Typography,
-  ProductIcon,
-  StatusBadge,
-} from "@becomuna/brentwood";
+import { Avatar, EntityCard, PersonCard, RecordAttribution, Stack, Typography, StatusBadge } from "@becomuna/brentwood";
 import {
   publicInstitution,
   publicInstitutionHref,
@@ -65,7 +55,8 @@ export function LearningOfferingCard({
   return (
     <EntityCard
       presentation="rich"
-      eyebrow={offering.experienceProfile === "community-workshop" ? "Workshop" : "Class"}
+      orientation="vertical"
+      size="md"
       title={offering.title}
       href={href ?? "#" + publicLearningPath(offering.id)}
       subtitle={<RecordAttribution {...institutionAttribution(offering.organization)} />}
@@ -78,73 +69,44 @@ export function LearningOfferingCard({
       meta={reason}
       actions={actions}
     >
-      <Stack gap="standard">
-        <Typography as="p">{offering.description}</Typography>
-        <Surface tone="subtle" padding="compact">
-          <Inline align="start" wrap={false}>
-            <ProductIcon name="calendar" size="emphasis" />
-            <Stack gap="none">
-              <Typography as="p" variant="subheading">
-                {date ?? "Schedule not published"}
-              </Typography>
-              {schedule && (
-                <Typography as="p" variant="caption" tone="muted">
-                  {communityTimeRange(schedule.start, schedule.end)}
-                </Typography>
-              )}
-            </Stack>
-          </Inline>
-        </Surface>
-        <Stack gap="compact">
-          <Inline align="start" wrap={false}>
-            <ProductIcon name="class" />
-            <Typography as="p" variant="body">
-              {offering.delivery} · <strong>Free</strong>
-            </Typography>
-          </Inline>
-          <Inline align="start" wrap={false}>
-            <ProductIcon name="site" />
-            <Typography as="p" variant="body">
-              <RecordAttribution {...attribution.site} />
-            </Typography>
-          </Inline>
-          {faculty.length > 0 && (
-            <Inline align="start" wrap={false}>
-              <ProductIcon name="user" />
-              <Stack gap="none">
-                {faculty.map((person) => (
-                  <Typography as="p" variant="body" key={person.id}>
-                    <RecordAttribution name={person.name} href={publicFacultyHref(person.id)} />
-                  </Typography>
-                ))}
-              </Stack>
-            </Inline>
-          )}
-        </Stack>
+      <Stack gap="compact">
+        <Typography as="p" variant="caption">
+          {offering.description}
+        </Typography>
+        <Typography as="p" variant="caption" tone="muted">
+          {date ?? "Schedule not published"}
+          {schedule && " · " + communityTimeRange(schedule.start, schedule.end)}
+        </Typography>
+        <Typography as="p" variant="caption">
+          {offering.delivery} · <strong>Free</strong>
+        </Typography>
+        <Typography as="p" variant="caption">
+          <RecordAttribution {...attribution.site} />
+        </Typography>
+        {faculty.map((person) => (
+          <Typography as="p" variant="caption" key={person.id}>
+            <RecordAttribution name={person.name} href={publicFacultyHref(person.id)} />
+          </Typography>
+        ))}
       </Stack>
     </EntityCard>
   );
 }
 
+/** Public faculty lookup only; presentation is shared by all people. */
 export function CommunityFacultyCard({ id }: { id: string }) {
   const person = publicFaculty(id);
   if (!person) return null;
   return (
-    <EntityCard
-      presentation="rich"
-      title={person.name}
+    <PersonCard
+      name={person.name}
+      photoSrc={demoPortrait(person.id)}
+      roles={[person.role]}
       href={publicFacultyHref(person.id)}
-      eyebrow="Instructor"
-      subtitle={person.role}
-      leading={<Avatar name={person.name} photoSrc={demoPortrait(person.id)} />}
-      facts={[
-        { label: "Institution", value: <RecordAttribution {...institutionAttribution(person.institution.name)} /> },
-        { label: "Areas of teaching", value: person.expertise.join(" · ") },
-      ]}
-      meta={person.offerings.length + " public classes · Demo educator"}
-    >
-      {person.biography}
-    </EntityCard>
+      orientation="vertical"
+      size="md"
+      meta={person.expertise.join(" · ")}
+    />
   );
 }
 

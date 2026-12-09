@@ -1,14 +1,22 @@
 import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DirectoryTable, type DirectoryColumn, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
+import {
+  CardCollection,
+  EntityCard,
+  PersonCard,
+  RecordFacts,
+  RecordHeader,
+  RecordLayout,
+  type RecordFact,
+} from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 type RecordIdentity = {
@@ -159,37 +167,34 @@ function RelatedPreview<T extends RelatedRow>({
         </Button>
       }
     >
-      <Grid
-        columns={collection.rows.length === 1 ? 1 : 2}
-        mobilePaging={collection.rows.length > 1 ? title + " cards" : undefined}
-      >
-        {collection.rows.slice(0, 4).map((row) => (
-          <EntityCard
-            key={row.id}
-            presentation="rich"
-            density="compact"
-            title={row.name}
-            subtitle={row.detail}
-            leading={
-              people || row.photoSrc ? (
-                <Avatar name={row.name} photoSrc={row.photoSrc} shape={people ? "circle" : "square"} />
-              ) : undefined
-            }
-            href={row.openAllowed ? row.href : undefined}
-            facts={facts(row)}
-            status={row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
-            actions={
+      <CardCollection mobilePaging={title + " cards"}>
+        {collection.rows.slice(0, 4).map((row) => {
+          const shared = {
+            href: row.openAllowed ? row.href : undefined,
+            facts: facts(row),
+            status: row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+            actions:
               row.openAllowed && !row.href && collection.onOpen ? (
                 <Button variant="outline" size="sm" onClick={() => collection.onOpen?.(row.id)}>
                   Open<span className="sr-only"> {row.name}</span>
                 </Button>
-              ) : undefined
-            }
-          >
-            {row.description}
-          </EntityCard>
-        ))}
-      </Grid>
+              ) : undefined,
+            children: row.description,
+          };
+          return people ? (
+            <PersonCard key={row.id} name={row.name} photoSrc={row.photoSrc} detail={row.detail} {...shared} />
+          ) : (
+            <EntityCard
+              key={row.id}
+              presentation="rich"
+              title={row.name}
+              subtitle={row.detail}
+              leading={row.photoSrc && <Avatar name={row.name} photoSrc={row.photoSrc} shape="square" />}
+              {...shared}
+            />
+          );
+        })}
+      </CardCollection>
       {collection.rows.length > 4 && (
         <Typography as="p" variant="caption" tone="muted" className="mt-3">
           Showing 4 of {collection.rows.length} records on the current page.
