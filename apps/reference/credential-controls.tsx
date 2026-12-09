@@ -44,10 +44,7 @@ export function CredentialControls({
   return (
     <Panel title="Credential definitions and issuance" description="Versioned noncredit recognition for this offering">
       <Stack>
-        <Notice>
-          Authors and approvers are distinct; neither attendance nor academic credit is
-          inferred.
-        </Notice>
+        <Notice>Authors and approvers are distinct; neither attendance nor academic credit is inferred.</Notice>
         <Field label="Credential responsibility">
           <Select value={actor} onChange={(event) => setActor(event.target.value)}>
             <option value="reference-author">Definition author</option>

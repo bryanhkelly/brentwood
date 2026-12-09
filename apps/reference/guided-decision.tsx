@@ -108,8 +108,7 @@ export function GuidedDecision({
             </Button>
           )}
           <Typography as="p" variant="caption" tone="muted">
-            Closing saves your draft; no decision is recorded until
-            confirmation.
+            Closing saves your draft; no decision is recorded until confirmation.
           </Typography>
         </Stack>
       </ActionDialog>

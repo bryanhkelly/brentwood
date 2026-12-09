@@ -799,8 +799,7 @@ export function ScopedReporting({
                   {
                     id: "evidence",
                     label: "Outcome evidence",
-                    detail:
-                      "Reviewed completion, attendance and credentials are not yet available.",
+                    detail: "Reviewed completion, attendance and credentials are not yet available.",
                   },
                 ];
               })()
@@ -950,10 +949,7 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
   const readiness = organizationReport(state, "shcu")?.measures ?? [];
   return (
     <PageFrame width="dashboard">
-      <PageHeader
-        title="South Hayward Community University"
-        subtitle="Executive sponsor"
-      />
+      <PageHeader title="South Hayward Community University" subtitle="Executive sponsor" />
       <DashboardLayout
         tasks={
           <DashboardPanel title="Leadership priorities">
@@ -977,11 +973,7 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
             >
               <Grid columns={4} gap="compact">
                 <MetricCard label="Distinct learners" value={participants.length} hint="Represented SHCU learners" />
-                <MetricCard
-                  label="Class registrations"
-                  value={registrations.length}
-                  hint="Confirmed placements"
-                />
+                <MetricCard label="Class registrations" value={registrations.length} hint="Confirmed placements" />
                 <MetricCard label="Started learning" value={started.length} hint="At least one completed activity" />
                 <MetricCard
                   label="Available places"

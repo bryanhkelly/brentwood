@@ -321,8 +321,8 @@ export function ExecutiveIntelligenceOverview({
       dataLabel="Historical archive"
       notice={
         <Notice>
-          Archived national cohorts are distinct from the current operational
-          snapshot is separate; prior comparisons require an equally long closed period.
+          Archived national cohorts are distinct from the current operational snapshot is separate; prior comparisons
+          require an equally long closed period.
         </Notice>
       }
     />

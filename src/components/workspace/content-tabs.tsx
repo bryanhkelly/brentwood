@@ -70,7 +70,9 @@ export function ContentTabs({
   return (
     <div className="min-w-0">
       <div
-        className={cn((leading || trailing) && "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border")}
+        className={cn(
+          (leading || trailing) && "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border",
+        )}
       >
         {leading}
         <div

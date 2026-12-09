@@ -48,8 +48,7 @@ const audiences = {
   student: {
     title: "Student onboarding",
     detailLabel: "Learning goals and course choices",
-    detail:
-      "Record your learning goals. Actual course registration and account profile changes remain separate.",
+    detail: "Record your learning goals. Actual course registration and account profile changes remain separate.",
     check: "Review profile and approved course choices",
     submit: "Submit learning preparation",
     next: [
@@ -117,8 +116,7 @@ export function LaunchOnboarding({
       />
       <Stack gap="relaxed">
         <Notice>
-          A draft or submitted preparation record does not grant access, approve qualifications
-          or enroll a learner.
+          A draft or submitted preparation record does not grant access, approve qualifications or enroll a learner.
         </Notice>
         <Stack>
           <StatusBadge tone={saved?.review?.decision === "returned" ? "attention" : submitted ? "success" : "neutral"}>

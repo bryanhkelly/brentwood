@@ -226,9 +226,7 @@ export function PlatformAdministration({
       authorityControls={
         <Panel title="Identity and scoped authority">
           <Stack>
-            <Notice>
-              Choose an acting responsibility. Identity-provider authentication is not enabled.
-            </Notice>
+            <Notice>Choose an acting responsibility. Identity-provider authentication is not enabled.</Notice>
             <Field label="Acting responsibility">
               <Select
                 value={actor}

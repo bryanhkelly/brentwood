@@ -55,8 +55,8 @@ export function AcademicRecordExperience({
       />
       <Stack gap="relaxed">
         <Notice>
-          A result of 60% or above is eligible for an explicit 0.5 credit award.
-          Released learning results, official grades, credit awards and record issuance are separate decisions.
+          A result of 60% or above is eligible for an explicit 0.5 credit award. Released learning results, official
+          grades, credit awards and record issuance are separate decisions.
         </Notice>
         {!completed ? (
           <Notice tone="attention">Approved admission is required before creating academic records.</Notice>

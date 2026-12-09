@@ -84,8 +84,8 @@ export function ProfessionalPractice({
   const clientName = (key: string) => serviceClients.find((item) => item.id === key)?.label ?? "Unknown client";
   const notice = (
     <Notice>
-      Appointments, delivery, fees and settlements are managed here. No external
-      booking, payment or legal agreement is created.
+      Appointments, delivery, fees and settlements are managed here. No external booking, payment or legal agreement is
+      created.
     </Notice>
   );
   if (id) {

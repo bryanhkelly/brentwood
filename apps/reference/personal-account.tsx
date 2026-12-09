@@ -943,10 +943,7 @@ export function AccountExperience({
         </form>
       ) : section === "security" ? (
         <>
-          <Notice>
-            Security actions do not register credentials, send codes or change account
-            access.
-          </Notice>
+          <Notice>Security actions do not register credentials, send codes or change account access.</Notice>
           <Panel title="Sign-in methods" description="Review and manage your sign-in methods.">
             <SettingsList>
               <RecordFacts

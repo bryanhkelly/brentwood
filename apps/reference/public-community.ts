@@ -18,8 +18,7 @@ const faculty = [
     siteId: "shcu-reference-site",
     name: "Maya Thompson",
     role: "Digital skills instructor",
-    biography:
-      "Instructor helping adult learners build confidence with everyday technology.",
+    biography: "Instructor helping adult learners build confidence with everyday technology.",
     expertise: ["Digital literacy", "AI foundations"],
     teachingApproach: "Guided demonstrations, practical exercises and time to review unfamiliar concepts.",
     offeringIds: ["demo-shcu-digital"],
@@ -54,8 +53,7 @@ const faculty = [
     siteId: "community-university",
     name: "Riley James",
     role: "Community health educator",
-    biography:
-      "Educator who helps adults explore general health education and community resources.",
+    biography: "Educator who helps adults explore general health education and community resources.",
     expertise: ["Community health education", "Community resources"],
     teachingApproach: "Accessible group learning about general health education and community resources.",
     offeringIds: ["demo-community"],

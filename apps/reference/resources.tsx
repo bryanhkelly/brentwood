@@ -63,8 +63,8 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
   return (
     <Stack gap="relaxed">
       <Notice>
-        Enter resource text or links. External verification is not enabled; no files are
-        uploaded, provider access checked, or secrets retained.
+        Enter resource text or links. External verification is not enabled; no files are uploaded, provider access
+        checked, or secrets retained.
       </Notice>
       <Panel
         title="Document preparation"

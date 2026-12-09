@@ -2315,17 +2315,13 @@ try {
   await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
   await page.goto(origin + "/#/organizations/secondary-academy");
   await page.getByRole("link", { name: "Organization reporting", exact: true }).click();
-  await page
-    .getByText("Grades 6–12 Academy · Current reference snapshot", { exact: true })
-    .waitFor();
+  await page.getByText("Grades 6–12 Academy · Current reference snapshot", { exact: true }).waitFor();
   await page.reload();
   await page.getByRole("link", { name: "Organization profile", exact: true }).waitFor();
   await page.goto(origin + "/#/workspace/reporting/national-denomination");
   await page.getByRole("link", { name: "Regional Jurisdiction", exact: true }).click();
   await page.getByRole("link", { name: "Local Congregation", exact: true }).click();
-  await page
-    .getByText("Local Congregation · Current reference snapshot", { exact: true })
-    .waitFor();
+  await page.getByText("Local Congregation · Current reference snapshot", { exact: true }).waitFor();
   // Conference actions are shared across guardian and teacher workspaces.
   await page.goto(origin + "/#/family");
   await page.goto(origin + "/#/conferences");

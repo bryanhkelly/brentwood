@@ -722,8 +722,8 @@ function RoomWorkspace({
                     <Stack>
                       <Typography as="p">{pendingHandoff(p)!.note || "No note"}</Typography>
                       <Notice tone="info">
-                        Confirm the receiving adult has accepted responsibility. A live handoff requires the
-                        separately authenticated recipient.
+                        Confirm the receiving adult has accepted responsibility. A live handoff requires the separately
+                        authenticated recipient.
                       </Notice>
                       <Button onClick={() => save(acceptHandoff(p, pendingHandoff(p)!.to, new Date().toISOString()))}>
                         Accept as {pendingHandoff(p)!.to}

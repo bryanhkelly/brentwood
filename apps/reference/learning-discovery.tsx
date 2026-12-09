@@ -655,9 +655,7 @@ export function PublicLearningDetails({
                   {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
                 </ActionFooter>
                 <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
-                <Typography as="p" variant="caption" tone="muted">
-                  
-                </Typography>
+                <Typography as="p" variant="caption" tone="muted"></Typography>
               </Stack>
             </Panel>
           }

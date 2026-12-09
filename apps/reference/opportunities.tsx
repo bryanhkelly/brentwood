@@ -89,8 +89,7 @@ export function OpportunityExperience({
   const selectedClass = publishedClasses.find((row) => row.id === classId);
   const notice = (
     <Notice>
-      Actions here do not submit an external application, establish a
-      sponsor relationship, or confirm funding.
+      Actions here do not submit an external application, establish a sponsor relationship, or confirm funding.
     </Notice>
   );
   const siteFilter = (
@@ -165,9 +164,7 @@ export function OpportunityExperience({
               {
                 label: "Application method",
                 value:
-                  opportunity.method === "external"
-                    ? "Local preparation + external application"
-                    : "Local application",
+                  opportunity.method === "external" ? "Local preparation + external application" : "Local application",
               },
               { label: "Potential benefit", value: opportunity.benefit },
               { label: "Status", value: opportunity.status },
@@ -273,8 +270,8 @@ export function OpportunityExperience({
                 {candidate?.stage === "selected" && (
                   <>
                     <Notice>
-                      Selection recorded. Establish site affiliation and publish a Class before the
-                      coordinator records deployment.
+                      Selection recorded. Establish site affiliation and publish a Class before the coordinator records
+                      deployment.
                     </Notice>
                     <Button variant="outline" onClick={() => go(routes.affiliations.path)}>
                       Manage affiliations
@@ -407,10 +404,7 @@ export function OpportunityExperience({
           ]}
         />
         {network && (
-          <Panel
-            title="Create opportunity"
-            description="Add an application opportunity and its sponsor destination."
-          >
+          <Panel title="Create opportunity" description="Add an application opportunity and its sponsor destination.">
             <Stack>
               <Grid columns={2}>
                 <Field label="Opportunity title">

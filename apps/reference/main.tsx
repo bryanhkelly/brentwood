@@ -14,7 +14,11 @@ import { returnToVisitedPage, useManualRouteScrollRestoration, usePageArrival } 
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath } from "./routes";
-import { ReferenceEnvironmentNotice, useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
+import {
+  ReferenceEnvironmentNotice,
+  useDemoSystemAnnouncements,
+  SystemAnnouncementManager,
+} from "./system-announcements";
 import {
   AccountAccessPage,
   ProductAccountMenu,
@@ -3047,10 +3051,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         version={{ profile: state.privateProfile, revision: state.profileRevision }}
         onSaveVersion={(profile) => update(saveProfile(state, profile))}
         publication={
-          <Panel
-            title="Profile publication"
-            description="Publish the saved private version to your community."
-          >
+          <Panel title="Profile publication" description="Publish the saved private version to your community.">
             <Stack>
               <Typography as="p">Published name: {state.publicProfile.displayName}</Typography>
               <Button

@@ -432,8 +432,8 @@ export function CurrentIntelligence({
         dataLabel="Current snapshot"
         notice={
           <Notice>
-            Current operational evidence. Archived cohorts are a separate report; verified geography and
-            production outcomes require additional source records.
+            Current operational evidence. Archived cohorts are a separate report; verified geography and production
+            outcomes require additional source records.
           </Notice>
         }
         footer={

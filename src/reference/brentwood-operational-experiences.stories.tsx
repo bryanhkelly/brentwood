@@ -196,7 +196,7 @@ export const OperationalReportingInteractive: Story = {
     await userEvent.click(c.getByRole("button", { name: "September 2026" }));
     await expect(
       c.getByText(
-        "No observations for this evidence window. November 2026 and October 2026 are the only fictional periods.",
+        "No observations for this evidence window. Available periods: November and October 2026.",
       ),
     ).toBeVisible();
     await expect(c.queryAllByText("19", { exact: true })).toHaveLength(0);

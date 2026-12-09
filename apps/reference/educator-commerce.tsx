@@ -112,8 +112,7 @@ export function EducatorCommerce({
       />
       <Stack gap="relaxed">
         <Notice>
-          Offers, payments and settlements are recorded here; no
-          legal contract or real payment is created.
+          Offers, payments and settlements are recorded here; no legal contract or real payment is created.
         </Notice>
         {operator && (
           <Field label="Host site">

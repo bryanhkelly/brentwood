@@ -102,8 +102,7 @@ export function LicensingExperience({
   const selectedLicense = confirm && licensing.licenses.find((item) => item.id === confirm.id);
   const notice = (
     <Notice>
-      License fees, permissions and settlements are recorded here; no payment
-      or legal license is created.
+      License fees, permissions and settlements are recorded here; no payment or legal license is created.
     </Notice>
   );
   const ledger = (

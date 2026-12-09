@@ -568,8 +568,7 @@ export function ReferenceAsk(props: AskProps) {
         title: "Ask",
         mode: props.mode,
         context: props.scope.scope + " · " + props.context,
-        boundary:
-          "Conversations are private to your workspace. Live AI and external services are not enabled.",
+        boundary: "Conversations are private to your workspace. Live AI and external services are not enabled.",
         enabled,
         onOpenPreferences: props.onOpenPreferences,
         onFind: props.onFind,

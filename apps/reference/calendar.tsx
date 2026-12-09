@@ -893,21 +893,21 @@ export function ReferenceCalendar({
       }
       sidebar={
         <Stack>
-          <div className="min-w-0">
-            <MonthCalendar
-              density="compact"
-              showSelectedAgenda={false}
-              label={monthName(date)}
-              weekdays={weekdays}
-              cells={cells}
-              entries={rows}
-              selectedDate={date}
-              onDateChange={setDate}
-              onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
-            />
-          </div>
+          <MonthCalendar
+            density="compact"
+            showSelectedAgenda={false}
+            label={monthName(date)}
+            weekdays={weekdays}
+            cells={cells}
+            entries={rows}
+            selectedDate={date}
+            onDateChange={setDate}
+            onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
+          />
           <Stack gap="compact">
-            <Typography as="h2" variant="subheading">My calendars</Typography>
+            <Typography as="h2" variant="subheading">
+              My calendars
+            </Typography>
             <Stack gap="compact">
               <CalendarSourceFilter
                 sources={defaultSources.map((source) => ({
@@ -930,7 +930,9 @@ export function ReferenceCalendar({
             </Stack>
           </Stack>
           <Stack gap="compact">
-            <Typography as="h2" variant="subheading">Selected date</Typography>
+            <Typography as="h2" variant="subheading">
+              Selected date
+            </Typography>
             <Stack gap="compact">
               <Typography variant="caption">{label(date)}</Typography>
               {rows

@@ -102,9 +102,7 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
         open={confirm}
         title="Confirm simulated tuition payment"
         description={
-          "Record a payment of " +
-          money(practice.tuition * 100) +
-          " and confirm enrollment. No money will be charged."
+          "Record a payment of " + money(practice.tuition * 100) + " and confirm enrollment. No money will be charged."
         }
         confirmLabel="Simulate payment"
         onClose={() => setConfirm(false)}

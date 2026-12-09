@@ -341,7 +341,8 @@ export function HistoricalIntelligence({
         dataLabel="Historical archive"
         notice={
           <Notice>
-            Historical cohorts, December 2025 through November 2026. Prior comparisons require a complete equal-length window.
+            Historical cohorts, December 2025 through November 2026. Prior comparisons require a complete equal-length
+            window.
           </Notice>
         }
         filters={
