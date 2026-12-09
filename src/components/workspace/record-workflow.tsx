@@ -193,8 +193,8 @@ export function WorkflowDecisionFields({
   const { strings } = useBrentwood();
   const selected = decisions.find((item) => item.id === selectedId);
   return (
-    <fieldset disabled={disabled} className="min-w-0 space-y-3">
-      <legend className="font-semibold">{strings.workflow.reviewDecision}</legend>
+    <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
+      <legend data-type="subheading" className="v7-type">{strings.workflow.reviewDecision}</legend>
       <Stack gap="compact">
         {decisions.map((item) => (
           <div key={item.id} className="min-w-0 border border-border p-3">

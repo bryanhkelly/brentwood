@@ -41,7 +41,7 @@ export function EntityPicker({
   const name = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0">
-      <legend className="mb-3 font-semibold">{label}</legend>
+      <legend data-type="subheading" className="v7-type mb-[var(--space-standard)]">{label}</legend>
       <Stack>
         <Field label={"Search " + label.toLowerCase()}>
           <Input type="search" value={query} onChange={(e) => onQueryChange(e.target.value)} />

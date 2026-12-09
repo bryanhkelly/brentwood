@@ -192,8 +192,8 @@ export function RelationshipPicker({
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.relationships.relationship;
   return (
-    <fieldset className="min-w-0 space-y-3" disabled={disabled}>
-      <legend className="font-semibold">{label}</legend>
+    <fieldset className="min-w-0 space-y-[var(--space-standard)]" disabled={disabled}>
+      <legend data-type="subheading" className="v7-type">{label}</legend>
       <Field label={strings.relationships.relationshipType} error={error}>
         <Select value={typeId} disabled={disabled} onChange={(event) => onTypeChange(event.target.value)}>
           <option value="">{strings.relationships.chooseType}</option>

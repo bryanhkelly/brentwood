@@ -33,3 +33,20 @@ Added `npm run audit:foundations` with a revision-bound source report, CI artifa
 ## Owner-directed main integration
 
 PR #49 merged as development checkpoint `9b78de54eedc22a47dadf0ca67cc9d79fb39347b` on explicit owner instruction. Continue on main. This is not independent acceptance or package promotion. Retrieved audit artifact 16315420882 for revision fcae360: 248 files, 1,508 candidates. Resolved both reported explicit typography overrides (SelectionCard Label and teaching dashboard tracking). Migrated notification rows, attachment summaries, disclosure text, master/detail rows and scheduling legends to semantic typography; moved selected spacing to canonical tokens. Strengthened the hard gate to cover detected typography/spacing overrides and local token definitions across all production component families, without analytics exclusions. Remaining native/type/spacing candidates and unresolved expressions need item-level disposition. Run 48365882921 passed all five browser matrices and page review, but verify failed formatting (exact scanner diff corrected here), reference failed at Open Saving after the completion metric assertion, and performance remains over budget. Do not mark accepted.
+
+### Native fieldsets and dynamic geometry review
+
+Migrated additional date-range, segmented choice, collection settings, entity selection, relationship, launch planning, outreach, record review and calendar labels/legends to canonical roles. Replaced native fieldset vertical rhythm with the existing standard spacing token wherever those reviewed components used the repeated literal spacing. Preserved hidden legends and input associations. Calendar event labels and scheduling validation now use semantic text and FieldError respectively.
+
+Reviewed all six unresolved inline-style findings from artifact 16315420882. These are implementation dispositions, subject to independent owner confirmation, not audit exclusions:
+
+| Finding | Disposition | Evidence and acceptance |
+| --- | --- | --- |
+| ui/combobox.tsx listbox floatingStyle | Legitimate shared geometry | Imported from ui/floating.ts; fixed position, auto inset, margin reset, shared placement tracks viewport. Verify anchored layer placement and keyboard access. |
+| ui/menu.tsx menu floatingStyle | Legitimate shared geometry | Same shared placement implementation; verify clipping, viewport repositioning and keyboard behavior. |
+| ui/multiselect.tsx listbox floatingStyle | Legitimate shared geometry | Same shared placement implementation; verify narrow viewport, selection and focus. |
+| ui/tooltip.tsx tooltip floatingStyle | Legitimate shared geometry | Same shared placement implementation; verify visible tooltip and anchor alignment. |
+| workspace/calendar-views.tsx day column height | Legitimate time geometry; CALENDAR / PHYSICAL-LAYOUT review | Derived from number of displayed hours multiplied by the same 64px scale used by time rows and event positioning. Verify timed overlap, resizing and responsive rendering. |
+| workspace/schedule-week.tsx CalendarEventPreview link style | Requires scoped contract review | Passes button.style to canonical Link. Current calendar caller uses time and lane coordinates; the public prop type is broader than those coordinates. Coordinate with ACTIONS and PHYSICAL-LAYOUT to narrow the contract without disrupting positioning or destination semantics. |
+
+The remaining inline spacing candidate (report tree indentation, depth * 16) belongs to INTELLIGENCE/LISTS-TABLES; use a canonical spacing-derived indent while preserving hierarchy and RTL. No blanket exception or change to acceptance gates.

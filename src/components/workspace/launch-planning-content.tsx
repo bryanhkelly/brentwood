@@ -137,7 +137,7 @@ export function Establishment({
       >
         <Stack>
           <fieldset>
-            <legend>Program interests</legend>
+            <legend data-type="subheading" className="v7-type">Program interests</legend>
             <Grid columns={2} gap="compact">
               {interests.map((option) => (
                 <SelectionCard
@@ -162,7 +162,7 @@ export function Establishment({
             />
           </Field>
           <fieldset>
-            <legend>Preferred days and times</legend>
+            <legend data-type="subheading" className="v7-type">Preferred days and times</legend>
             <Grid columns={2} gap="compact">
               {timing.map((option) => (
                 <SelectionCard

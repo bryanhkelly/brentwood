@@ -37,7 +37,7 @@ export function CalendarSourceFilter({
     <fieldset className="min-w-0 space-y-1">
       <legend className="sr-only">Visible calendars</legend>
       {sources.map((source) => (
-        <label key={source.id} className="flex min-h-10 items-center gap-2 text-sm">
+        <label key={source.id} data-type="body" className="v7-type flex min-h-10 items-center gap-[var(--space-compact)]">
           <Checkbox checked={source.checked} onChange={(event) => onChange(source.id, event.target.checked)} />
           <span
             aria-hidden="true"
@@ -416,8 +416,12 @@ function CalendarTimeGrid({
                   preview={preview}
                   onOpen={onEntryOpen}
                 >
-                  <span className="w-full truncate text-xs">{entry.title}</span>
-                  <span className="w-full truncate text-xs font-normal">{entry.timeLabel}</span>
+                  <Typography variant="caption" weight="medium" className="w-full truncate">
+                    {entry.title}
+                  </Typography>
+                  <Typography variant="caption" className="w-full truncate">
+                    {entry.timeLabel}
+                  </Typography>
                 </CalendarEventPreview>
               ))}
             </div>

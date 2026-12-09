@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
+import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
 import { Checkbox } from "../ui/choice";
@@ -46,7 +46,7 @@ export function AvailabilityPicker({
   const label = labelProp ?? strings.schedule.availableTimes;
   const name = useId();
   return (
-    <fieldset disabled={disabled} className="min-w-0 space-y-3">
+    <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
       <legend>
         <Typography variant="subheading">{label}</Typography>
       </legend>
@@ -162,7 +162,7 @@ export function RecurrenceFields({
     if (!disabled) onChange({ ...value, ...change });
   }
   return (
-    <fieldset disabled={disabled} className="min-w-0 space-y-3">
+    <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
       <legend>
         <Typography variant="subheading">{strings.schedule.recurrence}</Typography>
       </legend>
@@ -215,9 +215,7 @@ export function RecurrenceFields({
                 ))}
               </div>
               {errors.weekdays && (
-                <p role="alert" className="text-sm text-destructive">
-                  {errors.weekdays}
-                </p>
+                <FieldError>{errors.weekdays}</FieldError>
               )}
             </fieldset>
           )}

@@ -32,8 +32,8 @@ export function DateRangeField({
   const invalid = Boolean(start && end && end < start);
   const active = presets?.find((preset) => preset.start === start && preset.end === end);
   return (
-    <fieldset className="min-w-0 space-y-3">
-      <legend className="text-sm font-semibold">{groupLabel ?? strings.dateRange}</legend>
+    <fieldset className="min-w-0 space-y-[var(--space-standard)]">
+      <legend data-type="subheading" className="v7-type">{groupLabel ?? strings.dateRange}</legend>
       {presets && presets.length > 0 && (
         <Inline>
           {presets.map((preset) => (

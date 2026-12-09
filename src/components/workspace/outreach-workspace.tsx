@@ -158,7 +158,7 @@ export function OutreachWorkspace({
                 </Select>
               </Field>
               <fieldset>
-                <legend>Recipient groups</legend>
+                <legend data-type="subheading" className="v7-type">Recipient groups</legend>
                 <Grid columns={2} gap="compact">
                   {recipients.map((value) => (
                     <SelectionCard
@@ -240,7 +240,7 @@ export function OutreachWorkspace({
           {step === 4 && (
             <Stack>
               <fieldset>
-                <legend>Outreach channels</legend>
+                <legend data-type="subheading" className="v7-type">Outreach channels</legend>
                 <Grid columns={2} gap="compact">
                   {channels.map((value) => (
                     <SelectionCard
@@ -257,7 +257,7 @@ export function OutreachWorkspace({
                 </Grid>
               </fieldset>
               <fieldset>
-                <legend>Material formats</legend>
+                <legend data-type="subheading" className="v7-type">Material formats</legend>
                 <Grid columns={2} gap="compact">
                   {formats.map(([value, label]) => (
                     <SelectionCard
