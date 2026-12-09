@@ -322,7 +322,7 @@ export function CalendarPage(props: CalendarPageProps) {
   return (
     <PageFrame width="dashboard" id="main-content" aria-labelledby={id}>
       <PageHeader title="Calendar" titleId={id} actions={ready ? props.actions : undefined} />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="standard" className="mt-3">
         {props.state.kind === "restricted" ? (
           <Notice tone="attention">{props.state.message}</Notice>
         ) : (
@@ -334,8 +334,14 @@ export function CalendarPage(props: CalendarPageProps) {
             {props.state.kind === "ready" && (
               <>
                 {props.state.partial && <Notice tone="attention">{props.state.partial}</Notice>}
-                <Stack gap="compact">
-                  <Inline justify="between" align="center">
+                <ContentTabs
+                  label="Calendar view"
+                  selected={props.view}
+                  onChange={(value) => {
+                    if (value === "month" || value === "week" || value === "day" || value === "agenda")
+                      props.onViewChange(value);
+                  }}
+                  leading={
                     <Inline align="center" gap="compact">
                       {props.onToday && (
                         <Button variant="outline" onClick={props.onToday}>
@@ -364,26 +370,13 @@ export function CalendarPage(props: CalendarPageProps) {
                           <ChevronRight aria-hidden="true" className="rtl:-scale-x-100" />
                         </Button>
                       </Tooltip>
-                      <Typography as="h2" variant="section">
+                      <Typography as="h2" variant="subheading">
                         {props.period}
                       </Typography>
                     </Inline>
-                    {props.filters}
-                  </Inline>
-                  <Typography variant="caption" tone="muted">
-                    {props.timezone} · {props.context}
-                  </Typography>
-                </Stack>
-                <div className={props.sidebar ? "grid min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]" : "min-w-0"}>
-                  {props.sidebar && <aside aria-label="Calendar sources">{props.sidebar}</aside>}
-                  <div className="min-w-0">
-                    <ContentTabs
-                      label="Calendar view"
-                      selected={props.view}
-                      onChange={(value) => {
-                        if (value === "month" || value === "week" || value === "day" || value === "agenda")
-                          props.onViewChange(value);
-                      }}
+                  }
+                  trailing={props.filters}
+                  sidebar={props.sidebar && <aside aria-label="Calendar sources">{props.sidebar}</aside>}
                       tabs={[
                         {
                           id: "month",
@@ -392,6 +385,7 @@ export function CalendarPage(props: CalendarPageProps) {
                             <MonthCalendar
                               {...shared}
                               label="Month calendar"
+                              hideHeading
                               weekdays={props.weekdays}
                               cells={props.cells}
                               onDayOverflow={(date) => {
@@ -440,9 +434,10 @@ export function CalendarPage(props: CalendarPageProps) {
                           ),
                         },
                       ]}
-                    />
-                  </div>
-                </div>
+                />
+                <Typography variant="caption" tone="muted">
+                  {[props.timezone, props.context].filter(Boolean).join(" · ")}
+                </Typography>
                 {props.detail}
               </>
             )}
