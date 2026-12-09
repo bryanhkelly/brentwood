@@ -104,16 +104,17 @@ export function MessageComposer({
             }
           }}
         >
-          <legend className="font-semibold">{label}</legend>
+          <legend className={compact ? "sr-only" : "font-semibold"}>{label}</legend>
           {recipients}
           {showSubject && (
             <Field label={strings.communication.subject} error={subjectError}>
               <Input value={value.subject} onChange={(event) => onChange({ ...value, subject: event.target.value })} />
             </Field>
           )}
-          <Field label={strings.communication.message} error={bodyError} required>
+          <Field label={strings.communication.message} error={bodyError} required visuallyHiddenLabel={compact}>
             <Textarea
-              rows={compact ? 3 : 5}
+              rows={compact ? 2 : 5}
+              placeholder={compact ? strings.communication.message : undefined}
               value={value.body}
               onChange={(event) => onChange({ ...value, body: event.target.value })}
             />

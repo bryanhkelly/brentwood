@@ -236,7 +236,7 @@ export function ProductContextSwitcher({
         className="max-w-full justify-start gap-2 px-2 text-start"
       >
         <span
-          className="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground"
+          className="hidden size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground sm:flex"
           aria-hidden="true"
         >
           <ProductIcon name={kind === "workspace" ? "organization" : "people"} />
@@ -530,7 +530,7 @@ export function ProductShell({
           ref={topbarRef}
           aria-label={strings.shell.topBar}
           className={cn(
-            "lg:sticky lg:top-0 z-20 grid grid-cols-[auto_minmax(0,1fr)_auto] sm:flex sm:flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-2 border-b border-border bg-card px-[var(--page-gutter)] py-2",
+            "lg:sticky lg:top-0 z-20 flex flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-1 border-b border-border bg-card px-[var(--page-gutter)] py-2 sm:gap-2",
             !hasNavigation && "sm:flex-wrap",
           )}
         >
@@ -548,19 +548,19 @@ export function ProductShell({
               <Menu aria-hidden="true" />
             </Button>
           )}
-          <div data-product-context="" className="col-start-2 row-start-1 min-w-0 sm:flex-[1_1_12rem]">
+          <div data-product-context="" className="min-w-0 flex-[1_1_6rem] sm:flex-[1_1_12rem]">
             {context ?? (hasNavigation ? <ProductWordmark /> : null)}
           </div>
           {actions && (
             <div
               data-product-actions=""
-              className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 sm:shrink-0"
+              className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2"
             >
               {actions}
             </div>
           )}
           {account && (
-            <div data-product-account="" className="col-start-3 row-start-1 min-w-0 max-w-full sm:border-s sm:ps-3">
+            <div data-product-account="" className="min-w-0 max-w-full shrink-0 sm:border-s sm:ps-3">
               {account}
             </div>
           )}
@@ -702,7 +702,7 @@ export function ProductAccountMenu({
       triggerContent={
         <>
           <Avatar name={name} photoSrc={photoSrc} />
-          <ProductIcon name="expand" size="compact" />
+          <ProductIcon name="expand" size="compact" className="hidden sm:block" />
         </>
       }
       header={
