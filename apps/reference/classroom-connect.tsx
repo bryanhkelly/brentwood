@@ -113,7 +113,7 @@ export function ClassroomConnectExperience({
   }
   return (
     <ClassroomConnectPage
-      title="AI & Digital Skills · fictional session"
+      title="AI & Digital Skills"
       connection={connection}
       response={response}
       onOpenClass={() => go(classPath("digital"))}
