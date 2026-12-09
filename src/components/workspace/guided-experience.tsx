@@ -1,4 +1,18 @@
-import { lazy, Suspense } from "react";
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { Input } from "../ui/input";
+import { Inline, Stack, Surface } from "../ui/layout";
+import { Link } from "../ui/link";
+import { Popover } from "../ui/popover";
+import { Typography } from "../ui/typography";
+import {
+  FeatureAnnouncement,
+  GuidancePanel,
+  GuidancePreferences,
+  HelpLauncher,
+  TeachingCallout,
+} from "./guidance-patterns";
+import { DeferredContent } from "./deferred-feature-boundary";
 
 export type GuideDefinition = {
   id: string;
@@ -69,13 +83,27 @@ export type GuidedExperienceProps = {
   onExit?: () => void;
 };
 
-const Content = lazy(() => import("./guided-experience-content"));
+const loadContent = () => import("./guided-experience-content");
+
+// Keep shared controls in the initial graph, as with the existing deferred editor and feed.
+const controls = {
+  Button,
+  Field,
+  Input,
+  Inline,
+  Stack,
+  Surface,
+  Link,
+  Popover,
+  Typography,
+  FeatureAnnouncement,
+  GuidancePanel,
+  GuidancePreferences,
+  HelpLauncher,
+  TeachingCallout,
+};
 
 /** Optional, nonmodal guidance. The host owns persistence, targeting and task evidence. */
 export function GuidedExperience(props: GuidedExperienceProps) {
-  return (
-    <Suspense fallback={null}>
-      <Content {...props} />
-    </Suspense>
-  );
+  return <DeferredContent load={loadContent} props={{ ...props, controls }} />;
 }
