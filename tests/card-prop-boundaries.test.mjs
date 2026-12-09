@@ -12,7 +12,9 @@ function inspect(code) {
 
 test("canonical semantic card props are allowed", () => {
   assert.deepEqual(
-    inspect('import { PersonCard as Person } from "@becomuna/brentwood"; const props = { name: "Jordan" }; <Person {...props} size="lg" />;'),
+    inspect(
+      'import { PersonCard as Person } from "@becomuna/brentwood"; const props = { name: "Jordan" }; <Person {...props} size="lg" />;',
+    ),
     [],
   );
 });
@@ -26,7 +28,9 @@ test("direct and aliased presentation overrides are rejected", () => {
 
 test("namespace and chained aliases are rejected", () => {
   assert.equal(
-    inspect('import * as BW from "@becomuna/brentwood"; const A = B; const B = BW.PersonCard; <A style={{}} />; <BW.CardCollection presentation="custom" />;').length,
+    inspect(
+      'import * as BW from "@becomuna/brentwood"; const A = B; const B = BW.PersonCard; <A style={{}} />; <BW.CardCollection presentation="custom" />;',
+    ).length,
     2,
   );
 });

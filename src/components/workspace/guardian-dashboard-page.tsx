@@ -130,7 +130,10 @@ export function GuardianDashboardPage({
                 profileLearner ? undefined : learners ? (
                   <DashboardPanel title="Your students">
                     {learners.length ? (
-                      <CardCollection size="lg" mobilePaging={learners.length > 1 ? "Student learning cards" : undefined}>
+                      <CardCollection
+                        size="lg"
+                        mobilePaging={learners.length > 1 ? "Student learning cards" : undefined}
+                      >
                         {learners.map((student) => (
                           <PersonCard
                             key={student.id}

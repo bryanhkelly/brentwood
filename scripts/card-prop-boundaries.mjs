@@ -47,7 +47,11 @@ export function checkCardProps(source, file, addViolation) {
   function spreadKeys(expression, seen = new Set()) {
     if (seen.has(expression)) return [];
     seen.add(expression);
-    if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression))
+    if (
+      ts.isParenthesizedExpression(expression) ||
+      ts.isAsExpression(expression) ||
+      ts.isSatisfiesExpression(expression)
+    )
       return spreadKeys(expression.expression, seen);
     if (ts.isIdentifier(expression) && propBindings.has(expression.text))
       return spreadKeys(propBindings.get(expression.text), seen);
@@ -72,8 +76,7 @@ export function checkCardProps(source, file, addViolation) {
         }
         if (ts.isJsxSpreadAttribute(attribute)) {
           for (const key of new Set(spreadKeys(attribute.expression))) {
-            if (forbiddenCardProps.has(key))
-              addViolation(file, name, "Card presentation override via spread: " + key);
+            if (forbiddenCardProps.has(key)) addViolation(file, name, "Card presentation override via spread: " + key);
           }
         }
       }

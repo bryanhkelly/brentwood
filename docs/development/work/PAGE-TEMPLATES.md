@@ -25,7 +25,6 @@ Evidence from demo text was retrieved 2026-12-06. Live visual comparison still r
 
 Consolidate every entity-centric page on the shared RecordHeader identity and summary contract (person, organization, site, program, course, Class, deployment and applicable records). Review visual hierarchy, actual image and fallback behavior, accessibility and action placement before adding pages. Do not introduce an additional header implementation. Site and program detail routes not yet promoted must use this same pattern.
 
-
 ## Structural closure scope
 
 Use the six physical layouts, twelve functional page patterns and seven section families in [PAGE-ARCHETYPES.md](../../PAGE-ARCHETYPES.md). Coordinate dedicated PHYSICAL-LAYOUT and HEADERS owners; own the twelve functional page patterns and seven section compositions. DISCOVERY and QUESTIONNAIRE own their specialized experiences; consume their canonical contracts without competing implementations. Reuse existing components before adding any new ones. Complete Page Pattern Gallery and Section Gallery with actual exported components; PHYSICAL-LAYOUT owns Layout Lab. Migrate every reference route, remove superseded contracts and prove dissimilar use cases with the independent acceptance gates in [engineering governance](../../ENGINEERING-GOVERNANCE.md). Do not create separate page engines or consumer overrides.
