@@ -108,7 +108,7 @@ export function GuidedDecision({
             </Button>
           )}
           <Typography as="p" variant="caption" tone="muted">
-            Demonstration only. Use fictional preparation notes. Closing saves your draft; no decision is recorded until
+            Closing saves your draft; no decision is recorded until
             confirmation.
           </Typography>
         </Stack>
