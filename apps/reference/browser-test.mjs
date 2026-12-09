@@ -2011,7 +2011,10 @@ try {
   assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "underline");
   await learnerLink.click();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
-  await page.getByRole("region", { name: "Teaching and learning portfolio" }).getByRole("link", { name: "AI & Digital Skills" }).waitFor();
+  await page
+    .getByRole("region", { name: "Teaching and learning portfolio" })
+    .getByRole("link", { name: "AI & Digital Skills" })
+    .waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "Alex Morgan", exact: true, level: 1 }).waitFor();
   await page.getByRole("main").getByRole("link", { name: "People", exact: true }).click();
