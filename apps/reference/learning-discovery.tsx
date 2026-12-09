@@ -663,8 +663,12 @@ export function LearningCollections({
                   title={item.title}
                   meta={progress.total + (progress.total === 1 ? " class" : " classes")}
                   actions={
-                    <Button variant="outline" onClick={() => setSelected(item.id)}>
-                      Explore<span className="sr-only"> {item.title}</span>
+                    <Button
+                      variant="outline"
+                      aria-label={"Explore " + item.title}
+                      onClick={() => setSelected(item.id)}
+                    >
+                      Explore
                     </Button>
                   }
                 >

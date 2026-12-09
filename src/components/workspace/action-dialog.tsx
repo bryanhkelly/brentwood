@@ -69,9 +69,11 @@ export function ActionDialog({
         <div id={descriptionId} className="mt-3 text-sm text-muted-foreground">
           {description}
         </div>
-        <fieldset disabled={pending} className="mt-4 space-y-3">
-          {children}
-        </fieldset>
+        {children && (
+          <fieldset disabled={pending} className="mt-4 min-w-0 space-y-3">
+            {children}
+          </fieldset>
+        )}
         <ActionFooter layout="dialog">
           <Button ref={cancel} type="button" variant="outline" disabled={pending} onClick={onClose}>
             {strings.common.cancel}

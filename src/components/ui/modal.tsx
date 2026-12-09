@@ -99,10 +99,13 @@ export function Modal({
         }
         if (event.key !== "Tab") return;
         const focusable = Array.from(
-          event.currentTarget.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [tabindex]"),
+          event.currentTarget.querySelectorAll<HTMLElement>(
+            "button, a[href], input, select, textarea, summary, [contenteditable], [tabindex]",
+          ),
         ).filter(
           (element) =>
             element.tabIndex >= 0 &&
+            element.closest("dialog") === event.currentTarget &&
             !element.matches(":disabled") &&
             !element.closest("[inert], [hidden]") &&
             getComputedStyle(element).visibility === "visible" &&
@@ -115,13 +118,17 @@ export function Modal({
           event.currentTarget.focus();
           return;
         }
-        if (event.shiftKey && document.activeElement === first) {
+        const active = event.currentTarget.ownerDocument.activeElement;
+        if (event.shiftKey && (active === first || !focusable.includes(active as HTMLElement))) {
           event.preventDefault();
           last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (!event.shiftKey && (active === last || !focusable.includes(active as HTMLElement))) {
           event.preventDefault();
           first.focus();
         }
+      }}
+      onPointerCancel={() => {
+        startedOutside.current = false;
       }}
       onPointerDown={(event) => {
         startedOutside.current = event.target === event.currentTarget && isOutside(event, event.currentTarget);

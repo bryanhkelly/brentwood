@@ -30,6 +30,7 @@ function ModalExample() {
               Close dialog
             </Button>
             <Button onClick={() => setOpen(false)}>Done</Button>
+            <Button disabled>Unavailable action</Button>
             <Button className="invisible" onClick={() => setOpen(false)}>
               Hidden action
             </Button>
@@ -49,6 +50,12 @@ export const KeyboardAndDismissal: Story = {
     await expect(dialog).toBeVisible();
     const first = within(dialog).getByRole("button", { name: "Close dialog" });
     const last = within(dialog).getByRole("button", { name: "Done" });
+    dialog.focus();
+    await userEvent.tab();
+    await expect(first).toHaveFocus();
+    dialog.focus();
+    await userEvent.tab({ shift: true });
+    await expect(last).toHaveFocus();
     last.focus();
     await userEvent.tab();
     await expect(first).toHaveFocus();

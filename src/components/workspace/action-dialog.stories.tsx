@@ -70,6 +70,7 @@ export const NestedConfirmation: Story = {
     const box = canvas.getByRole("dialog", { name: "Revoke preview" });
     await expect(getComputedStyle(box).borderTopWidth).toBe("1px");
     await expect(getComputedStyle(box).outlineStyle).toBe("none");
+    await expect(box.querySelector("fieldset")).toBeNull();
     await expect(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.keyboard("[Escape]");
     await expect(canvas.queryByRole("dialog", { name: "Revoke preview" })).not.toBeInTheDocument();
