@@ -179,12 +179,45 @@ for (const entry of readdirSync(referenceRoot, { recursive: true }).map(String))
     }
     collectAliases(source);
   } while (previousSize !== cardNames.size);
+  // Resolve object literals and local bindings conservatively. Unknown spreads remain review candidates.
+  const propBindings = new Map();
+  function collectProps(node) {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer)
+      propBindings.set(node.name.text, node.initializer);
+    ts.forEachChild(node, collectProps);
+  }
+  collectProps(source);
+  function spreadKeys(expression, seen = new Set()) {
+    if (seen.has(expression)) return [];
+    seen.add(expression);
+    if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression))
+      return spreadKeys(expression.expression, seen);
+    if (ts.isIdentifier(expression) && propBindings.has(expression.text))
+      return spreadKeys(propBindings.get(expression.text), seen);
+    if (ts.isConditionalExpression(expression))
+      return [...spreadKeys(expression.whenTrue, seen), ...spreadKeys(expression.whenFalse, seen)];
+    if (!ts.isObjectLiteralExpression(expression)) return [];
+    return expression.properties.flatMap((property) => {
+      if (ts.isSpreadAssignment(property)) return spreadKeys(property.expression, seen);
+      const key = property.name;
+      if (!key) return [];
+      if (ts.isIdentifier(key) || ts.isStringLiteralLike(key)) return [key.text];
+      if (ts.isComputedPropertyName(key) && ts.isStringLiteralLike(key.expression)) return [key.expression.text];
+      return [];
+    });
+  }
   function checkCards(node) {
     if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && isCard(node.tagName)) {
       const name = node.tagName.getText(source);
       for (const attribute of node.attributes.properties) {
         if (ts.isJsxAttribute(attribute) && forbiddenCardProps.has(attribute.name.getText(source))) {
           addViolation("apps/reference/" + entry, name, "Card presentation override");
+        }
+        if (ts.isJsxSpreadAttribute(attribute)) {
+          for (const key of new Set(spreadKeys(attribute.expression))) {
+            if (forbiddenCardProps.has(key))
+              addViolation("apps/reference/" + entry, name, "Card presentation override via spread: " + key);
+          }
         }
       }
     }
