@@ -1541,7 +1541,7 @@ test("ministry credentials require reviewed completion and separate issuance", (
   assert.equal(credentialProjection({ ...enrolled, offeringCompletions: { [id]: confirmed } }).length, 0);
   const issued = issueCompletion(confirmed, required, required);
   const restored = restoreState(JSON.stringify({ ...enrolled, offeringCompletions: { [id]: issued } }));
-  assert.equal(credentialProjection(restored)[0]?.detail, "Fictional noncredit ministry certificate");
+  assert.equal(credentialProjection(restored)[0]?.detail, "Noncredit ministry certificate");
   assert.equal(offeringCompletion(restored, id).confirmed, true);
   const withoutAdmission = restoreState(JSON.stringify({ ...restored, academicAdmissions: {} }));
   assert.equal(credentialProjection(withoutAdmission).length, 0);
