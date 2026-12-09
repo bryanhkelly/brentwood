@@ -199,7 +199,11 @@ export function RecurrenceFields({
               </legend>
               <div className="flex min-w-0 flex-wrap gap-x-[var(--space-standard)] gap-y-[var(--space-compact)]">
                 {weekdayOptions(locale).map((day) => (
-                  <label key={day.id} data-type="body" className="v7-type flex min-h-11 items-center gap-[var(--space-compact)]">
+                  <label
+                    key={day.id}
+                    data-type="body"
+                    className="v7-type flex min-h-11 items-center gap-[var(--space-compact)]"
+                  >
                     <Checkbox
                       checked={value.weekdays.includes(day.id)}
                       onChange={(event) =>
@@ -214,9 +218,7 @@ export function RecurrenceFields({
                   </label>
                 ))}
               </div>
-              {errors.weekdays && (
-                <FieldError>{errors.weekdays}</FieldError>
-              )}
+              {errors.weekdays && <FieldError>{errors.weekdays}</FieldError>}
             </fieldset>
           )}
           <Field label={strings.schedule.ends} error={errors.end}>

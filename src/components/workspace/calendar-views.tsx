@@ -37,7 +37,11 @@ export function CalendarSourceFilter({
     <fieldset className="min-w-0 space-y-1">
       <legend className="sr-only">Visible calendars</legend>
       {sources.map((source) => (
-        <label key={source.id} data-type="body" className="v7-type flex min-h-10 items-center gap-[var(--space-compact)]">
+        <label
+          key={source.id}
+          data-type="body"
+          className="v7-type flex min-h-10 items-center gap-[var(--space-compact)]"
+        >
           <Checkbox checked={source.checked} onChange={(event) => onChange(source.id, event.target.checked)} />
           <span
             aria-hidden="true"

@@ -83,10 +83,16 @@ export function ColumnConfiguration({
   }
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
-      <legend data-type="subheading" className="v7-type">{strings.collection.columns}</legend>
+      <legend data-type="subheading" className="v7-type">
+        {strings.collection.columns}
+      </legend>
       <Stack gap="compact">
         {columns.map((column) => (
-          <label key={column.id} data-type="body" className="v7-type flex min-h-11 items-center gap-[var(--space-compact)]">
+          <label
+            key={column.id}
+            data-type="body"
+            className="v7-type flex min-h-11 items-center gap-[var(--space-compact)]"
+          >
             <Checkbox
               checked={visible.includes(column.id)}
               disabled={disabled || column.required || column.disabled}
@@ -245,7 +251,9 @@ export function ImportColumnMapping({
   const { strings } = useBrentwood();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
-      <legend data-type="subheading" className="v7-type">{strings.collection.mapColumns}</legend>
+      <legend data-type="subheading" className="v7-type">
+        {strings.collection.mapColumns}
+      </legend>
       {!fields.length && (
         <Typography as="p" tone="muted">
           {strings.collection.noTargetFields}
@@ -304,7 +312,9 @@ export function CollectionExportFields({
   };
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
-      <legend data-type="subheading" className="v7-type">{strings.collection.exportConfiguration}</legend>
+      <legend data-type="subheading" className="v7-type">
+        {strings.collection.exportConfiguration}
+      </legend>
       <Field label={strings.collection.exportFormat}>
         <Select value={value.format} onChange={(event) => onChange({ ...value, format: event.target.value })}>
           <option value="">{strings.collection.chooseFormat}</option>

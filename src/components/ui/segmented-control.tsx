@@ -34,7 +34,9 @@ export function SegmentedControl({
   const group = name ?? generated;
   return (
     <fieldset className={cn("min-w-0", className)} disabled={disabled}>
-      <legend data-type="label" className={hideLabel ? "sr-only" : "v7-type mb-[var(--space-compact)]"}>{label}</legend>
+      <legend data-type="label" className={hideLabel ? "sr-only" : "v7-type mb-[var(--space-compact)]"}>
+        {label}
+      </legend>
       <div className="inline-flex max-w-full flex-wrap border border-input bg-card">
         {options.map((option) => (
           <label key={option.value} className="relative min-w-0">
