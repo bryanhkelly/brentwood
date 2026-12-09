@@ -17,7 +17,6 @@ export type SelectionCardProps = {
   disabled?: boolean;
   onChange: (checked: boolean) => void;
   compact?: boolean;
-  className?: string;
 };
 
 /**
@@ -36,7 +35,6 @@ export function SelectionCard({
   disabled = false,
   onChange,
   compact = false,
-  className,
 }: SelectionCardProps) {
   const titleId = useId();
   const detailId = useId();
@@ -51,7 +49,6 @@ export function SelectionCard({
         "text-sm",
         cardSpacing[compact ? "sm" : "md"],
         compact ? "flex min-h-11 items-start" : "flex min-h-20 items-start",
-        className,
       )}
     >
       {kind === "checkbox" ? (

@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
-import { EntityCard } from "./record-layout";
+import { CardCollection, EntityCard } from "./record-layout";
 import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -167,33 +167,30 @@ export function DashboardPreviewList({
     );
   if (presentation === "cards")
     return (
-      <ul
-        className={cn("v7-layout v7-grid min-w-0", className)}
-        data-card-collection={columns === 1 ? "sm" : "md"}
-        data-gap="standard"
-        data-align="stretch"
-      >
-        {items.map((item) => (
-          <li key={item.id} className="min-w-0" data-dashboard-preview="card">
-            <EntityCard
-              size={columns === 1 ? "sm" : "md"}
-              navigation={item.primaryAction || item.actions ? undefined : "card"}
-              title={item.title}
-              href={item.href}
-              leading={item.leading}
-              subtitle={item.subtitle}
-              status={item.status}
-              meta={item.meta}
-              headerActions={item.actions}
-              actions={item.primaryAction}
-            >
-              {item.description && (
-                <p className="bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>
-              )}
-            </EntityCard>
-          </li>
-        ))}
-      </ul>
+      <div role="list" className={cn("min-w-0", className)}>
+        <CardCollection size={columns === 1 ? "sm" : "md"}>
+          {items.map((item) => (
+            <div key={item.id} role="listitem" className="min-w-0" data-dashboard-preview="card">
+              <EntityCard
+                size={columns === 1 ? "sm" : "md"}
+                navigation={item.primaryAction || item.actions ? undefined : "card"}
+                title={item.title}
+                href={item.href}
+                leading={item.leading}
+                subtitle={item.subtitle}
+                status={item.status}
+                meta={item.meta}
+                headerActions={item.actions}
+                actions={item.primaryAction}
+              >
+                {item.description && (
+                  <p className="bg-muted/50 px-2 py-1.5 text-xs font-medium text-foreground">{item.description}</p>
+                )}
+              </EntityCard>
+            </div>
+          ))}
+        </CardCollection>
+      </div>
     );
   return (
     <ul className={cn("min-w-0 divide-y divide-border", className)}>
@@ -228,14 +225,12 @@ export function DashboardMediaTile({
   imageSrc,
   href,
   label,
-  className,
 }: {
   title: string;
   subtitle?: string;
   imageSrc?: string;
   href: string;
   label?: string;
-  className?: string;
 }) {
   return (
     <a
@@ -247,7 +242,6 @@ export function DashboardMediaTile({
         cardSurfaceClass("interactive"),
         cardSpacing.md,
         "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden bg-ink text-white v7-focus-boundary",
-        className,
       )}
     >
       {imageSrc && (

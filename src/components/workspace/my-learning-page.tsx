@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { EmptyState } from "./empty-state";
@@ -10,6 +10,7 @@ import { QueryState } from "./query-state";
 import type { StatusTone } from "./workspace-panel";
 import { EnrolledClassCard } from "./enrolled-class-card";
 import { CardCollection } from "./record-layout";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { LearnerResumeHero } from "./learner-resume-hero";
 import type { LearnerDashboardClass } from "./learner-dashboard-page";
 
@@ -134,24 +135,15 @@ export function MyLearningPage({
       {!loading && !error && (
         <>
           <h2 className="sr-only">Learning progress and achievements</h2>
-          <Grid columns={3}>
+          <CardCollection arrangement="fill" size="sm" label="Learning progress">
             {[
               { label: "Total classes", value: classes.length },
               { label: "In progress", value: active.length },
               { label: "Completed", value: completed.length },
             ].map((metric) => (
-              <Surface key={metric.label} tone="panel" padding="standard">
-                <Stack gap="compact">
-                  <Typography as="p" variant="metric">
-                    {metric.value}
-                  </Typography>
-                  <Typography as="p" tone="muted">
-                    {metric.label}
-                  </Typography>
-                </Stack>
-              </Surface>
+              <OperationalMetricCard key={metric.label} label={metric.label} value={metric.value} />
             ))}
-          </Grid>
+          </CardCollection>
           {achievements}
         </>
       )}

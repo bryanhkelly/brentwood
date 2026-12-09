@@ -1582,6 +1582,34 @@ dialog[data-v7-modal-active] {
   }
 }
 
+/* Collection arrangements use the same track scale and preserve source order. */
+.v7-grid[data-card-arrangement="fill"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-track)), 1fr));
+}
+.v7-grid[data-card-arrangement="featured"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-track)), 1fr));
+}
+.v7-grid[data-card-arrangement="featured"] > :first-child {
+  grid-column: 1 / -1;
+}
+.v7-grid[data-card-arrangement="list"],
+.v7-grid[data-card-arrangement="ranked"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.v7-grid[data-card-arrangement="shelf"] {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: min(88%, var(--card-track));
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  padding-block-end: 0.5rem;
+}
+.v7-grid[data-card-arrangement="shelf"] > * {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
 /* Horizontal media wraps according to allocated width rather than viewport width. */
 .v7-card-horizontal {
   flex-direction: row;

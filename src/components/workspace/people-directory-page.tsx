@@ -1,8 +1,8 @@
 import { Link } from "../ui/link";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Button } from "../ui/button";
-import { EntityCard, RecordAttribution } from "./record-layout";
+import { CardCollection, PersonCard, RecordAttribution } from "./record-layout";
 import { QueryState } from "./query-state";
 import { Typography } from "../ui/typography";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
@@ -58,22 +58,22 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
           empty={table.empty}
         >
           <Stack>
-            <Grid columns={3} aria-label="People profiles">
+            <CardCollection arrangement="fill" label="People profiles">
               {table.rows.map((row) => (
-                <EntityCard
+                <PersonCard
                   key={row.id}
-                  title={row.name}
+                  name={row.name}
                   headingLevel="h2"
                   href={row.profileHref}
-                  leading={<Avatar name={row.name} photoSrc={row.photoSrc} />}
-                  subtitle={row.role}
+                  photoSrc={row.photoSrc}
+                  roles={[row.role]}
                   status={row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
                   facts={[{ label: "Scope", value: <RecordAttribution name={row.scope} href={row.scopeHref} /> }]}
                 >
                   {row.secondary}
-                </EntityCard>
+                </PersonCard>
               ))}
-            </Grid>
+            </CardCollection>
             {table.pagination}
           </Stack>
         </QueryState>

@@ -32,7 +32,6 @@ The consumer CI job checks a disposable Becomuna main checkout; complete authent
 
 Do not merge or promote on source inspection alone. Record the exact passing revision, artifacts, owner visual review, screen-reader results and downstream compatibility in OPEN-GAPS. Keep the existing approved package until that decision.
 
-
 ## Binding consolidation and acceptance gates
 
 Owner-authorized V1 consolidation is a corrective program, not discretionary expansion. Preserve functional parity and application-owned business rules. Breaking changes are authorized; preserve the approved production package pin until downstream verification and explicit release acceptance. Use the existing page catalog, component registry, development state and OPEN-GAPS, not parallel inventories.

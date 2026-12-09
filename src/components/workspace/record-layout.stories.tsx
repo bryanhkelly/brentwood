@@ -11,6 +11,7 @@ import {
 } from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
+import { EnrolledClassCard as EnrolledClassCardComponent } from "./enrolled-class-card";
 import { Avatar, StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { BackNavigation } from "./page-navigation";
@@ -379,16 +380,16 @@ export const RichEntityCards: Story = {
       >
         Explore practical approaches to everyday wellness.
       </EntityCard>
-      <EntityCard
-        title="Jordan Williams"
+      <PersonCard
+        name="Jordan Williams"
         eyebrow="Instructor"
         href="#teacher"
-        leading={<Avatar name="Jordan Williams" photoSrc={examplePortrait} />}
-        subtitle="Community educator"
+        photoSrc={examplePortrait}
+        roles={["Community educator"]}
         meta="3 public classes"
       >
         Explore this educator's teaching portfolio and areas of expertise.
-      </EntityCard>
+      </PersonCard>
       <EntityCard
         title="Community open house"
         eyebrow="Event"
@@ -457,32 +458,27 @@ export const CompactResumeCard: Story = {
 
 export const EnrolledClassCard: Story = {
   render: () => (
-    <EntityCard
-      navigation="card"
-      title="Community Health Education"
-      subtitle="Community University"
-      href="#/personal-learning/classes/demo-community?lesson=community-resources"
-      openLabel="Continue"
-      leading={<Avatar name="Community Health Education" shape="square" fallbackIcon="class" />}
-      meta="Hybrid"
-    >
-      <p>Instructor: Riley James</p>
-      <p>Next activity</p>
-      <p>Community resources</p>
-      <DashboardProgress
-        label="Community Health Education progress"
-        value={1}
-        max={3}
-        showLabel={false}
-        description="1 of 3 activities completed"
-      />
-    </EntityCard>
+    <EnrolledClassCardComponent
+      onOpen={() => {}}
+      item={{
+        id: "demo-community",
+        title: "Community Health Education",
+        organization: "Community University",
+        openAllowed: true,
+        href: "#/personal-learning/classes/demo-community",
+        resumeHref: "#/personal-learning/classes/demo-community?lesson=community-resources",
+        instructors: ["Riley James"],
+        next: "Community resources",
+        delivery: "Hybrid",
+        progress: { value: 1, max: 3, description: "1 of 3 activities completed" },
+      }}
+    />
   ),
   play: async ({ canvas, canvasElement }) => {
     const link = canvas.getByRole("link", { name: /Continue.*Community Health Education/ });
     await expect(link).toHaveAttribute("href", "#/personal-learning/classes/demo-community?lesson=community-resources");
     await expect(canvas.getByRole("heading", { name: "Community Health Education" })).toBeVisible();
-    await expect(canvas.getByText("Instructor: Riley James")).toBeVisible();
+    await expect(canvas.getByText("Riley James", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Community resources")).toBeVisible();
     await expect(canvas.getByText("1 of 3 activities completed")).toBeVisible();
     await expect(canvas.getByText("33%")).toBeVisible();
@@ -572,5 +568,62 @@ export const CardInNarrowContainer: Story = {
     const footer = card.querySelector("[data-card-footer]")!;
     await expect(footer.getBoundingClientRect().top).toBeGreaterThanOrEqual(media.getBoundingClientRect().bottom);
     await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  },
+};
+
+export const CollectionArrangements: Story = {
+  render: () => (
+    <div className="space-y-6 bg-background p-4">
+      {(["bounded", "fill", "shelf", "featured", "list", "ranked"] as const).map((arrangement) => (
+        <section key={arrangement} aria-label={arrangement}>
+          <CardCollection arrangement={arrangement} size="sm" label={arrangement + " collection"}>
+            {["Learner", "Faculty", "Guardian", "Trustee", "Executive"].map((role, index) => (
+              <PersonCard
+                key={role}
+                name={role + " with an intentionally long display name"}
+                roles={[role]}
+                size="sm"
+                meta={arrangement === "ranked" ? "Rank " + (index + 1) : undefined}
+                actions={
+                  <Button size="sm" aria-label={"View profile of " + role}>
+                    View profile
+                  </Button>
+                }
+              />
+            ))}
+          </CardCollection>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const collections = [...canvasElement.querySelectorAll("[data-card-arrangement]")];
+    await expect(collections).toHaveLength(6);
+    const shelf = canvas.getByRole("region", { name: "shelf collection" });
+    shelf.focus();
+    await expect(shelf).toHaveFocus();
+    await expect(canvas.getByRole("list", { name: "ranked collection" }).children).toHaveLength(5);
+    for (const collection of collections) {
+      await expect(collection.querySelectorAll("[data-entity-card]")).toHaveLength(5);
+      await expect(collection.querySelector("a a, a button")).toBeNull();
+      const arrangement = collection.getAttribute("data-card-arrangement");
+      const cards = [...collection.querySelectorAll("[data-entity-card]")];
+      if (collection !== shelf) {
+        await expect(collection.scrollWidth).toBeLessThanOrEqual(collection.clientWidth + 1);
+      } else if (collection.clientWidth < 600) {
+        await expect(collection.scrollWidth).toBeGreaterThan(collection.clientWidth);
+      }
+      if (arrangement === "featured") {
+        await expect(cards[0].getBoundingClientRect().width).toBeGreaterThanOrEqual(collection.clientWidth - 1);
+      }
+      if (arrangement === "list" || arrangement === "ranked") {
+        for (const card of cards) {
+          await expect(card.getBoundingClientRect().width).toBeGreaterThanOrEqual(collection.clientWidth - 1);
+        }
+      }
+      if (arrangement === "bounded") {
+        await expect(cards[0].getBoundingClientRect().width).toBeLessThanOrEqual(224);
+      }
+    }
   },
 };

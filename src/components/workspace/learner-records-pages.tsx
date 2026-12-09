@@ -3,13 +3,14 @@ import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Grid, Inline, Stack, Surface } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { DirectoryTable } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
-import { RecordAttribution, RecordHeader, type RecordFact } from "./record-layout";
+import { CardCollection, RecordAttribution, RecordHeader, type RecordFact } from "./record-layout";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { QueryState } from "./query-state";
 import { CredentialCollection, type AchievementKind, type AchievementMotif } from "./credential-card";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
@@ -79,25 +80,11 @@ export type LearnerRecordsPageProps = CommonProps & {
 function Summary({ items }: { items?: readonly SummaryItem[] }) {
   if (!items?.length) return null;
   return (
-    <Grid columns={4} aria-label="Record summary">
+    <CardCollection arrangement="fill" size="sm" label="Record summary">
       {items.map((item) => (
-        <Surface key={item.id} tone="panel" padding="standard">
-          <Stack gap="compact">
-            <Typography as="p" variant="caption" tone="muted">
-              {item.label}
-            </Typography>
-            <Typography as="p" variant="metric">
-              {item.value}
-            </Typography>
-            {item.detail && (
-              <Typography as="p" variant="caption" tone="muted">
-                {item.detail}
-              </Typography>
-            )}
-          </Stack>
-        </Surface>
+        <OperationalMetricCard key={item.id} label={item.label} value={item.value} hint={item.detail} />
       ))}
-    </Grid>
+    </CardCollection>
   );
 }
 

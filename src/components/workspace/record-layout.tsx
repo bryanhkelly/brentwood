@@ -1,10 +1,11 @@
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
+import { OperationalMetricCard } from "./metric-card-layout";
 import { cn } from "../../lib/utils";
 import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
-import { Grid, Stack, Surface } from "../ui/layout";
+import { Grid } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
@@ -168,25 +169,13 @@ export function RecordHeader({
         )}
       </div>
       {!!summary?.length && (
-        <Grid columns={4} aria-label="Profile summary" className="mt-3 sm:mt-5">
-          {summary.map((metric) => (
-            <Surface key={metric.id} tone="panel" padding="standard">
-              <Stack gap="compact">
-                <Typography as="p" variant="caption" tone="muted">
-                  {metric.label}
-                </Typography>
-                <Typography as="p" variant="metric">
-                  {metric.value}
-                </Typography>
-                {metric.detail && (
-                  <Typography as="p" variant="caption" tone="muted">
-                    {metric.detail}
-                  </Typography>
-                )}
-              </Stack>
-            </Surface>
-          ))}
-        </Grid>
+        <div className="mt-3 sm:mt-5">
+          <CardCollection arrangement="fill" size="sm" label="Profile summary">
+            {summary.map((metric) => (
+              <OperationalMetricCard key={metric.id} label={metric.label} value={metric.value} hint={metric.detail} />
+            ))}
+          </CardCollection>
+        </div>
       )}
     </header>
   );
@@ -479,21 +468,35 @@ export function PersonCard({
   );
 }
 
-/** Bounded collection tracks stay stable when results are filtered or sparse. */
+/** Card tracks and arrangements are owned by the collection, never the consuming page. */
 export function CardCollection({
   size = "md",
   children,
   label,
   mobilePaging,
+  arrangement = "bounded",
 }: {
   size?: "sm" | "md" | "lg" | "xl";
   children: React.ReactNode;
   label?: string;
   mobilePaging?: string;
+  /** Ranked collections preserve caller-supplied rank order; rank labels are content, not inferred. */
+  arrangement?: "bounded" | "fill" | "shelf" | "featured" | "list" | "ranked";
 }) {
+  const shelf = arrangement === "shelf";
   return (
-    <Grid data-card-collection={size} aria-label={label} mobilePaging={mobilePaging}>
-      {children}
+    <Grid
+      data-card-collection={size}
+      data-card-arrangement={arrangement}
+      aria-label={label}
+      mobilePaging={arrangement === "bounded" ? mobilePaging : undefined}
+      role={shelf ? "region" : arrangement === "ranked" ? "list" : undefined}
+      tabIndex={shelf ? 0 : undefined}
+      className={shelf ? "v7-focus-boundary" : undefined}
+    >
+      {arrangement === "ranked"
+        ? React.Children.map(children, (child) => child != null && <div role="listitem">{child}</div>)
+        : children}
     </Grid>
   );
 }

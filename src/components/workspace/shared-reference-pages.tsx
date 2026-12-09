@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
-import { RecordFacts } from "./record-layout";
+import { CardCollection, EntityCard, RecordFacts } from "./record-layout";
 
 export type NotFoundPageProps = {
   title?: string;
@@ -66,29 +66,32 @@ export function DiscoveryPage({ additionalOfferings = [], ...primary }: Discover
   return (
     <PageFrame>
       <PageHeader title="Discover" subtitle="Explore available learning opportunities." />
-      <Stack gap="relaxed">
+      <CardCollection arrangement="list" label="Learning offerings">
         {[{ ...primary, id: "primary" }, ...additionalOfferings].map((item) => (
-          <Surface key={item.id} tone="panel" padding="standard">
-            <Stack gap="relaxed">
-              <RecordFacts
-                label="Learning offering"
-                items={[
-                  { label: "Program", value: item.offering },
-                  { label: "Format", value: item.description },
-                  {
-                    label: "Registration",
-                    value: item.registrationLabel ?? (item.registrationOpen ? "Open" : "Closed"),
-                  },
-                ]}
-              />
-              <Button onClick={item.onOpen}>View offering</Button>
-              <Button disabled={!item.registrationOpen} onClick={item.onRegister}>
-                Register
-              </Button>
-            </Stack>
-          </Surface>
+          <EntityCard
+            key={item.id}
+            title={item.offering}
+            headingLevel="h2"
+            facts={[
+              { label: "Format", value: item.description },
+              {
+                label: "Registration",
+                value: item.registrationLabel ?? (item.registrationOpen ? "Open" : "Closed"),
+              },
+            ]}
+            actions={
+              <>
+                <Button variant="outline" onClick={item.onOpen}>
+                  View offering
+                </Button>
+                <Button disabled={!item.registrationOpen} onClick={item.onRegister}>
+                  Register
+                </Button>
+              </>
+            }
+          />
         ))}
-      </Stack>
+      </CardCollection>
     </PageFrame>
   );
 }

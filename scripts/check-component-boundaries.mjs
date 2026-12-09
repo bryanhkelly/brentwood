@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { layerOf } from "./catalog-classification.mjs";
+import { checkCardProps } from "./card-prop-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -140,30 +141,24 @@ for (const node of graph.keys()) {
     for (const next of graph.get(to) ?? []) if (!seen.has(next)) queue.push([...route, next]);
   }
 }
-// Ordinary card presentation has a single owner. Semantic adapters must not override it.
+// Ordinary card presentation has a single owner, including library and story consumers.
 const referenceRoot = path.resolve("apps/reference");
-for (const entry of readdirSync(referenceRoot, { recursive: true }).map(String)) {
-  if (!/\.tsx$/.test(entry) || entry.split(path.sep).some((part) => ["dist", "node_modules"].includes(part))) continue;
-  const full = path.join(referenceRoot, entry);
-  const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
-  function checkCards(node) {
-    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
-      const name = node.tagName.getText(source);
-      if (["EntityCard", "PersonCard", "CardCollection"].includes(name)) {
-        for (const attribute of node.attributes.properties) {
-          if (ts.isJsxAttribute(attribute) && ["className", "style", "presentation", "density", "coverPresentation"].includes(attribute.name.getText(source))) {
-            addViolation("apps/reference/" + entry, name, "Card presentation override");
-          }
-        }
-      }
-    }
-    ts.forEachChild(node, checkCards);
-  }
-  checkCards(source);
-}
-// Inventory named card implementations, including non-exported helpers.
 const cardInventory = [];
 const cardCandidates = [];
+for (const base of [root, referenceRoot]) {
+  for (const entry of readdirSync(base, { recursive: true }).map(String)) {
+    if (
+      !/\.tsx$/.test(entry) ||
+      entry.split(path.sep).some((part) => ["dist", "node_modules", ".wrangler"].includes(part))
+    )
+      continue;
+    const full = path.join(base, entry);
+    const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+    checkCardProps(source, file, addViolation, (candidate) => cardCandidates.push(candidate));
+  }
+}
+// Inventory named card implementations, including non-exported helpers.
 const cardOwners = new Set(["EntityCard", "CredentialCard", "SelectionCard", "MetricCardLayout", "DashboardMediaTile"]);
 const cardDelegates = new Set([...cardOwners, "PersonCard", "MetricCard", "OperationalMetricCard"]);
 for (const base of [root, referenceRoot]) {
@@ -175,9 +170,21 @@ for (const base of [root, referenceRoot]) {
     const full = path.join(base, entry);
     const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
     function inspect(node) {
-      if (ts.isFunctionDeclaration(node) && node.name && /(?:Card|MediaTile)$/.test(node.name.text) && node.body) {
+      const declarationBody = ts.isFunctionDeclaration(node)
+        ? node.body
+        : ts.isVariableDeclaration(node) &&
+            node.initializer &&
+            (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))
+          ? node.initializer.body
+          : undefined;
+      if (
+        declarationBody &&
+        node.name &&
+        ts.isIdentifier(node.name) &&
+        /(?:Card|CardLayout|MediaTile)$/.test(node.name.text)
+      ) {
         const name = node.name.text;
-        const body = node.body.getText(source);
+        const body = declarationBody.getText(source);
         const shared = cardOwners.has(name)
           ? /\bcardSurfaceClass\s*\(/.test(body)
           : [...cardDelegates].some((delegate) => new RegExp("<" + delegate + "\\b").test(body));

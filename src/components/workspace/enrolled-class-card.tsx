@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Link } from "../ui/link";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { ProductIcon } from "../ui/product-icon";
 import { DashboardProgress } from "./dashboard-widgets";
 import { EntityCard, RecordAttribution } from "./record-layout";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
@@ -71,7 +72,14 @@ export function EnrolledClassCard({
           <StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>
         ) : undefined
       }
-      meta={metadata || undefined}
+      meta={
+        metadata && (
+          <Inline gap="compact" align="center" wrap={false}>
+            <ProductIcon name={item.scheduledDate || item.dates ? "calendar" : "class"} size="compact" />
+            <span>{metadata}</span>
+          </Inline>
+        )
+      }
       headerActions={presentation === "history" ? item.relatedActions : undefined}
       actions={
         !singleDestination && item.openAllowed ? (
