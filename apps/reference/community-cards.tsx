@@ -69,7 +69,10 @@ export function LearningOfferingCard({
       title={offering.title}
       href={href ?? "#" + publicLearningPath(offering.id)}
       subtitle={<RecordAttribution {...institutionAttribution(offering.organization)} />}
-      leading={<Avatar name={offering.title} photoSrc={brand.imageSrc} shape="square" fallbackIcon="class" />}
+      coverImageSrc={brand.imageSrc}
+      coverPresentation="media"
+      coverImageFit="contain"
+      leading={brand.imageSrc ? undefined : <Avatar name={offering.title} shape="square" fallbackIcon="class" />}
       status={status}
       headerActions={headerActions}
       meta={reason}
