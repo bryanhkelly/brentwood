@@ -1709,7 +1709,7 @@ try {
     assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
     const evidenceLabels = {
       family: ["Example guardian relationship record", "Example student application", "Example participation consent"],
-      student: ["Review my fictional learner profile", "Request AI & Digital Skills"],
+      student: ["Review my learner profile", "Request AI & Digital Skills"],
       staff: [
         "Example orientation completion",
         "Example teaching qualification",
