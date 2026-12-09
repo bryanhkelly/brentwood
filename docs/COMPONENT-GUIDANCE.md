@@ -61,3 +61,5 @@ CardCollection owns bounded responsive collection tracks. Its size matches the i
 Credential and selection cards share the internal card surface contract while retaining their native link and label semantics. Credential collections consume CardCollection; command footers share the inline-end geometry. No analytics surface changes are included in this pass.
 
 My Learning, learner dashboards and professional profile collections consume the same bounded CardCollection contract. Enrolled class cards use horizontal large presentation; the featured resume hero remains an independent experience. Optional mobile paging preserves the existing accessible region and touch browsing behavior.
+
+Administrative related-record previews use CardCollection, and person records use PersonCard rather than a person-specific EntityCard layout. Learning-path collections also use CardCollection. Person links retain the exact accessible record name when rendered as independent title links.

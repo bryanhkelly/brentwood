@@ -1,14 +1,6 @@
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import type { ReactNode } from "react";
-import {
-  Avatar,
-  EntityCard,
-  PersonCard,
-  RecordAttribution,
-  Stack,
-  Typography,
-  StatusBadge,
-} from "@becomuna/brentwood";
+import { Avatar, EntityCard, PersonCard, RecordAttribution, Stack, Typography, StatusBadge } from "@becomuna/brentwood";
 import {
   publicInstitution,
   publicInstitutionHref,
@@ -111,7 +103,6 @@ export function CommunityFacultyCard({ id }: { id: string }) {
       photoSrc={demoPortrait(person.id)}
       roles={[person.role]}
       href={publicFacultyHref(person.id)}
-      navigation="card"
       orientation="vertical"
       size="md"
       meta={person.expertise.join(" · ")}

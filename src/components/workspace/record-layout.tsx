@@ -485,12 +485,14 @@ export function PersonCard({
   name,
   photoSrc,
   roles,
+  detail,
   size = "md",
   ...props
 }: Omit<EntityCardBaseProps, "title" | "leading" | "subtitle" | "presentation" | "className"> & {
   name: string;
   photoSrc?: string;
   roles?: readonly string[];
+  detail?: React.ReactNode;
   href?: string;
 }) {
   return (
@@ -499,7 +501,7 @@ export function PersonCard({
       presentation="rich"
       size={size}
       title={name}
-      subtitle={roles?.join(" · ")}
+      subtitle={roles?.length ? roles.join(" · ") : detail}
       leading={
         <Avatar name={name} photoSrc={photoSrc} size={size === "lg" || size === "xl" ? "profile" : "standard"} />
       }

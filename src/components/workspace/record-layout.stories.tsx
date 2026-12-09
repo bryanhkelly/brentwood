@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import { EntityCard, PersonCard, CardCollection, RecordAttribution, RecordHeader, RecordLayout, RecordFacts } from "./record-layout";
+import {
+  EntityCard,
+  PersonCard,
+  CardCollection,
+  RecordAttribution,
+  RecordHeader,
+  RecordLayout,
+  RecordFacts,
+} from "./record-layout";
 import { DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
 import { Avatar, StatusBadge } from "./workspace-panel";

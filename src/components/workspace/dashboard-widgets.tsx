@@ -173,8 +173,7 @@ export function DashboardPreviewList({
           <li key={item.id} className="min-w-0" data-dashboard-preview="card">
             <EntityCard
               presentation="rich"
-              className="h-full"
-              density={columns === 1 ? "compact" : "standard"}
+              size={columns === 1 ? "sm" : "md"}
               navigation={item.primaryAction || item.actions ? undefined : "card"}
               title={item.title}
               href={item.href}

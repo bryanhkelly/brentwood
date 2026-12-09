@@ -740,7 +740,7 @@ export function LearningCollections({
             />
           </Stack>
         ) : (
-          <Grid columns={3} mobilePaging={collections.length > 1 ? "Learning collection cards" : undefined}>
+          <CardCollection mobilePaging="Learning collection cards">
             {collections.map((item) => {
               const progress = collectionProgress(item.id, placements);
               return (
@@ -759,7 +759,7 @@ export function LearningCollections({
                 </EntityCard>
               );
             })}
-          </Grid>
+          </CardCollection>
         )}
       </Stack>
     </Panel>
