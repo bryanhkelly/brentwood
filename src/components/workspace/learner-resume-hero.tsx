@@ -30,13 +30,11 @@ export function LearnerResumeHero({
       primary={
         <>
           <Stack gap="standard">
-            <div className="flex min-w-0 items-center justify-between gap-4">
-              <span className="text-xs font-semibold uppercase tracking-widest text-primary">Continue your class</span>
+            <div className="flex min-w-0 items-start gap-3">
               {item.imageSrc && (
                 <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" size="profile" photoFit="contain" />
               )}
-            </div>
-            <div className="space-y-2">
+              <div className="min-w-0 flex-1 space-y-2">
               <Typography id={titleId} as="h2" variant="page">
                 {item.title}
               </Typography>
@@ -45,6 +43,7 @@ export function LearnerResumeHero({
                   {context}
                 </Typography>
               )}
+              </div>
             </div>
           </Stack>
           {item.next && (
