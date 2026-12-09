@@ -372,7 +372,7 @@ function RoomWorkspace({
                     {editable && releaseId === person.id && (
                       <Panel
                         title="Confirm authorized departure"
-                        description="Fictional pickup roster. Verify the adult and release authorization before recording departure."
+                        description="Verify the adult and release authorization before recording departure."
                       >
                         <Stack>
                           <Typography as="p">
@@ -610,7 +610,7 @@ function RoomWorkspace({
         {view === "Resources" && (
           <Panel
             title="Authorized learning materials"
-            description="Fictional facilitator-visible content, without answer keys or grading controls."
+            description="Facilitator-visible content, without answer keys or grading controls."
           >
             <Stack>{plan.map(material)}</Stack>
           </Panel>
@@ -618,7 +618,7 @@ function RoomWorkspace({
         {view === "Activity log" && authorized && (
           <Panel
             title="Observations and room issues"
-            description="Record factual observations. This demo does not dispatch emergency notifications."
+            description="Record factual observations. Emergency notifications are not enabled."
           >
             <Stack>
               {editable && (
@@ -722,7 +722,7 @@ function RoomWorkspace({
                     <Stack>
                       <Typography as="p">{pendingHandoff(p)!.note || "No note"}</Typography>
                       <Notice tone="info">
-                        Demo only: simulate the receiving adult accepting responsibility. Production requires the
+                        Confirm the receiving adult has accepted responsibility. A live handoff requires the
                         separately authenticated recipient.
                       </Notice>
                       <Button onClick={() => save(acceptHandoff(p, pendingHandoff(p)!.to, new Date().toISOString()))}>
