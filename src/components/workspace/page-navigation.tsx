@@ -49,11 +49,25 @@ export function PreviousNextNavigation({
 export const PageNavigation = PreviousNextNavigation;
 
 /** Contextual back navigation belongs at the leading edge, not in the record command group. */
-export function BackNavigation({ onBack, label = "Back" }: { onBack: () => void; label?: string }) {
+export function BackNavigation({
+  onBack,
+  label = "Back",
+  presentation = "standard",
+}: {
+  onBack: () => void;
+  label?: string;
+  presentation?: "standard" | "icon";
+}) {
   return (
-    <Button type="button" variant="ghost" onClick={onBack}>
+    <Button
+      type="button"
+      variant="ghost"
+      size={presentation === "icon" ? "icon" : "default"}
+      aria-label={label}
+      onClick={onBack}
+    >
       <ProductIcon name="back" />
-      {label}
+      {presentation === "standard" && <span className="hidden sm:inline">{label}</span>}
     </Button>
   );
 }
