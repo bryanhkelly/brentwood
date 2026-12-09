@@ -38,7 +38,7 @@ export function FilterBar({
     <div
       role="search"
       aria-label={`${label} search`}
-      className={`mt-6 flex min-w-0 flex-wrap items-end gap-4 ${className}`}
+      className={`mt-3 flex min-w-0 flex-wrap items-end gap-2 sm:mt-6 sm:gap-4 ${className}`}
     >
       <Field label={searchLabel} className="min-w-0 flex-[1_1_14rem] sm:max-w-sm">
         <Input
@@ -56,7 +56,7 @@ export function FilterBar({
               key={option.value}
               type="button"
               size="icon"
-              variant={view === option.value ? "secondary" : "ghost"}
+              variant={view === option.value ? "outline-selected" : "ghost"}
               aria-pressed={view === option.value}
               aria-label={option.label}
               title={option.label}
