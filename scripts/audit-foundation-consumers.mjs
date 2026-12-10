@@ -18,7 +18,8 @@ const arbitraryToken = /(?:^|:)\[--(?:type-|space-|control-height-|table-cell-|l
 const nativeText = /^(?:h[1-6]|p|span|label|legend|dt|dd|caption|small|strong|em|th|td|li)$/;
 const textOwner = new Set(["Typography", "Label", "PageTitle"]);
 const layouts = new Set(["Stack", "Inline", "Grid"]);
-const spacingProperty = /^(?:gap|rowGap|columnGap|gridGap|gridRowGap|gridColumnGap|padding(?:[A-Z].*)?|margin(?:[A-Z].*)?)$/;
+const spacingProperty =
+  /^(?:gap|rowGap|columnGap|gridGap|gridRowGap|gridColumnGap|padding(?:[A-Z].*)?|margin(?:[A-Z].*)?)$/;
 const typeProperty = /^(?:font(?:[A-Z].*)?|lineHeight|letterSpacing)$/;
 
 const unknownToken = "\u0000";

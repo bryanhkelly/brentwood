@@ -1,13 +1,22 @@
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
+import { foundationStyle } from "../../lib/foundation-style";
 
 export type LayoutGap = "none" | "compact" | "standard" | "relaxed" | "section";
 export type LayoutAlign = "start" | "center" | "end" | "stretch";
 type LayoutProps = ComponentProps<"div"> & { gap?: LayoutGap; align?: LayoutAlign };
 
 /** Vertical flow with semantic spacing. Keep native HTML when a semantic element is needed. */
-export function Stack({ gap = "standard", align = "stretch", className, ...props }: LayoutProps) {
-  return <div {...props} data-gap={gap} data-align={align} className={cn("v7-layout v7-stack", className)} />;
+export function Stack({ gap = "standard", align = "stretch", className, style, ...props }: LayoutProps) {
+  return (
+    <div
+      {...props}
+      data-gap={gap}
+      data-align={align}
+      className={cn("v7-layout v7-stack", className)}
+      style={foundationStyle("Stack", style)}
+    />
+  );
 }
 
 /** Horizontal composition wraps by default so action groups remain usable on narrow screens. */
@@ -17,6 +26,7 @@ export function Inline({
   wrap = true,
   justify = "start",
   className,
+  style,
   ...props
 }: LayoutProps & {
   wrap?: boolean;
@@ -30,6 +40,7 @@ export function Inline({
       data-wrap={wrap}
       data-justify={justify}
       className={cn("v7-layout v7-inline", className)}
+      style={foundationStyle("Inline", style)}
     />
   );
 }
@@ -41,6 +52,7 @@ export function Grid({
   columns = 2,
   mobilePaging,
   className,
+  style,
   ...props
 }: LayoutProps & { columns?: 1 | 2 | 3 | 4; mobilePaging?: string }) {
   return (
@@ -54,6 +66,7 @@ export function Grid({
       aria-label={mobilePaging ?? props["aria-label"]}
       tabIndex={mobilePaging ? 0 : props.tabIndex}
       className={cn("v7-layout v7-grid", mobilePaging && "v7-focus-boundary", className)}
+      style={foundationStyle("Grid", style)}
     />
   );
 }
@@ -63,12 +76,21 @@ export function Surface({
   tone = "plain",
   padding = "none",
   className,
+  style,
   ...props
 }: ComponentProps<"div"> & {
   tone?: "plain" | "panel" | "subtle" | "editorial";
   padding?: "none" | "compact" | "standard" | "relaxed";
 }) {
-  return <div {...props} data-tone={tone} data-padding={padding} className={cn("v7-surface", className)} />;
+  return (
+    <div
+      {...props}
+      data-tone={tone}
+      data-padding={padding}
+      className={cn("v7-surface", className)}
+      style={foundationStyle("Surface", style)}
+    />
+  );
 }
 
 /** Divided, responsive setting rows within a panel. No application-specific styling is needed. */
