@@ -100,7 +100,10 @@ export const Interactive: Story = {
       "1",
     );
     await expect(canvas.queryByRole("progressbar", { name: "Introduction to AI progress" })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "In progress" }));
+    const active = canvas.getByRole("radio", { name: "In progress" });
+    await userEvent.click(active);
+    await expect(active).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "All classes" })).not.toBeChecked();
     await expect(canvas.queryByRole("button", { name: "Open class Introduction to AI" })).not.toBeInTheDocument();
     const badge = canvas.getByRole("link", { name: /^Budgeting and saving$/ });
     await expect(badge).toBeVisible();

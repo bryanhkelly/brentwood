@@ -12,7 +12,8 @@ import { EntityCard } from "./record-layout";
 import { CredentialArtwork, type AchievementKind, type AchievementMotif } from "./credential-card";
 import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
 import { SelectionCard } from "./selection-card";
-import { SelectionChip } from "./selection-chip";
+import { Radio } from "../ui/choice";
+import { Label } from "../ui/label";
 import { EmptyState } from "./empty-state";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { useBrentwood } from "../ui/provider";
@@ -344,6 +345,7 @@ export function ClassAttendanceMatrix({
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.education.attendance;
+  const radioPrefix = useId();
   return (
     <RecordMatrix
       label={label}
@@ -355,19 +357,23 @@ export function ClassAttendanceMatrix({
         const record = records[learner.id]?.[meeting.id];
         return record?.editable && onChange ? (
           <Stack gap="compact">
-            <Inline role="group" aria-label={learner.label + " — " + meeting.label}>
-              {options.map((option) => (
-                <SelectionChip
-                  key={option.id}
-                  density="standard"
-                  selected={record.value === option.id}
-                  disabled={disabled || option.disabled}
-                  onChange={() => onChange(learner.id, meeting.id, option.id)}
-                >
-                  {option.label}
-                </SelectionChip>
-              ))}
-            </Inline>
+            <fieldset disabled={disabled}>
+              <legend className="sr-only">{learner.label + " — " + meeting.label}</legend>
+              <Inline>
+                {options.map((option) => (
+                  <Label key={option.id} className="inline-flex items-center gap-[var(--space-compact)]">
+                    <Radio
+                      name={radioPrefix + JSON.stringify([learner.id, meeting.id])}
+                      value={option.id}
+                      checked={record.value === option.id}
+                      disabled={option.disabled}
+                      onChange={() => onChange(learner.id, meeting.id, option.id)}
+                    />
+                    {option.label}
+                  </Label>
+                ))}
+              </Inline>
+            </fieldset>
             {record.value && !options.some((option) => option.id === record.value) && (
               <Typography as="p" variant="caption" tone="muted">
                 {strings.education.previouslyRecorded(record.displayLabel ?? record.value)}

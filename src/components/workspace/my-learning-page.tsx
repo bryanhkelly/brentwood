@@ -1,8 +1,8 @@
 import { useId, useState, type ReactNode } from "react";
-import { Inline, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
+import { SegmentedControl } from "../ui/segmented-control";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
-import { SelectionChip } from "./selection-chip";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -86,13 +86,19 @@ export function MyLearningPage({
   const otherActive = active.filter((item) => item.id !== featured?.id && item.openAllowed && item.next);
   const collection = (
     <Stack gap="relaxed">
-      <Inline>
-        {(["all", "active", "completed"] as const).map((value) => (
-          <SelectionChip key={value} density="standard" selected={filter === value} onChange={() => setFilter(value)}>
-            {value === "all" ? "All classes" : value === "active" ? "In progress" : "Completed"}
-          </SelectionChip>
-        ))}
-      </Inline>
+      <SegmentedControl
+        label="Class status"
+        hideLabel
+        value={filter}
+        options={[
+          { value: "all", label: "All classes" },
+          { value: "active", label: "In progress" },
+          { value: "completed", label: "Completed" },
+        ]}
+        onValueChange={(value) => {
+          if (value === "all" || value === "active" || value === "completed") setFilter(value);
+        }}
+      />
       <QueryState
         loading={loading && "Loading your classes…"}
         error={error}

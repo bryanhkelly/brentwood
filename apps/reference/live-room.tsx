@@ -10,7 +10,6 @@ import {
   PageHeader,
   Panel,
   Select,
-  SelectionChip,
   Stack,
   Textarea,
   Typography,
@@ -332,17 +331,22 @@ function RoomWorkspace({
                 <Panel
                   key={person.id}
                   title={person.label}
-                  description={person.detail + " · " + (p?.presence[person.id]?.status ?? "Not recorded")}
+                  description={person.detail}
                 >
                   <Stack gap="compact">
+                    <Typography as="p" role="status">
+                      Current presence:{" "}
+                      {presenceChoices.find((choice) => choice.id === p?.presence[person.id]?.status)?.label ??
+                        "Not recorded"}
+                    </Typography>
                     <Inline role="group" aria-label={person.label + " — room presence"}>
                       {presenceChoices.map((choice) => (
-                        <SelectionChip
+                        <Button
                           key={choice.id}
-                          density="standard"
-                          selected={p?.presence[person.id]?.status === choice.id}
+                          variant="outline"
                           disabled={
                             !editable ||
+                            p?.presence[person.id]?.status === choice.id ||
                             (choice.id === "away" && p?.presence[person.id]?.status !== "here") ||
                             (choice.id === "departed" &&
                               !["here", "away"].includes(p?.presence[person.id]?.status ?? "")) ||
@@ -354,7 +358,7 @@ function RoomWorkspace({
                               !!activeRoomFor(state, person.id) &&
                               activeRoomFor(state, person.id)?.id !== a.id)
                           }
-                          onChange={() => {
+                          onClick={() => {
                             if (!editable) return;
                             if (choice.id === "departed") {
                               setReleaseId(person.id);
@@ -364,8 +368,8 @@ function RoomWorkspace({
                             save(recordPresence(p, a, person.id, choice.id, new Date().toISOString()));
                           }}
                         >
-                          {choice.label}
-                        </SelectionChip>
+                          {choice.id === "departed" ? "Record departure" : "Mark " + choice.label.toLowerCase()}
+                        </Button>
                       ))}
                     </Inline>
                     {editable && releaseId === person.id && (
