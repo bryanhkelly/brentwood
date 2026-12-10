@@ -25,7 +25,7 @@ function markdown(path) {
 
 const findings = [];
 for (const file of [join(root, "README.md"), ...markdown(join(root, "docs"))]) {
-  const name = relative(root, file);
+  const name = relative(root, file).replaceAll("\\", "/");
   if (exempt.has(name)) continue;
   readFileSync(file, "utf8")
     .split("\n")

@@ -1155,9 +1155,9 @@ try {
   await verifySurface("facilitator-class");
   await page.goto(origin + "/#/");
   await page.getByRole("link", { name: "Request room assistance" }).click();
-  const topic = page.getByRole("combobox", { name: "Assistance topic" });
-  await topic.selectOption("Finding materials");
-  assert.equal(await topic.inputValue(), "Finding materials");
+  const assistanceTopic = page.getByRole("combobox", { name: "Assistance topic" });
+  await assistanceTopic.selectOption("Finding materials");
+  assert.equal(await assistanceTopic.inputValue(), "Finding materials");
   await page.getByRole("button", { name: "Send room request" }).click();
   await page.goto(origin + "/#/facilitation/room?assignment=morning-lab");
   await page.getByRole("button", { name: "Attention", exact: true }).click();

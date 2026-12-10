@@ -6,7 +6,7 @@ import globals from "globals";
 
 // Correctness and accessibility checks. Formatting is Prettier's job, not ESLint's.
 export default tseslint.config(
-  { ignores: ["dist", "storybook-static", "artifacts", "node_modules", "**/*.d.mts"] },
+  { ignores: ["dist", "apps/reference/dist", "storybook-static", "artifacts", "node_modules", "**/*.d.mts"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
