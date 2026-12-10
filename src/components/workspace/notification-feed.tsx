@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import { Inline } from "../ui/layout";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
+import { SegmentedControl } from "../ui/segmented-control";
 import { Checkbox } from "../ui/choice";
 import { OverflowMenu } from "../ui/menu";
 import { ProductIcon } from "../ui/product-icon";
@@ -27,6 +28,7 @@ const controls = {
   Inline,
   Input,
   Select,
+  SegmentedControl,
   Checkbox,
   OverflowMenu,
   ProductIcon,

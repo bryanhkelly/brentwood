@@ -37,6 +37,7 @@ function Example() {
       <NotificationFeed
         items={items}
         filter={filter}
+        includeDismissed
         onFilterChange={setFilter}
         onReadAll={() =>
           setItems((prev) => prev.map((item) => (item.status === "unread" ? { ...item, status: "read" } : item)))
@@ -60,11 +61,21 @@ export const ReadAndDismiss: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Actions: Attendance reminder" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: /^Mark as read$/ }));
     await expect(canvas.getByText("0 unread updates")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Unread" }));
+    const unread = canvas.getByRole("radio", { name: "Unread" });
+    await userEvent.click(unread);
+    await expect(unread).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "All updates" })).not.toBeChecked();
     await expect(canvas.getByText("No unread updates")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "All updates" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "All updates" }));
     await userEvent.click(canvas.getByRole("button", { name: "Actions: Attendance reminder" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: /^Dismiss$/ }));
+    await expect(canvas.queryByText("Attendance reminder")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("radio", { name: "All updates" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("radio", { name: "Archived & snoozed" }));
+    await expect(canvas.getByRole("radio", { name: "Archived & snoozed" })).toBeChecked();
+    await expect(canvas.getByText("Attendance reminder", { exact: true })).toBeVisible();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(unread).toBeChecked();
     await expect(canvas.queryByText("Attendance reminder")).not.toBeInTheDocument();
   },
 };

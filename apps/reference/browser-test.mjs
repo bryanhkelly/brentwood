@@ -757,7 +757,7 @@ try {
   await page.getByRole("main").getByRole("menuitem", { name: "Dismiss", exact: true }).click();
   await page.reload();
   await page.getByRole("main").getByText("1 unread update", { exact: true }).waitFor();
-  await page.getByRole("main").getByRole("button", { name: "Archived & snoozed" }).click();
+  await page.getByRole("main").getByText("Archived & snoozed", { exact: true }).click();
   await page.getByRole("main").getByText("Dismissed", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Notification inbox, 1 unread" }).click();
   await tray.waitFor();
@@ -770,12 +770,12 @@ try {
   assert.ok(headerHeight < 160, "Mobile product header must not wrap context into vertical text");
   await tray.getByRole("button", { name: "Close", exact: true }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole("main").getByRole("button", { name: "All updates", exact: true }).click();
+  await page.getByRole("main").getByText("All updates", { exact: true }).click();
   await page.getByRole("main").getByRole("button", { name: "Actions: Reflection result available" }).click();
   await page.getByRole("main").getByRole("menuitem", { name: "Remind me in 1 hour" }).click();
   await page.getByRole("button", { name: "Notification inbox", exact: true }).waitFor();
   await page.reload();
-  await page.getByRole("main").getByRole("button", { name: "Archived & snoozed" }).click();
+  await page.getByRole("main").getByText("Archived & snoozed", { exact: true }).click();
   await page.getByRole("main").getByText("Snoozed", { exact: true }).waitFor();
   await page.getByRole("main").getByRole("button", { name: "Actions: Reflection result available" }).click();
   await page.getByRole("main").getByRole("menuitem", { name: "Show now" }).click();

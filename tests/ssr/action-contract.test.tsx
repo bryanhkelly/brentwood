@@ -26,7 +26,6 @@ test("icon actions retain composition classes and canonical size choices", () =>
   expect(html).toContain('aria-label="Open"');
 });
 
-
 test("Button uses foundation typography and rejects competing presentation on native and slotted commands", () => {
   expect(renderToString(<Button size="sm">Compact</Button>)).toContain('data-type="caption"');
   expect(renderToString(<Button>Default</Button>)).toContain('data-type="label"');
@@ -35,7 +34,9 @@ test("Button uses foundation typography and rejects competing presentation on na
   expect(() =>
     renderToString(
       <Button asChild>
-        <a href="#preview" className="text-xs">Preview</a>
+        <a href="#preview" className="text-xs">
+          Preview
+        </a>
       </Button>,
     ),
   ).toThrow("foundation contract");

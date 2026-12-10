@@ -33,8 +33,10 @@ export function isFoundationPaddingUtility(utility: string) {
 export function foundationClassConflict(owner: string, token: string) {
   const utility = normalizeFoundationUtility(token);
   if (arbitraryToken.test(utility)) return "local-token-definition";
-  if ((owner === "Typography" || owner === "Label" || owner === "PageTitle" || owner === "Button") &&
-    isFoundationTypeUtility(utility)) {
+  if (
+    (owner === "Typography" || owner === "Label" || owner === "PageTitle" || owner === "Button") &&
+    isFoundationTypeUtility(utility)
+  ) {
     return "typography-override";
   }
   if (

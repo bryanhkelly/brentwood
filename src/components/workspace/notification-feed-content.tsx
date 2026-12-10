@@ -204,11 +204,17 @@ export default function NotificationFeedContent({
   now,
   controls,
 }: NotificationFeedProps & { controls: NotificationFeedControls }) {
-  const { Button, Inline, Input, Select, Typography, EmptyState, useBrentwood } = controls;
+  const { Button, Inline, Input, Select, SegmentedControl, Typography, EmptyState, useBrentwood } = controls;
   const { strings, locale, timeZone: defaultZone } = useBrentwood();
-  const firstFilter = useRef<HTMLButtonElement>(null);
-  const [view, setView] = useState<"activity" | "archive" | "following">("activity");
+  const filterGroup = useRef<HTMLDivElement>(null);
+  const [requestedView, setView] = useState<"activity" | "archive" | "following">("activity");
+  const view =
+    (requestedView === "archive" && (!includeDismissed || compact)) ||
+    (requestedView === "following" && (!onManage || compact))
+      ? "activity"
+      : requestedView;
   const archive = view === "archive";
+  const focusFilter = () => filterGroup.current?.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.focus();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [context, setContext] = useState("");
@@ -258,7 +264,7 @@ export default function NotificationFeedContent({
       .map((item) => item.id);
     if (ids.length) onBulkStatusChange?.(ids, status);
     setSelection([]);
-    firstFilter.current?.focus();
+    focusFilter();
   };
   const renderRow = (item: NotificationItem) => (
     <NotificationRow
@@ -280,13 +286,13 @@ export default function NotificationFeedContent({
           : undefined
       }
       onStatus={(status) => {
-        if (status === "dismissed" || archive || filter === "unread") firstFilter.current?.focus();
+        if (status === "dismissed" || archive || filter === "unread") focusFilter();
         onStatusChange(item.id, status);
       }}
       onManage={
         onManage &&
         ((item, action) => {
-          firstFilter.current?.focus();
+          focusFilter();
           onManage(item, action);
         })
       }
@@ -295,51 +301,27 @@ export default function NotificationFeedContent({
   return (
     <section aria-label={strings.feed.feed} className="min-w-0 bg-card">
       <Inline justify="between" className="border-b border-border px-[var(--space-standard)] py-[var(--space-compact)]">
-        <Inline role="group" aria-label={strings.feed.filter} gap="none">
-          <Button
-            ref={firstFilter}
-            size="tab"
-            variant={view === "activity" && filter === "all" ? "local-tab-selected" : "local-tab"}
-            aria-pressed={view === "activity" && filter === "all"}
-            onClick={() => {
-              setView("activity");
-              onFilterChange("all");
+        <div ref={filterGroup} className="min-w-0 max-w-full">
+          <SegmentedControl
+            label={strings.feed.filter}
+            hideLabel
+            value={view === "activity" ? filter : view}
+            options={[
+              { value: "all", label: strings.feed.all },
+              { value: "unread", label: strings.feed.unread },
+              ...(includeDismissed && !compact ? [{ value: "archive", label: "Archived & snoozed" }] : []),
+              ...(onManage && !compact ? [{ value: "following", label: "Following" }] : []),
+            ]}
+            onValueChange={(value) => {
+              if (value === "all" || value === "unread") {
+                setView("activity");
+                onFilterChange(value);
+              } else if (value === "archive" || value === "following") {
+                setView(value);
+              }
             }}
-          >
-            {strings.feed.all}
-          </Button>
-          <Button
-            size="tab"
-            variant={view === "activity" && filter === "unread" ? "local-tab-selected" : "local-tab"}
-            aria-pressed={view === "activity" && filter === "unread"}
-            onClick={() => {
-              setView("activity");
-              onFilterChange("unread");
-            }}
-          >
-            {strings.feed.unread}
-          </Button>
-          {includeDismissed && !compact && (
-            <Button
-              size="tab"
-              variant={archive ? "local-tab-selected" : "local-tab"}
-              aria-pressed={archive}
-              onClick={() => setView("archive")}
-            >
-              Archived & snoozed
-            </Button>
-          )}
-          {onManage && !compact && (
-            <Button
-              size="tab"
-              variant={view === "following" ? "local-tab-selected" : "local-tab"}
-              aria-pressed={view === "following"}
-              onClick={() => setView("following")}
-            >
-              Following
-            </Button>
-          )}
-        </Inline>
+          />
+        </div>
         {!compact && onBulkStatusChange && (
           <Button
             variant="ghost"
@@ -359,7 +341,7 @@ export default function NotificationFeedContent({
             size="sm"
             disabled={busy || unread === 0}
             onClick={() => {
-              firstFilter.current?.focus();
+              focusFilter();
               onReadAll();
             }}
           >

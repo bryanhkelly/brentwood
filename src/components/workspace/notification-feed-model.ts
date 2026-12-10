@@ -3,6 +3,7 @@ import type { Button } from "../ui/button";
 import type { Inline } from "../ui/layout";
 import type { Input } from "../ui/input";
 import type { Select } from "../ui/select";
+import type { SegmentedControl } from "../ui/segmented-control";
 import type { Checkbox } from "../ui/choice";
 import type { OverflowMenu } from "../ui/menu";
 import type { ProductIcon } from "../ui/product-icon";
@@ -67,6 +68,7 @@ export type NotificationFeedControls = {
   Inline: typeof Inline;
   Input: typeof Input;
   Select: typeof Select;
+  SegmentedControl: typeof SegmentedControl;
   Checkbox: typeof Checkbox;
   OverflowMenu: typeof OverflowMenu;
   ProductIcon: typeof ProductIcon;
