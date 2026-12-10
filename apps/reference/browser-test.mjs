@@ -943,8 +943,13 @@ try {
   assert.equal(await page.getByRole("button", { name: "Live classroom", exact: true }).count(), 0);
   await page.getByRole("link", { name: "Join virtual meeting" }).click();
   await page.getByRole("heading", { name: "Virtual class session", exact: true }).waitFor();
-  await page.getByRole("button", { name: "Microphone off", exact: true }).click();
+  await page.getByRole("button", { name: "Unmute microphone", exact: true }).click();
+  await page.getByRole("button", { name: "Mute microphone", exact: true }).waitFor();
   await page.getByRole("button", { name: "Join meeting", exact: true }).click();
+  await page.getByText("Speaker", { exact: true }).click();
+  assert.equal(await page.getByRole("radio", { name: "Speaker" }).isChecked(), true);
+  await page.getByText("Gallery", { exact: true }).click();
+  assert.equal(await page.getByRole("radio", { name: "Gallery" }).isChecked(), true);
   await page.getByRole("button", { name: "Raise hand", exact: true }).click();
   await page.getByText("Hand raised", { exact: true }).waitFor();
   const classChat = page.getByRole("complementary", { name: "Classroom tools" });
@@ -1131,8 +1136,11 @@ try {
   await page.getByRole("button", { name: "Open room", exact: true }).click();
   await page.getByRole("heading", { name: "Live Room", exact: true }).waitFor();
   await page.getByRole("button", { name: "Open room", exact: true }).click();
-  for (const label of ["Room and safety checked", "Equipment and connectivity ready", "Learning materials available"])
-    await page.getByRole("button", { name: label }).click();
+  for (const label of ["Room and safety checked", "Equipment and connectivity ready", "Learning materials available"]) {
+    const check = page.getByRole("checkbox", { name: label });
+    await check.check();
+    assert.equal(await check.isChecked(), true);
+  }
   const presenceGroup = page.getByRole("group", { name: "Alex Morgan — room presence" });
   await presenceGroup.getByRole("button", { name: "Mark here" }).click();
   assert.equal(await presenceGroup.getByRole("button", { name: "Mark here" }).isDisabled(), true);
@@ -1147,6 +1155,9 @@ try {
   await verifySurface("facilitator-class");
   await page.goto(origin + "/#/");
   await page.getByRole("link", { name: "Request room assistance" }).click();
+  const topic = page.getByRole("combobox", { name: "Assistance topic" });
+  await topic.selectOption("Finding materials");
+  assert.equal(await topic.inputValue(), "Finding materials");
   await page.getByRole("button", { name: "Send room request" }).click();
   await page.goto(origin + "/#/facilitation/room?assignment=morning-lab");
   await page.getByRole("button", { name: "Attention", exact: true }).click();

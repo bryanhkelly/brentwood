@@ -11,6 +11,7 @@ import {
   PageHeader,
   Panel,
   RecordLayout,
+  SegmentedControl,
   Stack,
   StatusBadge,
   Surface,
@@ -78,15 +79,11 @@ export function VirtualMeeting({
   }
   const mediaControls = (
     <Inline>
-      <Button variant={mic ? "outline-selected" : "outline"} aria-pressed={mic} onClick={() => setMic(!mic)}>
-        Microphone {mic ? "on" : "off"}
+      <Button variant="outline" onClick={() => setMic(!mic)}>
+        {mic ? "Mute microphone" : "Unmute microphone"}
       </Button>
-      <Button
-        variant={camera ? "outline-selected" : "outline"}
-        aria-pressed={camera}
-        onClick={() => setCamera(!camera)}
-      >
-        Camera {camera ? "on" : "off"}
+      <Button variant="outline" onClick={() => setCamera(!camera)}>
+        {camera ? "Turn camera off" : "Turn camera on"}
       </Button>
     </Inline>
   );
@@ -249,22 +246,18 @@ export function VirtualMeeting({
               {roster.length} participants
             </Typography>
           </Inline>
-          <Inline>
-            <Button
-              variant={view === "gallery" ? "outline-selected" : "outline"}
-              aria-pressed={view === "gallery"}
-              onClick={() => setView("gallery")}
-            >
-              Gallery
-            </Button>
-            <Button
-              variant={view === "speaker" ? "outline-selected" : "outline"}
-              aria-pressed={view === "speaker"}
-              onClick={() => setView("speaker")}
-            >
-              Speaker
-            </Button>
-          </Inline>
+          <SegmentedControl
+            label="Meeting layout"
+            hideLabel
+            options={[
+              { value: "gallery", label: "Gallery" },
+              { value: "speaker", label: "Speaker" },
+            ]}
+            value={view}
+            onValueChange={(value) => {
+              if (value === "gallery" || value === "speaker") setView(value);
+            }}
+          />
           {sharing ? (
             <Panel title="You are sharing a screen (simulated)">
               <Surface tone="subtle" padding="relaxed">

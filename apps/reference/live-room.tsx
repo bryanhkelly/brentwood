@@ -10,6 +10,7 @@ import {
   PageHeader,
   Panel,
   Select,
+  SelectionCard,
   Stack,
   Textarea,
   Typography,
@@ -244,25 +245,25 @@ function RoomWorkspace({
                 <Typography as="h3" variant="subheading">
                   Room readiness
                 </Typography>
-                <Inline>
+                <Stack gap="compact">
                   {readinessChecks.map((check) => (
-                    <Button
+                    <SelectionCard
                       key={check}
-                      variant={p.readiness.includes(check) ? "outline-selected" : "outline"}
-                      aria-pressed={p.readiness.includes(check)}
-                      onClick={() =>
+                      kind="checkbox"
+                      title={check}
+                      checked={p.readiness.includes(check)}
+                      compact
+                      onChange={(checked) =>
                         save({
                           ...p,
-                          readiness: p.readiness.includes(check)
-                            ? p.readiness.filter((x) => x !== check)
-                            : [...p.readiness, check],
+                          readiness: checked
+                            ? [...new Set([...p.readiness, check])]
+                            : p.readiness.filter((x) => x !== check),
                         })
                       }
-                    >
-                      {check}
-                    </Button>
+                    />
                   ))}
-                </Inline>
+                </Stack>
               </Stack>
             )}
             {authorized && p && (
@@ -866,18 +867,19 @@ export function LearnerRoomHelp({ state, update }: { state: PilotState; update: 
         ) : (
           <Panel title={roomName(state, a)} description={"Responsible adult: " + p.supervisor}>
             <Stack>
-              <Inline role="group" aria-label="Assistance topic">
-                {assistanceTopics.map((x) => (
-                  <Button
-                    key={x}
-                    variant={topic === x ? "outline-selected" : "outline"}
-                    aria-pressed={topic === x}
-                    onClick={() => setTopic(x)}
-                  >
-                    {x}
-                  </Button>
-                ))}
-              </Inline>
+              <Field label="Assistance topic">
+                <Select
+                  value={topic}
+                  onChange={(event) => {
+                    const next = assistanceTopics.find((item) => item === event.target.value);
+                    if (next) setTopic(next);
+                  }}
+                >
+                  {assistanceTopics.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </Select>
+              </Field>
               <Field label="Optional details">
                 <Textarea value={detail} onChange={(e) => setDetail(e.target.value)} />
               </Field>
