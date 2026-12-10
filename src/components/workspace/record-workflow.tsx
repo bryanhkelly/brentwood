@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Textarea } from "../ui/textarea";
@@ -8,6 +8,7 @@ import { CardCollection, EntityCard, RecordFacts } from "./record-layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { EmptyState } from "./empty-state";
+import { SelectionCard } from "./selection-card";
 import { useBrentwood } from "../ui/provider";
 
 export type RecordVersionItem = {
@@ -192,6 +193,7 @@ export function WorkflowDecisionFields({
 }) {
   const { strings } = useBrentwood();
   const selected = decisions.find((item) => item.id === selectedId);
+  const group = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
       <legend data-type="subheading" className="v7-type">
@@ -199,29 +201,24 @@ export function WorkflowDecisionFields({
       </legend>
       <Stack gap="compact">
         {decisions.map((item) => (
-          <div key={item.id} className="min-w-0 border border-border p-3">
-            <Stack gap="compact">
-              <Button
-                variant={selectedId === item.id ? "outline-selected" : "outline"}
-                disabled={disabled || !item.allowed}
-                aria-pressed={selectedId === item.id}
-                className="self-start"
-                onClick={() => onSelect(item.id)}
-              >
-                {item.label}
-              </Button>
-              {item.description && (
-                <Typography as="p" variant="caption">
-                  {item.description}
-                </Typography>
-              )}
-              {!item.allowed && (
-                <Typography as="p" variant="caption" tone="muted">
-                  {item.disabledReason ?? strings.records.notAvailable}
-                </Typography>
-              )}
-            </Stack>
-          </div>
+          <SelectionCard
+            key={item.id}
+            kind="radio"
+            name={group}
+            value={item.id}
+            title={item.label}
+            detail={
+              [item.description, !item.allowed ? (item.disabledReason ?? strings.records.notAvailable) : undefined]
+                .filter(Boolean)
+                .join(" · ") || undefined
+            }
+            checked={selectedId === item.id}
+            disabled={disabled || !item.allowed}
+            compact
+            onChange={(checked) => {
+              if (checked && !disabled && item.allowed) onSelect(item.id);
+            }}
+          />
         ))}
       </Stack>
       {selected && (

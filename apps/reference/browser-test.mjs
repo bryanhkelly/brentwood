@@ -1257,9 +1257,8 @@ try {
   await suggestedTime.check();
   assert.equal(await suggestedTime.isChecked(), true);
   const suggestedMinute = Number(await suggestedTime.inputValue());
-  const expectedStart = String(Math.floor(suggestedMinute / 60)).padStart(2, "0") +
-    ":" +
-    String(suggestedMinute % 60).padStart(2, "0");
+  const expectedStart =
+    String(Math.floor(suggestedMinute / 60)).padStart(2, "0") + ":" + String(suggestedMinute % 60).padStart(2, "0");
   assert.equal(await page.getByLabel("Starts").inputValue(), expectedStart);
   await page.getByRole("button", { name: "Discard" }).click();
   // Calendar deep links must open the selected record, not a generic calendar or default session.

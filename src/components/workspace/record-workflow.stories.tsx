@@ -105,8 +105,13 @@ export const DecisionReview: Story = {
     const canvas = within(canvasElement);
     const review = canvas.getByRole("button", { name: "Review decision" });
     await expect(review).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "Withdraw" })).toBeDisabled();
-    await userEvent.click(canvas.getByRole("button", { name: "Request correction" }));
+    const withdraw = canvas.getByRole("radio", { name: "Withdraw" });
+    await expect(withdraw).toBeDisabled();
+    await expect(withdraw).toHaveAccessibleDescription("Additional authority required");
+    const correction = canvas.getByRole("radio", { name: "Request correction" });
+    await userEvent.click(correction);
+    await expect(correction).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Approve" })).not.toBeChecked();
     await expect(review).toBeDisabled();
     await userEvent.type(canvas.getByRole("textbox", { name: /Decision reason/ }), "Verify the source record.");
     await userEvent.click(review);

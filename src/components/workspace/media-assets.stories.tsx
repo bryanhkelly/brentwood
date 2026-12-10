@@ -107,8 +107,10 @@ export const AssetInteraction: Story = {
   render: () => <AssetExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Learning image" }));
-    await expect(canvas.getByRole("button", { name: "Learning image" })).toHaveAttribute("aria-pressed", "true");
+    const learning = canvas.getByRole("radio", { name: "Learning image" });
+    await userEvent.click(learning);
+    await expect(learning).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Community image" })).not.toBeChecked();
     await expect(canvas.getByRole("textbox", { name: "Image name" })).toHaveValue("Learning image");
     await userEvent.selectOptions(await canvas.findByLabelText("Aspect ratio"), "1:1");
     await expect(canvas.getByLabelText("Crop width (pixels)")).toHaveValue(300);

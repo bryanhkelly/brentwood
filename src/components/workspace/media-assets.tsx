@@ -8,6 +8,7 @@ import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { FileUploader } from "./file-uploader";
+import { SelectionCard } from "./selection-card";
 import { useBrentwood } from "../ui/provider";
 import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import type { ImageCropperProps } from "./image-cropper-model";
@@ -100,6 +101,7 @@ export function ImageGallery({
 }) {
   const { strings } = useBrentwood();
   const selected = items.find((item) => item.id === selectedId);
+  const group = useId();
   return (
     <section aria-label={label} className="min-w-0 space-y-3">
       {selected && (
@@ -113,22 +115,28 @@ export function ImageGallery({
       {!items.length ? (
         <EmptyState title={strings.media.noImages} description={strings.media.noImagesHint} />
       ) : (
-        <ul className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3">
-          {items.map((item) => (
-            <li key={item.id} className="min-w-0">
-              <Button
-                variant={item.id === selectedId ? "outline-selected" : "outline"}
-                className="h-auto w-full flex-col items-stretch p-2"
-                disabled={disabled}
-                aria-pressed={item.id === selectedId}
-                onClick={() => onSelect(item.id)}
-              >
-                <img src={item.src} alt="" className="aspect-video w-full object-contain" />
-                <span className="min-w-0 [overflow-wrap:anywhere]">{item.name}</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <fieldset disabled={disabled} className="min-w-0">
+          <legend className="sr-only">{label}</legend>
+          <ul className="grid min-w-0 grid-cols-2 gap-[var(--space-compact)] sm:grid-cols-3">
+            {items.map((item) => (
+              <li key={item.id} className="min-w-0">
+                <SelectionCard
+                  kind="radio"
+                  name={group}
+                  value={item.id}
+                  title={item.name}
+                  media={<img src={item.src} alt="" className="aspect-video w-full object-contain" />}
+                  checked={item.id === selectedId}
+                  disabled={disabled}
+                  compact
+                  onChange={(checked) => {
+                    if (checked && !disabled) onSelect(item.id);
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </fieldset>
       )}
     </section>
   );

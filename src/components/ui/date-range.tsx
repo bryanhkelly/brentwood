@@ -46,7 +46,10 @@ export function DateRangeField({
           {presets.map((preset) => (
             <Label
               key={preset.id}
-              className={cn("inline-flex cursor-pointer items-center gap-[var(--space-compact)]", comfortableControlHeight)}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-[var(--space-compact)]",
+                comfortableControlHeight,
+              )}
             >
               <Radio
                 name={presetGroup}
