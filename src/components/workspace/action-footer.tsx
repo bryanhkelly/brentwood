@@ -13,7 +13,6 @@ export function ActionFooter({
   layout = "form",
   sticky = false,
   mobilePersistent = false,
-  className,
 }: {
   children: ReactNode;
   /** Step navigation at inline-start; draft and forward commands remain trailing. */
@@ -23,7 +22,6 @@ export function ActionFooter({
   sticky?: boolean;
   /** Keep the same caller-owned primary action reachable on narrow screens. */
   mobilePersistent?: boolean;
-  className?: string;
 }) {
   return (
     <Inline
@@ -45,7 +43,6 @@ export function ActionFooter({
         sticky &&
           layout !== "dialog" &&
           "sticky bottom-[var(--mobile-navigation-reserve,0px)] z-10 border-t border-border bg-background py-[var(--space-standard)]",
-        className,
       )}
     >
       {layout === "step" ? (

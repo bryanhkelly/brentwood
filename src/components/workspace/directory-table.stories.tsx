@@ -296,7 +296,17 @@ export const PendingBulkSelection: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Select page" })).toHaveAttribute("aria-pressed", "mixed");
-    await userEvent.click(canvas.getByRole("button", { name: "Update selected" }));
+    const update = canvas.getByRole("button", { name: "Update selected" });
+    const clear = canvas.getByRole("button", { name: "Clear selection" });
+    const group = update.closest("[data-bulk-actions]")!;
+    await expect(group).toHaveAttribute("data-justify", "end");
+    await expect(clear.parentElement).toBe(group);
+    await expect(group.lastElementChild).toBe(update);
+    const edge = group.getBoundingClientRect();
+    const action = update.getBoundingClientRect();
+    const rtl = getComputedStyle(group).direction === "rtl";
+    await expect(Math.abs(rtl ? action.left - edge.left : action.right - edge.right)).toBeLessThan(2);
+    await userEvent.click(update);
     for (const name of ["Select page", "Deselect row a", "Select row b", "Update selected", "Clear selection"]) {
       await expect(canvas.getByRole("button", { name })).toBeDisabled();
     }

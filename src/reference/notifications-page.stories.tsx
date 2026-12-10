@@ -53,7 +53,9 @@ export const Interactive: Story = {
     await userEvent.click(await canvas.findByRole("button", { name: "Actions: Class materials available" }));
     await userEvent.click(canvas.getByRole("menuitem", { name: /^Mark as read$/ }));
     await expect(canvas.getByText("0 unread updates")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Unread" }));
+    const unread = canvas.getByRole("radio", { name: "Unread" });
+    await userEvent.click(unread);
+    await expect(unread).toBeChecked();
     await expect(canvas.queryByRole("heading", { name: /Class materials available/ })).not.toBeInTheDocument();
   },
 };

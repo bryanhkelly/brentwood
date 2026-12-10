@@ -117,6 +117,8 @@ export const SendRecovery: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = canvas.getByRole("textbox", { name: /^Message/ });
+    const send = canvas.getByRole("button", { name: "Send message" });
+    await expect(send.closest("[data-action-footer]")).toHaveAttribute("data-action-footer", "form");
     await userEvent.type(body, "Thanks for the update.");
     await expect(canvas.getByRole("button", { name: "Send message" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("checkbox", { name: "Jordan Lee" }));

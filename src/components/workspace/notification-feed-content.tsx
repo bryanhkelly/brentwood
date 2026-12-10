@@ -214,7 +214,8 @@ export default function NotificationFeedContent({
       ? "activity"
       : requestedView;
   const archive = view === "archive";
-  const focusFilter = () => filterGroup.current?.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.focus();
+  const focusFilter = () =>
+    filterGroup.current?.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.focus();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [context, setContext] = useState("");

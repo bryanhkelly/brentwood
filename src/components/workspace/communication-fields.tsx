@@ -80,6 +80,29 @@ export function MessageComposer({
   const label = labelProp ?? strings.communication.compose;
   const locked = disabled || state.kind === "sending";
   const reply = compact && !recipients && !showSubject;
+  const submit = (
+    <Button
+      type="submit"
+      size={reply && state.kind !== "failed" ? "icon" : "default"}
+      aria-label={
+        state.kind === "failed"
+          ? "Retry send"
+          : state.kind === "sending"
+            ? strings.communication.sending
+            : sendLabel
+      }
+      title={reply && state.kind === "editing" ? sendLabel : undefined}
+      disabled={locked || !canSend || !value.body.trim()}
+      loading={state.kind === "sending"}
+      loadingLabel={reply ? undefined : strings.communication.sending}
+    >
+      {state.kind === "failed"
+        ? "Retry send"
+        : reply
+          ? state.kind !== "sending" && <ArrowUp aria-hidden="true" />
+          : sendLabel}
+    </Button>
+  );
   return (
     <form
       aria-label={label}
@@ -140,29 +163,7 @@ export function MessageComposer({
           </Field>
           {attachments}
         </fieldset>
-        <ActionFooter layout={reply ? "inline" : "form"} className={reply ? "mt-0 self-end" : undefined}>
-          <Button
-            type="submit"
-            size={reply && state.kind !== "failed" ? "icon" : "default"}
-            aria-label={
-              state.kind === "failed"
-                ? "Retry send"
-                : state.kind === "sending"
-                  ? strings.communication.sending
-                  : sendLabel
-            }
-            title={reply && state.kind === "editing" ? sendLabel : undefined}
-            disabled={locked || !canSend || !value.body.trim()}
-            loading={state.kind === "sending"}
-            loadingLabel={reply ? undefined : strings.communication.sending}
-          >
-            {state.kind === "failed"
-              ? "Retry send"
-              : reply
-                ? state.kind !== "sending" && <ArrowUp aria-hidden="true" />
-                : sendLabel}
-          </Button>
-        </ActionFooter>
+        {reply ? submit : <ActionFooter>{submit}</ActionFooter>}
       </div>
     </form>
   );
