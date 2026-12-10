@@ -35,6 +35,14 @@ export const Links: Story = {
           State reporting guide
         </Link>
       </p>
+      <Link asChild external rel="help">
+        <a href="https://example.com/reference" target="_self" rel="opener external">
+          External reference
+        </a>
+      </Link>
+      <Link href="https://example.com/catalog" external aria-label="Program catalog">
+        Catalog
+      </Link>
     </Stack>
   ),
   play: async ({ canvasElement }) => {
@@ -42,6 +50,11 @@ export const Links: Story = {
     const external = canvas.getByRole("link", { name: "State reporting guide (opens in a new tab)" });
     await expect(external).toHaveAttribute("target", "_blank");
     await expect(external).toHaveAttribute("rel", "noopener noreferrer");
+    const slotted = canvas.getByRole("link", { name: "External reference (opens in a new tab)" });
+    await expect(slotted).toHaveAttribute("target", "_blank");
+    await expect(slotted).toHaveAttribute("rel", "help external noopener noreferrer");
+    await expect(slotted).toHaveAttribute("href", "https://example.com/reference");
+    await expect(canvas.getByRole("link", { name: "Program catalog (opens in a new tab)" })).toBeVisible();
     // Inline links are underlined so color is not the only cue.
     await expect(
       getComputedStyle(canvas.getByRole("link", { name: "attendance policy" })).textDecorationLine,

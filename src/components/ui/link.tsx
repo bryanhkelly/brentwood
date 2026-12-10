@@ -24,6 +24,18 @@ export type LinkProps = React.ComponentProps<"a"> & {
   guidanceId?: string;
 };
 
+/** Preserve caller-provided relationship tokens without allowing an external link to retain an opener. */
+function externalRel(...values: (string | undefined)[]) {
+  return Array.from(
+    new Set(
+      values
+        .flatMap((value) => value?.split(/\s+/) ?? [])
+        .filter((value) => value && value.toLowerCase() !== "opener")
+        .concat("noopener", "noreferrer"),
+    ),
+  ).join(" ");
+}
+
 /**
  * Navigation to another page or resource. Use Button for actions that change data,
  * even when they look like text. Router integration: <Link asChild><RouterLink to="…"/></Link>.
@@ -45,26 +57,56 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
     ref,
   ) => {
     const Component = asChild ? Slot : "a";
+    const indicator = external && (
+      <>
+        <ExternalLink aria-hidden="true" className="ms-1 inline size-[0.9em] align-[-0.1em]" />
+        <span className="sr-only"> {externalHint}</span>
+      </>
+    );
+    // Slot gives child props precedence. External navigation must keep the
+    // target, relationship and accessible hint even when the caller supplies
+    // its own anchor or router link.
+    let content = children;
+    if (external && asChild) {
+      const child = React.Children.only(children) as React.ReactElement<{
+        children?: React.ReactNode;
+        target?: string;
+        rel?: string;
+        "aria-label"?: string;
+      }>;
+      const label = child.props["aria-label"] ?? props["aria-label"];
+      content = React.cloneElement(child, {
+        target: "_blank",
+        rel: externalRel(rel, child.props.rel),
+        "aria-label": label ? label + " " + externalHint : undefined,
+        children: (
+          <>
+            {child.props.children}
+            {indicator}
+          </>
+        ),
+      });
+    }
     return (
       <Component
         ref={ref}
         data-guidance-id={guidanceId}
         className={cn(variants[variant], focus, "[overflow-wrap:anywhere]", className)}
         target={external ? "_blank" : target}
-        rel={external ? [rel, "noopener noreferrer"].filter(Boolean).join(" ") : rel}
+        rel={external ? externalRel(rel) : rel}
         {...props}
+        aria-label={
+          external && !asChild && props["aria-label"]
+            ? props["aria-label"] + " " + externalHint
+            : props["aria-label"]
+        }
       >
         {asChild ? (
-          children
+          content
         ) : (
           <>
             {children}
-            {external && (
-              <>
-                <ExternalLink aria-hidden="true" className="ms-1 inline size-[0.9em] align-[-0.1em]" />
-                <span className="sr-only"> {externalHint}</span>
-              </>
-            )}
+            {indicator}
           </>
         )}
       </Component>
