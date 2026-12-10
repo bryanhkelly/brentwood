@@ -316,19 +316,30 @@ test("foundation enforcement covers important, custom size, arbitrary and tokeni
 });
 
 test("canonical typography and layout consumers cannot override their presentation contracts", () => {
-  const root = new URL("../src/components/", import.meta.url);
+  // Library components and the reference application, which demonstrates consumer use.
   const violations = [];
-  for (const entry of readdirSync(root, { recursive: true })) {
-    const path = entry.replaceAll("\\", "/");
-    if (!path.endsWith(".tsx") || /\.(?:stories|test)\.tsx$/.test(path)) continue;
-    const source = readFileSync(new URL(path, root), "utf8");
-    for (const finding of auditFoundationSource(source, path)) {
-      if (["typography-override", "canonical-spacing-override", "local-token-definition"].includes(finding.kind)) {
-        violations.push(path + ":" + finding.line + " " + finding.value);
+  for (const root of [new URL("../src/components/", import.meta.url), new URL("../apps/reference/", import.meta.url)]) {
+    for (const entry of readdirSync(root, { recursive: true })) {
+      const path = entry.replaceAll("\\", "/");
+      if (
+        !path.endsWith(".tsx") ||
+        /\.(?:stories|test)\.tsx$/.test(path) ||
+        /(?:^|\/)(?:node_modules|dist)\//.test(path)
+      )
+        continue;
+      const source = readFileSync(new URL(path, root), "utf8");
+      for (const finding of auditFoundationSource(source, path)) {
+        if (
+          ["typography-override", "canonical-spacing-override", "local-token-definition", "literal-color"].includes(
+            finding.kind,
+          )
+        ) {
+          violations.push(path + ":" + finding.line + " " + finding.value);
+        }
       }
     }
   }
-  assert.deepEqual(violations, [], "Use canonical typography, spacing and token contracts");
+  assert.deepEqual(violations, [], "Use canonical typography, spacing, color and token contracts");
 });
 
 test("canonical caption weight is independent of a parent emphasis", () => {
@@ -338,4 +349,25 @@ test("canonical caption weight is independent of a parent emphasis", () => {
 
 test("horizontal collection scroll clearance uses the canonical compact spacing", () => {
   assert.match(ruleBody('.v7-grid[data-card-arrangement="shelf"]'), /padding-block-end: var\(--space-compact\);/);
+});
+
+test("foundation audit reports literal colors and leaves semantic color tokens alone", () => {
+  const source = `const palette = { base: "#14554C" };
+const view = (
+  <div className="bg-black text-white/90 text-red-500 bg-[#fff] text-success bg-card to-transparent" style={{ color: "rgb(1, 2, 3)" }}>
+    <svg fill="#000" stroke="currentColor" />
+  </div>
+);`;
+  const colors = auditFoundationSource(source, "fixture.tsx")
+    .filter((finding) => finding.kind === "literal-color")
+    .map((finding) => finding.value);
+  assert.deepEqual(colors.sort(), [
+    "#000",
+    "#14554C",
+    "bg-[#fff]",
+    "bg-black",
+    "rgb(1, 2, 3)",
+    "text-red-500",
+    "text-white/90",
+  ]);
 });

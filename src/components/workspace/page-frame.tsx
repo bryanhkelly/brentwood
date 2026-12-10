@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { foundationClassName, foundationStyle } from "../../lib/foundation-style";
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -42,14 +43,16 @@ export function PageEyebrow({ className, ...props }: React.ComponentProps<"p">) 
   return <p {...props} className={cn("can-eyebrow", className)} />;
 }
 
-export function PageTitle({ className, tabIndex = -1, children, ...props }: React.ComponentProps<"h1">) {
+/** The page role, owned here: className and style may place the title but not restyle its type. */
+export function PageTitle({ className, style, tabIndex = -1, children, ...props }: React.ComponentProps<"h1">) {
   return (
     <h1
       {...props}
+      style={foundationStyle("PageTitle", style)}
       tabIndex={tabIndex}
       data-arrival-focus={tabIndex === -1 ? "" : undefined}
       data-type="page"
-      className={cn("can-page-title", className)}
+      className={cn("can-page-title", foundationClassName("PageTitle", className))}
     >
       {children}
     </h1>

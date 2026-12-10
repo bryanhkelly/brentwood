@@ -271,18 +271,15 @@ export function DashboardMediaTile({
       className={cn(
         cardSurfaceClass("interactive"),
         cardSpacing.md,
-        "group relative isolate flex min-h-40 flex-col justify-end overflow-hidden bg-ink text-white v7-focus-boundary",
+        "can-media-surface group relative isolate flex min-h-40 flex-col justify-end overflow-hidden v7-focus-boundary",
       )}
     >
       {imageSrc && (
         <img src={imageSrc} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
       )}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent"
-      />
+      <div aria-hidden="true" className="can-media-scrim absolute inset-0 -z-10" />
       <span className="font-serif text-2xl leading-tight">{title}</span>
-      {subtitle && <span className="mt-1 text-xs text-white/90">{subtitle}</span>}
+      {subtitle && <span className="can-media-caption mt-1 text-xs">{subtitle}</span>}
       <span className={cardFooterClass} data-card-footer="" aria-hidden="true">
         →
       </span>

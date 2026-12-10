@@ -27,11 +27,18 @@ export type CredentialCardRecord = {
   openAllowed?: boolean;
 };
 
+// Motif colors are canonical theme-invariant tokens (artwork), referenced rather than defined here.
+const motifPalette = (motif: string) => ({
+  base: `var(--credential-${motif}-base)`,
+  shade: `var(--credential-${motif}-shade)`,
+  ink: `var(--credential-${motif}-ink)`,
+  paper: `var(--credential-${motif}-paper)`,
+});
 const palettes = {
-  finance: { base: "#14554C", shade: "#103E38", ink: "#F3E4A3", paper: "#F0F7F3" },
-  technology: { base: "#214B85", shade: "#142F58", ink: "#9DDCF5", paper: "#EEF5FF" },
-  community: { base: "#593D78", shade: "#38264E", ink: "#E9C6F4", paper: "#F6F0FC" },
-  learning: { base: "#354863", shade: "#223046", ink: "#F4D17C", paper: "#F2F5F9" },
+  finance: motifPalette("finance"),
+  technology: motifPalette("technology"),
+  community: motifPalette("community"),
+  learning: motifPalette("learning"),
 } as const;
 
 /** Decorative recognition artwork, not a verification seal. The title, issuer and validity are separately exposed as text. */

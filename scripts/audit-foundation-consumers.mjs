@@ -20,6 +20,11 @@ const layouts = new Set(["Stack", "Inline", "Grid"]);
 const spacingProperty =
   /^(?:gap|rowGap|columnGap|gridGap|gridRowGap|gridColumnGap|padding(?:[A-Z].*)?|margin(?:[A-Z].*)?)$/;
 const typeProperty = /^(?:font(?:[A-Z].*)?|lineHeight|letterSpacing)$/;
+// Colors come from semantic tokens in the canonical stylesheet. A palette utility, white/black,
+// or a literal hex/rgb/hsl value in a component bypasses theming (dark, forced colors, brand).
+const colorUtility =
+  /(?:^|:)(?:text|bg|border(?:-[xysetblr])?|from|via|to|fill|stroke|ring|outline|decoration|divide|placeholder|caret|accent|shadow)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}|\[(?:#|rgba?\(|hsla?\(|oklch\(|color:#).*\])(?:\/\d+)?$/;
+const literalColorValue = /^(?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch)\(.*\))$/;
 
 const unknownToken = "\u0000";
 const presentationProps = new Set(["className", "style", "class", "css", "sx"]);
@@ -225,6 +230,8 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
         const conflict = foundationClassConflict(tag, token);
         if (conflict) {
           add(conflict, token);
+        } else if (colorUtility.test(utility)) {
+          add("literal-color", token);
         } else if (isFoundationTypeUtility(utility)) {
           add(nativeText.test(tag) ? "native-text-candidate" : "type-candidate", token);
         } else if (
@@ -284,6 +291,20 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
           add("native-semantic-review", "Check canonical role or intentional inherited typography");
         }
       }
+    }
+    if (
+      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+      literalColorValue.test(node.text.trim())
+    ) {
+      const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
+      findings.push({
+        file,
+        line,
+        tag: "literal",
+        kind: "literal-color",
+        value: node.text,
+        owner: owner(file, "literal"),
+      });
     }
     ts.forEachChild(node, visit);
   }

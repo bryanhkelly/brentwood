@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-type FoundationStyleOwner = "Typography" | "Label" | "Button" | "Stack" | "Inline" | "Grid" | "Surface";
+type FoundationStyleOwner = "Typography" | "Label" | "PageTitle" | "Button" | "Stack" | "Inline" | "Grid" | "Surface";
 
 // Shared with the AST audit. Recognize known competing utilities, not arbitrary
 // user-defined class names or unrelated composition properties.
@@ -66,7 +66,7 @@ export function foundationStyle(owner: FoundationStyleOwner, style: CSSPropertie
   for (const property of Object.keys(style)) {
     const token = /^--(?:type-|space-|control-height-|table-cell-|layout-gap)/.test(property);
     const typography =
-      (owner === "Typography" || owner === "Label" || owner === "Button") &&
+      (owner === "Typography" || owner === "Label" || owner === "PageTitle" || owner === "Button") &&
       /^(?:font(?:[A-Z].*)?|lineHeight|letterSpacing)$/.test(property);
     const gap =
       (owner === "Stack" || owner === "Inline" || owner === "Grid") &&

@@ -35,7 +35,14 @@ if (
 ) {
   throw new Error("Candidate archive digest mismatch");
 }
-const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: "inherit" });
+// Becomuna binds a production build to its API at build time and refuses to build without one.
+// This check builds and measures the bundle but never calls the API, so it supplies a reserved,
+// unresolvable placeholder unless the caller provides a real value.
+const consumerEnv = {
+  ...process.env,
+  VITE_API_BASE_URL: process.env.VITE_API_BASE_URL || "https://api.consumer-check.invalid",
+};
+const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: "inherit", env: consumerEnv });
 // The checked-out revision: Becomuna main by default, or the pinned BECOMUNA_REF in CI.
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: checkout, encoding: "utf8" }).trim();
 const temp = mkdtempSync(join(tmpdir(), "brentwood-consumer-"));

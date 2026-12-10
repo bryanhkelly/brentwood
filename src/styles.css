@@ -225,6 +225,27 @@
   --foreground: #101d39;
   --ink: #101d39;
   --ink-soft: #52627c;
+  /* Theme-invariant by design: media overlays sit on imagery, a scannable code needs a light
+     quiet zone, and credential motifs are artwork. Every theme repeats these values explicitly. */
+  --media-scrim: #000000;
+  --on-media: #ffffff;
+  --code-surface: #ffffff;
+  --credential-finance-base: #14554c;
+  --credential-finance-shade: #103e38;
+  --credential-finance-ink: #f3e4a3;
+  --credential-finance-paper: #f0f7f3;
+  --credential-technology-base: #214b85;
+  --credential-technology-shade: #142f58;
+  --credential-technology-ink: #9ddcf5;
+  --credential-technology-paper: #eef5ff;
+  --credential-community-base: #593d78;
+  --credential-community-shade: #38264e;
+  --credential-community-ink: #e9c6f4;
+  --credential-community-paper: #f6f0fc;
+  --credential-learning-base: #354863;
+  --credential-learning-shade: #223046;
+  --credential-learning-ink: #f4d17c;
+  --credential-learning-paper: #f2f5f9;
 
   --card: #ffffff;
   --card-foreground: #101d39;
@@ -358,6 +379,25 @@
     --foreground: #e6ecf5;
     --ink: #e6ecf5;
     --ink-soft: #a6b3c7;
+    --media-scrim: #000000;
+    --on-media: #ffffff;
+    --code-surface: #ffffff;
+    --credential-finance-base: #14554c;
+    --credential-finance-shade: #103e38;
+    --credential-finance-ink: #f3e4a3;
+    --credential-finance-paper: #f0f7f3;
+    --credential-technology-base: #214b85;
+    --credential-technology-shade: #142f58;
+    --credential-technology-ink: #9ddcf5;
+    --credential-technology-paper: #eef5ff;
+    --credential-community-base: #593d78;
+    --credential-community-shade: #38264e;
+    --credential-community-ink: #e9c6f4;
+    --credential-community-paper: #f6f0fc;
+    --credential-learning-base: #354863;
+    --credential-learning-shade: #223046;
+    --credential-learning-ink: #f4d17c;
+    --credential-learning-paper: #f2f5f9;
 
     --card: #111a2b;
     --card-foreground: #e6ecf5;
@@ -475,6 +515,25 @@
     --foreground: #e6ecf5;
     --ink: #e6ecf5;
     --ink-soft: #a6b3c7;
+    --media-scrim: #000000;
+    --on-media: #ffffff;
+    --code-surface: #ffffff;
+    --credential-finance-base: #14554c;
+    --credential-finance-shade: #103e38;
+    --credential-finance-ink: #f3e4a3;
+    --credential-finance-paper: #f0f7f3;
+    --credential-technology-base: #214b85;
+    --credential-technology-shade: #142f58;
+    --credential-technology-ink: #9ddcf5;
+    --credential-technology-paper: #eef5ff;
+    --credential-community-base: #593d78;
+    --credential-community-shade: #38264e;
+    --credential-community-ink: #e9c6f4;
+    --credential-community-paper: #f6f0fc;
+    --credential-learning-base: #354863;
+    --credential-learning-shade: #223046;
+    --credential-learning-ink: #f4d17c;
+    --credential-learning-paper: #f2f5f9;
 
     --card: #111a2b;
     --card-foreground: #e6ecf5;
@@ -593,6 +652,25 @@
   --foreground: #101d39;
   --ink: #101d39;
   --ink-soft: #52627c;
+  --media-scrim: #000000;
+  --on-media: #ffffff;
+  --code-surface: #ffffff;
+  --credential-finance-base: #14554c;
+  --credential-finance-shade: #103e38;
+  --credential-finance-ink: #f3e4a3;
+  --credential-finance-paper: #f0f7f3;
+  --credential-technology-base: #214b85;
+  --credential-technology-shade: #142f58;
+  --credential-technology-ink: #9ddcf5;
+  --credential-technology-paper: #eef5ff;
+  --credential-community-base: #593d78;
+  --credential-community-shade: #38264e;
+  --credential-community-ink: #e9c6f4;
+  --credential-community-paper: #f6f0fc;
+  --credential-learning-base: #354863;
+  --credential-learning-shade: #223046;
+  --credential-learning-ink: #f4d17c;
+  --credential-learning-paper: #f2f5f9;
   --card: #ffffff;
   --card-foreground: #101d39;
   --popover: #ffffff;
@@ -975,6 +1053,26 @@ body {
     auto-fill,
     minmax(min(100%, max(var(--workspace-shortcut-min), calc((100% - 2.25rem) / 4))), 1fr)
   );
+}
+/* Media surfaces: text and controls drawn over imagery or video, the same in every theme. */
+.can-media-surface {
+  background: var(--media-scrim);
+  color: var(--on-media);
+}
+.can-media-scrim {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--media-scrim) 90%, transparent),
+    color-mix(in srgb, var(--media-scrim) 40%, transparent),
+    transparent
+  );
+}
+.can-media-caption {
+  color: color-mix(in srgb, var(--on-media) 90%, transparent);
+}
+/* A scannable code keeps a light quiet zone in every theme. */
+.can-code-surface {
+  background: var(--code-surface);
 }
 .can-rail-layout {
   container: workspace-rail / inline-size;

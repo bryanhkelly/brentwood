@@ -65,7 +65,7 @@ export function InstructionalMedia({
             ref={videoRef}
             aria-label={title}
             src={state.src}
-            className="aspect-video w-full bg-black"
+            className="can-media-surface aspect-video w-full"
             playsInline
             controls={controls}
             muted={muted}
@@ -101,15 +101,12 @@ export function InstructionalMedia({
                 gap="standard"
                 className={
                   presentation === "learning"
-                    ? "aspect-video min-h-40 justify-center bg-black p-4 text-center text-white"
+                    ? "can-media-surface aspect-video min-h-40 justify-center p-4 text-center"
                     : "min-h-40 justify-center text-center"
                 }
               >
                 {presentation === "learning" && (
-                  <span
-                    aria-hidden="true"
-                    className="flex size-12 items-center justify-center border border-white text-white"
-                  >
+                  <span aria-hidden="true" className="flex size-12 items-center justify-center border border-current">
                     <Play size={24} strokeWidth={1.5} />
                   </span>
                 )}

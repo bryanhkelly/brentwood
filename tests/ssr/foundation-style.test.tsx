@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { Typography } from "../../src/components/ui/typography";
 import { Label } from "../../src/components/ui/label";
 import { Stack, Inline, Grid, Surface } from "../../src/components/ui/layout";
+import { PageTitle } from "../../src/components/workspace/page-frame";
 
 test("dynamic inline typography cannot bypass the canonical roles", () => {
   const style = { fontSize: 24 };
@@ -61,4 +62,18 @@ test("legitimate class composition is preserved without rewriting", () => {
   expect(stack).toContain("min-w-0 max-w-lg col-span-full");
   const label = renderToString(<Label className="flex gap-2 p-4">Choice</Label>);
   expect(label).toContain("flex gap-2 p-4");
+});
+
+test("the page title role cannot be restyled by class or inline type", () => {
+  expect(() => renderToString(<PageTitle className="text-xl">Title</PageTitle>)).toThrow("PageTitle: class text-xl");
+  expect(() => renderToString(<PageTitle style={{ fontSize: 24 }}>Title</PageTitle>)).toThrow(
+    "PageTitle: inline fontSize",
+  );
+  const placed = renderToString(
+    <PageTitle className="sr-only" style={{ scrollMarginTop: 8 }}>
+      Title
+    </PageTitle>,
+  );
+  expect(placed).toContain("can-page-title sr-only");
+  expect(placed).toContain("scroll-margin-top:8px");
 });
