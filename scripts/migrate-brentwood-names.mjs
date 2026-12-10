@@ -9,12 +9,13 @@ import { LEGACY_NAMES, canonicalName } from "./component-names.mjs";
 // property keys, unrelated identifiers and all business/UI strings stay intact.
 export function migrationEdits(source, checker, internalRoot) {
   const ownsImport = (specifier) => {
-    if (specifier === "@becomuna/brentwood") return true;
+    if (/^@becomuna\/brentwood(\/(core|patterns|domain|analytics))?$/.test(specifier ?? "")) return true;
     if (!internalRoot || !specifier?.startsWith(".")) return false;
     const destination = resolve(dirname(source.fileName), specifier).replace(/\\.[cm]?[jt]sx?$/, "");
     return (
       destination === resolve(internalRoot, "src/index") ||
       destination === resolve(internalRoot, "src/package-entry") ||
+      destination.startsWith(resolve(internalRoot, "src/entries") + sep) ||
       destination.startsWith(resolve(internalRoot, "src/components") + sep)
     );
   };
@@ -119,7 +120,13 @@ function main() {
     .split("\0")
     .filter((file) => /\.[cm]?[jt]sx?$/.test(file))
     .filter((file) => {
-      if (internalRoot) return /^(src|tests)\//.test(file) && !["src/index.ts", "src/package-entry.ts"].includes(file);
+      // Public barrels and layer entry points export the deprecated aliases deliberately.
+      if (internalRoot)
+        return (
+          /^(src|tests)\//.test(file) &&
+          !["src/index.ts", "src/package-entry.ts"].includes(file) &&
+          !file.startsWith("src/entries/")
+        );
       return readFileSync(resolve(checkout, file), "utf8").includes("@becomuna/brentwood");
     });
   const program = ts.createProgram(
