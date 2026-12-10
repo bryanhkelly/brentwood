@@ -77,7 +77,10 @@ export function ProductNavigation({
   return (
     <nav
       aria-label={strings.shell.primaryNavigation}
-      className={cn("min-h-0 flex-1 overflow-y-auto p-3", mode === "account" ? "space-y-3" : "space-y-5")}
+      className={cn(
+        "min-h-0 flex-1 overflow-y-auto p-[var(--space-standard)]",
+        mode === "account" ? "space-y-[var(--space-standard)]" : "space-y-[var(--space-relaxed)]",
+      )}
     >
       {groups
         .filter((group) => group.items.length > 0)
@@ -103,9 +106,15 @@ export function ProductNavigation({
                     <ProductIcon name="expand" className={hidden ? "-rotate-90 rtl:rotate-90" : undefined} />
                   </Button>
                 ) : (
-                  <p className={cn("mb-2 px-3 text-xs font-semibold text-muted-foreground", collapsed && "sr-only")}>
+                  <Typography
+                    as="p"
+                    variant="caption"
+                    weight="strong"
+                    tone="muted"
+                    className={cn("mb-[var(--space-compact)] px-[var(--space-standard)]", collapsed && "sr-only")}
+                  >
                     {group.label}
-                  </p>
+                  </Typography>
                 ))}
               <ul id={listId} hidden={hidden} className="space-y-1">
                 {group.items.map((item) => {
@@ -114,6 +123,8 @@ export function ProductNavigation({
                       href={item.href}
                       data-guidance-id={item.guidanceId}
                       aria-current={item.current ? "page" : undefined}
+                      data-type="body"
+                      data-weight={item.current ? "strong" : "medium"}
                       onClick={(event) => {
                         if (
                           event.defaultPrevented ||
@@ -127,10 +138,10 @@ export function ProductNavigation({
                         onNavigate?.(item, event);
                       }}
                       className={cn(
-                        "flex min-h-11 items-center gap-3 border-s-2 border-transparent px-3 py-2 text-sm font-medium v7-focus-boundary",
-                        mode === "account" && "min-h-9 gap-2 py-1.5",
+                        "v7-type flex min-h-11 items-center gap-[var(--space-standard)] border-s-2 border-transparent px-[var(--space-standard)] py-[var(--space-compact)] v7-focus-boundary",
+                        mode === "account" && "min-h-9 gap-[var(--space-compact)] py-1.5",
                         item.current
-                          ? "border-sidebar-primary bg-sidebar-accent font-semibold text-sidebar-primary"
+                          ? "border-sidebar-primary bg-sidebar-accent text-sidebar-primary"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground",
                         collapsed && "justify-center px-1",
                       )}
@@ -243,11 +254,13 @@ export function ProductContextSwitcher({
         </span>
         <span className="min-w-0 flex-1">
           <span className="sr-only">{label}: </span>
-          <span className="block truncate text-sm font-semibold">
+          <Typography weight="strong" tone="inherit" className="block truncate">
             {selected?.label ?? currentLabel ?? strings.shell.chooseContext}
-          </span>
+          </Typography>
           {selected?.detail && (
-            <span className="block truncate text-xs font-normal text-muted-foreground">{selected.detail}</span>
+            <Typography variant="caption" tone="muted" className="block truncate">
+              {selected.detail}
+            </Typography>
           )}
         </span>
         <ProductIcon name="expand" size="compact" />
@@ -267,7 +280,7 @@ export function ProductContextSwitcher({
         </div>
       )}
       <Modal id={dialogId} open={open} onClose={() => setOpen(false)} label={label} labelledBy={titleId}>
-        <header className="flex items-start justify-between gap-3 border-b border-border p-4">
+        <header className="flex items-start justify-between gap-[var(--space-standard)] border-b border-border p-[var(--space-standard)]">
           <Typography id={titleId} as="h2" variant="section">
             {label}
           </Typography>
@@ -280,20 +293,24 @@ export function ProductContextSwitcher({
             <X aria-hidden="true" />
           </Button>
         </header>
-        <div className="p-3 space-y-3">
+        <div className="space-y-[var(--space-standard)] p-[var(--space-standard)]">
           {searchable && (
             <Field label={strings.shell.searchContexts}>
               <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
             </Field>
           )}
           {!matching.length && (
-            <p role="status" className="p-3 text-sm text-muted-foreground">
+            <Typography as="p" role="status" tone="muted" className="p-[var(--space-standard)]">
               {options.length ? strings.shell.noMatchingContexts : strings.shell.noOtherContexts}
-            </p>
+            </Typography>
           )}
           {groups.map((group) => (
             <div key={group} className="space-y-1">
-              {group && <p className="px-3 text-xs font-semibold text-muted-foreground">{group}</p>}
+              {group && (
+                <Typography as="p" variant="caption" weight="strong" tone="muted" className="px-[var(--space-standard)]">
+                  {group}
+                </Typography>
+              )}
               <ul aria-label={group || undefined} className="space-y-1">
                 {matching
                   .filter((option) => (option.group ?? "") === group)
@@ -314,21 +331,27 @@ export function ProductContextSwitcher({
                       >
                         <ProductIcon name={kind === "workspace" ? "organization" : "people"} />
                         <span className="min-w-0 flex-1">
-                          <span className="block break-words text-sm">{option.label}</span>
+                          <Typography tone="inherit" className="block">
+                            {option.label}
+                          </Typography>
                           {option.detail && (
-                            <span className="block break-words text-xs font-normal text-muted-foreground">
+                            <Typography variant="caption" tone="muted" className="block">
                               {option.detail}
-                            </span>
+                            </Typography>
                           )}
                         </span>
-                        {option.id === value && <span className="text-xs font-medium">{strings.shell.current}</span>}
+                        {option.id === value && (
+                          <Typography variant="caption" weight="medium" tone="inherit">
+                            {strings.shell.current}
+                          </Typography>
+                        )}
                       </Button>
                     </li>
                   ))}
               </ul>
             </div>
           ))}
-          {recovery && state.kind === "idle" && <div className="border-t border-border pt-3">{recovery}</div>}
+          {recovery && state.kind === "idle" && <div className="border-t border-border pt-[var(--space-standard)]">{recovery}</div>}
         </div>
       </Modal>
     </div>
@@ -522,7 +545,7 @@ export function ProductShell({
               onNavigate={onNavigate}
             />
           </div>
-          {footer && !isCollapsed && <div className="border-t border-border p-3">{footer}</div>}
+          {footer && !isCollapsed && <div className="border-t border-border p-[var(--space-standard)]">{footer}</div>}
         </aside>
       )}
       <div className="min-w-0">
@@ -641,7 +664,7 @@ export function ProductShell({
           className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0"
         >
           <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between border-b border-border p-3">
+            <div className="flex items-center justify-between border-b border-border p-[var(--space-standard)]">
               <ProductWordmark />
               <Button
                 variant="ghost"
@@ -662,7 +685,7 @@ export function ProductShell({
                 onNavigate?.(item, event);
               }}
             />
-            {footer && <div className="border-t border-border p-3">{footer}</div>}
+            {footer && <div className="border-t border-border p-[var(--space-standard)]">{footer}</div>}
           </div>
         </Modal>
       )}
@@ -706,12 +729,12 @@ export function ProductAccountMenu({
         </>
       }
       header={
-        <div aria-hidden="true" className="flex min-w-0 items-center gap-3">
+        <div aria-hidden="true" className="flex min-w-0 items-center gap-[var(--space-standard)]">
           <Avatar name={name} photoSrc={photoSrc} />
           <div className="min-w-0">
-            <p className="break-words text-sm font-semibold">{name}</p>
-            {detail && <p className="break-words text-xs text-muted-foreground">{detail}</p>}
-            {email && <p className="break-all text-xs text-muted-foreground">{email}</p>}
+            <Typography as="p" weight="strong">{name}</Typography>
+            {detail && <Typography as="p" variant="caption" tone="muted">{detail}</Typography>}
+            {email && <Typography as="p" variant="caption" tone="muted">{email}</Typography>}
           </div>
         </div>
       }

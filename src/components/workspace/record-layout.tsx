@@ -13,7 +13,7 @@ import { useBrentwood } from "../ui/provider";
 /** Attribution is an independent navigation target, never an institution switch. */
 export function RecordAttribution({ name, href, imageSrc }: { name: string; href?: string; imageSrc?: string }) {
   const content = imageSrc ? (
-    <span className="inline-flex max-w-full items-center gap-2 align-middle">
+    <span className="inline-flex max-w-full items-center gap-[var(--space-compact)] align-middle">
       <img src={imageSrc} alt="" className="size-6 shrink-0 border border-border bg-card object-contain" />
       <span className="min-w-0 wrap-break-word">{name}</span>
     </span>
@@ -78,18 +78,23 @@ export function RecordHeader({
     <header
       data-record-presentation={presentation}
       className={cn(
-        "min-w-0 border-b border-border pb-5",
-        presentation === "profile" && "border bg-card p-3 sm:p-6",
+        "min-w-0 border-b border-border pb-[var(--space-standard)]",
+        presentation === "profile" && "border bg-card p-[var(--space-standard)] sm:p-[var(--space-relaxed)]",
         className,
       )}
     >
       {breadcrumbs && (
-        <nav aria-label={strings.shell.breadcrumb} className="mb-2 text-xs text-muted-foreground sm:mb-4">
+        <nav
+          aria-label={strings.shell.breadcrumb}
+          data-type="caption"
+          data-tone="muted"
+          className="v7-type mb-[var(--space-compact)] sm:mb-[var(--space-standard)]"
+        >
           {breadcrumbs}
         </nav>
       )}
       {presentation === "profile" && coverImageSrc && (
-        <div className="mb-3 overflow-hidden border border-border bg-muted sm:mb-6">
+        <div className="mb-[var(--space-standard)] overflow-hidden border border-border bg-muted sm:mb-[var(--space-relaxed)]">
           <img
             src={coverImageSrc}
             alt=""
@@ -102,7 +107,7 @@ export function RecordHeader({
       )}
       <div
         className={cn(
-          "flex min-w-0 flex-wrap items-start gap-3 sm:gap-6",
+          "flex min-w-0 flex-wrap items-start gap-[var(--space-standard)] sm:gap-[var(--space-relaxed)]",
           presentation === "compact" && "sm:flex-nowrap",
         )}
       >
@@ -150,9 +155,9 @@ export function RecordHeader({
               {subtitle}
             </Typography>
           )}
-          {status && <div className="mt-2 flex flex-wrap items-center gap-2">{status}</div>}
+          {status && <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">{status}</div>}
           {!!metadata?.length && (
-            <dl className="mt-3 flex min-w-0 flex-wrap gap-x-5 gap-y-2">
+            <dl className="mt-[var(--space-standard)] flex min-w-0 flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
               {metadata.map((fact, index) => (
                 <div key={fact.id ?? index} className="min-w-0">
                   <dt className="v7-type" data-type="caption" data-tone="muted">
@@ -170,14 +175,14 @@ export function RecordHeader({
           <div
             role="group"
             aria-label={strings.records.actions}
-            className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:max-w-[40%] sm:justify-end"
+            className="flex w-full min-w-0 flex-wrap items-center gap-[var(--space-compact)] sm:w-auto sm:max-w-[40%] sm:justify-end"
           >
             {actions}
           </div>
         )}
       </div>
       {!!summary?.length && (
-        <div className="mt-3 sm:mt-5">
+        <div className="mt-[var(--space-standard)] sm:mt-[var(--space-relaxed)]">
           <CardCollection arrangement="fill" size="sm" label="Profile summary">
             {summary.map((metric) => (
               <OperationalMetricCard key={metric.id} label={metric.label} value={metric.value} hint={metric.detail} />
@@ -212,23 +217,23 @@ export function RecordLayout({
   const activityLabel = activityLabelProp ?? strings.records.activity;
   const railLabel = railLabelProp ?? strings.records.relatedContext;
   return (
-    <div className={cn("can-record-layout min-w-0 space-y-3", className)}>
+    <div className={cn("can-record-layout min-w-0 space-y-[var(--space-standard)]", className)}>
       {header}
       {navigation && (
         <DetailNavigation label={strings.records.sections} variant="record">
           {navigation}
         </DetailNavigation>
       )}
-      <div className="can-record-grid grid min-w-0 items-start gap-3" data-rail={!!rail}>
-        <div className="min-w-0 space-y-3">{main}</div>
+      <div className="can-record-grid grid min-w-0 items-start gap-[var(--space-standard)]" data-rail={!!rail}>
+        <div className="min-w-0 space-y-[var(--space-standard)]">{main}</div>
         {rail && (
-          <aside aria-label={railLabel} className="min-w-0 space-y-3">
+          <aside aria-label={railLabel} className="min-w-0 space-y-[var(--space-standard)]">
             {rail}
           </aside>
         )}
       </div>
       {activity && (
-        <section aria-label={activityLabel} className="border border-border bg-card p-5">
+        <section aria-label={activityLabel} className="border border-border bg-card p-[var(--space-relaxed)]">
           {activity}
         </section>
       )}
@@ -279,8 +284,8 @@ export function RecordFacts({
           key={item.id ?? `${item.label}:${index}`}
           className={cn(
             "min-w-0",
-            variant === "tiles" && "border border-border bg-card p-3",
-            variant === "inline" && "flex flex-wrap items-baseline gap-2",
+            variant === "tiles" && "border border-border bg-card p-[var(--space-standard)]",
+            variant === "inline" && "flex flex-wrap items-baseline gap-[var(--space-compact)]",
           )}
         >
           <dt className="v7-type" data-type="caption" data-tone="muted">
@@ -392,18 +397,26 @@ export function EntityCard(props: EntityCardProps) {
                 title
               )}
             </Typography>
-            {subtitle && <div className="mt-1 text-sm leading-5 text-muted-foreground">{subtitle}</div>}
+            {subtitle && (
+              <Typography as="div" tone="muted" className="mt-1">
+                {subtitle}
+              </Typography>
+            )}
           </div>
         </div>
         {status && <div className="flex flex-wrap gap-2">{status}</div>}
-        {children && <div className="min-w-0 wrap-break-word text-sm leading-6">{children}</div>}
+        {children && <Typography as="div">{children}</Typography>}
         {!!props.facts?.length && <RecordFacts items={props.facts} columns={1} density="compact" />}
         {(meta || navigable || props.actions) && (
           <div className={cardFooterClass} data-card-footer="">
-            {meta && <div className="me-auto min-w-0 flex-1 wrap-break-word text-xs text-muted-foreground">{meta}</div>}
+            {meta && (
+              <Typography as="div" variant="caption" tone="muted" className="me-auto min-w-0 flex-1">
+                {meta}
+              </Typography>
+            )}
             {navigable && (
               <span className="flex shrink-0 items-center gap-1 text-primary" aria-hidden="true">
-                <span className="text-xs font-semibold">{openLabel}</span>
+                <Typography variant="caption" weight="strong" tone="inherit">{openLabel}</Typography>
                 <ChevronRight className="size-5" />
               </span>
             )}

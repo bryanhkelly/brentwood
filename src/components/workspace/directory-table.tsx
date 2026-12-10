@@ -177,10 +177,10 @@ export function DirectoryTable<T>({
       isEmpty={rows.length === 0 && !pagination && !configuration && !onSortOrderChange}
       empty={empty}
     >
-      <div className="mt-3 min-w-0 border border-border bg-card sm:mt-6">
-        {configuration && <div className="border-b border-border p-3 sm:p-4">{configuration}</div>}
+      <div className="mt-[var(--space-standard)] min-w-0 border border-border bg-card sm:mt-[var(--space-relaxed)]">
+        {configuration && <div className="border-b border-border p-[var(--space-standard)]">{configuration}</div>}
         {onSortOrderChange && (
-          <div className="flex justify-end border-b border-border px-4 py-2">
+          <div className="flex justify-end border-b border-border px-[var(--space-standard)] py-[var(--space-compact)]">
             <Button
               variant="outline"
               size="sm"
@@ -201,14 +201,14 @@ export function DirectoryTable<T>({
           />
         )}
         {rows.length === 0 ? (
-          <div className="p-4">{empty ?? <EmptyState title={strings.collection.noRecordsOnPage} />}</div>
+          <div className="p-[var(--space-standard)]">{empty ?? <EmptyState title={strings.collection.noRecordsOnPage} />}</div>
         ) : (
           <Table aria-label={label} scrollLabel={`${label} scroll area`} density={density} className="w-max min-w-full">
-            <TableCaption className="px-4 pb-4 text-start">{caption}</TableCaption>
+            <TableCaption className="px-[var(--space-standard)] pb-[var(--space-standard)] text-start">{caption}</TableCaption>
             <TableHeader>
               <TableRow>
                 {selectable && (
-                  <TableHead scope="col" className="w-12 px-4">
+                  <TableHead scope="col" className="w-12 px-[var(--space-standard)]">
                     <Button
                       type="button"
                       variant="ghost"
@@ -241,7 +241,7 @@ export function DirectoryTable<T>({
                       aria-sort={rank === 0 ? direction : undefined}
                       data-directory-width={columnWidths?.[column.id]}
                       data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
-                      className="px-4"
+                      className="px-[var(--space-standard)]"
                     >
                       {sortable ? (
                         <Button
@@ -261,7 +261,7 @@ export function DirectoryTable<T>({
                   );
                 })}
                 {!!rowActions?.length && (
-                  <TableHead scope="col" className="px-4">
+                  <TableHead scope="col" className="px-[var(--space-standard)]">
                     {strings.collection.actions}
                   </TableHead>
                 )}
@@ -275,7 +275,7 @@ export function DirectoryTable<T>({
                 return (
                   <TableRow key={key} data-state={selected ? "selected" : undefined}>
                     {selectable && (
-                      <TableCell className="px-4">
+                      <TableCell className="px-[var(--space-standard)]">
                         <Button
                           type="button"
                           variant="ghost"
@@ -298,13 +298,13 @@ export function DirectoryTable<T>({
                         key={column.id}
                         data-directory-width={columnWidths?.[column.id]}
                         data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
-                        className="px-4 align-top"
+                        className="px-[var(--space-standard)] align-top"
                       >
                         {column.render(row)}
                       </TableCell>
                     ))}
                     {!!rowActions?.length && (
-                      <TableCell className="px-4">
+                      <TableCell className="px-[var(--space-standard)]">
                         {rowActionsPresentation === "menu" ? (
                           permittedActions.length > 0 && (
                             <OverflowMenu
@@ -323,7 +323,7 @@ export function DirectoryTable<T>({
                             />
                           )
                         ) : (
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-[var(--space-compact)]">
                             {permittedActions.map((action) => (
                               <Button
                                 key={action.id}
@@ -346,7 +346,7 @@ export function DirectoryTable<T>({
             </TableBody>
           </Table>
         )}
-        {pagination && <div className="border-t border-border p-3 sm:p-4">{pagination}</div>}
+        {pagination && <div className="border-t border-border p-[var(--space-standard)]">{pagination}</div>}
       </div>
     </QueryState>
   );
