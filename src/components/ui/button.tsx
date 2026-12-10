@@ -88,6 +88,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             ? "bg-muted text-muted-foreground hover:bg-muted hover:no-underline"
             : "text-muted-foreground hover:no-underline"),
     );
+    const renderContent = (content: React.ReactNode) => (
+      <>
+        {loading && <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
+        {loading && loadingLabel ? loadingLabel : content}
+      </>
+    );
     // Radix Slot requires one element and doesn't confer native button
     // disabled semantics on an <a>. Give slotted actions the same pending
     // guard as native buttons, without emitting an invalid disabled attribute.
@@ -96,6 +102,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // directly to the child so an existing tabIndex/aria-disabled or
       // capture callback cannot re-enable a pending navigation.
       const child = React.Children.only(children) as React.ReactElement<{
+        children?: React.ReactNode;
         tabIndex?: number;
         "aria-disabled"?: React.AriaAttributes["aria-disabled"];
         type?: React.ComponentProps<"button">["type"];
@@ -126,6 +133,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             "aria-busy": loading || normalizedChild.props["aria-busy"] || props["aria-busy"] || undefined,
             onClickCapture: preventActivation,
             onAuxClickCapture: preventActivation,
+            ...(loading ? { children: renderContent(normalizedChild.props.children) } : {}),
           })
         : normalizedChild;
       return (
@@ -166,8 +174,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={loading || props["aria-busy"] || undefined}
         className={classes}
       >
-        {loading && <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
-        {loading && loadingLabel ? loadingLabel : children}
+        {renderContent(children)}
       </button>
     );
   },

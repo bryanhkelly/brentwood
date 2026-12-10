@@ -34,12 +34,28 @@ export const Loading: Story = {
       <Button loading loadingLabel="Saving changes…">
         Save changes
       </Button>
+      <Button asChild loading loadingLabel="Preparing preview…">
+        <a href="#preview">Open preview</a>
+      </Button>
+      <Button asChild loading loadingLabel="Submitting form…">
+        <button>Submit form</button>
+      </Button>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole("button", { name: "Saving changes…" });
     await expect(button).toBeDisabled();
     await expect(button).toHaveAttribute("aria-busy", "true");
+    const canvas = within(canvasElement);
+    const preview = canvas.getByRole("link", { name: "Preparing preview…" });
+    await expect(preview).toHaveAttribute("aria-busy", "true");
+    await expect(preview).toHaveAttribute("aria-disabled", "true");
+    await expect(preview).not.toHaveAttribute("href");
+    await expect(preview.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    const submit = canvas.getByRole("button", { name: "Submitting form…" });
+    await expect(submit).toBeDisabled();
+    await expect(submit).toHaveAttribute("aria-busy", "true");
+    await expect(submit.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   },
 };
 
