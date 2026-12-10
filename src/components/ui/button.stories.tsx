@@ -118,6 +118,25 @@ export const UnavailableSaveActions: Story = {
           Unavailable link
         </a>
       </Button>
+      <Button
+        aria-disabled="true"
+        onClick={(event) => {
+          event.currentTarget.dataset.activated = "yes";
+        }}
+      >
+        Unavailable but discoverable
+      </Button>
+      <Button asChild>
+        <a
+          href="#blocked-child"
+          aria-disabled="true"
+          onClick={(event) => {
+            event.currentTarget.dataset.activated = "yes";
+          }}
+        >
+          Unavailable child link
+        </a>
+      </Button>
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -135,6 +154,22 @@ export const UnavailableSaveActions: Story = {
     await expect(link).toHaveAttribute("tabindex", "-1");
     await expect(link).toHaveClass("bg-muted");
     await expect(link).not.toHaveAttribute("href");
+    const discoverable = canvas.getByRole("button", { name: "Unavailable but discoverable" });
+    await expect(discoverable).toHaveAttribute("aria-disabled", "true");
+    await expect(discoverable).not.toHaveAttribute("disabled");
+    await expect(discoverable).toHaveClass("bg-muted");
+    discoverable.focus();
+    await expect(discoverable).toHaveFocus();
+    await userEvent.keyboard("{Enter} ");
+    await userEvent.click(discoverable);
+    await expect(discoverable).not.toHaveAttribute("data-activated");
+    const childLink = canvas.getByRole("link", { name: "Unavailable child link" });
+    await expect(childLink).toHaveAttribute("aria-disabled", "true");
+    await expect(childLink).not.toHaveAttribute("href");
+    await expect(childLink).toHaveAttribute("tabindex", "0");
+    await expect(childLink).toHaveClass("bg-muted");
+    await userEvent.click(childLink);
+    await expect(childLink).not.toHaveAttribute("data-activated");
     const parent = link.parentElement!;
     let bubbled = false;
     const observeClick = () => {

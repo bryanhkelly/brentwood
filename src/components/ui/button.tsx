@@ -12,7 +12,7 @@ import {
 
 const buttonVariants = cva(
   cn(
-    "inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center text-sm font-semibold transition-colors disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0",
+    "inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center text-sm font-semibold transition-colors disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0",
     focusRingClasses,
   ),
   {
@@ -87,7 +87,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       asChild && React.isValidElement<React.ComponentProps<"button">>(children) && children.type === "button"
         ? children
         : undefined;
-    const inactive = disabled || loading || nativeChild?.props.disabled;
+    const slottedAriaDisabled =
+      asChild &&
+      React.isValidElement<React.AriaAttributes>(children) &&
+      (children.props["aria-disabled"] === true || children.props["aria-disabled"] === "true");
+    const hardInactive = disabled || loading || nativeChild?.props.disabled;
+    const inactive =
+      hardInactive || slottedAriaDisabled || props["aria-disabled"] === true || props["aria-disabled"] === "true";
+    const preventActivation: React.MouseEventHandler<HTMLElement> = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
     const filled = !variant || variant === "default" || variant === "secondary" || variant === "destructive";
     const classes = cn(
       buttonVariants({ variant, size }),
@@ -130,19 +140,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       const normalizedChild = nativeChild
         ? React.cloneElement(child, {
             type: child.props.type ?? type ?? "button",
-            disabled: Boolean(inactive),
+            disabled: Boolean(hardInactive),
           })
         : child;
-      const preventActivation: React.MouseEventHandler<HTMLElement> = (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-      };
       const guardedChild = inactive
         ? React.cloneElement(normalizedChild, {
             // A native anchor without href cannot navigate through the context menu,
             // middle click or browser shortcuts. Preserve its accessible link role.
             ...(child.type === "a" ? { href: undefined, role: "link" as const } : {}),
-            tabIndex: -1,
+            tabIndex: hardInactive ? -1 : child.props.tabIndex ?? props.tabIndex ?? 0,
             "aria-disabled": true,
             "aria-busy": loading || normalizedChild.props["aria-busy"] || props["aria-busy"] || undefined,
             onClickCapture: preventActivation,
@@ -159,7 +165,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           style={style}
           aria-busy={loading || props["aria-busy"] || undefined}
           aria-disabled={inactive || props["aria-disabled"] || undefined}
-          tabIndex={inactive ? -1 : props.tabIndex}
+          tabIndex={hardInactive ? -1 : props.tabIndex}
           onClickCapture={(event) => {
             if (inactive) {
               preventActivation(event);
@@ -187,6 +193,20 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         {...props}
         aria-busy={loading || props["aria-busy"] || undefined}
+        onClickCapture={(event) => {
+          if (inactive) {
+            preventActivation(event);
+            return;
+          }
+          props.onClickCapture?.(event);
+        }}
+        onAuxClickCapture={(event) => {
+          if (inactive) {
+            preventActivation(event);
+            return;
+          }
+          props.onAuxClickCapture?.(event);
+        }}
         className={classes}
         style={style}
       >

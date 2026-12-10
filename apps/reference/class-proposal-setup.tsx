@@ -213,11 +213,13 @@ export function ClassProposalSetup({
         )}
         <ActionFooter
           layout="step"
-          leading={step > 0 && (
+          leading={
+            step > 0 && (
               <Button variant="outline" onClick={() => save({ step: String(step - 1) })}>
                 Back
               </Button>
-          )}
+            )
+          }
         >
           {saved && (
             <Button

@@ -197,11 +197,13 @@ export function LaunchOnboarding({
             )}
             <ActionFooter
               layout="step"
-              leading={step > 0 && (
+              leading={
+                step > 0 && (
                   <Button variant="outline" onClick={() => setStep((current) => current - 1)}>
                     Back
                   </Button>
-              )}
+                )
+              }
             >
               <Button variant="outline" disabled={!dirty} onClick={saveDraft}>
                 Save private draft
