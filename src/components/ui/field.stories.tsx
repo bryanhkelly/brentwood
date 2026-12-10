@@ -28,7 +28,7 @@ function Example({ disabled = false, error }: { disabled?: boolean; error?: stri
       >
         <Textarea disabled={disabled} minLength={10} />
       </Field>
-      <Label className="flex items-start gap-3 leading-6">
+      <Label className="flex items-start gap-3">
         <Checkbox disabled={disabled} checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />I
         reviewed the named operator's handoff and understand that acknowledgment is not an opening approval.
       </Label>

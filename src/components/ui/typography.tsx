@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "../../lib/utils";
-import { foundationStyle } from "../../lib/foundation-style";
+import { foundationClassName, foundationStyle } from "../../lib/foundation-style";
 
 export type TypographyRole =
   "page" | "record" | "section" | "subheading" | "label" | "body" | "reading" | "caption" | "metric";
@@ -30,7 +30,7 @@ export function Typography({
       data-type={visualRole}
       data-tone={tone}
       data-weight={weight === "normal" ? undefined : weight}
-      className={cn("v7-type", className)}
+      className={cn("v7-type", foundationClassName("Typography", className))}
       style={foundationStyle("Typography", style)}
     >
       {children}

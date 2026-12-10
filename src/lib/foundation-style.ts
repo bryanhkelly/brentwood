@@ -2,6 +2,61 @@ import type { CSSProperties } from "react";
 
 type FoundationStyleOwner = "Typography" | "Label" | "Stack" | "Inline" | "Grid" | "Surface";
 
+// Shared with the AST audit. Recognize known competing utilities, not arbitrary
+// user-defined class names or unrelated composition properties.
+const typographyUtility =
+  /(?:^|:)(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[.*\]|\(.*\))|text-(?:[23]xs|xs|sm|base|lg|xl|section|[2-9]xl|\[(?:\d|length:|size:|var\(--type-).*\]|\((?:length:|size:|--type-).*\))(?:\/.*)?|leading-.*|tracking-.*)$/;
+const gapUtility = /(?:^|:)(?:gap(?:-[xy])?|space-[xy])-.*$/;
+const paddingUtility = /(?:^|:)-?p(?:[xysetblr])?-.*$/;
+const arbitraryType = /(?:^|:)\[(?:font(?:-[\w-]+)?|line-height|letter-spacing):.+\]$/;
+const arbitraryGap = /(?:^|:)\[(?:(?:row-|column-)?gap|grid-(?:row-|column-)?gap):.+\]$/;
+const arbitraryPadding = /(?:^|:)\[padding(?:-[\w-]+)?:.+\]$/;
+const arbitraryToken = /(?:^|:)\[--(?:type-|space-|control-height-|table-cell-|layout-gap)[\w-]*:.+\]$/;
+
+export function normalizeFoundationUtility(token: string) {
+  return token.replace(/(^|:)!/, "$1").replace(/!$/, "");
+}
+
+export function isFoundationTypeUtility(utility: string) {
+  return typographyUtility.test(utility) || arbitraryType.test(utility);
+}
+
+export function isFoundationGapUtility(utility: string) {
+  return gapUtility.test(utility) || arbitraryGap.test(utility);
+}
+
+export function isFoundationPaddingUtility(utility: string) {
+  return paddingUtility.test(utility) || arbitraryPadding.test(utility);
+}
+
+/** Return the same conflict category for source auditing and actual component input. */
+export function foundationClassConflict(owner: string, token: string) {
+  const utility = normalizeFoundationUtility(token);
+  if (arbitraryToken.test(utility)) return "local-token-definition";
+  if ((owner === "Typography" || owner === "Label" || owner === "PageTitle") && isFoundationTypeUtility(utility)) {
+    return "typography-override";
+  }
+  if (
+    ((owner === "Stack" || owner === "Inline" || owner === "Grid") && isFoundationGapUtility(utility)) ||
+    (owner === "Surface" && isFoundationPaddingUtility(utility))
+  ) {
+    return "canonical-spacing-override";
+  }
+  return undefined;
+}
+
+/** Reject known conflicts without stripping or rewriting permitted class names. */
+export function foundationClassName(owner: FoundationStyleOwner, className: string | undefined) {
+  if (className) {
+    for (const token of className.split(/\s+/)) {
+      if (foundationClassConflict(owner, token)) {
+        throw new Error(owner + ": class " + token + " is owned by the Brentwood foundation contract.");
+      }
+    }
+  }
+  return className;
+}
+
 /** Guard only owned inline properties. Composition geometry and unrelated native styles remain available. */
 export function foundationStyle(owner: FoundationStyleOwner, style: CSSProperties | undefined) {
   if (!style) return style;

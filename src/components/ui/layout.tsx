@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/utils";
-import { foundationStyle } from "../../lib/foundation-style";
+import { foundationClassName, foundationStyle } from "../../lib/foundation-style";
 
 export type LayoutGap = "none" | "compact" | "standard" | "relaxed" | "section";
 export type LayoutAlign = "start" | "center" | "end" | "stretch";
@@ -13,7 +13,7 @@ export function Stack({ gap = "standard", align = "stretch", className, style, .
       {...props}
       data-gap={gap}
       data-align={align}
-      className={cn("v7-layout v7-stack", className)}
+      className={cn("v7-layout v7-stack", foundationClassName("Stack", className))}
       style={foundationStyle("Stack", style)}
     />
   );
@@ -39,7 +39,7 @@ export function Inline({
       data-align={align}
       data-wrap={wrap}
       data-justify={justify}
-      className={cn("v7-layout v7-inline", className)}
+      className={cn("v7-layout v7-inline", foundationClassName("Inline", className))}
       style={foundationStyle("Inline", style)}
     />
   );
@@ -65,7 +65,7 @@ export function Grid({
       role={mobilePaging ? "region" : props.role}
       aria-label={mobilePaging ?? props["aria-label"]}
       tabIndex={mobilePaging ? 0 : props.tabIndex}
-      className={cn("v7-layout v7-grid", mobilePaging && "v7-focus-boundary", className)}
+      className={cn("v7-layout v7-grid", mobilePaging && "v7-focus-boundary", foundationClassName("Grid", className))}
       style={foundationStyle("Grid", style)}
     />
   );
@@ -87,7 +87,7 @@ export function Surface({
       {...props}
       data-tone={tone}
       data-padding={padding}
-      className={cn("v7-surface", className)}
+      className={cn("v7-surface", foundationClassName("Surface", className))}
       style={foundationStyle("Surface", style)}
     />
   );

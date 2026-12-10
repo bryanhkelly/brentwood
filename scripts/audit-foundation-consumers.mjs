@@ -3,18 +3,17 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
+import {
+  foundationClassConflict,
+  isFoundationTypeUtility,
+  isFoundationGapUtility,
+  isFoundationPaddingUtility,
+  normalizeFoundationUtility,
+} from "../src/lib/foundation-style.ts";
 
-const typography =
-  /(?:^|:)(?:font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[.*\])|text-(?:[23]xs|xs|sm|base|lg|xl|section|[2-9]xl|\[(?:\d|length:|size:|var\(--type-).*\])(?:\/.*)?|leading-.*|tracking-.*)$/;
 const gap = /(?:^|:)(?:gap(?:-[xy])?|space-[xy])-(?!\[var\(--space-).*$/;
 const padding = /(?:^|:)-?p(?:[xysetblr])?-(?!\[var\(--space-).*$/;
 const margin = /(?:^|:)-?m(?:[xysetblr])?-(?!auto$|\[var\(--space-).*$/;
-const ownedGap = /(?:^|:)(?:gap(?:-[xy])?|space-[xy])-.*$/;
-const ownedPadding = /(?:^|:)-?p(?:[xysetblr])?-.*$/;
-const arbitraryType = /(?:^|:)\[(?:font(?:-[\w-]+)?|line-height|letter-spacing):.+\]$/;
-const arbitraryGap = /(?:^|:)\[(?:(?:row-|column-)?gap|grid-(?:row-|column-)?gap):.+\]$/;
-const arbitraryPadding = /(?:^|:)\[padding(?:-[\w-]+)?:.+\]$/;
-const arbitraryToken = /(?:^|:)\[--(?:type-|space-|control-height-|table-cell-|layout-gap)[\w-]*:.+\]$/;
 const nativeText = /^(?:h[1-6]|p|span|label|legend|dt|dd|caption|small|strong|em|th|td|li)$/;
 const textOwner = new Set(["Typography", "Label", "PageTitle"]);
 const layouts = new Set(["Stack", "Inline", "Grid"]);
@@ -222,30 +221,18 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
         ),
       ];
       for (const token of tokens) {
-        // Both Tailwind important syntaxes must be audited, including responsive variants.
-        const utility = token.replace(/(^|:)!/, "$1").replace(/!$/, "");
-        if (arbitraryToken.test(utility)) add("local-token-definition", token);
-        if (typography.test(utility) || arbitraryType.test(utility)) {
-          add(
-            textOwner.has(tag)
-              ? "typography-override"
-              : nativeText.test(tag)
-                ? "native-text-candidate"
-                : "type-candidate",
-            token,
-          );
-        }
-        const conflict =
-          (layouts.has(tag) && (ownedGap.test(utility) || arbitraryGap.test(utility))) ||
-          (tag === "Surface" && (ownedPadding.test(utility) || arbitraryPadding.test(utility)));
+        const utility = normalizeFoundationUtility(token);
+        const conflict = foundationClassConflict(tag, token);
         if (conflict) {
-          add("canonical-spacing-override", token);
+          add(conflict, token);
+        } else if (isFoundationTypeUtility(utility)) {
+          add(nativeText.test(tag) ? "native-text-candidate" : "type-candidate", token);
         } else if (
           gap.test(utility) ||
           padding.test(utility) ||
           margin.test(utility) ||
-          arbitraryGap.test(utility) ||
-          arbitraryPadding.test(utility)
+          (isFoundationGapUtility(utility) && !utility.includes("[var(--space-")) ||
+          (isFoundationPaddingUtility(utility) && !utility.includes("[var(--space-"))
         ) {
           add("spacing-candidate", token);
         }

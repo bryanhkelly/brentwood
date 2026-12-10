@@ -42,3 +42,23 @@ test("legitimate geometry and canonical semantic markers remain available", () =
   );
   expect(renderToString(<Surface padding="compact" style={{ maxWidth: 320 }} />)).toContain('style="max-width:320px"');
 });
+
+test("computed class input uses the same foundation contract as source enforcement", () => {
+  const className = ["min-w-0", "md:font-bold!"].join(" ");
+  expect(() => renderToString(<Typography {...{ className }}>Text</Typography>)).toThrow("Typography: class");
+  expect(() => renderToString(<Label className="[font-size:24px]">Text</Label>)).toThrow("Label: class");
+  expect(() => renderToString(<Stack className="gap-[var(--space-standard)]" />)).toThrow("Stack: class");
+  expect(() => renderToString(<Inline className="md:[column-gap:12px]" />)).toThrow("Inline: class");
+  expect(() => renderToString(<Grid className="gap-4!" />)).toThrow("Grid: class");
+  expect(() => renderToString(<Surface className="p-4" />)).toThrow("Surface: class");
+  expect(() => renderToString(<Surface className="[--space-standard:24px]" />)).toThrow("Surface: class");
+});
+
+test("legitimate class composition is preserved without rewriting", () => {
+  const text = renderToString(<Typography className="block truncate text-success tabular-nums">12</Typography>);
+  expect(text).toContain("block truncate text-success tabular-nums");
+  const stack = renderToString(<Stack className="min-w-0 max-w-lg col-span-full" />);
+  expect(stack).toContain("min-w-0 max-w-lg col-span-full");
+  const label = renderToString(<Label className="flex gap-2 p-4">Choice</Label>);
+  expect(label).toContain("flex gap-2 p-4");
+});
