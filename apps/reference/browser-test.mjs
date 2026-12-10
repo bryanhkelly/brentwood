@@ -1067,18 +1067,51 @@ try {
         await page.waitForURL("**/#/learning/assignments/a2");
         await page.getByRole("main").getByRole("heading", { level: 1, name: "Fact checking", exact: true }).waitFor();
         assert.equal(await page.getByRole("textbox", { name: "Search work" }).count(), 0);
-        const sourceLink = page.getByRole("link", { name: "Open Introduction to AI resources" });
-        assert.equal(await sourceLink.getAttribute("href"), "#/learning/classes/digital?lesson=intro&tab=resources");
         const sourcePreview = page.getByRole("button", { name: /Source evaluation checklist/ });
         await sourcePreview.click();
-        await page.getByText(
+        const reader = page.getByRole("region", { name: "Source preview", exact: true });
+        await reader.getByText(
           "Identify the publisher, check the date, and compare supporting evidence before sharing information.",
           { exact: true },
         ).waitFor();
-        assert.equal(await sourcePreview.getAttribute("aria-expanded"), "true");
+        assert.equal(await sourcePreview.getAttribute("aria-pressed"), "true");
+        assert.ok(page.url().endsWith("/learning/assignments/a2"));
+        await verifySurface("assignment-source-preview");
+        const sourceLink = reader.getByRole("link", { name: "Open Introduction to AI resources" });
+        assert.equal(await sourceLink.getAttribute("href"), "#/learning/classes/digital?lesson=intro&tab=resources");
         await sourceLink.click();
         await page.waitForURL("**/#/learning/classes/digital?lesson=intro&tab=resources");
         await page.getByText("Source evaluation checklist", { exact: true }).waitFor();
+        await page.goto(origin + "/#/learning/assignments/a1");
+        await page
+          .getByRole("region", { name: "Released result", exact: true })
+          .getByText("18 / 20", { exact: true })
+          .waitFor();
+        await verifySurface("assignment-graded");
+        await page.goto(origin + "/#/learning/assignments/a3");
+        const responseEditor = page.getByLabel("Your response");
+        await responseEditor.fill("My source comparison draft.");
+        await page.getByRole("button", { name: /Practical AI reflection guide/ }).click();
+        assert.equal(await responseEditor.inputValue(), "My source comparison draft.");
+        await page.getByRole("button", { name: "Close source preview" }).click();
+        await page.getByRole("button", { name: /Practical AI reflection guide/ }).waitFor();
+        assert.ok(
+          await page
+            .getByRole("button", { name: /Practical AI reflection guide/ })
+            .evaluate((node) => node === document.activeElement),
+          "Closing the source reader restores focus to its reference",
+        );
+        const rail = page.getByRole("complementary", { name: "Assignment resources and rubric" });
+        const desktop = await responseEditor.boundingBox();
+        const railBox = await rail.boundingBox();
+        assert.ok(
+          desktop && railBox && desktop.x + desktop.width <= railBox.x + 1,
+          "Source rail must sit alongside the editor",
+        );
+        await verifySurface("assignment-in-progress");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("assignment-in-progress-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
         await page.keyboard.press("Control+k");
         await page.getByRole("combobox", { name: /search/i }).fill("Working with AI notes");
         await page
@@ -2662,10 +2695,12 @@ try {
 
         // A requested second attempt must preserve the released first result until another release.
         await page.goto(origin + "/#/teaching/assignments/a4");
+        await verifySurface("assignment-teacher-evaluation");
         await page.getByLabel("Revision request instructions").fill("Add a specific supporting source.");
         await page.getByRole("button", { name: "Request revision", exact: true }).click();
         await page.goto(origin + "/#/");
         await page.goto(origin + "/#/learning/assignments/a4");
+        await verifySurface("assignment-revision-requested");
         await page.getByLabel("Your response").fill("I verified the claim with an independent source.");
         await page.getByRole("button", { name: "Submit revised assignment", exact: true }).click();
         await page.getByText("I verified both sources.", { exact: true }).waitFor();

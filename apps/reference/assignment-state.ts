@@ -31,12 +31,25 @@ export function initialAssignments(): AssignmentRecord[] {
   return activities.map((item) => ({
     id: item.id,
     title: item.label,
-    instructions: "Explain your approach and supporting evidence for " + item.label.toLowerCase() + ".",
+    instructions:
+      item.id === "a1"
+        ? "Evaluate two sources about a current topic in AI. Identify each source's publisher, date, purpose and supporting evidence.\n\nCompare the two sources, explain which is more credible and useful, and justify your conclusion using specific details."
+        : item.id === "a2"
+          ? "Choose a factual claim from an AI-generated answer. Find the original evidence and compare it with an independent source. Explain what you verified, what remains uncertain and how you would communicate the claim."
+          : "Reflect on a task you completed using AI. Describe your goal, explain how you checked the evidence, identify one limitation and propose a specific improvement.",
+    ...(item.id === "a1" || item.id === "a3" ? { rubric: "evidence-v1" as const } : {}),
     ...(item.dueDate ? { dueDate: item.dueDate } : {}),
     revision: 1,
     state: "published",
     max: item.max,
-    ...(item.id !== "a3" ? { response: "I compared independent sources and checked their evidence." } : {}),
+    ...(item.id !== "a3"
+      ? {
+          response:
+            item.id === "a1"
+              ? "I compared a research institution's article about AI-generated answers with a commercial product page. The research article explained how its examples were tested, while the product page emphasized benefits without describing its methods.\n\nThe research article was more useful for evaluating accuracy because its evidence could be checked independently. I would still look for a second study before generalizing its findings."
+              : "I compared independent sources and checked their evidence.",
+        }
+      : {}),
     ...(item.id === "a3"
       ? {}
       : {
@@ -51,6 +64,14 @@ export function initialAssignments(): AssignmentRecord[] {
                     points: item.id === "a1" ? String(17 - index) : index === 1 ? "0" : String(8 - index),
                     feedback: "Reviewed the evidence and reasoning.",
                     released: item.id === "a1",
+                    ...(item.id === "a1"
+                      ? {
+                          rubricScores: {
+                            evidence: String(10 - Math.floor(index / 2)),
+                            reasoning: String(7 - Math.ceil(index / 2)),
+                          },
+                        }
+                      : {}),
                   },
                 ],
               },
@@ -64,8 +85,12 @@ export function initialAssignments(): AssignmentRecord[] {
             {
               revision: 1,
               points: item.id === "a1" ? "18" : "9",
-              feedback: "Good evidence review.",
+              feedback:
+                item.id === "a1"
+                  ? "You identified the differences between the sources' purposes and explained why independent evidence matters. Strengthen your comparison by citing a specific finding from the research article and identifying a limitation of its evidence."
+                  : "Good evidence review.",
               released: item.id === "a1",
+              ...(item.id === "a1" ? { rubricScores: { evidence: "11", reasoning: "7" } } : {}),
             },
           ],
   }));
@@ -409,8 +434,18 @@ export function restoreAssignments(
         item.otherSubmissions && typeof item.otherSubmissions === "object"
           ? item.otherSubmissions
           : fixture?.otherSubmissions;
+      // Old points-only pilot saves retain their original grading contract. Recover the original
+      // synthetic submissions without adding rubric scores to a points-only published revision.
       for (const learnerId of allowedLearners.filter((id) => id !== "alex")) {
-        const restored = restoreSubmission(source?.[learnerId], grading);
+        const candidate = source?.[learnerId];
+        const recovered =
+          !item.otherSubmissions && !rubric && fixture?.rubric && candidate
+            ? {
+                ...candidate,
+                grades: candidate.grades.map(({ rubricScores: _rubricScores, ...grade }) => grade),
+              }
+            : candidate;
+        const restored = restoreSubmission(recovered, grading);
         if (restored.response) otherSubmissions[learnerId] = restored;
       }
     }

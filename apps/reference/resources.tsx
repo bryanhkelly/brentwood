@@ -1,15 +1,19 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Button,
-  DisclosureSection,
-  Link,
   Field,
+  Inline,
   Input,
+  Link,
+  MasterDetailListItem,
   Notice,
   Panel,
+  ProductIcon,
   RecordFacts,
+  RichContentViewer,
   Select,
   Stack,
+  Surface,
   Textarea,
   Typography,
 } from "@becomuna/brentwood";
@@ -30,35 +34,20 @@ import {
 } from "./resource-state";
 import type { PilotState } from "./state";
 
-export function LearnerResources({
-  state,
-  lesson,
-  compact = false,
-}: {
-  state: PilotState;
-  lesson: string;
-  compact?: boolean;
-}) {
+function ResourceBody({ body }: { body: string }) {
+  return <RichContentViewer blocks={[{ id: "resource", kind: "paragraph", text: body }]} />;
+}
+
+export function LearnerResources({ state, lesson }: { state: PilotState; lesson: string }) {
   const rows = lessonResources(state.resources, lesson);
   return (
-    <Stack gap={compact ? "compact" : "relaxed"}>
+    <Stack gap="relaxed">
       {rows.length ? (
-        rows.map((row) =>
-          compact ? (
-            <DisclosureSection
-              key={row.id}
-              title={row.title}
-              description={"Pinned revision " + row.revision}
-              headingLevel="h4"
-            >
-              <Typography as="p">{row.body}</Typography>
-            </DisclosureSection>
-          ) : (
-            <Panel key={row.id} title={row.title} description={"Pinned revision " + row.revision}>
-              <Typography as="p">{row.body}</Typography>
-            </Panel>
-          ),
-        )
+        rows.map((row) => (
+          <Panel key={row.id} title={row.title} description={"Pinned revision " + row.revision}>
+            <ResourceBody body={row.body} />
+          </Panel>
+        ))
       ) : (
         <Notice>No resources have been attached to this lesson.</Notice>
       )}
@@ -66,7 +55,7 @@ export function LearnerResources({
   );
 }
 
-/** Existing lesson-resource reader, composed for assignment context; no second resource store or viewer. */
+/** The assignment remains mounted while the learner reads the selected existing lesson resource. */
 export function AssignmentSourceMaterials({
   state,
   assignmentId,
@@ -76,33 +65,81 @@ export function AssignmentSourceMaterials({
   assignmentId: string;
   openLessonAllowed: boolean;
 }) {
+  const [selectedId, setSelectedId] = useState<string>();
+  const sourceList = useRef<HTMLDivElement>(null);
+  function closePreview() {
+    sourceList.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();
+    setSelectedId(undefined);
+  }
   const lessons = (assignmentSourceLessons[assignmentId] ?? []).flatMap((id) =>
     pilotLessons.filter((lesson) => lesson.id === id),
   );
+  const rows = lessons.flatMap((lesson) =>
+    lessonResources(state.resources, lesson.id).map((resource) => ({
+      ...resource,
+      key: lesson.id + ":" + resource.id,
+      lesson,
+    })),
+  );
+  const selected = rows.find((row) => row.key === selectedId);
   if (!lessons.length) return null;
   return (
-    <Panel title="Source materials">
+    <Surface tone="panel" padding="standard" role="region" aria-label="Source materials">
       <Stack>
-        {lessons.map((lesson) => (
-          <Stack key={lesson.id} gap="compact">
-            <Typography as="h3" variant="subheading">
-              {openLessonAllowed ? (
-                <Link
-                  variant="standalone"
-                  href={"#" + classPath(pilotClass.id, { lesson: lesson.id, tab: "resources" })}
-                  aria-label={"Open " + lesson.title + " resources"}
-                >
-                  {lesson.title}
-                </Link>
-              ) : (
-                lesson.title
-              )}
-            </Typography>
-            <LearnerResources state={state} lesson={lesson.id} compact />
+        <Typography as="h2" variant="subheading">
+          Source materials
+        </Typography>
+        <Typography as="p" variant="caption" tone="muted">
+          Reference these materials while completing your work.
+        </Typography>
+        {rows.length ? (
+          <Stack gap="none" ref={sourceList}>
+            {rows.map((row) => (
+              <MasterDetailListItem
+                key={row.key}
+                title={row.title}
+                description={row.lesson.title + " · Revision " + row.revision}
+                selected={selectedId === row.key}
+                onSelect={() => setSelectedId(selectedId === row.key ? undefined : row.key)}
+              />
+            ))}
           </Stack>
-        ))}
+        ) : (
+          <Notice>No published source materials are available.</Notice>
+        )}
+        {selected && (
+          <Surface tone="subtle" padding="standard" role="region" aria-label="Source preview">
+            <Stack>
+              <Inline justify="between" align="start">
+                <Typography as="h3" variant="subheading">
+                  {selected.title}
+                </Typography>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close source preview"
+                  onClick={closePreview}
+                >
+                  <ProductIcon name="close" />
+                </Button>
+              </Inline>
+              <Typography variant="caption" tone="muted">
+                {"Document · Revision " + selected.revision}
+              </Typography>
+              <ResourceBody body={selected.body} />
+              {openLessonAllowed && (
+                <Link
+                  href={"#" + classPath(pilotClass.id, { lesson: selected.lesson.id, tab: "resources" })}
+                  aria-label={"Open " + selected.lesson.title + " resources"}
+                >
+                  Open lesson resources
+                </Link>
+              )}
+            </Stack>
+          </Surface>
+        )}
       </Stack>
-    </Panel>
+    </Surface>
   );
 }
 

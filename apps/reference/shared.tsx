@@ -20,6 +20,7 @@ import {
   NotificationsPage,
   Link,
   Panel,
+  ProductIcon,
   Typography,
   Stack,
   RecordFacts,
@@ -218,6 +219,9 @@ export function SharedExperience({
           ? classWorkPath(assignmentPath(id, calendarScope), fromLesson)
           : assignmentPath(id, calendarScope);
     const dueDate = assignment?.dueDate;
+    const assignmentDraft = assignment
+      ? state.workDrafts["dashboard:assignment-response:" + assignment.id + ":" + assignment.revision]?.response
+      : undefined;
     const pilotHref =
       persona === "dashboard"
         ? "#" + classPath(pilotClass.id)
@@ -281,6 +285,21 @@ export function SharedExperience({
         view={kind}
         detailTitle={assignment?.title}
         context={assignment ? pilotClass.title : undefined}
+        detailClassHref={pilotHref}
+        detailMeta={assignment ? (staff ? "· " + assignment.max + " points" : "· Assignment") : undefined}
+        detailStatus={
+          assignment && (!staff || assignment.state === "draft")
+            ? {
+                label:
+                  persona === "dashboard" &&
+                  assignmentStatus(assignment) === "Assigned" &&
+                  assignmentDraft?.trim()
+                    ? "In progress"
+                    : assignmentStatus(assignment),
+                tone: assignment.revisionRequest ? "attention" : releasedGrade(assignment) ? "success" : "info",
+              }
+            : undefined
+        }
         state={
           !permitted || (assignmentId && !assignment)
             ? { kind: "restricted", message: "This assignment is unavailable in your workspace." }
@@ -308,13 +327,26 @@ export function SharedExperience({
         navigation={
           assignmentId ? (
             fromLesson && persona === "dashboard" ? (
-              <Link href={"#" + classPath(pilotClass.id, { lesson: fromLesson, tab: "assignments" })}>
-                Back to Class assignments
-              </Link>
+              <Inline>
+                <ProductIcon name="back" />
+                <Link href={"#" + classPath(pilotClass.id, { lesson: fromLesson, tab: "assignments" })}>
+                  Back to Class assignments
+                </Link>
+              </Inline>
             ) : (
-              <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
-                Back to calendar
-              </Link>
+              <Inline justify="between">
+                <Inline>
+                  <ProductIcon name="back" />
+                  <Link href={"#" + (staff ? routes.teacherAssignments.path : routes.assignments.path)}>
+                    Back to assignments
+                  </Link>
+                </Inline>
+                {!staff && (
+                  <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
+                    Back to calendar
+                  </Link>
+                )}
+              </Inline>
             )
           ) : undefined
         }
@@ -342,6 +374,18 @@ export function SharedExperience({
                     assignmentId={assignment.id}
                     openLessonAllowed={persona === "dashboard"}
                   />
+                ) : undefined
+              }
+              help={
+                persona === "dashboard" ? (
+                  <Panel title="Get help">
+                    <Stack gap="compact">
+                      <Typography as="p" variant="caption" tone="muted">
+                        Questions about the task or feedback?
+                      </Typography>
+                      <Link href={"#" + messageThreadPath()}>Message your instructor</Link>
+                    </Stack>
+                  </Panel>
                 ) : undefined
               }
               update={(assignments, clearDraft) =>

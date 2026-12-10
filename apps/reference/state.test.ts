@@ -2234,7 +2234,10 @@ test("assignment submissions and grade releases remain independent for each enro
     ).response,
     undefined,
   );
-  const graded = finalizeAssignmentGrade(submitted, "a3", 0, "12", "Good work", "", "sam", roster);
+  const graded = finalizeAssignmentGrade(submitted, "a3", 0, "12", "Good work", "", "sam", roster, 1, {
+    evidence: "8",
+    reasoning: "4",
+  });
   assert.equal(
     releasedGrade(
       graded.find((row) => row.id === "a3")!,
@@ -2979,4 +2982,18 @@ test("pilot learning content is published, lesson-scoped and survives restore wi
   const restored = restoreState(JSON.stringify({ ...seed, messageWorkspace: replied, resources }));
   assert.deepEqual(restored.messageWorkspace, replied);
   assert.deepEqual(restored.resources, resources);
+});
+
+test("pilot assignment fixtures retain their rubric scores and legacy points-only results", async () => {
+  const { initialAssignments, restoreAssignments, releasedGrade, assignmentSubmission } =
+    await import("./assignment-state.ts");
+  const rows = initialAssignments();
+  assert.deepEqual(restoreAssignments(rows), rows);
+  assert.deepEqual(releasedGrade(rows[0]!)?.rubricScores, { evidence: "11", reasoning: "7" });
+  const { rubric: _rubric, otherSubmissions: _other, ...legacy } = rows[0]!;
+  const old = { ...legacy, grades: legacy.grades.map(({ rubricScores: _scores, ...grade }) => grade) };
+  const restored = restoreAssignments([old])[0]!;
+  assert.equal(restored.rubric, undefined);
+  assert.equal(releasedGrade(restored)?.points, "18");
+  assert.equal(assignmentSubmission(restored, "sam").grades[0]?.points, "16");
 });

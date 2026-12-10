@@ -1,7 +1,21 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, Drawer, Field, LearnerWorkPage, Link, Panel, Select, type LearnerWorkPageProps } from "../index";
+import {
+  ActionFooter,
+  Button,
+  Drawer,
+  Field,
+  LearnerWorkPage,
+  Link,
+  RecordLayout,
+  Select,
+  Stack,
+  Surface,
+  Textarea,
+  Typography,
+  type LearnerWorkPageProps,
+} from "../index";
 
 const meta = {
   title: "07 Product pages/Learner/Assignments and grades",
@@ -165,8 +179,10 @@ export const Restricted: Story = {
   ),
 };
 
-export const DetailInteractive: Story = {
-  render: () => (
+function DetailExample() {
+  const [response, setResponse] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  return (
     <LearnerWorkPage
       view="assignments"
       state={{ kind: "ready", rows: assignments }}
@@ -174,18 +190,65 @@ export const DetailInteractive: Story = {
       onQueryChange={() => undefined}
       detailTitle="Evaluate online sources"
       context="Digital information skills"
+      detailMeta="· 20 points"
+      detailStatus={{ label: submitted ? "Submitted" : response ? "In progress" : "Assigned", tone: "info" }}
       detail={
-        <Panel title="Source materials">
-          <Link href="#source">Source credibility guide</Link>
-        </Panel>
+        <Stack>
+          <RecordLayout
+            header={null}
+            railLabel="Assignment resources and rubric"
+            main={
+              <Surface tone="panel" padding="standard">
+                <Stack>
+                  <Typography as="h2" variant="section">
+                    Task
+                  </Typography>
+                  <Typography as="p">
+                    Evaluate two sources and compare their credibility using specific evidence.
+                  </Typography>
+                  <Field label="Your response">
+                    <Textarea
+                      rows={12}
+                      value={response}
+                      readOnly={submitted}
+                      onChange={(event) => setResponse(event.target.value)}
+                    />
+                  </Field>
+                </Stack>
+              </Surface>
+            }
+            rail={
+              <Surface tone="panel" padding="standard">
+                <Stack>
+                  <Typography as="h2" variant="subheading">
+                    Source materials
+                  </Typography>
+                  <Link href="#source">Source credibility guide</Link>
+                </Stack>
+              </Surface>
+            }
+          />
+          <ActionFooter layout="inline">
+            <Button disabled={!response.trim() || submitted} onClick={() => setSubmitted(true)}>
+              Submit assignment
+            </Button>
+          </ActionFooter>
+        </Stack>
       }
     />
-  ),
+  );
+}
+export const DetailInteractive: Story = {
+  render: () => <DetailExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Evaluate online sources" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Source credibility guide" })).toBeVisible();
     await expect(canvas.queryByRole("textbox", { name: "Search work" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Your response" }), "I compared both sources.");
+    await expect(canvas.getByText("In progress", { exact: true })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Submit assignment" }));
+    await expect(canvas.getByText("Submitted", { exact: true })).toBeVisible();
   },
 };

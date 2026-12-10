@@ -1,0 +1,10 @@
+# Assignment workspace correction
+
+The owner rejected the first implementation (8366dbf) because component compliance did not deliver the approved design. Reworked the existing assignment detail and its source-reference presentation rather than creating a second page family.
+
+- The entire learner task, response, released result and attempt history now occupy the primary region of the canonical RecordLayout, with assignment facts, rubric, resource reader and help in its context rail. Submission uses the shared ActionFooter; no local visual override.
+- A selected source opens an in-place reader of the actual lesson-pinned document, without unmounting the assignment. The learner can navigate to the existing lesson resources from that reader.
+- Instructor review uses a compact learner selector and responsive Grid for the submission and rubric/feedback evaluation, preserving separate finalize/release actions. Existing draft, attempt, release and authority contracts remain intact.
+- Fresh demo fixtures include substantive task instructions, evidence/reasoning rubric data and a realistic released response. Existing saved published records retain their own grading contract. Regression tests cover legacy points-only restoration, source selection, draft retention and desktop/mobile workspace capture.
+
+Owner explicitly directed corrective implementation on main after the previous implementation review. Base: `fffaac5c41784890e135f2ca84df5900e85c3944`. The connector can create a coherent Git commit but the local environment cannot access the private checkout or install dependencies. No local formatter, typecheck, package, browser or screenshot comparison is claimed. CI and independent rendered desktop/mobile review remain required; no changes to existing acceptance gates or package budgets. The existing Textarea remains the truthful plain-text submission editor; rich-text authoring, exact video/PDF locators, persistent assignment-specific resource associations, and a resizable reader are not implemented by this slice.

@@ -69,6 +69,10 @@ export type LearnerWorkPageProps = CommonProps & {
   detail?: ReactNode;
   /** The authorized record title selects a focused detail, rather than repeating the collection below it. */
   detailTitle?: string;
+  /** Caller-projected record context; no lifecycle or permissions inferred from presentation. */
+  detailStatus?: Status;
+  detailClassHref?: string;
+  detailMeta?: string;
 };
 
 export type LearnerRecordsPageProps = CommonProps & {
@@ -127,6 +131,9 @@ export function LearnerWorkPage({
   context,
   detail,
   detailTitle,
+  detailStatus,
+  detailClassHref,
+  detailMeta,
   summary,
   navigation,
   filters,
@@ -143,7 +150,17 @@ export function LearnerWorkPage({
       <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
         <Stack>
           {navigation}
-          <PageHeader title={detailTitle} titleId={titleId} subtitle={context} />
+          <RecordHeader
+            title={detailTitle}
+            titleId={titleId}
+            subtitle={
+              <Inline>
+                {context && (detailClassHref ? <Link href={detailClassHref}>{context}</Link> : context)}
+                {detailMeta && <Typography tone="muted">{detailMeta}</Typography>}
+              </Inline>
+            }
+            status={detailStatus && <StatusBadge tone={detailStatus.tone}>{detailStatus.label}</StatusBadge>}
+          />
           {detail}
         </Stack>
       </PageFrame>
