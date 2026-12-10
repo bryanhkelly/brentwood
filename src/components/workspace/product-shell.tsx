@@ -307,7 +307,13 @@ export function ProductContextSwitcher({
           {groups.map((group) => (
             <div key={group} className="space-y-1">
               {group && (
-                <Typography as="p" variant="caption" weight="strong" tone="muted" className="px-[var(--space-standard)]">
+                <Typography
+                  as="p"
+                  variant="caption"
+                  weight="strong"
+                  tone="muted"
+                  className="px-[var(--space-standard)]"
+                >
                   {group}
                 </Typography>
               )}
@@ -351,7 +357,9 @@ export function ProductContextSwitcher({
               </ul>
             </div>
           ))}
-          {recovery && state.kind === "idle" && <div className="border-t border-border pt-[var(--space-standard)]">{recovery}</div>}
+          {recovery && state.kind === "idle" && (
+            <div className="border-t border-border pt-[var(--space-standard)]">{recovery}</div>
+          )}
         </div>
       </Modal>
     </div>
@@ -732,9 +740,19 @@ export function ProductAccountMenu({
         <div aria-hidden="true" className="flex min-w-0 items-center gap-[var(--space-standard)]">
           <Avatar name={name} photoSrc={photoSrc} />
           <div className="min-w-0">
-            <Typography as="p" weight="strong">{name}</Typography>
-            {detail && <Typography as="p" variant="caption" tone="muted">{detail}</Typography>}
-            {email && <Typography as="p" variant="caption" tone="muted">{email}</Typography>}
+            <Typography as="p" weight="strong">
+              {name}
+            </Typography>
+            {detail && (
+              <Typography as="p" variant="caption" tone="muted">
+                {detail}
+              </Typography>
+            )}
+            {email && (
+              <Typography as="p" variant="caption" tone="muted">
+                {email}
+              </Typography>
+            )}
           </div>
         </div>
       }

@@ -201,10 +201,14 @@ export function DirectoryTable<T>({
           />
         )}
         {rows.length === 0 ? (
-          <div className="p-[var(--space-standard)]">{empty ?? <EmptyState title={strings.collection.noRecordsOnPage} />}</div>
+          <div className="p-[var(--space-standard)]">
+            {empty ?? <EmptyState title={strings.collection.noRecordsOnPage} />}
+          </div>
         ) : (
           <Table aria-label={label} scrollLabel={`${label} scroll area`} density={density} className="w-max min-w-full">
-            <TableCaption className="px-[var(--space-standard)] pb-[var(--space-standard)] text-start">{caption}</TableCaption>
+            <TableCaption className="px-[var(--space-standard)] pb-[var(--space-standard)] text-start">
+              {caption}
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 {selectable && (

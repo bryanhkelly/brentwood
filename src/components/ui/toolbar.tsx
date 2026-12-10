@@ -24,15 +24,13 @@ export function Toolbar({
   const root = useRef<HTMLDivElement>(null);
   const current = useRef<HTMLElement | null>(null);
   const controls = () =>
-    Array.from(root.current?.querySelectorAll<HTMLElement>(focusable + "," + textEntry) ?? []).filter(
-      (item) => {
-        if (item.closest('[role="toolbar"]') !== root.current) return false;
-        // Anchored controls own the keyboard behavior inside their popup, even
-        // when the popup is a DOM descendant of the toolbar.
-        const layer = item.closest("[popover],[role='menu'],[role='listbox'],[role='dialog']");
-        return !layer || !root.current?.contains(layer);
-      },
-    );
+    Array.from(root.current?.querySelectorAll<HTMLElement>(focusable + "," + textEntry) ?? []).filter((item) => {
+      if (item.closest('[role="toolbar"]') !== root.current) return false;
+      // Anchored controls own the keyboard behavior inside their popup, even
+      // when the popup is a DOM descendant of the toolbar.
+      const layer = item.closest("[popover],[role='menu'],[role='listbox'],[role='dialog']");
+      return !layer || !root.current?.contains(layer);
+    });
   const available = (item: HTMLElement) =>
     !item.matches(":disabled") && !item.closest("[hidden],[inert],[aria-disabled='true']");
   const items = () => controls().filter(available);

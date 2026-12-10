@@ -96,9 +96,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
         rel={external ? externalRel(rel) : rel}
         {...props}
         aria-label={
-          external && !asChild && props["aria-label"]
-            ? props["aria-label"] + " " + externalHint
-            : props["aria-label"]
+          external && !asChild && props["aria-label"] ? props["aria-label"] + " " + externalHint : props["aria-label"]
         }
       >
         {asChild ? (

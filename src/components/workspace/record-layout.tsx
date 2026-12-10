@@ -155,7 +155,11 @@ export function RecordHeader({
               {subtitle}
             </Typography>
           )}
-          {status && <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">{status}</div>}
+          {status && (
+            <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">
+              {status}
+            </div>
+          )}
           {!!metadata?.length && (
             <dl className="mt-[var(--space-standard)] flex min-w-0 flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
               {metadata.map((fact, index) => (
@@ -416,7 +420,9 @@ export function EntityCard(props: EntityCardProps) {
             )}
             {navigable && (
               <span className="flex shrink-0 items-center gap-1 text-primary" aria-hidden="true">
-                <Typography variant="caption" weight="strong" tone="inherit">{openLabel}</Typography>
+                <Typography variant="caption" weight="strong" tone="inherit">
+                  {openLabel}
+                </Typography>
                 <ChevronRight className="size-5" />
               </span>
             )}
