@@ -20,12 +20,12 @@ export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLPa
     if (!children) return null;
     return (
       <p
+        {...props}
         ref={ref}
         id={id}
         role="alert"
         data-type="body"
         className={cn("v7-type text-destructive", className)}
-        {...props}
       >
         {children}
       </p>
@@ -114,7 +114,7 @@ export function Field({
     return (
       <div
         className={cn(
-          "grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start md:gap-6",
+          "grid min-w-0 gap-[var(--space-standard)] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start md:gap-[var(--space-relaxed)]",
           className,
         )}
       >

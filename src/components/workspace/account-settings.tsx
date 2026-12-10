@@ -180,14 +180,20 @@ export function AccountSettingsDirectory({
                   title={item.description}
                   variant="standalone"
                   className={
-                    "flex min-h-11 min-w-0 items-center gap-[var(--space-standard)] px-[var(--space-standard)] py-[var(--space-compact)] text-sm hover:bg-muted hover:no-underline " +
-                    (currentId === item.id ? "bg-muted font-semibold text-primary" : "")
+                    "flex min-h-11 min-w-0 items-center gap-[var(--space-standard)] px-[var(--space-standard)] py-[var(--space-compact)] hover:bg-muted hover:no-underline " +
+                    (currentId === item.id ? "bg-muted text-primary" : "")
                   }
                 >
                   <span aria-hidden="true" className="shrink-0 text-primary">
                     {item.icon}
                   </span>
-                  <span className="min-w-0 flex-1 break-words">{item.label}</span>
+                  <Typography
+                    weight={currentId === item.id ? "strong" : "normal"}
+                    tone="inherit"
+                    className="min-w-0 flex-1"
+                  >
+                    {item.label}
+                  </Typography>
                   <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
                 </Link>
               ))}

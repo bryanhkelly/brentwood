@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { X } from "lucide-react";
 import { Button } from "./button";
+import { Typography } from "./typography";
 import {
   floatingStyle,
   hideLayer,
@@ -219,8 +220,9 @@ export function Popover({
       <div
         {...layer.layerProps}
         aria-labelledby={headingId}
+        data-type="body"
         className={cn(
-          "w-80 max-w-[calc(100vw-1rem)] overflow-auto border border-input bg-popover p-4 text-sm text-popover-foreground shadow-md focus-visible:outline-none",
+          "v7-type w-80 max-w-[calc(100vw-1rem)] overflow-auto border border-input bg-popover p-[var(--space-standard)] text-popover-foreground shadow-md focus-visible:outline-none",
           wide && "w-[28rem]",
           footer && "p-0 overflow-hidden [&:popover-open]:flex flex-col",
           className,
@@ -228,13 +230,13 @@ export function Popover({
       >
         <div
           className={cn(
-            "mb-3 flex items-start justify-between gap-2",
-            footer && "mb-0 shrink-0 border-b border-border p-4",
+            "mb-[var(--space-standard)] flex items-start justify-between gap-[var(--space-compact)]",
+            footer && "mb-0 shrink-0 border-b border-border p-[var(--space-standard)]",
           )}
         >
-          <p id={headingId} className={cn("min-w-0 break-words font-semibold", footer && "text-lg")}>
+          <Typography as="p" id={headingId} variant={footer ? "subheading" : "body"} weight="strong" tone="inherit">
             {label}
-          </p>
+          </Typography>
           {showClose && (
             <Button
               type="button"
@@ -257,7 +259,7 @@ export function Popover({
           {typeof children === "function" ? children(layer.close) : children}
         </div>
         {footer && (
-          <div className="shrink-0 border-t border-border bg-popover p-3">
+          <div className="shrink-0 border-t border-border bg-popover p-[var(--space-standard)]">
             {typeof footer === "function" ? footer(layer.close) : footer}
           </div>
         )}

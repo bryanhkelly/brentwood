@@ -36,17 +36,17 @@ export function MetricCardLayout({
       <Typography variant="label" className="block">
         {label}
       </Typography>
-      <Typography variant="metric" className="mt-2 block">
+      <Typography variant="metric" className="mt-[var(--space-compact)] block">
         {value}
       </Typography>
       {details}
       {hint && (
-        <Typography variant="caption" tone="muted" className="mt-2 block">
+        <Typography variant="caption" tone="muted" className="mt-[var(--space-compact)] block">
           {hint}
         </Typography>
       )}
       {context && (
-        <Typography variant="caption" tone="muted" className="mt-2 block">
+        <Typography variant="caption" tone="muted" className="mt-[var(--space-compact)] block">
           {context}
         </Typography>
       )}
@@ -64,7 +64,7 @@ export function MetricCardLayout({
               cardSurfaceClass(asChild ? "interactive" : "static"),
               cardSpacing[emphasis === "compact" ? "sm" : emphasis === "hero" ? "lg" : "md"],
             )
-          : "border-t border-border py-3",
+          : "border-t border-border py-[var(--space-standard)]",
         asChild && "transition-colors hover:border-primary v7-focus-boundary",
         className,
       )}
@@ -88,7 +88,7 @@ export function MetricComparisonLabel({
     danger: "text-danger",
   } as const;
   return (
-    <Typography variant="caption" tone="inherit" weight="medium" className={cn("mt-2 block", tones[tone])}>
+    <Typography variant="caption" tone="inherit" weight="medium" className={cn("mt-[var(--space-compact)] block", tones[tone])}>
       {label}
     </Typography>
   );

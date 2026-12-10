@@ -69,7 +69,7 @@ export function WorkspaceSearchDialog({
   }
   return (
     <Modal open={open} onClose={onClose} label={label} initialFocus={input}>
-      <Stack className="p-4">
+      <Stack className="p-[var(--space-standard)]">
         <Typography as="h2" variant="subheading">
           {label}
         </Typography>
@@ -109,7 +109,7 @@ export function WorkspaceSearchDialog({
           <Notice tone="attention">
             {error}
             {onRetry && (
-              <div className="mt-2">
+              <div className="mt-[var(--space-compact)]">
                 <Button
                   size="sm"
                   variant="outline"
@@ -125,7 +125,7 @@ export function WorkspaceSearchDialog({
             )}
           </Notice>
         )}
-        <p role="status" aria-atomic="true" className="text-sm text-muted-foreground">
+        <Typography as="p" role="status" aria-atomic="true" tone="muted">
           {searching
             ? "Searching…"
             : flat.length
@@ -133,7 +133,7 @@ export function WorkspaceSearchDialog({
               : error
                 ? strings.search.noOtherResults
                 : strings.search.noMatchesPages}
-        </p>
+        </Typography>
         <div
           id={id + "-results"}
           ref={list}
@@ -145,10 +145,17 @@ export function WorkspaceSearchDialog({
           {groups.map(
             (group, g) =>
               group.items.length > 0 && (
-                <div key={group.id} role="group" aria-labelledby={id + "-group-" + g} className="mb-2">
-                  <p id={id + "-group-" + g} className="px-2 py-1 text-xs font-semibold text-muted-foreground">
+                <div key={group.id} role="group" aria-labelledby={id + "-group-" + g} className="mb-[var(--space-compact)]">
+                  <Typography
+                    as="p"
+                    id={id + "-group-" + g}
+                    variant="caption"
+                    weight="strong"
+                    tone="muted"
+                    className="px-[var(--space-compact)] py-1"
+                  >
                     {group.label}
-                  </p>
+                  </Typography>
                   {group.items.map((item, i) => {
                     const key = g + "-" + i,
                       chosen = selected?.key === key;
@@ -160,7 +167,7 @@ export function WorkspaceSearchDialog({
                         aria-selected={chosen}
                         aria-disabled={item.disabled || undefined}
                         className={
-                          "min-w-0 border border-transparent px-3 py-2 [overflow-wrap:anywhere] " +
+                          "min-w-0 border border-transparent px-[var(--space-standard)] py-[var(--space-compact)] [overflow-wrap:anywhere] " +
                           (item.disabled
                             ? "text-muted-foreground"
                             : chosen
@@ -177,7 +184,7 @@ export function WorkspaceSearchDialog({
                           }
                         }}
                       >
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-[var(--space-standard)]">
                           {item.identity && (
                             <Avatar
                               name={item.label}
@@ -187,8 +194,14 @@ export function WorkspaceSearchDialog({
                             />
                           )}
                           <div className="min-w-0 flex-1">
-                            <span className="block font-semibold">{item.label}</span>
-                            {item.detail && <span className="block text-xs">{item.detail}</span>}
+                            <Typography weight="strong" tone="inherit" className="block">
+                              {item.label}
+                            </Typography>
+                            {item.detail && (
+                              <Typography variant="caption" tone="inherit" className="block">
+                                {item.detail}
+                              </Typography>
+                            )}
                           </div>
                         </div>
                       </div>

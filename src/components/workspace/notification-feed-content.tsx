@@ -163,7 +163,7 @@ function NotificationRow({
           )}
         </Inline>
         {item.actionLabel && item.href && (
-          <Link href={item.href} onClick={navigate} className="mt-1 inline-block text-sm">
+          <Link href={item.href} onClick={navigate} className="mt-1 inline-block">
             {item.actionLabel}
           </Link>
         )}
@@ -447,9 +447,15 @@ export default function NotificationFeedContent({
       {visible.length ? (
         [...days].map(([key, rows]) => (
           <div key={key}>
-            <p className="border-y border-border bg-muted/30 px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+            <Typography
+              as="p"
+              variant="caption"
+              weight="strong"
+              tone="muted"
+              className="border-y border-border bg-muted/30 px-[var(--space-standard)] py-[var(--space-compact)]"
+            >
               {key === today ? "Today" : key === yesterday ? "Yesterday" : key}
-            </p>
+            </Typography>
             <ul className="divide-y divide-border">
               {rows.map((item, index) => {
                 if (!item.groupKey) return renderRow(item);
@@ -459,7 +465,11 @@ export default function NotificationFeedContent({
                 return (
                   <li key={item.id}>
                     <details className="min-w-0">
-                      <summary className="cursor-pointer p-[var(--space-standard)] text-sm font-medium v7-focus-unbordered">
+                      <summary
+                      data-type="body"
+                      data-weight="medium"
+                      className="v7-type cursor-pointer p-[var(--space-standard)] v7-focus-unbordered"
+                    >
                         {group.length} related updates · {item.title}
                       </summary>
                       <ul className="divide-y divide-border">{group.map(renderRow)}</ul>
