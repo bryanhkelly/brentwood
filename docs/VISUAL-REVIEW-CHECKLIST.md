@@ -113,3 +113,7 @@ To approve an intended change:
 ```
 
 An approval applies only while that run is the baseline, so it lapses once a newer push passes and needs no cleanup beyond pruning. Missing baseline evidence fails and is never approved. Pull requests keep the `visual-ok-<head SHA>` label.
+
+Elements marked `data-visual-volatile` (such as the build revision on the welcome page) are masked in every capture, because they change on every commit by design.
+
+`knownUnstable` in the same ledger lists views proven to render differently between identical runs, with the owner and evidence. They are still compared and reported in every run, but an in-place pixel change does not block until the owner fixes the cause; size changes and missing views still fail. The owner, not the author of the change, adds an entry, only with reproduction evidence, and the fix removes it.

@@ -40,7 +40,14 @@ function WelcomePage() {
             items={[
               { label: "Package", value: packageMetadata.name },
               { label: "Package version", value: packageMetadata.version },
-              { label: "Source revision", value: <code className="break-all">{revision}</code> },
+              {
+                label: "Source revision",
+                value: (
+                  <code className="break-all" data-visual-volatile="">
+                    {revision}
+                  </code>
+                ),
+              },
               {
                 label: "Release status",
                 value: packageMetadata.version.includes("-") ? "Prerelease candidate" : "Release version",

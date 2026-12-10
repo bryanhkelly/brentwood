@@ -1,4 +1,5 @@
 {
-  "$comment": "Reviewed intentional screenshot changes on main. An approval applies only while CI compares against the named baseline run (the newest push to main whose verify job passed), so it lapses automatically once a new baseline exists. views are screenshot file names; * matches any characters. approvedBy must not be the author of the change. See docs/VISUAL-REVIEW-CHECKLIST.md.",
-  "approvals": []
+  "$comment": "Reviewed intentional screenshot changes on main. An approval applies only while CI compares against the named baseline run (the newest push to main whose verify job passed), so it lapses automatically once a new baseline exists. views are screenshot file names; * matches any characters. approvedBy must not be the author of the change. knownUnstable lists views proven to render differently between identical runs: they are still compared and reported, but an in-place pixel change does not block until the owner fixes the cause; size changes and missing views still fail. See docs/VISUAL-REVIEW-CHECKLIST.md.",
+  "approvals": [],
+  "knownUnstable": []
 }

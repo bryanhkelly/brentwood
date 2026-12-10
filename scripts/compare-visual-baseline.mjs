@@ -105,6 +105,13 @@ const changed = results.filter((result) => ["changed", "added", "removed"].inclu
 for (const result of changed) {
   const approval = active.find((entry) => entry.views.some((view) => glob(view).test(result.name)));
   if (approval) result.approval = { reason: approval.reason, approvedBy: approval.approvedBy };
+  // A view whose rendering is proven nondeterministic is still compared and reported, but does not
+  // block until its owner fixes the cause. Only in-place pixel changes qualify, never size or presence.
+  const unstable = (ledger.knownUnstable ?? []).find((entry) =>
+    entry.views.some((view) => glob(view).test(result.name)),
+  );
+  if (!result.approval && unstable && result.status === "changed" && !result.sizeChanged)
+    result.approval = { reason: "known unstable: " + unstable.reason, approvedBy: unstable.owner };
 }
 const unapproved = changed.filter((result) => !result.approval);
 await writeFile(resolve(current, "visual-diff.json"), JSON.stringify(results, null, 2) + "\n");

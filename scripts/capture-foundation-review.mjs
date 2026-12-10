@@ -404,7 +404,8 @@ try{
       viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
       overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)
     }));
-    await page.screenshot({path:resolve(out,filename),fullPage:true,animations:"disabled"});
+    // Elements marked data-visual-volatile (such as the build revision) differ on every commit by design; mask them.
+    await page.screenshot({path:resolve(out,filename),fullPage:true,animations:"disabled",mask:[page.locator("[data-visual-volatile]")]});
     results.push({story:entry.id,filename,width,height,...metrics,errors,status:"captured"});
     console.log(filename,JSON.stringify(metrics));
    }catch(error){
