@@ -442,7 +442,7 @@ export function restoreAssignments(
           !item.otherSubmissions && !rubric && fixture?.rubric && candidate
             ? {
                 ...candidate,
-                grades: candidate.grades.map(({ rubricScores: _rubricScores, ...grade }) => grade),
+                grades: candidate.grades.map(({ rubricScores: _rubricScores, ...grade }: GradeRevision) => grade),
               }
             : candidate;
         const restored = restoreSubmission(recovered, grading);

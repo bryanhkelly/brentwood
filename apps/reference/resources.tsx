@@ -114,12 +114,7 @@ export function AssignmentSourceMaterials({
                 <Typography as="h3" variant="subheading">
                   {selected.title}
                 </Typography>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Close source preview"
-                  onClick={closePreview}
-                >
+                <Button variant="ghost" size="icon" aria-label="Close source preview" onClick={closePreview}>
                   <ProductIcon name="close" />
                 </Button>
               </Inline>

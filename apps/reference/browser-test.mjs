@@ -53,6 +53,8 @@ try {
     assert.equal(await page.getByRole("main").count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     await page.evaluate(() => document.fonts.ready);
+    // A viewport change reaches media queries on the next frame.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
     // Route transitions can detach the previously located main before computed styles are read.
     // Wait for a connected, rendered landmark with resolved geometry; still enforce the exact gutter.
     const geometryHandle = await page.waitForFunction(() => {
@@ -1070,10 +1072,12 @@ try {
         const sourcePreview = page.getByRole("button", { name: /Source evaluation checklist/ });
         await sourcePreview.click();
         const reader = page.getByRole("region", { name: "Source preview", exact: true });
-        await reader.getByText(
-          "Identify the publisher, check the date, and compare supporting evidence before sharing information.",
-          { exact: true },
-        ).waitFor();
+        await reader
+          .getByText(
+            "Identify the publisher, check the date, and compare supporting evidence before sharing information.",
+            { exact: true },
+          )
+          .waitFor();
         assert.equal(await sourcePreview.getAttribute("aria-pressed"), "true");
         assert.ok(page.url().endsWith("/learning/assignments/a2"));
         await verifySurface("assignment-source-preview");
@@ -1081,6 +1085,8 @@ try {
         assert.equal(await sourceLink.getAttribute("href"), "#/learning/classes/digital?lesson=intro&tab=resources");
         await sourceLink.click();
         await page.waitForURL("**/#/learning/classes/digital?lesson=intro&tab=resources");
+        // The hash changes before the assignment unmounts; its reader repeats this title.
+        await reader.waitFor({ state: "detached" });
         await page.getByText("Source evaluation checklist", { exact: true }).waitFor();
         await page.goto(origin + "/#/learning/assignments/a1");
         await page

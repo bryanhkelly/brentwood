@@ -291,9 +291,7 @@ export function SharedExperience({
           assignment && (!staff || assignment.state === "draft")
             ? {
                 label:
-                  persona === "dashboard" &&
-                  assignmentStatus(assignment) === "Assigned" &&
-                  assignmentDraft?.trim()
+                  persona === "dashboard" && assignmentStatus(assignment) === "Assigned" && assignmentDraft?.trim()
                     ? "In progress"
                     : assignmentStatus(assignment),
                 tone: assignment.revisionRequest ? "attention" : releasedGrade(assignment) ? "success" : "info",
@@ -341,11 +339,9 @@ export function SharedExperience({
                     Back to assignments
                   </Link>
                 </Inline>
-                {!staff && (
-                  <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
-                    Back to calendar
-                  </Link>
-                )}
+                <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
+                  Back to calendar
+                </Link>
               </Inline>
             )
           ) : undefined

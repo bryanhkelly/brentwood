@@ -584,7 +584,9 @@ export function AssignmentDetail({
               </Surface>
             ) : (
               <Notice>
-                {submission.revisionRequest ? "Waiting for the revised submission." : "Waiting for the learner to submit."}
+                {submission.revisionRequest
+                  ? "Waiting for the revised submission."
+                  : "Waiting for the learner to submit."}
               </Notice>
             )}
             {released}
