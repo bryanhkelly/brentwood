@@ -9,6 +9,12 @@ export const meetings = [
   { id: "m2", label: "Dec 3", detail: "Fact checking" },
   { id: "m3", label: "Dec 7", detail: "Digital evidence" },
 ];
+/** Demo curriculum associations. Actual resource revisions are resolved from the lesson pins. */
+export const assignmentSourceLessons: Readonly<Record<string, readonly string[]>> = {
+  a1: ["intro", "practice"],
+  a2: ["practice", "intro"],
+  a3: ["review", "practice"],
+};
 export const activities = [
   { id: "a1", label: "Source evaluation", max: 20, detail: "20 points", dueDate: undefined },
   { id: "a2", label: "Fact checking", max: 10, detail: "10 points", dueDate: "2026-12-09" },

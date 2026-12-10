@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, Drawer, Field, LearnerWorkPage, Select, type LearnerWorkPageProps } from "../index";
+import { Button, Drawer, Field, LearnerWorkPage, Link, Panel, Select, type LearnerWorkPageProps } from "../index";
 
 const meta = {
   title: "07 Product pages/Learner/Assignments and grades",
@@ -163,4 +163,29 @@ export const Restricted: Story = {
       onQueryChange={() => undefined}
     />
   ),
+};
+
+export const DetailInteractive: Story = {
+  render: () => (
+    <LearnerWorkPage
+      view="assignments"
+      state={{ kind: "ready", rows: assignments }}
+      query=""
+      onQueryChange={() => undefined}
+      detailTitle="Evaluate online sources"
+      context="Digital information skills"
+      detail={
+        <Panel title="Source materials">
+          <Link href="#source">Source credibility guide</Link>
+        </Panel>
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Evaluate online sources" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Source credibility guide" })).toBeVisible();
+    await expect(canvas.queryByRole("textbox", { name: "Search work" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
+  },
 };

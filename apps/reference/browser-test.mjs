@@ -1065,7 +1065,20 @@ try {
           .first()
           .click();
         await page.waitForURL("**/#/learning/assignments/a2");
-        await page.getByRole("main").getByText("Fact checking", { exact: true }).first().waitFor();
+        await page.getByRole("main").getByRole("heading", { level: 1, name: "Fact checking", exact: true }).waitFor();
+        assert.equal(await page.getByRole("textbox", { name: "Search work" }).count(), 0);
+        const sourceLink = page.getByRole("link", { name: "Open Introduction to AI resources" });
+        assert.equal(await sourceLink.getAttribute("href"), "#/learning/classes/digital?lesson=intro&tab=resources");
+        const sourcePreview = page.getByRole("button", { name: /Source evaluation checklist/ });
+        await sourcePreview.click();
+        await page.getByText(
+          "Identify the publisher, check the date, and compare supporting evidence before sharing information.",
+          { exact: true },
+        ).waitFor();
+        assert.equal(await sourcePreview.getAttribute("aria-expanded"), "true");
+        await sourceLink.click();
+        await page.waitForURL("**/#/learning/classes/digital?lesson=intro&tab=resources");
+        await page.getByText("Source evaluation checklist", { exact: true }).waitFor();
         await page.keyboard.press("Control+k");
         await page.getByRole("combobox", { name: /search/i }).fill("Working with AI notes");
         await page

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
+  ActionFooter,
   Button,
   Field,
   Grid,
@@ -8,6 +9,7 @@ import {
   Notice,
   Panel,
   RecordFacts,
+  RecordLayout,
   RubricScoreFields,
   Select,
   Stack,
@@ -126,6 +128,7 @@ export function AssignmentDetail({
   drafts,
   learners,
   initialLearner,
+  sourceMaterials,
 }: {
   record: AssignmentRecord;
   records: AssignmentRecord[];
@@ -134,6 +137,7 @@ export function AssignmentDetail({
   drafts: DraftAccess;
   learners: readonly { id: string; label: string }[];
   initialLearner?: string;
+  sourceMaterials?: ReactNode;
 }) {
   const staff = persona === "teaching";
   const [selectedLearner, setSelectedLearner] = useState(
@@ -187,31 +191,61 @@ export function AssignmentDetail({
   ];
   return (
     <Stack gap="relaxed">
-      <Panel title={record.title} description="AI & Digital Skills">
-        <Stack>
-          <RecordFacts
-            items={[
-              { label: "Status", value: assignmentStatus(record, staff, learnerId) },
-              { label: "Maximum points", value: String(record.max) },
-              ...(record.rubric ? [{ label: "Rubric", value: "Evidence and reasoning · v1" }] : []),
-              {
-                label: "Due date",
-                value: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : "No deadline recorded",
-              },
-              ...(staff ? [{ label: "Revision", value: String(record.revision) }] : []),
-            ]}
-          />
-          <Typography>{record.instructions}</Typography>
-          {staff && record.state === "draft" && (
-            <>
-              <Notice>Publication makes the saved revision available to enrolled learners in this class.</Notice>
-              <Button onClick={() => update(publishAssignment(records, record.id, record.revision))}>
-                Publish assignment
-              </Button>
-            </>
-          )}
-        </Stack>
-      </Panel>
+      <RecordLayout
+        header={null}
+        main={
+          <Panel title="Assignment instructions">
+            <Stack>
+              <Typography>{record.instructions}</Typography>
+              <RecordFacts
+                items={[
+                  { label: "Status", value: assignmentStatus(record, staff, learnerId) },
+                  { label: "Maximum points", value: String(record.max) },
+                  ...(record.rubric ? [{ label: "Rubric", value: "Evidence and reasoning · v1" }] : []),
+                  {
+                    label: "Due date",
+                    value: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : "No deadline recorded",
+                  },
+                  ...(staff ? [{ label: "Revision", value: String(record.revision) }] : []),
+                ]}
+              />
+              {staff && record.state === "draft" && (
+                <>
+                  <Notice>Publication makes the saved revision available to enrolled learners in this class.</Notice>
+                  <Button onClick={() => update(publishAssignment(records, record.id, record.revision))}>
+                    Publish assignment
+                  </Button>
+                </>
+              )}
+            </Stack>
+          </Panel>
+        }
+        railLabel="Assignment resources and rubric"
+        rail={
+          sourceMaterials || criteria.length ? (
+            <Stack>
+              {sourceMaterials}
+              {!!criteria.length && (
+                <Panel title="Rubric">
+                  <Stack>
+                    {criteria.map((criterion) => (
+                      <Stack key={criterion.id} gap="compact">
+                        <Inline justify="between" align="start">
+                          <Typography weight="strong">{criterion.label}</Typography>
+                          <Typography>{criterion.maxPoints} points</Typography>
+                        </Inline>
+                        <Typography as="p" variant="caption" tone="muted">
+                          {criterion.description}
+                        </Typography>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </Panel>
+              )}
+            </Stack>
+          ) : undefined
+        }
+      />
       {staff && record.state === "draft" && (
         <AssignmentAuthor key={record.revision} record={record} records={records} onSave={update} drafts={drafts} />
       )}
@@ -284,15 +318,17 @@ export function AssignmentDetail({
                     />
                   </Field>
                   <DraftFeedback drafts={drafts} draftKey={responseKey} />
-                  <Button
-                    disabled={!response.trim() || drafts.storageFailed}
-                    onClick={() => {
-                      const next = submitAssignment(records, record.id, response, "alex", ["alex"], attempt);
-                      if (next !== records) update(next, responseKey);
-                    }}
-                  >
-                    {submission.revisionRequest ? "Submit revised assignment" : "Submit assignment"}
-                  </Button>
+                  <ActionFooter layout="inline">
+                    <Button
+                      disabled={!response.trim() || drafts.storageFailed}
+                      onClick={() => {
+                        const next = submitAssignment(records, record.id, response, "alex", ["alex"], attempt);
+                        if (next !== records) update(next, responseKey);
+                      }}
+                    >
+                      {submission.revisionRequest ? "Submit revised assignment" : "Submit assignment"}
+                    </Button>
+                  </ActionFooter>
                 </>
               )}
             </Stack>

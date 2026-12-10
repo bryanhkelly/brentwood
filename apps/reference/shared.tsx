@@ -29,6 +29,8 @@ import {
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { AssignmentAuthor, AssignmentDetail } from "./assignment-workflow";
+import { AssignmentSourceMaterials } from "./resources";
+import { assignmentSourceLessons } from "../../src/reference/fixtures/pilot-teaching";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { assessmentTitle } from "./assessment-state";
 import { DailyAttendanceExperience } from "./daily-attendance";
@@ -277,6 +279,8 @@ export function SharedExperience({
     return (
       <LearnerWorkPage
         view={kind}
+        detailTitle={assignment?.title}
+        context={assignment ? pilotClass.title : undefined}
         state={
           !permitted || (assignmentId && !assignment)
             ? { kind: "restricted", message: "This assignment is unavailable in your workspace." }
@@ -331,6 +335,15 @@ export function SharedExperience({
               drafts={drafts}
               learners={enrolledPeople(state)}
               initialLearner={assignmentLearnerId}
+              sourceMaterials={
+                (persona === "dashboard" || staff) && assignmentSourceLessons[assignment.id]?.length ? (
+                  <AssignmentSourceMaterials
+                    state={state}
+                    assignmentId={assignment.id}
+                    openLessonAllowed={persona === "dashboard"}
+                  />
+                ) : undefined
+              }
               update={(assignments, clearDraft) =>
                 update({ ...state, assignments, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) })
               }

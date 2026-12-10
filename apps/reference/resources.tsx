@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   Button,
+  DisclosureSection,
+  Link,
   Field,
   Input,
   Notice,
@@ -11,7 +13,9 @@ import {
   Textarea,
   Typography,
 } from "@becomuna/brentwood";
-import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { assignmentSourceLessons } from "../../src/reference/fixtures/pilot-teaching";
+import { classPath } from "./routes";
 import {
   beginResourceUpload,
   resolveResourceUpload,
@@ -26,20 +30,79 @@ import {
 } from "./resource-state";
 import type { PilotState } from "./state";
 
-export function LearnerResources({ state, lesson }: { state: PilotState; lesson: string }) {
+export function LearnerResources({
+  state,
+  lesson,
+  compact = false,
+}: {
+  state: PilotState;
+  lesson: string;
+  compact?: boolean;
+}) {
   const rows = lessonResources(state.resources, lesson);
   return (
-    <Stack gap="relaxed">
+    <Stack gap={compact ? "compact" : "relaxed"}>
       {rows.length ? (
-        rows.map((row) => (
-          <Panel key={row.id} title={row.title} description={"Pinned revision " + row.revision}>
-            <Typography as="p">{row.body}</Typography>
-          </Panel>
-        ))
+        rows.map((row) =>
+          compact ? (
+            <DisclosureSection
+              key={row.id}
+              title={row.title}
+              description={"Pinned revision " + row.revision}
+              headingLevel="h4"
+            >
+              <Typography as="p">{row.body}</Typography>
+            </DisclosureSection>
+          ) : (
+            <Panel key={row.id} title={row.title} description={"Pinned revision " + row.revision}>
+              <Typography as="p">{row.body}</Typography>
+            </Panel>
+          ),
+        )
       ) : (
         <Notice>No resources have been attached to this lesson.</Notice>
       )}
     </Stack>
+  );
+}
+
+/** Existing lesson-resource reader, composed for assignment context; no second resource store or viewer. */
+export function AssignmentSourceMaterials({
+  state,
+  assignmentId,
+  openLessonAllowed,
+}: {
+  state: PilotState;
+  assignmentId: string;
+  openLessonAllowed: boolean;
+}) {
+  const lessons = (assignmentSourceLessons[assignmentId] ?? []).flatMap((id) =>
+    pilotLessons.filter((lesson) => lesson.id === id),
+  );
+  if (!lessons.length) return null;
+  return (
+    <Panel title="Source materials">
+      <Stack>
+        {lessons.map((lesson) => (
+          <Stack key={lesson.id} gap="compact">
+            <Typography as="h3" variant="subheading">
+              {openLessonAllowed ? (
+                <Link
+                  variant="standalone"
+                  href={"#" + classPath(pilotClass.id, { lesson: lesson.id, tab: "resources" })}
+                  aria-label={"Open " + lesson.title + " resources"}
+                >
+                  {lesson.title}
+                </Link>
+              ) : (
+                lesson.title
+              )}
+            </Typography>
+            <LearnerResources state={state} lesson={lesson.id} compact />
+          </Stack>
+        ))}
+      </Stack>
+    </Panel>
   );
 }
 

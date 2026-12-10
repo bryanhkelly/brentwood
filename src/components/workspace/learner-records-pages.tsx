@@ -67,6 +67,8 @@ export type LearnerWorkPageProps = CommonProps & {
   classHref?: (id: string) => string | undefined;
   context?: string;
   detail?: ReactNode;
+  /** The authorized record title selects a focused detail, rather than repeating the collection below it. */
+  detailTitle?: string;
 };
 
 export type LearnerRecordsPageProps = CommonProps & {
@@ -124,6 +126,7 @@ export function LearnerWorkPage({
   classHref,
   context,
   detail,
+  detailTitle,
   summary,
   navigation,
   filters,
@@ -135,6 +138,17 @@ export function LearnerWorkPage({
   const titleId = useId();
   const title = view === "assignments" ? "Assignments" : "Released grades";
   const rows = state.kind === "ready" ? state.rows : [];
+  if (state.kind === "ready" && detailTitle && detail) {
+    return (
+      <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+        <Stack>
+          {navigation}
+          <PageHeader title={detailTitle} titleId={titleId} subtitle={context} />
+          {detail}
+        </Stack>
+      </PageFrame>
+    );
+  }
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       <PageHeader
