@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { cn } from "../../lib/utils";
+import { compactControlHeight, comfortableControlHeight } from "./control-styles";
 
 export type SegmentedOption = { value: string; label: string; disabled?: boolean };
 
@@ -53,8 +54,9 @@ export function SegmentedControl({
               data-type={size === "compact" ? "caption" : "label"}
               data-weight="medium"
               className={cn(
-                "v7-type flex min-h-11 cursor-pointer items-center justify-center px-4 text-muted-foreground transition-colors [overflow-wrap:anywhere]",
-                size === "compact" && "min-h-9 px-3",
+                "v7-type flex cursor-pointer items-center justify-center text-muted-foreground transition-colors [overflow-wrap:anywhere]",
+                size === "compact" ? compactControlHeight : comfortableControlHeight,
+                size === "compact" ? "px-3" : "px-4",
                 "hover:bg-muted hover:text-foreground",
                 "peer-checked:bg-selection-surface peer-checked:text-selection peer-checked:shadow-[inset_0_-2px_0_var(--selection)]",
                 "v7-segment-focus",

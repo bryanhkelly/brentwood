@@ -202,7 +202,20 @@ export const Segmented: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const group = canvas.getByRole("group", { name: "Calendar view" });
-    await expect(within(group).getByRole("radio", { name: "Week" })).toBeChecked();
+    const week = within(group).getByRole("radio", { name: "Week" });
+    await expect(week).toBeChecked();
+    const surface = within(group).getByText("Week");
+    const probe = document.createElement("span");
+    probe.style.minHeight = "var(--control-height-comfortable)";
+    group.append(probe);
+    try {
+      await expect(getComputedStyle(surface).minHeight).toBe(getComputedStyle(probe).minHeight);
+      await expect(surface.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+        parseFloat(getComputedStyle(probe).minHeight),
+      );
+    } finally {
+      probe.remove();
+    }
     await userEvent.click(within(group).getByText("Month"));
     await expect(canvas.getByText("Showing: month")).toBeVisible();
     // Native radios: arrow keys move the selection within one Tab stop.

@@ -148,7 +148,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             // A native anchor without href cannot navigate through the context menu,
             // middle click or browser shortcuts. Preserve its accessible link role.
             ...(child.type === "a" ? { href: undefined, role: "link" as const } : {}),
-            tabIndex: hardInactive ? -1 : child.props.tabIndex ?? props.tabIndex ?? 0,
+            tabIndex: hardInactive ? -1 : (child.props.tabIndex ?? props.tabIndex ?? 0),
             "aria-disabled": true,
             "aria-busy": loading || normalizedChild.props["aria-busy"] || props["aria-busy"] || undefined,
             onClickCapture: preventActivation,
