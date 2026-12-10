@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { auditFoundationSource } from "../scripts/audit-foundation-consumers.mjs";
+import { auditFoundationSource, auditFoundationStylesheet } from "../scripts/audit-foundation-consumers.mjs";
 const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 // Verify only explicit semantic color contracts; this is not a source styling scanner.
 const hexTokens = (block) =>
@@ -246,6 +246,45 @@ test("audit recovers computed classes and inspects statically known spread props
   assert.deepEqual(values("spread-data-only"), ["data"]);
   assert.equal(values("native-semantic-owned").length, 2);
   assert.equal(values("unresolved-class-expression").length, 1);
+});
+
+test("audit does not resolve shadowed aliases and recognizes inline shorthand properties", () => {
+  const fixture = `
+    const classes = "font-bold";
+    function View(classes) {
+      const fontSize = 12;
+      const height = 64;
+      return <Typography className={classes} style={{ fontSize, height }} />;
+    }
+  `;
+  const findings = auditFoundationSource(fixture);
+  assert.equal(findings.filter((finding) => finding.kind === "unresolved-class-expression").length, 1);
+  assert.deepEqual(
+    findings.filter((finding) => finding.kind === "typography-override").map((finding) => finding.value),
+    ["fontSize"],
+  );
+  assert.equal(findings.filter((finding) => finding.kind === "unresolved-inline-style").length, 0);
+});
+
+test("authored CSS inventory includes semantic declarations without treating comments as rules", () => {
+  const findings = auditFoundationStylesheet(`
+    /* font-size: 99px; */
+    :root { --space-standard: 1rem; }
+    .sample {
+      font-size: var(--type-body-size);
+      gap: 12px;
+      padding-inline: var(--space-standard);
+    }
+  `);
+  assert.deepEqual(
+    findings.map((finding) => [finding.kind, finding.property, finding.value]),
+    [
+      ["css-token-definition", "--space-standard", "1rem"],
+      ["css-typography-declaration", "font-size", "var(--type-body-size)"],
+      ["css-spacing-declaration", "gap", "12px"],
+      ["css-spacing-declaration", "padding-inline", "var(--space-standard)"],
+    ],
+  );
 });
 
 test("canonical typography and layout consumers cannot override their presentation contracts", () => {

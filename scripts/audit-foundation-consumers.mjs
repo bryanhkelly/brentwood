@@ -149,13 +149,35 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const findings = [];
   const bindings = new Map();
-  // File-local const aliases only. Multiple declarations remain unresolved; no cross-file guessing.
+  // Do not resolve a name if another lexical declaration could shadow it. This is
+  // deliberately conservative; it is not a full cross-file type checker.
+  function bind(name, initializer) {
+    if (!name) return;
+    if (ts.isIdentifier(name)) {
+      const values = bindings.get(name.text) ?? [];
+      values.push(initializer);
+      bindings.set(name.text, values);
+    } else if (ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)) {
+      for (const element of name.elements) {
+        if (ts.isBindingElement(element)) bind(element.name, undefined);
+      }
+    }
+  }
   function collect(node) {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+    if (ts.isVariableDeclaration(node)) {
       const isConst = (node.parent.flags & ts.NodeFlags.Const) !== 0;
-      const values = bindings.get(node.name.text) ?? [];
-      values.push(isConst ? node.initializer : undefined);
-      bindings.set(node.name.text, values);
+      bind(node.name, isConst ? node.initializer : undefined);
+    } else if (
+      ts.isParameter(node) ||
+      ts.isFunctionDeclaration(node) ||
+      ts.isFunctionExpression(node) ||
+      ts.isClassDeclaration(node) ||
+      ts.isClassExpression(node) ||
+      ts.isImportSpecifier(node) ||
+      ts.isImportClause(node) ||
+      ts.isNamespaceImport(node)
+    ) {
+      bind(node.name, undefined);
     }
     ts.forEachChild(node, collect);
   }
@@ -219,7 +241,10 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
         if (!style) continue;
         if (ts.isObjectLiteralExpression(style)) {
           for (const property of style.properties) {
-            if (!ts.isPropertyAssignment(property) || ts.isComputedPropertyName(property.name)) {
+            if (
+              (!ts.isPropertyAssignment(property) && !ts.isShorthandPropertyAssignment(property)) ||
+              ts.isComputedPropertyName(property.name)
+            ) {
               add("unresolved-inline-style", property.getText(ast));
               continue;
             }
@@ -259,6 +284,30 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
   return findings;
 }
 
+// The authored CSS inventory is intentionally separate from TSX counts. It reports
+// declarations for review, including canonical owner rules; it does not infer cascade
+// or classify a hardcoded value as a defect solely because it is a literal.
+export function auditFoundationStylesheet(source, file = "fixture.css") {
+  const findings = [];
+  const masked = source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
+  const properties =
+    /(?:^|[;{\n])\s*((?:--(?:type-|space-|text-|font-|control-height-|table-cell-|layout-gap)[\w-]*)|(?:font(?:-[\w-]+)?|line-height|letter-spacing|(?:row-|column-)?gap|padding(?:-[\w-]+)?|margin(?:-[\w-]+)?))\s*:\s*([^;{}]+)(?=;|})/g;
+  for (const match of masked.matchAll(properties)) {
+    const property = match[1];
+    const value = match[2].trim();
+    const offset = match.index + match[0].indexOf(property);
+    const line = masked.slice(0, offset).split("\n").length;
+    const token = property.startsWith("--");
+    const kind = token
+      ? "css-token-definition"
+      : /^(?:font|line-height|letter-spacing)/.test(property)
+        ? "css-typography-declaration"
+        : "css-spacing-declaration";
+    findings.push({ file, line, kind, property, value, owner: "FOUNDATIONS / component owner" });
+  }
+  return findings;
+}
+
 export function auditFoundationRepository(root = process.cwd()) {
   const scopes = ["src/components", "src/reference/fixtures", "apps/reference"];
   const files = [];
@@ -275,6 +324,15 @@ export function auditFoundationRepository(root = process.cwd()) {
   }
   const counts = {};
   for (const item of findings) counts[item.kind] = (counts[item.kind] ?? 0) + 1;
+  const stylesheetFiles = readdirSync(resolve(root, "src"), { recursive: true })
+    .map((entry) => "src/" + String(entry).replaceAll("\\", "/"))
+    .filter((file) => file.endsWith(".css"))
+    .sort();
+  const stylesheetFindings = stylesheetFiles.flatMap((file) =>
+    auditFoundationStylesheet(readFileSync(resolve(root, file), "utf8"), file),
+  );
+  const stylesheetCounts = {};
+  for (const item of stylesheetFindings) stylesheetCounts[item.kind] = (stylesheetCounts[item.kind] ?? 0) + 1;
   return {
     revision:
       process.env.PROVENANCE_REVISION ??
@@ -282,11 +340,13 @@ export function auditFoundationRepository(root = process.cwd()) {
     files,
     counts,
     findings,
+    stylesheets: { files: stylesheetFiles, counts: stylesheetCounts, findings: stylesheetFindings },
     limitations: [
       "Source candidates are not verified visual defects. Native HTML and owner-specific geometry may be legitimate.",
       "Computed values, unresolved JSX spreads, external bindings and CSS cascade require additional review.",
       "Spread-data-only and native-semantic-owned are source-evidenced dispositions, not independent visual acceptance.",
-      "Stories, tests, CSS rules and downstream package consumers are not included in this TSX inventory.",
+      "Stories, tests and downstream package consumers are not included in this TSX inventory.",
+      "The separate authored src CSS declaration inventory is lexical, not a CSS parser or computed cascade analysis.",
       "Zero candidates is not integrated or independent acceptance.",
     ],
   };
@@ -298,4 +358,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   writeFileSync("artifacts/foundation-consumers.json", JSON.stringify(report, null, 2) + "\n");
   console.log("Foundation consumer audit:", report.revision, report.files.length, "files");
   console.log(JSON.stringify(report.counts, null, 2));
+  console.log("Authored stylesheet inventory:", report.stylesheets.files.length, "files");
+  console.log(JSON.stringify(report.stylesheets.counts, null, 2));
 }
