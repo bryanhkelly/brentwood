@@ -14,7 +14,10 @@ function EmptyState({ title, description, kind = "records", actions, className }
   return (
     <div
       data-empty-kind={kind}
-      className={cn("min-w-0 border border-border border-dashed bg-muted/20 p-[var(--space-relaxed)] [overflow-wrap:anywhere]", className)}
+      className={cn(
+        "min-w-0 border border-border border-dashed bg-muted/20 p-[var(--space-relaxed)] [overflow-wrap:anywhere]",
+        className,
+      )}
     >
       <Typography as="div" variant="subheading">
         {title ?? (kind === "matches" ? "No matching records" : "No records yet")}

@@ -2218,6 +2218,9 @@ try {
   await page.getByRole("button", { name: "Approve after-school placement" }).click();
   await page.getByRole("tab", { name: "Placements", exact: true }).click();
   await page.getByText("After-School Learning", { exact: true }).first().waitFor();
+  // My Learning is persona-neutral: establish the learner workspace after registrar approval.
+  await page.goto(origin + "/#/");
+  await page.getByRole("main").waitFor();
   await page.goto(origin + "/#/learning");
   await page.getByRole("button", { name: "Open class After-School Learning" }).click();
   await page.getByRole("heading", { name: "After-School Learning", exact: true, level: 1 }).waitFor();
@@ -2249,6 +2252,8 @@ try {
     await page.getByRole("tab", { name: "Placements", exact: true }).click();
     await page.getByText(title, { exact: true }).first().waitFor();
     await page.reload();
+    await page.goto(origin + "/#/");
+    await page.getByRole("main").waitFor();
     await page.goto(origin + "/#/learning");
     await page.getByRole("button", { name: "Open class " + title }).waitFor();
   }
