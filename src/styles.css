@@ -233,6 +233,7 @@
      quiet zone, and credential motifs are artwork. Every theme repeats these values explicitly. */
   --media-scrim: #000000;
   --on-media: #ffffff;
+  --media-panel: #101d39;
   --code-surface: #ffffff;
   --credential-finance-base: #14554c;
   --credential-finance-shade: #103e38;
@@ -385,6 +386,7 @@
     --ink-soft: #a6b3c7;
     --media-scrim: #000000;
     --on-media: #ffffff;
+    --media-panel: #101d39;
     --code-surface: #ffffff;
     --credential-finance-base: #14554c;
     --credential-finance-shade: #103e38;
@@ -521,6 +523,7 @@
     --ink-soft: #a6b3c7;
     --media-scrim: #000000;
     --on-media: #ffffff;
+    --media-panel: #101d39;
     --code-surface: #ffffff;
     --credential-finance-base: #14554c;
     --credential-finance-shade: #103e38;
@@ -658,6 +661,7 @@
   --ink-soft: #52627c;
   --media-scrim: #000000;
   --on-media: #ffffff;
+  --media-panel: #101d39;
   --code-surface: #ffffff;
   --credential-finance-base: #14554c;
   --credential-finance-shade: #103e38;
@@ -1061,6 +1065,11 @@ body {
 /* Media surfaces: text and controls drawn over imagery or video, the same in every theme. */
 .can-media-surface {
   background: var(--media-scrim);
+  color: var(--on-media);
+}
+/* A media link without an image keeps the brand navy in every theme. */
+.can-media-panel {
+  background: var(--media-panel);
   color: var(--on-media);
 }
 .can-media-scrim {

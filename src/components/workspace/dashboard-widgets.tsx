@@ -271,7 +271,7 @@ export function DashboardMediaTile({
       className={cn(
         cardSurfaceClass("interactive"),
         cardSpacing.md,
-        "can-media-surface group relative isolate flex min-h-40 flex-col justify-end overflow-hidden v7-focus-boundary",
+        "can-media-panel group relative isolate flex min-h-40 flex-col justify-end overflow-hidden v7-focus-boundary",
       )}
     >
       {imageSrc && (
