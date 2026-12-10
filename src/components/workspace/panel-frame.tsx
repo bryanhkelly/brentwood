@@ -39,8 +39,8 @@ export function PanelFrame({
     >
       <header
         className={cn(
-          "flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-border/70 px-3 py-3 sm:gap-3 sm:px-5 sm:py-4",
-          !dashboard && "sm:py-5",
+          "flex min-w-0 flex-wrap items-center justify-between gap-[var(--space-compact)] border-b border-border/70 p-[var(--space-standard)] sm:gap-[var(--space-standard)]",
+          !dashboard && "sm:py-[var(--space-relaxed)]",
         )}
       >
         <div className="min-w-0 [overflow-wrap:anywhere]">
@@ -53,9 +53,13 @@ export function PanelFrame({
             </Typography>
           )}
         </div>
-        {actions && <Inline className={dashboard ? "max-w-full text-sm" : "max-w-full"}>{actions}</Inline>}
+        {actions && <Inline className="max-w-full">{actions}</Inline>}
       </header>
-      <div className={dashboard ? "min-w-0 p-3 sm:p-5" : "min-w-0 p-3 sm:p-6"}>{children}</div>
+      <div
+        className={cn("min-w-0 p-[var(--space-standard)]", !dashboard && "sm:p-[var(--space-relaxed)]")}
+      >
+        {children}
+      </div>
     </section>
   );
 }

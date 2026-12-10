@@ -38,15 +38,15 @@ export function ReportHeatmap({spec,measureContext,interaction,presentation="int
  const focusedRow=rows.find(r=>r.id===controls?.selected?.rowId);
  const focusedColumn=columns.find(c=>c.id===controls?.selected?.columnId);
  return <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel}>
-  <div className="min-w-0 space-y-4">
+  <div className="min-w-0 space-y-[var(--space-standard)]">
    {!valid?<Notice tone="attention">Invalid or unbounded heatmap data. Use the source report.</Notice>:!columns.length||!rows.length?<EmptyState title="No heatmap observations" description="No rows or columns were supplied."/>:<>
-    <p className="text-xs text-muted-foreground">{colorScale.basis} · Fixed bands · Columns: {spec.columnLabel}</p>
-    <ul aria-label="Heatmap value bands" className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-     {labels.map((label,i)=><li key={i} className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-4 shrink-0 border border-border" style={{background:colors[i]}}/>{label}</li>)}
-     <li className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-4 shrink-0 border border-border" style={{background:missingPaint}}/>Not reported</li>
+    <p data-type="caption" data-tone="muted" className="v7-type">{colorScale.basis} · Fixed bands · Columns: {spec.columnLabel}</p>
+    <ul aria-label="Heatmap value bands" data-type="caption" className="v7-type flex flex-wrap gap-x-[var(--space-standard)] gap-y-[var(--space-compact)]">
+     {labels.map((label,i)=><li key={i} className="inline-flex items-center gap-[var(--space-compact)]"><span aria-hidden="true" className="size-4 shrink-0 border border-border" style={{background:colors[i]}}/>{label}</li>)}
+     <li className="inline-flex items-center gap-[var(--space-compact)]"><span aria-hidden="true" className="size-4 shrink-0 border border-border" style={{background:missingPaint}}/>Not reported</li>
     </ul>
-    {controls&&<div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-     <p role="status" className="text-xs text-muted-foreground">{controls.selected?(focusedRow&&focusedColumn?"Focused cell: "+focusedRow.label+" · "+focusedColumn.label:"Focused cell is unavailable in this view."):"No cell focused. Select an observation to explore its scope."}</p>
+    {controls&&<div className="flex flex-wrap items-center justify-between gap-[var(--space-compact)] print:hidden">
+     <p role="status" data-type="caption" data-tone="muted" className="v7-type">{controls.selected?(focusedRow&&focusedColumn?"Focused cell: "+focusedRow.label+" · "+focusedColumn.label:"Focused cell is unavailable in this view."):"No cell focused. Select an observation to explore its scope."}</p>
      {controls.selected&&<Button type="button" variant="outline" size="sm" onClick={()=>controls.onSelectionChange(null)}>Clear cell focus</Button>}
     </div>}
     <Table aria-label={label} scrollLabel={label+" scroll area"} freezeRowHeader density="compact" className="print:text-xs">

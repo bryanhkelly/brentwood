@@ -19,12 +19,12 @@ class PlotBoundary extends Component<{children:ReactNode},{failed:boolean}>{
   render(){return this.state.failed?<Notice tone="attention">Chart unavailable. Exact values are below.</Notice>:this.props.children;}
 }
 function SeriesLabel({label,index}:{label:string;index:number}){
-  return <span className="inline-flex items-center gap-2 break-words [overflow-wrap:anywhere]"><ReportSeriesMark index={index}/>{label}</span>;
+  return <span className="inline-flex items-center gap-[var(--space-compact)] break-words [overflow-wrap:anywhere]"><ReportSeriesMark index={index}/>{label}</span>;
 }
 function TrendLegend({spec}:{spec:Extract<ReportChartSpec,{kind:"trend"}>}){
   const series=[{id:"primary",label:spec.valueLabel},...(spec.comparisonSeries??[])];
-  return <ul aria-label="Trend series" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-    {series.map((s,i)=><li key={s.id} className="inline-flex min-w-0 items-center gap-2">
+  return <ul aria-label="Trend series" data-type="caption" data-tone="muted" className="v7-type flex flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
+    {series.map((s,i)=><li key={s.id} className="inline-flex min-w-0 items-center gap-[var(--space-compact)]">
       <svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="shrink-0">
         <path d="M1 6H25" stroke={reportSeriesColors[reportSeriesSlot(spec,s.id,i)]} strokeWidth="2" strokeDasharray={i===0?undefined:["6 3","2 3","8 3 2 3"][reportSeriesSlot(spec,s.id,i)-1]}/>
       </svg><span className="break-words [overflow-wrap:anywhere]">{s.label}</span></li>)}
@@ -42,7 +42,7 @@ function ReportRowActions({id,label,interaction}:{id:string;label:string;interac
   const selected=interaction.selectedId===id;
   const permitted=!interaction.selectableIds||interaction.selectableIds.includes(id);
   return <TableCell className="print:hidden">
-    {permitted&&<div className="flex flex-wrap items-center gap-2">
+    {permitted&&<div className="flex flex-wrap items-center gap-[var(--space-compact)]">
       <Button type="button" size="sm" variant={selected?"secondary":"outline"} aria-pressed={selected} aria-label={"Focus "+label}
         onClick={()=>interaction.onSelectionChange(selected?null:id)}>Focus</Button>
       {interaction.onInvestigate&&<Button type="button" size="sm" variant="ghost" aria-label={"Investigate "+label} onClick={()=>interaction.onInvestigate?.(id)}>Investigate</Button>}
@@ -75,7 +75,7 @@ function ReportExactValues({spec,interaction}:{spec:ReportChartSpec;interaction?
         {spec.series.map((s,i)=><TableHead key={s.id} scope="col" className="text-right"><SeriesLabel label={s.label} index={reportSeriesSlot(spec,s.id,i)}/></TableHead>)}
         <TableHead scope="col" className="text-right">Total</TableHead>{interaction&&<TableHead scope="col" className="print:hidden">Actions</TableHead>}</TableRow></TableHeader>
       <TableBody>{spec.rows.map(row=><TableRow key={row.id}><TableRowHead className="break-words [overflow-wrap:anywhere]">{row.label}</TableRowHead>
-        {row.values.map((v,i)=><TableCell key={spec.series[i]!.id} className="text-right tabular-nums">{formatReportChartValue(v,spec.format,formatting)}{spec.normalization==="share"&&<span className="block text-xs text-muted-foreground">{row.total>0?formatReportChartValue(reportPartitionShare(v,row.total),"percent",formatting)+" share":"Share unavailable"}</span>}</TableCell>)}
+        {row.values.map((v,i)=><TableCell key={spec.series[i]!.id} className="text-right tabular-nums">{formatReportChartValue(v,spec.format,formatting)}{spec.normalization==="share"&&<span data-type="caption" data-tone="muted" className="v7-type block">{row.total>0?formatReportChartValue(reportPartitionShare(v,row.total),"percent",formatting)+" share":"Share unavailable"}</span>}</TableCell>)}
         <TableCell className="text-right tabular-nums">{formatReportChartValue(row.total,spec.format,formatting)}</TableCell>{interaction&&<ReportRowActions id={row.id} label={row.label} interaction={interaction}/>}</TableRow>)}</TableBody>
     </Table>;
   }
@@ -143,29 +143,29 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
   const compactZero=compact&&hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0)&&spec.kind!=="scatter";
   return <div data-report-chart={spec.kind} className="min-w-0">
     <DashboardPanel title={spec.title} description={spec.description} headingLevel={headingLevel} action={presentation==="interactive"?headerAction:undefined}>
-      <div className={compact?"min-w-0 space-y-3":"min-w-0 space-y-4"}>
+      <div className={compact?"min-w-0 space-y-[var(--space-compact)]":"min-w-0 space-y-[var(--space-standard)]"}>
         {!valid?<Notice tone="attention">{consistentUnit?"Invalid or unbounded chart data. Use the source report.":"Chart unit does not match measure context. Use the source report."}</Notice>:<>
-          {controls&&(!compact||controls.selectedId!==null)&&<div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-            <p role="status" className="text-xs text-muted-foreground">{focused?"Focused category: "+focused.label:controls.selectedId?"Focused category is unavailable in this view.":"No category focused. Select a category in the exact values to explore it."}</p>
+          {controls&&(!compact||controls.selectedId!==null)&&<div className="flex flex-wrap items-center justify-between gap-[var(--space-compact)] print:hidden">
+            <p role="status" data-type="caption" data-tone="muted" className="v7-type">{focused?"Focused category: "+focused.label:controls.selectedId?"Focused category is unavailable in this view.":"No category focused. Select a category in the exact values to explore it."}</p>
             {controls.selectedId!==null&&<Button type="button" variant="outline" size="sm" onClick={()=>controls.onSelectionChange(null)}>Clear focus</Button>}
           </div>}
-          {spec.kind==="scatter"&&<p className="text-xs text-muted-foreground">Horizontal axis: {spec.xLabel}. Vertical axis: {spec.valueLabel}. Only complete pairs are plotted; exact values retain incomplete observations. Association is not causation.</p>}
-          {spec.kind==="waterfall"&&<p className="text-xs text-muted-foreground">Opening and closing bars are totals. Intermediate bars show signed changes, not favorable or unfavorable performance.</p>}
-          {spec.kind==="comparison"&&spec.ranking&&<p className="text-xs text-muted-foreground">Ranked by {spec.valueLabel} ({spec.ranking==="ascending"?"lowest first":"highest first"}) among supplied categories. Equal values share a rank; unavailable values are unranked.</p>}
-          {observation?.trim()&&<p className="border-l-2 border-primary pl-3 text-sm leading-relaxed text-foreground">{observation}</p>}
-          {asOf&&<p className="text-xs text-muted-foreground">Evidence as of {asOf}</p>}
-          {spec.kind==="comparison"&&spec.tableDetail?.bars&&<p className="text-xs text-muted-foreground">Table bars share the disclosed numerical scale. Gaps and changes are actual minus reference, not an assessment of performance.</p>}
-          {spec.axisDomain&&<p className="text-xs text-muted-foreground">Shared axis: {formatReportChartValue(spec.axisDomain[0],spec.format,formatting)} to {formatReportChartValue(spec.axisDomain[1],spec.format,formatting)}.</p>}
-          {spec.axisMax!==undefined&&<p className="text-xs text-muted-foreground">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format,formatting)} to {formatReportChartValue(spec.axisMax,spec.format,formatting)}.</p>}
-          {"population" in spec&&<p className="text-xs text-muted-foreground">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format,formatting):""}</p>}
-          {spec.kind==="stacked"&&spec.normalization==="share"&&<p className="text-xs text-muted-foreground">Each nonempty category represents 100% of its own population. Empty populations have no share; exact source values and shares are listed below.</p>}
-          {!!references.length&&<ul aria-label="Chart references" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground">
-            {references.map(r=><li key={r.id} className="inline-flex items-center gap-2">
+          {spec.kind==="scatter"&&<p data-type="caption" data-tone="muted" className="v7-type">Horizontal axis: {spec.xLabel}. Vertical axis: {spec.valueLabel}. Only complete pairs are plotted; exact values retain incomplete observations. Association is not causation.</p>}
+          {spec.kind==="waterfall"&&<p data-type="caption" data-tone="muted" className="v7-type">Opening and closing bars are totals. Intermediate bars show signed changes, not favorable or unfavorable performance.</p>}
+          {spec.kind==="comparison"&&spec.ranking&&<p data-type="caption" data-tone="muted" className="v7-type">Ranked by {spec.valueLabel} ({spec.ranking==="ascending"?"lowest first":"highest first"}) among supplied categories. Equal values share a rank; unavailable values are unranked.</p>}
+          {observation?.trim()&&<p data-type="body" className="v7-type border-s-2 border-primary ps-[var(--space-standard)]">{observation}</p>}
+          {asOf&&<p data-type="caption" data-tone="muted" className="v7-type">Evidence as of {asOf}</p>}
+          {spec.kind==="comparison"&&spec.tableDetail?.bars&&<p data-type="caption" data-tone="muted" className="v7-type">Table bars share the disclosed numerical scale. Gaps and changes are actual minus reference, not an assessment of performance.</p>}
+          {spec.axisDomain&&<p data-type="caption" data-tone="muted" className="v7-type">Shared axis: {formatReportChartValue(spec.axisDomain[0],spec.format,formatting)} to {formatReportChartValue(spec.axisDomain[1],spec.format,formatting)}.</p>}
+          {spec.axisMax!==undefined&&<p data-type="caption" data-tone="muted" className="v7-type">{isSignedReportFormat(spec.format)?"Axis":"Shared axis"}: {formatReportChartValue(reportChartDomain(spec)[0],spec.format,formatting)} to {formatReportChartValue(spec.axisMax,spec.format,formatting)}.</p>}
+          {"population" in spec&&<p data-type="caption" data-tone="muted" className="v7-type">Population: {spec.population}{spec.kind==="distribution"?". Total: "+formatReportChartValue(spec.total,spec.format,formatting):""}</p>}
+          {spec.kind==="stacked"&&spec.normalization==="share"&&<p data-type="caption" data-tone="muted" className="v7-type">Each nonempty category represents 100% of its own population. Empty populations have no share; exact source values and shares are listed below.</p>}
+          {!!references.length&&<ul aria-label="Chart references" data-type="caption" className="v7-type flex flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
+            {references.map(r=><li key={r.id} className="inline-flex items-center gap-[var(--space-compact)]">
               <svg aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" className="shrink-0"><path d="M1 6H25" stroke={reportReferenceStyle[r.kind].stroke} strokeWidth="1.5" strokeDasharray={reportReferenceStyle[r.kind].dash}/></svg>
-              <span>{r.label}: <span className="font-semibold tabular-nums">{formatReportChartValue(r.value,spec.format,formatting)}</span></span>
+              <span>{r.label}: <span data-type="caption" data-weight="strong" className="v7-type tabular-nums">{formatReportChartValue(r.value,spec.format,formatting)}</span></span>
             </li>)}
           </ul>}
-          {(hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0))&&<p className="text-xs text-muted-foreground">{spec.kind==="scatter"?"All plotted vertical values are zero.":"All reported values are zero."}{spec.kind==="distribution"||spec.kind==="stacked"&&spec.normalization==="share"?" No population share is available.":""}</p>}
+          {(hasReportChartValues(spec)&&!hasNonzeroReportChartValues(spec)&&!references.some(r=>r.value!==0))&&<p data-type="caption" data-tone="muted" className="v7-type">{spec.kind==="scatter"?"All plotted vertical values are zero.":"All reported values are zero."}{spec.kind==="distribution"||spec.kind==="stacked"&&spec.normalization==="share"?" No population share is available.":""}</p>}
           {hasReportChartValues(spec)?<>
             {presentation==="interactive"&&visualization==="chart"&&compactComparison&&spec.kind==="comparison"&&!compactZero&&(()=>{
               const maximum=spec.axisMax??(spec.format==="percent"?100:Math.max(1,...spec.points.map(point=>point.value??0)));
@@ -189,14 +189,14 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
                     <ReportChartPlot spec={spec} focusedId={focused?.id} onSelect={controls ? (id) => {if(rows.some(row=>row.id===id)&&(!controls.selectableIds||controls.selectableIds.includes(id)))controls.onSelectionChange(controls.selectedId===id?null:id);}:undefined} prefix={plotPrefix} services={reportPlotServices(formatting)} tooltipContext={measureContext ? {scope:measureContext.scope,period:measureContext.period} : undefined}/>
                   </Suspense>
                 </PlotBoundary>
-                {!compact&&spec.kind!=="distribution"&&<p className="text-xs text-muted-foreground">Axis labels may be abbreviated. See full labels and values below.</p>}
+                {!compact&&spec.kind!=="distribution"&&<p data-type="caption" data-tone="muted" className="v7-type">Axis labels may be abbreviated. See full labels and values below.</p>}
               </>:null}
             </div>}
           </>:<EmptyState title="No reported values available" description="Unavailable evidence is not a measured zero." className="p-4"/>}
           {spec.kind==="trend"&&!!spec.milestones?.length&&<ol aria-label="Chart milestones" className="space-y-2 border-t border-border pt-3 text-sm">
             {spec.milestones.map((m,i)=><li key={m.id} className="flex min-w-0 gap-2">
               <span aria-hidden="true" className="shrink-0 font-semibold tabular-nums" style={{color:reportMilestoneStyle.stroke}}>{i+1}.</span>
-              <div className="min-w-0 break-words [overflow-wrap:anywhere]"><p className="font-medium">{spec.points.find(p=>p.id===m.pointId)?.label} · {m.label}</p>{m.detail&&<p className="text-xs text-muted-foreground">{m.detail}</p>}</div>
+              <div className="min-w-0 break-words [overflow-wrap:anywhere]"><p className="font-medium">{spec.points.find(p=>p.id===m.pointId)?.label} · {m.label}</p>{m.detail&&<p data-type="caption" data-tone="muted" className="v7-type">{m.detail}</p>}</div>
             </li>)}
           </ol>}
           {presentation==="interactive"&&visualization==="chart"&&exactValues==="disclosure"&&hasReportChartValues(spec)?

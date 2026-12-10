@@ -82,3 +82,7 @@ Preserved concurrent ACTIONS revision 08a727c (menu/toolbar command boundary). R
 ### Integrated checkpoint, 2026-12-10
 
 Run 48496350917 at 9ef0ebc recorded 1,052 open candidates and 68 source-evidenced dispositions across 248 files. No outstanding native semantic review or explicit canonical typography/spacing overrides were detected. Five browser matrix jobs passed. Reference reached system announcements after conference and academic journeys. My Learning is persona-neutral; explicitly restore and await learner context before asserting delivery, acknowledgment and withdrawal, preserving the guardian non-disclosure check. Exact formatting was independently applied in eb5c382; preserved concurrent ACTIONS db90413. Whole-library performance remains over budget; exact new revision verification and independent acceptance are outstanding.
+
+### Panel and analytical presentation migration
+
+Migrated the shared PanelFrame header/body spacing and chart/heatmap descriptive text, legends, observation text and action group spacing to existing density/typography contracts. Preserved semantic table and print styling, analytical colors, data-scale geometry, exact values, selection and disclosure behavior. No new public exports or tokens. Pending exact-revision CI and owner review.
