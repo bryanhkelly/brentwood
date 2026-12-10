@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode, type KeyboardEvent } from "react";
 import { cn } from "../../lib/utils";
 import { logicalArrowKey } from "../../lib/direction";
+import { RailLayout } from "./rail-layout";
 
 export type ContentTab = { id: string; label: string; content: ReactNode; guidanceId?: string };
 
@@ -106,8 +107,7 @@ export function ContentTabs({
         </div>
         {trailing}
       </div>
-      <div className={cn(sidebar && "grid min-w-0 gap-3 pt-3 lg:grid-cols-[13rem_minmax(0,1fr)]")}>
-        {sidebar}
+      <PanelArea sidebar={sidebar}>
         <div className="min-w-0">
           {tabs.map((tab, index) => (
             <div
@@ -123,7 +123,17 @@ export function ContentTabs({
             </div>
           ))}
         </div>
-      </div>
+      </PanelArea>
     </div>
+  );
+}
+
+/** A sidebar leads the panels as a navigation column; without one the panels are unwrapped. */
+function PanelArea({ sidebar, children }: { sidebar?: ReactNode; children: ReactNode }) {
+  if (!sidebar) return <>{children}</>;
+  return (
+    <RailLayout placement="start" rail={sidebar} className="pt-[var(--space-standard)]">
+      {children}
+    </RailLayout>
   );
 }

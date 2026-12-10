@@ -207,6 +207,9 @@
   --content-dashboard: 128rem;
   --workspace-rail-min: 17rem;
   --workspace-rail-max: 24rem;
+  /* Navigation column before workspace content (account sections, calendar sources). */
+  --workspace-nav-min: 13rem;
+  --workspace-nav-max: 16rem;
   --workspace-shortcut-min: 13rem;
   --eyebrow-color: var(--workspace-accent-ink);
   --workspace-accent: var(--primary);
@@ -1007,6 +1010,18 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), var(--workspace-rail-max));
   }
 }
+/* A navigation column leads the content once both have room; it is navigation, not a
+   supporting rail, so the stacked-rail preference does not move it. */
+@container workspace-rail (min-width: 48rem) {
+  .can-rail-grid[data-rail="true"][data-rail-placement="start"] {
+    grid-template-columns: minmax(var(--workspace-nav-min), 22%) minmax(0, 1fr);
+  }
+}
+@container workspace-rail (min-width: 72rem) {
+  .can-rail-grid[data-rail="true"][data-rail-placement="start"] {
+    grid-template-columns: minmax(var(--workspace-nav-min), var(--workspace-nav-max)) minmax(0, 1fr);
+  }
+}
 [data-dashboard-tasks] {
   scroll-margin-top: calc(var(--product-header-height, 0px) + 1rem);
 }
@@ -1014,7 +1029,7 @@ body {
   display: block;
 }
 /* A preference may move supporting content below, but never hide required content. */
-[data-workspace-rail="stacked"] :is(.can-dashboard-grid, .can-rail-grid)[data-rail="true"] {
+[data-workspace-rail="stacked"] :is(.can-dashboard-grid, .can-rail-grid[data-rail-placement="end"])[data-rail="true"] {
   grid-template-columns: minmax(0, 1fr);
 }
 [data-workspace-rail="stacked"] .can-rail-grid > :is([data-rail-sticky], [data-rail-divided]) {

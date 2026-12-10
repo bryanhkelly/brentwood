@@ -7,7 +7,7 @@ import { Typography } from "../ui/typography";
 
 /**
  * Layout Lab: the shared two-column geometry used by records, guided setup, workspace
- * shells, registration and class pages. Fixed-width frames stand in for the space a page
+ * shells, registration, class pages, account settings and tab sidebars. Fixed-width frames stand in for the space a page
  * gives the layout, so the container behavior is visible at any viewport.
  */
 const meta = {
@@ -42,10 +42,8 @@ function Frame({
   );
 }
 
-function Example({
-  label,
-  ...props
-}: Omit<ComponentProps<typeof RailLayout>, "children" | "railLabel"> & { label: string }) {
+type EndRailProps = Extract<ComponentProps<typeof RailLayout>, { railLabel: string }>;
+function Example({ label, ...props }: Omit<EndRailProps, "children" | "railLabel"> & { label: string }) {
   return (
     <RailLayout
       railLabel={label + " rail"}
@@ -53,6 +51,21 @@ function Example({
       {...props}
     >
       <Panel title={label + " primary content"}>The task or record the page exists for.</Panel>
+    </RailLayout>
+  );
+}
+
+function NavigationExample({ label }: { label: string }) {
+  return (
+    <RailLayout
+      placement="start"
+      rail={
+        <nav aria-label={label + " navigation"}>
+          <Panel title={label + " sections"}>Profile, security and notifications.</Panel>
+        </nav>
+      }
+    >
+      <Panel title={label + " section content"}>The selected section.</Panel>
     </RailLayout>
   );
 }
@@ -74,6 +87,15 @@ function Lab() {
       </Frame>
       <Frame name="Stacked preference" width="90rem" stacked>
         <Example label="Stacked" stickyRail dividedRail />
+      </Frame>
+      <Frame name="Narrow navigation" width="40rem">
+        <NavigationExample label="Narrow" />
+      </Frame>
+      <Frame name="Navigation column" width="56rem">
+        <NavigationExample label="Medium" />
+      </Frame>
+      <Frame name="Wide navigation" width="90rem" stacked>
+        <NavigationExample label="Wide" />
       </Frame>
     </div>
   );
@@ -127,5 +149,27 @@ export const RailGeometry: Story = {
     await expect(stacked.box.rail.top).toBeGreaterThanOrEqual(stacked.box.main.bottom);
     await expect(getComputedStyle(stacked.rail).position).toBe("static");
     await expect(getComputedStyle(stacked.rail).borderInlineStartWidth).toBe("0px");
+
+    // Navigation column: first in reading order, stacked above content when narrow, then beside
+    // it at the logical start within the navigation bounds. The stacked-rail preference does not move it.
+    const navigation = (name: string) => {
+      const frame = canvas.getByRole("region", { name });
+      const nav = frame.querySelector("nav")!;
+      const column = nav.parentElement!;
+      const content = column.nextElementSibling as HTMLElement;
+      return { frame, column, box: { nav: column.getBoundingClientRect(), content: content.getBoundingClientRect() } };
+    };
+    const narrowNav = navigation("Narrow navigation");
+    await expect(narrowNav.box.content.top).toBeGreaterThanOrEqual(narrowNav.box.nav.bottom);
+    for (const name of ["Navigation column", "Wide navigation"]) {
+      const item = navigation(name);
+      const navRtl = getComputedStyle(item.frame).direction === "rtl";
+      await expect(Math.round(item.box.nav.top)).toBe(Math.round(item.box.content.top));
+      await expect(
+        navRtl ? item.box.nav.left >= item.box.content.right : item.box.nav.right <= item.box.content.left,
+      ).toBe(true);
+      await expect(item.box.nav.width).toBeGreaterThanOrEqual(13 * rem - 1);
+      await expect(item.box.nav.width).toBeLessThanOrEqual(16 * rem + 1);
+    }
   },
 };

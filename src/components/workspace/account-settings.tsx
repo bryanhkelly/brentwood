@@ -4,6 +4,7 @@ import { Grid, Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { PersonCard } from "./record-layout";
+import { RailLayout } from "./rail-layout";
 
 /** Account navigation belongs inside the account experience, never in workspace navigation. */
 export function AccountPageNavigation({
@@ -209,10 +210,9 @@ export function AccountSettingsDirectory({
     </nav>
   );
   return (
-    <div className="grid min-w-0 items-start gap-[var(--space-relaxed)] lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-      {navigation}
-      <div className="min-w-0">{children}</div>
-    </div>
+    <RailLayout placement="start" rail={navigation} gap="relaxed">
+      {children}
+    </RailLayout>
   );
 }
 

@@ -19,6 +19,8 @@ const CORE_WORKSPACE_MODULES = new Set([
   "workspace/disclosure-section",
   "workspace/content-tabs",
   "workspace/selection-chip",
+  // Internal two-column geometry primitive used by core ContentTabs and pattern layouts.
+  "workspace/rail-layout",
   "workflow/recorded-time",
 ]);
 const PATTERN_UI_MODULES = new Set(["ui/structured-fields", "ui/unsaved-changes", "ui/form-error-summary"]);
@@ -79,6 +81,8 @@ const FOUNDATION_MODULES = new Set([
   "workspace/context-tray",
   "workspace/selection-card",
   "workspace/selection-chip",
+  // Internal two-column geometry primitive used by core ContentTabs and pattern layouts.
+  "workspace/rail-layout",
   "workspace/disclosure-section",
   "workspace/product-shell",
   "workspace/content-tabs",
