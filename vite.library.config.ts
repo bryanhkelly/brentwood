@@ -12,12 +12,24 @@ const externalPackages = [
   "tailwind-merge",
   "recharts",
 ];
+const layerEntries = ["core", "patterns", "domain", "analytics"];
 export default defineConfig({
   envDir: false,
   publicDir: false,
   plugins: [react(), tailwindcss()],
   build: {
-    lib: { entry: { index: "src/package-entry.ts" }, formats: ["es"], cssFileName: "styles" },
+    // The aggregate plus one entry point per layer; see docs/COMPONENT-API-STANDARD.md#7-layer-and-entry-point.
+    lib: {
+      entry: {
+        index: "src/package-entry.ts",
+        core: "src/entries/core.ts",
+        patterns: "src/entries/patterns.ts",
+        domain: "src/entries/domain.ts",
+        analytics: "src/entries/analytics.ts",
+      },
+      formats: ["es"],
+      cssFileName: "styles",
+    },
     rollupOptions: {
       external: (id) => externalPackages.some((name) => id === name || id.startsWith(name + "/")),
       // Components use hooks and browser APIs. React Server Component frameworks need
@@ -28,7 +40,12 @@ export default defineConfig({
         banner: '"use client";',
         preserveModules: true,
         preserveModulesRoot: "src",
-        entryFileNames: (chunk) => (chunk.name === "package-entry" ? "index.js" : "[name].js"),
+        entryFileNames: (chunk) =>
+          chunk.name === "package-entry"
+            ? "index.js"
+            : chunk.isEntry && layerEntries.includes(chunk.name)
+              ? "entries/[name].js"
+              : "[name].js",
       },
     },
   },

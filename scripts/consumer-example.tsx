@@ -1,25 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@becomuna/brentwood/styles.css";
+// Consumers import the layer entry points; the aggregate root is transitional.
+import { ProductIcon, Stack, Field, Input, Button, WorkspaceNotice, HelpPopover } from "@becomuna/brentwood/core";
 import {
   ProductShell,
   ProductContextSwitcher,
-  ProductIcon,
   PageFrame,
   PageHeader,
-  Stack,
-  Field,
-  Input,
   DirectoryTable,
   ContextTray,
   ActionFooter,
-  Button,
   StatusBadge,
-  WorkspaceNotice,
-  HelpPopover,
   type ProductContextState,
   type DirectoryColumn,
-} from "@becomuna/brentwood";
+} from "@becomuna/brentwood/patterns";
 type Row = { id: string; name: string; site: string };
 const columns: readonly DirectoryColumn<Row>[] = [{ id: "name", title: "Name", render: (row) => row.name }];
 const initial = [

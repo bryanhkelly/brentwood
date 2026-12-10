@@ -8,6 +8,14 @@ import { gzipSync } from "node:zlib";
 import { build } from "vite";
 
 const dist = fileURLToPath(new URL("../dist/index.js", import.meta.url));
+const entry = (name) => fileURLToPath(new URL("../dist/entries/" + name + ".js", import.meta.url));
+const aliases = [
+  { find: /^brentwood$/, replacement: dist },
+  ...["core", "patterns", "domain", "analytics"].map((name) => ({
+    find: "brentwood/" + name,
+    replacement: entry(name),
+  })),
+];
 
 export const budgets = [
   { name: "Button only", code: "export { Button } from 'brentwood';", maxGzip: 16_000 },
@@ -19,6 +27,13 @@ export const budgets = [
     maxGzip: 28_000,
   },
   { name: "Whole library", code: "export * from 'brentwood';", maxGzip: 150_000 },
+  // One entry per layer (docs/COMPONENT-API-STANDARD.md), each ~5% above its first measurement
+  // (2026-12-10: core 47.0, patterns 151.9, domain 64.6, analytics 59.8 kB) so growth is caught early.
+  // The whole-library limit above is unchanged.
+  { name: "Core entry", code: "export * from 'brentwood/core';", maxGzip: 49_500 },
+  { name: "Patterns entry", code: "export * from 'brentwood/patterns';", maxGzip: 160_000 },
+  { name: "Domain entry", code: "export * from 'brentwood/domain';", maxGzip: 68_000 },
+  { name: "Analytics entry", code: "export * from 'brentwood/analytics';", maxGzip: 63_000 },
 ];
 
 async function gzipSize(code) {
@@ -29,7 +44,7 @@ async function gzipSize(code) {
     const result = await build({
       configFile: false,
       logLevel: "silent",
-      resolve: { alias: { brentwood: dist } },
+      resolve: { alias: aliases },
       build: {
         write: false,
         minify: true,

@@ -69,6 +69,10 @@ assert.ok(tokens.color.background.$extensions["com.becomuna.brentwood"].modes.da
 const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@becomuna/brentwood/catalog.json"),"utf8"));
 assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
 assert.equal(catalog.status,"candidate");
+// Each layer entry point exports exactly its catalog members, and together they partition the aggregate.
+const layerApis=Object.fromEntries(await Promise.all(["core","patterns","domain","analytics"].map(async name=>["@becomuna/brentwood/"+name,await import("@becomuna/brentwood/"+name)])));
+for(const entry of catalog.exports.filter(entry=>entry.kind==="value"))assert.equal(layerApis[entry.entryPoint]?.[entry.name],api[entry.name],entry.name+" must be exported by "+entry.entryPoint);
+assert.equal(Object.values(layerApis).reduce((sum,layer)=>sum+Object.keys(layer).length,0),Object.keys(api).length,"Layer entry points must partition the aggregate");
 const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
 for(const [legacy,canonical] of Object.entries(LEGACY_NAMES)){
  const old=byName.get(legacy),next=byName.get(canonical);

@@ -75,6 +75,10 @@ const exports = checker
       source: file,
       kind: value ? "value" : "type",
       layer: layerOf(modulePath, symbol.name),
+      // The entry point follows the module, as in src/entries; the catalog layer may also use the name.
+      entryPoint:
+        "@becomuna/brentwood/" +
+        { core: "core", pattern: "patterns", domain: "domain", analytics: "analytics" }[layerOf(modulePath, "")],
       category: categoryOf(modulePath, preferredName),
       owner: layerOf(modulePath, symbol.name) === "analytics" ? "intelligence" : "shared-foundations",
       stability: stabilityOf(modulePath, symbol.name),

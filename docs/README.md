@@ -5,7 +5,7 @@ Start with [AGENTS.md](../AGENTS.md). Historical evidence does not constitute ac
 ## Permanent guidance
 
 - [Product presentation](product/README.md) and [canonical page catalog](product/page-catalog.json).
-- [Product page standard](engineering/PRODUCT-PAGE-STANDARD.md), [page archetypes](PAGE-ARCHETYPES.md), [component guidance](COMPONENT-GUIDANCE.md), [naming](COMPONENT-NAMING.md), [interaction contracts](INTERACTION-CONTRACTS.md) and [engineering governance](ENGINEERING-GOVERNANCE.md).
+- [Product page standard](engineering/PRODUCT-PAGE-STANDARD.md), [page archetypes](PAGE-ARCHETYPES.md), [component API review standard](COMPONENT-API-STANDARD.md), [component guidance](COMPONENT-GUIDANCE.md), [naming](COMPONENT-NAMING.md), [interaction contracts](INTERACTION-CONTRACTS.md) and [engineering governance](ENGINEERING-GOVERNANCE.md).
 - [Static reference application](../apps/reference/README.md): isolated, synthetic end-to-end presentation assembly; not a production integration.
 - [Application integration](APPLICATION-INTEGRATION.md), [analytics contract](ANALYTICS-CONTRACT.md), [developer guide](DEVELOPER-GUIDE.md) and [decisions](DECISIONS.md).
 

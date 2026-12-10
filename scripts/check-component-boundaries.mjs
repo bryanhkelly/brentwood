@@ -23,7 +23,13 @@ const graph = new Map();
 const edges = [];
 const violations = [];
 const addViolation = (from, to, reason) => violations.push({ from, to, reason });
-const barrel = new Set(["index.ts", "package-entry.ts"]);
+// Layer entry points, in dependency order. Each exports only modules of its own layer.
+export const entryPoints = { core: "core", pattern: "patterns", domain: "domain", analytics: "analytics" };
+const barrel = new Set([
+  "index.ts",
+  "package-entry.ts",
+  ...Object.values(entryPoints).map((name) => "entries/" + name + ".ts"),
+]);
 const allowed = {
   shared: new Set(["shared"]),
   core: new Set(["shared", "core"]),
@@ -212,6 +218,19 @@ for (const base of [root, referenceRoot]) {
     inspect(source);
   }
 }
+for (const [entryLayer, name] of Object.entries(entryPoints)) {
+  const entry = "entries/" + name + ".ts";
+  const text = readFileSync(path.join(root, entry), "utf8");
+  for (const [, specifier] of text.matchAll(/from\s+"([^"]+)"/g)) {
+    const target = relative(path.resolve(root, "entries", specifier)) + ".ts";
+    if (layer(target) !== entryLayer)
+      addViolation(entry, target, "The " + name + " entry point exports a module from the " + layer(target) + " layer");
+  }
+}
+const aggregate = readFileSync(path.join(root, "index.ts"), "utf8");
+for (const name of Object.values(entryPoints))
+  if (!aggregate.includes('"./entries/' + name + '"'))
+    addViolation("index.ts", "entries/" + name + ".ts", "The aggregate entry must re-export every layer entry point");
 mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/card-conformance.json", JSON.stringify(cardInventory, null, 2) + "\n");
 writeFileSync("artifacts/card-surface-candidates.json", JSON.stringify(cardCandidates, null, 2) + "\n");
