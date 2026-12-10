@@ -9,12 +9,15 @@ import { Inline } from "../ui/layout";
  */
 export function ActionFooter({
   children,
+  leading,
   layout = "form",
   sticky = false,
   mobilePersistent = false,
   className,
 }: {
   children: ReactNode;
+  /** Step navigation at inline-start; draft and forward commands remain trailing. */
+  leading?: ReactNode;
   layout?: "form" | "dialog" | "inline" | "step";
   /** Opt in for long forms; caller must verify focus is not obscured. */
   sticky?: boolean;
@@ -25,7 +28,7 @@ export function ActionFooter({
   return (
     <Inline
       gap="standard"
-      justify={layout === "step" ? "between" : "end"}
+      justify="end"
       data-action-footer={layout}
       data-mobile-persistent-action={mobilePersistent && layout !== "dialog" ? "" : undefined}
       data-form-actions={layout === "form" ? "" : undefined}
@@ -37,7 +40,7 @@ export function ActionFooter({
           : layout === "dialog"
             ? "mt-[var(--space-standard)]"
             : layout === "step"
-              ? "mt-[var(--space-standard)] border-t border-border/60 pt-[var(--space-standard)] [&>:last-child]:ms-auto"
+              ? "mt-[var(--space-standard)] border-t border-border/60 pt-[var(--space-standard)]"
               : "mt-[var(--space-compact)]",
         sticky &&
           layout !== "dialog" &&
@@ -45,7 +48,20 @@ export function ActionFooter({
         className,
       )}
     >
-      {children}
+      {layout === "step" ? (
+        <>
+          {leading && (
+            <Inline gap="standard" className="me-auto min-w-0" data-step-leading="">
+              {leading}
+            </Inline>
+          )}
+          <Inline gap="standard" justify="end" className="ms-auto min-w-0" data-step-actions="">
+            {children}
+          </Inline>
+        </>
+      ) : (
+        children
+      )}
     </Inline>
   );
 }

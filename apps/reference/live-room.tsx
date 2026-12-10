@@ -328,11 +328,7 @@ function RoomWorkspace({
           >
             <Stack>
               {people.map((person) => (
-                <Panel
-                  key={person.id}
-                  title={person.label}
-                  description={person.detail}
-                >
+                <Panel key={person.id} title={person.label} description={person.detail}>
                   <Stack gap="compact">
                     <Typography as="p" role="status">
                       Current presence:{" "}

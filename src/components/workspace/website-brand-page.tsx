@@ -384,10 +384,14 @@ export function WebsiteBrandPage({
             }}
           />
         )}
-        <ActionFooter layout="step">
-          <Button variant="outline" disabled={step === 0} onClick={() => changeStep(step - 1)}>
-            Back
-          </Button>
+        <ActionFooter
+          layout="step"
+          leading={
+            <Button variant="outline" disabled={step === 0} onClick={() => changeStep(step - 1)}>
+              Back
+            </Button>
+          }
+        >
           {step < steps.length - 1 && <Button onClick={() => changeStep(step + 1)}>Continue</Button>}
         </ActionFooter>
         {step === steps.length - 1 && publicationControls}

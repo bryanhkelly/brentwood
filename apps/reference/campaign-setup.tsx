@@ -234,13 +234,17 @@ export function CampaignSetup({
                 </Notice>
               </Stack>
             )}
-            <ActionFooter layout="step">
-              <Button
-                variant="outline"
-                onClick={() => (step === 0 ? go(routes.campaigns.path) : save({ step: String(step - 1) }))}
-              >
-                {step === 0 ? "Save and exit" : "Back"}
-              </Button>
+            <ActionFooter
+              layout="step"
+              leading={
+                <Button
+                  variant="outline"
+                  onClick={() => (step === 0 ? go(routes.campaigns.path) : save({ step: String(step - 1) }))}
+                >
+                  {step === 0 ? "Save and exit" : "Back"}
+                </Button>
+              }
+            >
               {saved && (
                 <Button
                   variant="outline"

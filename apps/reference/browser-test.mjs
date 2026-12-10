@@ -1070,7 +1070,7 @@ try {
   await page.goto(origin + "/#/teaching");
   await page.getByRole("button", { name: "Open class" }).click();
   await page.getByRole("tab", { name: "Attendance" }).click();
-  await page.getByRole("group", { name: "Alex Morgan — Dec 7" }).getByRole("button", { name: "Present" }).click();
+  await page.getByRole("group", { name: "Alex Morgan — Dec 7" }).getByRole("radio", { name: "Present" }).check();
   await page.getByRole("button", { name: "Save attendance" }).click();
   await page.getByRole("tabpanel", { name: "Attendance" }).getByText("Attendance saved.").waitFor();
   await verifySurface("instructor-attendance");
@@ -1174,10 +1174,7 @@ try {
   await page.goto(origin + "/#/teaching/classes/digital?mode=instructor");
   await page.getByRole("tab", { name: "Attendance" }).click();
   assert.equal(
-    await page
-      .getByRole("group", { name: "Alex Morgan — Dec 7" })
-      .getByRole("radio", { name: "Present" })
-      .isChecked(),
+    await page.getByRole("group", { name: "Alex Morgan — Dec 7" }).getByRole("radio", { name: "Present" }).isChecked(),
     true,
   );
   await resetFixture();

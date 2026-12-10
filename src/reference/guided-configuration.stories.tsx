@@ -150,10 +150,14 @@ function Configuration() {
                   )}
                 </Stack>
               </div>
-              <ActionFooter layout="step">
-                <Button variant="outline" disabled={step === 0} onClick={() => navigate(step - 1)}>
-                  Back
-                </Button>
+              <ActionFooter
+                layout="step"
+                leading={
+                  <Button variant="outline" disabled={step === 0} onClick={() => navigate(step - 1)}>
+                    Back
+                  </Button>
+                }
+              >
                 <Button type="submit">{step === 2 ? "Confirm configuration" : "Continue"}</Button>
               </ActionFooter>
             </form>
@@ -174,6 +178,10 @@ export const Interactive: Story = {
     const progress = canvas.getByRole("list", { name: "Configuration progress" });
     await expect(progress.querySelector('[aria-current="step"]')).toHaveTextContent("Program information");
     const name = canvas.getByRole("textbox", { name: /Program name/ });
+    const back = canvas.getByRole("button", { name: "Back" });
+    const next = canvas.getByRole("button", { name: "Continue" });
+    await expect(back.closest("[data-step-leading]")).not.toBeNull();
+    await expect(next.closest("[data-step-actions]")).toHaveAttribute("data-justify", "end");
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
     await expect(name).toHaveFocus();
     await expect(name).toHaveAccessibleDescription("Enter a program name.");

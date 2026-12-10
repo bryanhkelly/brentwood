@@ -218,7 +218,7 @@ export const Facilitator: Story = {
     await expect(c.queryByRole("tab", { name: "Gradebook" })).not.toBeInTheDocument();
     await userEvent.click(c.getByRole("tab", { name: "Attendance" }));
     await userEvent.click(
-      within(c.getByRole("group", { name: "Alex Morgan — Dec 7" })).getByRole("button", { name: "Present" }),
+      within(c.getByRole("group", { name: "Alex Morgan — Dec 7" })).getByRole("radio", { name: "Present" }),
     );
     await userEvent.click(c.getByRole("button", { name: "Save attendance" }));
     await expect(c.getByText("Example attendance saved.")).toBeVisible();

@@ -211,12 +211,14 @@ export function ClassProposalSetup({
             </Notice>
           </Stack>
         )}
-        <ActionFooter layout="step">
-          {step > 0 && (
-            <Button variant="outline" onClick={() => save({ step: String(step - 1) })}>
-              Back
-            </Button>
+        <ActionFooter
+          layout="step"
+          leading={step > 0 && (
+              <Button variant="outline" onClick={() => save({ step: String(step - 1) })}>
+                Back
+              </Button>
           )}
+        >
           {saved && (
             <Button
               variant="outline"

@@ -104,13 +104,17 @@ export function SchoolYearSetup({
                 ]}
               />
             )}
-            <ActionFooter layout="step">
-              <Button
-                variant="outline"
-                onClick={() => (step === 0 ? go(routes.schoolYears.path) : save({ step: String(step - 1) }))}
-              >
-                {step === 0 ? "Save and exit" : "Back"}
-              </Button>
+            <ActionFooter
+              layout="step"
+              leading={
+                <Button
+                  variant="outline"
+                  onClick={() => (step === 0 ? go(routes.schoolYears.path) : save({ step: String(step - 1) }))}
+                >
+                  {step === 0 ? "Save and exit" : "Back"}
+                </Button>
+              }
+            >
               {saved && (
                 <Button
                   variant="outline"
