@@ -1,6 +1,6 @@
 # Component guidance
 
-When to use each core control, and what to use instead. The [developer guide](DEVELOPER-GUIDE.md) covers composition-level choices; the [interaction contracts](INTERACTION-CONTRACTS.md) cover keyboard and focus behavior.
+When to use each core control, and what to use instead. The per-component source of truth is [component-usage.mjs](../scripts/component-usage.mjs): every core component has an entry (use for, not for, use instead), catalog generation fails without one, and the entries are published in `catalog.json` and the Storybook page **00 Start here/Usage guidance**. Pattern, domain and analytics components without an entry are listed in its shrink-only `FAMILY_GUIDANCE_ONLY` backlog; new public components need an entry. The [developer guide](DEVELOPER-GUIDE.md) covers composition-level choices; the [interaction contracts](INTERACTION-CONTRACTS.md) cover keyboard and focus behavior.
 
 ## Actions and navigation
 

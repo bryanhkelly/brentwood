@@ -1,4 +1,5 @@
 /** Authored module-level usage contracts. An unclassified public component fails catalog generation. */
+import { COMPONENT_USAGE, FAMILY_GUIDANCE_ONLY } from "./component-usage.mjs";
 const groups = [
   [
     "ui/button",
@@ -196,6 +197,17 @@ export function guidanceFor(modulePath, name, description) {
   const family = modules.get(modulePath);
   if (!family) throw new Error("Missing authored registry family for " + name + " (" + modulePath + ")");
   const detail = specific[name];
+  const usage = COMPONENT_USAGE[name];
+  if (usage)
+    return {
+      purpose: detail?.[0] ?? (description.trim() || usage.use),
+      whenToUse: usage.use,
+      whenNotToUse: usage.avoid,
+      alternatives: usage.instead.map(([component, when]) => ({ component, when })),
+      accessibilityContract: family.accessibility,
+      relatedComponents: [...new Set([...(detail ? detail[1].split(", ") : []), ...usage.instead.map(([n]) => n)])],
+      guidanceLevel: "component",
+    };
   return {
     purpose: detail?.[0] ?? (description.trim() || family.use),
     whenToUse: detail?.[0] ?? family.use,
@@ -204,4 +216,25 @@ export function guidanceFor(modulePath, name, description) {
     relatedComponents: detail ? detail[1].split(", ") : [],
     guidanceLevel: detail ? "component" : "family",
   };
+}
+
+/** Fails catalog generation when usage coverage regresses; see component-usage.mjs. */
+export function checkUsageCoverage(components) {
+  const names = new Set(components.map((item) => item.name));
+  const problems = [];
+  for (const { name, layer } of components) {
+    const has = Boolean(COMPONENT_USAGE[name]);
+    if (layer === "core" && !has) problems.push(name + ": core components need a COMPONENT_USAGE entry");
+    else if (!has && !FAMILY_GUIDANCE_ONLY.has(name))
+      problems.push(name + ": new public components need a COMPONENT_USAGE entry");
+    else if (has && FAMILY_GUIDANCE_ONLY.has(name)) problems.push(name + ": remove from FAMILY_GUIDANCE_ONLY");
+  }
+  for (const name of FAMILY_GUIDANCE_ONLY)
+    if (!names.has(name)) problems.push(name + ": not a public component; remove from FAMILY_GUIDANCE_ONLY");
+  for (const [name, usage] of Object.entries(COMPONENT_USAGE)) {
+    if (!names.has(name)) problems.push(name + ": usage entry for a component that is not public");
+    for (const [alternative] of usage.instead)
+      if (!names.has(alternative)) problems.push(name + ": alternative " + alternative + " is not a public component");
+  }
+  if (problems.length) throw new Error("Component usage guidance:\n" + problems.join("\n"));
 }

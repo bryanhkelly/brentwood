@@ -3,7 +3,7 @@ import path from "node:path";
 import ts from "typescript";
 import { layerOf, stabilityOf } from "./catalog-classification.mjs";
 import { canonicalName, categoryOf, LEGACY_NAMES } from "./component-names.mjs";
-import { guidanceFor } from "./component-guidance.mjs";
+import { checkUsageCoverage, guidanceFor } from "./component-guidance.mjs";
 
 const cwd = process.cwd();
 const entry = path.join(cwd, "src/index.ts");
@@ -130,6 +130,7 @@ for (const item of exports.filter((entry) => entry.governance)) {
     .filter((name) => byName.get(name)?.governance)
     .sort();
 }
+checkUsageCoverage(exports.filter((entry) => entry.governance));
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const components = exports.filter((entry) => entry.governance);
 const registryCoverage = {
