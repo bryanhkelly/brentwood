@@ -8,7 +8,6 @@ type RailLayoutProps = {
   /** A caller-controlled disclosure may hide the rail; the primary column then fills the row. */
   railHidden?: boolean;
   gap?: "standard" | "relaxed";
-  className?: string;
 } & (
   | {
       /** Supporting rail after the primary content (default). */
@@ -37,10 +36,11 @@ type RailLayoutProps = {
  * supporting content: 17-24rem, beside the content from 56rem, and it honors the workspace
  * "stacked" rail preference. A start column is navigation: 13-16rem, beside the content from
  * 48rem, first in reading order, and unaffected by that preference. Internal: compositions own
- * labels and content; this component owns only geometry.
+ * labels and content; this component owns only geometry. It deliberately accepts no className
+ * or style: callers place it with their own wrapper and cannot override its tracks or gaps.
  */
 export function RailLayout(props: RailLayoutProps) {
-  const { children, rail, railId, railHidden = false, gap = "standard", className } = props;
+  const { children, rail, railId, railHidden = false, gap = "standard" } = props;
   const start = props.placement === "start";
   const beside = !!rail && !railHidden;
   const column =
@@ -62,7 +62,7 @@ export function RailLayout(props: RailLayoutProps) {
       </aside>
     ));
   return (
-    <div className={cn("can-rail-layout min-w-0", className)}>
+    <div className="can-rail-layout min-w-0">
       <div
         className={cn(
           "can-rail-grid grid min-w-0 items-start",

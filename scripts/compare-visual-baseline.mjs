@@ -19,6 +19,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { chromiumLaunchOptions } from "./browser-launch.mjs";
+import { validateVisualLedger } from "./visual-ledger.mjs";
 
 const [baselineArg, currentArg = "artifacts/foundation-visual-review"] = process.argv.slice(2);
 if (!baselineArg) {
@@ -96,6 +97,11 @@ try {
 const ledger = JSON.parse(
   await readFile(process.env.BRENTWOOD_VISUAL_APPROVALS ?? "scripts/baselines/approved-visual-changes.json", "utf8"),
 );
+const ledgerProblems = validateVisualLedger(ledger);
+if (ledgerProblems.length) {
+  console.error("Invalid visual approval ledger:\n" + ledgerProblems.join("\n"));
+  process.exit(1);
+}
 const baselineRun = process.env.BRENTWOOD_VISUAL_BASELINE_RUN;
 const escape = (text) => text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
 const glob = (pattern) => new RegExp("^" + pattern.split("*").map(escape).join(".*") + "$");

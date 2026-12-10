@@ -6,7 +6,7 @@ Every new public component, new public prop and changed prop meaning passes this
 
 A proposal states, in the commit's development log or a decision entry:
 
-1. **Scenario.** The user task, and two or more real compositions that need it. One consumer is not enough: compose it locally from existing components instead.
+1. **Scenario.** The user task, and the real compositions that need it. Two or more consumers is the default bar for a reusable component; with one, compose it locally from existing components. A complex experience that is legitimately unique (for example a live classroom or a guided authoring flow) may be admitted with one consumer when a decision entry records why composition from existing components is insufficient and which parts reuse canonical components. Do not create an abstraction only to satisfy the count.
 2. **Registry search.** The canonical components considered (search `dist/catalog.json` and the [catalog story](../src/reference/component-catalog.stories.tsx)) and why none can be extended with one narrow prop. Extending the owner is the default answer.
 3. **Layer.** Which entry point it ships from (see [Entry points](#7-layer-and-entry-point)). A component may depend only on its own layer and the layers below it.
 4. **Owner.** The workstream responsible for it. Analytics-owned surfaces need intelligence agreement.

@@ -132,8 +132,10 @@ export function ContentTabs({
 function PanelArea({ sidebar, children }: { sidebar?: ReactNode; children: ReactNode }) {
   if (!sidebar) return <>{children}</>;
   return (
-    <RailLayout placement="start" rail={sidebar} className="pt-[var(--space-standard)]">
-      {children}
-    </RailLayout>
+    <div className="pt-[var(--space-standard)]">
+      <RailLayout placement="start" rail={sidebar}>
+        {children}
+      </RailLayout>
+    </div>
   );
 }

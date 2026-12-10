@@ -6,7 +6,7 @@ Read [AGENTS.md](AGENTS.md) first: it sets the scope, the dual workstreams, the 
 
 1. Check the [component catalog story](src/reference/component-catalog.stories.tsx), [component guidance](docs/COMPONENT-GUIDANCE.md) and [decision log](docs/DECISIONS.md). One canonical component per capability: extend the owning component with a narrow prop before adding a new one.
 2. Every new public component, prop or changed prop meaning passes the [component API review standard](docs/COMPONENT-API-STANDARD.md), reviewed by someone other than the author.
-3. A new component needs a demonstrated composition need (two or more real compositions), a documented interaction behavior, and an owning story with an interaction test.
+3. A new component needs a demonstrated composition need (normally two or more real compositions; a documented unique experience may have one, see the standard), a documented interaction behavior, and an owning story with an interaction test.
 4. During the freeze, new non-reporting exports, screens, capture cases and dependencies need an intentional update to `scripts/public-api-freeze.mjs` and the status page.
 
 ## Maturity

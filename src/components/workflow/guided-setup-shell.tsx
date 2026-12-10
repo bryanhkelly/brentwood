@@ -154,15 +154,11 @@ export function GuidedSetupShell({
         navigationDisabled={navigationDisabled}
         label={progressLabel}
       />
-      <RailLayout
-        className="p-[var(--space-standard)] sm:p-[var(--space-relaxed)]"
-        gap="relaxed"
-        rail={aside}
-        railLabel={strings.setup.guidance}
-        dividedRail
-      >
-        {children}
-      </RailLayout>
+      <div className="p-[var(--space-standard)] sm:p-[var(--space-relaxed)]">
+        <RailLayout gap="relaxed" rail={aside} railLabel={strings.setup.guidance} dividedRail>
+          {children}
+        </RailLayout>
+      </div>
     </section>
   );
 }

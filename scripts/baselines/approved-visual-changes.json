@@ -1,14 +1,6 @@
 {
-  "$comment": "Reviewed intentional screenshot changes on main. An approval applies only while CI compares against the named baseline run (the newest push to main whose verify job passed), so it lapses automatically once a new baseline exists. views are screenshot file names; * matches any characters. approvedBy must not be the author of the change. knownUnstable lists views proven to render differently between identical runs: they are still compared and reported, but an in-place pixel change does not block until the owner fixes the cause; size changes and missing views still fail. See docs/VISUAL-REVIEW-CHECKLIST.md.",
-  "approvals": [
-    {
-      "baselineRun": 48555911992,
-      "views": ["brentwood-welcome-*"],
-      "reason": "Source revision text is masked in captures because it changes on every commit by design",
-      "approvedBy": "owner (bryanhkelly), in chat 2026-12-10",
-      "revision": "17837822"
-    }
-  ],
+  "$comment": "Reviewed screenshot changes on main; rules in scripts/visual-ledger.mjs and docs/VISUAL-REVIEW-CHECKLIST.md. approvals: an owner-reviewed intentional change, bound to the baseline run it was reviewed against (it lapses once a newer baseline exists) and the exact commit SHA reviewed; views are screenshot names, * matches any characters but may not match everything; approvedBy must not be the author of the change. knownUnstable: a quarantine for views proven to render differently between identical runs; exact screenshot names with owner, evidence and approver; still compared and reported, an in-place pixel change does not block, size changes and missing views still fail; the owner removes the entry with the fix.",
+  "approvals": [],
   "knownUnstable": [
     {
       "views": ["operational-reporting-320.png", "operational-reporting-390.png", "operational-reporting-768.png"],

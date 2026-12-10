@@ -100,7 +100,7 @@ To approve an intended change:
 
 1. Push the change. Verify fails and names the baseline run and every changed view.
 2. A reviewer who is not the author compares the baseline and candidate screenshots from both runs' `verification-evidence` artifacts and judges them against the rows above.
-3. Add an approval naming the baseline run, the views (file names; `*` matches any characters), the reason, the reviewer and the revision reviewed, then push. Re-run verify on that commit.
+3. Add an approval naming the baseline run, the views (file names; `*` matches any characters but may not match everything), the reason, the reviewer and the exact commit SHA reviewed, then push. Re-run verify on that commit. `scripts/visual-ledger.mjs` rejects an incomplete or over-broad entry, both in `test:foundations` and in the gate.
 
 ```json
 {
@@ -116,4 +116,4 @@ An approval applies only while that run is the baseline, so it lapses once a new
 
 Elements marked `data-visual-volatile` (such as the build revision on the welcome page) are masked in every capture, because they change on every commit by design.
 
-`knownUnstable` in the same ledger lists views proven to render differently between identical runs, with the owner and evidence. They are still compared and reported in every run, but an in-place pixel change does not block until the owner fixes the cause; size changes and missing views still fail. The owner, not the author of the change, adds an entry, only with reproduction evidence, and the fix removes it.
+`knownUnstable` in the same ledger lists views proven to render differently between identical runs, with the owner and evidence. They are still compared and reported in every run, but an in-place pixel change does not block until the owner fixes the cause; size changes and missing views still fail. The owner, not the author of the change, adds an entry, only with reproduction evidence and exact screenshot names (no wildcards), and the fix removes it. Unexpected differences are never accepted automatically.
