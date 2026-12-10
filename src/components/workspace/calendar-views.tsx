@@ -92,7 +92,12 @@ export function MonthCalendar({
     const selectedEntries = entries.filter((entry) => entry.date === selectedDate);
     return (
       <section aria-labelledby={heading} className="min-w-0">
-        <Typography as="h2" variant="subheading" id={heading} className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}>
+        <Typography
+          as="h2"
+          variant="subheading"
+          id={heading}
+          className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}
+        >
           {label}
         </Typography>
         <table className="w-full table-fixed border-collapse" aria-label={label}>
@@ -172,7 +177,12 @@ export function MonthCalendar({
   }
   return (
     <section aria-labelledby={heading} className="min-w-0">
-      <Typography as="h2" variant="section" id={heading} className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}>
+      <Typography
+        as="h2"
+        variant="section"
+        id={heading}
+        className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}
+      >
         {label}
       </Typography>
       {/* A scrollable region must be focusable so keyboard users can scroll it (WCAG 2.1.1). */}
