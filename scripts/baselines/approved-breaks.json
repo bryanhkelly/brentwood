@@ -1,0 +1,45 @@
+{
+  "$comment": "Downstream compatibility baseline and the reviewed, intentional breaks against it. check-package-compatibility.mjs fails on any break not listed here and on any listed break that no longer occurs. Replace the baseline and clear the list together when the downstream pin is promoted.",
+  "baseline": {
+    "package": "@becomuna/brentwood",
+    "version": "1.0.0-alpha.1",
+    "sourceRevision": "43da2de43d866bad98afcf37dff258b1252bc05d",
+    "sha256": "a165c98ac6afba67191a27eb6550afa89794f0d61d458395c275a2e9d09e78bf",
+    "downstream": "bryanhkelly/becomuna apps/web/vendor, promoted in 56256349241b38e3a55fb82ec47642fa105b0eab",
+    "url": "https://raw.githubusercontent.com/bryanhkelly/becomuna/56256349241b38e3a55fb82ec47642fa105b0eab/apps/web/vendor/becomuna-brentwood-1.0.0-alpha.1.tgz"
+  },
+  "breaks": [
+    {
+      "export": "Button",
+      "finding": "incompatible",
+      "change": "Removed the selection-chip, selection-chip-selected and selection-chip-recommended variants and the chip-compact and chip-standard sizes. Button is for commands only.",
+      "replacement": "SelectionChip and SelectionChipGroup for selection.",
+      "source": "432525d2",
+      "downstreamMigration": "None required: becomuna main a2e56bde uses none of the removed values."
+    },
+    {
+      "export": "ButtonProps",
+      "finding": "incompatible",
+      "change": "Same removal as Button: the variant and size unions no longer include the chip values.",
+      "replacement": "SelectionChipProps for selection.",
+      "source": "432525d2",
+      "downstreamMigration": "None required: becomuna main a2e56bde uses none of the removed values."
+    },
+    {
+      "export": "SaveButton",
+      "finding": "incompatible",
+      "change": "Its size prop is Pick<ButtonProps, \"size\">, so it no longer accepts the removed chip sizes. Behavior is unchanged.",
+      "replacement": "Use the default, sm or lg size; chip sizes never applied to save commands.",
+      "source": "432525d2",
+      "downstreamMigration": "None required: becomuna main a2e56bde does not use SaveButton."
+    },
+    {
+      "export": "SaveAction",
+      "finding": "incompatible",
+      "change": "Deprecated alias of SaveButton; same size change.",
+      "replacement": "SaveButton.",
+      "source": "432525d2",
+      "downstreamMigration": "None required: becomuna main a2e56bde does not use SaveAction."
+    }
+  ]
+}

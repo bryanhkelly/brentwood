@@ -21,6 +21,10 @@
 
 The exact main artifact was downloaded independently. Its provenance, SHA256SUMS and computed inner archive digest agree. The catalog was counted from the packed archive. PR #23's independently built inner tarball has the same digest; its source tree matches this main revision. Earlier 7cd7741 package pin is historical.
 
+## Downstream compatibility baseline
+
+CI compares every build against the package Becomuna currently installs: source `43da2de`, SHA-256 `a165c98a…`, recorded with its reviewed intentional breaks in [`scripts/baselines/approved-breaks.json`](../scripts/baselines/approved-breaks.json). The archive above is historical evidence, not the comparison baseline.
+
 ## Installation contract
 
 Install the exact archive above through the consuming application's package manager and lockfile; verify digest and provenance first. Import public package exports and compiled styles only. Never install from floating main or silently replace the pin. Any subsequent code correction requires its own green artifact before promotion. This document is not authorization to publish or tag stable 1.0.0.

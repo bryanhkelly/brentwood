@@ -58,13 +58,13 @@ jobs:
         run: |
           mkdir -p approved-artifact
           archive=approved-artifact/becomuna-brentwood-1.0.0-alpha.1.tgz
-          curl --fail --location --retry 3 --output "$archive" \
-            https://raw.githubusercontent.com/bryanhkelly/becomuna/07360f69fb73fdaac1c5f5b7917218a56fde3651/apps/web/vendor/becomuna-brentwood-1.0.0-alpha.1.tgz
-          echo "8c8da19f50e04235fef2cf57899f9e1892ddb8a50fa154f46189bc40e506d971  $archive" | sha256sum -c -
+          ledger=scripts/baselines/approved-breaks.json
+          curl --fail --location --retry 3 --output "$archive" "$(node -p "require('./$ledger').baseline.url")"
+          echo "$(node -p "require('./$ledger').baseline.sha256")  $archive" | sha256sum -c -
           mkdir -p approved-package
           tar -xzf "$archive" -C approved-package
       - name: Compare approved API declarations, CSS classes and tokens
-        run: node scripts/check-package-compatibility.mjs approved-package/package/dist dist scripts/baselines/ff793e5-tokens.css
+        run: node scripts/check-package-compatibility.mjs approved-package/package/dist dist
       # Blocking on main; reported but non-blocking on pull requests, so a newly published advisory
       # does not fail unrelated changes. Fix advisories on main promptly.
       - name: Audit runtime dependencies

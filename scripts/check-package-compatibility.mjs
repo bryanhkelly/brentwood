@@ -155,9 +155,26 @@ for (const [name, token] of oldTokens) {
   )
     tokenBreaks.push(name);
 }
+// Reviewed intentional breaks against this exact baseline. Anything unlisted fails, and so
+// does a listed break that no longer occurs, so the list cannot silently grow stale.
+const ledgerPath = resolve(process.argv[5] ?? "scripts/baselines/approved-breaks.json");
+const ledger = JSON.parse(readFileSync(ledgerPath, "utf8"));
+const findings = [
+  ...missing.map((name) => ({ name, finding: "missing" })),
+  ...incompatible.map(({ name }) => ({ name, finding: "incompatible" })),
+];
+const listed = (item) => ledger.breaks.some((entry) => entry.export === item.name && entry.finding === item.finding);
+const unapproved = findings.filter((item) => !listed(item));
+const stale = ledger.breaks
+  .filter((entry) => !findings.some((item) => item.name === entry.export && item.finding === entry.finding))
+  .map((entry) => entry.export + " (" + entry.finding + ")");
 const report = {
   baseline: oldCatalog.version,
   candidate: newCatalog.version,
+  baselineSha256: ledger.baseline.sha256,
+  unapproved,
+  staleApprovals: stale,
+  approvedBreaks: ledger.breaks.map((entry) => entry.export + " (" + entry.finding + ")"),
   missing,
   incompatible,
   removedClasses: removed(before.classes, after.classes),
@@ -168,4 +185,4 @@ const report = {
 mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/package-compatibility.json", JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
-if (missing.length || incompatible.length || tokenBreaks.length) process.exitCode = 1;
+if (unapproved.length || stale.length || tokenBreaks.length) process.exitCode = 1;
