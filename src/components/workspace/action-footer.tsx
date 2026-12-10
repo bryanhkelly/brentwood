@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { Inline } from "../ui/layout";
 
 /**
- * V6.1 action-row geometry, shared across forms, dialogs, inline actions and multi-step workflows.
+ * Canonical action placement for forms, dialogs, inline actions and multi-step workflows.
+ * Inline owns wrapping, logical alignment and density-aware spacing.
  * Consumers retain authority over commands, validation, pending state and button order.
  */
 export function ActionFooter({
@@ -21,27 +23,29 @@ export function ActionFooter({
   className?: string;
 }) {
   return (
-    <div
+    <Inline
+      gap="standard"
+      justify={layout === "step" ? "between" : "end"}
       data-action-footer={layout}
       data-mobile-persistent-action={mobilePersistent && layout !== "dialog" ? "" : undefined}
       data-form-actions={layout === "form" ? "" : undefined}
       data-dialog-actions={layout === "dialog" ? "" : undefined}
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-3",
+        "min-w-0",
         layout === "form"
-          ? "mt-4 justify-end border-t border-border/60 pt-3 sm:mt-8 sm:pt-6"
+          ? "mt-[var(--space-standard)] border-t border-border/60 pt-[var(--space-standard)] sm:mt-[var(--space-section)] sm:pt-[var(--space-relaxed)]"
           : layout === "dialog"
-            ? "mt-3 justify-end sm:mt-5"
+            ? "mt-[var(--space-standard)]"
             : layout === "step"
-              ? "mt-3 justify-between border-t border-border/60 pt-3 sm:pt-5"
-              : "mt-3",
+              ? "mt-[var(--space-standard)] border-t border-border/60 pt-[var(--space-standard)] [&>:last-child]:ms-auto"
+              : "mt-[var(--space-compact)]",
         sticky &&
           layout !== "dialog" &&
-          "sticky bottom-[var(--mobile-navigation-reserve,0px)] z-10 border-t border-border bg-background py-3",
+          "sticky bottom-[var(--mobile-navigation-reserve,0px)] z-10 border-t border-border bg-background py-[var(--space-standard)]",
         className,
       )}
     >
       {children}
-    </div>
+    </Inline>
   );
 }

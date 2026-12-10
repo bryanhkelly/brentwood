@@ -65,79 +65,80 @@ export function DashboardTaskQueue({
       >
         {limited && <p className="mb-3 text-sm text-muted-foreground">{strings.dashboard.tasksShown(items.length)}</p>}
         <ul className="divide-y divide-border">
-          {items.map((item) => (
-            <li key={item.id} className="min-w-0 py-3 first:pt-0">
-              <Stack gap="compact">
-                <Inline justify="between" align="start">
-                  <div className="min-w-0">
-                    {item.category && (
-                      <Typography as="p" variant="caption" tone="muted">
-                        {item.category}
+          {items.map((item) => {
+            const commands = onAction ? (item.actions ?? []).filter((action) => action.allowed) : [];
+            const openAllowed = item.actionAllowed && onOpen;
+            return (
+              <li key={item.id} className="min-w-0 py-3 first:pt-0">
+                <Stack gap="compact">
+                  <Inline justify="between" align="start">
+                    <div className="min-w-0">
+                      {item.category && (
+                        <Typography as="p" variant="caption" tone="muted">
+                          {item.category}
+                        </Typography>
+                      )}
+                      <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">
+                        {item.title}
                       </Typography>
-                    )}
-                    <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">
-                      {item.title}
+                    </div>
+                    {item.status && <StatusBadge tone={item.tone ?? "neutral"}>{item.status}</StatusBadge>}
+                  </Inline>
+                  {item.priority && item.priority !== "normal" && (
+                    <div>
+                      <StatusBadge tone={item.priority === "critical" ? "danger" : "attention"}>
+                        {item.priority === "critical"
+                          ? strings.dashboard.criticalPriority
+                          : strings.dashboard.highPriority}
+                      </StatusBadge>
+                    </div>
+                  )}
+                  {item.responsibility && (
+                    <Typography as="p" variant="caption">
+                      {strings.dashboard.responsible(item.responsibility)}
                     </Typography>
-                  </div>
-                  {item.status && <StatusBadge tone={item.tone ?? "neutral"}>{item.status}</StatusBadge>}
-                </Inline>
-                {item.priority && item.priority !== "normal" && (
-                  <div>
-                    <StatusBadge tone={item.priority === "critical" ? "danger" : "attention"}>
-                      {item.priority === "critical"
-                        ? strings.dashboard.criticalPriority
-                        : strings.dashboard.highPriority}
-                    </StatusBadge>
-                  </div>
-                )}
-                {item.responsibility && (
-                  <Typography as="p" variant="caption">
-                    {strings.dashboard.responsible(item.responsibility)}
-                  </Typography>
-                )}
-                {item.description && (
-                  <Typography as="p" variant="body">
-                    {item.description}
-                  </Typography>
-                )}
-                {item.dueLabel && (
-                  <Typography as="p" variant="caption" tone="muted">
-                    {item.dueLabel}
-                  </Typography>
-                )}
-                {item.actionAllowed && onOpen && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="self-end"
-                    disabled={item.actionDisabled}
-                    aria-label={(item.actionLabel ?? strings.dashboard.openTask) + ": " + item.title}
-                    onClick={() => onOpen(item.id)}
-                  >
-                    {item.actionLabel ?? strings.dashboard.openTask}
-                  </Button>
-                )}
-                {onAction && (
-                  <Inline>
-                    {item.actions
-                      ?.filter((action) => action.allowed)
-                      .map((action) => (
+                  )}
+                  {item.description && (
+                    <Typography as="p" variant="body">
+                      {item.description}
+                    </Typography>
+                  )}
+                  {item.dueLabel && (
+                    <Typography as="p" variant="caption" tone="muted">
+                      {item.dueLabel}
+                    </Typography>
+                  )}
+                  {(openAllowed || commands.length > 0) && (
+                    <Inline justify="end" data-task-actions="">
+                      {commands.map((action) => (
                         <Button
                           key={action.id}
                           variant="outline"
                           size="sm"
                           disabled={action.disabled}
                           aria-label={action.label + ": " + item.title}
-                          onClick={() => onAction(item.id, action.id)}
+                          onClick={() => onAction?.(item.id, action.id)}
                         >
                           {action.label}
                         </Button>
                       ))}
-                  </Inline>
-                )}
-              </Stack>
-            </li>
-          ))}
+                      {openAllowed && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={item.actionDisabled}
+                          aria-label={(item.actionLabel ?? strings.dashboard.openTask) + ": " + item.title}
+                          onClick={() => onOpen?.(item.id)}
+                        >
+                          {item.actionLabel ?? strings.dashboard.openTask}
+                        </Button>
+                      )}
+                    </Inline>
+                  )}
+                </Stack>
+              </li>
+            );
+          })}
         </ul>
       </QueryState>
     </DashboardPanel>
@@ -181,9 +182,9 @@ export function DashboardResumeActivity({
             )}
             {item.progress && <DashboardProgress {...item.progress} />}
             {item.actionAllowed && onOpen && (
-              <Button className="self-start" onClick={() => onOpen(item.id)}>
-                {item.actionLabel}
-              </Button>
+              <Inline justify="end">
+                <Button onClick={() => onOpen(item.id)}>{item.actionLabel}</Button>
+              </Inline>
             )}
           </>
         ) : (

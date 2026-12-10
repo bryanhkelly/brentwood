@@ -64,9 +64,15 @@ export const DashboardActions: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("progressbar", { name: "Course progress" })).toHaveAttribute("aria-valuenow", "0");
     await expect(canvas.queryByRole("button", { name: /Restricted record/ })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Review: Review submitted work" }));
+    const review = canvas.getByRole("button", { name: "Review: Review submitted work" });
+    const group = review.closest("[data-task-actions]")!;
+    await expect(group).toHaveAttribute("data-justify", "end");
+    await expect(getComputedStyle(group).justifyContent).toBe("flex-end");
+    await userEvent.click(review);
     await expect(canvas.getByText("Requested: review")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Continue class" }));
+    const resume = canvas.getByRole("button", { name: "Continue class" });
+    await expect(resume.parentElement).toHaveAttribute("data-justify", "end");
+    await userEvent.click(resume);
     await expect(canvas.getByText("Requested: class")).toBeVisible();
   },
 };
@@ -106,12 +112,15 @@ function WorkQueue() {
             category: "Compliance",
             priority: "high",
             responsibility: "Registrar",
+            actionAllowed: true,
+            actionLabel: "Open",
             actions: [
               { id: "review", label: "Review", allowed: true },
               { id: "delete", label: "Delete", allowed: false },
             ],
           },
         ]}
+        onOpen={(task) => setResult(task + ":open")}
         onAction={(task, action) => setResult(task + ":" + action)}
       />
       {result && <p>Requested: {result}</p>}
@@ -126,7 +135,13 @@ export const OperationalQueue: Story = {
     await expect(c.getByText("Responsible: Registrar")).toBeVisible();
     await expect(c.getByText("1 tasks shown; more may be available.")).toBeVisible();
     await expect(c.queryByRole("button", { name: /Delete/ })).not.toBeInTheDocument();
-    await userEvent.click(c.getByRole("button", { name: "Review: Review evidence" }));
+    const review = c.getByRole("button", { name: "Review: Review evidence" });
+    const open = c.getByRole("button", { name: "Open: Review evidence" });
+    await expect(review.parentElement).toBe(open.parentElement);
+    await expect(open.parentElement?.lastElementChild).toBe(open);
+    await userEvent.click(review);
     await expect(c.getByText("Requested: review:review")).toBeVisible();
+    await userEvent.click(open);
+    await expect(c.getByText("Requested: review:open")).toBeVisible();
   },
 };

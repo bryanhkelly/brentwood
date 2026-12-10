@@ -197,11 +197,11 @@ export function CurriculumPage({
                 </Stack>
               </div>
               <ActionFooter layout="inline" sticky>
-                <Button disabled={!dirty} onClick={onSave}>
-                  Save draft
-                </Button>
                 <Button variant="outline" disabled={!dirty} onClick={() => setDiscard(true)}>
                   Discard changes
+                </Button>
+                <Button disabled={!dirty} onClick={onSave}>
+                  Save draft
                 </Button>
               </ActionFooter>
             </Stack>
