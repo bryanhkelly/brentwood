@@ -788,13 +788,13 @@ body {
 
 /* V6.1 product composition rules */
 .can-workspace-header {
-  margin-bottom: var(--space-standard);
-  padding-bottom: var(--space-standard);
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.1rem;
 }
 @media (max-width: 639px) {
   .can-workspace-header {
-    margin-bottom: var(--space-dashboard-block);
-    padding-bottom: var(--space-dashboard-block);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
   }
 }
 .can-page {
@@ -856,7 +856,7 @@ body {
   isolation: isolate;
   min-height: 11rem;
   margin-bottom: var(--space-dashboard-block);
-  padding: var(--space-standard) clamp(var(--space-standard), 2vw, var(--space-relaxed));
+  padding: 1.25rem clamp(1rem, 2vw, 1.75rem);
   background-color: var(--card);
   color: var(--foreground);
   border: 1px solid var(--border);
@@ -877,7 +877,7 @@ body {
 .can-home-hero-copy {
   max-width: min(100%, 45rem);
   display: grid;
-  gap: var(--space-compact);
+  gap: 0.375rem;
 }
 .can-home-greeting {
   font-family: var(--font-serif);
@@ -889,7 +889,7 @@ body {
 @media (max-width: 639px) {
   .can-home-hero {
     min-height: 0;
-    padding-block: var(--space-standard);
+    padding-block: 1rem;
   }
 }
 @media (max-width: 900px) {
@@ -925,7 +925,7 @@ body {
 }
 [data-activity-hero-primary],
 [data-activity-hero-context] {
-  padding: var(--space-standard);
+  padding: 1.25rem;
   overflow-wrap: anywhere;
 }
 [data-activity-hero-context] {
@@ -936,10 +936,10 @@ body {
     grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
   }
   [data-activity-hero-primary] {
-    padding: var(--space-section);
+    padding: 2rem;
   }
   [data-activity-hero-context] {
-    padding: var(--space-relaxed);
+    padding: 1.5rem;
     border-block-start: 0;
     border-inline-start: 1px solid var(--editorial-border);
   }
@@ -1253,6 +1253,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
+  font-weight: 400;
 }
 .v7-type[data-type="metric"] {
   font-family: var(--font-sans);

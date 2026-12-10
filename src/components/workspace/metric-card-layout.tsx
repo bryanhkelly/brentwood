@@ -88,7 +88,12 @@ export function MetricComparisonLabel({
     danger: "text-danger",
   } as const;
   return (
-    <Typography variant="caption" tone="inherit" weight="medium" className={cn("mt-[var(--space-compact)] block", tones[tone])}>
+    <Typography
+      variant="caption"
+      tone="inherit"
+      weight="medium"
+      className={cn("mt-[var(--space-compact)] block", tones[tone])}
+    >
       {label}
     </Typography>
   );

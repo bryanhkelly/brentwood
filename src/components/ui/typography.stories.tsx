@@ -31,6 +31,15 @@ export const TypeRoles: Story = {
       <Typography as="p" variant="caption" tone="muted">
         Supporting information
       </Typography>
+      <Typography as="div" weight="strong">
+        Emphasized parent
+        <Typography variant="caption" data-testid="nested-caption">
+          Normal caption
+        </Typography>
+        <Typography variant="caption" weight="strong" data-testid="strong-caption">
+          Emphasized caption
+        </Typography>
+      </Typography>
       <Typography variant="label">Semantic label</Typography>
       <Label htmlFor="typography-example">Native field label</Label>
       <Input id="typography-example" />
@@ -65,6 +74,12 @@ export const TypeRoles: Story = {
     await expect(strong.fontSize).toBe(body.fontSize);
     await expect(strong.lineHeight).toBe(body.lineHeight);
     await expect(Number(strong.fontWeight)).toBeGreaterThan(Number(body.fontWeight));
+    const caption = view.getComputedStyle(canvas.getByText("Supporting information"));
+    const nestedCaption = view.getComputedStyle(canvas.getByTestId("nested-caption"));
+    const strongCaption = view.getComputedStyle(canvas.getByTestId("strong-caption"));
+    await expect(nestedCaption.fontWeight).toBe(caption.fontWeight);
+    await expect(Number(strongCaption.fontWeight)).toBeGreaterThan(Number(caption.fontWeight));
+    await expect(strongCaption.fontSize).toBe(caption.fontSize);
     const reading = view.getComputedStyle(canvas.getByText(/Reading content/));
     await expect(parseFloat(reading.lineHeight) / parseFloat(reading.fontSize)).toBeCloseTo(1.65);
   },

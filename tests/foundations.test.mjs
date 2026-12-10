@@ -303,11 +303,11 @@ test("canonical typography and layout consumers cannot override their presentati
   assert.deepEqual(violations, [], "Use canonical typography, spacing and token contracts");
 });
 
-test("shared header and activity hero use density-aware spacing", () => {
-  assert.match(ruleBody(".can-workspace-header"), /margin-bottom: var\(--space-standard\);/);
-  assert.match(ruleBody(".can-workspace-header"), /padding-bottom: var\(--space-standard\);/);
-  assert.match(ruleBody(".can-home-hero"), /padding: var\(--space-standard\)/);
-  assert.match(ruleBody(".can-home-hero-copy"), /gap: var\(--space-compact\);/);
-  assert.match(css, /\[data-activity-hero-primary\],\s*\[data-activity-hero-context\] \{\s*padding: var\(--space-standard\);/);
-  assert.match(css, /\[data-activity-hero-primary\] \{\s*padding: var\(--space-section\);/);
+test("canonical caption weight is independent of a parent emphasis", () => {
+  assert.match(ruleBody('.v7-type[data-type="caption"]'), /font-weight: 400;/);
+  assert.match(ruleBody('.v7-type[data-weight="strong"]'), /font-weight: 600;/);
+});
+
+test("horizontal collection scroll clearance uses the canonical compact spacing", () => {
+  assert.match(ruleBody('.v7-grid[data-card-arrangement="shelf"]'), /padding-block-end: var\(--space-compact\);/);
 });

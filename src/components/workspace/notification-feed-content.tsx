@@ -466,10 +466,10 @@ export default function NotificationFeedContent({
                   <li key={item.id}>
                     <details className="min-w-0">
                       <summary
-                      data-type="body"
-                      data-weight="medium"
-                      className="v7-type cursor-pointer p-[var(--space-standard)] v7-focus-unbordered"
-                    >
+                        data-type="body"
+                        data-weight="medium"
+                        className="v7-type cursor-pointer p-[var(--space-standard)] v7-focus-unbordered"
+                      >
                         {group.length} related updates · {item.title}
                       </summary>
                       <ul className="divide-y divide-border">{group.map(renderRow)}</ul>

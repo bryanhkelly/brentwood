@@ -145,7 +145,12 @@ export function WorkspaceSearchDialog({
           {groups.map(
             (group, g) =>
               group.items.length > 0 && (
-                <div key={group.id} role="group" aria-labelledby={id + "-group-" + g} className="mb-[var(--space-compact)]">
+                <div
+                  key={group.id}
+                  role="group"
+                  aria-labelledby={id + "-group-" + g}
+                  className="mb-[var(--space-compact)]"
+                >
                   <Typography
                     as="p"
                     id={id + "-group-" + g}
