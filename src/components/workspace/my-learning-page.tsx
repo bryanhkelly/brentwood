@@ -1,8 +1,8 @@
 import { useId, useState, type ReactNode } from "react";
-import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
+import { SelectionChip } from "./selection-chip";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -88,15 +88,9 @@ export function MyLearningPage({
     <Stack gap="relaxed">
       <Inline>
         {(["all", "active", "completed"] as const).map((value) => (
-          <Button
-            key={value}
-            variant={filter === value ? "selection-chip-selected" : "selection-chip"}
-            size="chip-standard"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-          >
+          <SelectionChip key={value} density="standard" selected={filter === value} onChange={() => setFilter(value)}>
             {value === "all" ? "All classes" : value === "active" ? "In progress" : "Completed"}
-          </Button>
+          </SelectionChip>
         ))}
       </Inline>
       <QueryState

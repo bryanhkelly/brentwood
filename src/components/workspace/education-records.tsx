@@ -12,6 +12,7 @@ import { EntityCard } from "./record-layout";
 import { CredentialArtwork, type AchievementKind, type AchievementMotif } from "./credential-card";
 import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
 import { SelectionCard } from "./selection-card";
+import { SelectionChip } from "./selection-chip";
 import { EmptyState } from "./empty-state";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { useBrentwood } from "../ui/provider";
@@ -356,17 +357,15 @@ export function ClassAttendanceMatrix({
           <Stack gap="compact">
             <Inline role="group" aria-label={learner.label + " — " + meeting.label}>
               {options.map((option) => (
-                <Button
+                <SelectionChip
                   key={option.id}
-                  type="button"
-                  variant={record.value === option.id ? "selection-chip-selected" : "selection-chip"}
-                  size="default"
-                  aria-pressed={record.value === option.id}
+                  density="standard"
+                  selected={record.value === option.id}
                   disabled={disabled || option.disabled}
-                  onClick={() => onChange(learner.id, meeting.id, option.id)}
+                  onChange={() => onChange(learner.id, meeting.id, option.id)}
                 >
                   {option.label}
-                </Button>
+                </SelectionChip>
               ))}
             </Inline>
             {record.value && !options.some((option) => option.id === record.value) && (

@@ -10,6 +10,7 @@ import {
   PageHeader,
   Panel,
   Select,
+  SelectionChip,
   Stack,
   Textarea,
   Typography,
@@ -336,12 +337,10 @@ function RoomWorkspace({
                   <Stack gap="compact">
                     <Inline role="group" aria-label={person.label + " — room presence"}>
                       {presenceChoices.map((choice) => (
-                        <Button
+                        <SelectionChip
                           key={choice.id}
-                          variant={
-                            p?.presence[person.id]?.status === choice.id ? "selection-chip-selected" : "selection-chip"
-                          }
-                          aria-pressed={p?.presence[person.id]?.status === choice.id}
+                          density="standard"
+                          selected={p?.presence[person.id]?.status === choice.id}
                           disabled={
                             !editable ||
                             (choice.id === "away" && p?.presence[person.id]?.status !== "here") ||
@@ -355,7 +354,7 @@ function RoomWorkspace({
                               !!activeRoomFor(state, person.id) &&
                               activeRoomFor(state, person.id)?.id !== a.id)
                           }
-                          onClick={() => {
+                          onChange={() => {
                             if (!editable) return;
                             if (choice.id === "departed") {
                               setReleaseId(person.id);
@@ -366,7 +365,7 @@ function RoomWorkspace({
                           }}
                         >
                           {choice.label}
-                        </Button>
+                        </SelectionChip>
                       ))}
                     </Inline>
                     {editable && releaseId === person.id && (

@@ -163,8 +163,8 @@ export function HelpPopover({
       <Button
         {...layer.triggerProps}
         variant="ghost"
-        size="icon"
-        className="size-11 text-muted-foreground hover:text-foreground"
+        size="icon-comfortable"
+        className="text-muted-foreground hover:text-foreground"
         aria-label={strings.help(title)}
       >
         <Info aria-hidden="true" />

@@ -68,6 +68,8 @@ export const Compact: Story = {
     const adults = canvas.getByRole("button", { name: /^Adults$/ });
     const learners = canvas.getByRole("button", { name: "English language learners" });
     await expect(adults).toHaveAttribute("aria-pressed", "true");
+    await expect(adults).toHaveAttribute("data-type", "caption");
+    await expect(adults).toHaveAttribute("data-selection-chip", "compact");
     await expect(learners).toHaveAttribute("aria-pressed", "false");
     // Measure the same loaded typeface before and after changing state.
     await document.fonts.ready;
@@ -81,7 +83,15 @@ export const Compact: Story = {
   },
 };
 
-export const Standard: Story = { render: () => <Example density="standard" /> };
+export const Standard: Story = {
+  render: () => <Example density="standard" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const chip = canvas.getByRole("button", { name: /^Adults$/ });
+    await expect(chip).toHaveAttribute("data-type", "label");
+    await expect(chip).toHaveAttribute("data-selection-chip", "standard");
+  },
+};
 
 export const AllStates: Story = {
   render: () => (

@@ -111,8 +111,7 @@ export function MultiSelect({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon"
-                  className="size-11"
+                  size="icon-comfortable"
                   aria-label={strings.remove(option.label)}
                   disabled={disabled}
                   onClick={() => {
