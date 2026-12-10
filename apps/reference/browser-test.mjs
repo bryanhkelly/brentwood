@@ -2359,28 +2359,45 @@ try {
   await page.getByText("Local Congregation · Current reference snapshot", { exact: true }).waitFor();
   // Conference actions are shared across guardian and teacher workspaces.
   await page.goto(origin + "/#/family");
+  await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
   await page.goto(origin + "/#/conferences");
   await page.getByRole("button", { name: "Dec 11 · 2:00 PM Pacific" }).click();
   await page.getByRole("button", { name: "Reschedule booking" }).click();
   await page.goto(origin + "/#/teaching");
+  await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "teaching");
   await page.goto(origin + "/#/conferences");
-  await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
+  await page
+    .getByRole("row", { name: /Learning progress conference.*Dec 11 · 2:00 PM Pacific/ })
+    .getByRole("button", { name: "Learning progress conference", exact: true })
+    .click();
   await page.getByRole("textbox", { name: "Conference note" }).fill("Private preparation");
   await page.getByRole("button", { name: "Save preparation" }).click();
   await page.goto(origin + "/#/family");
+  await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
   await page.goto(origin + "/#/conferences");
-  await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
+  await page
+    .getByRole("row", { name: /Learning progress conference.*Dec 11 · 2:00 PM Pacific/ })
+    .getByRole("button", { name: "Learning progress conference", exact: true })
+    .click();
   assert.equal(await page.getByText("Private preparation", { exact: true }).count(), 0);
   await page.goto(origin + "/#/teaching");
+  await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "teaching");
   await page.goto(origin + "/#/conferences");
-  await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
+  await page
+    .getByRole("row", { name: /Learning progress conference.*Dec 11 · 2:00 PM Pacific/ })
+    .getByRole("button", { name: "Learning progress conference", exact: true })
+    .click();
   await page.getByRole("textbox", { name: "Conference note" }).fill("Reviewed progress together");
   await page.getByLabel("Note visibility").selectOption("authorized_participants");
   await page.getByRole("button", { name: "Record held conference" }).click();
   await page.goto(origin + "/#/family");
+  await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
   await page.goto(origin + "/#/conferences");
   await page.reload();
-  await page.getByRole("button", { name: "Learning progress conference", exact: true }).last().click();
+  await page
+    .getByRole("row", { name: /Learning progress conference.*Dec 11 · 2:00 PM Pacific/ })
+    .getByRole("button", { name: "Learning progress conference", exact: true })
+    .click();
   await page.getByText("Reviewed progress together", { exact: true }).waitFor();
 
   // Author, publish, submit, finalize and release the same assignment across workspaces.

@@ -82,7 +82,7 @@ export function ReportMatrix({ title, columns, rows, total, selectedId, onSelect
     return <ReportMatrixBranch key={row.id}>
       <TableRow data-state={selectedId === row.id ? "selected" : undefined} className={row===total?"border-t-2 border-border font-semibold bg-muted/40":undefined}>
         <TableRowHead>
-          <div className="flex min-w-0 items-center gap-2" style={{paddingInlineStart: depth * 16}}>
+          <div className="flex min-w-0 items-center gap-[var(--space-compact)]" style={{paddingInlineStart: `calc(${depth} * var(--space-standard))`}}>
             {group && <Button size="sm" variant="ghost" aria-expanded={open} aria-label={(open ? "Collapse " : "Expand ") + row.label}
               onClick={() => setExpanded(old => open ? old.filter(id => id !== row.id) : [...old, row.id])}>{open ? "−" : "+"}</Button>}
             {onSelectionChange && !depth && row !== total ? <Button variant="ghost" size="sm" aria-pressed={selectedId === row.id}
@@ -239,27 +239,27 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
     setFocused(null); lastExpanded.current=null; setEvidence(null); setVisualEvidence(null); section.onOpen();
   };
   const explorer = <aside id={paneId} aria-label="Analytical explorer" className="flex min-h-0 min-w-0 flex-col bg-card xl:h-[calc(100dvh-var(--product-header-height))]">
-          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-            <h2 className="text-base font-semibold">Report explorer</h2>
+          <div className="flex shrink-0 items-center justify-between border-b border-border p-[var(--space-standard)]">
+            <h2 data-type="subheading" className="v7-type">Report explorer</h2>
             <Button size="icon" variant="ghost" aria-label="Collapse analytical explorer" onClick={()=>{setPanePreference(false);paneToggle.current?.focus();}}><X aria-hidden="true"/></Button>
           </div>
           <nav aria-label="Explorer modes" className="flex shrink-0 flex-wrap gap-1 border-b border-border px-3">
             {(["filters","details"] as const).map(item=><Button key={item} size="tab" variant={mode===item?"local-tab-selected":"local-tab"} aria-pressed={mode===item} onClick={()=>setMode(item)}>{item==="filters"?"Filters":"Details"}</Button>)}
           </nav>
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-[var(--space-standard)]">
             {mode==="filters"&&<Stack gap="standard">
-              <div><p className="text-sm font-semibold">Report scope</p><p className="mt-1 break-words text-xs text-muted-foreground">{scope}</p><p className="text-xs text-muted-foreground">{period}</p></div>
-              {filters?<div className="min-w-0 [&_.v7-inline]:flex-col [&_.v7-inline]:items-stretch [&_.v7-stack]:min-w-0 [&_select]:min-w-0">{filters}</div>:<p className="text-sm text-muted-foreground">This report uses its assigned scope. Select a visual or record to explore its evidence.</p>}
+              <div><p data-type="body" data-weight="strong" className="v7-type">Report scope</p><p data-type="caption" data-tone="muted" className="v7-type mt-1 break-words">{scope}</p><p data-type="caption" data-tone="muted" className="v7-type">{period}</p></div>
+              {filters?<div className="min-w-0 [&_.v7-inline]:flex-col [&_.v7-inline]:items-stretch [&_.v7-stack]:min-w-0 [&_select]:min-w-0">{filters}</div>:<p data-type="body" data-tone="muted" className="v7-type">This report uses its assigned scope. Select a visual or record to explore its evidence.</p>}
               {onReset&&<Button size="sm" variant="ghost" onClick={()=>{clearDetails();onReset();}}>Reset filters</Button>}
-              <div className="border-t border-border pt-3"><p className="text-sm font-semibold">Active selection</p><p className="mt-1 break-words text-xs text-muted-foreground">{filterSummary??"No additional selection"}</p></div>
+              <div className="border-t border-border pt-[var(--space-standard)]"><p data-type="body" data-weight="strong" className="v7-type">Active selection</p><p data-type="caption" data-tone="muted" className="v7-type mt-1 break-words">{filterSummary??"No additional selection"}</p></div>
             </Stack>}
             {mode==="details"&&<Stack gap="standard">
               {measure?<><MetricCard surface="plain" label={measure.label} value={value(measure)}/><ReportMeasureDetails context={measure.context} columns={1}/>{measure.onOpen&&!measure.suppressed&&measure.value!==null&&<Button onClick={measure.onOpen}>Open related records</Button>}</>
-              :detail&&!inspectedVisual?<><h3 className="break-words text-base font-semibold">{detail.title}</h3>{detail.content}{detail.onOpenRecords&&<Button variant="outline" onClick={detail.onOpenRecords}>Open source records</Button>}</>
-              :inspectedVisual?<><h3 className="text-base font-semibold">{inspectedVisual.spec.title}</h3>{selectedPoint&&<MetricCard surface="plain" label={selectedPoint.label} value={formatReportValue(selectedPoint.value,inspectedVisual.spec.format??"count",{...formatting,currency:inspectedVisual.spec.currency})}/>}<p className="text-sm text-muted-foreground">{inspectedVisual.spec.description}</p>{inspectedVisual.context&&<ReportMeasureDetails context={inspectedVisual.context} columns={1}/>}</>
-              :<><p className="text-sm text-muted-foreground">Select a headline measure or visual to inspect its evidence.</p><div className="space-y-1">{measures.map(row=><Button key={row.id} variant="ghost" size="sm" className="w-full justify-start whitespace-normal text-start" aria-label={"Inspect evidence for "+row.label} onClick={()=>inspectMeasure(row.id)}>{row.label}</Button>)}</div></>}
+              :detail&&!inspectedVisual?<><h3 data-type="subheading" className="v7-type break-words">{detail.title}</h3>{detail.content}{detail.onOpenRecords&&<Button variant="outline" onClick={detail.onOpenRecords}>Open source records</Button>}</>
+              :inspectedVisual?<><h3 data-type="subheading" className="v7-type">{inspectedVisual.spec.title}</h3>{selectedPoint&&<MetricCard surface="plain" label={selectedPoint.label} value={formatReportValue(selectedPoint.value,inspectedVisual.spec.format??"count",{...formatting,currency:inspectedVisual.spec.currency})}/>}<p data-type="body" data-tone="muted" className="v7-type">{inspectedVisual.spec.description}</p>{inspectedVisual.context&&<ReportMeasureDetails context={inspectedVisual.context} columns={1}/>}</>
+              :<><p data-type="body" data-tone="muted" className="v7-type">Select a headline measure or visual to inspect its evidence.</p><div className="space-y-1">{measures.map(row=><Button key={row.id} variant="ghost" size="sm" className="w-full justify-start whitespace-normal text-start" aria-label={"Inspect evidence for "+row.label} onClick={()=>inspectMeasure(row.id)}>{row.label}</Button>)}</div></>}
               {(measure||detail||inspectedVisual)&&<Button size="sm" variant="ghost" onClick={clearDetails}>Clear details</Button>}
-              {notice&&<details className="border-t border-border pt-3 text-xs text-muted-foreground"><summary className="cursor-pointer py-1 font-medium">About this data</summary><div className="mt-2">{notice}</div></details>}
+              {notice&&<details className="border-t border-border pt-[var(--space-standard)] text-xs text-muted-foreground"><summary className="cursor-pointer py-1 font-medium">About this data</summary><div className="mt-2">{notice}</div></details>}
             </Stack>}
           </div>
         </aside>;
@@ -271,7 +271,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
       </nav>}
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border pb-2">
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{dataLabel ? dataLabel + " · " : ""}As of {dateLabel}</p>
+          <p data-type="caption" data-tone="muted" className="v7-type">{dataLabel ? dataLabel + " · " : ""}As of {dateLabel}</p>
           {filterSummary && <p role="status" className="mt-1 text-xs text-muted-foreground">{filterSummary}</p>}
         </div>
         {!visual && <Button ref={paneToggle} variant="ghost" size="sm" aria-expanded={paneOpen} aria-controls={paneOpen?paneId:undefined} onClick={()=>{if(paneOpen)setPanePreference(false);else{showPane(filters || onReset ? "filters" : "details");}}}><PanelRight aria-hidden="true"/>Filters &amp; details</Button>}
@@ -285,7 +285,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
               {measures.map(row=><MetricCard key={row.id} emphasis={row.suppressed||row.value===null?"compact":"hero"} asChild label={row.label} value={value(row)} comparison={row.suppressed?undefined:row.comparison} trend={row.suppressed?undefined:row.trend}><button type="button" onClick={()=>inspectMeasure(row.id)}/></MetricCard>)}
             </Grid>}
             {!visual&&highlights.length>0&&<DashboardPanel title="Key observations" headingLevel="h2"><div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
-              {highlights.map(item=><div key={item.id} className="min-w-0 border-s-2 border-primary ps-3"><p className="text-sm font-semibold">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>)}
+              {highlights.map(item=><div key={item.id} className="min-w-0 border-s-2 border-primary ps-3"><p data-type="body" data-weight="strong" className="v7-type">{item.label}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>)}
             </div></DashboardPanel>}
             {visual?<Stack gap="compact">
               <Inline><Button ref={focusReturn} variant="ghost" size="sm" onClick={()=>setFocused(null)}><ArrowLeft aria-hidden="true"/>Return to report</Button></Inline>
@@ -296,7 +296,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
               </div>}
               {matrix}
               {footer}
-              {actions && <div className="border-t border-border pt-3"><Inline>{actions}</Inline></div>}
+              {actions && <div className="border-t border-border pt-[var(--space-standard)]"><Inline>{actions}</Inline></div>}
             </>}
           </Stack>
         </div>

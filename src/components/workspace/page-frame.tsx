@@ -48,6 +48,7 @@ export function PageTitle({ className, tabIndex = -1, children, ...props }: Reac
       {...props}
       tabIndex={tabIndex}
       data-arrival-focus={tabIndex === -1 ? "" : undefined}
+      data-type="page"
       className={cn("can-page-title", className)}
     >
       {children}

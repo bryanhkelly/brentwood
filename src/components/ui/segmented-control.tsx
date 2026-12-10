@@ -39,7 +39,7 @@ export function SegmentedControl({
       </legend>
       <div className="inline-flex max-w-full flex-wrap border border-input bg-card">
         {options.map((option) => (
-          <label key={option.value} className="relative min-w-0">
+          <label key={option.value} data-type="label" className="v7-type relative min-w-0">
             <input
               type="radio"
               name={group}
@@ -50,9 +50,11 @@ export function SegmentedControl({
               className="peer sr-only"
             />
             <span
+              data-type={size === "compact" ? "caption" : "label"}
+              data-weight="medium"
               className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-center px-4 text-sm font-medium text-muted-foreground transition-colors [overflow-wrap:anywhere]",
-                size === "compact" && "min-h-9 px-3 text-xs",
+                "v7-type flex min-h-11 cursor-pointer items-center justify-center px-4 text-muted-foreground transition-colors [overflow-wrap:anywhere]",
+                size === "compact" && "min-h-9 px-3",
                 "hover:bg-muted hover:text-foreground",
                 "peer-checked:bg-selection-surface peer-checked:text-selection peer-checked:shadow-[inset_0_-2px_0_var(--selection)]",
                 "v7-segment-focus",
