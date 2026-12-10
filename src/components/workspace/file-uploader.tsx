@@ -167,7 +167,12 @@ export function AttachmentCollection({
             const percent =
               progress !== undefined && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : undefined;
             return (
-              <li key={item.id} data-attachment-id={item.id} tabIndex={-1} className="min-w-0 p-[var(--space-standard)]">
+              <li
+                key={item.id}
+                data-attachment-id={item.id}
+                tabIndex={-1}
+                className="min-w-0 p-[var(--space-standard)]"
+              >
                 <Stack gap="compact">
                   <div className="flex min-w-0 items-start gap-[var(--space-standard)]">
                     <FileTypeIcon mimeType={item.mimeType} />

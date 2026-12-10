@@ -460,7 +460,9 @@ function AssistantConversation({
                 }}
               >
                 {showAttachments && attachments && (
-                  <div className="max-h-44 overflow-y-auto border-b border-border p-[var(--space-standard)]">{attachments}</div>
+                  <div className="max-h-44 overflow-y-auto border-b border-border p-[var(--space-standard)]">
+                    {attachments}
+                  </div>
                 )}
                 <Textarea
                   ref={composer}

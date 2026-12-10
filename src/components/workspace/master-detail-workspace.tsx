@@ -132,7 +132,11 @@ export function MasterDetailWorkspace({
           {detail}
         </section>
       </div>
-      {footer && <footer className="border-t border-border p-[var(--space-standard)] text-xs text-muted-foreground">{footer}</footer>}
+      {footer && (
+        <footer className="border-t border-border p-[var(--space-standard)] text-xs text-muted-foreground">
+          {footer}
+        </footer>
+      )}
     </section>
   );
 }

@@ -89,7 +89,14 @@ export function MessageComposer({
         if (!locked && canSend && value.body.trim()) onSend();
       }}
     >
-      <div className={cn("min-w-0", reply ? "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[var(--space-compact)]" : "space-y-[var(--space-standard)]")}>
+      <div
+        className={cn(
+          "min-w-0",
+          reply
+            ? "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[var(--space-compact)]"
+            : "space-y-[var(--space-standard)]",
+        )}
+      >
         {state.kind === "failed" && (
           <Notice tone="danger" className={reply ? "col-span-full" : undefined}>
             {state.message}
@@ -198,7 +205,9 @@ export function ConversationThread({
       ) : (
         <ol
           aria-label={label}
-          className={presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-[var(--space-standard)]"}
+          className={
+            presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-[var(--space-standard)]"
+          }
         >
           {messages.map((message) => (
             <li key={message.id} className="min-w-0">
@@ -336,7 +345,11 @@ export function NotificationPreferenceFields({
             )}
             <Stack gap="compact">
               {item.channels.map((channel) => (
-                <label key={channel.id} data-type="body" className="v7-type flex min-w-0 min-h-11 items-start gap-[var(--space-compact)]">
+                <label
+                  key={channel.id}
+                  data-type="body"
+                  className="v7-type flex min-w-0 min-h-11 items-start gap-[var(--space-compact)]"
+                >
                   <Checkbox
                     className="mt-1"
                     checked={item.enabled.includes(channel.id)}

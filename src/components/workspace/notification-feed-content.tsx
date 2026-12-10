@@ -75,7 +75,12 @@ function NotificationRow({
     onNavigate?.();
   };
   return (
-    <li className={cn("flex min-w-0 items-start gap-[var(--space-standard)] p-[var(--space-standard)]", unread ? "bg-primary/5" : "bg-card")}>
+    <li
+      className={cn(
+        "flex min-w-0 items-start gap-[var(--space-standard)] p-[var(--space-standard)]",
+        unread ? "bg-primary/5" : "bg-card",
+      )}
+    >
       {onSelect && (
         <Checkbox
           aria-label={"Select: " + item.title}

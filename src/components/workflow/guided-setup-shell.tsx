@@ -153,10 +153,18 @@ export function GuidedSetupShell({
         navigationDisabled={navigationDisabled}
         label={progressLabel}
       />
-      <div className={cn("grid gap-[var(--space-relaxed)] p-[var(--space-standard)] sm:p-[var(--space-relaxed)]", aside && "lg:grid-cols-[minmax(0,1fr)_18rem]")}>
+      <div
+        className={cn(
+          "grid gap-[var(--space-relaxed)] p-[var(--space-standard)] sm:p-[var(--space-relaxed)]",
+          aside && "lg:grid-cols-[minmax(0,1fr)_18rem]",
+        )}
+      >
         <div className="min-w-0">{children}</div>
         {aside && (
-          <aside aria-label={strings.setup.guidance} className="min-w-0 lg:border-s lg:border-border lg:ps-[var(--space-relaxed)]">
+          <aside
+            aria-label={strings.setup.guidance}
+            className="min-w-0 lg:border-s lg:border-border lg:ps-[var(--space-relaxed)]"
+          >
             {aside}
           </aside>
         )}
