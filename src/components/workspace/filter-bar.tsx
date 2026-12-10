@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "../ui/button";
+import { SegmentedControl } from "../ui/segmented-control";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { useBrentwood } from "../ui/provider";
@@ -54,22 +54,15 @@ export function FilterBar({
       </Field>
       {filters}
       {views && onViewChange && (
-        <div role="group" aria-label={strings.collection.directoryView} className="flex shrink-0 gap-1">
-          {views.map((option) => (
-            <Button
-              key={option.value}
-              type="button"
-              size="icon"
-              variant={view === option.value ? "outline-selected" : "ghost"}
-              aria-pressed={view === option.value}
-              aria-label={option.label}
-              title={option.label}
-              onClick={() => onViewChange(option.value)}
-            >
-              {option.icon}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label={strings.collection.directoryView}
+          hideLabel
+          display="icon"
+          options={views}
+          value={view ?? ""}
+          onValueChange={onViewChange}
+          className="shrink-0"
+        />
       )}
     </div>
   );

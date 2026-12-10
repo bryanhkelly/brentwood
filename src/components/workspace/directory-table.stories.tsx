@@ -230,9 +230,28 @@ export const ReusableFilterBar: Story = {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByRole("searchbox", { name: "Search participants" }), "Jordan");
     await expect(canvas.getByText("Jordan / list")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Grid view" }));
-    await expect(canvas.getByRole("button", { name: "Grid view" })).toHaveAttribute("aria-pressed", "true");
+    // Exclusive view choice: native radios with icon cells, labels as accessible names.
+    const views = canvas.getByRole("group", { name: "Directory view" });
+    const grid = within(views).getByRole("radio", { name: "Grid view" });
+    await expect(within(views).getByRole("radio", { name: "List view" })).toBeChecked();
+    await expect(canvas.queryByRole("button", { name: "Grid view" })).not.toBeInTheDocument();
+    const cell = within(views).getByTitle("Grid view");
+    const probe = document.createElement("span");
+    probe.style.width = "var(--control-height-comfortable)";
+    views.append(probe);
+    try {
+      const expected = parseFloat(getComputedStyle(probe).width);
+      const box = cell.getBoundingClientRect();
+      await expect(Math.round(box.width)).toBe(Math.round(expected));
+      await expect(Math.round(box.height)).toBe(Math.round(expected));
+    } finally {
+      probe.remove();
+    }
+    await userEvent.click(cell);
+    await expect(grid).toBeChecked();
     await expect(canvas.getByText("Jordan / grid")).toBeVisible();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(canvas.getByText("Jordan / list")).toBeVisible();
   },
 };
 

@@ -1,7 +1,7 @@
 import { Link } from "../ui/link";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Inline, Stack } from "../ui/layout";
-import { Button } from "../ui/button";
+import { SegmentedControl } from "../ui/segmented-control";
 import { CardCollection, PersonCard, RecordAttribution } from "./record-layout";
 import { QueryState } from "./query-state";
 import { Typography } from "../ui/typography";
@@ -40,14 +40,17 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
   return (
     <DirectoryPage {...page} titleId={titleId}>
       {canBrowseCards && (
-        <Inline>
-          <Button size="sm" variant="outline" aria-pressed={!showCards} onClick={() => setView("list")}>
-            List view
-          </Button>
-          <Button size="sm" variant="outline" aria-pressed={showCards} onClick={() => setView("cards")}>
-            Card view
-          </Button>
-        </Inline>
+        <SegmentedControl
+          label="People view"
+          hideLabel
+          size="compact"
+          options={[
+            { value: "list", label: "List view" },
+            { value: "cards", label: "Card view" },
+          ]}
+          value={showCards ? "cards" : "list"}
+          onValueChange={(value) => setView(value === "cards" ? "cards" : "list")}
+        />
       )}
       {showCards ? (
         <QueryState

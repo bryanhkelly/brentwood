@@ -250,5 +250,43 @@ export const Interactive: Story = {
   },
 };
 
+/** Browse-only directories may offer cards; the switch is one exclusive view choice. */
+export const BrowseCardView: Story = {
+  render: () => (
+    <PeopleDirectoryPage
+      title="People directory"
+      query=""
+      onQueryChange={() => undefined}
+      searchLabel="Search people"
+      enableCardView
+      table={{
+        label: "People",
+        caption: sample.length + " people",
+        rows: sample.map((person) => ({
+          id: person.id,
+          name: person.name,
+          role: person.team,
+          scope: "Central Learning Center",
+        })),
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const view = canvas.getByRole("group", { name: "People view" });
+    const list = within(view).getByRole("radio", { name: "List view" });
+    const cards = within(view).getByRole("radio", { name: "Card view" });
+    await expect(list).toBeChecked();
+    await expect(canvas.getByRole("table", { name: "People" })).toBeVisible();
+    await userEvent.click(within(view).getByText("Card view"));
+    await expect(cards).toBeChecked();
+    await expect(canvas.queryByRole("table", { name: "People" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { level: 2, name: "Alex Morgan" })).toBeVisible();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(list).toBeChecked();
+    await expect(canvas.getByRole("table", { name: "People" })).toBeVisible();
+  },
+};
+
 /** The same reference, without scripted mutations during visual review. */
 export const VisualReview: Story = { render: () => <CollectionWorkspace /> };

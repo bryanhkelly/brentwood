@@ -1,14 +1,18 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { compactControlHeight, comfortableControlHeight } from "./control-styles";
 
-export type SegmentedOption = { value: string; label: string; disabled?: boolean };
+/** `label` is always the accessible name; with `display="icon"` it is visually hidden and shown as a tooltip. */
+export type SegmentedOption = { value: string; label: string; disabled?: boolean; icon?: ReactNode };
 
 /**
  * Single choice among two to five short, mutually exclusive options that change a view
  * (for example Day / Week / Month). Built from native radio buttons: one Tab stop and
  * arrow-key selection come from the browser. Use ContentTabs when each option reveals a
  * different panel, and Select or RadioGroup-style fields for form answers.
+ *
+ * `display="icon"` shows each option's icon in a square cell (for example Table / Grid);
+ * every option must then supply an icon, and its label stays the radio's accessible name.
  */
 export function SegmentedControl({
   label,
@@ -19,6 +23,7 @@ export function SegmentedControl({
   disabled = false,
   name,
   size = "standard",
+  display = "text",
   className,
 }: {
   label: string;
@@ -29,8 +34,11 @@ export function SegmentedControl({
   disabled?: boolean;
   name?: string;
   size?: "compact" | "standard";
+  display?: "text" | "icon";
   className?: string;
 }) {
+  if (display === "icon" && options.some((option) => !option.icon))
+    throw new Error('SegmentedControl: display="icon" requires an icon for every option.');
   const generated = useId();
   const group = name ?? generated;
   return (
@@ -55,8 +63,14 @@ export function SegmentedControl({
               data-weight="medium"
               className={cn(
                 "v7-type flex cursor-pointer items-center justify-center text-muted-foreground transition-colors [overflow-wrap:anywhere]",
-                size === "compact" ? compactControlHeight : comfortableControlHeight,
-                size === "compact" ? "px-3" : "px-4",
+                display === "icon"
+                  ? size === "compact"
+                    ? "size-[var(--control-height-compact)]"
+                    : "size-[var(--control-height-comfortable)]"
+                  : size === "compact"
+                    ? cn(compactControlHeight, "px-3")
+                    : cn(comfortableControlHeight, "px-4"),
+                "[&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:shrink-0 [&_svg]:stroke-2",
                 "hover:bg-muted hover:text-foreground",
                 "peer-checked:bg-selection-surface peer-checked:text-selection peer-checked:shadow-[inset_0_-2px_0_var(--selection)]",
                 "v7-segment-focus",
@@ -64,8 +78,18 @@ export function SegmentedControl({
                 // Forced colors drop backgrounds and shadows; mark the selection with system colors.
                 "forced-colors:peer-checked:bg-[Highlight] forced-colors:peer-checked:text-[HighlightText] forced-colors:peer-checked:[forced-color-adjust:none]",
               )}
+              title={display === "icon" ? option.label : undefined}
             >
-              {option.label}
+              {display === "icon" ? (
+                <>
+                  <span aria-hidden="true" className="inline-flex">
+                    {option.icon}
+                  </span>
+                  <span className="sr-only">{option.label}</span>
+                </>
+              ) : (
+                option.label
+              )}
             </span>
           </label>
         ))}
