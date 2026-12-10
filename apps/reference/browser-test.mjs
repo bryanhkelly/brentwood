@@ -2518,8 +2518,11 @@ try {
   await announcements.getByLabel("Require acknowledgment").check();
   await announcements.getByRole("button", { name: "Publish announcement" }).click();
   await page.goto(origin + "/#/family");
+  await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
   const broadcasts = page.getByRole("region", { name: "System announcements", exact: true });
   assert.equal(await broadcasts.getByText("Learner service bulletin").count(), 0);
+  await page.goto(origin + "/#/");
+  await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
   await page.goto(origin + "/#/learning");
   await broadcasts.getByText("Learner service bulletin").waitFor();
   await broadcasts.getByRole("button", { name: "Acknowledge Learner service bulletin" }).click();
@@ -2532,6 +2535,8 @@ try {
   await announcements.getByLabel("Filter announcements").selectOption("Withdrawn");
   await announcements.getByText("Learner service bulletin", { exact: true }).waitFor();
   await announcements.getByRole("button", { name: "Close", exact: true }).click();
+  await page.goto(origin + "/#/");
+  await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
   await page.goto(origin + "/#/learning");
   assert.equal(await broadcasts.getByText("Learner service bulletin").count(), 0);
   // A family notice, daily record and approved excuse are separate persistent operations.
