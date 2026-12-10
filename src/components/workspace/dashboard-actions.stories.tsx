@@ -67,7 +67,10 @@ export const DashboardActions: Story = {
     const review = canvas.getByRole("button", { name: "Review: Review submitted work" });
     const group = review.closest("[data-task-actions]")!;
     await expect(group).toHaveAttribute("data-justify", "end");
-    await expect(getComputedStyle(group).justifyContent).toBe("flex-end");
+    const edge = group.getBoundingClientRect();
+    const action = review.getBoundingClientRect();
+    const rtl = getComputedStyle(group).direction === "rtl";
+    await expect(Math.abs(rtl ? action.left - edge.left : action.right - edge.right)).toBeLessThan(2);
     await userEvent.click(review);
     await expect(canvas.getByText("Requested: review")).toBeVisible();
     const resume = canvas.getByRole("button", { name: "Continue class" });

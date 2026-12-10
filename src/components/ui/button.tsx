@@ -43,7 +43,8 @@ const buttonVariants = cva(
 
 /** Icon hit-area geometry is owned by the size contract, including slotted controls. */
 function assertIconGeometry(className: string | undefined, style: React.CSSProperties | undefined) {
-  const dimension = /(?:^|:)(?:!?-?(?:size|(?:min-|max-)?[wh])-.*|\[(?:(?:min-|max-)?(?:width|height|inline-size|block-size)):.+\])!?$/;
+  const dimension =
+    /(?:^|:)(?:!?-?(?:size|(?:min-|max-)?[wh])-.*|\[(?:(?:min-|max-)?(?:width|height|inline-size|block-size)):.+\])!?$/;
   if (className?.split(/\s+/).some((token) => dimension.test(token))) {
     throw new Error("Button: icon geometry is owned by the size contract.");
   }

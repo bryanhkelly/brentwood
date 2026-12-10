@@ -73,7 +73,10 @@ export const NestedConfirmation: Story = {
     await expect(box.querySelector("fieldset")).toBeNull();
     const footer = box.querySelector("[data-action-footer='dialog']")!;
     await expect(footer).toHaveAttribute("data-gap", "standard");
-    await expect(getComputedStyle(footer).justifyContent).toBe("flex-end");
+    const edge = footer.getBoundingClientRect();
+    const confirm = dialog.getByRole("button", { name: "Revoke link" }).getBoundingClientRect();
+    const rtl = getComputedStyle(footer).direction === "rtl";
+    await expect(Math.abs(rtl ? confirm.left - edge.left : confirm.right - edge.right)).toBeLessThan(2);
     await expect(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.keyboard("[Escape]");
     await expect(canvas.queryByRole("dialog", { name: "Revoke preview" })).not.toBeInTheDocument();
