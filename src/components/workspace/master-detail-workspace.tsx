@@ -70,7 +70,7 @@ export function MasterDetailWorkspace({
   return (
     <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
       {presentation !== "conversation" && (
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
+        <header className="flex flex-wrap items-center justify-between gap-[var(--space-standard)] border-b border-border p-[var(--space-standard)]">
           <div className="min-w-0">
             <Typography as="h2" variant="section">
               {title}
@@ -132,7 +132,7 @@ export function MasterDetailWorkspace({
           {detail}
         </section>
       </div>
-      {footer && <footer className="border-t border-border px-5 py-3 text-xs text-muted-foreground">{footer}</footer>}
+      {footer && <footer className="border-t border-border p-[var(--space-standard)] text-xs text-muted-foreground">{footer}</footer>}
     </section>
   );
 }
@@ -164,16 +164,16 @@ export function MasterDetailListItem({
   className,
 }: ListItemProps) {
   const classes = cn(
-    "block w-full min-w-0 border-b border-border border-s-[3px] px-4 py-3 text-start transition-colors hover:bg-muted/40 v7-focus-boundary",
+    "block w-full min-w-0 border-b border-border border-s-[3px] p-[var(--space-standard)] text-start transition-colors hover:bg-muted/40 v7-focus-boundary",
     selected ? "border-s-primary bg-accent/60" : "border-s-transparent",
     className,
   );
   const content =
     leading || subject || timestamp || unread ? (
-      <span className="flex min-w-0 items-start gap-3">
+      <span className="flex min-w-0 items-start gap-[var(--space-standard)]">
         {leading}
         <span className="min-w-0 flex-1">
-          <span className="flex items-start justify-between gap-2">
+          <span className="flex items-start justify-between gap-[var(--space-compact)]">
             <Typography weight={unread ? "strong" : "medium"} className="min-w-0 truncate">
               {title}
             </Typography>
@@ -198,7 +198,7 @@ export function MasterDetailListItem({
       </span>
     ) : (
       <>
-        <span className="flex flex-wrap items-start justify-between gap-2">
+        <span className="flex flex-wrap items-start justify-between gap-[var(--space-compact)]">
           <Typography weight="strong" className="min-w-0">
             {title}
           </Typography>

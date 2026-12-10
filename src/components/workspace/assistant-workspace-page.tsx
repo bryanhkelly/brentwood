@@ -63,7 +63,7 @@ function AssistantExamplePage({
         eyebrow="Assistant"
         subtitle="Review supplied evidence and proposed actions. Decisions and execution are separate."
       />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="relaxed" className="mt-[var(--space-relaxed)]">
         {question && (
           <section aria-label="Conversation">
             <Stack>
@@ -262,7 +262,7 @@ function AssistantConversation({
     <section
       id={historyId}
       aria-label="Conversation history"
-      className="min-h-0 min-w-0 overflow-y-auto border-border p-3"
+      className="min-h-0 min-w-0 overflow-y-auto border-border p-[var(--space-standard)]"
     >
       <Stack gap="compact">
         <Typography as="h2" variant="subheading">
@@ -299,7 +299,7 @@ function AssistantConversation({
     </section>
   );
   const toolbar = (
-    <header className="shrink-0 border-b border-border px-3 py-2">
+    <header className="shrink-0 border-b border-border px-[var(--space-standard)] py-[var(--space-compact)]">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
         <Typography as={mode === "panel" ? "h2" : "h1"} id={titleId} variant="subheading" tabIndex={-1}>
           {title}
@@ -383,7 +383,7 @@ function AssistantConversation({
   const conversation = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {view !== "conversation" ? (
-        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        <div className="min-h-0 flex-1 overflow-y-auto p-[var(--space-standard)]">
           <Stack>
             <Button variant="ghost" onClick={() => setView("conversation")}>
               <ProductIcon name="back" /> Back to conversation
@@ -392,15 +392,15 @@ function AssistantConversation({
           </Stack>
         </div>
       ) : !enabled ? (
-        <div className="p-3">
+        <div className="p-[var(--space-standard)]">
           <Notice tone="info">Ask is turned off in your AI assistance preferences.</Notice>
         </div>
       ) : (
         <>
-          <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+          <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--space-standard)]">
             <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
               {messages.length === 0 ? (
-                <div className="my-auto py-6">
+                <div className="my-auto py-[var(--space-relaxed)]">
                   <Stack align="center" gap="relaxed">
                     <ProductIcon name="ai" size="display" className="text-muted-foreground" />
                     <Typography as="h2" variant="section" className="text-center">
@@ -446,7 +446,7 @@ function AssistantConversation({
               )}
             </div>
           </div>
-          <div className="shrink-0 px-3 pb-3">
+          <div className="shrink-0 px-[var(--space-standard)] pb-[var(--space-standard)]">
             <div className="mx-auto max-w-3xl">
               <form
                 className="rounded-lg border border-input bg-card"
@@ -460,7 +460,7 @@ function AssistantConversation({
                 }}
               >
                 {showAttachments && attachments && (
-                  <div className="max-h-44 overflow-y-auto border-b border-border p-3">{attachments}</div>
+                  <div className="max-h-44 overflow-y-auto border-b border-border p-[var(--space-standard)]">{attachments}</div>
                 )}
                 <Textarea
                   ref={composer}
@@ -478,7 +478,7 @@ function AssistantConversation({
                     }
                   }}
                 />
-                <div className="flex flex-wrap items-center justify-between gap-1 p-2">
+                <div className="flex flex-wrap items-center justify-between gap-1 p-[var(--space-compact)]">
                   <Inline gap="compact">
                     {attachments && (
                       <Tooltip content="Add attachments" describe={false}>

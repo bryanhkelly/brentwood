@@ -75,7 +75,7 @@ function NotificationRow({
     onNavigate?.();
   };
   return (
-    <li className={cn("flex min-w-0 items-start gap-3 px-3 py-3", unread ? "bg-primary/5" : "bg-card")}>
+    <li className={cn("flex min-w-0 items-start gap-[var(--space-standard)] p-[var(--space-standard)]", unread ? "bg-primary/5" : "bg-card")}>
       {onSelect && (
         <Checkbox
           aria-label={"Select: " + item.title}
@@ -289,7 +289,7 @@ export default function NotificationFeedContent({
   );
   return (
     <section aria-label={strings.feed.feed} className="min-w-0 bg-card">
-      <Inline justify="between" className="border-b border-border px-3 py-2">
+      <Inline justify="between" className="border-b border-border px-[var(--space-standard)] py-[var(--space-compact)]">
         <Inline role="group" aria-label={strings.feed.filter} gap="none">
           <Button
             ref={firstFilter}
@@ -362,12 +362,12 @@ export default function NotificationFeedContent({
           </Button>
         )}
       </Inline>
-      <div className="px-3 py-2">
+      <div className="px-[var(--space-standard)] py-[var(--space-compact)]">
         <Typography as="p" variant="caption" tone="muted" role="status">
           {strings.feed.unreadCount(unread)}
         </Typography>
         {!compact && (
-          <Inline className="mt-2">
+          <Inline className="mt-[var(--space-compact)]">
             <Input
               className="flex-1 basis-48"
               type="search"
@@ -404,7 +404,7 @@ export default function NotificationFeedContent({
         )}
       </div>
       {selecting && !compact && (
-        <Inline className="border-b border-border px-3 py-2">
+        <Inline className="border-b border-border px-[var(--space-standard)] py-[var(--space-compact)]">
           <Button variant="ghost" size="sm" onClick={() => setSelection(visible.map((item) => item.id))}>
             Select all shown
           </Button>
@@ -454,7 +454,7 @@ export default function NotificationFeedContent({
                 return (
                   <li key={item.id}>
                     <details className="min-w-0">
-                      <summary className="cursor-pointer px-3 py-3 text-sm font-medium v7-focus-unbordered">
+                      <summary className="cursor-pointer p-[var(--space-standard)] text-sm font-medium v7-focus-unbordered">
                         {group.length} related updates · {item.title}
                       </summary>
                       <ul className="divide-y divide-border">{group.map(renderRow)}</ul>
@@ -466,7 +466,7 @@ export default function NotificationFeedContent({
           </div>
         ))
       ) : (
-        <div className="p-4">
+        <div className="p-[var(--space-standard)]">
           <EmptyState
             title={
               query || category || context

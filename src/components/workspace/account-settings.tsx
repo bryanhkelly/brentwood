@@ -110,7 +110,7 @@ export function AccountSettingsDirectory({
                 <Stack key={column[0].title} data-account-settings-column>
                   {column.map((group) => (
                     <section key={group.title} className="min-w-0 border border-border bg-card">
-                      <div className="border-b border-border px-5 py-4">
+                      <div className="border-b border-border p-[var(--space-standard)]">
                         <Typography as="h2" variant="section">
                           {group.title}
                         </Typography>
@@ -124,7 +124,7 @@ export function AccountSettingsDirectory({
                             key={item.id}
                             href={item.href}
                             variant="standalone"
-                            className="flex min-h-14 min-w-0 items-center gap-3 px-5 py-3 hover:bg-muted hover:no-underline"
+                            className="flex min-h-14 min-w-0 items-center gap-[var(--space-standard)] p-[var(--space-standard)] hover:bg-muted hover:no-underline"
                           >
                             <span aria-hidden="true" className="shrink-0 text-primary">
                               {item.icon}
@@ -158,11 +158,11 @@ export function AccountSettingsDirectory({
   }
   const navigation = (
     <nav aria-label="Settings categories" className="min-w-0 border border-border bg-card">
-      {search && <div className="border-b border-border p-3">{search}</div>}
+      {search && <div className="border-b border-border p-[var(--space-standard)]">{search}</div>}
       <div className="max-h-80 divide-y divide-border overflow-y-auto lg:max-h-none lg:overflow-visible">
         {visible.map((group) => (
-          <section key={group.title} className="min-w-0 px-3 py-3">
-            <Typography as="h2" variant="caption" tone="muted" weight="strong" className="px-3 pb-2">
+          <section key={group.title} className="min-w-0 p-[var(--space-standard)]">
+            <Typography as="h2" variant="caption" tone="muted" weight="strong" className="px-[var(--space-standard)] pb-[var(--space-compact)]">
               {group.title}
             </Typography>
             <Stack gap="none">
@@ -174,7 +174,7 @@ export function AccountSettingsDirectory({
                   title={item.description}
                   variant="standalone"
                   className={
-                    "flex min-h-11 min-w-0 items-center gap-3 px-3 py-2 text-sm hover:bg-muted hover:no-underline " +
+                    "flex min-h-11 min-w-0 items-center gap-[var(--space-standard)] px-[var(--space-standard)] py-[var(--space-compact)] text-sm hover:bg-muted hover:no-underline " +
                     (currentId === item.id ? "bg-muted font-semibold text-primary" : "")
                   }
                 >
@@ -189,7 +189,7 @@ export function AccountSettingsDirectory({
           </section>
         ))}
         {!visible.length && (
-          <Typography as="p" role="status" tone="muted" className="p-4">
+          <Typography as="p" role="status" tone="muted" className="p-[var(--space-standard)]">
             {emptyMessage}
           </Typography>
         )}
@@ -197,7 +197,7 @@ export function AccountSettingsDirectory({
     </nav>
   );
   return (
-    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+    <div className="grid min-w-0 items-start gap-[var(--space-relaxed)] lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
       {navigation}
       <div className="min-w-0">{children}</div>
     </div>
@@ -217,7 +217,7 @@ export function AccountAppearancePreview({
       <div className="h-4 bg-primary" />
       <div className="flex">
         <div className="w-1/4 border-e bg-muted" />
-        <Stack gap={density === "compact" ? "compact" : "standard"} className="flex-1 p-2">
+        <Stack gap={density === "compact" ? "compact" : "standard"} className="flex-1 p-[var(--space-compact)]">
           <div className="h-5 border bg-card" />
           <div className="h-5 border bg-card" />
         </Stack>

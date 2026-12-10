@@ -89,7 +89,7 @@ export function MessageComposer({
         if (!locked && canSend && value.body.trim()) onSend();
       }}
     >
-      <div className={cn("min-w-0", reply ? "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2" : "space-y-3")}>
+      <div className={cn("min-w-0", reply ? "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[var(--space-compact)]" : "space-y-[var(--space-standard)]")}>
         {state.kind === "failed" && (
           <Notice tone="danger" className={reply ? "col-span-full" : undefined}>
             {state.message}
@@ -97,7 +97,7 @@ export function MessageComposer({
         )}
         <fieldset
           disabled={locked}
-          className="min-w-0 space-y-3"
+          className="min-w-0 space-y-[var(--space-standard)]"
           onDropCapture={(event) => {
             if (locked) {
               event.preventDefault();
@@ -198,7 +198,7 @@ export function ConversationThread({
       ) : (
         <ol
           aria-label={label}
-          className={presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-3"}
+          className={presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-[var(--space-standard)]"}
         >
           {messages.map((message) => (
             <li key={message.id} className="min-w-0">
@@ -210,7 +210,7 @@ export function ConversationThread({
                 }
               >
                 <Stack gap="compact">
-                  <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex min-w-0 items-start gap-[var(--space-standard)]">
                     {presentation !== "chat" &&
                       (message.authorHref ? (
                         <Link
@@ -248,7 +248,7 @@ export function ConversationThread({
                     tone={presentation === "chat" ? "inherit" : "default"}
                     className={cn(
                       "whitespace-pre-wrap [overflow-wrap:anywhere]",
-                      presentation === "chat" && "rounded-lg px-3 py-2",
+                      presentation === "chat" && "rounded-lg px-[var(--space-standard)] py-[var(--space-compact)]",
                       presentation === "chat" && (message.own ? "bg-primary text-primary-foreground" : "bg-muted"),
                     )}
                   >
@@ -323,7 +323,7 @@ export function NotificationPreferenceFields({
         {items.map((item) => (
           <fieldset
             key={item.id}
-            className="min-w-0 space-y-2 border border-border p-3"
+            className="min-w-0 space-y-[var(--space-compact)] border border-border p-[var(--space-standard)]"
             disabled={disabled || readOnly}
           >
             <legend>
@@ -336,7 +336,7 @@ export function NotificationPreferenceFields({
             )}
             <Stack gap="compact">
               {item.channels.map((channel) => (
-                <label key={channel.id} data-type="body" className="v7-type flex min-w-0 min-h-11 items-start gap-2">
+                <label key={channel.id} data-type="body" className="v7-type flex min-w-0 min-h-11 items-start gap-[var(--space-compact)]">
                   <Checkbox
                     className="mt-1"
                     checked={item.enabled.includes(channel.id)}
@@ -387,7 +387,7 @@ export function AnnouncementFields({
 }) {
   const { strings } = useBrentwood();
   return (
-    <fieldset disabled={disabled} className="min-w-0 space-y-3">
+    <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
       <legend>
         <Typography variant="subheading">{strings.communication.announcementDetails}</Typography>
       </legend>
@@ -515,7 +515,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
       ) : (
         <>
           {props.topics.length ? (
-            <ul className="space-y-3">
+            <ul className="space-y-[var(--space-standard)]">
               {props.topics.map((topic) => (
                 <li key={topic.id}>
                   <Surface tone="panel" padding="standard">
@@ -562,7 +562,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                         </Typography>
                       )}
                       {props.presentation === "inline" && selected?.id === topic.id && detail && (
-                        <Stack gap="standard" className="border-s-2 border-border ps-3">
+                        <Stack gap="standard" className="border-s-2 border-border ps-[var(--space-standard)]">
                           {detail.partial && <Notice tone="attention">{detail.partial}</Notice>}
                           {detail.actions}
                           <ConversationThread

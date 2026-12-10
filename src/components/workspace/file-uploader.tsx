@@ -167,9 +167,9 @@ export function AttachmentCollection({
             const percent =
               progress !== undefined && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : undefined;
             return (
-              <li key={item.id} data-attachment-id={item.id} tabIndex={-1} className="min-w-0 p-3">
+              <li key={item.id} data-attachment-id={item.id} tabIndex={-1} className="min-w-0 p-[var(--space-standard)]">
                 <Stack gap="compact">
-                  <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex min-w-0 items-start gap-[var(--space-standard)]">
                     <FileTypeIcon mimeType={item.mimeType} />
                     <div className="min-w-0 flex-1">
                       <Typography as="p" weight="strong">
@@ -235,10 +235,10 @@ export function AttachmentCollection({
                   </Inline>
                   {!!item.versions?.length && (
                     <details className="min-w-0 text-sm">
-                      <summary className="min-h-11 cursor-pointer py-3 font-medium v7-focus-unbordered">
+                      <summary className="min-h-11 cursor-pointer py-[var(--space-standard)] font-medium v7-focus-unbordered">
                         {strings.files.versionHistory(item.versions.length)}
                       </summary>
-                      <ul className="space-y-2">
+                      <ul className="space-y-[var(--space-compact)]">
                         {item.versions.map((version) => (
                           <li key={version.id} className="min-w-0 border-t border-border pt-2">
                             <Inline justify="between">
@@ -354,7 +354,7 @@ export function FileUploader({
           role="group"
           aria-label={strings.files.dropArea(label)}
           className={cn(
-            "min-w-0 border border-dashed p-3",
+            "min-w-0 border border-dashed p-[var(--space-standard)]",
             dragging && !inactive ? "border-selection bg-selection-surface" : "border-input bg-card",
           )}
           onDragOver={(event) => {
@@ -415,7 +415,7 @@ export function FileUploader({
         </div>
       )}
       {!readOnly && replacement && onSelectReplacement && (
-        <div className="min-w-0 border border-border bg-card p-3">
+        <div className="min-w-0 border border-border bg-card p-[var(--space-standard)]">
           <Stack gap="compact">
             <Field
               label={strings.files.replacementFor(replacement.name)}

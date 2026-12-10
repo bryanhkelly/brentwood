@@ -31,7 +31,7 @@ export function GuidedSetupProgress({
     <ol
       aria-label={label}
       className={cn(
-        "grid gap-2 border-b border-border bg-muted/25 p-4",
+        "grid gap-[var(--space-compact)] border-b border-border bg-muted/25 p-[var(--space-standard)]",
         steps.length === 2
           ? "grid-cols-1 sm:grid-cols-2"
           : steps.length === 3
@@ -75,7 +75,7 @@ export function GuidedSetupProgress({
           </>
         );
         const itemClass = cn(
-          "flex h-full min-h-11 min-w-0 items-start gap-2 border p-3 text-start",
+          "flex h-full min-h-11 min-w-0 items-start gap-[var(--space-compact)] border p-[var(--space-standard)] text-start",
           step.status === "current" ? "border-primary/40 bg-accent" : "border-transparent",
         );
         return (
@@ -136,7 +136,7 @@ export function GuidedSetupShell({
       className="border border-border bg-card shadow-sm"
     >
       {showHeader && (
-        <header className="border-b border-border px-5 py-5 sm:px-6">
+        <header className="border-b border-border p-[var(--space-standard)] sm:p-[var(--space-relaxed)]">
           <Typography as="h2" id={titleId} variant="section">
             {title}
           </Typography>
@@ -153,10 +153,10 @@ export function GuidedSetupShell({
         navigationDisabled={navigationDisabled}
         label={progressLabel}
       />
-      <div className={cn("grid gap-6 p-5 sm:p-6", aside && "lg:grid-cols-[minmax(0,1fr)_18rem]")}>
+      <div className={cn("grid gap-[var(--space-relaxed)] p-[var(--space-standard)] sm:p-[var(--space-relaxed)]", aside && "lg:grid-cols-[minmax(0,1fr)_18rem]")}>
         <div className="min-w-0">{children}</div>
         {aside && (
-          <aside aria-label={strings.setup.guidance} className="min-w-0 lg:border-s lg:border-border lg:ps-6">
+          <aside aria-label={strings.setup.guidance} className="min-w-0 lg:border-s lg:border-border lg:ps-[var(--space-relaxed)]">
             {aside}
           </aside>
         )}
