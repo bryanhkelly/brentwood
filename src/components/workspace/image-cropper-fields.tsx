@@ -188,10 +188,9 @@ export default function ImageCropperFields({
               width={crop.width}
               height={crop.height}
               fill="none"
-              stroke="white"
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"
-              className={disabled ? "" : "cursor-move touch-none"}
+              className={disabled ? "stroke-[var(--on-media)]" : "stroke-[var(--on-media)] cursor-move touch-none"}
             />
             <rect
               x={crop.x}

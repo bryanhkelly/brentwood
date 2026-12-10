@@ -1297,6 +1297,16 @@ body {
     display: none !important;
   }
 }
+/* SettingsList rows: density-aware rhythm between rows, none outside the first and last. */
+.v7-settings-list > * {
+  padding-block: var(--space-standard);
+}
+.v7-settings-list > :first-child {
+  padding-block-start: 0;
+}
+.v7-settings-list > :last-child {
+  padding-block-end: 0;
+}
 .v7-surface {
   min-width: 0;
   overflow-wrap: anywhere;

@@ -5,6 +5,7 @@ import { Typography } from "../../src/components/ui/typography";
 import { Label } from "../../src/components/ui/label";
 import { Stack, Inline, Grid, Surface } from "../../src/components/ui/layout";
 import { PageTitle } from "../../src/components/workspace/page-frame";
+import { ProductIcon } from "../../src/components/ui/product-icon";
 
 test("dynamic inline typography cannot bypass the canonical roles", () => {
   const style = { fontSize: 24 };
@@ -76,4 +77,15 @@ test("the page title role cannot be restyled by class or inline type", () => {
   );
   expect(placed).toContain("can-page-title sr-only");
   expect(placed).toContain("scroll-margin-top:8px");
+});
+
+test("product icon size comes only from the canonical icon-size tokens", () => {
+  expect(() => renderToString(<ProductIcon name="back" className="size-8" />)).toThrow("ProductIcon: class size-8");
+  expect(() => renderToString(<ProductIcon name="back" className="[--icon-size-standard:2rem]" />)).toThrow(
+    "ProductIcon: class",
+  );
+  const icon = renderToString(
+    <ProductIcon name="back" size="compact" className="text-muted-foreground hidden sm:block" />,
+  );
+  expect(icon).toContain("text-muted-foreground hidden sm:block");
 });

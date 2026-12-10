@@ -23,7 +23,7 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | DISCOVERY            | 2                    | 0                            |
 | ENFORCEMENT          | 197                  | 0                            |
 | FORMS                | 13                   | 21                           |
-| FOUNDATIONS          | 0                    | 6                            |
+| FOUNDATIONS          | 0                    | 4                            |
 | HEADERS              | 23                   | 0                            |
 | INTELLIGENCE         | 127                  | 0                            |
 | LISTS-TABLES         | 24                   | 7                            |

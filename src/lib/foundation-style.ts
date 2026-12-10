@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
-type FoundationStyleOwner = "Typography" | "Label" | "PageTitle" | "Button" | "Stack" | "Inline" | "Grid" | "Surface";
+type FoundationStyleOwner =
+  "Typography" | "Label" | "PageTitle" | "Button" | "ProductIcon" | "Stack" | "Inline" | "Grid" | "Surface";
 
 // Shared with the AST audit. Recognize known competing utilities, not arbitrary
 // user-defined class names or unrelated composition properties.
@@ -11,7 +12,9 @@ const paddingUtility = /(?:^|:)-?p(?:[xysetblr])?-.*$/;
 const arbitraryType = /(?:^|:)\[(?:font(?:-[\w-]+)?|line-height|letter-spacing):.+\]$/;
 const arbitraryGap = /(?:^|:)\[(?:(?:row-|column-)?gap|grid-(?:row-|column-)?gap):.+\]$/;
 const arbitraryPadding = /(?:^|:)\[padding(?:-[\w-]+)?:.+\]$/;
-const arbitraryToken = /(?:^|:)\[--(?:type-|space-|control-height-|table-cell-|layout-gap)[\w-]*:.+\]$/;
+const arbitraryToken = /(?:^|:)\[--(?:type-|space-|control-height-|table-cell-|layout-gap|icon-size-)[\w-]*:.+\]$/;
+const sizeUtility =
+  /(?:^|:)(?:size|w|h|min-w|min-h|max-w|max-h)-.+$|(?:^|:)\[(?:(?:min-|max-)?(?:width|height)|inline-size|block-size):.+\]$/;
 
 export function normalizeFoundationUtility(token: string) {
   return token.replace(/(^|:)!/, "$1").replace(/!$/, "");
@@ -45,6 +48,7 @@ export function foundationClassConflict(owner: string, token: string) {
   ) {
     return "canonical-spacing-override";
   }
+  if (owner === "ProductIcon" && sizeUtility.test(utility)) return "canonical-icon-size-override";
   return undefined;
 }
 
@@ -64,7 +68,7 @@ export function foundationClassName(owner: FoundationStyleOwner, className: stri
 export function foundationStyle(owner: FoundationStyleOwner, style: CSSProperties | undefined) {
   if (!style) return style;
   for (const property of Object.keys(style)) {
-    const token = /^--(?:type-|space-|control-height-|table-cell-|layout-gap)/.test(property);
+    const token = /^--(?:type-|space-|control-height-|table-cell-|layout-gap|icon-size-)/.test(property);
     const typography =
       (owner === "Typography" || owner === "Label" || owner === "PageTitle" || owner === "Button") &&
       /^(?:font(?:[A-Z].*)?|lineHeight|letterSpacing)$/.test(property);
