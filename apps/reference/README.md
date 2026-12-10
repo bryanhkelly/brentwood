@@ -10,7 +10,7 @@ From the repository root with the pinned Node version and installed dependencies
 - npm run reference:test
 - npm run reference:build
 - npm run reference:preview
-- npm run reference:browser (after build; launches its own preview)
+- npm run reference:browser (after build; launches its own preview). It runs eight independent journeys, each in a fresh browser context with its own fixture setup; a failure is reported without stopping the rest, with evidence in `artifacts/reference-application/failure-<journey>.png`. `BRENTWOOD_REFERENCE_JOURNEYS=ask-integration,administration-routes` runs a subset.
 - npm run reference:deploy (requires configured Cloudflare deployment authorization)
 
 The static output is apps/reference/dist. Hash destinations preserve refresh and back/forward on a static host. The separate Wrangler target is not the Storybook worker. No deployed URL is claimed until verified.
