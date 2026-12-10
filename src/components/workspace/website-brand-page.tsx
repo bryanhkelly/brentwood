@@ -9,7 +9,7 @@ import { GuidedSetupProgress } from "../workflow/guided-setup-shell";
 import { StudioLayout } from "./studio-layout";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Grid, Stack } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Panel, StatusBadge } from "./workspace-panel";
