@@ -55,9 +55,7 @@ export function PanelFrame({
         </div>
         {actions && <Inline className="max-w-full">{actions}</Inline>}
       </header>
-      <div
-        className={cn("min-w-0 p-[var(--space-standard)]", !dashboard && "sm:p-[var(--space-relaxed)]")}
-      >
+      <div className={cn("min-w-0 p-[var(--space-standard)]", !dashboard && "sm:p-[var(--space-relaxed)]")}>
         {children}
       </div>
     </section>
