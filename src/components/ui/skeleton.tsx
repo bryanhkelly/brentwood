@@ -6,7 +6,7 @@ export function Skeleton({ label: labelProp, className }: { label?: string; clas
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.loading;
   return (
-    <div role="status" aria-busy="true" aria-label={label} className={cn("space-y-2", className)}>
+    <div role="status" aria-busy="true" aria-label={label} className={cn("space-y-[var(--space-compact)]", className)}>
       <span className="sr-only">{label}</span>
       <span className="block h-4 w-full animate-pulse bg-muted" />
       <span className="block h-4 w-4/5 animate-pulse bg-muted" />

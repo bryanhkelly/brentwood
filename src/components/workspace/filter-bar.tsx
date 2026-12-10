@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { useBrentwood } from "../ui/provider";
+import { cn } from "../../lib/utils";
 
 /**
  * Domain-neutral directory/filter controls. Feature owners supply filters,
@@ -38,7 +39,10 @@ export function FilterBar({
     <div
       role="search"
       aria-label={`${label} search`}
-      className={`mt-3 flex min-w-0 flex-wrap items-end gap-2 sm:mt-6 sm:gap-4 ${className}`}
+      className={cn(
+        "mt-[var(--space-standard)] flex min-w-0 flex-wrap items-end gap-[var(--space-compact)] sm:mt-[var(--space-relaxed)] sm:gap-[var(--space-standard)]",
+        className,
+      )}
     >
       <Field label={searchLabel} className="min-w-0 flex-[1_1_14rem] sm:max-w-sm">
         <Input

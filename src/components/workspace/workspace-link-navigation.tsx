@@ -23,9 +23,10 @@ export function RelatedNavigation({
     <nav
       aria-label={label}
       data-workspace-link-navigation={surface}
+      data-type="body"
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-4 text-sm [&>a]:min-w-0 [&>a]:max-w-full [&>a]:[overflow-wrap:anywhere]",
-        surface === "panel" && "border border-border bg-card p-4",
+        "v7-type flex min-w-0 flex-wrap items-center gap-[var(--space-standard)] [&>a]:min-w-0 [&>a]:max-w-full [&>a]:[overflow-wrap:anywhere]",
+        surface === "panel" && "border border-border bg-card p-[var(--space-standard)]",
         className,
       )}
     >

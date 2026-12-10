@@ -28,8 +28,9 @@ export const Notice = React.forwardRef<
       tabIndex={-1}
       role={live === "assertive" ? "alert" : live === "polite" ? "status" : undefined}
       aria-live={live}
+      data-type="body"
       className={cn(
-        "flex min-w-0 items-start gap-3 border p-4 text-sm leading-6",
+        "v7-type flex min-w-0 items-start gap-[var(--space-standard)] border p-[var(--space-standard)]",
         focusRingClasses,
         surface,
         className,

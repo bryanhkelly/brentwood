@@ -2194,7 +2194,8 @@ try {
   await page.getByRole("tab", { name: "Placements", exact: true }).click();
   await page.getByText("Financial Wellness", { exact: true }).first().waitFor();
   await page.getByText("Technology for Older Adults", { exact: true }).first().waitFor();
-  await page.getByText("Community Health Education", { exact: true }).first().waitFor();
+  // Community University is outside this registrar's Community Learning Center scope.
+  assert.equal(await page.getByText("Community Health Education", { exact: true }).count(), 0);
   for (const id of ["demo-after-school", "demo-secondary", "demo-ministry"]) {
     await page.goto(origin + "/#/register/" + id);
     assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);

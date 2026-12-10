@@ -27,7 +27,11 @@ export function PreviousNextNavigation({
   const nextLabel = nextLabelProp ?? strings.navigation.nextPage;
   const previousLabel = previousLabelProp ?? strings.navigation.previousPage;
   return (
-    <nav aria-label={label} className={cn("flex flex-wrap items-center gap-3 text-sm", className)}>
+    <nav
+      aria-label={label}
+      data-type="body"
+      className={cn("v7-type flex flex-wrap items-center gap-[var(--space-standard)]", className)}
+    >
       {previous ||
         (showUnavailable && (
           <span aria-disabled="true" className="border px-3 py-2 opacity-50">

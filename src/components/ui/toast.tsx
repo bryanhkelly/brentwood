@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { Button } from "./button";
+import { Typography } from "./typography";
 import { useCoreBrentwood } from "./core-context";
 import { statusAppearance, standardIconClass, type StatusTone } from "./status-appearance";
 import { cn } from "../../lib/utils";
@@ -30,12 +31,21 @@ export function ToastRegion({
     return (
       <div
         key={toast.id}
-        className={cn("pointer-events-auto flex items-start gap-3 border p-4 text-sm shadow-md", appearance.surface)}
+        className={cn(
+          "pointer-events-auto flex items-start gap-[var(--space-standard)] border p-[var(--space-standard)] shadow-md",
+          appearance.surface,
+        )}
       >
         <Icon aria-hidden="true" className={cn("mt-0.5", standardIconClass, appearance.ink)} />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{toast.title}</p>
-          {toast.description && <p className="mt-1 leading-6">{toast.description}</p>}
+          <Typography as="p" weight="strong" tone="inherit">
+            {toast.title}
+          </Typography>
+          {toast.description && (
+            <Typography as="p" tone="inherit" className="mt-1">
+              {toast.description}
+            </Typography>
+          )}
         </div>
         <Button
           type="button"
@@ -56,12 +66,12 @@ export function ToastRegion({
     <div
       role={toasts.length ? "group" : undefined}
       aria-label={toasts.length ? (label ?? strings.notifications) : undefined}
-      className="pointer-events-none fixed bottom-4 end-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
+      className="pointer-events-none fixed bottom-4 end-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-[var(--space-compact)]"
     >
-      <div aria-live="assertive" aria-relevant="additions" className="flex flex-col gap-2 empty:hidden">
+      <div aria-live="assertive" aria-relevant="additions" className="flex flex-col gap-[var(--space-compact)] empty:hidden">
         {urgent.map(card)}
       </div>
-      <div aria-live="polite" aria-relevant="additions" className="flex flex-col gap-2 empty:hidden">
+      <div aria-live="polite" aria-relevant="additions" className="flex flex-col gap-[var(--space-compact)] empty:hidden">
         {routine.map(card)}
       </div>
     </div>

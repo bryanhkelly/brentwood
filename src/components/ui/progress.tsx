@@ -1,4 +1,5 @@
 import { LoaderCircle } from "lucide-react";
+import { Typography } from "./typography";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
@@ -44,13 +45,15 @@ export function ProgressBar({
       : new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(percent / 100);
   const shown = indeterminate ? null : (valueText ?? formatted ?? unavailableText);
   return (
-    <div className={cn("min-w-0 space-y-2", className)}>
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{label}</span>
+    <div className={cn("min-w-0 space-y-[var(--space-compact)]", className)}>
+      <div className="flex items-baseline justify-between gap-[var(--space-standard)]">
+        <Typography variant="label" className="min-w-0">
+          {label}
+        </Typography>
         {showValue && shown !== null && (
-          <span data-progress-value="" className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
+          <Typography data-progress-value="" tone="muted" className="shrink-0 whitespace-nowrap tabular-nums">
             {shown}
-          </span>
+          </Typography>
         )}
       </div>
       {indeterminate || percent !== null ? (
@@ -62,7 +65,11 @@ export function ProgressBar({
           className="v7-native-progress block h-2 w-full"
         />
       ) : null}
-      {description && <p className="text-xs text-muted-foreground">{description}</p>}
+      {description && (
+        <Typography as="p" variant="caption" tone="muted">
+          {description}
+        </Typography>
+      )}
     </div>
   );
 }

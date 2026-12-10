@@ -111,7 +111,10 @@ export function DashboardTimeline({
   return (
     <ol className={cn("min-w-0 divide-y divide-border", className)}>
       {entries.map((entry) => (
-        <li key={entry.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-[var(--space-standard)] py-[var(--space-standard)] first:pt-0">
+        <li
+          key={entry.id}
+          className="grid grid-cols-[5rem_minmax(0,1fr)] gap-[var(--space-standard)] py-[var(--space-standard)] first:pt-0"
+        >
           <time data-type="caption" data-tone="muted" className="v7-type tabular-nums">
             {entry.time}
           </time>
@@ -217,7 +220,11 @@ export function DashboardPreviewList({
           >
             {item.leading && <span className="shrink-0">{item.leading}</span>}
             <span className="min-w-0 flex-1">
-              <Typography variant="caption" weight="strong" className="block group-hover:underline group-focus-visible:underline">
+              <Typography
+                variant="caption"
+                weight="strong"
+                className="block group-hover:underline group-focus-visible:underline"
+              >
                 {item.title}
               </Typography>
               {item.description && (
