@@ -9,6 +9,7 @@ import { Grid } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
+import { RailLayout } from "./rail-layout";
 
 /** Attribution is an independent navigation target, never an institution switch. */
 export function RecordAttribution({ name, href, imageSrc }: { name: string; href?: string; imageSrc?: string }) {
@@ -221,21 +222,16 @@ export function RecordLayout({
   const activityLabel = activityLabelProp ?? strings.records.activity;
   const railLabel = railLabelProp ?? strings.records.relatedContext;
   return (
-    <div className={cn("can-record-layout min-w-0 space-y-[var(--space-standard)]", className)}>
+    <div className={cn("min-w-0 space-y-[var(--space-standard)]", className)}>
       {header}
       {navigation && (
         <DetailNavigation label={strings.records.sections} variant="record">
           {navigation}
         </DetailNavigation>
       )}
-      <div className="can-record-grid grid min-w-0 items-start gap-[var(--space-standard)]" data-rail={!!rail}>
-        <div className="min-w-0 space-y-[var(--space-standard)]">{main}</div>
-        {rail && (
-          <aside aria-label={railLabel} className="min-w-0 space-y-[var(--space-standard)]">
-            {rail}
-          </aside>
-        )}
-      </div>
+      <RailLayout railLabel={railLabel} rail={rail && <div className="space-y-[var(--space-standard)]">{rail}</div>}>
+        <div className="space-y-[var(--space-standard)]">{main}</div>
+      </RailLayout>
       {activity && (
         <section aria-label={activityLabel} className="border border-border bg-card p-[var(--space-relaxed)]">
           {activity}

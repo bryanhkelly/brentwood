@@ -15,6 +15,7 @@ import { Notice } from "./notice";
 import { Avatar, Panel } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { QueryState } from "./query-state";
+import { RailLayout } from "./rail-layout";
 
 type MediaProps = Omit<ComponentProps<typeof InstructionalMedia>, "presentation" | "controls" | "showTitle">;
 
@@ -429,26 +430,12 @@ export function LearnerClassPage({
         <Notice tone="attention">{state.message}</Notice>
       ) : (
         <Stack gap="relaxed" className="mt-3 sm:mt-6">
-          <div
-            className={
-              hasTools && toolsVisible
-                ? "grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,25%)]"
-                : "grid min-w-0 gap-3"
-            }
-          >
-            <Stack gap="relaxed">
-              {sessionContent}
-              {state.tabs.length > 0 && (
-                <ContentTabs
-                  label="Class content"
-                  tabs={state.tabs}
-                  selected={state.selectedTab}
-                  onChange={onTabChange}
-                />
-              )}
-            </Stack>
-            {hasTools && (
-              <aside id={outlineId} aria-label="Classroom tools" hidden={!toolsVisible}>
+          <RailLayout
+            railId={outlineId}
+            railLabel="Classroom tools"
+            railHidden={!toolsVisible}
+            rail={
+              hasTools && (
                 <Stack>
                   {live && state.lessonTools}
                   {state.progress && (
@@ -466,9 +453,21 @@ export function LearnerClassPage({
                   )}
                   {!live && state.lessonTools}
                 </Stack>
-              </aside>
-            )}
-          </div>
+              )
+            }
+          >
+            <Stack gap="relaxed">
+              {sessionContent}
+              {state.tabs.length > 0 && (
+                <ContentTabs
+                  label="Class content"
+                  tabs={state.tabs}
+                  selected={state.selectedTab}
+                  onChange={onTabChange}
+                />
+              )}
+            </Stack>
+          </RailLayout>
         </Stack>
       )}
     </PageFrame>

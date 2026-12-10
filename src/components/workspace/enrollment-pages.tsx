@@ -13,6 +13,7 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { RecordFacts, RecordHeader, type RecordFact } from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
+import { RailLayout } from "./rail-layout";
 
 type Status = { label: string; tone: StatusTone };
 type View = "applications" | "placements" | "waitlist" | "capacity" | "history";
@@ -339,7 +340,18 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
             <Stack gap="relaxed" className="mt-6">
               {state.partial && <Notice tone="attention">{state.partial}</Notice>}
               {props.notice}
-              <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)]">
+              <RailLayout
+                gap="relaxed"
+                railLabel="Availability and help"
+                rail={
+                  <Stack gap="relaxed">
+                    <Panel title="Current availability">
+                      <RecordFacts columns={1} items={state.data.availability} />
+                    </Panel>
+                    {state.data.help}
+                  </Stack>
+                }
+              >
                 <Stack gap="relaxed">
                   <Panel title="Who is attending?">{state.data.participant}</Panel>
                   {state.data.entitlement}
@@ -354,13 +366,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
                     </Panel>
                   )}
                 </Stack>
-                <Stack gap="relaxed">
-                  <Panel title="Current availability">
-                    <RecordFacts columns={1} items={state.data.availability} />
-                  </Panel>
-                  {state.data.help}
-                </Stack>
-              </div>
+              </RailLayout>
             </Stack>
           )}
         </QueryState>

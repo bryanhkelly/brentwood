@@ -33,11 +33,12 @@
     },
     {
       "id": "PHYSICAL-LAYOUT",
-      "status": "queued",
+      "status": "in-progress",
       "title": "Physical layout and responsive behavior",
       "dependsOn": ["FOUNDATIONS"],
       "spec": "work/PHYSICAL-LAYOUT.md",
-      "intake": "intake/physical-layout/README.md"
+      "intake": "intake/physical-layout/README.md",
+      "owner": "integration owner"
     },
     {
       "id": "HEADERS",

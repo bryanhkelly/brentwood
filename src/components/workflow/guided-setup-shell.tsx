@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
+import { RailLayout } from "../workspace/rail-layout";
 
 export interface GuidedSetupStep {
   id: string;
@@ -153,22 +154,15 @@ export function GuidedSetupShell({
         navigationDisabled={navigationDisabled}
         label={progressLabel}
       />
-      <div
-        className={cn(
-          "grid gap-[var(--space-relaxed)] p-[var(--space-standard)] sm:p-[var(--space-relaxed)]",
-          aside && "lg:grid-cols-[minmax(0,1fr)_18rem]",
-        )}
+      <RailLayout
+        className="p-[var(--space-standard)] sm:p-[var(--space-relaxed)]"
+        gap="relaxed"
+        rail={aside}
+        railLabel={strings.setup.guidance}
+        dividedRail
       >
-        <div className="min-w-0">{children}</div>
-        {aside && (
-          <aside
-            aria-label={strings.setup.guidance}
-            className="min-w-0 lg:border-s lg:border-border lg:ps-[var(--space-relaxed)]"
-          >
-            {aside}
-          </aside>
-        )}
-      </div>
+        {children}
+      </RailLayout>
     </section>
   );
 }

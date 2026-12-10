@@ -2,6 +2,8 @@ import * as React from "react";
 
 import { PageFrame, PageHeader, type PageWidth } from "./page-frame";
 import { useBrentwood } from "../ui/provider";
+import { RailLayout } from "./rail-layout";
+import { Stack } from "../ui/layout";
 
 export interface WorkspaceShellProps {
   embedded?: boolean;
@@ -42,12 +44,9 @@ function WorkspaceShell({
         breadcrumbs={breadcrumbs}
       />
       {rail ? (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0">{children}</div>
-          <aside aria-label={strings.shell.relatedContext} className="space-y-4 pt-8 lg:sticky lg:top-6 lg:self-start">
-            {rail}
-          </aside>
-        </div>
+        <RailLayout gap="relaxed" rail={<Stack>{rail}</Stack>} railLabel={strings.shell.relatedContext} stickyRail>
+          {children}
+        </RailLayout>
       ) : (
         children
       )}

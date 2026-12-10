@@ -968,8 +968,8 @@ body {
     minmax(min(100%, max(var(--workspace-shortcut-min), calc((100% - 2.25rem) / 4))), 1fr)
   );
 }
-.can-record-layout {
-  container: workspace-record / inline-size;
+.can-rail-layout {
+  container: workspace-rail / inline-size;
 }
 /* A rail is a companion to the primary content, not a viewport breakpoint.
    It follows primary content in reading order until both panes have room. */
@@ -984,13 +984,21 @@ body {
     grid-template-columns: minmax(0, 2fr) minmax(var(--workspace-rail-min), 1fr);
   }
 }
-@container workspace-record (min-width: 56rem) {
-  .can-record-grid[data-rail="true"] {
+@container workspace-rail (min-width: 56rem) {
+  .can-rail-grid[data-rail="true"] {
     grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), 26%);
   }
+  .can-rail-grid[data-rail="true"] > [data-rail-sticky] {
+    position: sticky;
+    top: calc(var(--product-header-height, 0px) + var(--space-standard));
+  }
+  .can-rail-grid[data-rail="true"] > [data-rail-divided] {
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: var(--space-relaxed);
+  }
 }
-@container workspace-record (min-width: 80rem) {
-  .can-record-grid[data-rail="true"] {
+@container workspace-rail (min-width: 80rem) {
+  .can-rail-grid[data-rail="true"] {
     grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), var(--workspace-rail-max));
   }
 }
@@ -1001,8 +1009,13 @@ body {
   display: block;
 }
 /* A preference may move supporting content below, but never hide required content. */
-[data-workspace-rail="stacked"] :is(.can-dashboard-grid, .can-record-grid)[data-rail="true"] {
+[data-workspace-rail="stacked"] :is(.can-dashboard-grid, .can-rail-grid)[data-rail="true"] {
   grid-template-columns: minmax(0, 1fr);
+}
+[data-workspace-rail="stacked"] .can-rail-grid > :is([data-rail-sticky], [data-rail-divided]) {
+  position: static;
+  border-inline-start: 0;
+  padding-inline-start: 0;
 }
 @media (min-width: 1280px) {
   [data-support-panel-size="compact"]:not([data-support-panel-expanded]) {
