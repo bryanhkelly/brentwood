@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "initiative": "v1-design-system-consolidation",
   "integrationBranch": "main",
-  "coordination": "Main is the sole integration baseline. Coordinator serializes shared contracts and merges. One coherent PR per assignment or independently verifiable slice; merge and refresh main before starting subsequent dependent work. Dependencies gate dependent implementation, integration and acceptance. Independent non-overlapping work requires coordinator approval. Queued is not assigned; independent exact-revision review and integrated acceptance remain mandatory.",
+  "coordination": "Main is the sole integration baseline. Owner direction 2026-12-10: implement directly on main in coherent, independently verifiable commits; no long-lived branches or stacked PRs. Refresh main before committing, repair a red main first, and begin dependent work only after the predecessor slice is on main with an exact-revision CI run. Queued is not assigned; independent exact-revision review and integrated acceptance remain mandatory.",
   "work": [
     {
       "id": "PAGE-INVENTORY",
@@ -66,11 +66,12 @@
     },
     {
       "id": "ACTIONS",
-      "status": "queued",
+      "status": "in-progress",
       "title": "Buttons, links, actions and menus",
       "dependsOn": ["FOUNDATIONS"],
       "spec": "work/ACTIONS.md",
-      "intake": "intake/actions/README.md"
+      "intake": "intake/actions/README.md",
+      "owner": "integration owner"
     },
     {
       "id": "FORMS",
@@ -87,7 +88,8 @@
       "title": "Typography, tokens, spacing and density",
       "dependsOn": [],
       "spec": "work/FOUNDATIONS.md",
-      "intake": "intake/foundations/README.md"
+      "intake": "intake/foundations/README.md",
+      "note": "Implementation complete per owner (2026-12-10 ACTIONS handoff log). Only independent exact-revision review and integration-owner acceptance remain."
     },
     {
       "id": "NAVIGATION",
@@ -189,11 +191,12 @@
     },
     {
       "id": "ENFORCEMENT",
-      "status": "queued",
+      "status": "in-progress",
       "title": "Architecture enforcement and regression prevention",
       "dependsOn": [],
       "spec": "work/ENFORCEMENT.md",
-      "intake": "intake/enforcement/README.md"
+      "intake": "intake/enforcement/README.md",
+      "owner": "integration owner"
     },
     {
       "id": "REFERENCE-ACCEPTANCE",

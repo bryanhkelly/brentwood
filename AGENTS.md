@@ -52,8 +52,8 @@ The [engineering governance](docs/ENGINEERING-GOVERNANCE.md) acceptance gates an
 
 ## Working process
 
-- Use one coherent, short-lived PR targeting main per assignment or independently verifiable slice; include implementation, consumer migration, obsolete code deletion, stories, tests, docs and capture updates together. Keep corrections in that PR until accepted and merged.
-- Integration before progression: merge the verified predecessor to main and refresh main before beginning the next dependent assignment or slice. Never develop against an unmerged predecessor or stacked PR. Follow the [main-first integration rule](docs/ENGINEERING-GOVERNANCE.md#main-first-integration-and-progression). Independent non-overlapping work requires coordinator approval.
+- Implement directly on main in coherent, independently verifiable commits (owner direction 2026-12-10). Each commit includes implementation, consumer migration, obsolete code deletion, stories, tests, docs and capture updates for its slice. No long-lived branches or stacked PRs.
+- Integration before progression: refresh main before committing, repair a red main first, and begin a dependent assignment only after its predecessor's slice is on main with an exact-revision CI run. Follow the [main-first integration rule](docs/ENGINEERING-GOVERNANCE.md#main-first-integration-and-progression).
 - Run `npm run docs:check` and `npm run docs:test` for documentation and catalog changes. Use `npm run docs:status`, `npm run docs:log` and `npm run docs:inventory` to read the current local projections.
 - Run `npm run check` (lint, format, tokens, unit, typecheck, build, package smoke) and `npm run test:storybook` before pushing. Analytics-owned and shared capture/smoke scripts are excluded from Prettier.
 - For initiative work, update the existing product catalog and permanent guidance; record a unique dated development log entry with actual verification, limitations and exact revision. Remove accepted work specifications and state records through the coordinator. No archive directory or competing inventory.
