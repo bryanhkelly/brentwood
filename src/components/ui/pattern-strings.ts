@@ -110,6 +110,7 @@ export type PatternStrings = {
     pauseHighlights: string;
     bannerControls: (label: string) => string;
   };
+  activity: Record<keyof typeof sharedCoreStrings.activity, string>;
   schedule: {
     nothingScheduled: string;
     availableTimes: string;
@@ -733,6 +734,7 @@ export const defaultPatternStrings: PatternStrings = {
     pauseHighlights: "Pause highlights",
     bannerControls: (label: string) => `${label} controls`,
   },
+  activity: sharedCoreStrings.activity,
   schedule: {
     nothingScheduled: "Nothing scheduled.",
     availableTimes: "Available times",

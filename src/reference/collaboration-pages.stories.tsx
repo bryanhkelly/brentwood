@@ -21,10 +21,25 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 const entries: ScheduleEntry[] = [
-  { id: "a", title: "Digital skills class", date: "2026-12-07", timeLabel: "9:00–10:00 AM", description: "Room A" },
-  { id: "b", title: "Algebra study lab", date: "2026-12-08", timeLabel: "3:30–4:30 PM", description: "Library" },
+  {
+    id: "a",
+    activity: "class-session",
+    title: "Digital skills class",
+    date: "2026-12-07",
+    timeLabel: "9:00–10:00 AM",
+    description: "Room A",
+  },
+  {
+    id: "b",
+    activity: "study-group",
+    title: "Algebra study lab",
+    date: "2026-12-08",
+    timeLabel: "3:30–4:30 PM",
+    description: "Library",
+  },
   {
     id: "c",
+    activity: "conference",
     title: "Family conference",
     date: "2026-12-09",
     timeLabel: "11:00–11:30 AM",
@@ -32,12 +47,20 @@ const entries: ScheduleEntry[] = [
   },
   {
     id: "d",
+    activity: "community-event",
     title: "Community open house",
     date: "2026-12-12",
     timeLabel: "10:00 AM–12:00 PM",
     description: "Main hall",
   },
-  { id: "e", title: "Workshop", date: "2026-12-14", timeLabel: "2:00–3:00 PM", description: "Room B" },
+  {
+    id: "e",
+    activity: "workshop",
+    title: "Workshop",
+    date: "2026-12-14",
+    timeLabel: "2:00–3:00 PM",
+    description: "Room B",
+  },
 ];
 function CalendarExample({
   initialView = "month",

@@ -42,4 +42,5 @@ export * from "../components/workspace/selection-chip";
 export * from "../components/ui/layout";
 export * from "../components/ui/typography";
 export { ProductIcon, type ProductIconName, type ProductIconSize } from "../components/ui/product-icon";
+export { ActivityIcon, ActivityLabel, type ActivityType } from "../components/ui/activity";
 export * from "../components/workspace/content-tabs";

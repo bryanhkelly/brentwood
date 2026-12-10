@@ -1412,7 +1412,10 @@ try {
         await page.goto(origin + "/#/teaching");
         await page.goto(origin + "/#/calendar?date=2026-12-09&scope=class");
         await page.getByRole("tab", { name: "Month" }).click();
-        await page.getByRole("button", { name: "Fact checking", exact: true }).first().click();
+        await page
+          .getByRole("button", { name: /^Due 5:00 PM Fact checking$/ })
+          .first()
+          .click();
         await page
           .getByRole("dialog", { name: "Fact checking" })
           .getByRole("link", { name: "Open assignment" })

@@ -39,15 +39,30 @@ function monthDays(month: number): ScheduleDay[] {
   });
 }
 const entries: ScheduleEntry[] = [
-  { id: "class", date: "2026-12-07", title: "Digital skills class", timeLabel: "9:00–10:00 AM", description: "Room A" },
+  {
+    id: "class",
+    activity: "class-session",
+    date: "2026-12-07",
+    title: "Digital skills class",
+    timeLabel: "9:00–10:00 AM",
+    description: "Room A",
+  },
   {
     id: "conference",
+    activity: "conference",
     date: "2026-12-09",
     title: "Family conference",
     timeLabel: "11:00–11:30 AM",
     description: "Online meeting",
   },
-  { id: "workshop", date: "2026-12-14", title: "Community workshop", timeLabel: "2:00–3:00 PM", description: "Room B" },
+  {
+    id: "workshop",
+    activity: "workshop",
+    date: "2026-12-14",
+    title: "Community workshop",
+    timeLabel: "2:00–3:00 PM",
+    description: "Room B",
+  },
 ];
 function CalendarExample({ initialView = "month" }: { initialView?: "month" | "week" | "agenda" }) {
   const [month, setMonth] = useState(12);
@@ -196,6 +211,85 @@ export const Interactive: Story = {
     );
     await userEvent.click(canvas.getByRole("button", { name: "Confirm time" }));
     await expect(canvas.getByText("Example local date and time selected.")).toBeVisible();
+  },
+};
+/** Activity selects the icon; a source calendar color changes only the color. */
+export const ActivityPresentation: Story = {
+  render: () => (
+    <MonthCalendar
+      label="Activities"
+      weekdays={weekdays}
+      cells={[null, ...monthDays(12)]}
+      selectedDate="2026-12-10"
+      onDateChange={() => {}}
+      onEntryOpen={() => {}}
+      entries={[
+        {
+          id: "online",
+          activity: "online-class",
+          date: "2026-12-10",
+          title: "Introduction to AI",
+          timeLabel: "9:00 AM",
+          startMinute: 540,
+        },
+        {
+          id: "due",
+          activity: "assignment",
+          date: "2026-12-10",
+          title: "Reflection due",
+          timeLabel: "11:59 PM",
+          startMinute: 1439,
+        },
+        {
+          id: "hours",
+          activity: "office-hours",
+          date: "2026-12-11",
+          title: "Office hours",
+          timeLabel: "10:00 AM",
+          startMinute: 600,
+        },
+        {
+          id: "quiz",
+          activity: "assessment",
+          date: "2026-12-11",
+          title: "Module 2 quiz",
+          timeLabel: "2:00 PM",
+          startMinute: 840,
+        },
+        {
+          id: "event",
+          activity: "community-event",
+          date: "2026-12-12",
+          title: "Super Saturday",
+          timeLabel: "9:00 AM",
+          startMinute: 540,
+        },
+        {
+          id: "workshop",
+          activity: "workshop",
+          color: "service",
+          date: "2026-12-12",
+          title: "AI workshop",
+          timeLabel: "11:00 AM",
+          startMinute: 660,
+        },
+        { id: "untyped", date: "2026-12-14", title: "Untyped entry", timeLabel: "1:00 PM", startMinute: 780 },
+      ]}
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const entry = (name: string) => canvas.getByRole("button", { name: new RegExp(name + "$") });
+    const icon = (name: string) => entry(name).querySelector("[data-product-icon]")?.getAttribute("data-product-icon");
+    await expect(icon("Introduction to AI")).toBe("video");
+    await expect(icon("Module 2 quiz")).toBe("quiz");
+    await expect(icon("AI workshop")).toBe("workshop");
+    await expect(icon("Untyped entry")).toBeUndefined();
+    // Visible text names the entry, time first; the type reaches assistive technology as a description.
+    await expect(entry("Module 2 quiz")).toHaveAccessibleName("2:00 PM Module 2 quiz");
+    await expect(entry("Module 2 quiz")).toHaveAccessibleDescription("Quiz or examination · 2:00 PM · Module 2 quiz");
+    const background = (name: string) => getComputedStyle(entry(name)).backgroundColor;
+    await expect(background("Super Saturday")).toBe(tokenColor(canvasElement, "--calendar-community-background"));
+    await expect(background("AI workshop")).toBe(tokenColor(canvasElement, "--calendar-service-background"));
   },
 };
 export const MonthVisualReview: Story = { render: () => <CalendarExample /> };

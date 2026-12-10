@@ -8,6 +8,7 @@ import {
   DashboardPanel,
   CalendarEventDetails,
   UpcomingEvents,
+  type ActivityType,
   type CalendarRecordReference,
   EventProfilePage,
   RecordAttribution,
@@ -127,6 +128,19 @@ const sourceColors: Record<Source, ScheduleColor> = {
   Observances: "observance",
   Personal: "personal",
   "Professional services": "service",
+};
+/** Fallback by calendar; entries that know more precisely supply their own activity. */
+const sourceActivities: Record<Source, ActivityType> = {
+  "Room assignments": "class-session",
+  Classes: "class-session",
+  "Discover classes": "class-session",
+  Assignments: "assignment",
+  "Site events": "community-event",
+  "Study groups": "study-group",
+  Conferences: "conference",
+  Observances: "observance",
+  Personal: "personal",
+  "Professional services": "appointment",
 };
 function minute(value: string) {
   const [hour, minutes] = value.split(":").map(Number);
@@ -248,6 +262,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
         endMinute: minute(end),
         sourceLabel: registered ? "Classes" : "Discover classes",
         color: registered ? "learning" : "study",
+        activity: offering.experienceProfile === "community-workshop" ? "workshop" : "class-session",
         destination: publicLearningPath(offering.id),
         location: offering.site,
         organizer: attribution.provider.name,
@@ -459,6 +474,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
       return {
         ...entry,
         color: sourceColors[entry.sourceLabel],
+        activity: entry.activity ?? sourceActivities[entry.sourceLabel],
         recordHref: calendarDestination(entry).href,
         record: {
           kind,
@@ -914,6 +930,7 @@ export function ReferenceCalendar({
                   id: source,
                   label: source,
                   color: sourceColors[source],
+                  activity: sourceActivities[source],
                   checked: activeSources.includes(source),
                 }))}
                 onChange={(id, checked) => {
@@ -971,6 +988,7 @@ export function ReferenceCalendar({
             )}
             {selected && (
               <CalendarEventDetails
+                activity={selected.activity}
                 primaryLink={previewOffering ? undefined : primaryLink}
                 relatedLinks={relatedLinks}
                 facts={[

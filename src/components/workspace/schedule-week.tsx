@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { ActivityIcon, activityText, type ActivityColor, type ActivityType } from "../ui/activity";
 import { Button, type ButtonProps } from "../ui/button";
 import { Link } from "../ui/link";
 import { Popover } from "../ui/popover";
@@ -14,8 +15,7 @@ export type ScheduleDay = {
   shortLabel: string;
   today?: boolean;
 };
-export type ScheduleColor =
-  "learning" | "assessment" | "community" | "study" | "conference" | "personal" | "observance" | "service";
+export type ScheduleColor = ActivityColor;
 
 /** Source identity is independent of the calendar occurrence and presentation. */
 export type CalendarRecordReference = {
@@ -33,6 +33,9 @@ export type ScheduleEntry = {
   sourceLabel?: string;
   record?: CalendarRecordReference;
   recordHref?: string;
+  /** What the entry is. Selects the canonical icon and names it; never inferred from the record. */
+  activity?: ActivityType;
+  /** Source calendar color. Defaults to the activity's color; never changes its icon. */
   color?: ScheduleColor;
   startMinute?: number;
   endMinute?: number;
@@ -138,10 +141,11 @@ export function WeeklyAgenda({
               {visible.map((entry) => (
                 <li key={entry.id} className="p-[var(--space-standard)]">
                   <Inline align="start" justify="between" gap="standard">
+                    {entry.activity && <ActivityIcon type={entry.activity} size="emphasis" />}
                     <Stack gap="compact" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <Typography variant="caption" tone="muted">
                         {range ? (days.find((day) => day.date === entry.date)?.label ?? entry.date) + " · " : ""}
-                        {entry.timeLabel}
+                        {activityText(strings.activity, entry.activity, entry.timeLabel)}
                         {entry.sourceLabel ? " · " + entry.sourceLabel : ""}
                       </Typography>
                       <Typography as="h3" variant="subheading">

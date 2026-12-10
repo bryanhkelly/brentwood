@@ -1,5 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ActivityIcon, ActivityLabel, activityText, type ActivityType } from "../ui/activity";
 import { Tooltip } from "../ui/tooltip";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -16,6 +17,7 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { RecordFacts, type RecordFact } from "./record-layout";
 import { WeeklyAgenda, type ScheduleEntry } from "./schedule-week";
+import { useBrentwood } from "../ui/provider";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 type Status = { label: string; tone: StatusTone };
@@ -198,11 +200,14 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
 }
 /** Calendar previews use the owner-supplied, authorized canonical destinations. */
 export function CalendarEventDetails({
+  activity,
   facts,
   primaryLink,
   relatedLinks = [],
   children,
 }: {
+  /** Names the kind of event ahead of its facts. */
+  activity?: ActivityType;
   facts: readonly RecordFact[];
   primaryLink?: { href: string; label: string };
   relatedLinks?: readonly { href: string; label: string }[];
@@ -210,6 +215,7 @@ export function CalendarEventDetails({
 }) {
   return (
     <Stack gap="relaxed">
+      {activity && <ActivityLabel type={activity} size="emphasis" />}
       {primaryLink && <SurfaceLink href={primaryLink.href} label={primaryLink.label} />}
       <RecordFacts items={facts} />
       {relatedLinks.length > 0 && (
@@ -248,35 +254,40 @@ export function UpcomingEvents({
   calendarHref: string;
   onEntryOpen: (entry: ScheduleEntry) => void;
 }) {
+  const { strings } = useBrentwood();
   return (
     <Panel title={title} actions={<Link href={calendarHref}>View calendar</Link>}>
       {entries.length ? (
         <ul className="divide-y divide-border">
           {entries.map((entry) => (
             <li key={entry.id} className="py-[var(--space-compact)]">
-              <Stack gap="compact">
-                <Typography variant="caption" tone="muted">
-                  {entry.date} · {entry.timeLabel} · {entry.sourceLabel}
-                </Typography>
-                {entry.recordHref ? (
-                  <Link variant="entity" href={entry.recordHref}>
-                    {entry.title}
-                  </Link>
-                ) : (
-                  <Button
-                    variant="ghost"
-                    className="h-auto justify-start px-0 text-start whitespace-normal"
-                    onClick={() => onEntryOpen(entry)}
-                  >
-                    {entry.title}
-                  </Button>
-                )}
-                {entry.description && (
+              <Inline align="start" wrap={false} gap="standard">
+                {entry.activity && <ActivityIcon type={entry.activity} size="emphasis" />}
+                <Stack gap="compact" className="min-w-0 flex-1">
                   <Typography variant="caption" tone="muted">
-                    {entry.description}
+                    {activityText(strings.activity, entry.activity, entry.date)} · {entry.timeLabel} ·{" "}
+                    {entry.sourceLabel}
                   </Typography>
-                )}
-              </Stack>
+                  {entry.recordHref ? (
+                    <Link variant="entity" href={entry.recordHref}>
+                      {entry.title}
+                    </Link>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      className="h-auto justify-start px-0 text-start whitespace-normal"
+                      onClick={() => onEntryOpen(entry)}
+                    >
+                      {entry.title}
+                    </Button>
+                  )}
+                  {entry.description && (
+                    <Typography variant="caption" tone="muted">
+                      {entry.description}
+                    </Typography>
+                  )}
+                </Stack>
+              </Inline>
             </li>
           ))}
         </ul>

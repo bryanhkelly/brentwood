@@ -304,6 +304,19 @@ export const COMPONENT_USAGE = {
     avoid: "Choosing heading levels by appearance; raw text sizes and weights.",
     instead: [["Label", "the text labels a control"]],
   },
+  ActivityIcon: {
+    use: "The icon for an activity type beside its visible title, in calendars, agendas and activity lists.",
+    avoid: "Choosing an icon by hand for an activity; completed, overdue or cancelled states.",
+    instead: [
+      ["ActivityLabel", "there is room to name the activity"],
+      ["StatusBadge", "the meaning is a status"],
+    ],
+  },
+  ActivityLabel: {
+    use: "Naming an activity type in event details and other roomy surfaces.",
+    avoid: "Compact calendar cells; caller-authored event titles.",
+    instead: [["ActivityIcon", "the title is already visible beside it"]],
+  },
   ProductIcon: {
     use: "A decorative icon from the canonical vocabulary beside a visible label or inside a named control.",
     avoid: "Conveying meaning without text; illustrations.",

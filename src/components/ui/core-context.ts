@@ -76,6 +76,21 @@ export const sharedCoreStrings = {
     selectAtLeastOne: "Select at least one option.",
   },
   common: { unavailable: "Unavailable" },
+  activity: {
+    "class-session": "Class session",
+    "online-class": "Live online class",
+    assignment: "Assignment",
+    assessment: "Quiz or examination",
+    milestone: "Academic milestone",
+    "office-hours": "Office hours",
+    "community-event": "Community event",
+    workshop: "Workshop",
+    "study-group": "Study group",
+    conference: "Conference",
+    appointment: "Appointment",
+    personal: "Personal event",
+    observance: "Observance",
+  },
 };
 
 const defaultControlStrings = { ...defaultCoreStrings, ...sharedCoreStrings };
@@ -93,6 +108,7 @@ export function mergeCoreStrings(overrides?: BrentwoodStringOverrides): ControlS
       ...overrides,
       forms: { ...sharedCoreStrings.forms, ...overrides.forms },
       common: { ...sharedCoreStrings.common, ...overrides.common },
+      activity: { ...sharedCoreStrings.activity, ...overrides.activity },
     };
     mergedByOverrides.set(overrides, merged);
   }

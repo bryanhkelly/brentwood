@@ -34,7 +34,8 @@ export function canonicalName(name) {
 export function categoryOf(modulePath, name) {
   const canonical = canonicalName(name);
   if (canonical === "LearnerClassPage") return "Product pages";
-  if (/^(Avatar|ProductIcon|Typography|BrentwoodProvider)$/.test(canonical)) return "Primitives";
+  if (/^(ActivityIcon|ActivityLabel|Avatar|ProductIcon|Typography|BrentwoodProvider)$/.test(canonical))
+    return "Primitives";
   if (/^(Panel|DashboardPanel|Stack|Inline|Grid|Surface)$/.test(canonical)) return "Layout";
   if (
     /^(DetailNavigation|RelatedNavigation|PreviousNextNavigation|ContentTabs|ProductNavigation|Breadcrumbs|Pagination)$/.test(

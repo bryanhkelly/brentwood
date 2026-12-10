@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { ActivityIcon, activityColor, activityText, type ActivityType } from "../ui/activity";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/choice";
 import { Field } from "../ui/field";
@@ -22,7 +23,8 @@ const calendarAppearance: Record<ScheduleColor, string> = {
 };
 
 function eventAppearance(entry: ScheduleEntry) {
-  return entry.color ? calendarAppearance[entry.color] : undefined;
+  const color = entry.color ?? (entry.activity && activityColor(entry.activity));
+  return color ? calendarAppearance[color] : undefined;
 }
 
 /** Controlled calendar visibility. Category text is always present alongside the swatch. */
@@ -30,7 +32,7 @@ export function CalendarSourceFilter({
   sources,
   onChange,
 }: {
-  sources: readonly { id: string; label: string; color: ScheduleColor; checked: boolean }[];
+  sources: readonly { id: string; label: string; color: ScheduleColor; activity?: ActivityType; checked: boolean }[];
   onChange: (id: string, checked: boolean) => void;
 }) {
   return (
@@ -47,6 +49,7 @@ export function CalendarSourceFilter({
             aria-hidden="true"
             className={cn("size-3 shrink-0 rounded-sm border", calendarAppearance[source.color])}
           />
+          {source.activity && <ActivityIcon type={source.activity} />}
           <span className="min-w-0 break-words">{source.label}</span>
         </label>
       ))}
@@ -156,11 +159,15 @@ export function MonthCalendar({
                       variant="outline"
                       size="sm"
                       className="h-auto w-full justify-start whitespace-normal text-start"
+                      title={activityText(strings.activity, entry.activity, entry.timeLabel + " · " + entry.title)}
                       entry={entry}
                       preview={preview}
                       onOpen={onEntryOpen}
                     >
-                      {entry.timeLabel} · {entry.title}
+                      {entry.activity && <ActivityIcon type={entry.activity} size="compact" />}
+                      <span className="min-w-0">
+                        {entry.timeLabel} · {entry.title}
+                      </span>
                     </CalendarEventPreview>
                   </li>
                 ))}
@@ -246,17 +253,21 @@ export function MonthCalendar({
                                 "min-h-8 h-auto w-full justify-start border-0 border-s-2 px-1.5 py-1 text-start [overflow-wrap:anywhere]",
                                 eventAppearance(item),
                               )}
-                              aria-label={item.title}
-                              title={item.timeLabel + " · " + item.title}
+                              title={activityText(strings.activity, item.activity, item.timeLabel + " · " + item.title)}
                               entry={item}
                               preview={preview}
                               onOpen={onEntryOpen}
                             >
                               <span className="min-w-0">
-                                {!item.allDay && item.startMinute !== undefined && (
-                                  <Typography variant="caption" tone="inherit" className="block truncate">
-                                    {item.timeLabel.split("–")[0]}
-                                  </Typography>
+                                {(item.activity || (!item.allDay && item.startMinute !== undefined)) && (
+                                  <span className="flex flex-wrap items-center gap-x-[var(--space-compact)]">
+                                    {item.activity && <ActivityIcon type={item.activity} size="compact" />}
+                                    {!item.allDay && item.startMinute !== undefined && (
+                                      <Typography variant="caption" tone="inherit" className="min-w-0 truncate">
+                                        {item.timeLabel.split("–")[0]}
+                                      </Typography>
+                                    )}
+                                  </span>
                                 )}
                                 <Typography variant="caption" weight="medium" tone="inherit" className="line-clamp-2">
                                   {item.title}
@@ -345,6 +356,7 @@ function CalendarTimeGrid({
   days: readonly ScheduleDay[];
   onSlotSelect?: (date: string, startMinute: number) => void;
 }) {
+  const { strings } = useBrentwood();
   const dayEntries = days.map((day) => entries.filter((entry) => entry.date === day.date));
   const timed = dayEntries.flat().filter(isTimed);
   const start = Math.min(7 * 60, ...timed.map((entry) => Math.floor(entry.startMinute / 60) * 60));
@@ -399,12 +411,16 @@ function CalendarTimeGrid({
                   size="sm"
                   variant="outline"
                   className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(entry))}
+                  title={activityText(strings.activity, entry.activity, entry.timeLabel + " · " + entry.title)}
                   entry={entry}
                   preview={preview}
                   onOpen={onEntryOpen}
                 >
-                  {entry.timeLabel !== "All day" ? entry.timeLabel + " · " : ""}
-                  {entry.title}
+                  {entry.activity && <ActivityIcon type={entry.activity} size="compact" />}
+                  <span className="min-w-0">
+                    {entry.timeLabel !== "All day" ? entry.timeLabel + " · " : ""}
+                    {entry.title}
+                  </span>
                 </CalendarEventPreview>
               ))}
             </div>
@@ -445,7 +461,7 @@ function CalendarTimeGrid({
                   variant="outline"
                   size="sm"
                   aria-label={entry.title + ", " + entry.timeLabel + ", " + (entry.sourceLabel ?? day.label)}
-                  title={entry.title + " · " + entry.timeLabel}
+                  title={activityText(strings.activity, entry.activity, entry.title + " · " + entry.timeLabel)}
                   className={cn(
                     "absolute z-10 flex min-h-0 flex-col items-start justify-start gap-0 overflow-hidden rounded-sm border-s-4 p-1 text-start",
                     eventAppearance(entry),
@@ -460,9 +476,12 @@ function CalendarTimeGrid({
                   preview={preview}
                   onOpen={onEntryOpen}
                 >
-                  <Typography variant="caption" weight="medium" tone="inherit" className="w-full truncate">
-                    {entry.title}
-                  </Typography>
+                  <span className="flex w-full items-center gap-[var(--space-compact)]">
+                    {entry.activity && <ActivityIcon type={entry.activity} size="compact" />}
+                    <Typography variant="caption" weight="medium" tone="inherit" className="min-w-0 truncate">
+                      {entry.title}
+                    </Typography>
+                  </span>
                   <Typography variant="caption" tone="inherit" className="w-full truncate">
                     {entry.timeLabel}
                   </Typography>
@@ -529,7 +548,7 @@ export function WeekCalendar({
                     <li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-[var(--space-compact)]">
                       <Stack gap="compact">
                         <Typography variant="caption" tone="muted">
-                          {entry.timeLabel}
+                          {activityText(strings.activity, entry.activity, entry.timeLabel)}
                           {entry.sourceLabel ? " · " + entry.sourceLabel : ""}
                         </Typography>
                         <CalendarEventPreview
@@ -540,7 +559,8 @@ export function WeekCalendar({
                           preview={preview}
                           onOpen={onEntryOpen}
                         >
-                          {entry.title}
+                          {entry.activity && <ActivityIcon type={entry.activity} />}
+                          <span className="min-w-0">{entry.title}</span>
                         </CalendarEventPreview>
                         {entry.description && (
                           <Typography as="p" variant="caption">

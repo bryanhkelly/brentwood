@@ -114,6 +114,13 @@ const groups = [
     "Supply the accessible name through the visible label or parent control.",
   ],
   [
+    "ui/activity",
+    "Identity",
+    "Identify what a scheduled item is with one canonical icon and name.",
+    "Showing status, a source calendar or a record destination.",
+    "Icons are decorative; keep the title or localized activity name beside them.",
+  ],
+  [
     "ui/provider",
     "Configuration",
     "Provide locale, timezone and translated interface text to Brentwood.",

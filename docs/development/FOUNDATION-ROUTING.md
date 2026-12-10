@@ -17,7 +17,7 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | -------------------- | -------------------- | ---------------------------- |
 | ACTIONS              | 7                    | 4                            |
 | ASYNC-STATES         | 14                   | 0                            |
-| CALENDAR             | 26                   | 0                            |
+| CALENDAR             | 27                   | 0                            |
 | CARD-CLOSURE         | 24                   | 0                            |
 | COMMUNICATIONS       | 42                   | 0                            |
 | DISCOVERY            | 2                    | 0                            |
