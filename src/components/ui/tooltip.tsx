@@ -14,6 +14,7 @@ import { floatingStyle, placeBelow, placeBeside, trackFloating } from "./floatin
 import { usePopoverLayer } from "./popover";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
+import { Typography } from "./typography";
 
 // Native popovers use the top layer so help is not clipped by navigation, tables or dialogs.
 function trackPosition(anchor: HTMLElement, popup: HTMLElement, placement: "bottom" | "right") {
@@ -133,7 +134,7 @@ export function Tooltip({
         role="tooltip"
         popover="manual"
         style={floatingStyle}
-        className="w-max max-w-64 break-words [overflow-wrap:anywhere] border border-foreground bg-foreground px-3 py-2 text-xs leading-5 text-background shadow-md"
+        className="w-max max-w-64 break-words [overflow-wrap:anywhere] v7-role-caption border border-foreground bg-foreground px-3 py-[var(--space-compact)] text-background shadow-md"
       >
         {content}
       </span>
@@ -172,12 +173,12 @@ export function HelpPopover({
       <div
         {...layer.layerProps}
         aria-labelledby={headingId}
-        className="w-80 max-w-[calc(100vw-1rem)] overflow-auto border border-input bg-popover p-4 text-sm text-popover-foreground shadow-md focus-visible:outline-none"
+        className="w-80 max-w-[calc(100vw-1rem)] v7-role-body overflow-auto border border-input bg-popover p-4 text-popover-foreground shadow-md focus-visible:outline-none"
       >
-        <div className="mb-2 flex items-start justify-between gap-2">
-          <p id={headingId} className="min-w-0 break-words font-semibold">
+        <div className="mb-[var(--space-compact)] flex items-start justify-between gap-[var(--space-compact)]">
+          <Typography as="p" id={headingId} weight="strong" tone="inherit" className="min-w-0 break-words">
             {title}
-          </p>
+          </Typography>
           <Button
             ref={closeButton}
             size="icon"
@@ -189,7 +190,7 @@ export function HelpPopover({
             <X aria-hidden="true" />
           </Button>
         </div>
-        <div className="space-y-2 break-words [overflow-wrap:anywhere] leading-6">{children}</div>
+        <div className="space-y-[var(--space-compact)] break-words [overflow-wrap:anywhere]">{children}</div>
       </div>
     </div>
   );

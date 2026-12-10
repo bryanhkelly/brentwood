@@ -106,7 +106,7 @@ export function Spinner({
   );
   if (label === undefined) return icon;
   return (
-    <span role="status" className="inline-flex items-center gap-2">
+    <span role="status" className="inline-flex items-center gap-[var(--space-compact)]">
       {icon}
       <span className="sr-only">{label || strings.loading}</span>
     </span>

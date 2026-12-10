@@ -182,7 +182,7 @@ export function AssessmentResponseField({
     <fieldset
       disabled={locked}
       aria-describedby={question.description || error ? id : undefined}
-      className="min-w-0 space-y-2"
+      className="min-w-0 space-y-[var(--space-compact)]"
     >
       <legend>
         <Typography variant="subheading">

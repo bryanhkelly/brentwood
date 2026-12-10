@@ -89,7 +89,7 @@ export function Toolbar({
         }
       }}
       className={cn(
-        "flex min-w-0 gap-2",
+        "flex min-w-0 gap-[var(--space-compact)]",
         orientation === "vertical" ? "flex-col items-stretch" : "flex-wrap items-center",
         className,
       )}

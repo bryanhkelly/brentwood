@@ -630,7 +630,7 @@ export function ClassroomDisplayPage({
                     {prompt.text}
                   </Typography>
                   {!!prompt.choices?.length && (
-                    <ol className="list-decimal space-y-2 ps-5">
+                    <ol className="list-decimal space-y-[var(--space-compact)] ps-5">
                       {prompt.choices.map((choice, index) => (
                         <li key={index}>{choice}</li>
                       ))}

@@ -248,7 +248,10 @@ export function LaunchWorkspacePage({
         }
       />
       <Stack gap="relaxed" className="mt-6">
-        <nav aria-label="Launch stages" className="flex flex-wrap gap-2 border-b border-border pb-3">
+        <nav
+          aria-label="Launch stages"
+          className="flex flex-wrap gap-[var(--space-compact)] border-b border-border pb-3"
+        >
           {stages.map((item) => (
             <Button
               key={item}

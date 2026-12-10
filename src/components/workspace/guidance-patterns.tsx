@@ -84,7 +84,7 @@ export function GuidancePanel({ id, onClose, children }: { id?: string; onClose:
   }, [onClose]);
   return (
     <aside ref={panel} tabIndex={-1} id={id} aria-labelledby={title} className="min-w-0 bg-card text-foreground">
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-2">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-[var(--space-compact)]">
         <Typography as="h2" variant="subheading" id={title}>
           Help &amp; learning
         </Typography>

@@ -16,12 +16,14 @@ export function UnsavedChangesNotice({ message }: { message?: string }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
   return (
-    <p
+    <Typography
+      as="p"
       role="status"
-      className="border border-status-warning-border bg-status-warning-background px-4 py-3 text-sm text-status-warning-foreground"
+      tone="inherit"
+      className="border border-status-warning-border bg-status-warning-background px-4 py-3 text-status-warning-foreground"
     >
       {message ?? strings.unsavedChanges}
-    </p>
+    </Typography>
   );
 }
 
@@ -47,8 +49,10 @@ export function UnsavedChangesDialog({
         <Typography as="h2" variant="section">
           {title}
         </Typography>
-        <p className="text-sm text-muted-foreground">{description ?? strings.discardChangesDescription}</p>
-        <div className="flex flex-wrap justify-end gap-2">
+        <Typography as="p" tone="muted">
+          {description ?? strings.discardChangesDescription}
+        </Typography>
+        <div className="flex flex-wrap justify-end gap-[var(--space-compact)]">
           <Button type="button" variant="outline" onClick={onStay}>
             {strings.stayOnPage}
           </Button>

@@ -112,7 +112,7 @@ export function PageHeader({
       {breadcrumbs && (
         <nav
           aria-label={strings.shell.breadcrumb}
-          className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+          className="mb-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)] text-sm text-muted-foreground"
         >
           {breadcrumbs}
         </nav>
@@ -134,7 +134,7 @@ export function PageHeader({
                 as="div"
                 variant="body"
                 tone={appearance === "dashboard" ? "inherit" : "muted"}
-                className="mt-2 max-w-3xl"
+                className="mt-[var(--space-compact)] max-w-3xl"
               >
                 {subtitle}
               </Typography>

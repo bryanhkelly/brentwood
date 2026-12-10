@@ -172,7 +172,7 @@ export function DropdownMenu({
         type="button"
         variant={appearance}
         size={iconOnly ? "icon" : "default"}
-        className={triggerContent ? "px-2 py-0" : undefined}
+        className={triggerContent ? "px-[var(--space-compact)] py-0" : undefined}
         disabled={disabled}
         aria-label={iconOnly || triggerContent ? (triggerLabel ?? label) : undefined}
         aria-haspopup="menu"
@@ -220,7 +220,7 @@ export function DropdownMenu({
               disabled={item.disabled}
               tabIndex={-1}
               className={cn(
-                "flex min-h-11 w-full items-center gap-3 px-3 text-start text-sm font-medium hover:bg-muted focus-visible:bg-muted v7-focus-boundary disabled:text-muted-foreground disabled:hover:bg-transparent",
+                "v7-role-label flex min-h-11 w-full items-center gap-3 px-3 text-start hover:bg-muted focus-visible:bg-muted v7-focus-boundary disabled:text-muted-foreground disabled:hover:bg-transparent",
                 item.destructive ? "text-destructive" : "text-foreground",
               )}
               onClick={() => {

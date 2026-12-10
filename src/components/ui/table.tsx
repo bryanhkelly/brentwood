@@ -79,7 +79,7 @@ const Table = React.forwardRef<
     >
       <table
         ref={ref}
-        className={cn("v7-table w-full caption-bottom text-sm", className)}
+        className={cn("v7-table v7-role-body w-full caption-bottom", className)}
         {...props}
         data-density={density}
         data-freeze-row-header={freezeRowHeader || undefined}
@@ -107,7 +107,7 @@ const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <tfoot
       ref={ref}
-      className={cn("border-t border-border bg-muted/50 font-medium [&>tr]:last:border-b-0", className)}
+      className={cn("border-t border-border bg-muted/50 [&>tr]:last:border-b-0", className)}
       {...props}
     />
   ),
@@ -134,7 +134,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
       ref={ref}
       scope="col"
       className={cn(
-        "h-10 px-2 py-[var(--table-cell-y)] text-start align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "h-10 px-[var(--space-compact)] py-[var(--table-cell-y)] text-start align-middle text-muted-foreground [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]",
         className,
       )}
       {...props}
@@ -153,7 +153,10 @@ const TableRowHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttribut
       ref={ref}
       {...props}
       scope="row"
-      className={cn("px-2 py-[var(--table-cell-y)] text-start align-middle font-medium text-foreground", className)}
+      className={cn(
+        "px-[var(--space-compact)] py-[var(--table-cell-y)] text-start align-middle text-foreground",
+        className,
+      )}
     />
   ),
 );
@@ -164,7 +167,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
     <td
       ref={ref}
       className={cn(
-        "px-2 py-[var(--table-cell-y)] align-middle [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "px-[var(--space-compact)] py-[var(--table-cell-y)] align-middle [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]",
         className,
       )}
       {...props}
@@ -175,7 +178,7 @@ TableCell.displayName = "TableCell";
 
 const TableCaption = React.forwardRef<HTMLTableCaptionElement, React.HTMLAttributes<HTMLTableCaptionElement>>(
   ({ className, ...props }, ref) => (
-    <caption ref={ref} className={cn("mt-4 text-sm text-muted-foreground", className)} {...props} />
+    <caption ref={ref} className={cn("mt-4 text-muted-foreground", className)} {...props} />
   ),
 );
 TableCaption.displayName = "TableCaption";

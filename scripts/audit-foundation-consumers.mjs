@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
+import { dispositionFor } from "./foundation-dispositions.mjs";
 import {
   foundationClassConflict,
   isFoundationTypeUtility,
@@ -273,7 +274,12 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
             }
           }
         } else {
-          add("unresolved-inline-style", style.getText(ast));
+          // A style routed through the shared guard is checked at render; the scanner records it as guarded.
+          const guarded =
+            ts.isCallExpression(style) &&
+            ts.isIdentifier(style.expression) &&
+            style.expression.text === "foundationStyle";
+          add(guarded ? "foundation-guarded" : "unresolved-inline-style", style.getText(ast));
         }
       }
       if (/^(?:h[1-6]|label|legend|dt|dd)$/.test(tag) && !attr("data-type")) {
@@ -352,6 +358,12 @@ export function auditFoundationRepository(root = process.cwd()) {
   }
   const counts = {};
   for (const item of findings) counts[item.kind] = (counts[item.kind] ?? 0) + 1;
+  const dispositions = {};
+  for (const item of findings) {
+    item.disposition = dispositionFor(item) ?? { status: "unclassified" };
+    const key = item.disposition.status + " " + (item.disposition.owner ?? "none");
+    dispositions[key] = (dispositions[key] ?? 0) + 1;
+  }
   const stylesheetFiles = readdirSync(resolve(root, "src"), { recursive: true })
     .map((entry) => "src/" + String(entry).replaceAll("\\", "/"))
     .filter((file) => file.endsWith(".css"))
@@ -367,6 +379,7 @@ export function auditFoundationRepository(root = process.cwd()) {
       execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
     files,
     counts,
+    dispositions,
     findings,
     stylesheets: { files: stylesheetFiles, counts: stylesheetCounts, findings: stylesheetFindings },
     limitations: [
@@ -386,6 +399,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   writeFileSync("artifacts/foundation-consumers.json", JSON.stringify(report, null, 2) + "\n");
   console.log("Foundation consumer audit:", report.revision, report.files.length, "files");
   console.log(JSON.stringify(report.counts, null, 2));
+  console.log("Dispositions:", JSON.stringify(report.dispositions, null, 2));
   console.log("Authored stylesheet inventory:", report.stylesheets.files.length, "files");
   console.log(JSON.stringify(report.stylesheets.counts, null, 2));
 }

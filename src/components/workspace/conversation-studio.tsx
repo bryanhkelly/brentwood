@@ -200,7 +200,7 @@ export function ConversationStudio({
                   }
                 }}
               />
-              <div className="flex flex-wrap items-center justify-between gap-2 p-2">
+              <div className="flex flex-wrap items-center justify-between gap-[var(--space-compact)] p-[var(--space-compact)]">
                 <Inline>
                   {attachments && (
                     <Tooltip content="Add attachments" describe={false}>

@@ -1,0 +1,129 @@
+/**
+ * Recorded disposition for every open foundation audit finding (FOUNDATIONS review criterion 6:
+ * zero unclassified candidates). Each finding is either:
+ *   legitimate — owned behavior that is not a foundation bypass, with the evidence in `reason`;
+ *   routed     — a literal the owning assignment removes when it migrates that family's consumers.
+ * Rules are explicit and ordered; the first match wins. A rule that matches nothing fails the test,
+ * and no open finding may end without a disposition. Routed owners must be registered assignments.
+ * Changing a rule is a reviewed change: it is how a finding moves, not a waiver.
+ */
+
+/** Owning assignment for a source file, by family. First match wins. */
+export const FAMILY_OWNERS = [
+  [/^src\/reference\/|^apps\/reference\//, "REFERENCE-ACCEPTANCE"],
+  [/workspace\/(?:report-|stat-card|geographic-evidence|intelligence-pages)/, "INTELLIGENCE"],
+  [/calendar|schedul|recorded-time/, "CALENDAR"],
+  [/communication|conversation|assistant-|notification|system-announcement|recipient/, "COMMUNICATIONS"],
+  [/media|file-upload|file-selection|link-sharing|rich-content|text-annotations|activity-hero-frame/, "MEDIA"],
+  [/questionnaire|rubric|visual-choice/, "QUESTIONNAIRE"],
+  [/card|selection-chip|record-layout/, "CARD-CLOSURE"],
+  [/product-directories|workspace-search/, "DISCOVERY"],
+  [/filter/, "SEARCH-FILTERS"],
+  [/directory|table|matrix|records|record-workflow|import-review|entity-relationships|pagination/, "LISTS-TABLES"],
+  [/notice|status|announcement-banner|progress|skeleton|guidance-patterns/, "STATUS"],
+  [/query-state|operation-feedback|empty-state|action-state|deferred-feature/, "ASYNC-STATES"],
+  [/dialog|context-tray|disclosure|tooltip|popover|modal|toast|menu/, "OVERLAYS"],
+  [/product-shell|page-navigation|link-navigation|content-tabs|workspace-shell|breadcrumbs|ui\/link\./, "NAVIGATION"],
+  [/page-frame|panel-frame|workspace-panel/, "HEADERS"],
+  [/dashboard-layout|dashboard-widgets|master-detail|studio-layout|guided-setup-shell/, "PHYSICAL-LAYOUT"],
+  [/button|toolbar|segmented|dashboard-actions/, "ACTIONS"],
+  [
+    /field|input|select|combobox|choice|date-range|textarea|label|form-error|unsaved-changes|account-settings|profile/,
+    "FORMS",
+  ],
+  [/ui\/(?:layout|typography|product-icon)\./, "FOUNDATIONS"],
+  [/-pages?\.|curriculum|facilitated-learning|learner-resume-hero|guided-experience|user-flow-map/, "PAGE-TEMPLATES"],
+];
+
+export function familyOwner(file) {
+  for (const [pattern, owner] of FAMILY_OWNERS) if (pattern.test(file)) return owner;
+  return undefined;
+}
+
+const passthrough = /\bclassName\b|\bprops\b|\brest\b|\bstyle\b/;
+
+/** Ordered rules: [id, status, test(finding), owner(finding), reason]. */
+export const DISPOSITION_RULES = [
+  [
+    "positioned-popup",
+    "legitimate",
+    (f) => f.kind === "unresolved-inline-style" && f.value === "floatingStyle",
+    () => "FOUNDATIONS",
+    "floating.ts constant { position: fixed, inset: auto, margin: 0 }: resets the popover user-agent margin for positioning; not a spacing role.",
+  ],
+  [
+    "button-validated-style",
+    "legitimate",
+    (f) => f.kind === "unresolved-inline-style" && /ui\/button\.tsx$/.test(f.file) && f.value === "style",
+    () => "ACTIONS",
+    "Button validates style with foundationStyle('Button') before render (button.tsx guard calls); the forwarded object is already checked.",
+  ],
+  [
+    "fixture-brand-palette",
+    "legitimate",
+    (f) => f.kind === "literal-color" && /fixtures\/website-brand-example\.tsx$/.test(f.file),
+    () => "REFERENCE-ACCEPTANCE",
+    "Fixture content: a customer website's chosen brand palette is data the brand page displays, not Brentwood theming.",
+  ],
+  [
+    "control-internal-geometry",
+    "legitimate",
+    (f) => f.kind === "spacing-candidate" && /^src\/components\/ui\//.test(f.file),
+    (f) => familyOwner(f.file) ?? "FOUNDATIONS",
+    "Internal padding and gaps of a control, sized to its control height (for example 0.75rem field inset, 0.25rem chip gap). Spacing roles govern layout and surfaces; there is no role for control insets. Values equal to a static role (0.5rem) already use --space-compact.",
+  ],
+  [
+    "caller-presentation-passthrough",
+    "routed",
+    (f) =>
+      f.kind === "spread-review" ||
+      (["unresolved-class-expression", "unresolved-inline-style"].includes(f.kind) && passthrough.test(f.value)),
+    () => "ENFORCEMENT",
+    "Caller className, style or props reach the rendered element. Guarded primitives already reject foundation overrides; the remaining escape hatches are ENFORCEMENT's presentation-override audit (external review: consumer overrides, critical).",
+  ],
+  [
+    "composition-literal",
+    "routed",
+    (f) =>
+      [
+        "spacing-candidate",
+        "inline-spacing-candidate",
+        "type-candidate",
+        "native-text-candidate",
+        "inline-type-candidate",
+        "unresolved-class-expression",
+        "unresolved-inline-style",
+      ].includes(f.kind) && !!familyOwner(f.file),
+    (f) => familyOwner(f.file),
+    "Literal spacing or type in a family composition. The canonical roles exist (Stack, Inline, Grid, Surface, Typography, role classes); the owning assignment replaces the literal when it migrates that family's consumers, and its closure requires zero remaining.",
+  ],
+];
+
+const OPEN_EXEMPT = new Set(["spread-data-only", "native-semantic-owned", "foundation-guarded"]);
+
+export function isOpenFinding(finding) {
+  return !OPEN_EXEMPT.has(finding.kind);
+}
+
+export function dispositionFor(finding) {
+  if (!isOpenFinding(finding)) return { status: "resolved", rule: finding.kind, owner: "FOUNDATIONS" };
+  for (const [rule, status, test, owner, reason] of DISPOSITION_RULES)
+    if (test(finding)) return { status, rule, owner: owner(finding), reason };
+  return undefined;
+}
+
+/** Markdown table of dispositions by owner, embedded in docs/development/FOUNDATION-ROUTING.md. */
+export function routingTable(findings) {
+  const rows = new Map();
+  for (const finding of findings) {
+    const { status, owner } = finding.disposition;
+    if (status === "resolved") continue;
+    const row = rows.get(owner) ?? { legitimate: 0, routed: 0 };
+    row[status] += 1;
+    rows.set(owner, row);
+  }
+  const lines = ["| Owner | Routed for migration | Legitimate (recorded reason) |", "| --- | --- | --- |"];
+  for (const owner of [...rows.keys()].sort())
+    lines.push("| " + owner + " | " + rows.get(owner).routed + " | " + rows.get(owner).legitimate + " |");
+  return lines.join("\n");
+}

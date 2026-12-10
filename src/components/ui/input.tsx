@@ -17,13 +17,13 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         readOnly={readOnly}
         className={cn(
-          "flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
+          "v7-file-input flex file:border-0 file:bg-transparent file:text-foreground",
           standardControlHeight,
           fieldControlClasses,
           textEntryClasses,
           readOnly && readOnlyTextClasses,
           leadingIconInset && "ps-10",
-          presentation === "code" && "font-mono text-xl tracking-wider md:text-xl",
+          presentation === "code" && "v7-code-entry",
           className,
         )}
         ref={ref}

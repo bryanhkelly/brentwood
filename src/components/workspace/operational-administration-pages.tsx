@@ -132,7 +132,7 @@ export function ProfessionalServicesPage({
             if (value === "organization" || value === "provider") onViewpointChange(value);
           }}
         />
-        <nav aria-label="Engagement stages" className="flex flex-wrap gap-2">
+        <nav aria-label="Engagement stages" className="flex flex-wrap gap-[var(--space-compact)]">
           {stages.map((item) => (
             <Button
               key={item}

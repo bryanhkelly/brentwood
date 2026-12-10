@@ -34,7 +34,7 @@ export function LearnerResumeHero({
               {item.imageSrc && (
                 <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" size="profile" photoFit="contain" />
               )}
-              <div className="min-w-0 flex-1 space-y-2">
+              <div className="min-w-0 flex-1 space-y-[var(--space-compact)]">
                 <Typography id={titleId} as="h2" variant="page">
                   {item.title}
                 </Typography>

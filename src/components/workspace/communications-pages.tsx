@@ -135,7 +135,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
           )
         }
       />
-      <Stack gap="standard" className="mt-2 md:mt-6">
+      <Stack gap="standard" className="mt-[var(--space-compact)] md:mt-6">
         <QueryState
           restricted={props.threads.kind === "restricted" ? props.threads.message : undefined}
           loading={props.threads.kind === "loading" && "Loading conversations…"}
@@ -218,7 +218,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                               selected={row.id === props.selected}
                               status={
                                 row.unread ? (
-                                  <span className="inline-flex items-center gap-2">
+                                  <span className="inline-flex items-center gap-[var(--space-compact)]">
                                     <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
                                     <span className="sr-only">{row.unread}</span>
                                   </span>
@@ -244,7 +244,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                 }
                 detail={
                   <div className="flex h-full min-h-0 min-w-0 flex-col p-3 sm:p-5">
-                    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-[var(--space-compact)]">
                       {!detail && back}
                       <QueryState
                         restricted={props.detail.kind === "restricted" ? props.detail.message : undefined}
@@ -256,7 +256,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                       >
                         {detail && (
                           <>
-                            <div className="shrink-0 border-b border-border pb-2">
+                            <div className="shrink-0 border-b border-border pb-[var(--space-compact)]">
                               <Inline wrap={false} align="center">
                                 {back}
                                 {detail.participant && (
@@ -285,7 +285,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                               aria-label="Conversation content"
                               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- independently scrollable history
                               tabIndex={0}
-                              className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-2 v7-focus-boundary"
+                              className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-[var(--space-compact)] v7-focus-boundary"
                             >
                               {detail.subject && detail.subject !== detail.title && (
                                 <Typography as="h3" variant="subheading">
@@ -318,7 +318,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                               {detail.messageControls}
                             </section>
                             {detail.composer && (
-                              <div className="shrink-0 border-t border-border bg-card pt-2">
+                              <div className="shrink-0 border-t border-border bg-card pt-[var(--space-compact)]">
                                 <MessageComposer compact {...detail.composer} />
                               </div>
                             )}

@@ -7,6 +7,7 @@ import { comfortableControlHeight } from "./control-styles";
 import { cn } from "../../lib/utils";
 import { Inline } from "./layout";
 import { useCoreBrentwood } from "./core-context";
+import { Typography } from "./typography";
 
 export type DateRangePreset = { id: string; label: string; start: string; end: string };
 
@@ -84,7 +85,11 @@ export function DateRangeField({
         </Field>
       </div>
       {invalid && <p role="alert">{strings.endBeforeStart}</p>}
-      {timezone && <p className="text-sm text-muted-foreground">{strings.datesUseTimeZone(timezone)}</p>}
+      {timezone && (
+        <Typography as="p" tone="muted">
+          {strings.datesUseTimeZone(timezone)}
+        </Typography>
+      )}
     </fieldset>
   );
 }

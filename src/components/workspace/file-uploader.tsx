@@ -245,7 +245,7 @@ export function AttachmentCollection({
                       </summary>
                       <ul className="space-y-[var(--space-compact)]">
                         {item.versions.map((version) => (
-                          <li key={version.id} className="min-w-0 border-t border-border pt-2">
+                          <li key={version.id} className="min-w-0 border-t border-border pt-[var(--space-compact)]">
                             <Inline justify="between">
                               <span className="min-w-0 [overflow-wrap:anywhere]">
                                 {version.label}
@@ -387,7 +387,7 @@ export function FileUploader({
               multiple={multiple}
               disabled={inactive}
               aria-required={required || undefined}
-              className="h-auto min-h-10 max-w-full py-2 file:me-3"
+              className="h-auto min-h-10 max-w-full py-[var(--space-compact)] file:me-3"
               onChange={(event) => {
                 const files = Array.from(event.currentTarget.files ?? []);
                 event.currentTarget.value = "";
@@ -405,7 +405,7 @@ export function FileUploader({
                 }}
                 accept={constraints.accept}
                 disabled={inactive}
-                className="h-auto min-h-10 max-w-full py-2 file:me-3"
+                className="h-auto min-h-10 max-w-full py-[var(--space-compact)] file:me-3"
                 onChange={(event) => {
                   const files = Array.from(event.currentTarget.files ?? []);
                   event.currentTarget.value = "";
@@ -430,7 +430,7 @@ export function FileUploader({
                 type="file"
                 accept={constraints.accept}
                 disabled={disabled}
-                className="h-auto min-h-10 max-w-full py-2 file:me-3"
+                className="h-auto min-h-10 max-w-full py-[var(--space-compact)] file:me-3"
                 onChange={(event) => {
                   const file = event.currentTarget.files?.[0];
                   event.currentTarget.value = "";

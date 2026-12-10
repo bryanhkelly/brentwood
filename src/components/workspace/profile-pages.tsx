@@ -96,7 +96,7 @@ export function PersonProfilePage({
         {profile.expertise.map((topic, index) => (
           <span
             key={index}
-            className="min-w-0 max-w-full wrap-break-word border border-border bg-muted px-3 py-2 text-sm"
+            className="min-w-0 max-w-full wrap-break-word border border-border bg-muted px-3 py-[var(--space-compact)] text-sm"
           >
             {topic}
           </span>

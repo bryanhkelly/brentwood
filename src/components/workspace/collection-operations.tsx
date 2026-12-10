@@ -115,7 +115,7 @@ export function ColumnConfiguration({
           const column = selected.find((item) => item.id === id);
           if (!column) return null;
           return (
-            <li key={id} className="min-w-0 p-2">
+            <li key={id} className="min-w-0 p-[var(--space-compact)]">
               <Inline justify="between">
                 <span className="min-w-0 [overflow-wrap:anywhere]">{column.label}</span>
                 <Inline>

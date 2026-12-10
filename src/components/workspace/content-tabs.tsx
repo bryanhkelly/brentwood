@@ -72,7 +72,8 @@ export function ContentTabs({
     <div className="min-w-0">
       <div
         className={cn(
-          (leading || trailing) && "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border",
+          (leading || trailing) &&
+            "flex flex-wrap items-center justify-between gap-x-4 gap-y-[var(--space-compact)] border-b border-border",
         )}
       >
         {leading}
@@ -95,7 +96,7 @@ export function ContentTabs({
               onClick={() => onChange(tab.id)}
               onKeyDown={(event) => handleKey(event, index)}
               className={cn(
-                "min-h-11 shrink-0 border-b-2 px-3 py-2 text-sm font-medium v7-focus-boundary",
+                "min-h-11 shrink-0 border-b-2 px-3 py-[var(--space-compact)] text-sm font-medium v7-focus-boundary",
                 index === active
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground",

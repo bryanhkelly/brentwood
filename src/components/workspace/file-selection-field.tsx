@@ -39,7 +39,7 @@ export function FileSelectionField({
           type="file"
           accept={accept}
           disabled={disabled}
-          className="h-auto min-h-10 max-w-full py-2 file:me-3"
+          className="h-auto min-h-10 max-w-full py-[var(--space-compact)] file:me-3"
           onChange={(event) => onChange(event.target.files?.[0] ?? null)}
         />
       </Field>

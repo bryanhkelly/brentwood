@@ -50,7 +50,7 @@ export function SaveButton({
   const reasonId = useId();
   const canSave = state.kind === "ready" || state.kind === "failed";
   return (
-    <div className={cn("min-w-0 space-y-2", className)}>
+    <div className={cn("min-w-0 space-y-[var(--space-compact)]", className)}>
       <div id={reasonId}>
         <SaveStatus state={state} />
       </div>
@@ -98,7 +98,7 @@ export function AsyncOperationStatus({
         {title}: {strings.status.operation[state.kind]}
       </p>
       {"detail" in state && <p>{state.detail}</p>}
-      {recovery && <div className="mt-2">{recovery}</div>}
+      {recovery && <div className="mt-[var(--space-compact)]">{recovery}</div>}
     </Notice>
   );
 }

@@ -85,7 +85,7 @@ export function GuidedSetupProgress({
               <Button
                 type="button"
                 variant={step.status === "current" ? "secondary" : "ghost"}
-                className="h-full min-h-11 w-full min-w-0 shrink items-start justify-start gap-2 whitespace-normal text-start"
+                className="h-full min-h-11 w-full min-w-0 shrink items-start justify-start gap-[var(--space-compact)] whitespace-normal text-start"
                 aria-current={step.status === "current" ? "step" : undefined}
                 disabled={navigationDisabled}
                 onClick={() => onStepChange(step.id)}

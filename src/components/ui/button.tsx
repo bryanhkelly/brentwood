@@ -13,7 +13,7 @@ import {
 
 const buttonVariants = cva(
   cn(
-    "v7-type inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center transition-colors disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0",
+    "v7-type inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-[var(--space-compact)] whitespace-normal break-words text-center transition-colors disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0",
     focusRingClasses,
   ),
   {
@@ -30,7 +30,7 @@ const buttonVariants = cva(
         "local-tab-selected": "border-b-2 border-primary text-primary",
       },
       size: {
-        default: cn(standardControlHeight, "px-4 py-2"),
+        default: cn(standardControlHeight, "px-4 py-[var(--space-compact)]"),
         sm: cn(compactControlHeight, "px-3"),
         lg: cn(comfortableControlHeight, "px-5"),
         icon: "size-[var(--control-height-standard)]",

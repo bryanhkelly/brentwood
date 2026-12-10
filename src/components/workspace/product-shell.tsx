@@ -244,7 +244,7 @@ export function ProductContextSwitcher({
             setOpen(true);
           }
         }}
-        className="max-w-full justify-start gap-2 px-2 text-start"
+        className="max-w-full justify-start gap-[var(--space-compact)] px-[var(--space-compact)] text-start"
       >
         <span
           className="hidden size-8 shrink-0 items-center justify-center border border-border bg-muted text-foreground sm:flex"
@@ -266,7 +266,7 @@ export function ProductContextSwitcher({
         <ProductIcon name="expand" size="compact" />
       </Button>
       {state.kind !== "idle" && (
-        <div id={statusId} className="mt-1 px-2 text-xs">
+        <div id={statusId} className="mt-1 px-[var(--space-compact)] text-xs">
           {state.kind === "pending" ? (
             <p role="status" className="text-muted-foreground">
               {strings.shell.switchingContext}
@@ -527,7 +527,7 @@ export function ProductShell({
         >
           <div
             className={cn(
-              "flex shrink-0 items-center justify-between gap-2 border-b border-border px-3",
+              "flex shrink-0 items-center justify-between gap-[var(--space-compact)] border-b border-border px-3",
               isCollapsed ? "flex-col py-3" : "h-[var(--product-header-height,var(--topbar-height))]",
             )}
           >
@@ -561,7 +561,7 @@ export function ProductShell({
           ref={topbarRef}
           aria-label={strings.shell.topBar}
           className={cn(
-            "lg:sticky lg:top-0 z-20 flex flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-1 border-b border-border bg-card px-[var(--page-gutter)] py-2 sm:gap-2",
+            "lg:sticky lg:top-0 z-20 flex flex-wrap min-h-[var(--topbar-height)] min-w-0 items-center gap-1 border-b border-border bg-card px-[var(--page-gutter)] py-[var(--space-compact)] sm:gap-[var(--space-compact)]",
             !hasNavigation && "sm:flex-wrap",
           )}
         >
@@ -585,7 +585,7 @@ export function ProductShell({
           {actions && (
             <div
               data-product-actions=""
-              className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2"
+              className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 sm:gap-[var(--space-compact)]"
             >
               {actions}
             </div>
@@ -643,7 +643,7 @@ export function ProductShell({
               aria-current={item.current ? "page" : undefined}
               onClick={(event) => onNavigate?.(item, event)}
               className={cn(
-                "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-xs v7-focus-boundary",
+                "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-[var(--space-compact)] text-center text-xs v7-focus-boundary",
                 item.current ? "font-semibold text-primary" : "text-muted-foreground",
               )}
             >
@@ -654,7 +654,7 @@ export function ProductShell({
           <Button
             variant="ghost"
             size="sm"
-            className="h-auto min-w-0 flex-1 flex-col gap-1 rounded-none px-1 py-2"
+            className="h-auto min-w-0 flex-1 flex-col gap-1 rounded-none px-1 py-[var(--space-compact)]"
             aria-expanded={mobileOpen}
             aria-controls={mobileOpen ? mobileId : undefined}
             onClick={() => setMobileOpen(true)}

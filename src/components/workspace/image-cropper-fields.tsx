@@ -81,7 +81,7 @@ export default function ImageCropperFields({
           <option value="3:4">{strings.media.ratioPortrait}</option>
         </Select>
       </Field>
-      <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-[var(--space-compact)] sm:grid-cols-2">
         {(
           [
             ["x", strings.media.crop_x, 0, sourceWidth - crop.width],

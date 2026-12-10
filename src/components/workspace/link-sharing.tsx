@@ -166,7 +166,7 @@ function QRImage({
         src={src}
         width={240}
         height={240}
-        className="can-code-surface h-auto max-w-full p-2"
+        className="can-code-surface h-auto max-w-full p-[var(--space-compact)]"
         onError={() => setFailed(true)}
       />
       {downloadName && (

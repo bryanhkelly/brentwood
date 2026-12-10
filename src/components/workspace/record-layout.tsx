@@ -152,7 +152,7 @@ export function RecordHeader({
             {title}
           </PageTitle>
           {subtitle && (
-            <Typography as="div" tone="muted" className="mt-2">
+            <Typography as="div" tone="muted" className="mt-[var(--space-compact)]">
               {subtitle}
             </Typography>
           )}
@@ -404,7 +404,7 @@ export function EntityCard(props: EntityCardProps) {
             )}
           </div>
         </div>
-        {status && <div className="flex flex-wrap gap-2">{status}</div>}
+        {status && <div className="flex flex-wrap gap-[var(--space-compact)]">{status}</div>}
         {children && <Typography as="div">{children}</Typography>}
         {!!props.facts?.length && <RecordFacts items={props.facts} columns={1} density="compact" />}
         {(meta || navigable || props.actions) && (
@@ -425,7 +425,7 @@ export function EntityCard(props: EntityCardProps) {
             {!navigable && props.actions && (
               <div
                 data-entity-card-actions=""
-                className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2"
+                className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-[var(--space-compact)]"
               >
                 {props.actions}
               </div>

@@ -14,12 +14,12 @@ export const FormErrorSummary = forwardRef<HTMLDivElement, { title?: string; err
         ref={ref}
         tabIndex={-1}
         role="alert"
-        className="border border-status-danger-border bg-status-danger-background p-4 text-sm text-status-danger-foreground v7-focus-boundary"
+        className="v7-role-body border border-status-danger-border bg-status-danger-background p-4 text-status-danger-foreground v7-focus-boundary"
       >
         <Typography as="p" weight="strong" tone="inherit">
           {title ?? strings.correctErrors}
         </Typography>
-        <ul className="mt-2 list-disc space-y-1 ps-5">
+        <ul className="mt-[var(--space-compact)] list-disc space-y-1 ps-5">
           {errors.map((error) => (
             <li key={error.id}>
               <a

@@ -281,7 +281,7 @@ export function EmbeddedExperience({
           <Notice tone={state.kind === "failed" ? "danger" : "attention"}>
             {state.message}
             {state.kind === "failed" && onRetry && (
-              <div className="mt-2">
+              <div className="mt-[var(--space-compact)]">
                 <Button variant="outline" onClick={onRetry}>
                   {strings.common.retry}
                 </Button>

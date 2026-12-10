@@ -58,7 +58,7 @@ export function PaletteChoiceField({
               if (checked && !disabled && !option.disabled) onChange(option.id);
             }}
             media={
-              <div className="flex min-w-0 flex-wrap gap-2">
+              <div className="flex min-w-0 flex-wrap gap-[var(--space-compact)]">
                 {option.swatches.map((swatch, index) => (
                   <div key={index} className="min-w-0 flex-1 basis-12">
                     <span

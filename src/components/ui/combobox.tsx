@@ -6,6 +6,7 @@ import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, showLayer, 
 import { useListboxNavigation } from "./listbox";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
+import { Typography } from "./typography";
 
 export type ComboboxOption = { value: string; label: string; description?: string; disabled?: boolean };
 
@@ -166,8 +167,8 @@ export function Combobox({
         className="overflow-auto border border-input bg-popover p-1 text-popover-foreground shadow-md [max-block-size:min(15rem,calc(100dvh-1rem))]"
       >
         {matches.length === 0 ? (
-          <li className="px-3 py-2 text-sm text-muted-foreground" role="presentation">
-            {emptyMessage ?? strings.noMatchingOptions}
+          <li className="px-3 py-[var(--space-compact)]" role="presentation">
+            <Typography tone="muted">{emptyMessage ?? strings.noMatchingOptions}</Typography>
           </li>
         ) : (
           matches.map((option, index) => (
@@ -178,7 +179,7 @@ export function Combobox({
               aria-selected={option.value === value}
               aria-disabled={option.disabled || undefined}
               className={cn(
-                "flex min-h-11 cursor-pointer flex-col justify-center px-3 py-2 text-sm",
+                "v7-role-body flex min-h-11 cursor-pointer flex-col justify-center px-3 py-[var(--space-compact)]",
                 index === nav.active &&
                   "bg-selection-surface text-selection forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none]",
                 option.disabled && "cursor-not-allowed text-muted-foreground",
@@ -190,8 +191,14 @@ export function Combobox({
               onPointerDown={(event) => event.preventDefault()}
               onClick={() => choose(option)}
             >
-              <span className="font-medium">{option.label}</span>
-              {option.description && <span className="text-xs text-muted-foreground">{option.description}</span>}
+              <Typography weight="medium" tone="inherit">
+                {option.label}
+              </Typography>
+              {option.description && (
+                <Typography variant="caption" tone="muted">
+                  {option.description}
+                </Typography>
+              )}
             </li>
           ))
         )}

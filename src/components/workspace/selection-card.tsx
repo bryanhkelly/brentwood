@@ -80,7 +80,7 @@ export function SelectionCard({
         </span>
       )}
       <span className={cn("min-w-0", media && "flex-1")}>
-        {media && <span className="mb-2 block">{media}</span>}
+        {media && <span className="mb-[var(--space-compact)] block">{media}</span>}
         <Typography id={titleId} weight="strong" className="block">
           {title}
         </Typography>

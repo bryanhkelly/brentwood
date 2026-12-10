@@ -196,7 +196,7 @@ export function RecurrenceFields({
             />
           </Field>
           {value.frequency === "weekly" && (
-            <fieldset className="min-w-0 space-y-2">
+            <fieldset className="min-w-0 space-y-[var(--space-compact)]">
               <legend>
                 <Typography variant="label">{strings.schedule.repeatOn}</Typography>
               </legend>
@@ -418,11 +418,11 @@ export function SchedulingAssistant({
         <table className="w-full min-w-max border-collapse text-xs">
           <thead>
             <tr>
-              <th scope="col" className="border border-border p-2 text-start">
+              <th scope="col" className="border border-border p-[var(--space-compact)] text-start">
                 Participant
               </th>
               {slots.map((slot) => (
-                <th key={slot.minute} scope="col" className="border border-border p-2">
+                <th key={slot.minute} scope="col" className="border border-border p-[var(--space-compact)]">
                   {slot.label}
                 </th>
               ))}
@@ -431,7 +431,7 @@ export function SchedulingAssistant({
           <tbody>
             {participants.map((person) => (
               <tr key={person.id}>
-                <th scope="row" className="border border-border p-2 text-start">
+                <th scope="row" className="border border-border p-[var(--space-compact)] text-start">
                   {person.name}
                 </th>
                 {slots.map((slot) => {
@@ -443,8 +443,8 @@ export function SchedulingAssistant({
                       key={slot.minute}
                       className={
                         busy
-                          ? "border border-border bg-muted p-2 text-muted-foreground"
-                          : "border border-border bg-card p-2"
+                          ? "border border-border bg-muted p-[var(--space-compact)] text-muted-foreground"
+                          : "border border-border bg-card p-[var(--space-compact)]"
                       }
                     >
                       {busy ? "Busy" : "Free"}

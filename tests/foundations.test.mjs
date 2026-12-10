@@ -371,3 +371,52 @@ const view = (
     "text-white/90",
   ]);
 });
+
+test("every open foundation audit finding has a recorded disposition and a registered owner", async () => {
+  const { auditFoundationRepository } = await import("../scripts/audit-foundation-consumers.mjs");
+  const { DISPOSITION_RULES } = await import("../scripts/foundation-dispositions.mjs");
+  const state = JSON.parse(readFileSync(new URL("../docs/development/STATE.json", import.meta.url), "utf8"));
+  const assignments = new Set(state.work.map((work) => work.id));
+  const report = auditFoundationRepository(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+  const unclassified = report.findings.filter((finding) => finding.disposition.status === "unclassified");
+  assert.deepEqual(
+    unclassified.map((finding) => finding.file + ":" + finding.line + " " + finding.kind + " " + finding.value),
+    [],
+    "Classify each finding in scripts/foundation-dispositions.mjs",
+  );
+  for (const finding of report.findings)
+    assert.ok(
+      assignments.has(finding.disposition.owner),
+      finding.disposition.owner + " is not a registered assignment",
+    );
+  // A rule that no longer matches anything is stale and must be removed, so the rules stay an honest record.
+  const used = new Set(report.findings.map((finding) => finding.disposition.rule));
+  assert.deepEqual(
+    DISPOSITION_RULES.map(([id]) => id).filter((id) => !used.has(id)),
+    [],
+    "Remove disposition rules that match nothing",
+  );
+  // Routed literals are another assignment's migration work, never FOUNDATIONS' own backlog.
+  assert.deepEqual(
+    report.findings.filter((f) => f.disposition.status === "routed" && f.disposition.owner === "FOUNDATIONS").length,
+    0,
+  );
+});
+
+test("the foundation routing record matches the current dispositions", async () => {
+  const { auditFoundationRepository } = await import("../scripts/audit-foundation-consumers.mjs");
+  const { routingTable } = await import("../scripts/foundation-dispositions.mjs");
+  const report = auditFoundationRepository(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+  const doc = readFileSync(new URL("../docs/development/FOUNDATION-ROUTING.md", import.meta.url), "utf8");
+  const section = doc.slice(doc.indexOf("foundation-routing:start"), doc.indexOf("<!-- foundation-routing:end"));
+  const normalize = (text) =>
+    text
+      .split("\n")
+      .filter((line) => line.startsWith("|"))
+      .map((line) => line.replace(/\s*\|\s*/g, "|").replace(/-+/g, "-"));
+  assert.deepEqual(
+    normalize(section),
+    normalize(routingTable(report.findings)),
+    "Regenerate the table in docs/development/FOUNDATION-ROUTING.md",
+  );
+});

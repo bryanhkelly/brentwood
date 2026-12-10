@@ -119,7 +119,7 @@ export function DashboardTimeline({
             {entry.time}
           </time>
           <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-[var(--space-compact)]">
               {entry.href ? (
                 <Typography as="h3" weight="strong" className="min-w-0">
                   <Link variant="entity" href={entry.href}>
@@ -403,7 +403,7 @@ export function RotatingDashboardBanner({
           </Surface>
         ) : presentation === "hero" || !item.href ? (
           <div className="flex min-w-0 flex-wrap items-center gap-3 text-foreground">
-            <div className="min-w-0 flex-1 basis-48 space-y-2">
+            <div className="min-w-0 flex-1 basis-48 space-y-[var(--space-compact)]">
               {item.publisher && <p className="text-xs text-muted-foreground">{item.publisher}</p>}
               <p className="text-lg font-semibold [overflow-wrap:anywhere]">{item.title}</p>
               {item.subtitle && <p className="text-sm [overflow-wrap:anywhere]">{item.subtitle}</p>}
@@ -431,7 +431,10 @@ export function RotatingDashboardBanner({
       </div>
       {count > 1 && (
         <div
-          className={cn("flex flex-wrap items-center gap-2", presentation === "feature" && "justify-end")}
+          className={cn(
+            "flex flex-wrap items-center gap-[var(--space-compact)]",
+            presentation === "feature" && "justify-end",
+          )}
           role="group"
           aria-label={strings.dashboard.bannerControls(label)}
         >

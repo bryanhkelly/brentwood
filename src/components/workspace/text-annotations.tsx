@@ -123,8 +123,8 @@ export function TextAnnotationPanel({
                   <blockquote className="border-s-2 border-border ps-3 whitespace-pre-wrap">
                     {item.range.quote}
                   </blockquote>
-                  <p className="mt-2 whitespace-pre-wrap">{item.comment}</p>
-                  <p className="mt-2 text-xs text-muted-foreground">
+                  <p className="mt-[var(--space-compact)] whitespace-pre-wrap">{item.comment}</p>
+                  <p className="mt-[var(--space-compact)] text-xs text-muted-foreground">
                     {[item.authorLabel, item.recordedLabel].filter(Boolean).join(" · ")}
                   </p>
                 </li>

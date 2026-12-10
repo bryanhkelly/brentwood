@@ -116,7 +116,7 @@ export function WeeklyAgenda({
                 aria-pressed={day.date === selectedDate}
                 aria-current={day.today ? "date" : undefined}
                 title={day.label}
-                className="min-h-14 w-full flex-col gap-1 px-2 py-2"
+                className="min-h-14 w-full flex-col gap-1 px-[var(--space-compact)] py-[var(--space-compact)]"
                 onClick={() => onDateChange(day.date)}
               >
                 <span>{day.shortLabel}</span>

@@ -37,7 +37,7 @@ export function SelectedEntityCollection({
   const label = labelProp ?? strings.relationships.selectedEntities;
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="min-w-0 space-y-2">
+    <section aria-labelledby={headingId} className="min-w-0 space-y-[var(--space-compact)]">
       <Typography id={headingId} as="h3" variant="subheading">
         {label}
       </Typography>
@@ -50,7 +50,7 @@ export function SelectedEntityCollection({
           {items.map((item) => (
             <li key={item.id} className="min-w-0 p-3">
               <Inline justify="between" align="start">
-                <div className="flex min-w-0 flex-1 items-start gap-2">
+                <div className="flex min-w-0 flex-1 items-start gap-[var(--space-compact)]">
                   {item.kind === "person" && <Avatar name={item.label} />}
                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <Typography as="p" weight="strong">
@@ -103,11 +103,11 @@ export function TagCollection({
           {empty}
         </Typography>
       ) : (
-        <ul className="flex min-w-0 flex-wrap gap-2">
+        <ul className="flex min-w-0 flex-wrap gap-[var(--space-compact)]">
           {tags.map((tag) => (
             <li
               key={tag.id}
-              className="max-w-full border border-border bg-muted px-2 py-1 text-sm [overflow-wrap:anywhere]"
+              className="max-w-full border border-border bg-muted px-[var(--space-compact)] py-1 text-sm [overflow-wrap:anywhere]"
             >
               {tag.label}
             </li>

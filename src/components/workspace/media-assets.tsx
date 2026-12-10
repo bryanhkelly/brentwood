@@ -73,7 +73,7 @@ export function ImagePreview({
   caption?: ReactNode;
 }) {
   return (
-    <figure aria-label={title} className="min-w-0 space-y-2">
+    <figure aria-label={title} className="min-w-0 space-y-[var(--space-compact)]">
       <Surface tone="subtle" padding="compact">
         {state.kind === "ready" ? (
           <ResolvedImage key={state.src} src={state.src} alt={alt} onRetry={onRetry} />
@@ -214,14 +214,14 @@ export function MediaTranscript({
   const title = titleProp ?? strings.media.transcript;
   const id = useId();
   return (
-    <section aria-labelledby={id} className="min-w-0 space-y-2">
+    <section aria-labelledby={id} className="min-w-0 space-y-[var(--space-compact)]">
       <Typography id={id} as="h3" variant="subheading">
         {title}
       </Typography>
       {lines.length ? (
-        <ol className="space-y-2">
+        <ol className="space-y-[var(--space-compact)]">
           {lines.map((line) => (
-            <li key={line.id} className="min-w-0 border-b border-border pb-2">
+            <li key={line.id} className="min-w-0 border-b border-border pb-[var(--space-compact)]">
               {line.timeLabel && (
                 <Typography as="p" variant="caption" tone="muted">
                   {line.timeLabel}

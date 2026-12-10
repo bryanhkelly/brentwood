@@ -1,5 +1,6 @@
 import { Button } from "./button";
 import { useCoreBrentwood } from "./core-context";
+import { Typography } from "./typography";
 
 function pages(page: number, pageCount: number): (number | "gap")[] {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
@@ -31,7 +32,7 @@ export function Pagination(props: PaginationProps) {
   const { label = strings.pagination, disabled = false } = props;
   if (props.mode === "cursor")
     return (
-      <nav aria-label={label} className="flex flex-wrap items-center gap-2">
+      <nav aria-label={label} className="flex flex-wrap items-center gap-[var(--space-compact)]">
         <Button
           type="button"
           variant="outline"
@@ -52,16 +53,16 @@ export function Pagination(props: PaginationProps) {
         >
           {strings.next}
         </Button>
-        <p role="status" className="text-sm text-muted-foreground">
+        <Typography as="p" role="status" tone="muted">
           {props.windowLabel ?? strings.recordWindow}
-        </p>
+        </Typography>
       </nav>
     );
   const { page, pageCount, onPageChange } = props;
   const safeCount = Math.max(1, pageCount);
   const safePage = Math.min(Math.max(1, page), safeCount);
   return (
-    <nav aria-label={label} className="flex flex-wrap items-center gap-2">
+    <nav aria-label={label} className="flex flex-wrap items-center gap-[var(--space-compact)]">
       <Button
         type="button"
         variant="outline"
@@ -102,9 +103,9 @@ export function Pagination(props: PaginationProps) {
       >
         {strings.next}
       </Button>
-      <p role="status" className="text-sm text-muted-foreground">
+      <Typography as="p" role="status" tone="muted">
         {strings.pageOf(safePage, safeCount)}
-      </p>
+      </Typography>
     </nav>
   );
 }

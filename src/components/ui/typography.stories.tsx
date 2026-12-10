@@ -115,3 +115,65 @@ export const SurfaceHierarchy: Story = {
     );
   },
 };
+
+/**
+ * Right-to-left script, not mirrored English: Arabic and Hebrew text in every role, with embedded
+ * Latin names and numbers, so bidi ordering, punctuation and fallback fonts are visible in review.
+ */
+export const RightToLeftScript: Story = {
+  render: () => (
+    <Stack gap="relaxed">
+      <div dir="rtl" lang="ar" data-testid="arabic">
+        <Stack>
+          <Typography as="h1" variant="page">
+            لوحة المتعلم
+          </Typography>
+          <Typography as="h2" variant="section">
+            الواجبات القادمة
+          </Typography>
+          <Typography as="p" variant="body">
+            سلّم واجب العلوم قبل يوم الخميس، ثم راجع ملاحظات المعلم في Brentwood.
+          </Typography>
+          <Typography as="p" variant="reading">
+            يساعد القياس المحدود والسطر المريح على قراءة النصوص الطويلة دون إجهاد.
+          </Typography>
+          <Typography as="p" variant="caption" tone="muted">
+            آخر تحديث: ١٢ ديسمبر ٢٠٢٦
+          </Typography>
+          <MetricCard label="نسبة الحضور" value="٩٤٪" />
+          <Label htmlFor="rtl-ar-name">الاسم الكامل</Label>
+          <Input id="rtl-ar-name" defaultValue="سارة أحمد" />
+        </Stack>
+      </div>
+      <div dir="rtl" lang="he" data-testid="hebrew">
+        <Stack>
+          <Typography as="h2" variant="section">
+            מערכת השעות השבועית
+          </Typography>
+          <Typography as="p" variant="body">
+            השיעור בכיתה 4B מתחיל בשעה 08:30, והמפגש עם ההורים נקבע ליום שלישי.
+          </Typography>
+          <Typography as="p" variant="caption" tone="muted">
+            3 מתוך 12 משימות הושלמו.
+          </Typography>
+        </Stack>
+      </div>
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const id of ["arabic", "hebrew"]) {
+      const region = canvas.getByTestId(id);
+      await expect(getComputedStyle(region).direction).toBe("rtl");
+      const heading = region.querySelector("h1, h2")!;
+      // The heading's text starts at the inline start (the right edge) of its region, not mirrored LTR.
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const text = range.getBoundingClientRect();
+      const box = region.getBoundingClientRect();
+      await expect(Math.abs(text.right - box.right)).toBeLessThan(2);
+      await expect(text.left).toBeGreaterThan(box.left + box.width / 3);
+    }
+    await expect(canvas.getByRole("textbox", { name: "الاسم الكامل" })).toHaveValue("سارة أحمد");
+  },
+};

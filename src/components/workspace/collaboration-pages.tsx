@@ -253,7 +253,7 @@ export function UpcomingEvents({
       {entries.length ? (
         <ul className="divide-y divide-border">
           {entries.map((entry) => (
-            <li key={entry.id} className="py-2">
+            <li key={entry.id} className="py-[var(--space-compact)]">
               <Stack gap="compact">
                 <Typography variant="caption" tone="muted">
                   {entry.date} · {entry.timeLabel} · {entry.sourceLabel}

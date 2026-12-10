@@ -61,6 +61,7 @@ const cases=[
  {id:"card-narrow-container",file:"record-layout.stories.tsx",story:"card-in-narrow-container",ready:{role:"heading",name:"Learning opportunity"}},
  // Foundation controls
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
+ {id:"typography-rtl-script",file:"typography.stories.tsx",story:"right-to-left-script",ready:{role:"heading",name:"لوحة المتعلم"}},
  {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"button-hierarchy",file:"button.stories.tsx",story:"action-hierarchy-visual-review",ready:{role:"heading",name:"Button hierarchy"}},
@@ -177,6 +178,9 @@ const cases=[
 ];
 const widths=[[320,640],[390,844],[430,932],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,1440]];
 const defaultWidths=[320,390,768,1280,1440];
+// Foundation and archetype cases are captured at every governance width (430, 1024, 1920, 2560 too);
+// the remaining product cases keep the five representative widths to bound CI time.
+const allWidthCases=new Set(["typography","typography-rtl-script","semantic-colors","button-hierarchy","table-density","structured-forms","product-shell","learner-home","record","collection","record-form","dashboard","master-detail-queue","schedule"]);
 const requestedCases = process.env.BRENTWOOD_REVIEW_CASES?.split(",");
 const requestedWidths = process.env.BRENTWOOD_REVIEW_WIDTHS?.split(",").map(Number);
 if(requestedCases?.some(id=>!cases.some(item=>item.id===id)))throw Error("Unknown review capture case");
@@ -202,7 +206,7 @@ try{
  for(const item of cases.filter(item=>!requestedCases||requestedCases.includes(item.id))){
   const entry=Object.values(index.entries).find(e=>e.type==="story"&&e.importPath?.endsWith("/"+item.file)&&e.id.endsWith("--"+item.story));
   if(!entry)throw Error("Missing existing Storybook story: "+item.file+" / "+item.story);
-  for(const [width,height] of widths.filter(([width])=>(requestedWidths??defaultWidths).includes(width))){
+  for(const [width,height] of widths.filter(([width])=>(requestedWidths??(allWidthCases.has(item.id)?widths.map(([w])=>w):defaultWidths)).includes(width))){
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:"reduce"});
    const errors=[];
    const filename=item.id+"-"+width+".png";

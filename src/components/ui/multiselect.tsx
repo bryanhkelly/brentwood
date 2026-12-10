@@ -9,6 +9,7 @@ import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, showLayer, 
 import { useListboxNavigation } from "./listbox";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
+import { Typography } from "./typography";
 
 /**
  * Multiple selection with a visible selected set. Values are caller-owned.
@@ -101,12 +102,15 @@ export function MultiSelect({
     };
   }, [open]);
   return (
-    <div ref={root} className="min-w-0 space-y-2">
+    <div ref={root} className="min-w-0 space-y-[var(--space-compact)]">
       {selected.length > 0 && (
-        <ul aria-label={selectedLabel ?? strings.selectedOptions(fieldLabel)} className="flex flex-wrap gap-2">
+        <ul
+          aria-label={selectedLabel ?? strings.selectedOptions(fieldLabel)}
+          className="flex flex-wrap gap-[var(--space-compact)]"
+        >
           {selected.map((option) => (
             <li key={option.value}>
-              <span className="inline-flex min-h-9 items-center gap-1 border border-selection bg-selection-surface px-2 text-sm text-selection">
+              <span className="v7-role-body inline-flex min-h-9 items-center gap-1 border border-selection bg-selection-surface px-[var(--space-compact)] text-selection">
                 {option.label}
                 <Button
                   type="button"
@@ -179,8 +183,8 @@ export function MultiSelect({
         className="overflow-auto border border-input bg-popover p-1 text-popover-foreground shadow-md [max-block-size:min(15rem,calc(100dvh-1rem))]"
       >
         {matches.length === 0 ? (
-          <li className="px-3 py-2 text-sm text-muted-foreground" role="presentation">
-            {emptyMessage ?? strings.noMatchingOptions}
+          <li className="px-3 py-[var(--space-compact)]" role="presentation">
+            <Typography tone="muted">{emptyMessage ?? strings.noMatchingOptions}</Typography>
           </li>
         ) : (
           matches.map((option, index) => {
@@ -193,7 +197,7 @@ export function MultiSelect({
                 aria-selected={isSelected}
                 aria-disabled={option.disabled || undefined}
                 className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm",
+                  "v7-role-body flex min-h-11 cursor-pointer items-center gap-[var(--space-compact)] px-3",
                   index === nav.active &&
                     "bg-selection-surface text-selection forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none]",
                   isSelected && index !== nav.active && "text-selection",
