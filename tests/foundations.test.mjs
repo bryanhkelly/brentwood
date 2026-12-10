@@ -420,3 +420,31 @@ test("the foundation routing record matches the current dispositions", async () 
     "Regenerate the table in docs/development/FOUNDATION-ROUTING.md",
   );
 });
+
+test("page regions use the shared container-aware geometry, not viewport grid tracks", () => {
+  // Regions (navigation, queue, rail, detail) beside content belong to RailLayout, the split pane,
+  // StudioLayout or DashboardLayout. A viewport breakpoint with a fixed-width track re-creates one.
+  // Allowed: owners still being migrated by their assignment, each listed with that owner.
+  // Shrink this list; never grow it.
+  const pending = new Map([
+    ["workspace/operational-records.tsx", "FORMS: layout picker choice list beside its preview"],
+  ]);
+  const root = new URL("../src/components/", import.meta.url);
+  const violations = [];
+  const regionTrack = /\b(?:sm|md|lg|xl|2xl):grid-cols-\[[^\]]*\d(?:rem|px)[^\]]*\]/g;
+  for (const entry of readdirSync(root, { recursive: true })) {
+    const path = entry.replaceAll("\\", "/");
+    if (!path.endsWith(".tsx") || /\.(?:stories|test)\.tsx$/.test(path) || pending.has(path)) continue;
+    const source = readFileSync(new URL(path, root), "utf8");
+    // Repeating tile grids (auto-fit/auto-fill) are content arrangements, not regions.
+    for (const match of source.matchAll(regionTrack))
+      if (!match[0].includes("repeat(")) violations.push(path + " " + match[0]);
+  }
+  assert.deepEqual(violations, [], "Use RailLayout, the split pane, StudioLayout or DashboardLayout");
+  for (const path of pending.keys())
+    assert.match(
+      readFileSync(new URL(path, root), "utf8"),
+      new RegExp(regionTrack.source),
+      path + " no longer needs its exemption; remove it",
+    );
+});

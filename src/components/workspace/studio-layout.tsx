@@ -40,7 +40,7 @@ export function StudioLayout({
         >
           {toolbar}
           {onPaneSizeChange && (
-            <div className="hidden xl:block">
+            <div className="v7-studio-pane-size">
               <PaneWidthControl label="Editor pane width" value={paneSize} onChange={onPaneSizeChange} />
             </div>
           )}

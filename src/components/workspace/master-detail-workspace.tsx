@@ -7,7 +7,8 @@ import { PaneWidthControl, type WorkspacePaneSize } from "./pane-width-control";
 /**
  * Master/detail explorer for triage-heavy queues (admissions, staff, actions).
  * Selection lives in URL/router state owned by the route, not in this shell.
- * At narrow widths the caller controls which pane is visible and supplies a return action.
+ * Panes sit side by side when the workspace itself has room (a container query); stacked, the caller
+ * controls which pane is visible with mobileMode and supplies a return action.
  */
 export function MasterDetailWorkspace({
   title,
@@ -43,9 +44,14 @@ export function MasterDetailWorkspace({
     const pane = detailPane.current;
     if (!pane || presentation !== "conversation" || mobileMode !== "detail") return;
     const shell = pane.closest("[data-product-shell]");
-    const mobile = window.matchMedia("(max-width: 767px)");
+    const queue = pane.parentElement?.querySelector("[data-split-queue]");
     function measure() {
-      if (!pane || !mobile.matches || !pane.getClientRects().length) return;
+      // Only the stacked detail view sizes itself to the viewport; beside the queue the grid owns height.
+      if (!pane || !pane.getClientRects().length) return;
+      if (queue?.getClientRects().length) {
+        pane.style.removeProperty("--conversation-available-height");
+        return;
+      }
       const top = pane.getBoundingClientRect().top + window.scrollY;
       const nav = shell?.querySelector("[data-mobile-bottom-navigation]");
       const reserve = nav?.getBoundingClientRect().height ?? 0;
@@ -55,20 +61,19 @@ export function MasterDetailWorkspace({
     const observer = new ResizeObserver(measure);
     if (shell) observer.observe(shell);
     observer.observe(document.documentElement);
+    if (pane.parentElement) observer.observe(pane.parentElement);
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
-    mobile.addEventListener("change", measure);
     measure();
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("resize", measure);
-      mobile.removeEventListener("change", measure);
       pane.style.removeProperty("--conversation-available-height");
     };
   }, [mobileMode, presentation]);
   return (
-    <section aria-label={title} className={cn("min-w-0 border border-border bg-card", className)}>
+    <section aria-label={title} className={cn("can-split-pane min-w-0 border border-border bg-card", className)}>
       {presentation !== "conversation" && (
         <header className="flex flex-wrap items-center justify-between gap-[var(--space-standard)] border-b border-border p-[var(--space-standard)]">
           <div className="min-w-0">
@@ -83,52 +88,28 @@ export function MasterDetailWorkspace({
           </div>
           {toolbar}
           {onQueueSizeChange && (
-            <div className="hidden xl:block">
+            <div className="can-split-pane-size">
               <PaneWidthControl label="Queue width" value={queueSize} onChange={onQueueSizeChange} />
             </div>
           )}
         </header>
       )}
       <div
-        data-master-queue={queueSize}
-        data-master-navigation={!!navigation}
-        className={cn(
-          "grid min-w-0 md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]",
-          navigation && "lg:grid-cols-[minmax(10rem,13rem)_minmax(17rem,22rem)_minmax(0,1fr)]",
-          presentation === "conversation" && "md:h-[75dvh] md:min-h-0 md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]",
-        )}
+        className="can-split-grid"
+        data-split-visible={mobileMode}
+        data-split-queue-size={queueSize}
+        data-split-presentation={presentation}
+        data-split-navigation-present={navigation ? "" : undefined}
       >
         {navigation && (
-          <aside
-            aria-label="Workspace navigation"
-            className={cn(
-              "min-w-0 border-b border-border lg:border-b-0 lg:border-e",
-              mobileMode === "detail" ? "hidden lg:block" : "md:col-span-2 lg:col-span-1",
-            )}
-          >
+          <aside aria-label="Workspace navigation" data-split-navigation="">
             {navigation}
           </aside>
         )}
-        <section
-          aria-label={strings.records.queue}
-          className={cn(
-            "min-w-0 border-b border-border md:block md:border-b-0 md:border-e",
-            mobileMode === "detail" && "hidden",
-            presentation === "conversation" && "md:min-h-0 md:overflow-y-auto",
-          )}
-        >
+        <section aria-label={strings.records.queue} data-split-queue="">
           {list}
         </section>
-        <section
-          ref={detailPane}
-          aria-label={strings.records.selectedDetails}
-          className={cn(
-            "min-w-0 md:block",
-            mobileMode === "list" && "hidden",
-            presentation === "conversation" &&
-              "h-[max(12rem,var(--conversation-available-height,60dvh))] md:h-full md:min-h-0 md:overflow-hidden",
-          )}
-        >
+        <section ref={detailPane} aria-label={strings.records.selectedDetails} data-split-detail="">
           {detail}
         </section>
       </div>
