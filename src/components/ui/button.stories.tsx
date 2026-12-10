@@ -24,8 +24,22 @@ export const Variants: Story = {
       <Button {...args} variant="destructive">
         Delete draft
       </Button>
+      <Button variant="ghost" size="icon" aria-label="Standard icon action">
+        <ArrowRight aria-hidden="true" />
+      </Button>
+      <Button variant="ghost" size="icon-comfortable" aria-label="Comfortable icon action">
+        <ArrowRight aria-hidden="true" />
+      </Button>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const standard = canvas.getByRole("button", { name: "Standard icon action" }).getBoundingClientRect();
+    const comfortable = canvas.getByRole("button", { name: "Comfortable icon action" }).getBoundingClientRect();
+    await expect(standard.width).toBe(standard.height);
+    await expect(comfortable.width).toBe(comfortable.height);
+    await expect(comfortable.width).toBeGreaterThan(standard.width);
+  },
 };
 
 export const Loading: Story = {

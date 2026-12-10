@@ -41,6 +41,18 @@ const buttonVariants = cva(
   },
 );
 
+/** Icon hit-area geometry is owned by the size contract, including slotted controls. */
+function assertIconGeometry(className: string | undefined, style: React.CSSProperties | undefined) {
+  const dimension = /(?:^|:)(?:!?-?(?:size|(?:min-|max-)?[wh])-.*|\[(?:(?:min-|max-)?(?:width|height|inline-size|block-size)):.+\])!?$/;
+  if (className?.split(/\s+/).some((token) => dimension.test(token))) {
+    throw new Error("Button: icon geometry is owned by the size contract.");
+  }
+  const inlineDimension = /^(?:(?:min|max)(?:Width|Height|InlineSize|BlockSize)|width|height|inlineSize|blockSize)$/;
+  if (style && Object.keys(style).some((key) => inlineDimension.test(key))) {
+    throw new Error("Button: icon geometry is owned by the size contract.");
+  }
+}
+
 export interface ButtonProps extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   /** Stable semantic identifier for optional guidance; never used as authorization. */
@@ -54,6 +66,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
       className,
+      style,
       variant,
       size,
       asChild = false,
@@ -67,6 +80,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
+    const iconOnly = size === "icon" || size === "icon-comfortable";
+    if (iconOnly) assertIconGeometry(className, style);
     const nativeChild =
       asChild && React.isValidElement<React.ComponentProps<"button">>(children) && children.type === "button"
         ? children
@@ -98,6 +113,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // capture callback cannot re-enable a pending navigation.
       const child = React.Children.only(children) as React.ReactElement<{
         children?: React.ReactNode;
+        className?: string;
+        style?: React.CSSProperties;
         tabIndex?: number;
         "aria-disabled"?: React.AriaAttributes["aria-disabled"];
         type?: React.ComponentProps<"button">["type"];
@@ -108,6 +125,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "aria-busy"?: React.AriaAttributes["aria-busy"];
         onClickCapture?: React.MouseEventHandler<HTMLElement>;
       }>;
+      if (iconOnly) assertIconGeometry(child.props.className, child.props.style);
       const normalizedChild = nativeChild
         ? React.cloneElement(child, {
             type: child.props.type ?? type ?? "button",
@@ -137,6 +155,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           data-guidance-id={guidanceId}
           {...props}
           className={classes}
+          style={style}
           aria-busy={loading || props["aria-busy"] || undefined}
           aria-disabled={inactive || props["aria-disabled"] || undefined}
           tabIndex={inactive ? -1 : props.tabIndex}
@@ -168,6 +187,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
         aria-busy={loading || props["aria-busy"] || undefined}
         className={classes}
+        style={style}
       >
         {renderContent(children)}
       </button>
