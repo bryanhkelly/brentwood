@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "./button";
-import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, trackFloating } from "./floating";
+import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, showLayer, trackFloating } from "./floating";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
@@ -28,7 +28,7 @@ export function typeaheadMatch(items: readonly MenuItem[], from: number, text: s
 /**
  * Action menu. Choosing an item reports the id; it does not perform application work.
  * Keyboard: arrows move (wrapping), Home/End jump, typing a letter moves to the next
- * item starting with it, Escape or Tab closes and returns focus to the trigger.
+ * item starting with it. Escape closes and restores focus; Tab closes and continues traversal.
  */
 export function DropdownMenu({
   label,
@@ -60,6 +60,7 @@ export function DropdownMenu({
     itemsRef.current = items;
   });
   const typed = useRef({ text: "", at: 0 });
+  const openingEdge = useRef<"first" | "last">("first");
   const [open, setOpen] = useState(false);
   const align = header ? "end" : "start";
   const enabled = items.map((item, index) => ({ item, index })).filter((entry) => !entry.item.disabled);
@@ -71,7 +72,10 @@ export function DropdownMenu({
   function move(from: number, direction: 1 | -1) {
     if (!enabled.length) return;
     const current = enabled.findIndex((entry) => entry.index === from);
-    const next = enabled[(current + direction + enabled.length) % enabled.length]!;
+    const next =
+      current < 0
+        ? enabled[direction === 1 ? 0 : enabled.length - 1]!
+        : enabled[(current + direction + enabled.length) % enabled.length]!;
     itemRefs.current[next.index]?.focus();
   }
   useEffect(() => {
@@ -98,8 +102,14 @@ export function DropdownMenu({
         stopTracking();
         stopOutside();
       };
-      const first = itemsRef.current.findIndex((item) => !item.disabled);
-      if (first >= 0) itemRefs.current[first]?.focus();
+      typed.current = { text: "", at: 0 };
+      const index =
+        openingEdge.current === "last"
+          ? itemsRef.current.reduce((last, item, index) => (item.disabled ? last : index), -1)
+          : itemsRef.current.findIndex((item) => !item.disabled);
+      openingEdge.current = "first";
+      if (index >= 0) itemRefs.current[index]?.focus();
+      else p.focus();
     };
     p.addEventListener("toggle", toggle);
     return () => {
@@ -169,6 +179,13 @@ export function DropdownMenu({
         aria-expanded={open}
         aria-controls={menuId}
         popoverTarget={menuId}
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          event.preventDefault();
+          event.stopPropagation();
+          openingEdge.current = event.key === "ArrowUp" ? "last" : "first";
+          showLayer(popup.current);
+        }}
       >
         {triggerContent ?? (iconOnly ? <MoreHorizontal aria-hidden="true" /> : label)}
       </Button>

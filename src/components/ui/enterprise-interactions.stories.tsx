@@ -21,6 +21,7 @@ import {
   Stack,
   Switch,
   ToastRegion,
+  Toolbar,
   UnsavedChangesDialog,
   UnsavedChangesNotice,
   type ToastMessage,
@@ -37,19 +38,22 @@ function Menus() {
     <Stack>
       <p role="status">Menu action: {action}</p>
       <p role="status">Overflow action: {overflow}</p>
-      <DropdownMenu
-        label="Record actions"
-        items={[
-          { id: "archive", label: "Archive record" },
-          { id: "duplicate", label: "Duplicate record" },
-        ]}
-        onSelect={(id) => setAction(id === "archive" ? "Archive record" : "Duplicate record")}
-      />
-      <OverflowMenu
-        label="More record actions"
-        items={[{ id: "rename", label: "Rename record" }]}
-        onSelect={() => setOverflow("Rename record")}
-      />
+      <Toolbar label="Record commands">
+        <DropdownMenu
+          label="Record actions"
+          items={[
+            { id: "archive", label: "Archive record" },
+            { id: "delete", label: "Delete record", destructive: true, disabled: true },
+            { id: "duplicate", label: "Duplicate record" },
+          ]}
+          onSelect={(id) => setAction(id === "archive" ? "Archive record" : "Duplicate record")}
+        />
+        <OverflowMenu
+          label="More record actions"
+          items={[{ id: "rename", label: "Rename record" }]}
+          onSelect={() => setOverflow("Rename record")}
+        />
+      </Toolbar>
     </Stack>
   );
 }
@@ -57,6 +61,21 @@ export const MenusInteractive: Story = {
   render: () => <Menus />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Record actions" });
+    trigger.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    const last = await canvas.findByRole("menuitem", { name: "Duplicate record" });
+    await expect(last).toHaveFocus();
+    await expect(last).toHaveAttribute("tabindex", "-1");
+    await expect(trigger).toHaveAttribute("tabindex", "0");
+    await expect(canvas.getByRole("menuitem", { name: "Delete record" })).toBeDisabled();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(canvas.getByRole("menuitem", { name: "Archive record" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(await canvas.findByRole("menuitem", { name: "Archive record" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
     await userEvent.click(canvas.getByRole("button", { name: "Record actions" }));
     await expect(await canvas.findByRole("menu", { name: "Record actions" })).toBeVisible();
     await userEvent.tab();
