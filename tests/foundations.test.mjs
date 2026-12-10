@@ -222,6 +222,32 @@ test("foundation consumer audit detects native, computed, and spacing overrides"
   assert.deepEqual(values("unresolved-class-expression"), ["{mutable}"]);
 });
 
+test("audit recovers computed classes and inspects statically known spread props", () => {
+  const fixture = [
+    'const data = { title: "name", id: "one" };',
+    'const local = { className: "font-bold" };',
+    'const style = { style: { padding: 8 } };',
+    'const view = <>',
+    '<Typography className={"text-" + (large ? "xl" : "sm")} />',
+    '<Typography className={`text-sm ${external} font-medium`} />',
+    '<Typography {...local} />',
+    '<Surface {...style} />',
+    '<span {...data} />',
+    '<Stack {...external} />',
+    '<h2 className="sr-only">Heading</h2>',
+    '<legend><Typography variant="label">Title</Typography></legend>',
+    "</>;",
+  ].join("\n");
+  const findings = auditFoundationSource(fixture);
+  const values = (kind) => findings.filter((finding) => finding.kind === kind).map((finding) => finding.value);
+  assert.deepEqual(values("typography-override"), ["text-xl", "text-sm", "text-sm", "font-medium", "font-bold"]);
+  assert.deepEqual(values("canonical-spacing-override"), ["padding: 8"]);
+  assert.deepEqual(values("spread-review"), ["local", "style", "external"]);
+  assert.deepEqual(values("spread-data-only"), ["data"]);
+  assert.equal(values("native-semantic-owned").length, 2);
+  assert.equal(values("unresolved-class-expression").length, 1);
+});
+
 test("canonical typography and layout consumers cannot override their presentation contracts", () => {
   const root = new URL("../src/components/", import.meta.url);
   const violations = [];

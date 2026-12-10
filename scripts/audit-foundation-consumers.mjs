@@ -15,6 +15,21 @@ const layouts = new Set(["Stack", "Inline", "Grid"]);
 const spacingProperty = /^(?:gap|rowGap|columnGap|padding(?:[A-Z].*)?|margin(?:[A-Z].*)?)$/;
 const typeProperty = /^(?:font(?:Family|Size|Weight|Style|VariantNumeric)?|lineHeight|letterSpacing)$/;
 
+const unknownToken = "\u0000";
+const presentationProps = new Set(["className", "style", "class", "css", "sx"]);
+
+function joinClassParts(parts) {
+  let values = [""];
+  let unresolved = false;
+  for (const part of parts) {
+    const alternatives = part.unresolved ? [...part.values, unknownToken] : part.values;
+    const next = values.flatMap((left) => (alternatives.length ? alternatives : [""]).map((right) => left + right));
+    unresolved ||= part.unresolved || next.length > 64;
+    values = next.slice(0, 64);
+  }
+  return { values, unresolved };
+}
+
 function unwrap(node) {
   while (
     node &&
@@ -41,7 +56,17 @@ function classValues(node, bindings, seen = new Set()) {
   if (ts.isJsxExpression(node)) return visit(node.expression);
   if (ts.isStringLiteralLike(node)) return { values: [node.text], unresolved: false };
   if (ts.isConditionalExpression(node)) return merge(visit(node.whenTrue), visit(node.whenFalse));
+  if (ts.isTemplateExpression(node)) {
+    const literal = (text) => ({ values: [text], unresolved: false });
+    return joinClassParts([
+      literal(node.head.text),
+      ...node.templateSpans.flatMap((span) => [visit(span.expression), literal(span.literal.text)]),
+    ]);
+  }
   if (ts.isBinaryExpression(node)) {
+    if (node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+      return joinClassParts([visit(node.left), visit(node.right)]);
+    }
     if (node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) return visit(node.right);
     if (
       node.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
@@ -74,6 +99,38 @@ function classValues(node, bindings, seen = new Set()) {
     return { values: [], unresolved: false };
   }
   return { values: [], unresolved: true };
+}
+
+// Recover presentation props from known object literals without guessing unknown object shapes.
+function spreadProperties(node, bindings, seen = new Set()) {
+  node = unwrap(node);
+  if (node && ts.isIdentifier(node)) {
+    const candidates = bindings.get(node.text) ?? [];
+    if (candidates.length === 1 && candidates[0] && !seen.has(node.text)) {
+      return spreadProperties(candidates[0], bindings, new Set([...seen, node.text]));
+    }
+  }
+  if (!node || !ts.isObjectLiteralExpression(node)) return { properties: [], unresolved: true };
+  const properties = [];
+  let unresolved = false;
+  for (const property of node.properties) {
+    if (ts.isSpreadAssignment(property)) {
+      const nested = spreadProperties(property.expression, bindings, seen);
+      properties.push(...nested.properties);
+      unresolved ||= nested.unresolved;
+      continue;
+    }
+    if (!property.name || ts.isComputedPropertyName(property.name)) {
+      unresolved = true;
+      continue;
+    }
+    const name = property.name.getText().replace(/^['"]|['"]$/g, "");
+    if (!presentationProps.has(name)) continue;
+    if (ts.isPropertyAssignment(property)) properties.push({ name, value: property.initializer });
+    else if (ts.isShorthandPropertyAssignment(property)) properties.push({ name, value: property.name });
+    else unresolved = true;
+  }
+  return { properties, unresolved };
 }
 
 function owner(file, tag) {
@@ -112,8 +169,29 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
         attributes.find((property) => ts.isJsxAttribute(property) && property.name.getText(ast) === name)?.initializer;
       const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
       const add = (kind, value) => findings.push({ file, line, tag, kind, value, owner: owner(file, tag) });
-      const classes = classValues(attr("className"), bindings);
-      const tokens = [...new Set(classes.values.flatMap((value) => value.split(/\s+/).filter(Boolean)))];
+      const spreadValues = [];
+      for (const spread of attributes.filter(ts.isJsxSpreadAttribute)) {
+        const review = spreadProperties(spread.expression, bindings);
+        const expression = spread.expression.getText(ast);
+        add(review.unresolved || review.properties.length ? "spread-review" : "spread-data-only", expression);
+        spreadValues.push(...review.properties);
+      }
+      const inputs = (name) => [
+        ...spreadValues.filter((property) => property.name === name).map((property) => property.value),
+        ...attributes
+          .filter((property) => ts.isJsxAttribute(property) && property.name.getText(ast) === name)
+          .map((property) => property.initializer)
+          .filter(Boolean),
+      ];
+      const classes = inputs("className").map((input) => ({ input, ...classValues(input, bindings) }));
+      const tokens = [
+        ...new Set(
+          classes
+            .flatMap((entry) => entry.values)
+            .flatMap((value) => value.split(/\s+/))
+            .filter((value) => value && !value.includes(unknownToken)),
+        ),
+      ];
       for (const token of tokens) {
         if (typography.test(token)) {
           add(
@@ -130,10 +208,15 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
           add(conflict ? "canonical-spacing-override" : "spacing-candidate", token);
         }
       }
-      if (classes.unresolved) add("unresolved-class-expression", attr("className").getText(ast));
-      if (attributes.some(ts.isJsxSpreadAttribute)) add("spread-review", "JSX spread may supply presentation props");
-      const style = unwrap(attr("style")?.expression);
-      if (style) {
+      for (const entry of classes) {
+        if (entry.unresolved) add("unresolved-class-expression", entry.input.getText(ast));
+      }
+      for (const name of ["class", "css", "sx"]) {
+        for (const input of inputs(name)) add("alternate-presentation-prop", name + ": " + input.getText(ast));
+      }
+      for (const input of inputs("style")) {
+        const style = unwrap(ts.isJsxExpression(input) ? input.expression : input);
+        if (!style) continue;
         if (ts.isObjectLiteralExpression(style)) {
           for (const property of style.properties) {
             if (!ts.isPropertyAssignment(property) || ts.isComputedPropertyName(property.name)) {
@@ -155,8 +238,19 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
         }
       }
       if (/^(?:h[1-6]|label|legend|dt|dd)$/.test(tag) && !attr("data-type")) {
-        // Native markup is not inherently a defect. Confirm the owner and inherited semantic role.
-        add("native-semantic-review", "Check canonical role or intentional inherited typography");
+        const literal = attr("className");
+        if (literal && ts.isStringLiteral(literal) && literal.text === "sr-only") {
+          add("native-semantic-owned", "Visually hidden accessible name or heading: sr-only");
+        } else if (
+          ts.isJsxElement(node.parent) &&
+          node.parent.children.some(
+            (child) => ts.isJsxElement(child) && child.openingElement.tagName.getText(ast) === "Typography",
+          )
+        ) {
+          add("native-semantic-owned", "Native semantic element contains canonical Typography");
+        } else {
+          add("native-semantic-review", "Check canonical role or intentional inherited typography");
+        }
       }
     }
     ts.forEachChild(node, visit);
@@ -190,7 +284,8 @@ export function auditFoundationRepository(root = process.cwd()) {
     findings,
     limitations: [
       "Source candidates are not verified visual defects. Native HTML and owner-specific geometry may be legitimate.",
-      "Computed values, JSX spreads, external bindings and CSS cascade require additional review.",
+      "Computed values, unresolved JSX spreads, external bindings and CSS cascade require additional review.",
+      "Spread-data-only and native-semantic-owned are source-evidenced dispositions, not independent visual acceptance.",
       "Stories, tests, CSS rules and downstream package consumers are not included in this TSX inventory.",
       "Zero candidates is not integrated or independent acceptance.",
     ],
