@@ -1,6 +1,10 @@
+import { useId } from "react";
 import { Field } from "./field";
 import { Input } from "./input";
-import { Button } from "./button";
+import { Radio } from "./choice";
+import { Label } from "./label";
+import { comfortableControlHeight } from "./control-styles";
+import { cn } from "../../lib/utils";
 import { Inline } from "./layout";
 import { useCoreBrentwood } from "./core-context";
 
@@ -29,6 +33,7 @@ export function DateRangeField({
   groupLabel?: string;
 }) {
   const { strings } = useCoreBrentwood();
+  const presetGroup = useId();
   const invalid = Boolean(start && end && end < start);
   const active = presets?.find((preset) => preset.start === start && preset.end === end);
   return (
@@ -39,19 +44,21 @@ export function DateRangeField({
       {presets && presets.length > 0 && (
         <Inline>
           {presets.map((preset) => (
-            <Button
+            <Label
               key={preset.id}
-              type="button"
-              size="sm"
-              variant={active?.id === preset.id ? "outline-selected" : "outline"}
-              aria-pressed={active?.id === preset.id}
-              onClick={() => {
-                onStartChange(preset.start);
-                onEndChange(preset.end);
-              }}
+              className={cn("inline-flex cursor-pointer items-center gap-[var(--space-compact)]", comfortableControlHeight)}
             >
+              <Radio
+                name={presetGroup}
+                value={preset.id}
+                checked={active?.id === preset.id}
+                onChange={() => {
+                  onStartChange(preset.start);
+                  onEndChange(preset.end);
+                }}
+              />
               {preset.label}
-            </Button>
+            </Label>
           ))}
         </Inline>
       )}

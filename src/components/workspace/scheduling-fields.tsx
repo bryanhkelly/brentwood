@@ -3,7 +3,10 @@ import { Button } from "../ui/button";
 import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
-import { Checkbox } from "../ui/choice";
+import { Checkbox, Radio } from "../ui/choice";
+import { Label } from "../ui/label";
+import { comfortableControlHeight } from "../ui/control-styles";
+import { cn } from "../../lib/utils";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { SelectionCard } from "./selection-card";
@@ -399,6 +402,7 @@ export function SchedulingAssistant({
   onSelect: (minute: number) => void;
   timezone: string;
 }) {
+  const suggestionGroup = useId();
   return (
     <Stack>
       <Typography variant="caption" tone="muted">
@@ -452,25 +456,34 @@ export function SchedulingAssistant({
           </tbody>
         </table>
       </div>
-      <Typography as="h3" variant="subheading">
-        Suggested times
-      </Typography>
-      {suggestions.length ? (
-        <Inline>
-          {suggestions.map((slot) => (
-            <Button
-              key={slot.minute}
-              variant={selected === slot.minute ? "outline-selected" : "outline"}
-              aria-pressed={selected === slot.minute}
-              onClick={() => onSelect(slot.minute)}
-            >
-              {slot.label}
-            </Button>
-          ))}
-        </Inline>
-      ) : (
-        <EmptyState title="No common available times" description="Try another date or shorter duration." />
-      )}
+      <fieldset className="min-w-0">
+        <legend className="mb-[var(--space-compact)]">
+          <Typography variant="subheading">Suggested times</Typography>
+        </legend>
+        {suggestions.length ? (
+          <Inline>
+            {suggestions.map((slot) => (
+              <Label
+                key={slot.minute}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-[var(--space-compact)]",
+                  comfortableControlHeight,
+                )}
+              >
+                <Radio
+                  name={suggestionGroup}
+                  value={String(slot.minute)}
+                  checked={selected === slot.minute}
+                  onChange={() => onSelect(slot.minute)}
+                />
+                {slot.label}
+              </Label>
+            ))}
+          </Inline>
+        ) : (
+          <EmptyState title="No common available times" description="Try another date or shorter duration." />
+        )}
+      </fieldset>
     </Stack>
   );
 }

@@ -305,10 +305,14 @@ export const NavigationInteractive: Story = {
     await expect(canvas.getByText("Visible record: Jordan Ellis")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));
     await expect(canvas.getByText("Visible record: Alex Morgan")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "October 2026" }));
+    const october = canvas.getByRole("radio", { name: "October 2026" });
+    await userEvent.click(october);
+    await expect(october).toBeChecked();
     await expect(canvas.getByText("Evidence window: 2026-10-01 to 2026-10-31")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Example: move end before start" }));
     await expect(canvas.getByText("End date must be on or after the start date.")).toBeVisible();
+    await expect(october).not.toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "November 2026" })).not.toBeChecked();
     const title = canvas.getByRole("textbox", { name: "Working title" });
     await userEvent.clear(title);
     await userEvent.type(title, "Updated skills");

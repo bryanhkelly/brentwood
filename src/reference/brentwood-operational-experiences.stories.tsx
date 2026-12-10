@@ -190,13 +190,15 @@ export const OperationalReportingInteractive: Story = {
     await expect(c.queryAllByText("Harbor sponsor cohort", { exact: true })).toHaveLength(0);
     await expect(c.queryAllByText("Sponsor award ledger", { exact: true })).toHaveLength(0);
     await expect(c.queryAllByText("58", { exact: true })).toHaveLength(0);
-    await userEvent.click(c.getByRole("button", { name: "October 2026" }));
+    await userEvent.click(c.getByRole("radio", { name: "October 2026" }));
+    await expect(c.getByRole("radio", { name: "October 2026" })).toBeChecked();
     await expect(c.getAllByText("19", { exact: true }).length).toBeGreaterThan(1);
     await expect(c.queryAllByText("24", { exact: true })).toHaveLength(0);
     await expect(
       c.getAllByText("Section attendance record · 2026-10-01 to 2026-10-31", { exact: true }).length,
     ).toBeGreaterThan(0);
-    await userEvent.click(c.getByRole("button", { name: "September 2026" }));
+    await userEvent.click(c.getByRole("radio", { name: "September 2026" }));
+    await expect(c.getByRole("radio", { name: "September 2026" })).toBeChecked();
     await expect(
       c.getByText("No observations for this evidence window. Available periods: November and October 2026."),
     ).toBeVisible();
