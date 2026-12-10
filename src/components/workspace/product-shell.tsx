@@ -579,7 +579,7 @@ export function ProductShell({
               <Menu aria-hidden="true" />
             </Button>
           )}
-          <div data-product-context="" className="min-w-0 flex-[1_1_6rem] sm:flex-[1_1_12rem]">
+          <div data-product-context="" className="min-w-0 flex-[1_1_auto] sm:flex-[1_1_12rem]">
             {context ?? (hasNavigation ? <ProductWordmark /> : null)}
           </div>
           {actions && (

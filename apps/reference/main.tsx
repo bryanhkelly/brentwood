@@ -290,8 +290,12 @@ function readState() {
   }
 }
 
+function pathFromHash(hash: string) {
+  return hash.slice(1) || "/";
+}
+
 function currentPath() {
-  return window.location.hash.slice(1) || "/";
+  return pathFromHash(window.location.hash);
 }
 
 function navigate(path: string) {
@@ -672,8 +676,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }, [storageFailed, accountStorageFailed, accountDirty]);
 
   useEffect(() => {
-    const sync = () => {
-      const nextPath = currentPath();
+    // Apply each hash change by the URL it carried. Reading location instead skips an
+    // intermediate route (and its persona) when navigations arrive faster than React renders.
+    const sync = (event: HashChangeEvent) => {
+      const nextPath = pathFromHash(new URL(event.newURL).hash);
       if (accountDirty && nextPath !== path) {
         window.history.replaceState(null, "", "#" + path);
         setPendingAccountAction(() => () => navigate(nextPath));

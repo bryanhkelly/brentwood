@@ -21,6 +21,7 @@ const server = spawn(
   { stdio: "inherit" },
 );
 let browser;
+let page;
 try {
   let ready = false;
   for (let attempt = 0; attempt < 60; attempt++) {
@@ -38,7 +39,7 @@ try {
   assert.ok(ready, "Static preview did not start");
 
   browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const external = [];
   const errors = [];
   await page.route("**/*", async (route) => {
@@ -2435,6 +2436,16 @@ try {
   await page.goto(origin + "/#/");
   await page.goto(origin + "/#/learning/assignments/a4");
   await page.getByText("This assignment is unavailable in your workspace.").waitFor();
+  // Back-to-back hash changes must each apply their route persona in order, even when both
+  // land before the app renders: the teacher must not keep draft access on the learner route.
+  await page.goto(origin + "/#/teaching/assignments/a4");
+  await page.getByRole("button", { name: "Publish assignment" }).waitFor();
+  await page.evaluate(() => {
+    location.hash = "#/";
+    location.hash = "#/learning/assignments/a4";
+  });
+  await page.getByText("This assignment is unavailable in your workspace.").waitFor({ timeout: 5000 });
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("brentwood-reference:persona")), "dashboard");
   await page.goto(origin + "/#/teaching/assignments/a4");
   await page.getByRole("button", { name: "Publish assignment" }).click();
   await page.goto(origin + "/#/");
@@ -2582,6 +2593,21 @@ try {
   assert.deepEqual(external, [], "Reference app attempted external network access");
   assert.deepEqual(errors, [], "Reference app raised browser errors");
   console.log("Reference learner journey passed");
+} catch (error) {
+  // Evidence for intermittent failures: what the browser actually showed when an assertion failed.
+  if (page && !page.isClosed()) {
+    await mkdir("artifacts/reference-application", { recursive: true });
+    await page.screenshot({ path: "artifacts/reference-application/failure.png", fullPage: true }).catch(() => {});
+    const state = await page
+      .evaluate(() => ({
+        url: location.href,
+        persona: sessionStorage.getItem("brentwood-reference:persona"),
+        text: document.body.innerText.slice(0, 2000),
+      }))
+      .catch((reason) => ({ unavailable: String(reason) }));
+    console.error("Reference failure state:", JSON.stringify(state, null, 2));
+  }
+  throw error;
 } finally {
   await browser?.close();
   server.kill();
