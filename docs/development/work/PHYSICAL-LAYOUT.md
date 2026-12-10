@@ -35,3 +35,21 @@ Intentional behavior change: split panes respond to the width they are given; qu
 Enforcement: `test:foundations` rejects viewport-breakpoint grid tracks with fixed widths in components (region geometry belongs to RailLayout, the split pane, StudioLayout or DashboardLayout); repeating tile grids are not regions. The only exemption is OperationalRecords' layout picker, a choice list beside its preview owned by FORMS, and the exemption fails once it is no longer needed. The Layout Lab adds seven split-pane stories (one workspace per page) asserting stacking by mode, pane order at the logical start in LTR and RTL, navigation and queue bounds, when queue widths apply, and the bounded conversation height.
 
 Classification of the remaining geometries: three column is StudioLayout (already container-aware); full canvas is the shared available height (above); focused is PageFrame's reading/dashboard width chosen by the route (LearnerClassPage), with no separate shell; DashboardLayout's 75/25 and 66/33 compositions are its owner-approved two-column relations, container-aware with the shared rail minimum.
+
+## Closure candidate — 2026-12-10
+
+Not accepted. Independent review and owner approval of the changed views are outstanding.
+
+Rendered review by the author at 320, 390, 430, 768, 1024, 1280, 1440, 1920 and 2560px. Thirteen views were captured: record, record form, dashboard, product shell, schedule, review queue, month calendar, message inbox, conversation, content studio, learner class, website and brand, account settings. None overflows horizontally at any of the nine widths. Visual inspection covered 320, 768, 1024, 2560 and, for most views, 1440px; the other widths were checked for overflow only.
+
+Defects found and corrected:
+
+- The site directory and applicant record examples bypassed PageFrame, so the record stretched across 2560px. They now use `width="wide"`, as the shipped record pages do.
+- A pinned ActionFooter wrapped to two rows at 320px (129px tall) and covered the form heading. Pinned footers use the compact gap and keep two commands on one row (73px).
+- The learning media stage compressed its play symbol at 320 and 390px. The stage now grows with its content.
+
+Open:
+
+- Owner decision: PageFrame's documented `standard` width aligns to the start, so account settings leaves about two thirds of a 2560px screen empty while every other width centers.
+- HEADERS: at 320px, page header companions (dashboard reporting period, class instructor) align to the end beneath start-aligned titles.
+- NAVIGATION: focusing main draws an outline around the whole page region.

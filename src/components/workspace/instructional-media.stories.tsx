@@ -67,3 +67,22 @@ export const Unavailable: Story = {
 export const VisualReview: Story = {
   render: () => <InstructionalMedia title="Example recording" state={ready} onActivate={() => {}} />,
 };
+/** The media stage grows with its content instead of compressing the play symbol. */
+export const NarrowLearningStage: Story = {
+  render: () => (
+    <div style={{ width: "18.5rem" }}>
+      <InstructionalMedia
+        title="Example recording"
+        presentation="learning"
+        state={{ kind: "idle", description: "Open the recording when you are ready to watch." }}
+        onActivate={() => {}}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const stage = canvasElement.querySelector<HTMLElement>(".can-media-surface")!;
+    const symbol = stage.firstElementChild!.getBoundingClientRect();
+    await expect(symbol.height).toBeCloseTo(symbol.width, 0);
+    await expect(stage.scrollHeight).toBeLessThanOrEqual(stage.clientHeight);
+  },
+};

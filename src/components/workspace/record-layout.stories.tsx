@@ -14,6 +14,7 @@ import { DashboardProgress } from "./dashboard-widgets";
 import { EnrolledClassCard as EnrolledClassCardComponent } from "./enrolled-class-card";
 import { Avatar, StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
+import { PageFrame } from "./page-frame";
 import { BackNavigation } from "./page-navigation";
 import {
   examplePortrait,
@@ -32,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 
 export const SchoolSiteDirectory: Story = {
   render: () => (
-    <div className="bg-background p-5 sm:p-8">
+    <PageFrame width="wide">
       <RecordHeader
         eyebrow="Network / Sites"
         title="Your school sites"
@@ -79,7 +80,7 @@ export const SchoolSiteDirectory: Story = {
           Configuration progress is distinct from operational approval.
         </EntityCard>
       </div>
-    </div>
+    </PageFrame>
   ),
   play: async ({ canvas }) => {
     const card = canvas.getByRole("link", { name: /Valor Academy/ });
@@ -91,7 +92,7 @@ export const SchoolSiteDirectory: Story = {
 
 export const ApplicantRecord: Story = {
   render: () => (
-    <div className="bg-background p-5 sm:p-8">
+    <PageFrame width="wide">
       <RecordLayout
         header={
           <RecordHeader
@@ -165,7 +166,7 @@ export const ApplicantRecord: Story = {
           </>
         }
       />
-    </div>
+    </PageFrame>
   ),
   play: async ({ canvas }) => {
     const heading = canvas.getByRole("heading", { name: "Avery Kelly" });

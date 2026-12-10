@@ -101,12 +101,15 @@ export function InstructionalMedia({
                 gap="standard"
                 className={
                   presentation === "learning"
-                    ? "can-media-surface aspect-video min-h-40 justify-center p-4 text-center"
+                    ? "can-media-surface aspect-video justify-center p-4 text-center"
                     : "min-h-40 justify-center text-center"
                 }
               >
                 {presentation === "learning" && (
-                  <span aria-hidden="true" className="flex size-12 items-center justify-center border border-current">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-12 shrink-0 items-center justify-center border border-current"
+                  >
                     <Play size={24} strokeWidth={1.5} />
                   </span>
                 )}

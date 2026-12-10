@@ -23,9 +23,11 @@ export function ActionFooter({
   /** Keep the same caller-owned primary action reachable on narrow screens. */
   mobilePersistent?: boolean;
 }) {
+  const pinned = sticky && layout !== "dialog";
   return (
     <Inline
-      gap="standard"
+      // A pinned bar covers content, so its commands sit closer to stay on one row.
+      gap={pinned ? "compact" : "standard"}
       justify="end"
       data-action-footer={layout}
       data-mobile-persistent-action={mobilePersistent && layout !== "dialog" ? "" : undefined}
@@ -40,8 +42,7 @@ export function ActionFooter({
             : layout === "step"
               ? "mt-[var(--space-standard)] border-t border-border/60 pt-[var(--space-standard)]"
               : "mt-[var(--space-compact)]",
-        sticky &&
-          layout !== "dialog" &&
+        pinned &&
           "sticky bottom-[var(--mobile-navigation-reserve,0px)] z-10 border-t border-border bg-background py-[var(--space-standard)]",
       )}
     >
