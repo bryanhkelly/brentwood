@@ -96,7 +96,7 @@ export function ProductNavigation({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="mb-1 w-full justify-between text-xs font-semibold text-muted-foreground"
+                    className="mb-1 w-full justify-between text-muted-foreground"
                     aria-expanded={!hidden}
                     aria-controls={listId}
                     disabled={active}
@@ -653,7 +653,8 @@ export function ProductShell({
           ))}
           <Button
             variant="ghost"
-            className="h-auto min-w-0 flex-1 flex-col gap-1 rounded-none px-1 py-2 text-xs"
+            size="sm"
+            className="h-auto min-w-0 flex-1 flex-col gap-1 rounded-none px-1 py-2"
             aria-expanded={mobileOpen}
             aria-controls={mobileOpen ? mobileId : undefined}
             onClick={() => setMobileOpen(true)}

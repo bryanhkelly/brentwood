@@ -25,3 +25,18 @@ test("icon actions retain composition classes and canonical size choices", () =>
   expect(html).toContain("relative -me-2");
   expect(html).toContain('aria-label="Open"');
 });
+
+
+test("Button uses foundation typography and rejects competing presentation on native and slotted commands", () => {
+  expect(renderToString(<Button size="sm">Compact</Button>)).toContain('data-type="caption"');
+  expect(renderToString(<Button>Default</Button>)).toContain('data-type="label"');
+  expect(() => renderToString(<Button className="md:font-bold!">Save</Button>)).toThrow("foundation contract");
+  expect(() => renderToString(<Button style={{ fontSize: 18 }}>Save</Button>)).toThrow("foundation contract");
+  expect(() =>
+    renderToString(
+      <Button asChild>
+        <a href="#preview" className="text-xs">Preview</a>
+      </Button>,
+    ),
+  ).toThrow("foundation contract");
+});

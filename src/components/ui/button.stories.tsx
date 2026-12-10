@@ -21,6 +21,7 @@ export const Variants: Story = {
       <Button {...args} variant="secondary" />
       <Button {...args} variant="outline" />
       <Button {...args} variant="ghost" />
+      <Button size="sm">Compact command</Button>
       <Button {...args} variant="destructive">
         Delete draft
       </Button>
@@ -39,6 +40,26 @@ export const Variants: Story = {
     await expect(standard.width).toBe(standard.height);
     await expect(comfortable.width).toBe(comfortable.height);
     await expect(comfortable.width).toBeGreaterThan(standard.width);
+    const commands = [
+      [canvas.getAllByRole("button", { name: "Continue" })[0]!, "label"],
+      [canvas.getByRole("button", { name: "Compact command" }), "caption"],
+    ] as const;
+    for (const [command, role] of commands) {
+      await expect(command).toHaveAttribute("data-type", role);
+      await expect(command).toHaveAttribute("data-weight", "strong");
+      const probe = document.createElement("span");
+      probe.className = "v7-type";
+      probe.dataset.type = role;
+      probe.dataset.weight = "strong";
+      canvasElement.append(probe);
+      try {
+        await expect(getComputedStyle(command).fontSize).toBe(getComputedStyle(probe).fontSize);
+        await expect(getComputedStyle(command).fontWeight).toBe(getComputedStyle(probe).fontWeight);
+        await expect(getComputedStyle(command).lineHeight).toBe(getComputedStyle(probe).lineHeight);
+      } finally {
+        probe.remove();
+      }
+    }
   },
 };
 

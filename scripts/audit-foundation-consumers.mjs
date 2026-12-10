@@ -15,7 +15,7 @@ const gap = /(?:^|:)(?:gap(?:-[xy])?|space-[xy])-(?!\[var\(--space-).*$/;
 const padding = /(?:^|:)-?p(?:[xysetblr])?-(?!\[var\(--space-).*$/;
 const margin = /(?:^|:)-?m(?:[xysetblr])?-(?!auto$|\[var\(--space-).*$/;
 const nativeText = /^(?:h[1-6]|p|span|label|legend|dt|dd|caption|small|strong|em|th|td|li)$/;
-const textOwner = new Set(["Typography", "Label", "PageTitle"]);
+const textOwner = new Set(["Typography", "Label", "PageTitle", "Button"]);
 const layouts = new Set(["Stack", "Inline", "Grid"]);
 const spacingProperty =
   /^(?:gap|rowGap|columnGap|gridGap|gridRowGap|gridColumnGap|padding(?:[A-Z].*)?|margin(?:[A-Z].*)?)$/;

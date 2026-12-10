@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-type FoundationStyleOwner = "Typography" | "Label" | "Stack" | "Inline" | "Grid" | "Surface";
+type FoundationStyleOwner = "Typography" | "Label" | "Button" | "Stack" | "Inline" | "Grid" | "Surface";
 
 // Shared with the AST audit. Recognize known competing utilities, not arbitrary
 // user-defined class names or unrelated composition properties.
@@ -33,7 +33,8 @@ export function isFoundationPaddingUtility(utility: string) {
 export function foundationClassConflict(owner: string, token: string) {
   const utility = normalizeFoundationUtility(token);
   if (arbitraryToken.test(utility)) return "local-token-definition";
-  if ((owner === "Typography" || owner === "Label" || owner === "PageTitle") && isFoundationTypeUtility(utility)) {
+  if ((owner === "Typography" || owner === "Label" || owner === "PageTitle" || owner === "Button") &&
+    isFoundationTypeUtility(utility)) {
     return "typography-override";
   }
   if (
@@ -63,7 +64,8 @@ export function foundationStyle(owner: FoundationStyleOwner, style: CSSPropertie
   for (const property of Object.keys(style)) {
     const token = /^--(?:type-|space-|control-height-|table-cell-|layout-gap)/.test(property);
     const typography =
-      (owner === "Typography" || owner === "Label") && /^(?:font(?:[A-Z].*)?|lineHeight|letterSpacing)$/.test(property);
+      (owner === "Typography" || owner === "Label" || owner === "Button") &&
+      /^(?:font(?:[A-Z].*)?|lineHeight|letterSpacing)$/.test(property);
     const gap =
       (owner === "Stack" || owner === "Inline" || owner === "Grid") &&
       /^(?:gap|rowGap|columnGap|gridGap|gridRowGap|gridColumnGap)$/.test(property);

@@ -133,7 +133,7 @@ export function MonthCalendar({
                           aria-label={day.label + (count ? `, ${count} scheduled` : "")}
                           aria-pressed={day.date === selectedDate}
                           aria-current={day.today ? "date" : undefined}
-                          className={cn("min-h-8 w-full min-w-0 px-0 tabular-nums", count > 0 && "font-bold underline")}
+                          className={cn("min-h-8 w-full min-w-0 px-0 tabular-nums", count > 0 && "underline")}
                           onClick={() => onDateChange(day.date)}
                         >
                           {day.shortLabel}

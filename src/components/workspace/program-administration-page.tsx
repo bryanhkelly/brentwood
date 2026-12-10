@@ -129,8 +129,7 @@ export function ProgramAdministrationPage({
                         {row.editAllowed && onEdit ? (
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="max-w-[14rem] justify-start px-0 py-1 text-left text-sm text-primary underline underline-offset-4"
+                            className="max-w-[14rem] justify-start px-0 py-1 text-left text-primary underline underline-offset-4"
                             onClick={() => onEdit(row.id)}
                           >
                             <span className="sr-only">Edit </span>

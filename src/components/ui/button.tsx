@@ -3,6 +3,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { LoaderCircle } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
+import { foundationClassName, foundationStyle } from "../../lib/foundation-style";
 import {
   focusRingClasses,
   standardControlHeight,
@@ -12,7 +13,7 @@ import {
 
 const buttonVariants = cva(
   cn(
-    "inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center text-sm font-semibold transition-colors disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0",
+    "v7-type inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal break-words text-center transition-colors disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-standard)] [&_svg]:stroke-2 [&_svg]:shrink-0",
     focusRingClasses,
   ),
   {
@@ -30,11 +31,11 @@ const buttonVariants = cva(
       },
       size: {
         default: cn(standardControlHeight, "px-4 py-2"),
-        sm: cn(compactControlHeight, "px-3 text-xs"),
+        sm: cn(compactControlHeight, "px-3"),
         lg: cn(comfortableControlHeight, "px-5"),
         icon: "size-[var(--control-height-standard)]",
         "icon-comfortable": "size-[var(--control-height-comfortable)]",
-        tab: "min-h-12 px-4 py-3 text-sm",
+        tab: "min-h-12 px-4 py-3",
       },
     },
     defaultVariants: { variant: "default", size: "default" },
@@ -81,6 +82,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
+    const textRole = size === "sm" ? "caption" : "label";
+    foundationClassName("Button", className);
+    foundationStyle("Button", style);
     const iconOnly = size === "icon" || size === "icon-comfortable";
     if (iconOnly) assertIconGeometry(className, style);
     const nativeChild =
@@ -126,6 +130,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         children?: React.ReactNode;
         className?: string;
         style?: React.CSSProperties;
+        "data-type"?: string;
+        "data-weight"?: string;
+        "data-tone"?: string;
         tabIndex?: number;
         "aria-disabled"?: React.AriaAttributes["aria-disabled"];
         type?: React.ComponentProps<"button">["type"];
@@ -136,13 +143,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         "aria-busy"?: React.AriaAttributes["aria-busy"];
         onClickCapture?: React.MouseEventHandler<HTMLElement>;
       }>;
+      foundationClassName("Button", child.props.className);
+      foundationStyle("Button", child.props.style);
       if (iconOnly) assertIconGeometry(child.props.className, child.props.style);
-      const normalizedChild = nativeChild
-        ? React.cloneElement(child, {
-            type: child.props.type ?? type ?? "button",
-            disabled: Boolean(hardInactive),
-          })
-        : child;
+      const normalizedChild = React.cloneElement(child, {
+        "data-type": textRole,
+        "data-weight": "strong",
+        "data-tone": undefined,
+        ...(nativeChild ? { type: child.props.type ?? type ?? "button", disabled: Boolean(hardInactive) } : {}),
+      });
       const guardedChild = inactive
         ? React.cloneElement(normalizedChild, {
             // A native anchor without href cannot navigate through the context menu,
@@ -161,6 +170,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           ref={ref}
           data-guidance-id={guidanceId}
           {...props}
+          data-type={textRole}
+          data-weight="strong"
+          data-tone={undefined}
           className={classes}
           style={style}
           aria-busy={loading || props["aria-busy"] || undefined}
@@ -192,6 +204,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type ?? "button"}
         disabled={disabled || loading}
         {...props}
+        data-type={textRole}
+        data-weight="strong"
+        data-tone={undefined}
         aria-busy={loading || props["aria-busy"] || undefined}
         onClickCapture={(event) => {
           if (inactive) {

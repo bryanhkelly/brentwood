@@ -287,7 +287,7 @@ function AssistantConversation({
               <Button
                 variant={thread.id === activeId ? "secondary" : "ghost"}
                 aria-current={thread.id === activeId ? "true" : undefined}
-                className="w-full justify-start text-start font-normal"
+                className="w-full justify-start text-start"
                 onClick={() => choose(thread.id)}
               >
                 {thread.title}
@@ -414,7 +414,7 @@ function AssistantConversation({
                         <Button
                           key={suggestion}
                           variant="ghost"
-                          className="w-full justify-between text-start font-normal"
+                          className="w-full justify-between text-start"
                           onClick={() => {
                             onDraftChange(suggestion);
                             composer.current?.focus();
