@@ -90,7 +90,10 @@ export const ProfessionalServicesInteractive: Story = {
     await userEvent.click(c.getByRole("button", { name: "Record settlement" }));
     await expect(c.getByText("Engagement status: Settled")).toBeVisible();
     await expect(c.getByText("$2,400 illustrative provider earnings")).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Provider view" }));
+    const provider = c.getByRole("radio", { name: "Provider view" });
+    await userEvent.click(provider);
+    await expect(provider).toBeChecked();
+    await expect(c.getByRole("radio", { name: "Organization view" })).not.toBeChecked();
     await expect(c.getByText("$2,400 illustrative provider earnings")).toBeVisible();
     await expect(c.getByText("Engagement status: Settled")).toBeVisible();
   },

@@ -53,8 +53,13 @@ export const TemplateSelection: Story = {
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("radio", { name: "Community layout" }));
     await userEvent.selectOptions(c.getByLabelText("Preview page"), "about");
-    await userEvent.click(c.getByRole("button", { name: "Mobile" }));
+    const mobile = c.getByRole("radio", { name: "Mobile" });
+    await userEvent.click(mobile);
+    await expect(mobile).toBeChecked();
     await expect(c.getByText("Illustrative structure: b / about / mobile")).toBeVisible();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(c.getByRole("radio", { name: "Desktop" })).toBeChecked();
+    await expect(c.getByText("Illustrative structure: b / about / desktop")).toBeVisible();
     await expect(c.getByRole("radio", { name: "Unavailable layout" })).toBeDisabled();
   },
 };

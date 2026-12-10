@@ -1757,9 +1757,11 @@ try {
   assert.equal(await wireframeChoices.getByRole("radio").count(), 7);
   await wireframeCanvas.getByRole("img", { name: "community home desktop structural wireframe" }).waitFor();
   await wireframeCanvas.getByRole("combobox", { name: "Preview page structure" }).selectOption("about");
-  await wireframeCanvas.getByRole("button", { name: "Mobile", exact: true }).click();
+  await wireframeCanvas.getByText("Mobile", { exact: true }).click();
+  assert.equal(await wireframeCanvas.getByRole("radio", { name: "Mobile", exact: true }).isChecked(), true);
   await wireframeCanvas.getByRole("img", { name: "community about mobile structural wireframe" }).waitFor();
-  await wireframeCanvas.getByRole("button", { name: "Desktop", exact: true }).click();
+  await wireframeCanvas.getByText("Desktop", { exact: true }).click();
+  assert.equal(await wireframeCanvas.getByRole("radio", { name: "Desktop", exact: true }).isChecked(), true);
   await wireframeCanvas.getByRole("combobox", { name: "Preview page structure" }).selectOption("home");
   await verifySurface("website-wireframe-studio");
   await page.getByRole("radio", { name: "Modern Learning", exact: true }).check();

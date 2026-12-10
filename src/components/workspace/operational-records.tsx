@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Select } from "../ui/select";
+import { SegmentedControl } from "../ui/segmented-control";
 import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { SelectionCard } from "./selection-card";
@@ -83,19 +84,18 @@ export function StructuralTemplatePicker({
                 ))}
               </Select>
             </Field>
-            <Inline role="group" aria-label={strings.operations.previewViewport}>
-              {(["desktop", "mobile"] as const).map((item) => (
-                <Button
-                  key={item}
-                  variant={item === mode ? "outline-selected" : "outline"}
-                  aria-pressed={item === mode}
-                  disabled={disabled}
-                  onClick={() => onModeChange(item)}
-                >
-                  {item === "desktop" ? strings.operations.desktop : strings.operations.mobile}
-                </Button>
-              ))}
-            </Inline>
+            <SegmentedControl
+              label={strings.operations.previewViewport}
+              options={[
+                { value: "desktop", label: strings.operations.desktop },
+                { value: "mobile", label: strings.operations.mobile },
+              ]}
+              value={mode}
+              disabled={disabled}
+              onValueChange={(value) => {
+                if (value === "desktop" || value === "mobile") onModeChange(value);
+              }}
+            />
             <div className={mode === "mobile" ? "mx-auto w-full max-w-64 min-w-0" : "w-full min-w-0"}>
               {preview ?? (
                 <Typography as="p" tone="muted">

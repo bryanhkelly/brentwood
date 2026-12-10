@@ -4,6 +4,7 @@ import { Combobox, type ComboboxOption } from "../ui/combobox";
 import { Field } from "../ui/field";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Select } from "../ui/select";
+import { SegmentedControl } from "../ui/segmented-control";
 import { Pagination } from "../ui/pagination";
 import { ToastRegion, type ToastMessage } from "../ui/toast";
 import { Typography } from "../ui/typography";
@@ -118,24 +119,19 @@ export function ProfessionalServicesPage({
       <Stack gap="relaxed">
         {notice}
         <p role="status">Engagement status: {engagementLabel[status]}</p>
-        <Inline>
-          <Button
-            size="sm"
-            variant={viewpoint === "organization" ? "outline-selected" : "ghost"}
-            aria-pressed={viewpoint === "organization"}
-            onClick={() => onViewpointChange("organization")}
-          >
-            Organization view
-          </Button>
-          <Button
-            size="sm"
-            variant={viewpoint === "provider" ? "outline-selected" : "ghost"}
-            aria-pressed={viewpoint === "provider"}
-            onClick={() => onViewpointChange("provider")}
-          >
-            Provider view
-          </Button>
-        </Inline>
+        <SegmentedControl
+          label="Engagement viewpoint"
+          hideLabel
+          size="compact"
+          options={[
+            { value: "organization", label: "Organization view" },
+            { value: "provider", label: "Provider view" },
+          ]}
+          value={viewpoint}
+          onValueChange={(value) => {
+            if (value === "organization" || value === "provider") onViewpointChange(value);
+          }}
+        />
         <nav aria-label="Engagement stages" className="flex flex-wrap gap-2">
           {stages.map((item) => (
             <Button

@@ -9,11 +9,12 @@ import { GuidedSetupProgress } from "../workflow/guided-setup-shell";
 import { StudioLayout } from "./studio-layout";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Grid, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Panel, StatusBadge } from "./workspace-panel";
 import { Select } from "../ui/select";
+import { SegmentedControl } from "../ui/segmented-control";
 import { SelectionCard } from "./selection-card";
 import { Typography } from "../ui/typography";
 import { type PaletteChoice, PaletteChoiceField } from "./visual-choice-fields";
@@ -272,23 +273,17 @@ export function WebsiteBrandPage({
                         ))}
                       </Select>
                     </Field>
-                    <Stack gap="compact">
-                      <Typography as="p" variant="caption">
-                        Wireframe viewport
-                      </Typography>
-                      <Inline>
-                        {(["desktop", "mobile"] as const).map((size) => (
-                          <Button
-                            key={size}
-                            variant={viewport === size ? "secondary" : "outline"}
-                            aria-pressed={viewport === size}
-                            onClick={() => setViewport(size)}
-                          >
-                            {size === "desktop" ? "Desktop" : "Mobile"}
-                          </Button>
-                        ))}
-                      </Inline>
-                    </Stack>
+                    <SegmentedControl
+                      label="Wireframe viewport"
+                      options={[
+                        { value: "desktop", label: "Desktop" },
+                        { value: "mobile", label: "Mobile" },
+                      ]}
+                      value={viewport}
+                      onValueChange={(value) => {
+                        if (value === "desktop" || value === "mobile") setViewport(value);
+                      }}
+                    />
                   </Grid>
                   {renderWireframe?.(draft.designId, wireframePage, viewport) ?? selectedDesign?.media}
                   <Typography as="p" tone="muted" variant="caption">
