@@ -92,7 +92,7 @@ export function MonthCalendar({
     const selectedEntries = entries.filter((entry) => entry.date === selectedDate);
     return (
       <section aria-labelledby={heading} className="min-w-0">
-        <Typography as="h2" variant="subheading" id={heading} className={hideHeading ? "sr-only" : "mb-3"}>
+        <Typography as="h2" variant="subheading" id={heading} className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}>
           {label}
         </Typography>
         <table className="w-full table-fixed border-collapse" aria-label={label}>
@@ -103,7 +103,10 @@ export function MonthCalendar({
                   key={i}
                   scope="col"
                   aria-label={day}
-                  className="pb-2 text-center text-xs font-medium text-muted-foreground"
+                  data-type="caption"
+                  data-weight="medium"
+                  data-tone="muted"
+                  className="v7-type pb-[var(--space-compact)] text-center"
                 >
                   {day.slice(0, 1)}
                 </th>
@@ -139,9 +142,9 @@ export function MonthCalendar({
           </tbody>
         </table>
         {showSelectedAgenda && (
-          <div className="mt-3 border-t border-border pt-3">
+          <div className="mt-[var(--space-standard)] border-t border-border pt-[var(--space-standard)]">
             {selectedEntries.length ? (
-              <ul className="space-y-2">
+              <ul className="space-y-[var(--space-compact)]">
                 {selectedEntries.map((entry) => (
                   <li key={entry.id}>
                     <CalendarEventPreview
@@ -158,9 +161,9 @@ export function MonthCalendar({
                 ))}
               </ul>
             ) : (
-              <p role="status" className="text-xs text-muted-foreground">
+              <Typography as="p" role="status" variant="caption" tone="muted">
                 {strings.schedule.nothingScheduled}
-              </p>
+              </Typography>
             )}
           </div>
         )}
@@ -169,7 +172,7 @@ export function MonthCalendar({
   }
   return (
     <section aria-labelledby={heading} className="min-w-0">
-      <Typography as="h2" variant="section" id={heading} className={hideHeading ? "sr-only" : "mb-3"}>
+      <Typography as="h2" variant="section" id={heading} className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}>
         {label}
       </Typography>
       {/* A scrollable region must be focusable so keyboard users can scroll it (WCAG 2.1.1). */}
@@ -180,14 +183,17 @@ export function MonthCalendar({
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
       >
-        <table className="w-full min-w-[35rem] table-fixed border-collapse text-sm" aria-label={label}>
+        <table data-type="body" className="v7-type w-full min-w-[35rem] table-fixed border-collapse" aria-label={label}>
           <thead>
             <tr>
               {weekdays.map((day, i) => (
                 <th
                   key={i}
                   scope="col"
-                  className="border-b border-e border-border p-2 text-center text-xs font-medium text-muted-foreground last:border-e-0"
+                  data-type="caption"
+                  data-weight="medium"
+                  data-tone="muted"
+                  className="v7-type border-b border-e border-border p-[var(--space-compact)] text-center last:border-e-0"
                 >
                   {day}
                 </th>
@@ -236,13 +242,15 @@ export function MonthCalendar({
                               preview={preview}
                               onOpen={onEntryOpen}
                             >
-                              <span className="min-w-0 leading-tight">
+                              <span className="min-w-0">
                                 {!item.allDay && item.startMinute !== undefined && (
-                                  <span className="block truncate text-[0.6875rem] font-normal">
+                                  <Typography variant="caption" tone="inherit" className="block truncate">
                                     {item.timeLabel.split("–")[0]}
-                                  </span>
+                                  </Typography>
                                 )}
-                                <span className="line-clamp-2">{item.title}</span>
+                                <Typography variant="caption" weight="medium" tone="inherit" className="line-clamp-2">
+                                  {item.title}
+                                </Typography>
                               </span>
                             </CalendarEventPreview>
                           ))}
@@ -310,6 +318,9 @@ function layoutTimed(entries: readonly TimedEntry[]) {
   return result;
 }
 
+// Time-axis scale is calendar geometry, not layout density. Rows and timed events must agree.
+const pixelsPerHour = 64;
+
 /** Time grid uses caller-supplied local minute offsets; no timezone conversion or booking authority. */
 function CalendarTimeGrid({
   label,
@@ -329,7 +340,7 @@ function CalendarTimeGrid({
   const start = Math.min(7 * 60, ...timed.map((entry) => Math.floor(entry.startMinute / 60) * 60));
   const end = Math.max(20 * 60, ...timed.map((entry) => Math.ceil(entry.endMinute / 60) * 60));
   const hours = Array.from({ length: (end - start) / 60 }, (_, index) => start + index * 60);
-  const height = hours.length * 64;
+  const height = hours.length * pixelsPerHour;
   return (
     <section aria-label={label} className="min-w-0">
       <div
@@ -340,9 +351,14 @@ function CalendarTimeGrid({
         className="max-h-[72vh] overflow-auto border border-border bg-card v7-focus-boundary"
       >
         <div className="grid" style={{ gridTemplateColumns: "4rem repeat(" + days.length + ", minmax(8rem, 1fr))" }}>
-          <div className="sticky top-0 z-20 border-b border-e border-border bg-card p-2 text-xs text-muted-foreground">
+          <Typography
+            as="div"
+            variant="caption"
+            tone="muted"
+            className="sticky top-0 z-20 border-b border-e border-border bg-card p-[var(--space-compact)]"
+          >
             Time
-          </div>
+          </Typography>
           {days.map((day) => (
             <div key={day.date} className="sticky top-0 z-20 border-b border-e border-border bg-card p-1">
               <Button
@@ -357,7 +373,14 @@ function CalendarTimeGrid({
               </Button>
             </div>
           ))}
-          <div className="border-b border-e border-border p-2 text-xs text-muted-foreground">All day / deadlines</div>
+          <Typography
+            as="div"
+            variant="caption"
+            tone="muted"
+            className="border-b border-e border-border p-[var(--space-compact)]"
+          >
+            All day / deadlines
+          </Typography>
           {days.map((day, index) => (
             <div key={day.date} className="min-w-0 space-y-1 border-b border-e border-border p-1">
               {dayEntries[index]!.filter((entry) => !isTimed(entry)).map((entry) => (
@@ -378,15 +401,22 @@ function CalendarTimeGrid({
           ))}
           <div className="border-e border-border">
             {hours.map((hour) => (
-              <div key={hour} className="h-16 border-b border-border p-1 text-end text-xs text-muted-foreground">
+              <Typography
+                as="div"
+                key={hour}
+                variant="caption"
+                tone="muted"
+                className="border-b border-border p-1 text-end"
+                style={{ height: pixelsPerHour }}
+              >
                 {timeText(hour)}
-              </div>
+              </Typography>
             ))}
           </div>
           {days.map((day, index) => (
             <div key={day.date} className="relative min-w-0 border-e border-border" style={{ height }}>
               {hours.map((hour) => (
-                <div key={hour} className="h-16 border-b border-border/60">
+                <div key={hour} className="border-b border-border/60" style={{ height: pixelsPerHour }}>
                   {onSlotSelect && (
                     <Button
                       variant="ghost"
@@ -411,8 +441,8 @@ function CalendarTimeGrid({
                     eventAppearance(entry),
                   )}
                   style={{
-                    top: ((entry.startMinute - start) / 60) * 64,
-                    height: Math.max(1, ((entry.endMinute - entry.startMinute) / 60) * 64 - 2),
+                    top: ((entry.startMinute - start) / 60) * pixelsPerHour,
+                    height: Math.max(1, ((entry.endMinute - entry.startMinute) / 60) * pixelsPerHour - 2),
                     insetInlineStart: (lane / lanes) * 100 + "%",
                     width: 100 / lanes + "%",
                   }}
@@ -420,10 +450,10 @@ function CalendarTimeGrid({
                   preview={preview}
                   onOpen={onEntryOpen}
                 >
-                  <Typography variant="caption" weight="medium" className="w-full truncate">
+                  <Typography variant="caption" weight="medium" tone="inherit" className="w-full truncate">
                     {entry.title}
                   </Typography>
-                  <Typography variant="caption" className="w-full truncate">
+                  <Typography variant="caption" tone="inherit" className="w-full truncate">
                     {entry.timeLabel}
                   </Typography>
                 </CalendarEventPreview>
@@ -464,7 +494,7 @@ export function WeekCalendar({
         <section
           key={day.date}
           aria-label={day.label}
-          className="min-w-0 border-b border-border p-3 last:border-b-0 xl:border-b-0 xl:border-e xl:last:border-e-0"
+          className="min-w-0 border-b border-border p-[var(--space-standard)] last:border-b-0 xl:border-b-0 xl:border-e xl:last:border-e-0"
         >
           <Stack gap="compact">
             <Button
@@ -482,11 +512,11 @@ export function WeekCalendar({
                 {strings.schedule.nothingScheduled}
               </Typography>
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-[var(--space-compact)]">
                 {entries
                   .filter((entry) => entry.date === day.date)
                   .map((entry) => (
-                    <li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-2">
+                    <li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-[var(--space-compact)]">
                       <Stack gap="compact">
                         <Typography variant="caption" tone="muted">
                           {entry.timeLabel}

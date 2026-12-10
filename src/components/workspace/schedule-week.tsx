@@ -105,7 +105,7 @@ export function WeeklyAgenda({
         <div
           role="group"
           aria-label={label + " dates"}
-          className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7"
+          className="grid grid-cols-2 gap-[var(--space-compact)] sm:grid-cols-4 lg:grid-cols-7"
         >
           {days.map((day) => {
             const count = entries.filter((entry) => entry.date === day.date).length;
@@ -120,7 +120,9 @@ export function WeeklyAgenda({
                 onClick={() => onDateChange(day.date)}
               >
                 <span>{day.shortLabel}</span>
-                <span className="text-xs font-normal">{`${count} ${count === 1 ? "event" : "events"}`}</span>
+                <Typography variant="caption" tone="inherit">
+                  {`${count} ${count === 1 ? "event" : "events"}`}
+                </Typography>
               </Button>
             );
           })}
@@ -134,7 +136,7 @@ export function WeeklyAgenda({
           {visible.length ? (
             <ul className="divide-y divide-border border border-border bg-card">
               {visible.map((entry) => (
-                <li key={entry.id} className="p-4">
+                <li key={entry.id} className="p-[var(--space-standard)]">
                   <Inline align="start" justify="between" gap="standard">
                     <Stack gap="compact" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <Typography variant="caption" tone="muted">
