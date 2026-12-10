@@ -836,6 +836,11 @@ body {
   --can-page-width: none;
 }
 /* A page inside the product shell fills the remaining viewport, not a second full viewport. */
+/* One owner for the height a full-canvas region may fill below the measured product header.
+   Undefined outside a product shell, where regions keep their natural height. */
+[data-product-shell] {
+  --workspace-available-height: calc(100dvh - var(--product-header-height, var(--topbar-height)));
+}
 [data-product-shell] .can-page {
   min-height: 0;
 }

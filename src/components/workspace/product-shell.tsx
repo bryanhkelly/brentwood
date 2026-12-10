@@ -607,7 +607,7 @@ export function ProductShell({
               "empty:hidden min-w-0",
               supportPanelExpanded
                 ? "w-full flex-1"
-                : "border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[calc(100dvh-var(--product-header-height))] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s",
+                : "border-b border-border bg-card xl:order-2 xl:sticky xl:top-[var(--product-header-height)] xl:max-h-[var(--workspace-available-height)] xl:w-80 xl:shrink-0 xl:self-start xl:overflow-y-auto xl:border-b-0 xl:border-s",
             )}
           />
           <div

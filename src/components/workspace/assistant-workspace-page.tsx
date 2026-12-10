@@ -573,7 +573,7 @@ function AssistantConversation({
     return (
       <section
         aria-labelledby={titleId}
-        className="flex h-[75dvh] min-h-80 min-w-0 flex-col xl:h-[calc(100dvh-var(--product-header-height))] xl:min-h-0"
+        className="flex h-[75dvh] min-h-80 min-w-0 flex-col xl:h-[var(--workspace-available-height)] xl:min-h-0"
       >
         {body}
       </section>

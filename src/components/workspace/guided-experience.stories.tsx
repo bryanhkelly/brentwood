@@ -65,6 +65,22 @@ export const DockedGuidance: Story = {
     const help = await canvas.findByRole("button", { name: "Help & learning" });
     await userEvent.click(help);
     const panel = within(await canvas.findByRole("complementary", { name: "Help & learning" }));
+    // One owner for full-canvas height: the viewport below the measured product header.
+    const shell = canvasElement.querySelector<HTMLElement>("[data-product-shell]")!;
+    const header = shell.querySelector<HTMLElement>('header[aria-label="Product top bar"]')!;
+    const dock = shell.querySelector<HTMLElement>("[data-support-panel-size]")!;
+    const probe = document.createElement("div");
+    probe.style.height = "var(--workspace-available-height)";
+    shell.append(probe);
+    try {
+      await expect(Math.round(probe.getBoundingClientRect().height)).toBe(
+        Math.round(window.innerHeight - header.getBoundingClientRect().height),
+      );
+      if (window.matchMedia("(min-width: 80rem)").matches)
+        await expect(getComputedStyle(dock).maxHeight).toBe(getComputedStyle(probe).height);
+    } finally {
+      probe.remove();
+    }
     await userEvent.type(panel.getByRole("searchbox", { name: "Search help" }), "publish");
     await expect(panel.getByRole("heading", { name: "Search results" })).toBeVisible();
     await userEvent.clear(panel.getByRole("searchbox", { name: "Search help" }));

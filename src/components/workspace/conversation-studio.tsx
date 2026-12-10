@@ -146,7 +146,7 @@ export function ConversationStudio({
         composition="contextual"
         rail={artifacts}
         primary={
-          <div className="flex min-h-[30rem] min-w-0 flex-col xl:h-[max(30rem,calc(100dvh-var(--product-header-height)-5rem))]">
+          <div className="flex min-h-[30rem] min-w-0 flex-col xl:h-[max(30rem,calc(var(--workspace-available-height)-5rem))]">
             <PageHeader eyebrow={section} title={title} titleId={id} />
             <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">
               <section aria-label="Conversation" role="log" aria-live="polite">
