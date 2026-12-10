@@ -124,7 +124,7 @@ const cases=[
  {id:"assessment-authoring",file:"editor-studio.stories.tsx",story:"assessment-visual-review",ready:{role:"heading",name:"Practice activity"}},
  // Role and capability flagships (one composition each; variants stay in Storybook)
  {id:"product-shell",file:"product-shell.stories.tsx",story:"visual-review",ready:{role:"main",name:"Workspace overview"}},
- {id:"learner-home",file:"learner-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Your learning"}},
+ {id:"learner-home",file:"learner-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Good morning, Alex."}},
  {id:"guardian-home",file:"guardian-home.stories.tsx",story:"visual-review",ready:{role:"main",name:"Family overview"}},
  {id:"teacher-command-center",file:"teaching-workspace.stories.tsx",story:"teacher-command-center-visual-review",ready:{role:"main",name:"Teaching command center"}},
  {id:"teacher-session",file:"teaching-workspace.stories.tsx",story:"teacher-visual-review",ready:{role:"main",name:"Teaching workspace"}},

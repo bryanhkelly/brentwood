@@ -216,7 +216,7 @@ test("foundation consumer audit detects native, computed, and spacing overrides"
   const values = (kind) => findings.filter((finding) => finding.kind === kind).map((finding) => finding.value);
   assert.deepEqual(values("typography-override"), ["text-sm", "font-semibold", "md:leading-tight"]);
   assert.deepEqual(values("native-text-candidate"), ["font-bold"]);
-  assert.deepEqual(values("canonical-spacing-override"), ["gap-4", "padding: 12"]);
+  assert.deepEqual(values("canonical-spacing-override"), ["gap-4", "padding: 12", "gap-[var(--space-standard)]"]);
   assert.deepEqual(values("inline-type-candidate"), ["fontSize: 12"]);
   assert.deepEqual(values("local-token-definition"), ['"--space-standard": "8px"']);
   assert.deepEqual(values("unresolved-class-expression"), ["{mutable}"]);
@@ -285,6 +285,34 @@ test("authored CSS inventory includes semantic declarations without treating com
       ["css-spacing-declaration", "padding-inline", "var(--space-standard)"],
     ],
   );
+});
+
+test("foundation enforcement covers important, custom size, arbitrary and tokenized overrides", () => {
+  const findings = auditFoundationSource(`
+    <Typography className="text-primary text-center truncate !text-xl md:font-bold! text-2xs text-section [font-size:24px]" />;
+    <Label className="[letter-spacing:0.2em] [--type-label-size:2rem]" />;
+    <Stack gap="standard" className="gap-[var(--space-standard)]" />;
+    <Inline className="md:[column-gap:12px]" />;
+    <Surface padding="compact" className="p-[var(--space-relaxed)] [padding-inline:12px]" />;
+    <Grid columns={3} className="min-w-0 col-span-full" />;
+    <Typography className="tabular-nums block text-muted-foreground" />;
+  `);
+  const values = (kind) => findings.filter((finding) => finding.kind === kind).map((finding) => finding.value);
+  assert.deepEqual(values("typography-override"), [
+    "!text-xl",
+    "md:font-bold!",
+    "text-2xs",
+    "text-section",
+    "[font-size:24px]",
+    "[letter-spacing:0.2em]",
+  ]);
+  assert.deepEqual(values("canonical-spacing-override"), [
+    "gap-[var(--space-standard)]",
+    "md:[column-gap:12px]",
+    "p-[var(--space-relaxed)]",
+    "[padding-inline:12px]",
+  ]);
+  assert.deepEqual(values("local-token-definition"), ["[--type-label-size:2rem]"]);
 });
 
 test("canonical typography and layout consumers cannot override their presentation contracts", () => {

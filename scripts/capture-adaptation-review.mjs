@@ -108,7 +108,7 @@ const cases = [
     id: "learner-home",
     file: "learner-home.stories.tsx",
     story: "visual-review",
-    ready: { role: "main", name: "Your learning" },
+    ready: { role: "main", name: "Good morning, Alex." },
   },
   {
     id: "registrar-home",
