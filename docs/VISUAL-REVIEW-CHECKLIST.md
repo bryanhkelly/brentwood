@@ -91,3 +91,25 @@ The PR #4 evidence artifact (`15701397883`, run `47070411335`, source `46a1c88`)
 ## Owner acceptance decision — December 4, 2026
 
 The owner explicitly directed that both previously outstanding **manual accessibility review** and **owner visual approval** be considered complete. Record both non-reporting acceptance gates as closed for the reviewed `ff793e5` candidate and the limited toast semantic correction pending its own verification. Accept the documented visual limitations for this milestone. This decision is an owner acceptance of the gate, not a claim that the assistant performed additional manual color-contrast, native zoom, screen reader, or touch tests, or that WCAG conformance has been certified. Preserve the observed evidence and incomplete automated checks above. Confirmed defects remain subject to correction and regression testing. No change to separate analytics acceptance, explicit product identity decision, actual rebuilt-app integration, or stable release authorization.
+
+## Pixel-diff gate on main
+
+Every push to main compares all foundation screenshots with the last push to main whose verify job passed (`scripts/download-visual-baseline.sh`, `npm run review:compare`). A view that changed beyond tolerance (more than 0.1% of pixels by more than 16 per channel, or a size change), was added or was removed fails verify unless [approved-visual-changes.json](../scripts/baselines/approved-visual-changes.json) holds a reviewed approval for that baseline run. The verify job summary and the `visual-diff.md` evidence list every changed view and its approval.
+
+To approve an intended change:
+
+1. Push the change. Verify fails and names the baseline run and every changed view.
+2. A reviewer who is not the author compares the baseline and candidate screenshots from both runs' `verification-evidence` artifacts and judges them against the rows above.
+3. Add an approval naming the baseline run, the views (file names; `*` matches any characters), the reason, the reviewer and the revision reviewed, then push. Re-run verify on that commit.
+
+```json
+{
+  "baselineRun": 48555911992,
+  "views": ["product-shell-*"],
+  "reason": "Account wraps to its own row at 390px",
+  "approvedBy": "reviewer",
+  "revision": "6b6c4b2a"
+}
+```
+
+An approval applies only while that run is the baseline, so it lapses once a newer push passes and needs no cleanup beyond pruning. Missing baseline evidence fails and is never approved. Pull requests keep the `visual-ok-<head SHA>` label.

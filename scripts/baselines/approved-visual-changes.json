@@ -1,0 +1,4 @@
+{
+  "$comment": "Reviewed intentional screenshot changes on main. An approval applies only while CI compares against the named baseline run (the newest push to main whose verify job passed), so it lapses automatically once a new baseline exists. views are screenshot file names; * matches any characters. approvedBy must not be the author of the change. See docs/VISUAL-REVIEW-CHECKLIST.md.",
+  "approvals": []
+}

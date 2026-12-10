@@ -87,6 +87,20 @@ jobs:
         continue-on-error: true
       - name: Generate revision-bound health dashboard
         run: node scripts/build-health-report.mjs
+      # Main-first pixel gate: every screenshot is compared with the last push to main whose verify
+      # job passed. Changed, added or removed views fail unless scripts/baselines/approved-visual-changes.json
+      # holds a reviewed approval for that baseline run. Missing evidence is never approved.
+      - name: Download visual baseline from the last verified main run
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/download-visual-baseline.sh
+      - name: Compare screenshots with the last verified main run
+        if: github.event_name != 'pull_request'
+        env:
+          BRENTWOOD_VISUAL_BASELINE_REQUIRED: "1"
+          BRENTWOOD_VISUAL_STRICT: "1"
+        run: npm run review:compare -- visual-baseline/artifacts/foundation-visual-review
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -266,20 +280,7 @@ jobs:
       - name: Download visual baseline from the last verified main run
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          baseline=""
-          for run_id in $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=verification-evidence&per_page=100" \
-              -q '.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main") | .workflow_run.id'); do
-            event=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" -q '.event')
-            verify=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" -q '.jobs[] | select(.name == "verify") | .conclusion')
-            if [ "$event" = "push" ] && [ "$verify" = "success" ]; then baseline=$run_id; break; fi
-          done
-          if [ -n "$baseline" ]; then
-            echo "Visual baseline: run $baseline"
-            gh run download "$baseline" --repo "$GITHUB_REPOSITORY" -n verification-evidence -D visual-baseline || echo "Baseline unavailable"
-          else
-            echo "Baseline unavailable"
-          fi
+        run: bash scripts/download-visual-baseline.sh
       # Fail closed by default. The approval label permits intentional pixel changes, never missing evidence.
       - name: Compare screenshots with baseline
         env:

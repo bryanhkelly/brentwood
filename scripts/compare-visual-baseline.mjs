@@ -9,7 +9,10 @@
  * Markdown summary (also appended to the GitHub job summary when available).
  *
  * Report-only by default: rendering differences are for review, not automatic rejection.
- * BRENTWOOD_VISUAL_STRICT=1 fails the run when anything changed.
+ * BRENTWOOD_VISUAL_STRICT=1 fails the run when any view changed, was added or was removed
+ * without a reviewed approval. Approvals live in scripts/baselines/approved-visual-changes.json
+ * and apply only when BRENTWOOD_VISUAL_BASELINE_RUN names the baseline run they were reviewed
+ * against, so they lapse once a newer baseline exists.
  */
 import { appendFile, readdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -90,7 +93,20 @@ try {
 } finally {
   await browser.close();
 }
+const ledger = JSON.parse(
+  await readFile(process.env.BRENTWOOD_VISUAL_APPROVALS ?? "scripts/baselines/approved-visual-changes.json", "utf8"),
+);
+const baselineRun = process.env.BRENTWOOD_VISUAL_BASELINE_RUN;
+const escape = (text) => text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+const glob = (pattern) => new RegExp("^" + pattern.split("*").map(escape).join(".*") + "$");
+const active = ledger.approvals.filter((approval) => baselineRun && String(approval.baselineRun) === baselineRun);
+const lapsed = ledger.approvals.filter((approval) => !active.includes(approval));
 const changed = results.filter((result) => ["changed", "added", "removed"].includes(result.status));
+for (const result of changed) {
+  const approval = active.find((entry) => entry.views.some((view) => glob(view).test(result.name)));
+  if (approval) result.approval = { reason: approval.reason, approvedBy: approval.approvedBy };
+}
+const unapproved = changed.filter((result) => !result.approval);
 await writeFile(resolve(current, "visual-diff.json"), JSON.stringify(results, null, 2) + "\n");
 const describe = (result) =>
   result.sizeChanged
@@ -101,13 +117,30 @@ const describe = (result) =>
 const summary = [
   "### Visual comparison with baseline",
   "",
-  results.length + " views compared: " + changed.length + " changed, added or removed.",
+  results.length +
+    " views compared with baseline run " +
+    (baselineRun ?? "unknown") +
+    ": " +
+    changed.length +
+    " changed, added or removed; " +
+    unapproved.length +
+    " without approval." +
+    (lapsed.length ? " " + lapsed.length + " approvals name an older baseline and no longer apply." : ""),
   "",
   ...(changed.length
     ? [
-        "| View | Change |",
-        "| --- | --- |",
-        ...changed.map((result) => "| " + result.name + " | " + describe(result) + " |"),
+        "| View | Change | Approval |",
+        "| --- | --- | --- |",
+        ...changed.map(
+          (result) =>
+            "| " +
+            result.name +
+            " | " +
+            describe(result) +
+            " | " +
+            (result.approval ? result.approval.approvedBy + ": " + result.approval.reason : "**unapproved**") +
+            " |",
+        ),
       ]
     : ["No visual changes beyond tolerance."]),
   "",
@@ -115,4 +148,4 @@ const summary = [
 await writeFile(resolve(current, "visual-diff.md"), summary);
 if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary);
 console.log(summary);
-if (changed.length && process.env.BRENTWOOD_VISUAL_STRICT === "1") process.exit(1);
+if (unapproved.length && process.env.BRENTWOOD_VISUAL_STRICT === "1") process.exit(1);
