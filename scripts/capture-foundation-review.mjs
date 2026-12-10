@@ -293,9 +293,15 @@ try{
       const geometry=await page.locator('header[aria-label="Product top bar"]').evaluate(header=>{
         const context=header.querySelector('[data-product-context]');
         const account=header.querySelector('[data-product-account]');
-        return {height:header.getBoundingClientRect().height,contextWidth:context?.getBoundingClientRect().width,contextBottom:context?.getBoundingClientRect().bottom,accountTop:account?.getBoundingClientRect().top};
+        const c=context?.getBoundingClientRect(),a=account?.getBoundingClientRect();
+        // The approved shell wraps by content: the account may share the row only when the workspace
+        // context fits untruncated beside it (6b6c4b2a). Check that rule directly at every width.
+        const truncated=!!context&&[context,...context.querySelectorAll("*")].some(element=>element.getClientRects().length&&getComputedStyle(element).textOverflow==="ellipsis"&&element.scrollWidth>element.clientWidth+1);
+        const sameRow=!!c&&!!a&&a.top<c.bottom;
+        const overlap=sameRow&&a.left<c.right&&a.right>c.left;
+        return {height:header.getBoundingClientRect().height,contextWidth:c?.width,contextBottom:c?.bottom,accountTop:a?.top,sameRow,overlap,truncated};
       });
-      if(geometry.height>180||geometry.contextWidth<120||(width<640&&geometry.accountTop<geometry.contextBottom))throw Error("Cramped product top bar: "+JSON.stringify(geometry));
+      if(geometry.height>180||geometry.contextWidth<120||geometry.truncated||geometry.overlap)throw Error("Cramped product top bar: "+JSON.stringify(geometry));
       await page.getByRole("link",{name:"Skip to content"}).focus();
       await page.keyboard.press("Enter");
       await page.waitForFunction(()=>{
