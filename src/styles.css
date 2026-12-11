@@ -1661,13 +1661,17 @@ dialog[data-v7-modal-active] {
       height: auto;
       padding: 0;
     }
+    /* Each value carries its own label here; these headers remain for assistive technology.
+       Only their paint is removed, so larger text is never cut off by a fixed box. */
+    .v7-table thead tr {
+      position: relative;
+    }
     .v7-table thead th:not([data-directory-cell]) {
       position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
+      inset-block-start: 0;
+      inset-inline: 0;
       clip-path: inset(50%);
-      white-space: nowrap;
+      pointer-events: none;
     }
     .v7-table tbody tr {
       position: relative;
