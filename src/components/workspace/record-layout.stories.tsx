@@ -371,6 +371,7 @@ export const NarrowPageHeader: Story = {
   render: () => (
     <div className="w-72 max-w-full bg-background">
       <PageHeader
+        presentation="collection"
         title="Community learning opportunities and professional development"
         subtitle="Find courses, classes and events."
         breadcrumbs={<BackNavigation onBack={() => {}} />}
@@ -387,6 +388,7 @@ export const NarrowPageHeader: Story = {
     const heading = canvas.getByRole("heading", { level: 1 });
     const header = heading.closest("header")!;
     const actions = header.querySelector("[data-header-actions]")!;
+    await expect(header).toHaveAttribute("data-header-presentation", "collection");
     const back = canvas.getByRole("button", { name: "Back" });
     await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     await expect(back.closest("nav")).toBeInTheDocument();

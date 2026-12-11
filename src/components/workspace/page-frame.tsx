@@ -4,7 +4,7 @@ import { foundationClassName, foundationStyle } from "../../lib/foundation-style
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { HeaderActions, HeaderNavigation } from "./header-foundation";
+import { HeaderActions, HeaderNavigation, HeaderRow } from "./header-foundation";
 import { HomePresentationContext } from "./home-presentation-context";
 
 export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
@@ -68,9 +68,11 @@ export function PageHeader({
   className,
   children,
   appearance = "standard",
+  presentation = "standard",
   guidanceId,
 }: {
   appearance?: "standard" | "dashboard";
+  presentation?: "standard" | "collection" | "focused";
   guidanceId?: string;
   /** Retained for compatibility; primary workspace headings omit redundant eyebrows. */
   eyebrow?: React.ReactNode;
@@ -111,6 +113,7 @@ export function PageHeader({
       <HeaderNavigation>{breadcrumbs}</HeaderNavigation>
       <header
         data-appearance={appearance}
+        data-header-presentation={presentation}
         data-guidance-id={guidanceId}
         className={cn(
           "@container/page-header can-workspace-header min-w-0 border-b border-border/60",
@@ -118,22 +121,21 @@ export function PageHeader({
           className,
         )}
       >
-        <div className="flex min-w-0 flex-wrap items-start gap-[var(--space-standard)]">
-          <div className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">
-            <PageTitle id={titleId}>{title}</PageTitle>
-            {subtitle && (
-              <Typography
-                as="div"
-                variant="body"
-                tone={appearance === "dashboard" ? "inherit" : "muted"}
-                className="mt-[var(--space-compact)] max-w-3xl"
-              >
-                {subtitle}
-              </Typography>
-            )}
-          </div>
-          <HeaderActions>{actions}</HeaderActions>
-        </div>
+        <HeaderRow actions={<HeaderActions>{actions}</HeaderActions>}>
+          <PageTitle id={titleId} data-variant={presentation === "focused" ? "record" : undefined}>
+            {title}
+          </PageTitle>
+          {subtitle && (
+            <Typography
+              as="div"
+              variant="body"
+              tone={appearance === "dashboard" ? "inherit" : "muted"}
+              className="mt-[var(--space-compact)] max-w-3xl"
+            >
+              {subtitle}
+            </Typography>
+          )}
+        </HeaderRow>
         {children}
       </header>
     </>

@@ -65,7 +65,7 @@ export type DiscoveryPageProps = DiscoveryOffering & {
 export function DiscoveryPage({ additionalOfferings = [], ...primary }: DiscoveryPageProps) {
   return (
     <PageFrame>
-      <PageHeader title="Discover" subtitle="Explore available learning opportunities." />
+      <PageHeader presentation="collection" title="Discover" subtitle="Explore available learning opportunities." />
       <CardCollection arrangement="list" label="Learning offerings">
         {[{ ...primary, id: "primary" }, ...additionalOfferings].map((item) => (
           <EntityCard

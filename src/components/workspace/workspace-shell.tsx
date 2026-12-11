@@ -7,6 +7,7 @@ import { Stack } from "../ui/layout";
 
 export interface WorkspaceShellProps {
   embedded?: boolean;
+  headerPresentation?: React.ComponentProps<typeof PageHeader>["presentation"];
   title: React.ReactNode;
   titleId?: string;
   eyebrow?: React.ReactNode;
@@ -21,6 +22,7 @@ export interface WorkspaceShellProps {
 
 function WorkspaceShell({
   embedded = false,
+  headerPresentation,
   title,
   titleId,
   eyebrow,
@@ -36,6 +38,7 @@ function WorkspaceShell({
   const content = (
     <>
       <PageHeader
+        presentation={headerPresentation}
         eyebrow={eyebrow}
         title={title}
         titleId={titleId}

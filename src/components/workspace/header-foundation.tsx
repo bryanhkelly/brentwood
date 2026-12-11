@@ -32,3 +32,22 @@ export function HeaderActions({ children, label }: { children?: ReactNode; label
     </Inline>
   );
 }
+
+/** One wrapping row for all page heading anatomy, including optional entity identity. */
+export function HeaderRow({
+  children,
+  identity,
+  actions,
+}: {
+  children: ReactNode;
+  identity?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-start gap-[var(--space-standard)]">
+      {identity}
+      <div className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">{children}</div>
+      {actions}
+    </div>
+  );
+}

@@ -44,7 +44,7 @@ export function DirectoryPage({
   const { strings } = useBrentwood();
   const searchLabel = searchLabelProp ?? strings.collection.search;
   return (
-    <WorkspaceShell {...shell}>
+    <WorkspaceShell {...shell} headerPresentation="collection">
       <FilterBar
         label={typeof shell.title === "string" ? shell.title : strings.collection.directory}
         query={query}

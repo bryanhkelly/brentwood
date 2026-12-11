@@ -404,7 +404,7 @@ export function LearnerClassPage({
     >
       {state.kind === "ready" ? (
         focused ? (
-          <PageHeader titleId={titleId} title={state.title} actions={headerActions} />
+          <PageHeader presentation="focused" titleId={titleId} title={state.title} actions={headerActions} />
         ) : !participation ? (
           <PageHeader titleId={titleId} title={state.title} subtitle={state.description} actions={headerActions}>
             {state.headerMetadata && <RecordFacts items={state.headerMetadata} variant="inline" />}

@@ -10,6 +10,7 @@ import { ActionDialog } from "./action-dialog";
 import { ActionFooter } from "./action-footer";
 import { MasterDetailListItem } from "./master-detail-workspace";
 import { PageFrame, PageHeader } from "./page-frame";
+import { BackNavigation } from "./page-navigation";
 import { Notice } from "./notice";
 import { StudioLayout } from "./studio-layout";
 import { StatusBadge } from "./workspace-panel";
@@ -85,15 +86,11 @@ export function CurriculumPage({
       <PageHeader
         titleId={titleId}
         title={courseTitle ?? "Learning content editor"}
-        eyebrow="Curriculum Studio"
+        presentation="focused"
+        breadcrumbs={onBack && <BackNavigation onBack={onBack} label="Curriculum library" />}
         subtitle="Build and order class content and assessments. Saving a draft does not publish it."
         actions={
           <Inline>
-            {onBack && (
-              <Button variant="outline" onClick={onBack}>
-                Curriculum library
-              </Button>
-            )}
             <StatusBadge tone="neutral">Draft</StatusBadge>
             {publication}
           </Inline>
@@ -291,7 +288,7 @@ export function CurriculumLibraryPage({
       <PageHeader
         titleId={titleId}
         title="Curriculum library"
-        eyebrow="Academic operations"
+        presentation="collection"
         subtitle="Create courses, edit saved drafts and review published versions."
         actions={<Button onClick={() => setCreating(true)}>Create course</Button>}
       />

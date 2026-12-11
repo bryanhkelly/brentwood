@@ -80,7 +80,7 @@ export function CatalogPage({
       <PageHeader
         titleId={titleId}
         title="Program Catalog"
-        eyebrow="Academic operations"
+        presentation="collection"
         subtitle="Review published learning content and configure the local pilot offering."
         actions={
           <Inline>

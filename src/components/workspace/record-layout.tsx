@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils";
 import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
 import { Grid } from "../ui/layout";
-import { HeaderActions, HeaderNavigation } from "./header-foundation";
+import { HeaderActions, HeaderNavigation, HeaderRow } from "./header-foundation";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
@@ -102,76 +102,77 @@ export function RecordHeader({
           />
         </div>
       )}
-      <div className="flex min-w-0 flex-wrap items-start gap-[var(--space-standard)] @lg/page-header:gap-[var(--space-relaxed)]">
-        {(identity || leading) && (
-          <div
-            className={cn("shrink-0", hasCover && identity && "relative -mt-[var(--space-section)]")}
-            data-record-identity=""
-          >
-            {identity ? (
-              <Avatar
-                name={title}
-                photoSrc={identity.imageSrc}
-                size="record"
-                shape={identity.kind === "person" ? "circle" : "square"}
-                fallbackIcon={
-                  identity.kind === "person"
-                    ? undefined
-                    : identity.kind === "deployment"
-                      ? "program"
-                      : identity.kind === "event"
-                        ? "calendar"
-                        : identity.kind === "study-group"
-                          ? "people"
-                          : identity.kind === "course"
-                            ? "class"
-                            : identity.kind
-                }
-                photoFit={identity.kind === "organization" ? "contain" : "cover"}
-              />
-            ) : (
-              leading
-            )}
-          </div>
-        )}
-        <div className="min-w-0 flex-1 basis-40 wrap-break-word">
-          {eyebrow && <span className="sr-only">{eyebrow}</span>}
-          <PageTitle
-            ref={titleRef}
-            id={titleId}
-            data-variant="record"
-            data-arrival-focus={focusOnMount ? "" : undefined}
-            tabIndex={focusOnMount ? -1 : undefined}
-          >
-            {title}
-          </PageTitle>
-          {subtitle && (
-            <Typography as="div" tone="muted" className="mt-[var(--space-compact)]">
-              {subtitle}
-            </Typography>
-          )}
-          {status && (
-            <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">
-              {status}
+      <HeaderRow
+        identity={
+          (identity || leading) && (
+            <div
+              className={cn("shrink-0", hasCover && identity && "relative -mt-[var(--space-section)]")
+              data-record-identity=""
+            >
+              {identity ? (
+                <Avatar
+                  name={title}
+                  photoSrc={identity.imageSrc}
+                  size="record"
+                  shape={identity.kind === "person" ? "circle" : "square"}
+                  fallbackIcon={
+                    identity.kind === "person"
+                      ? undefined
+                      : identity.kind === "deployment"
+                        ? "program"
+                        : identity.kind === "event"
+                          ? "calendar"
+                          : identity.kind === "study-group"
+                            ? "people"
+                            : identity.kind === "course"
+                              ? "class"
+                              : identity.kind
+                  }
+                  photoFit={identity.kind === "organization" ? "contain" : "cover"}
+                />
+              ) : (
+                leading
+              )}
             </div>
           )}
-          {!!metadata?.length && (
-            <dl className="mt-[var(--space-standard)] flex min-w-0 flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
-              {metadata.map((fact, index) => (
-                <div key={fact.id ?? index} className="min-w-0">
-                  <dt className="v7-type" data-type="caption" data-tone="muted">
-                    {fact.label}
-                  </dt>
-                  <dd className="v7-type mt-0.5 wrap-break-word" data-type="body">
-                    {fact.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-        <HeaderActions label={strings.records.actions}>{actions}</HeaderActions>
-      </div>
+        }
+        actions={<HeaderActions label={strings.records.actions}>{actions}</HeaderActions>}
+      >
+        {eyebrow && <span className="sr-only">{eyebrow}</span>}
+        <PageTitle
+          ref={titleRef}
+          id={titleId}
+          data-variant="record"
+          data-arrival-focus={focusOnMount ? "" : undefined}
+          tabIndex={focusOnMount ? -1 : undefined}
+        >
+          {title}
+        </PageTitle>
+        {subtitle && (
+          <Typography as="div" tone="muted" className="mt-[var(--space-compact)]">
+            {subtitle}
+          </Typography>
+        )}
+        {status && (
+          <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">
+            {status}
+          </div>
+        )}
+        {!!metadata?.length && (
+          <dl className="mt-[var(--space-standard)] flex min-w-0 flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
+            {metadata.map((fact, index) => (
+              <div key={fact.id ?? index} className="min-w-0">
+                <dt className="v7-type" data-type="caption" data-tone="muted">
+                  {fact.label}
+                </dt>
+                <dd className="v7-type mt-0.5 wrap-break-word" data-type="body">
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </HeaderRow>
       {!!summary?.length && (
         <div className="mt-[var(--space-standard)] sm:mt-[var(--space-relaxed)]">
           <CardCollection arrangement="fill" size="sm" label="Profile summary">
