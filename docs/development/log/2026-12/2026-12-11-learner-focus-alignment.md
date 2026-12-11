@@ -1,0 +1,3 @@
+# Learner focus alignment — 2026-12-11
+
+Owner requested aligned vertical bounds and class header imagery. Replaced nested focus/agenda geometry with one shared DashboardLayout row, responsive natural-height tracks and compact ActivityHeroFrame cover support. Demo projections now consume the same class brand as the class detail header. Added fictional community-health and pilot digital-skills banner assets where no banner was configured, shared across the class and dashboard. No consumer styling overrides or new design components. Updated browser geometry and cover assertions; execution and deployed review are deferred, not claimed. Source implementation 5cf29796d12c8118bc669c7044310afce5724be2.

@@ -41,12 +41,14 @@ export async function verifyIntelligence(page, origin, verifySurface) {
       await grid.waitFor();
       const primary = grid.locator("[data-dashboard-primary]");
       const rail = grid.locator("[data-dashboard-rail]");
-      await rail.waitFor();
+      const learnerHome = ["/", "/adult", "/older-adult"].includes(path);
+      if (!learnerHome || path === "/") await rail.waitFor();
       const original = page.viewportSize();
       await page.setViewportSize({ width: 1920, height: 1080 });
       const desktop = await grid.evaluate((element) => {
         const main = element.querySelector("[data-dashboard-primary]").getBoundingClientRect();
-        const side = element.querySelector("[data-dashboard-rail]").getBoundingClientRect();
+        const side = element.querySelector("[data-dashboard-rail]")?.getBoundingClientRect();
+        if (!side) return null;
         return {
           main: main.width,
           side: side.width,
@@ -54,11 +56,13 @@ export async function verifyIntelligence(page, origin, verifySurface) {
           separate: side.left >= main.right,
         };
       });
-      assert.ok(desktop.aligned && desktop.separate, path + " desktop columns");
-      assert.ok(
-        desktop.main / (desktop.main + desktop.side) >= 0.65 && desktop.main / (desktop.main + desktop.side) <= 0.76,
-        path + " primary width",
-      );
+      if (desktop) {
+        assert.ok(desktop.aligned && desktop.separate, path + " desktop columns");
+        assert.ok(
+          desktop.main / (desktop.main + desktop.side) >= 0.65 && desktop.main / (desktop.main + desktop.side) <= 0.76,
+          path + " primary width",
+        );
+      }
       if (
         ["/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(
           path,
@@ -71,13 +75,24 @@ export async function verifyIntelligence(page, origin, verifySurface) {
         );
       }
       if (path === "/teaching") await primary.locator("[data-teaching-session-hero]").waitFor();
-      if (["/", "/adult", "/older-adult"].includes(path)) {
-        await primary.locator("[data-learner-resume-hero]").waitFor();
-        const focus = await primary.locator("[data-dashboard-focus]").evaluate((element) => {
-          const [now, next] = [...element.children].map((child) => child.getBoundingClientRect());
-          return { ratio: now.width / (now.width + next.width), aligned: Math.abs(now.top - next.top) < 2 };
+      if (learnerHome) {
+        const row = grid.locator("[data-dashboard-focus]");
+        await row.locator("[data-learner-resume-hero]").waitFor();
+        const focus = await row.evaluate((element) => {
+          const [now, next, agenda] = [...element.children].map((child) => child.getBoundingClientRect());
+          const total = now.width + next.width + agenda.width;
+          return {
+            ratios: [now.width / total, next.width / total, agenda.width / total],
+            aligned: [next, agenda].every(
+              (panel) => Math.abs(now.top - panel.top) < 2 && Math.abs(now.bottom - panel.bottom) < 2,
+            ),
+          };
         });
-        assert.ok(focus.aligned && Math.abs(focus.ratio - 2 / 3) < 0.03, path + " Now and Up next columns");
+        assert.ok(focus.aligned, path + " focus row equal heights");
+        assert.ok(
+          focus.ratios.every((ratio, index) => Math.abs(ratio - [0.5, 0.25, 0.25][index]) < 0.03),
+          path + " focus row 50/25/25",
+        );
       }
       if (path === "/teaching") {
         await page.setViewportSize({ width: 390, height: 844 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { examplePortrait } from "./fixtures/example-record-images";
+import { exampleCommunityHealthCover, examplePortrait } from "./fixtures/example-record-images";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
@@ -240,6 +240,7 @@ export const DirectResume: Story = {
       classes={[]}
       resume={{
         id: "health",
+        coverImageSrc: exampleCommunityHealthCover,
         title: "Community Health Education",
         description: "Community health learning",
         organization: "Community University",
@@ -262,5 +263,9 @@ export const DirectResume: Story = {
     await expect(hero.getByText("2 activities remaining")).toBeVisible();
     await expect(hero.getByRole("link", { name: "Riley James" })).toHaveAttribute("href", "#faculty");
     await expect(hero.getByText("RJ", { exact: true })).toBeVisible();
+    await expect(canvasElement.querySelector("[data-activity-hero-cover]")).toHaveAttribute(
+      "src",
+      exampleCommunityHealthCover,
+    );
   },
 };

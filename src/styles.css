@@ -1035,9 +1035,6 @@ body {
   [data-activity-hero-primary] {
     padding: 2rem;
   }
-  [data-activity-hero][data-activity-density="compact"] [data-activity-hero-primary] {
-    padding: var(--space-standard);
-  }
   [data-activity-hero-context] {
     padding: 1.5rem;
     border-block-start: 0;
