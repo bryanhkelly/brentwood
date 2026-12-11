@@ -13,6 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 const teacher: PersonProfileData = {
   name: "Jordan Williams",
+  photoSrc: examplePortrait,
   subtitle: "Instructor · Central Learning Center",
   biography: "Jordan helps learners develop practical digital skills and confidence using technology.",
   expertise: ["Digital literacy", "Responsible AI", "Adult learning"],
@@ -46,6 +47,10 @@ export const Instructor: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Jordan Williams");
+    const header = canvas.getByRole("heading", { level: 1 }).closest("header")!;
+    await expect(header).toHaveAttribute("data-record-kind", "person");
+    await expect(header.querySelector("[data-record-identity] img")).toBeVisible();
+    await expect(header.querySelector("[data-record-cover]")).toBeNull();
     await userEvent.click(canvas.getByRole("tab", { name: "Classes" }));
     await expect(canvas.getByText("AI & Digital Skills")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Edit profile" })).not.toBeInTheDocument();

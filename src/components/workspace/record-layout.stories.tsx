@@ -325,6 +325,7 @@ export const BrandedClassProfile: Story = {
         breadcrumbs={<BackNavigation onBack={() => {}} />}
         presentation="profile"
         coverImageSrc={exampleSiteArtwork}
+        brandAccent="#24495a"
         coverFocalPoint={{ x: 65, y: 35 }}
         coverEditorial="Build everyday wellness habits."
         identity={{ kind: "class", imageSrc: exampleClassArtwork }}
@@ -358,6 +359,9 @@ export const BrandedClassProfile: Story = {
     await expect(cover).toBeVisible();
     await expect(cover).toHaveAttribute("alt", "");
     await expect(cover.style.objectPosition).toBe("65% 35%");
+    const accent = header.querySelector<HTMLElement>("[data-record-brand-accent]")!;
+    await expect(accent).toHaveAttribute("aria-hidden", "true");
+    await expect(accent.style.backgroundColor).toBe("rgb(36, 73, 90)");
     await expect(canvas.getByText("Build everyday wellness habits.")).toBeVisible();
     await expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth + 1);
     const actions = canvas.getByRole("group", { name: "Record actions" });

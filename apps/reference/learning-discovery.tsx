@@ -565,6 +565,7 @@ export function PublicLearningDetails({
               coverImageSrc={brand.coverImageSrc}
               coverImageFit={brand.coverImageFit}
               coverEditorial={editorial?.headline}
+              actions={actions ?? <ShareLearning id={offering.id} />}
               subtitle={
                 <>
                   By <RecordAttribution {...attribution.provider} />
@@ -655,8 +656,6 @@ export function PublicLearningDetails({
                 <ActionFooter layout="inline" mobilePersistent>
                   {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
                 </ActionFooter>
-                <Inline>{actions ?? <ShareLearning id={offering.id} />}</Inline>
-                <Typography as="p" variant="caption" tone="muted"></Typography>
               </Stack>
             </Panel>
           }
@@ -1276,7 +1275,12 @@ export function PublicEventDetails({
                   event.type
                 )
               }
-              metadata={[{ label: "Event type", value: event.type }]}
+              metadata={[
+                { label: "Event type", value: event.type },
+                { label: "Date", value: communityDateLabel(event.date, "long") },
+                { label: "Time", value: communityTimeRange(event.start, event.end) },
+                { label: "Venue", value: event.location },
+              ]}
             />
           }
           main={

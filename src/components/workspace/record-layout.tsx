@@ -51,6 +51,7 @@ export function RecordHeader({
   coverImageFit = "cover",
   coverFocalPoint,
   coverEditorial,
+  brandAccent,
 }: {
   eyebrow?: string;
   title: string;
@@ -76,12 +77,18 @@ export function RecordHeader({
   coverFocalPoint?: { x: number; y: number };
   /** Optional editorial copy, distinct from the entity title. */
   coverEditorial?: string;
+  /** Optional authorized decorative sRGB accent; never applied to text, actions or statuses. */
+  brandAccent?: string;
 }) {
   const { strings } = useBrentwood();
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const [failedCoverSrc, setFailedCoverSrc] = React.useState<string>();
   const hasCover = presentation === "profile" && !!coverImageSrc && failedCoverSrc !== coverImageSrc;
   const editorial = presentation === "profile" && coverEditorial?.trim() !== title.trim() ? coverEditorial : undefined;
+  const personal = identity?.kind === "person";
+  const institutional = identity?.kind === "organization" || identity?.kind === "site";
+  const accent =
+    presentation === "profile" && brandAccent && /^#[0-9a-f]{6}$/i.test(brandAccent) ? brandAccent : undefined;
   const focal = (value: number) => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50);
   const objectPosition = coverFocalPoint && `${focal(coverFocalPoint.x)}% ${focal(coverFocalPoint.y)}%`;
   React.useEffect(() => {
@@ -90,6 +97,7 @@ export function RecordHeader({
   return (
     <header
       data-record-presentation={presentation}
+      data-record-kind={identity?.kind}
       className={cn(
         "@container/page-header min-w-0 border-b border-border pb-[var(--space-standard)]",
         presentation === "profile" && "border bg-card p-[var(--space-standard)] sm:p-[var(--space-relaxed)]",
@@ -97,6 +105,14 @@ export function RecordHeader({
       )}
     >
       <HeaderNavigation>{breadcrumbs}</HeaderNavigation>
+      {accent && (
+        <div
+          aria-hidden="true"
+          data-record-brand-accent=""
+          className="mb-[var(--space-compact)] h-1 w-full"
+          style={{ backgroundColor: accent }}
+        />
+      )}
       {hasCover && (
         <div
           data-record-cover=""
@@ -109,7 +125,8 @@ export function RecordHeader({
             onError={() => setFailedCoverSrc(coverImageSrc)}
             style={objectPosition ? { objectPosition } : undefined}
             className={cn(
-              "col-start-1 row-start-1 block h-28 w-full @lg/page-header:h-44 @3xl/page-header:h-52",
+              "col-start-1 row-start-1 block h-28 w-full",
+              personal ? "@lg/page-header:h-36" : "@lg/page-header:h-44 @3xl/page-header:h-52",
               coverImageFit === "contain" ? "object-contain" : "object-cover",
             )}
           />
@@ -136,8 +153,8 @@ export function RecordHeader({
                 <Avatar
                   name={title}
                   photoSrc={identity.imageSrc}
-                  size="record"
-                  shape={identity.kind === "person" ? "circle" : "square"}
+                  size={presentation === "profile" && (personal || institutional) ? "record" : "profile"}
+                  shape={personal ? "circle" : "square"}
                   fallbackIcon={
                     identity.kind === "person"
                       ? undefined
