@@ -181,7 +181,6 @@ export function WebsiteBrandPage({
       <PageHeader
         titleId={titleId}
         title="Website & Brand"
-        eyebrow="Launch Studio"
         subtitle="Edit local identity and content, review a saved revision, then publish it independently of enrollment."
         actions={
           onReturn && (

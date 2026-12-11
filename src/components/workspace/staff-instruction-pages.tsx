@@ -205,7 +205,6 @@ export function AttendancePage({
       <PageHeader
         title="Official daily attendance"
         titleId={titleId}
-        eyebrow="Student records"
         subtitle={context}
         actions={ready ? actions : undefined}
       />
@@ -356,7 +355,7 @@ export function AssessmentScoringPage({
   const detailRef = useRef<HTMLDivElement>(null);
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
-      <PageHeader title="Assessment scoring" titleId={titleId} eyebrow="Instruction" subtitle={context} />
+      <PageHeader title="Assessment scoring" titleId={titleId} subtitle={context} />
       <Stack gap="relaxed" className="mt-6">
         {state.kind === "restricted" ? (
           <Notice tone="attention">{state.message}</Notice>

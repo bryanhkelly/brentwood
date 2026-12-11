@@ -51,7 +51,6 @@ export function InstitutionalPurchasingPage({
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Marketplace"
         title={organization ? "Curriculum procurement" : "Purchase learning"}
         subtitle={subtitle}
       />
@@ -199,7 +198,7 @@ export function OrganizationInvoicePage({
   const settled = state === "settled" || state === "refundPending";
   return (
     <PageFrame>
-      <PageHeader eyebrow="Billing" title={title} subtitle={subtitle} />
+      <PageHeader title={title} subtitle={subtitle} />
       <Grid>
         <Panel title="Invoice details">
           <RecordFacts

@@ -239,7 +239,6 @@ export function LaunchWorkspacePage({
       <PageHeader
         titleId={titleId}
         title="Launch Studio"
-        eyebrow="Site operations"
         subtitle="Establish your site, introduce your programs, prepare to deliver and open enrollment."
         actions={
           <StatusBadge tone={enrollment ? "success" : "neutral"}>

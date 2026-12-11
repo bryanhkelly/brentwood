@@ -222,7 +222,6 @@ export function EnrollmentOperationsPage(props: EnrollmentOperationsPageProps) {
     <PageFrame id="main-content" width="wide" aria-labelledby={id}>
       <PageHeader
         titleId={id}
-        eyebrow="Enrollment operations"
         title="Admissions and enrollment"
         subtitle={props.context}
         actions={state.kind === "ready" ? props.actions : undefined}
@@ -317,7 +316,6 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
       {state.kind === "ready" ? (
         <RecordHeader
           titleId={id}
-          eyebrow="Class registration"
           title={state.data.title}
           subtitle={state.data.subtitle}
           identity={{ kind: "class", imageSrc: state.data.imageSrc }}

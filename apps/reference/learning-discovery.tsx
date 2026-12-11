@@ -564,6 +564,7 @@ export function PublicLearningDetails({
               coverImageSrc={brand.coverImageSrc}
               coverImageFit={brand.coverImageFit}
               brandAccent={brand.brandAccent}
+              brandAccent={brand.brandAccent}
               coverEditorial={editorial?.headline}
               actions={actions ?? <ShareLearning id={offering.id} />}
               subtitle={

@@ -541,7 +541,7 @@ export function FacilitatorSessionPage({
   const titleId = useId();
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
-      <PageHeader titleId={titleId} title={title} eyebrow="Classroom Connect" subtitle={subtitle} actions={actions} />
+      <PageHeader titleId={titleId} title={title} subtitle={subtitle} actions={actions} />
       <Stack gap="section">
         {feedback}
         <Grid columns={2}>
@@ -588,7 +588,6 @@ export function ClassroomDisplayPage({
       <PageHeader
         titleId={titleId}
         title="Classroom display"
-        eyebrow="Classroom Connect"
         subtitle={subtitle}
         actions={
           <Inline>
@@ -667,7 +666,6 @@ export function ClassroomConnectPage({ title, connection, response, onOpenClass 
     <PageFrame width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        eyebrow="Classroom Connect"
         title="Classroom Connect"
         subtitle={title}
         actions={

@@ -60,7 +60,6 @@ function AssistantExamplePage({
       <PageHeader
         titleId={titleId}
         title={title}
-        eyebrow="Assistant"
         subtitle="Review supplied evidence and proposed actions. Decisions and execution are separate."
       />
       <Stack gap="relaxed" className="mt-[var(--space-relaxed)]">

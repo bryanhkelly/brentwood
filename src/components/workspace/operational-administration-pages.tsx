@@ -112,7 +112,6 @@ export function ProfessionalServicesPage({
       <PageHeader
         titleId={titleId}
         title="Professional services"
-        eyebrow="Provider engagement"
         subtitle={subtitle}
         actions={actions}
       />
@@ -465,7 +464,6 @@ export function PlatformAccountsPage({
       <PageHeader
         titleId={titleId}
         title="Organization administration"
-        eyebrow="Platform governance"
         subtitle={subtitle}
       />
       <DashboardLayout

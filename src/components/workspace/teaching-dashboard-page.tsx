@@ -88,7 +88,6 @@ export function TeachingDashboardPage({
       <PageHeader
         titleId={titleId}
         appearance={welcome ? "dashboard" : "standard"}
-        eyebrow={welcome?.context}
         title={welcome?.title ?? (facilitator ? "Facilitator command center" : "Teaching command center")}
         subtitle={subtitle}
         actions={profileAction}

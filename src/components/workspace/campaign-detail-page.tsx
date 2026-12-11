@@ -88,7 +88,6 @@ export function CampaignDetailPage({
       <PageHeader
         titleId={titleId}
         title="Campaign operations"
-        eyebrow="Communications"
         subtitle="Scheduling freezes the audience, content, sender and delivery window."
         actions={
           <Inline>
@@ -320,7 +319,6 @@ export function CampaignsPage({ rows, query, onQueryChange, onOpen, onCreate }: 
       <PageHeader
         titleId={titleId}
         title="Campaigns"
-        eyebrow="Communications"
         subtitle="Manage drafts, scheduled campaigns and recorded delivery results."
         actions={<Button onClick={onCreate}>Create campaign</Button>}
       />

@@ -260,7 +260,6 @@ export function LearnerDashboardPage({
       <PageHeader
         titleId={titleId}
         appearance={welcome ? "dashboard" : "standard"}
-        eyebrow={welcome?.context}
         title={welcome?.title ?? "Your learning"}
         subtitle="Make progress at your pace. Find your next step and stay connected."
       />

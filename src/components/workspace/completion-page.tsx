@@ -74,7 +74,6 @@ export function CompletionPage({
       <PageHeader
         titleId={titleId}
         title="Completion and credentials"
-        eyebrow="Registrar"
         subtitle="Review original participation evidence, record decisions and issue separate achievements."
         actions={
           <Button variant="outline" onClick={onOpenWallet}>
