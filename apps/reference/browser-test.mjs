@@ -762,9 +762,8 @@ try {
       signedIn: true,
       run: async () => {
         await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
-        await page.getByRole("heading", { name: "Your next steps" }).waitFor();
-        const learnerTasks = page.getByRole("main").getByRole("heading", { name: "Your next steps" });
-        await learnerTasks.waitFor();
+        await page.getByRole("region", { name: "Up next" }).waitFor();
+        assert.equal(await page.getByText("No tasks to show.", { exact: true }).count(), 0);
         await page.getByRole("heading", { name: "Awaiting feedback" }).waitFor();
         assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
         await page.getByRole("region", { name: "Your agenda" }).waitFor();

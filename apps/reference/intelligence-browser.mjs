@@ -60,7 +60,7 @@ export async function verifyIntelligence(page, origin, verifySurface) {
         path + " primary width",
       );
       if (
-        ["/", "/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(
+        ["/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(
           path,
         )
       ) {
@@ -71,7 +71,14 @@ export async function verifyIntelligence(page, origin, verifySurface) {
         );
       }
       if (path === "/teaching") await primary.locator("[data-teaching-session-hero]").waitFor();
-      if (["/", "/adult", "/older-adult"].includes(path)) await primary.locator("[data-learner-resume-hero]").waitFor();
+      if (["/", "/adult", "/older-adult"].includes(path)) {
+        await primary.locator("[data-learner-resume-hero]").waitFor();
+        const focus = await primary.locator("[data-dashboard-focus]").evaluate((element) => {
+          const [now, next] = [...element.children].map((child) => child.getBoundingClientRect());
+          return { ratio: now.width / (now.width + next.width), aligned: Math.abs(now.top - next.top) < 2 };
+        });
+        assert.ok(focus.aligned && Math.abs(focus.ratio - 2 / 3) < 0.03, path + " Now and Up next columns");
+      }
       if (path === "/teaching") {
         await page.setViewportSize({ width: 390, height: 844 });
         const stacked = await grid.evaluate((element) => {

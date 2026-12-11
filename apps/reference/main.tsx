@@ -1655,8 +1655,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           progress: undefined,
         }
       : studentResume;
+  const agendaDate = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(notificationClock));
   const agendaAssignmentIds = new Set(
-    learnerAgendaEntries(state, "dashboard").flatMap((entry) => (entry.assignmentId ? [entry.assignmentId] : [])),
+    learnerAgendaEntries(state, "dashboard", agendaDate).flatMap((entry) =>
+      entry.assignmentId ? [entry.assignmentId] : [],
+    ),
   );
   function updateClassroomProjection(classroom: PilotState["classroom"]) {
     const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
@@ -1859,7 +1867,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         contextRail={
           <>
-            <AdultLearningRail section="schedule" state={state} persona={activeRole} onToggle={toggleSaved} />
+            <AdultLearningRail
+              section="schedule"
+              state={state}
+              persona={activeRole}
+              onToggle={toggleSaved}
+              asOfDate={agendaDate}
+            />
             <DashboardPanel
               title="Recent announcements"
               action={<Link href={"#" + routes.notifications.path}>View all</Link>}
@@ -2078,7 +2092,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             internal={internalShare}
           />
         }
-        contextRail={<AdultLearningRail section="schedule" state={state} persona={activeRole} onToggle={toggleSaved} />}
+        contextRail={
+          <AdultLearningRail
+            section="schedule"
+            state={state}
+            persona={activeRole}
+            onToggle={toggleSaved}
+            asOfDate={agendaDate}
+          />
+        }
         onOpen={(id) => navigate(personalLearningPath(id))}
       />
     );

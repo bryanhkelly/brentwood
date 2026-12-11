@@ -34,11 +34,11 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 const shortDate = (date: string) => dateFormat.format(new Date(date + "T12:00:00Z"));
 
 /** Shared reference projection for the learner agenda and task-queue deduplication. */
-export function learnerAgendaEntries(state: PilotState, persona: Persona) {
+export function learnerAgendaEntries(state: PilotState, persona: Persona, asOfDate = referenceDate) {
   return projectCalendar(state, persona)
     .filter(
       (entry) =>
-        entry.date >= referenceDate &&
+        entry.date >= asOfDate &&
         !entry.cancelled &&
         !entry.title.endsWith(" (Declined)") &&
         (entry.blocksTime === true ||
@@ -60,17 +60,19 @@ export function AdultLearningRail({
   onToggle,
   internal,
   section,
+  asOfDate,
 }: {
   state: PilotState;
   persona: Persona;
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
   section: "schedule" | "discovery";
+  asOfDate?: string;
 }) {
   const placements = persona === "dashboard" ? state.ecosystem : (state.personalLearning[persona] ?? {});
   const profile = state.participantIntelligence[persona];
   const saved = state.savedLearning?.[persona] ?? [];
-  const scheduled = learnerAgendaEntries(state, persona).map((entry) => ({
+  const scheduled = learnerAgendaEntries(state, persona, asOfDate).map((entry) => ({
     id: entry.id,
     title: entry.title.replace(/ \(Registered\)$/, ""),
     time: shortDate(entry.date) + " · " + entry.timeLabel,
