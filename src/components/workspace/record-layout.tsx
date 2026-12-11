@@ -49,6 +49,8 @@ export function RecordHeader({
   presentation = "compact",
   coverImageSrc,
   coverImageFit = "cover",
+  coverFocalPoint,
+  coverEditorial,
 }: {
   eyebrow?: string;
   title: string;
@@ -70,11 +72,18 @@ export function RecordHeader({
   /** Decorative, authorized entity artwork. No image is fabricated when absent. */
   coverImageSrc?: string;
   coverImageFit?: "cover" | "contain";
+  /** Image-space percentages supplied by the authorized asset projection. */
+  coverFocalPoint?: { x: number; y: number };
+  /** Optional editorial copy, distinct from the entity title. */
+  coverEditorial?: string;
 }) {
   const { strings } = useBrentwood();
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const [failedCoverSrc, setFailedCoverSrc] = React.useState<string>();
   const hasCover = presentation === "profile" && !!coverImageSrc && failedCoverSrc !== coverImageSrc;
+  const editorial = presentation === "profile" && coverEditorial?.trim() !== title.trim() ? coverEditorial : undefined;
+  const focal = (value: number) => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50);
+  const objectPosition = coverFocalPoint && `${focal(coverFocalPoint.x)}% ${focal(coverFocalPoint.y)}%`;
   React.useEffect(() => {
     if (focusOnMount) titleRef.current?.focus({ preventScroll: true });
   }, [focusOnMount, title]);
@@ -89,24 +98,38 @@ export function RecordHeader({
     >
       <HeaderNavigation>{breadcrumbs}</HeaderNavigation>
       {hasCover && (
-        <div data-record-cover="" className="mb-[var(--space-standard)] overflow-hidden border border-border bg-muted">
+        <div
+          data-record-cover=""
+          className="mb-[var(--space-standard)] grid min-w-0 overflow-hidden border border-border bg-muted"
+        >
           <img
             key={coverImageSrc}
             src={coverImageSrc}
             alt=""
             onError={() => setFailedCoverSrc(coverImageSrc)}
+            style={objectPosition ? { objectPosition } : undefined}
             className={cn(
-              "block h-28 w-full @lg/page-header:h-44 @3xl/page-header:h-52",
+              "col-start-1 row-start-1 block h-28 w-full @lg/page-header:h-44 @3xl/page-header:h-52",
               coverImageFit === "contain" ? "object-contain" : "object-cover",
             )}
           />
+          {editorial && (
+            <div
+              data-record-editorial=""
+              className="col-start-1 min-w-0 bg-card p-[var(--space-standard)] @lg/page-header:row-start-1 @lg/page-header:mb-[var(--space-standard)] @lg/page-header:me-[var(--space-standard)] @lg/page-header:max-w-[60%] @lg/page-header:self-end @lg/page-header:justify-self-end"
+            >
+              <Typography as="div" variant="section" className="wrap-break-word">
+                {editorial}
+              </Typography>
+            </div>
+          )}
         </div>
       )}
       <HeaderRow
         identity={
           (identity || leading) && (
             <div
-              className={cn("shrink-0", hasCover && identity && "relative -mt-[var(--space-section)]")
+              className={cn("shrink-0", hasCover && !editorial && identity && "relative -mt-[var(--space-section)]")
               data-record-identity=""
             >
               {identity ? (
@@ -151,6 +174,11 @@ export function RecordHeader({
         {subtitle && (
           <Typography as="div" tone="muted" className="mt-[var(--space-compact)]">
             {subtitle}
+          </Typography>
+        )}
+        {!hasCover && editorial && (
+          <Typography as="div" variant="reading" className="mt-[var(--space-compact)] wrap-break-word">
+            {editorial}
           </Typography>
         )}
         {status && (

@@ -25,6 +25,8 @@ type RecordIdentity = {
   imageSrc?: string;
   coverImageSrc?: string;
   coverImageFit?: "cover" | "contain";
+  coverFocalPoint?: { x: number; y: number };
+  coverEditorial?: string;
   headerMetadata?: readonly RecordFact[];
   summary?: readonly { id: string; label: string; value: string; detail?: string }[];
   status?: { label: string; tone: StatusTone };
@@ -240,6 +242,8 @@ function AdministrativeRecord<T extends RecordIdentity>({
               presentation={identityKind === "deployment" || identityKind === "class" ? "compact" : "profile"}
               coverImageSrc={state.record.coverImageSrc}
               coverImageFit={state.record.coverImageFit}
+              coverFocalPoint={state.record.coverFocalPoint}
+              coverEditorial={state.record.coverEditorial}
               metadata={state.record.headerMetadata}
               summary={state.record.summary}
               status={

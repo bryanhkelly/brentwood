@@ -148,9 +148,13 @@ export function publicOfferingRelationships(id: string) {
 
 /** Illustrative public editorial copy, not operational enrollment rules. */
 const offeringEditorial: Readonly<
-  Record<string, { overview: string; audience: string; objectives: readonly string[]; preparation: string }>
+  Record<
+    string,
+    { headline?: string; overview: string; audience: string; objectives: readonly string[]; preparation: string }
+  >
 > = {
   "demo-shcu-digital": {
+    headline: "Build confidence with digital tools and AI",
     overview:
       "Explore everyday digital tools and the foundations of artificial intelligence through guided examples and practical application.",
     audience: "Adults exploring digital skills and introductory AI.",
@@ -172,6 +176,7 @@ const offeringEditorial: Readonly<
     preparation: "Bring general questions, not personal account numbers or financial documents.",
   },
   "demo-online-safety": {
+    headline: "Make safer choices online",
     overview: "Practice spotting suspicious messages and making safer choices when using everyday digital services.",
     audience: "Adults who want to build confidence with online safety.",
     objectives: [
@@ -181,6 +186,7 @@ const offeringEditorial: Readonly<
     preparation: "Use fictional examples; do not bring passwords or private messages.",
   },
   "demo-technology": {
+    headline: "Make everyday technology work for you",
     overview: "Build everyday digital confidence through six introductory sessions and guided practice.",
     audience: "Older adults interested in using technology for everyday tasks.",
     objectives: ["Practice common device, internet and email tasks.", "Explore video calls and safer online habits."],

@@ -564,6 +564,7 @@ export function PublicLearningDetails({
               breadcrumbs={onReturn && <BackNavigation onBack={onReturn} />}
               coverImageSrc={brand.coverImageSrc}
               coverImageFit={brand.coverImageFit}
+              coverEditorial={editorial?.headline}
               subtitle={
                 <>
                   By <RecordAttribution {...attribution.provider} />

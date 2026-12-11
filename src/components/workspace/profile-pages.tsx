@@ -18,6 +18,8 @@ export type PersonProfileData = {
   subtitle: string;
   photoSrc?: string;
   coverImageSrc?: string;
+  coverFocalPoint?: { x: number; y: number };
+  coverEditorial?: string;
   headerMetadata?: readonly RecordFact[];
   status?: { label: string; tone: StatusTone };
   facts?: readonly RecordFact[];
@@ -222,6 +224,8 @@ export function PersonProfilePage({
             identity={{ kind: "person", imageSrc: profile.photoSrc }}
             presentation="profile"
             coverImageSrc={profile.coverImageSrc}
+            coverFocalPoint={profile.coverFocalPoint}
+            coverEditorial={profile.coverEditorial}
             metadata={profile.headerMetadata}
             summary={profile.summary}
             status={profile.status && <StatusBadge tone={profile.status.tone}>{profile.status.label}</StatusBadge>}

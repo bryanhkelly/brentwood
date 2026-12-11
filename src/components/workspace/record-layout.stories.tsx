@@ -325,6 +325,8 @@ export const BrandedClassProfile: Story = {
         breadcrumbs={<BackNavigation onBack={() => {}} />}
         presentation="profile"
         coverImageSrc={exampleSiteArtwork}
+        coverFocalPoint={{ x: 65, y: 35 }}
+        coverEditorial="Build everyday wellness habits."
         identity={{ kind: "class", imageSrc: exampleClassArtwork }}
         subtitle={
           <>
@@ -355,6 +357,8 @@ export const BrandedClassProfile: Story = {
     const cover = header.querySelector<HTMLImageElement>("[data-record-cover] img")!;
     await expect(cover).toBeVisible();
     await expect(cover).toHaveAttribute("alt", "");
+    await expect(cover.style.objectPosition).toBe("65% 35%");
+    await expect(canvas.getByText("Build everyday wellness habits.")).toBeVisible();
     await expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth + 1);
     const actions = canvas.getByRole("group", { name: "Record actions" });
     await expect(actions).toContainElement(canvas.getByRole("button", { name: "Register" }));
@@ -362,6 +366,7 @@ export const BrandedClassProfile: Story = {
     // An unavailable decorative cover must not leave a broken image or hide identity/actions.
     await fireEvent.error(cover);
     await expect(header.querySelector("[data-record-cover]")).toBeNull();
+    await expect(canvas.getByText("Build everyday wellness habits.")).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Wellness 101" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Register" })).toBeVisible();
   },
@@ -398,6 +403,27 @@ export const NarrowPageHeader: Story = {
     await expect(["flex-end", "end", "flow-end"]).toContain(getComputedStyle(actions).justifyContent);
     await canvas.getByRole("button", { name: "Create class" }).focus();
     await expect(canvas.getByRole("button", { name: "Create class" })).toHaveFocus();
+  },
+};
+
+export const FocusedPageHeader: Story = {
+  render: () => (
+    <div className="w-80 max-w-full bg-background">
+      <PageHeader
+        presentation="focused"
+        title="Introduction to artificial intelligence"
+        breadcrumbs={<BackNavigation onBack={() => {}} label="Class overview" />}
+        actions={<Button>Get help</Button>}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const heading = canvas.getByRole("heading", { level: 1 });
+    await expect(heading).toHaveAttribute("data-variant", "record");
+    await expect(heading.closest("header")).toHaveAttribute("data-header-presentation", "focused");
+    const back = canvas.getByRole("button", { name: "Class overview" });
+    await expect(back.closest("nav")).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Get help" })).toBeVisible();
   },
 };
 
