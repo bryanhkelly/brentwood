@@ -84,7 +84,6 @@ export function ReportExample() {
     <PageFrame width="wide" aria-labelledby="analysis-title">
       <PageHeader
         titleId="analysis-title"
-        eyebrow="Example reporting"
         title="Participation report"
         subtitle="Explore supplied evidence by reporting period and region."
       />

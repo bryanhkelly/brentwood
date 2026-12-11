@@ -134,7 +134,6 @@ function Institutional({ family }: { family: Family }) {
     <PageFrame width="dashboard">
       <PageHeader
         title={titles[family]}
-        eyebrow="Institutional intelligence"
         subtitle="Synthetic reporting reference; no production evidence or authorization is implied."
       />
       <Stack gap="section">

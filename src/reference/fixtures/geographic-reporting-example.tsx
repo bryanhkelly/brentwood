@@ -69,7 +69,6 @@ export function GeographicExample() {
       <PageHeader
         titleId="geo-title"
         title="Geographic opportunity intelligence"
-        eyebrow="Example national reporting"
         subtitle="Explore fictional market-level delivery evidence, not participant residence."
       />
       <Stack gap="relaxed">

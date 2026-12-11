@@ -363,7 +363,6 @@ function AccountSettingsExample() {
     >
       <PageFrame>
         <PageHeader
-          eyebrow="My account"
           title="Accessibility"
           subtitle="Personalize your learning experience."
           breadcrumbs={<AccountPageNavigation workspaceHref="#workspace" overviewHref="#account" />}

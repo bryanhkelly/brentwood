@@ -76,7 +76,6 @@ export function AccountLifecycle() {
       <PageHeader
         titleId="account-title"
         title={view === "recovery" ? "Recover account" : "Session expired"}
-        eyebrow="Account access"
         subtitle="Simulation only. No authentication provider or network connection is used."
       />
       <Stack gap="relaxed">

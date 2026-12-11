@@ -35,7 +35,6 @@ function Funding() {
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Funding administration"
         title="Community digital skills award"
         subtitle="Illustrative award, claim and disbursement records."
       />
@@ -146,7 +145,6 @@ function Benefits() {
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Sponsored learning"
         title="Learner benefit allocation"
         subtitle="Illustrative award and benefit ledger; quantities are independent of enrollment status."
       />
@@ -292,7 +290,6 @@ function Transactions() {
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Finance"
         title="Transaction history"
         subtitle="Illustrative payment and refund records in the authorized billing scope."
       />

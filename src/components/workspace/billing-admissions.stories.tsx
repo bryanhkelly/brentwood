@@ -67,7 +67,6 @@ function Admission() {
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Admissions"
         title="Community learning program"
         subtitle="Illustrative applicant journey; decisions and placement are supplied independently."
       />

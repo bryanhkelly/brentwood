@@ -57,7 +57,6 @@ function CollectionWorkspace() {
     <PeopleDirectoryPage
       width="wide"
       title="People directory"
-      eyebrow="Administration"
       subtitle="Manage people across your organization."
       actions={
         <Button onClick={() => setDraft({ id: "", name: "", team: "Instructor", status: "Active" })}>Add person</Button>

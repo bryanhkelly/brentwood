@@ -67,7 +67,6 @@ function Marketplace() {
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Marketplace"
         title="Explore learning"
         subtitle="Illustrative catalog, purchase, access and registration journey."
       />
@@ -261,7 +260,6 @@ function Subscription() {
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Organization billing"
         title="Subscription and license"
         subtitle="Illustrative organization subscription. Billing and effective access are separate."
       />
@@ -365,7 +363,6 @@ function Registrar() {
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Registrar"
         title="Class enrollment management"
         subtitle="Illustrative same-deployment transfer and withdrawal; historical records are retained."
       />

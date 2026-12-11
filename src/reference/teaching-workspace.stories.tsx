@@ -217,7 +217,6 @@ function DeliveryWorkspace({
       <PageHeader
         titleId="delivery-title"
         title={title}
-        eyebrow="Example class operations"
         subtitle="Digital information skills · Monday, December 7 · 9:00 AM Pacific"
         actions={
           <>

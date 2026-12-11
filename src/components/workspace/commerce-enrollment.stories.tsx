@@ -65,7 +65,6 @@ function Enrollment({ full = false, sponsored = false }: { full?: boolean; spons
   return (
     <PageFrame>
       <PageHeader
-        eyebrow="Registration"
         title="Digital skills workshop"
         subtitle="Illustrative noncredit registration. Scores and completion remain available."
       />

@@ -332,7 +332,6 @@ export function PublishedWebsiteExample({
       <PageHeader
         titleId="published-site-title"
         title={revision?.content.identity ?? "Website unavailable"}
-        eyebrow="Local published website preview"
         actions={
           <Button variant="outline" onClick={onReturn}>
             Return to Website & Brand

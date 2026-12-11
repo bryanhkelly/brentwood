@@ -66,7 +66,6 @@ function ReviewQueue() {
       <PageHeader
         titleId="queue-title"
         title="Application review"
-        eyebrow="Example operations"
         subtitle="Select a record, review the available information and record the review outcome."
       />
       <MasterDetailWorkspace

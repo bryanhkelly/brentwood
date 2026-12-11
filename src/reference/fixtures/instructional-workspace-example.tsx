@@ -76,7 +76,6 @@ export function LearningWorkspace({ recorded = false }: { recorded?: boolean }) 
     <PageFrame width="wide" aria-labelledby="class-title">
       <PageHeader
         titleId="class-title"
-        eyebrow="Example learning experience"
         title="Digital information skills"
         subtitle="Class information · Independent learning · Introductory program"
         actions={
