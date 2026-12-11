@@ -2510,6 +2510,48 @@ test("SHCU reports reconcile placements without including unrelated activity", (
   const changed = { ...state, ecosystem: { ...state.ecosystem, "demo-leadership": ["Leadership foundations"] } };
   assert.deepEqual(organizationReport(changed, "shcu"), report);
 });
+test("SHCU activity stays in its own scope and unavailable outcomes stay unavailable", () => {
+  const state = initialState();
+  const measures = (value: typeof state) =>
+    Object.fromEntries(organizationReport(value, "shcu")!.measures.map((row) => [row.id, row.value]));
+  const before = measures(state);
+  assert.equal(before["activity-completions"], 0);
+  assert.equal(before.attendance, null);
+  assert.equal(before.credentials, null);
+  const next = {
+    ...state,
+    personalLearning: {
+      ...state.personalLearning,
+      adult: {
+        ...state.personalLearning.adult,
+        "demo-shcu-digital": ["Digital foundations", "AI basics", "Practical application", "Review"],
+      },
+    },
+  };
+  const after = measures(next);
+  assert.equal(after.activities, 5);
+  assert.equal(after["activity-completions"], 1);
+  assert.equal(after["in-progress"], 1);
+  assert.equal(after.reach, before.reach);
+  // Finishing activities is not an official result.
+  assert.equal(after["official-completion"], null);
+  assert.equal(after.credentials, null);
+  assert.deepEqual(
+    organizationReport(state, "national-denomination"),
+    organizationReport(next, "national-denomination"),
+  );
+  assert.equal(resolveRoute("/executive/shcu").kind, "shcuExecutive");
+  assert.equal(resolveRoute("/personal-learning/classes/demo-shcu-digital").kind, "personalLearningClass");
+  assert.deepEqual(organizationReportLinks("shcu", true), []);
+});
+test("an executive cannot record participant goals or feedback", () => {
+  const state = initialState();
+  const profile = { ...emptyParticipantProfile(), goals: ["Digital confidence" as const], shareAggregate: true };
+  assert.equal(
+    saveParticipantProfile(state.participantIntelligence, state.personalLearning, "shcuExecutive", profile),
+    state.participantIntelligence,
+  );
+});
 test("participant evidence requires eligible completed placements, consent and group size", () => {
   const state = initialState();
   const profile = {
