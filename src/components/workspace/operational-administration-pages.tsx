@@ -109,12 +109,7 @@ export function ProfessionalServicesPage({
   const open = status !== "cancelled" && status !== "none";
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
-      <PageHeader
-        titleId={titleId}
-        title="Professional services"
-        subtitle={subtitle}
-        actions={actions}
-      />
+      <PageHeader titleId={titleId} title="Professional services" subtitle={subtitle} actions={actions} />
       <Stack gap="relaxed">
         {notice}
         <p role="status">Engagement status: {engagementLabel[status]}</p>
@@ -461,11 +456,7 @@ export function PlatformAccountsPage({
   const titleId = useId();
   return (
     <PageFrame width="dashboard" aria-labelledby={titleId}>
-      <PageHeader
-        titleId={titleId}
-        title="Organization administration"
-        subtitle={subtitle}
-      />
+      <PageHeader titleId={titleId} title="Organization administration" subtitle={subtitle} />
       <DashboardLayout
         tasks={homeTasks}
         primary={

@@ -50,10 +50,7 @@ export function InstitutionalPurchasingPage({
   const locked = state === "pending" || state === "settled" || state === "fulfilled";
   return (
     <PageFrame>
-      <PageHeader
-        title={organization ? "Curriculum procurement" : "Purchase learning"}
-        subtitle={subtitle}
-      />
+      <PageHeader title={organization ? "Curriculum procurement" : "Purchase learning"} subtitle={subtitle} />
       <Stack gap="section">
         <Grid>
           <Panel title="Offering">

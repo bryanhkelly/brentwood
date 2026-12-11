@@ -146,11 +146,7 @@ export function FundingWorkspacePage({
       aria-labelledby="institutional-title"
       className={document ? "v7-report-document" : undefined}
     >
-      <PageHeader
-        titleId="institutional-title"
-        title={title}
-        subtitle={context.definition}
-      />
+      <PageHeader titleId="institutional-title" title={title} subtitle={context.definition} />
       <Stack gap="relaxed">
         <div className="print:hidden">
           <Inline align="end">

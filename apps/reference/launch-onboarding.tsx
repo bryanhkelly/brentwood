@@ -108,11 +108,7 @@ export function LaunchOnboarding({
   }
   return (
     <PageFrame width="reading" aria-labelledby="audience-launch-title">
-      <PageHeader
-        titleId="audience-launch-title"
-        title={config.title}
-        subtitle={config.detail}
-      />
+      <PageHeader titleId="audience-launch-title" title={config.title} subtitle={config.detail} />
       <Stack gap="relaxed">
         <Notice>
           A draft or submitted preparation record does not grant access, approve qualifications or enroll a learner.

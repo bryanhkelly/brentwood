@@ -23,7 +23,11 @@ export function checkHeaderProps(source, file, addViolation) {
           if (!ts.isJsxAttribute(prop)) continue;
           if (prop.name.getText(source) === "eyebrow") {
             const line = source.getLineAndCharacterOfPosition(prop.getStart(source)).line + 1;
-            addViolation(file, tag, "Obsolete header eyebrow at line " + line + "; use meaningful subtitle or metadata");
+            addViolation(
+              file,
+              tag,
+              "Obsolete header eyebrow at line " + line + "; use meaningful subtitle or metadata",
+            );
           }
         }
       }
