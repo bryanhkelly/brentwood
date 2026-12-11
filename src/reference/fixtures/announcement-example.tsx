@@ -11,6 +11,7 @@ import {
   Select,
   Stack,
   StatusBadge,
+  useFormValidation,
 } from "../../index";
 
 const rows = [
@@ -58,6 +59,12 @@ export function AnnouncementExample({
     publishAt: "2026-12-07T09:00",
   });
   const [audience, setAudience] = useState("class");
+  const announcementCheck = useFormValidation([
+    ...(draft.title.trim() ? [] : [{ id: "class-announcement-title", label: "Title", message: "Enter a title." }]),
+    ...(draft.body.trim()
+      ? []
+      : [{ id: "class-announcement-body", label: "Announcement", message: "Enter the announcement text." }]),
+  ]);
   const item = rows.find((row) => row.id === selected);
   return (
     <>
@@ -91,6 +98,11 @@ export function AnnouncementExample({
             <AnnouncementFields
               value={draft}
               onChange={setDraft}
+              idPrefix="class-announcement"
+              errors={{
+                title: announcementCheck.error("class-announcement-title"),
+                body: announcementCheck.error("class-announcement-body"),
+              }}
               timezone="America/Los_Angeles"
               audience={
                 <Field label="Authorized audience">
@@ -101,9 +113,7 @@ export function AnnouncementExample({
                 </Field>
               }
             />
-            <Button onClick={() => setReview(true)} disabled={!draft.title.trim() || !draft.body.trim()}>
-              Review announcement
-            </Button>
+            <Button onClick={() => announcementCheck.check() && setReview(true)}>Review announcement</Button>
           </Stack>
         </Drawer>
       )}

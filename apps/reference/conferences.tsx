@@ -12,6 +12,7 @@ import {
   Stack,
   Textarea,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import {
   availableSlots,
@@ -37,6 +38,9 @@ export function ConferenceExperience({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("");
   const [note, setNote] = useState("");
+  const noteCheck = useFormValidation(
+    note.trim() ? [] : [{ id: "conference-note", label: "Conference note", message: "Enter a conference note." }],
+  );
   const [visibility, setVisibility] = useState<"staff_private" | "authorized_participants">("staff_private");
   const staff = persona === "teaching";
   const guardian = persona === "family";
@@ -138,8 +142,8 @@ export function ConferenceExperience({
               )}
               {booking.state === "booked" && staff && (
                 <>
-                  <Field label="Conference note">
-                    <Textarea value={note} onChange={(event) => setNote(event.target.value)} />
+                  <Field label="Conference note" required error={noteCheck.error("conference-note")}>
+                    <Textarea id="conference-note" value={note} onChange={(event) => setNote(event.target.value)} />
                   </Field>
                   <Field label="Note visibility">
                     <Select
@@ -155,21 +159,22 @@ export function ConferenceExperience({
                     </Select>
                   </Field>
                   <Button
-                    disabled={!note.trim()}
-                    onClick={() => update(prepareConference(state, booking.id, note, visibility))}
+                    onClick={() => noteCheck.check() && update(prepareConference(state, booking.id, note, visibility))}
                   >
                     Save preparation
                   </Button>
                   <Button
-                    disabled={!note.trim()}
-                    onClick={() => update(completeConference(state, booking.id, note, visibility, "held"))}
+                    onClick={() =>
+                      noteCheck.check() && update(completeConference(state, booking.id, note, visibility, "held"))
+                    }
                   >
                     Record held conference
                   </Button>
                   <Button
                     variant="outline"
-                    disabled={!note.trim()}
-                    onClick={() => update(completeConference(state, booking.id, note, visibility, "no_show"))}
+                    onClick={() =>
+                      noteCheck.check() && update(completeConference(state, booking.id, note, visibility, "no_show"))
+                    }
                   >
                     Record no show
                   </Button>

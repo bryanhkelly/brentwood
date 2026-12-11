@@ -115,12 +115,7 @@ export function AccountLifecycle() {
               />
             </Field>
             <Inline>
-              <Button
-                loading={recovery === "pending"}
-                loadingLabel="Requesting recovery"
-                disabled={!email.trim()}
-                onClick={submitRecovery}
-              >
+              <Button loading={recovery === "pending"} loadingLabel="Requesting recovery" onClick={submitRecovery}>
                 Send recovery link
               </Button>
               <Button variant="outline" onClick={() => setView("sign-in")}>

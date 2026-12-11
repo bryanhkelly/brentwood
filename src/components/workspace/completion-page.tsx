@@ -8,6 +8,7 @@ import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { Panel, StatusBadge } from "./workspace-panel";
+import { useFormValidation } from "./form";
 
 export type CompletionDecision = {
   id: number;
@@ -67,6 +68,18 @@ export function CompletionPage({
 }: CompletionPageProps) {
   const titleId = useId();
   const [reason, setReason] = useState("");
+  const correctionId = useId();
+  const correctionCheck = useFormValidation(
+    reason.trim().length < 10
+      ? [
+          {
+            id: correctionId,
+            label: "Correction reason",
+            message: "Use at least ten characters to explain why the decision must be voided.",
+          },
+        ]
+      : [],
+  );
   const current = decisions.at(-1);
   const complete = evidence.length > 0 && evidence.every((item) => item.complete);
   return (
@@ -173,9 +186,12 @@ export function CompletionPage({
             <Notice>Example independent review only. This does not grant production correction authority.</Notice>
             <Field
               label="Correction reason"
+              required
               description="At least ten characters documenting why the decision must be voided."
+              error={correctionCheck.error(correctionId)}
             >
               <Textarea
+                id={correctionId}
                 value={correction?.reason ?? reason}
                 disabled={!!correction}
                 maxLength={1000}
@@ -186,8 +202,8 @@ export function CompletionPage({
             <Inline>
               <Button
                 variant="outline"
-                disabled={current?.outcome !== "completed" || !!correction || reason.trim().length < 10}
-                onClick={() => onRequestCorrection(reason)}
+                disabled={current?.outcome !== "completed" || !!correction}
+                onClick={() => correctionCheck.check() && onRequestCorrection(reason)}
               >
                 Request evidence review
               </Button>

@@ -15,6 +15,7 @@ import {
   Stack,
   Textarea,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import {
   adoptAssessment,
@@ -63,6 +64,26 @@ export function AssessmentExperience({
   const [points, setPoints] = useState(state.score);
   const [reason, setReason] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const responseCheck = useFormValidation(
+    response.trim()
+      ? []
+      : [{ id: "assessment-response", label: "Assessment response", message: "Enter your response before saving." }],
+  );
+  const authoringCheck = useFormValidation([
+    ...(prompt.trim() ? [] : [{ id: "assessment-prompt", label: "Item prompt", message: "Enter the item prompt." }]),
+    ...(key.trim() ? [] : [{ id: "assessment-key", label: "Scoring key", message: "Enter the scoring key." }]),
+  ]);
+  const reasonCheck = useFormValidation(
+    reason.trim()
+      ? []
+      : [
+          {
+            id: "assessment-review-reason",
+            label: "Review reason",
+            message: "Enter a reason to return or reject the result.",
+          },
+        ],
+  );
   if (learner) {
     return (
       <PageFrame width="reading" id="main-content">
@@ -87,8 +108,9 @@ export function AssessmentExperience({
             <Panel title="Question 1 of 1">
               <Stack>
                 <Typography>{state.prompt}</Typography>
-                <Field label="Assessment response" required>
+                <Field label="Assessment response" required error={responseCheck.error("assessment-response")}>
                   <Textarea
+                    id="assessment-response"
                     maxLength={12000}
                     value={response}
                     onChange={(event) => drafts.write(responseKey, { response: event.target.value })}
@@ -96,8 +118,9 @@ export function AssessmentExperience({
                 </Field>
                 <DraftFeedback drafts={drafts} draftKey={responseKey} />
                 <Button
-                  disabled={!response.trim() || response.trim() === state.response || drafts.storageFailed}
+                  disabled={(!!response.trim() && response.trim() === state.response) || drafts.storageFailed}
                   onClick={() => {
+                    if (!responseCheck.check()) return;
                     const next = saveAssessmentResponse(state, state.responseRevision, response);
                     if (next !== state) update(next, responseKey);
                   }}
@@ -160,18 +183,24 @@ export function AssessmentExperience({
               />
               {state.stage === "none" && (
                 <>
-                  <Field label="Item prompt" required>
-                    <Textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} />
+                  <Field label="Item prompt" required error={authoringCheck.error("assessment-prompt")}>
+                    <Textarea
+                      id="assessment-prompt"
+                      value={prompt}
+                      onChange={(event) => setPrompt(event.target.value)}
+                    />
                   </Field>
-                  <Field label="Scoring key" required>
-                    <Textarea value={key} onChange={(event) => setKey(event.target.value)} />
+                  <Field label="Scoring key" required error={authoringCheck.error("assessment-key")}>
+                    <Textarea id="assessment-key" value={key} onChange={(event) => setKey(event.target.value)} />
                   </Field>
                 </>
               )}
               {state.stage !== "open" ? (
                 <Button
-                  disabled={!prompt.trim() || !key.trim()}
-                  onClick={() => update(advanceAssessment(state, state.stage, prompt, key))}
+                  onClick={() =>
+                    (state.stage !== "none" || authoringCheck.check()) &&
+                    update(advanceAssessment(state, state.stage, prompt, key))
+                  }
                 >
                   {stages[state.stage]}
                 </Button>
@@ -241,22 +270,28 @@ export function AssessmentExperience({
             />
             {state.finalized && !state.adopted && state.review !== "accepted" && state.review !== "rejected" && (
               <>
-                <Field label="Review reason">
-                  <Textarea value={reason} onChange={(event) => setReason(event.target.value)} />
+                <Field
+                  label="Review reason"
+                  description="Required to return or reject the result."
+                  error={reasonCheck.error("assessment-review-reason")}
+                >
+                  <Textarea
+                    id="assessment-review-reason"
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                  />
                 </Field>
                 <Inline>
                   <Button onClick={() => update(reviewAssessment(state, "accepted", reason))}>Accept result</Button>
                   <Button
-                    disabled={!reason.trim()}
                     variant="outline"
-                    onClick={() => update(reviewAssessment(state, "returned", reason))}
+                    onClick={() => reasonCheck.check() && update(reviewAssessment(state, "returned", reason))}
                   >
                     Return for scoring
                   </Button>
                   <Button
-                    disabled={!reason.trim()}
                     variant="outline"
-                    onClick={() => update(reviewAssessment(state, "rejected", reason))}
+                    onClick={() => reasonCheck.check() && update(reviewAssessment(state, "rejected", reason))}
                   >
                     Reject result
                   </Button>

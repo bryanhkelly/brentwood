@@ -1,5 +1,16 @@
 import { useState } from "react";
-import { Button, Field, Inline, Input, Notice, Panel, RecordFacts, Select, Stack } from "@becomuna/brentwood";
+import {
+  Button,
+  Field,
+  Inline,
+  Input,
+  Notice,
+  Panel,
+  RecordFacts,
+  Select,
+  Stack,
+  useFormValidation,
+} from "@becomuna/brentwood";
 import {
   createCredentialDraft,
   credentialVersions,
@@ -32,6 +43,11 @@ export function CredentialControls({
   const [kind, setKind] = useState<CredentialKind>("completion_certificate");
   const [definition, setDefinition] = useState("");
   const [reason, setReason] = useState("");
+  const revokeCheck = useFormValidation(
+    reason.trim()
+      ? []
+      : [{ id: "revocation-reason", label: "Revocation reason", message: "Enter why the award is being revoked." }],
+  );
   const versions = credentialVersions(state);
   const selected = versions.find((version) => version.id === versionId);
   const latest = versions.filter(
@@ -159,8 +175,8 @@ export function CredentialControls({
         </Notice>
         {heads.length > 0 && (
           <>
-            <Field label="Revocation reason">
-              <Input value={reason} onChange={(event) => setReason(event.target.value)} />
+            <Field label="Revocation reason" required error={revokeCheck.error("revocation-reason")}>
+              <Input id="revocation-reason" value={reason} onChange={(event) => setReason(event.target.value)} />
             </Field>
             <Inline>
               {heads
@@ -169,8 +185,9 @@ export function CredentialControls({
                   <Button
                     key={award.id}
                     variant="outline"
-                    disabled={actor !== "reference-revoker" || !reason.trim()}
+                    disabled={actor !== "reference-revoker"}
                     onClick={() => {
+                      if (!revokeCheck.check()) return;
                       save(revokeCredential(state, award.id, reason));
                       setReason("");
                     }}

@@ -11,6 +11,7 @@ import { SelectionCard } from "./selection-card";
 import { useBrentwood } from "../ui/provider";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
+import { useFormValidation } from "./form";
 
 export type RecordVersionItem = {
   id: string;
@@ -155,6 +156,18 @@ export function WorkflowDecisionFields({
   const { strings } = useBrentwood();
   const selected = decisions.find((item) => item.id === selectedId);
   const group = useId();
+  const reasonId = group + "reason";
+  const reasonCheck = useFormValidation(
+    selected?.requiresReason && !reason.trim()
+      ? [
+          {
+            id: reasonId,
+            label: strings.workflow.decisionReason,
+            message: strings.workflow.decisionReason + " " + strings.forms.required,
+          },
+        ]
+      : [],
+  );
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
       <legend data-type="subheading" className="v7-type">
@@ -183,14 +196,18 @@ export function WorkflowDecisionFields({
         ))}
       </Stack>
       {selected && (
-        <Field label={strings.workflow.decisionReason} required={selected.requiresReason} error={error}>
-          <Textarea value={reason} rows={4} onChange={(event) => onReasonChange(event.target.value)} />
+        <Field
+          label={strings.workflow.decisionReason}
+          required={selected.requiresReason}
+          error={error ?? reasonCheck.error(reasonId)}
+        >
+          <Textarea id={reasonId} value={reason} rows={4} onChange={(event) => onReasonChange(event.target.value)} />
         </Field>
       )}
       <Button
         variant={selected?.destructive ? "destructive" : "default"}
-        disabled={disabled || !selected?.allowed || Boolean(selected.requiresReason && !reason.trim())}
-        onClick={onReview}
+        disabled={disabled || !selected?.allowed}
+        onClick={() => reasonCheck.check() && onReview()}
       >
         {strings.workflow.reviewDecision}
       </Button>

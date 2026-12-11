@@ -19,6 +19,7 @@ import {
   StatusBadge,
   Textarea,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { money, practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
 import {
@@ -68,6 +69,44 @@ export function OpportunityExperience({
   const [draft, setDraft] = useState(emptyDraft);
   const [statement, setStatement] = useState("");
   const [review, setReview] = useState("");
+  const draftLabels = {
+    title: "Opportunity title",
+    sponsor: "Sponsor",
+    description: "Description",
+    eligibility: "Eligibility",
+    benefit: "Potential benefit",
+  } as const;
+  const draftCheck = useFormValidation(
+    (Object.keys(draftLabels) as (keyof typeof draftLabels)[])
+      .filter((key) => !draft[key].trim())
+      .map((key) => ({
+        id: "opportunity-" + key,
+        label: draftLabels[key],
+        message: "Enter the " + draftLabels[key].toLowerCase() + ".",
+      })),
+  );
+  const reviewCheck = useFormValidation(
+    review.trim()
+      ? []
+      : [
+          {
+            id: "candidate-review",
+            label: "Local assessment and endorsement",
+            message: "Enter your assessment before endorsing.",
+          },
+        ],
+  );
+  const statementCheck = useFormValidation(
+    statement.trim()
+      ? []
+      : [
+          {
+            id: "candidate-statement",
+            label: "Experience and proposed community impact",
+            message: "Describe your experience and proposed impact.",
+          },
+        ],
+  );
   const [classId, setClassId] = useState("");
   const [fundingAmount, setFundingAmount] = useState("1000");
   const [fundingEvidence, setFundingEvidence] = useState("");
@@ -230,16 +269,21 @@ export function OpportunityExperience({
                 )}
                 {candidate?.stage === "interested" && (
                   <>
-                    <Field label="Experience and proposed community impact">
+                    <Field
+                      label="Experience and proposed community impact"
+                      required
+                      error={statementCheck.error("candidate-statement")}
+                    >
                       <Textarea
+                        id="candidate-statement"
                         value={statement}
                         maxLength={1500}
                         onChange={(event) => setStatement(event.target.value)}
                       />
                     </Field>
                     <Button
-                      disabled={!statement.trim() || opportunity.status !== "published"}
-                      onClick={() => set(submitCandidate(data, candidate.id, statement))}
+                      disabled={opportunity.status !== "published"}
+                      onClick={() => statementCheck.check() && set(submitCandidate(data, candidate.id, statement))}
                     >
                       Submit local application
                     </Button>
@@ -405,42 +449,47 @@ export function OpportunityExperience({
           <Panel title="Create opportunity" description="Add an application opportunity and its sponsor destination.">
             <Stack>
               <Grid columns={2}>
-                <Field label="Opportunity title">
+                <Field label="Opportunity title" required error={draftCheck.error("opportunity-title")}>
                   <Input
+                    id="opportunity-title"
                     value={draft.title}
                     maxLength={120}
                     onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                   />
                 </Field>
-                <Field label="Sponsor">
+                <Field label="Sponsor" required error={draftCheck.error("opportunity-sponsor")}>
                   <Input
+                    id="opportunity-sponsor"
                     value={draft.sponsor}
                     maxLength={120}
                     onChange={(event) => setDraft({ ...draft, sponsor: event.target.value })}
                   />
                 </Field>
               </Grid>
-              <Field label="Description">
+              <Field label="Description" required error={draftCheck.error("opportunity-description")}>
                 <Textarea
+                  id="opportunity-description"
                   value={draft.description}
                   onChange={(event) => setDraft({ ...draft, description: event.target.value })}
                 />
               </Field>
-              <Field label="Eligibility">
+              <Field label="Eligibility" required error={draftCheck.error("opportunity-eligibility")}>
                 <Textarea
+                  id="opportunity-eligibility"
                   value={draft.eligibility}
                   onChange={(event) => setDraft({ ...draft, eligibility: event.target.value })}
                 />
               </Field>
-              <Field label="Potential benefit">
+              <Field label="Potential benefit" required error={draftCheck.error("opportunity-benefit")}>
                 <Input
+                  id="opportunity-benefit"
                   value={draft.benefit}
                   onChange={(event) => setDraft({ ...draft, benefit: event.target.value })}
                 />
               </Field>
               <Button
-                disabled={!Object.values(draft).every((value) => value.trim())}
                 onClick={() => {
+                  if (!draftCheck.check()) return;
                   const next = createOpportunity(data, draft);
                   if (next !== data) {
                     set(next);
@@ -517,16 +566,20 @@ export function OpportunityExperience({
                     )}
                     {candidate?.stage === "submitted" && (
                       <>
-                        <Field label="Local assessment and endorsement">
+                        <Field
+                          label="Local assessment and endorsement"
+                          required
+                          error={reviewCheck.error("candidate-review")}
+                        >
                           <Textarea
+                            id="candidate-review"
                             value={review}
                             maxLength={1000}
                             onChange={(event) => setReview(event.target.value)}
                           />
                         </Field>
                         <Button
-                          disabled={!review.trim()}
-                          onClick={() => set(endorseCandidate(data, candidate.id, review))}
+                          onClick={() => reviewCheck.check() && set(endorseCandidate(data, candidate.id, review))}
                         >
                           Endorse candidate
                         </Button>

@@ -4,6 +4,7 @@ import ts from "typescript";
 import { layerOf } from "./catalog-classification.mjs";
 import { checkCardProps } from "./card-prop-boundaries.mjs";
 import { checkHeaderProps } from "./header-prop-boundaries.mjs";
+import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -152,6 +153,7 @@ for (const node of graph.keys()) {
 const referenceRoot = path.resolve("apps/reference");
 const cardInventory = [];
 const cardCandidates = [];
+const formGapCounts = new Map();
 for (const base of [root, referenceRoot]) {
   for (const entry of readdirSync(base, { recursive: true }).map(String)) {
     if (
@@ -164,7 +166,20 @@ for (const base of [root, referenceRoot]) {
     const file = path.relative(process.cwd(), full).split(path.sep).join("/");
     checkCardProps(source, file, addViolation, (candidate) => cardCandidates.push(candidate));
     checkHeaderProps(source, file, addViolation);
+    if (!/\.stories\.tsx$/.test(file))
+      checkFormPractices(source, file, addViolation, (gap) =>
+        formGapCounts.set(gap, (formGapCounts.get(gap) ?? 0) + 1),
+      );
   }
+}
+for (const [file, expected] of FORM_PRACTICE_GAPS) {
+  const actual = formGapCounts.get(file) ?? 0;
+  if (actual !== expected)
+    addViolation(
+      file,
+      "FORM_PRACTICE_GAPS",
+      "Known form-practice gaps changed from " + expected + " to " + actual + "; update the shrink-only list.",
+    );
 }
 // Inventory named card implementations, including non-exported helpers.
 const cardOwners = new Set(["EntityCard", "CredentialCard", "SelectionCard", "MetricCardLayout", "DashboardMediaTile"]);

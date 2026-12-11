@@ -38,7 +38,7 @@ export const Interactive: Story = {
     await expect(activity).toHaveAttribute("aria-selected", "true");
     const panel = within(canvas.getByRole("tabpanel", { name: "Activity" }));
     await userEvent.type(
-      panel.getByRole("textbox", { name: "Your reflection" }),
+      panel.getByRole("textbox", { name: /^Your reflection/ }),
       "Who published this? What evidence supports it?",
     );
     await userEvent.click(panel.getByRole("button", { name: "Save reflection" }));
@@ -51,10 +51,10 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("heading", { name: "Practice evaluating a claim" })).toHaveFocus();
     await expect(canvas.getByRole("tab", { name: "Lesson" })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(canvas.getByRole("tab", { name: "Activity" }));
-    await expect(canvas.getByRole("textbox", { name: "Your reflection" })).toHaveValue("");
+    await expect(canvas.getByRole("textbox", { name: /^Your reflection/ })).toHaveValue("");
     await userEvent.click(canvas.getByRole("button", { name: /Recognize reliable information/ }));
     await userEvent.click(canvas.getByRole("tab", { name: "Activity" }));
-    await expect(canvas.getByRole("textbox", { name: "Your reflection" })).toHaveValue(
+    await expect(canvas.getByRole("textbox", { name: /^Your reflection/ })).toHaveValue(
       "Who published this? What evidence supports it?",
     );
   },

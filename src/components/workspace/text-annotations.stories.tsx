@@ -74,6 +74,9 @@ export const StalePassage: Story = {
     await userEvent.type(c.getByRole("textbox", { name: /^Annotation comment/ }), "Check this.");
     await userEvent.click(c.getByRole("button", { name: "Change revision" }));
     await expect(c.getByText("The selected passage no longer matches this revision. Select it again.")).toBeVisible();
-    await expect(c.getByRole("button", { name: "Save annotation" })).toBeDisabled();
+    // Save stays available and explains the stale selection on the passage field.
+    await userEvent.click(c.getByRole("button", { name: "Save annotation" }));
+    await expect(text).toHaveFocus();
+    await expect(text).toHaveAttribute("aria-invalid", "true");
   },
 };

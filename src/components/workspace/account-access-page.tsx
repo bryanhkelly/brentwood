@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Checkbox } from "../ui/choice";
+import { CheckboxField } from "./checkbox-field";
 import { Field } from "../ui/field";
 import { FormErrorSummary } from "../ui/form-error-summary";
 import { Input } from "../ui/input";
@@ -141,16 +141,14 @@ export function AccountAccessPage({
               )}
               {registering && registration && (
                 <>
-                  <label data-type="body" className="v7-type flex items-start gap-[var(--space-standard)]">
-                    <Checkbox
-                      required
-                      disabled={pending}
-                      checked={registration.adultConfirmed}
-                      onChange={(event) => registration.onAdultConfirmedChange(event.target.checked)}
-                    />
-                    I am at least 18 years old. Student accounts for minors are set up through an authorized school or
-                    guardian.
-                  </label>
+                  <CheckboxField
+                    required
+                    disabled={pending}
+                    checked={registration.adultConfirmed}
+                    onChange={(event) => registration.onAdultConfirmedChange(event.target.checked)}
+                    label="I am at least 18 years old."
+                    description="Student accounts for minors are set up through an authorized school or guardian."
+                  />
                   <Notice>Creating a personal account does not enroll you in a school or program.</Notice>
                 </>
               )}

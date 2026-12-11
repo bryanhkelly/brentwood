@@ -11,6 +11,7 @@ import {
   StatusBadge,
   Textarea,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import {
   applicableQuestions,
@@ -38,6 +39,11 @@ export function LaunchQualification({
   );
   const [notes, setNotes] = useState(saved?.delivery === delivery ? saved.notes : "");
   const [reviewNote, setReviewNote] = useState("");
+  const reviewCheck = useFormValidation(
+    reviewNote.trim()
+      ? []
+      : [{ id: "qualification-review-note", label: "Qualification review note", message: "Enter a review note." }],
+  );
   const questions = applicableQuestions(delivery);
   const next = saveQualification(saved, delivery, answers, notes);
   const dirty = next !== saved;
@@ -130,8 +136,13 @@ export function LaunchQualification({
                 <Typography as="p">{saved.review.note}</Typography>
               ) : (
                 <>
-                  <Field label="Qualification review note" required>
+                  <Field
+                    label="Qualification review note"
+                    required
+                    error={reviewCheck.error("qualification-review-note")}
+                  >
                     <Textarea
+                      id="qualification-review-note"
                       rows={3}
                       maxLength={1000}
                       value={reviewNote}
@@ -140,15 +151,14 @@ export function LaunchQualification({
                   </Field>
                   <Inline>
                     <Button
-                      disabled={!reviewNote.trim() || !qualificationReady(saved)}
-                      onClick={() => update(reviewQualification(saved, "ready", reviewNote))}
+                      disabled={!qualificationReady(saved)}
+                      onClick={() => reviewCheck.check() && update(reviewQualification(saved, "ready", reviewNote))}
                     >
                       Record readiness recommendation
                     </Button>
                     <Button
                       variant="outline"
-                      disabled={!reviewNote.trim()}
-                      onClick={() => update(reviewQualification(saved, "follow-up", reviewNote))}
+                      onClick={() => reviewCheck.check() && update(reviewQualification(saved, "follow-up", reviewNote))}
                     >
                       Request qualification follow-up
                     </Button>

@@ -20,6 +20,7 @@ import {
   Textarea,
   Typography,
   type EngagementView,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { money } from "./educator-state";
 import {
@@ -63,6 +64,19 @@ export function ProfessionalPractice({
   const [query, setQuery] = useState("");
   const [client, setClient] = useState<string>("alex");
   const [draft, setDraft] = useState(empty);
+  const fee = Number(draft.fee);
+  const serviceCheck = useFormValidation([
+    ...(draft.title.trim() ? [] : [{ id: "service-title", label: "Service title", message: "Enter a service title." }]),
+    ...(draft.fee.trim() && Number.isSafeInteger(fee) && fee >= 0 && fee <= 10000
+      ? []
+      : [{ id: "service-fee", label: "Fixed fee (USD)", message: "Enter a whole dollar amount from 0 to 10,000." }]),
+    ...(draft.deliverable.trim()
+      ? []
+      : [{ id: "service-deliverable", label: "Deliverable", message: "Describe what the client receives." }]),
+    ...(draft.description.trim()
+      ? []
+      : [{ id: "service-description", label: "Scope", message: "Describe the scope of the service." }]),
+  ]);
   const [withdraw, setWithdraw] = useState<string | null>(null);
   const record = data.engagements.find((item) => item.id === id);
   const service = data.services.find((item) => item.id === record?.serviceId);
@@ -295,8 +309,9 @@ export function ProfessionalPractice({
           >
             <Stack>
               <Grid columns={2}>
-                <Field label="Service title">
+                <Field label="Service title" required error={serviceCheck.error("service-title")}>
                   <Input
+                    id="service-title"
                     value={draft.title}
                     maxLength={120}
                     onChange={(event) => setDraft({ ...draft, title: event.target.value })}
@@ -312,42 +327,37 @@ export function ProfessionalPractice({
                     <option>Advisory engagement</option>
                   </Select>
                 </Field>
-                <Field label="Fixed fee (USD)">
+                <Field label="Fixed fee (USD)" required error={serviceCheck.error("service-fee")}>
                   <Input
                     type="number"
                     min={0}
                     max={10000}
                     step={1}
+                    id="service-fee"
                     value={draft.fee}
                     onChange={(event) => setDraft({ ...draft, fee: event.target.value })}
                   />
                 </Field>
-                <Field label="Deliverable">
+                <Field label="Deliverable" required error={serviceCheck.error("service-deliverable")}>
                   <Input
+                    id="service-deliverable"
                     value={draft.deliverable}
                     maxLength={200}
                     onChange={(event) => setDraft({ ...draft, deliverable: event.target.value })}
                   />
                 </Field>
               </Grid>
-              <Field label="Scope">
+              <Field label="Scope" required error={serviceCheck.error("service-description")}>
                 <Textarea
+                  id="service-description"
                   value={draft.description}
                   maxLength={1200}
                   onChange={(event) => setDraft({ ...draft, description: event.target.value })}
                 />
               </Field>
               <Button
-                disabled={
-                  !draft.title.trim() ||
-                  !draft.description.trim() ||
-                  !draft.deliverable.trim() ||
-                  !draft.fee.trim() ||
-                  !Number.isSafeInteger(Number(draft.fee)) ||
-                  Number(draft.fee) < 0 ||
-                  Number(draft.fee) > 10000
-                }
                 onClick={() => {
+                  if (!serviceCheck.check()) return;
                   const next = publishService(data, { ...draft, fee: Number(draft.fee) });
                   if (next !== data) {
                     persist(next);

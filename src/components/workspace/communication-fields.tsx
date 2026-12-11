@@ -1,7 +1,7 @@
 import { Link } from "../ui/link";
 import { ArrowUp } from "lucide-react";
 import { cn } from "../../lib/utils";
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -387,6 +387,7 @@ export function AnnouncementFields({
   timezone,
   disabled = false,
   errors = {},
+  idPrefix,
 }: {
   value: AnnouncementDraft;
   onChange: (value: AnnouncementDraft) => void;
@@ -394,18 +395,31 @@ export function AnnouncementFields({
   timezone: string;
   disabled?: boolean;
   errors?: Partial<Record<keyof AnnouncementDraft, string>>;
+  /** Control ids become `${idPrefix}-title`, `-body` and `-publishAt`, so a summary or check can focus them. */
+  idPrefix?: string;
 }) {
   const { strings } = useBrentwood();
+  const generatedId = useId();
+  const id = idPrefix ?? generatedId;
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
       <legend>
         <Typography variant="subheading">{strings.communication.announcementDetails}</Typography>
       </legend>
       <Field label={strings.communication.announcementTitle} required error={errors.title}>
-        <Input value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} />
+        <Input
+          id={id + "-title"}
+          value={value.title}
+          onChange={(event) => onChange({ ...value, title: event.target.value })}
+        />
       </Field>
       <Field label={strings.communication.announcementText} required error={errors.body}>
-        <Textarea rows={5} value={value.body} onChange={(event) => onChange({ ...value, body: event.target.value })} />
+        <Textarea
+          id={id + "-body"}
+          rows={5}
+          value={value.body}
+          onChange={(event) => onChange({ ...value, body: event.target.value })}
+        />
       </Field>
       {audience}
       <Field
@@ -414,6 +428,7 @@ export function AnnouncementFields({
         error={errors.publishAt}
       >
         <Input
+          id={id + "-publishAt"}
           type="datetime-local"
           className="min-w-0 max-w-full"
           value={value.publishAt}

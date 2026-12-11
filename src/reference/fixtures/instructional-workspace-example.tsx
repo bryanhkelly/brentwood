@@ -18,6 +18,7 @@ import {
   Typography,
   Notice,
   type InstructionalMediaState,
+  useFormValidation,
 } from "../../index";
 import { exampleRecording } from "./example-media";
 
@@ -47,6 +48,12 @@ export function LearningWorkspace({ recorded = false }: { recorded?: boolean }) 
   const [notice, setNotice] = useState("");
   const lesson = lessons.find((item) => item.id === lessonId)!;
   const answer = answers[lessonId] ?? "";
+  const reflectionSaved = !!saved[lessonId]?.trim() && saved[lessonId] === answer;
+  const reflectionCheck = useFormValidation(
+    (answers[lessonId] ?? "").trim()
+      ? []
+      : [{ id: "lesson-reflection", label: "Your reflection", message: "Write your reflection before saving." }],
+  );
   const nextLesson = lessons[lessons.indexOf(lesson) + 1];
   const lessonHeading = useRef<HTMLHeadingElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -188,14 +195,22 @@ export function LearningWorkspace({ recorded = false }: { recorded?: boolean }) 
                         Reflection
                       </Typography>
                       <form
+                        noValidate
                         onSubmit={(event) => {
                           event.preventDefault();
+                          if (!reflectionCheck.check()) return;
                           setSaved((previous) => ({ ...previous, [lessonId]: answer }));
                           setNotice("Reflection saved.");
                         }}
                       >
-                        <Field label="Your reflection" description={lesson.prompt}>
+                        <Field
+                          label="Your reflection"
+                          required
+                          description={lesson.prompt}
+                          error={reflectionCheck.error("lesson-reflection")}
+                        >
                           <Textarea
+                            id="lesson-reflection"
                             value={answer}
                             onChange={(event) => {
                               setAnswers((previous) => ({ ...previous, [lessonId]: event.target.value }));
@@ -204,7 +219,7 @@ export function LearningWorkspace({ recorded = false }: { recorded?: boolean }) 
                           />
                         </Field>
                         <ActionFooter>
-                          <Button type="submit" disabled={!answer.trim() || saved[lessonId] === answer}>
+                          <Button type="submit" disabled={!!answer.trim() && saved[lessonId] === answer}>
                             Save reflection
                           </Button>
                         </ActionFooter>
@@ -236,13 +251,13 @@ export function LearningWorkspace({ recorded = false }: { recorded?: boolean }) 
               <Typography variant="body" tone="muted">
                 {completed.has(lessonId)
                   ? "Lesson completed"
-                  : saved[lessonId]?.trim() && saved[lessonId] === answer
+                  : reflectionSaved
                     ? "Ready to mark complete"
                     : "Save your reflection before marking this lesson complete."}
               </Typography>
               <Button
                 size="lg"
-                disabled={completed.has(lessonId) || !saved[lessonId]?.trim() || saved[lessonId] !== answer}
+                disabled={completed.has(lessonId) || !reflectionSaved}
                 onClick={() => {
                   setCompleted((previous) => new Set([...previous, lessonId]));
                   setNotice("Lesson marked complete.");

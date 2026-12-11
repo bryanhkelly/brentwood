@@ -6,17 +6,21 @@ export function EnrollmentPolicyFields({
   plan,
   onChange,
   section = "all",
+  error,
 }: {
   plan: LaunchOperationsPlan;
   onChange: (next: LaunchOperationsPlan) => void;
   section?: "all" | "funding" | "requirements";
+  /** Messages by control id, from the owner's useFormValidation. */
+  error?: (id: string) => string | undefined;
 }) {
   return (
     <>
       {section !== "requirements" && (
         <Grid columns={2}>
-          <Field label="Pilot funding model" required>
+          <Field label="Pilot funding model" required error={error?.("policy-funding")}>
             <Select
+              id="policy-funding"
               value={plan.funding}
               onChange={(event) =>
                 onChange({
@@ -32,8 +36,10 @@ export function EnrollmentPolicyFields({
             </Select>
           </Field>
           {plan.funding === "sponsored" && (
-            <Field label="Sponsor name" required>
+            <Field label="Sponsor name" required error={error?.("policy-sponsor")}>
               <Input
+                id="policy-sponsor"
+                autoComplete="organization"
                 value={plan.sponsor}
                 maxLength={1000}
                 onChange={(event) => onChange({ ...plan, sponsor: event.target.value })}
@@ -43,8 +49,9 @@ export function EnrollmentPolicyFields({
         </Grid>
       )}
       {section !== "funding" && (
-        <Field label="Registration requirements" required>
+        <Field label="Registration requirements" required error={error?.("policy-requirements")}>
           <Textarea
+            id="policy-requirements"
             value={plan.registrationRequirements}
             maxLength={1000}
             rows={3}

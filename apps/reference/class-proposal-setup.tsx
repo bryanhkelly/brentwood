@@ -11,6 +11,7 @@ import {
   Select,
   Stack,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { educatorCourses, primaryEducatorCourse } from "./curriculum";
 import {
@@ -65,6 +66,47 @@ export function ClassProposalSetup({
     !!tuition.trim() &&
     validOffering(draft) &&
     permitsTuition(terms, draft.tuition);
+  const startDate = new Date(start + "T12:00:00Z");
+  const proposalCheck = useFormValidation([
+    ...(!title.trim()
+      ? [{ id: "proposal-title", label: "Class title", message: "Enter a class title." }]
+      : title.trim().length > 120
+        ? [{ id: "proposal-title", label: "Class title", message: "Use 120 characters or fewer." }]
+        : []),
+    ...(eligible
+      ? []
+      : [
+          {
+            id: "proposal-curriculum",
+            label: "Curriculum",
+            message: "Choose a site with an active faculty relationship and a published curriculum.",
+          },
+        ]),
+    ...(/^20\d\d-\d\d-\d\d$/.test(start) &&
+    Number.isFinite(startDate.valueOf()) &&
+    startDate.toISOString().slice(0, 10) === start
+      ? []
+      : [{ id: "proposal-start", label: "First session", message: "Enter a valid date." }]),
+    ...(Number.isSafeInteger(Number(capacity)) && capacity.trim() && Number(capacity) >= 1 && Number(capacity) <= 24
+      ? []
+      : [{ id: "proposal-capacity", label: "Capacity", message: "Enter a whole number from 1 to 24." }]),
+    ...(!(Number.isSafeInteger(Number(tuition)) && tuition.trim() && Number(tuition) >= 0 && Number(tuition) <= 10000)
+      ? [{ id: "proposal-tuition", label: "Tuition (USD)", message: "Enter a whole dollar amount from 0 to 10,000." }]
+      : permitsTuition(terms, draft.tuition)
+        ? []
+        : [
+            {
+              id: "proposal-tuition",
+              label: "Tuition (USD)",
+              message: "Tuition must match the accepted site agreement.",
+            },
+          ]),
+  ]);
+  const stepFields = [
+    ["proposal-title", "proposal-curriculum"],
+    ["proposal-start", "proposal-capacity", "proposal-tuition"],
+    [],
+  ];
   const currentVersion = String(version);
   const reviewed = saved?.version === currentVersion;
   const step =
@@ -114,8 +156,13 @@ export function ClassProposalSetup({
         {step === 0 && (
           <Stack>
             <Grid columns={2}>
-              <Field label="Class title" required>
-                <Input maxLength={120} value={title} onChange={(event) => save({ title: event.target.value })} />
+              <Field label="Class title" required error={proposalCheck.error("proposal-title")}>
+                <Input
+                  id="proposal-title"
+                  maxLength={120}
+                  value={title}
+                  onChange={(event) => save({ title: event.target.value })}
+                />
               </Field>
               <Field label="Host site" required>
                 <Select value={site} onChange={(event) => save({ site: event.target.value, step: "0", version: "" })}>
@@ -126,8 +173,9 @@ export function ClassProposalSetup({
                   ))}
                 </Select>
               </Field>
-              <Field label="Curriculum" required>
+              <Field label="Curriculum" required error={proposalCheck.error("proposal-curriculum")}>
                 <Select
+                  id="proposal-curriculum"
                   value={courseId}
                   onChange={(event) => save({ course: event.target.value, step: "0", version: "" })}
                 >
@@ -152,21 +200,30 @@ export function ClassProposalSetup({
         {step === 1 && (
           <Stack>
             <Grid columns={2}>
-              <Field label="First session" required>
-                <Input type="date" value={start} onChange={(event) => save({ start: event.target.value })} />
-              </Field>
-              <Field label="Capacity" required>
+              <Field label="First session" required error={proposalCheck.error("proposal-start")}>
                 <Input
+                  id="proposal-start"
+                  type="date"
+                  value={start}
+                  onChange={(event) => save({ start: event.target.value })}
+                />
+              </Field>
+              <Field label="Capacity" required error={proposalCheck.error("proposal-capacity")}>
+                <Input
+                  id="proposal-capacity"
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   max={24}
                   value={capacity}
                   onChange={(event) => save({ capacity: event.target.value })}
                 />
               </Field>
-              <Field label="Tuition (USD)" required>
+              <Field label="Tuition (USD)" required error={proposalCheck.error("proposal-tuition")}>
                 <Input
+                  id="proposal-tuition"
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={10000}
                   value={tuition}
@@ -187,9 +244,6 @@ export function ClassProposalSetup({
                 },
               ]}
             />
-            {!permitsTuition(terms, draft.tuition) && (
-              <Notice tone="attention">Tuition must match the accepted site agreement.</Notice>
-            )}
             <Link href={"#" + routes.educatorAgreements.path}>Review agreements</Link>
           </Stack>
         )}
@@ -230,8 +284,11 @@ export function ClassProposalSetup({
             </Button>
           )}
           <Button
-            disabled={step === 0 ? !detailsReady : !ready}
-            onClick={() => (step === 2 ? submit() : save({ step: String(step + 1), version: currentVersion }))}
+            onClick={() => {
+              if (!proposalCheck.check(...stepFields[step])) return;
+              if (step === 2) submit();
+              else save({ step: String(step + 1), version: currentVersion });
+            }}
           >
             {step === 2 ? "Submit class proposal" : "Continue"}
           </Button>

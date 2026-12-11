@@ -112,7 +112,11 @@ export const DecisionReview: Story = {
     await userEvent.click(correction);
     await expect(correction).toBeChecked();
     await expect(canvas.getByRole("radio", { name: "Approve" })).not.toBeChecked();
-    await expect(review).toBeDisabled();
+    // The command stays available; a missing required reason is explained on the field instead.
+    await userEvent.click(review);
+    await expect(canvas.queryByRole("dialog", { name: "Confirm review decision" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("textbox", { name: /Decision reason/ })).toHaveFocus();
+    await expect(canvas.getByRole("textbox", { name: /Decision reason/ })).toHaveAttribute("aria-invalid", "true");
     await userEvent.type(canvas.getByRole("textbox", { name: /Decision reason/ }), "Verify the source record.");
     await userEvent.click(review);
     await userEvent.click(

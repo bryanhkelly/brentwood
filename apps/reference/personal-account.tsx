@@ -4,6 +4,7 @@ import {
   ActionDialog,
   Avatar,
   FileSelectionField,
+  Form,
   IntegrationConnectionCard,
   StatusBadge,
   Textarea,
@@ -25,11 +26,11 @@ import {
   RecordMatrix,
   ProductIcon,
   SelectionCard,
-  UnsavedChangesNotice,
   Select,
   SettingsList,
   Stack,
   Typography,
+  CheckboxField,
 } from "@becomuna/brentwood";
 import { accountSectionPath, accountSections, classPath, routes, type AccountSection } from "./routes";
 import { type Persona, homeFor } from "./persona";
@@ -640,7 +641,21 @@ export function AccountExperience({
           title="Delivery preferences"
           description="Choose channels for new nonessential notifications. Existing history is retained. External delivery, digest timing and quiet hours are not yet active."
         >
-          <Stack gap="relaxed">
+          <Form
+            label="Delivery preferences"
+            dirty={dirty}
+            saveState={saved ? { kind: "saved" } : undefined}
+            savedLabel="Preferences saved"
+            onSubmit={save}
+            actions={
+              <>
+                <Button type="button" variant="ghost" disabled={!dirty} onClick={discard}>
+                  Discard changes
+                </Button>
+                <Button type="submit">Save preferences</Button>
+              </>
+            }
+          >
             <RecordMatrix
               label="Notification delivery preferences"
               caption="Choose how to receive each type of update."
@@ -665,12 +680,11 @@ export function AccountExperience({
                 ))}
               </Select>
             </Field>
-            <Field label="Quiet hours">
-              <Checkbox
-                checked={draft.quietHours === "on"}
-                onChange={(event) => set("quietHours", event.target.checked ? "on" : "off")}
-              />
-            </Field>
+            <CheckboxField
+              label="Quiet hours"
+              checked={draft.quietHours === "on"}
+              onChange={(event) => set("quietHours", event.target.checked ? "on" : "off")}
+            />
             {draft.quietHours === "on" && (
               <Grid columns={2}>
                 <Field label="From">
@@ -689,22 +703,40 @@ export function AccountExperience({
                 </Field>
               </Grid>
             )}
-            {dirty && <UnsavedChangesNotice />}
-            <Inline justify="end">
-              <Button variant="ghost" disabled={!dirty} onClick={discard}>
-                Discard changes
-              </Button>
-              <Button onClick={save}>Save preferences</Button>
-            </Inline>
-            {saved && <Notice tone="success">Preferences saved.</Notice>}
-          </Stack>
+          </Form>
         </Panel>
       ) : settings ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            save();
-          }}
+        <Form
+          label={accountSections.find((entry) => entry.id === section)?.label}
+          dirty={dirty}
+          saveState={photoPending ? { kind: "saving" } : saved ? { kind: "saved" } : undefined}
+          savedLabel="Preferences saved"
+          onSubmit={save}
+          actions={
+            <>
+              <Button type="button" variant="ghost" disabled={!dirty} onClick={discard}>
+                Discard changes
+              </Button>
+              {settings.some((setting) => setting.initial !== undefined) && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setDraft((previous) => {
+                      const next = { ...previous };
+                      for (const setting of settings)
+                        if (setting.initial !== undefined) next[setting.id] = setting.initial;
+                      return next;
+                    });
+                    setSaved(false);
+                  }}
+                >
+                  Restore defaults
+                </Button>
+              )}
+              <Button type="submit">Save preferences</Button>
+            </>
+          }
         >
           <Stack gap="relaxed">
             {section === "personal" && (
@@ -912,34 +944,8 @@ export function AccountExperience({
                 Preferences are saved on this device. Media features depend on content availability.
               </Typography>
             )}
-            {dirty && <UnsavedChangesNotice />}
-            <Inline justify="end">
-              <Button variant="ghost" disabled={!dirty} onClick={discard}>
-                Discard changes
-              </Button>
-              {settings.some((setting) => setting.initial !== undefined) && (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setDraft((previous) => {
-                      const next = { ...previous };
-                      for (const setting of settings)
-                        if (setting.initial !== undefined) next[setting.id] = setting.initial;
-                      return next;
-                    });
-                    setSaved(false);
-                  }}
-                >
-                  Restore defaults
-                </Button>
-              )}
-              <Button type="submit" disabled={photoPending}>
-                Save preferences
-              </Button>
-            </Inline>
-            {saved && <Notice tone="success">Preferences saved.</Notice>}
           </Stack>
-        </form>
+        </Form>
       ) : section === "security" ? (
         <>
           <Notice>Security actions do not register credentials, send codes or change account access.</Notice>

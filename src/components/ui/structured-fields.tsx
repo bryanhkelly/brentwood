@@ -144,7 +144,7 @@ export function AddressFields({
     );
   }
   return (
-    <fieldset className="min-w-0 space-y-3">
+    <fieldset className="min-w-0 space-y-[var(--space-standard)]">
       <legend>
         <Typography weight="strong">{label}</Typography>
       </legend>
@@ -173,7 +173,11 @@ export function FormSection({
 }) {
   const id = useId();
   return (
-    <fieldset disabled={disabled} aria-describedby={description ? id : undefined} className="min-w-0 space-y-3">
+    <fieldset
+      disabled={disabled}
+      aria-describedby={description ? id : undefined}
+      className="min-w-0 space-y-[var(--space-standard)]"
+    >
       <legend>
         <Typography as="span" variant="subheading">
           {title}

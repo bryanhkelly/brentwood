@@ -54,6 +54,15 @@ export function SaveStatus({
             </Typography>
           )}
         </Inline>
+      ) : layout === "inline" ? (
+        <Typography
+          variant="caption"
+          weight="strong"
+          tone={view.tone === "danger" ? "inherit" : "muted"}
+          className={cn(view.tone === "danger" && "text-destructive")}
+        >
+          {view.label}
+        </Typography>
       ) : (
         <StatusBadge tone={view.tone}>{view.label}</StatusBadge>
       )}

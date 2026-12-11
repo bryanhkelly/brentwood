@@ -12,6 +12,7 @@ import {
   Select,
   Stack,
   Textarea,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import {
   currentDailyRecords,
@@ -53,6 +54,26 @@ export function DailyAttendanceExperience({
   const [evidence, setEvidence] = useState("");
   const [reason, setReason] = useState("");
   const [reviewReason, setReviewReason] = useState("");
+  const evidenceCheck = useFormValidation(
+    evidence.trim()
+      ? []
+      : [{ id: "excuse-reason", label: "Excuse reason", message: "Explain why the absence should be excused." }],
+  );
+  const attendanceCheck = useFormValidation(
+    evidence.trim()
+      ? []
+      : [{ id: "attendance-evidence", label: "Attendance evidence", message: "Enter the evidence for this record." }],
+  );
+  const reviewCheck = useFormValidation(
+    reviewReason.trim()
+      ? []
+      : [{ id: "excuse-review-reason", label: "Excuse review reason", message: "Enter the reason for your decision." }],
+  );
+  const reasonCheck = useFormValidation(
+    reason.trim()
+      ? []
+      : [{ id: "absence-reason", label: "Absence notice reason", message: "Enter the reason for the absence." }],
+  );
   const current = currentDailyRecords(state);
   const record = current.find((item) => item.id === selected);
   const records = staff ? current : current.filter((item) => item.person === "alex");
@@ -90,10 +111,10 @@ export function DailyAttendanceExperience({
         ))}
         {!staff && !state.notices.some((notice) => notice.state !== "withdrawn") && (
           <>
-            <Field label="Absence notice reason" required>
-              <Textarea value={reason} onChange={(event) => setReason(event.target.value)} />
+            <Field label="Absence notice reason" required error={reasonCheck.error("absence-reason")}>
+              <Textarea id="absence-reason" value={reason} onChange={(event) => setReason(event.target.value)} />
             </Field>
-            <Button disabled={!reason.trim()} onClick={() => update(submitAbsenceNotice(state, "2026-12-07", reason))}>
+            <Button onClick={() => reasonCheck.check() && update(submitAbsenceNotice(state, "2026-12-07", reason))}>
               Report absence for Dec 7
             </Button>
           </>
@@ -117,20 +138,26 @@ export function DailyAttendanceExperience({
               />
               {staff && request.decision === "pending" && current.some((item) => item.id === request.attendanceId) && (
                 <>
-                  <Field label="Excuse review reason" required>
-                    <Textarea value={reviewReason} onChange={(event) => setReviewReason(event.target.value)} />
+                  <Field label="Excuse review reason" required error={reviewCheck.error("excuse-review-reason")}>
+                    <Textarea
+                      id="excuse-review-reason"
+                      value={reviewReason}
+                      onChange={(event) => setReviewReason(event.target.value)}
+                    />
                   </Field>
                   <Inline>
                     <Button
-                      disabled={!reviewReason.trim()}
-                      onClick={() => update(reviewExcuse(state, request.id, "approved", reviewReason))}
+                      onClick={() =>
+                        reviewCheck.check() && update(reviewExcuse(state, request.id, "approved", reviewReason))
+                      }
                     >
                       Approve excuse
                     </Button>
                     <Button
                       variant="outline"
-                      disabled={!reviewReason.trim()}
-                      onClick={() => update(reviewExcuse(state, request.id, "denied", reviewReason))}
+                      onClick={() =>
+                        reviewCheck.check() && update(reviewExcuse(state, request.id, "denied", reviewReason))
+                      }
                     >
                       Deny excuse
                     </Button>
@@ -184,12 +211,16 @@ export function DailyAttendanceExperience({
                   ))}
                 {record && (
                   <>
-                    <Field label="Excuse reason" required>
-                      <Textarea value={evidence} onChange={(event) => setEvidence(event.target.value)} />
+                    <Field label="Excuse reason" required error={evidenceCheck.error("excuse-reason")}>
+                      <Textarea
+                        id="excuse-reason"
+                        value={evidence}
+                        onChange={(event) => setEvidence(event.target.value)}
+                      />
                     </Field>
                     <Button
-                      disabled={!evidence.trim()}
                       onClick={() => {
+                        if (!evidenceCheck.check()) return;
                         update(requestExcuse(state, record.id, evidence));
                         setSelected("");
                       }}
@@ -306,17 +337,19 @@ export function DailyAttendanceExperience({
                   ))}
                 </Select>
               </Field>
-              <Field label="Attendance evidence" required>
-                <Textarea value={evidence} onChange={(event) => setEvidence(event.target.value)} />
+              <Field label="Attendance evidence" required error={attendanceCheck.error("attendance-evidence")}>
+                <Textarea
+                  id="attendance-evidence"
+                  value={evidence}
+                  onChange={(event) => setEvidence(event.target.value)}
+                />
               </Field>
               {!record && current.some((item) => item.person === person && item.date === day) && (
                 <Notice>Use correction for an existing record.</Notice>
               )}
               <Button
-                disabled={
-                  !evidence.trim() || (!record && current.some((item) => item.person === person && item.date === day))
-                }
-                onClick={save}
+                disabled={!record && current.some((item) => item.person === person && item.date === day)}
+                onClick={() => attendanceCheck.check() && save()}
               >
                 {record ? "Save correction" : "Save attendance record"}
               </Button>

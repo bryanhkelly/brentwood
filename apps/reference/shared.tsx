@@ -28,6 +28,7 @@ import {
   RecordAttribution,
   type ConversationMessage,
   type NotificationItem,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { AssignmentAuthor, AssignmentDetail, AssignmentDialog } from "./assignment-workflow";
@@ -144,6 +145,11 @@ export function SharedExperience({
   const [threadKind, setThreadKind] = useState<ReferenceThread["kind"]>("private");
   const [view, setView] = useState("all");
   const [moderationReason, setModerationReason] = useState("");
+  const moderationCheck = useFormValidation(
+    moderationReason.trim()
+      ? []
+      : [{ id: "moderation-reason", label: "Moderation reason", message: "Enter why the post is being hidden." }],
+  );
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [creatingAssignment, setCreatingAssignment] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -690,8 +696,13 @@ export function SharedExperience({
                       sender === "instructor" && thread?.kind === "class_discussion" ? (
                         <Panel title="Discussion moderation">
                           <Stack>
-                            <Field label="Moderation reason">
+                            <Field
+                              label="Moderation reason"
+                              required
+                              error={moderationCheck.error("moderation-reason")}
+                            >
                               <Input
+                                id="moderation-reason"
                                 value={moderationReason}
                                 onChange={(event) => setModerationReason(event.target.value)}
                                 maxLength={1000}
@@ -703,8 +714,8 @@ export function SharedExperience({
                                 <Button
                                   key={post.id}
                                   variant="outline"
-                                  disabled={!moderationReason.trim()}
                                   onClick={() => {
+                                    if (!moderationCheck.check()) return;
                                     save(hideDiscussionPost(workspace, sender, thread.id, post.id, moderationReason));
                                     setModerationReason("");
                                   }}

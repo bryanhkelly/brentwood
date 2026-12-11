@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Checkbox } from "../ui/choice";
+import { CheckboxField } from "./checkbox-field";
 import { Field } from "../ui/field";
 import { Select } from "../ui/select";
 import { Stack, Inline } from "../ui/layout";
@@ -105,14 +105,12 @@ export function ImportPreview({
             pagination={pagination}
             empty={<EmptyState title={strings.imports.noValidation} />}
           />
-          <label data-type="body" className="v7-type flex items-start gap-[var(--space-compact)]">
-            <Checkbox
-              checked={confirmed}
-              disabled={locked || !canReview}
-              onChange={(e) => onConfirmedChange(e.target.checked)}
-            />
-            {strings.imports.confirmReviewed}
-          </label>
+          <CheckboxField
+            checked={confirmed}
+            disabled={locked || !canReview}
+            onChange={(e) => onConfirmedChange(e.target.checked)}
+            label={strings.imports.confirmReviewed}
+          />
           <Button disabled={locked || !canReview || !confirmed} className="self-start" onClick={onReview}>
             {strings.imports.reviewAction}
           </Button>
@@ -205,14 +203,12 @@ export function IdentityReconciliationPanel({
             )}
             {record.state !== "approved" && (
               <>
-                <label data-type="body" className="v7-type flex gap-[var(--space-compact)]">
-                  <Checkbox
-                    checked={confirmed}
-                    disabled={locked || !selected}
-                    onChange={(e) => onConfirmedChange(e.target.checked)}
-                  />
-                  {strings.imports.confirmIdentity}
-                </label>
+                <CheckboxField
+                  checked={confirmed}
+                  disabled={locked || !selected}
+                  onChange={(e) => onConfirmedChange(e.target.checked)}
+                  label={strings.imports.confirmIdentity}
+                />
                 <Button
                   disabled={locked || !selected || !confirmed}
                   className="self-start"

@@ -1,7 +1,6 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import {
   Button,
-  Checkbox,
   Field,
   Inline,
   Input,
@@ -13,6 +12,9 @@ import {
   SystemAnnouncementChannel,
   Textarea,
   Typography,
+  Form,
+  useFormValidation,
+  CheckboxField,
 } from "@becomuna/brentwood";
 
 type Channel = NonNullable<ComponentProps<typeof ProductShell>["systemAnnouncements"]>;
@@ -167,10 +169,39 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
   const [expires, setExpires] = useState("");
   const [filter, setFilter] = useState("Current");
   const startTime = starts ? Date.parse(starts) : model.clock;
-  const valid =
-    !!title.trim() &&
-    Number.isFinite(startTime) &&
-    (!expires || Date.parse(expires) > Math.max(startTime, model.clock));
+  const announcementCheck = useFormValidation([
+    ...(title.trim() ? [] : [{ id: "announcement-title", label: "Title", message: "Enter a title." }]),
+    ...(Number.isFinite(startTime)
+      ? []
+      : [{ id: "announcement-starts", label: "Starts", message: "Enter a valid start date and time." }]),
+    ...(!expires || Date.parse(expires) > Math.max(startTime, model.clock)
+      ? []
+      : [
+          {
+            id: "announcement-expires",
+            label: "Expires",
+            message: "Choose an expiry after the start time and after now.",
+          },
+        ]),
+  ]);
+  const publish = () => {
+    model.publish({
+      title: title.trim(),
+      description: description.trim(),
+      tone,
+      audience,
+      acknowledgmentRequired,
+      dismissible: tone !== "danger" && !acknowledgmentRequired && dismissible,
+      startsAt: starts ? new Date(starts).toISOString() : undefined,
+      expiresAt: expires ? new Date(expires).toISOString() : undefined,
+    });
+    setTitle("");
+    setDescription("");
+    setStarts("");
+    setExpires("");
+    setOpen(false);
+    announcementCheck.reset();
+  };
   const currentItems = model.items.filter((item) => {
     const status = model.lifecycle(item);
     return (
@@ -185,12 +216,29 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
       <Modal open={open} onClose={() => setOpen(false)} label="Manage system announcements">
         <Stack>
           <Panel title="Publish a system announcement">
-            <Stack>
+            <Form
+              label="Publish a system announcement"
+              validation={announcementCheck}
+              onSubmit={publish}
+              actions={
+                <>
+                  <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                    Close
+                  </Button>
+                  <Button type="submit">{starts ? "Schedule announcement" : "Publish announcement"}</Button>
+                </>
+              }
+            >
               <Typography as="p" variant="body">
                 Broadcasts appear in the application shell, not the personal notification inbox.
               </Typography>
-              <Field label="Title">
-                <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} />
+              <Field label="Title" required error={announcementCheck.error("announcement-title")}>
+                <Input
+                  id="announcement-title"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  maxLength={120}
+                />
               </Field>
               <Field label="Message">
                 <Textarea
@@ -217,25 +265,40 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                   ))}
                 </Select>
               </Field>
-              <Field label="Starts (optional, browser local time)" description="Leave blank to publish immediately.">
-                <Input type="datetime-local" value={starts} onChange={(event) => setStarts(event.target.value)} />
-              </Field>
-              <Field label="Expires (optional, browser local time)">
-                <Input type="datetime-local" value={expires} onChange={(event) => setExpires(event.target.value)} />
-              </Field>
-              <Field label="Require acknowledgment">
-                <Checkbox
-                  checked={acknowledgmentRequired}
-                  onChange={(event) => setAcknowledgmentRequired(event.target.checked)}
+              <Field
+                label="Starts (optional, browser local time)"
+                description="Leave blank to publish immediately."
+                error={announcementCheck.error("announcement-starts")}
+              >
+                <Input
+                  id="announcement-starts"
+                  type="datetime-local"
+                  value={starts}
+                  onChange={(event) => setStarts(event.target.value)}
                 />
               </Field>
-              <Field label="Allow dismissal">
-                <Checkbox
-                  checked={tone !== "danger" && !acknowledgmentRequired && dismissible}
-                  disabled={tone === "danger" || acknowledgmentRequired}
-                  onChange={(event) => setDismissible(event.target.checked)}
+              <Field
+                label="Expires (optional, browser local time)"
+                error={announcementCheck.error("announcement-expires")}
+              >
+                <Input
+                  id="announcement-expires"
+                  type="datetime-local"
+                  value={expires}
+                  onChange={(event) => setExpires(event.target.value)}
                 />
               </Field>
+              <CheckboxField
+                label="Require acknowledgment"
+                checked={acknowledgmentRequired}
+                onChange={(event) => setAcknowledgmentRequired(event.target.checked)}
+              />
+              <CheckboxField
+                label="Allow dismissal"
+                checked={tone !== "danger" && !acknowledgmentRequired && dismissible}
+                disabled={tone === "danger" || acknowledgmentRequired}
+                onChange={(event) => setDismissible(event.target.checked)}
+              />
               <Panel title="Live announcement preview">
                 <SystemAnnouncementChannel
                   label="Announcement preview"
@@ -256,34 +319,7 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
                   Preview only. Controls are illustrative and do not change any recipient records.
                 </Typography>
               </Panel>
-              <Inline>
-                <Button
-                  disabled={!valid}
-                  onClick={() => {
-                    model.publish({
-                      title: title.trim(),
-                      description: description.trim(),
-                      tone,
-                      audience,
-                      acknowledgmentRequired,
-                      dismissible: tone !== "danger" && !acknowledgmentRequired && dismissible,
-                      startsAt: starts ? new Date(starts).toISOString() : undefined,
-                      expiresAt: expires ? new Date(expires).toISOString() : undefined,
-                    });
-                    setTitle("");
-                    setDescription("");
-                    setStarts("");
-                    setExpires("");
-                    setOpen(false);
-                  }}
-                >
-                  {starts ? "Schedule announcement" : "Publish announcement"}
-                </Button>
-                <Button variant="outline" onClick={() => setOpen(false)}>
-                  Close
-                </Button>
-              </Inline>
-            </Stack>
+            </Form>
           </Panel>
           <Panel title="Announcement history">
             <Stack>

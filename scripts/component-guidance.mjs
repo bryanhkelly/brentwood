@@ -9,7 +9,7 @@ const groups = [
     "Supply an accessible command name and represent disabled or pending state; preserve native keyboard activation.",
   ],
   [
-    "ui/input ui/textarea ui/label ui/field ui/number-field ui/date-range ui/structured-fields ui/choice ui/select ui/combobox ui/multiselect ui/segmented-control",
+    "ui/input ui/textarea ui/label ui/field ui/number-field ui/date-range ui/structured-fields ui/choice ui/select ui/combobox ui/multiselect ui/segmented-control workspace/form workspace/checkbox-field",
     "Forms",
     "Collect or present caller-owned form values.",
     "Persisting records, granting access, or substituting an unlabeled control.",

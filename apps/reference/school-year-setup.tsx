@@ -12,6 +12,7 @@ import {
   RecordFacts,
   Stack,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { defaultSchoolYear, restoreSchoolYear, schoolDateLabel } from "./school-year-state";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
@@ -37,6 +38,33 @@ export function SchoolYearSetup({
   const lastDay = saved?.lastDay ?? existing.lastDay;
   const named = !!year.trim() && year.trim().length <= 60;
   const plan = restoreSchoolYear({ year, firstDay, lastDay });
+  const dateValid = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value));
+  const yearCheck = useFormValidation([
+    ...(named
+      ? []
+      : [
+          {
+            id: "school-year-name",
+            label: "Academic year name",
+            message: year.trim() ? "Use 60 characters or fewer." : "Enter a name, such as 2026–2027.",
+          },
+        ]),
+    ...(dateValid(firstDay)
+      ? []
+      : [{ id: "school-year-first", label: "First instructional day", message: "Enter a valid date." }]),
+    ...(!dateValid(lastDay)
+      ? [{ id: "school-year-last", label: "Last instructional day", message: "Enter a valid date." }]
+      : dateValid(firstDay) && lastDay <= firstDay
+        ? [
+            {
+              id: "school-year-last",
+              label: "Last instructional day",
+              message: "Choose a day after the first instructional day.",
+            },
+          ]
+        : []),
+  ]);
+  const stepFields = [["school-year-name"], ["school-year-first", "school-year-last"], []];
   const step = !named ? 0 : saved?.step === "2" && plan ? 2 : saved?.step === "1" || saved?.step === "2" ? 1 : 0;
   function save(fields: Record<string, string>) {
     update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, key, { year, firstDay, lastDay, ...fields }) });
@@ -76,23 +104,35 @@ export function SchoolYearSetup({
               {labels[step]}
             </Typography>
             {step === 0 && (
-              <Field label="Academic year name" required>
-                <Input value={year} maxLength={60} onChange={(event) => save({ year: event.target.value })} />
+              <Field label="Academic year name" required error={yearCheck.error("school-year-name")}>
+                <Input
+                  id="school-year-name"
+                  value={year}
+                  maxLength={60}
+                  onChange={(event) => save({ year: event.target.value })}
+                />
               </Field>
             )}
             {step === 1 && (
               <Stack>
                 <Grid columns={2}>
-                  <Field label="First instructional day" required>
-                    <Input type="date" value={firstDay} onChange={(event) => save({ firstDay: event.target.value })} />
+                  <Field label="First instructional day" required error={yearCheck.error("school-year-first")}>
+                    <Input
+                      id="school-year-first"
+                      type="date"
+                      value={firstDay}
+                      onChange={(event) => save({ firstDay: event.target.value })}
+                    />
                   </Field>
-                  <Field label="Last instructional day" required>
-                    <Input type="date" value={lastDay} onChange={(event) => save({ lastDay: event.target.value })} />
+                  <Field label="Last instructional day" required error={yearCheck.error("school-year-last")}>
+                    <Input
+                      id="school-year-last"
+                      type="date"
+                      value={lastDay}
+                      onChange={(event) => save({ lastDay: event.target.value })}
+                    />
                   </Field>
                 </Grid>
-                {!plan && (
-                  <Notice tone="attention">Enter valid dates, with the last instructional day after the first.</Notice>
-                )}
               </Stack>
             )}
             {step === 2 && plan && (
@@ -127,8 +167,11 @@ export function SchoolYearSetup({
                 </Button>
               )}
               <Button
-                disabled={step === 0 ? !named : !plan}
-                onClick={() => (step === 2 ? finish() : save({ step: String(step + 1) }))}
+                onClick={() => {
+                  if (!yearCheck.check(...stepFields[step])) return;
+                  if (step === 2) finish();
+                  else save({ step: String(step + 1) });
+                }}
               >
                 {step === 2 ? "Confirm academic year" : "Continue"}
               </Button>

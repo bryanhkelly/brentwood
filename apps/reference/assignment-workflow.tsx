@@ -26,6 +26,8 @@ import {
   Surface,
   Textarea,
   Typography,
+  FieldError,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import {
@@ -68,19 +70,29 @@ export function AssignmentAuthor({
   const dueDate = fields.dueDate ?? record?.dueDate ?? "";
   const max = fields.max ?? String(record?.max ?? 20);
   const rubric = fields.rubric ?? record?.rubric ?? "points";
-  const valid = !!title.trim() && !!instructions.trim() && !!max.trim() && Number(max) >= 0 && Number(max) <= 10000;
+  const check = useFormValidation([
+    ...(title.trim() ? [] : [{ id: "assignment-title", label: "Assignment title", message: "Enter a title." }]),
+    ...(instructions.trim()
+      ? []
+      : [{ id: "assignment-instructions", label: "Instructions", message: "Enter instructions for learners." }]),
+    ...(max.trim() && Number(max) >= 0 && Number(max) <= 10000
+      ? []
+      : [{ id: "assignment-max", label: "Maximum points", message: "Enter a number from 0 to 10,000." }]),
+  ]);
   return (
     <Panel title={record ? "Edit draft assignment" : "Create assignment"}>
       <Stack>
-        <Field label="Assignment title" required>
+        <Field label="Assignment title" required error={check.error("assignment-title")}>
           <Input
+            id="assignment-title"
             maxLength={200}
             value={title}
             onChange={(event) => drafts.write(draftKey, { title: event.target.value })}
           />
         </Field>
-        <Field label="Instructions" required>
+        <Field label="Instructions" required error={check.error("assignment-instructions")}>
           <Textarea
+            id="assignment-instructions"
             maxLength={12000}
             value={instructions}
             onChange={(event) => drafts.write(draftKey, { instructions: event.target.value })}
@@ -93,9 +105,11 @@ export function AssignmentAuthor({
             onChange={(event) => drafts.write(draftKey, { dueDate: event.target.value })}
           />
         </Field>
-        <Field label="Maximum points" required>
+        <Field label="Maximum points" required error={check.error("assignment-max")}>
           <Input
+            id="assignment-max"
             type="number"
+            inputMode="numeric"
             min={0}
             max={10000}
             value={max}
@@ -111,8 +125,8 @@ export function AssignmentAuthor({
         {rubric === "evidence-v1" && <Notice>Evidence 60%, reasoning 40%. Publication pins this rubric.</Notice>}
         <DraftFeedback drafts={drafts} draftKey={draftKey} />
         <Button
-          disabled={!valid}
           onClick={() => {
+            if (!check.check()) return;
             const next = saveAssignmentDraft(
               records,
               {
@@ -238,6 +252,39 @@ export function AssignmentDetail({
   const reason = gradeFields.reason ?? "";
   const revisionKey = "teaching:assignment-revision:" + record.id + ":" + learnerId + ":" + attempt;
   const revisionReason = drafts.values[revisionKey]?.reason ?? "";
+  const gradeCheck = useFormValidation([
+    ...criteria
+      .filter((criterion) => !criterionValues[criterion.id])
+      .map((criterion) => ({ id: "grade-" + criterion.id, label: criterion.label, message: "Enter a score." })),
+    ...(criteria.length || validPoints(points, record.max)
+      ? []
+      : [
+          {
+            id: "grade-points",
+            label: "Points awarded",
+            message: "Enter points from 0 to " + record.max + ".",
+          },
+        ]),
+    ...(head && !reason.trim()
+      ? [{ id: "grade-reason", label: "Revision reason", message: "Enter why the grade is being revised." }]
+      : []),
+  ]);
+  const revisionCheck = useFormValidation(
+    revisionReason.trim()
+      ? []
+      : [
+          {
+            id: "revision-request",
+            label: "Revision request instructions",
+            message: "Tell the learner what to change.",
+          },
+        ],
+  );
+  const responseCheck = useFormValidation(
+    response.trim()
+      ? []
+      : [{ id: "response-error", label: "Response", message: "Write a response before submitting." }],
+  );
   const feedbackTemplates = [
     "Strong use of supporting evidence.",
     "Explain how the evidence supports your conclusion.",
@@ -461,14 +508,24 @@ export function AssignmentDetail({
                     <RubricScoreFields
                       criteria={criteria}
                       values={criterionValues}
-                      errors={criterionErrors}
+                      errors={{
+                        ...Object.fromEntries(
+                          criteria.flatMap((criterion) => {
+                            const message = gradeCheck.error("grade-" + criterion.id);
+                            return message ? [[criterion.id, message]] : [];
+                          }),
+                        ),
+                        ...criterionErrors,
+                      }}
                       total={total}
                       pointsPossible={record.max}
                       onChange={(id, value) => drafts.write(gradeKey, { [id]: value })}
                     />
                   ) : (
-                    <Field label="Points awarded" required>
+                    <Field label="Points awarded" required error={gradeCheck.error("grade-points")}>
                       <Input
+                        id="grade-points"
+                        inputMode="decimal"
                         type="number"
                         min={0}
                         max={record.max}
@@ -503,8 +560,9 @@ export function AssignmentDetail({
                     </Select>
                   </Field>
                   {head && (
-                    <Field label="Revision reason" required>
+                    <Field label="Revision reason" required error={gradeCheck.error("grade-reason")}>
                       <Input
+                        id="grade-reason"
                         maxLength={1000}
                         value={reason}
                         onChange={(event) => drafts.write(gradeKey, { reason: event.target.value })}
@@ -515,8 +573,9 @@ export function AssignmentDetail({
                   <ActionFooter layout="inline">
                     <Button
                       variant={head && !head.released ? "outline" : "default"}
-                      disabled={!validPoints(points, record.max) || (!!head && !reason.trim()) || drafts.storageFailed}
+                      disabled={drafts.storageFailed}
                       onClick={() => {
+                        if (!gradeCheck.check()) return;
                         const next = finalizeAssignmentGrade(
                           records,
                           record.id,
@@ -580,8 +639,9 @@ export function AssignmentDetail({
                   <Typography as="p" variant="caption" tone="muted">
                     The last released result remains visible until a new grade is released.
                   </Typography>
-                  <Field label="Revision request instructions" required>
+                  <Field label="Revision request instructions" required error={revisionCheck.error("revision-request")}>
                     <Textarea
+                      id="revision-request"
                       value={revisionReason}
                       maxLength={1000}
                       onChange={(event) => drafts.write(revisionKey, { reason: event.target.value })}
@@ -590,8 +650,9 @@ export function AssignmentDetail({
                   <ActionFooter layout="inline">
                     <Button
                       variant="outline"
-                      disabled={!revisionReason.trim() || drafts.storageFailed}
+                      disabled={drafts.storageFailed}
                       onClick={() => {
+                        if (!revisionCheck.check()) return;
                         const next = requestAssignmentRevision(
                           records,
                           record.id,
@@ -696,7 +757,8 @@ export function AssignmentDetail({
                       labelledBy={"response" + responseTitleId + "-title"}
                       placeholder="Write your response here"
                       required
-                      invalid={responseTooLong}
+                      invalid={responseTooLong || !!responseCheck.error("response-error")}
+                      describedBy={responseCheck.error("response-error") ? "response-error" : undefined}
                       size={overviewOpen ? "standard" : "tall"}
                       blocks={responseContent}
                       onChange={(blocks) => {
@@ -704,6 +766,7 @@ export function AssignmentDetail({
                         setSaved("automatically");
                       }}
                     />
+                    <FieldError id="response-error">{responseCheck.error("response-error")}</FieldError>
                     {responseTooLong && (
                       <Notice tone="attention">
                         {"Shorten your response to " +
@@ -787,8 +850,15 @@ export function AssignmentDetail({
         >
           <Button
             variant="outline"
-            disabled={!response.trim()}
             onClick={() => {
+              if (!responseCheck.check()) {
+                document
+                  .querySelector<HTMLElement>(
+                    '[aria-labelledby="response' + responseTitleId + '-title"][contenteditable]',
+                  )
+                  ?.focus();
+                return;
+              }
               writeResponse({ response, content: JSON.stringify(responseContent) });
               setSaved("on request");
             }}
@@ -797,8 +867,16 @@ export function AssignmentDetail({
             Save draft
           </Button>
           <Button
-            disabled={!response.trim() || responseTooLong || drafts.storageFailed}
-            onClick={() => setSubmitting(true)}
+            disabled={responseTooLong || drafts.storageFailed}
+            onClick={() => {
+              if (responseCheck.check()) setSubmitting(true);
+              else
+                document
+                  .querySelector<HTMLElement>(
+                    '[aria-labelledby="response' + responseTitleId + '-title"][contenteditable]',
+                  )
+                  ?.focus();
+            }}
           >
             {submission.revisionRequest ? "Submit revised assignment" : "Submit assignment"}
           </Button>

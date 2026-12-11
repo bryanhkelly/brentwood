@@ -14,6 +14,7 @@ import {
   Stack,
   Textarea,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
 import {
@@ -43,7 +44,7 @@ export function ProgramClassSetup({
   const draft = state.workDrafts[key];
   const version = state.curriculum.published;
   const existingPin = state.classCurriculumVersion;
-  const versionReady =
+  const curriculumAvailable =
     version !== null &&
     state.curriculum.versions.some((item) => item.id === version) &&
     !isCurriculumWithdrawn(state.curriculum, version) &&
@@ -58,10 +59,35 @@ export function ProgramClassSetup({
   );
   const preference = state.launch.planning.site.delivery;
   const compatible = !preference || preference === "both" || preference === delivery;
-  const ready = versionReady && !!plan && compatible;
+  const ready = curriculumAvailable && !!plan && compatible;
   const reviewedVersion = draft?.version === String(version);
+  const deploymentCheck = useFormValidation([
+    ...(!delivery
+      ? [{ id: "deployment-delivery", label: "Local delivery method", message: "Select a delivery method." }]
+      : compatible
+        ? []
+        : [
+            {
+              id: "deployment-delivery",
+              label: "Local delivery method",
+              message: "Delivery must match the site operating plan.",
+            },
+          ]),
+    ...(Number.isSafeInteger(Number(capacity)) &&
+    capacity.trim() &&
+    Number(capacity) >= Math.max(1, minimumCapacity) &&
+    Number(capacity) <= 24
+      ? []
+      : [
+          {
+            id: "deployment-capacity",
+            label: "Local class capacity",
+            message: "Enter a whole number from " + Math.max(1, minimumCapacity) + " to 24.",
+          },
+        ]),
+  ]);
   const step =
-    !versionReady || !reviewedVersion
+    !curriculumAvailable || !reviewedVersion
       ? 0
       : draft?.step === "2" && ready
         ? 2
@@ -119,7 +145,7 @@ export function ProgramClassSetup({
                     },
                   ]}
                 />
-                {!versionReady && (
+                {!curriculumAvailable && (
                   <Notice tone="attention">
                     Publish eligible curriculum and resolve any withdrawn class pin before setup.
                   </Notice>
@@ -130,17 +156,23 @@ export function ProgramClassSetup({
             {step === 1 && (
               <Stack>
                 <Grid columns={2}>
-                  <Field label="Local delivery method" required>
-                    <Select value={delivery} onChange={(event) => save({ delivery: event.target.value })}>
+                  <Field label="Local delivery method" required error={deploymentCheck.error("deployment-delivery")}>
+                    <Select
+                      id="deployment-delivery"
+                      value={delivery}
+                      onChange={(event) => save({ delivery: event.target.value })}
+                    >
                       <option value="">Select a method</option>
                       <option value="physical">In person</option>
                       <option value="digital">Online</option>
                       <option value="both">Hybrid</option>
                     </Select>
                   </Field>
-                  <Field label="Local class capacity" required>
+                  <Field label="Local class capacity" required error={deploymentCheck.error("deployment-capacity")}>
                     <Input
+                      id="deployment-capacity"
                       type="number"
+                      inputMode="numeric"
                       min={minimumCapacity}
                       max={24}
                       value={capacity}
@@ -154,7 +186,6 @@ export function ProgramClassSetup({
                     { label: "Minimum capacity", value: String(minimumCapacity) },
                   ]}
                 />
-                {!compatible && <Notice tone="attention">Delivery must match the site operating plan.</Notice>}
                 <Field label="Local delivery notes">
                   <Textarea
                     rows={3}
@@ -192,8 +223,12 @@ export function ProgramClassSetup({
               }
             >
               <Button
-                disabled={step === 0 ? !versionReady : !ready}
-                onClick={() => (step === 2 ? finish() : save({ step: String(step + 1), version: String(version) }))}
+                disabled={!curriculumAvailable}
+                onClick={() => {
+                  if (step > 0 && !deploymentCheck.check()) return;
+                  if (step === 2) finish();
+                  else save({ step: String(step + 1), version: String(version) });
+                }}
               >
                 {step === 2 ? "Save local deployment" : "Continue"}
               </Button>

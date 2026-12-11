@@ -17,6 +17,7 @@ import {
   Surface,
   Textarea,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { assignmentSourceLessons } from "../../src/reference/fixtures/pilot-teaching";
@@ -151,6 +152,12 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
   const resources = state.resources;
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const documentCheck = useFormValidation([
+    ...(title.trim() ? [] : [{ id: "document-title", label: "Document title", message: "Enter a document title." }]),
+    ...(body.trim()
+      ? []
+      : [{ id: "document-body", label: "Example document content", message: "Enter the document content." }]),
+  ]);
   const [documentId, setDocumentId] = useState("");
   const [lesson, setLesson] = useState("intro");
   const [url, setUrl] = useState("");
@@ -175,15 +182,25 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
         description="Stage example content, verify the upload and create an immutable version."
       >
         <Stack>
-          <Field label="Document title">
-            <Input value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} />
+          <Field label="Document title" required error={documentCheck.error("document-title")}>
+            <Input
+              id="document-title"
+              value={title}
+              maxLength={200}
+              onChange={(event) => setTitle(event.target.value)}
+            />
           </Field>
-          <Field label="Example document content">
-            <Textarea value={body} maxLength={12000} onChange={(event) => setBody(event.target.value)} />
+          <Field label="Example document content" required error={documentCheck.error("document-body")}>
+            <Textarea
+              id="document-body"
+              value={body}
+              maxLength={12000}
+              onChange={(event) => setBody(event.target.value)}
+            />
           </Field>
           <Button
-            disabled={!title.trim() || !body.trim()}
             onClick={() => {
+              if (!documentCheck.check()) return;
               set(beginResourceUpload(resources, "community", title, body));
               setTitle("");
               setBody("");

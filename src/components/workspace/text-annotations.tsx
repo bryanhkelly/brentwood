@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Textarea } from "../ui/textarea";
@@ -5,6 +6,7 @@ import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { Notice } from "./notice";
+import { useFormValidation } from "./form";
 import { useBrentwood } from "../ui/provider";
 export type TextAnnotationRange = { start: number; end: number; quote: string };
 export type TextAnnotation = {
@@ -54,6 +56,27 @@ export function TextAnnotationPanel({
   const { strings } = useBrentwood();
   const valid = validRange(text, value.range),
     locked = pending || loading || !!error;
+  const ids = useId();
+  const check = useFormValidation([
+    ...(valid
+      ? []
+      : [
+          {
+            id: ids + "text",
+            label: strings.annotations.submittedText,
+            message: value.range ? strings.annotations.stale : strings.annotations.selectHint,
+          },
+        ]),
+    ...(value.comment.trim()
+      ? []
+      : [
+          {
+            id: ids + "comment",
+            label: strings.annotations.comment,
+            message: strings.annotations.comment + " " + strings.forms.required,
+          },
+        ]),
+  ]);
   function capture(target: HTMLTextAreaElement) {
     if (locked) return;
     const start = target.selectionStart,
@@ -74,12 +97,17 @@ export function TextAnnotationPanel({
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                if (!locked && valid && value.comment.trim()) onSave();
+                if (!locked && check.check() && valid) onSave();
               }}
             >
               <Stack>
-                <Field label={strings.annotations.submittedText} description={strings.annotations.selectHint}>
+                <Field
+                  label={strings.annotations.submittedText}
+                  description={strings.annotations.selectHint}
+                  error={check.error(ids + "text")}
+                >
                   <Textarea
+                    id={ids + "text"}
                     readOnly
                     value={text}
                     rows={5}
@@ -95,8 +123,9 @@ export function TextAnnotationPanel({
                 ) : value.range ? (
                   <Notice tone="attention">{strings.annotations.stale}</Notice>
                 ) : null}
-                <Field label={strings.annotations.comment} required>
+                <Field label={strings.annotations.comment} required error={check.error(ids + "comment")}>
                   <Textarea
+                    id={ids + "comment"}
                     value={value.comment}
                     disabled={locked}
                     onChange={(event) => onChange({ ...value, comment: event.target.value })}
@@ -105,7 +134,7 @@ export function TextAnnotationPanel({
                 <Button
                   type="submit"
                   className="self-start"
-                  disabled={locked || !valid || !value.comment.trim()}
+                  disabled={locked}
                   loading={pending}
                   loadingLabel={strings.common.saving}
                 >

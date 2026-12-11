@@ -13,6 +13,7 @@ import {
   Stack,
   Textarea,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { nextProgramId, programProfiles, restoreProgramPlan, type ProgramProfile } from "./program-plan-state";
 import type { PilotState } from "./state";
@@ -45,6 +46,35 @@ export function ProgramCreateSetup({
     description.trim().length <= 2000 &&
     !!audience.trim() &&
     audience.trim().length <= 200;
+  const programCheck = useFormValidation([
+    ...(!title.trim()
+      ? [{ id: "program-title", label: "Program name", message: "Enter a program name." }]
+      : title.trim().length > 120
+        ? [{ id: "program-title", label: "Program name", message: "Use 120 characters or fewer." }]
+        : []),
+    ...(!description.trim()
+      ? [
+          {
+            id: "program-description",
+            label: "Purpose and learning outcomes",
+            message: "Describe the purpose and learning outcomes.",
+          },
+        ]
+      : description.trim().length > 2000
+        ? [
+            {
+              id: "program-description",
+              label: "Purpose and learning outcomes",
+              message: "Use 2000 characters or fewer.",
+            },
+          ]
+        : []),
+    ...(!audience.trim()
+      ? [{ id: "program-audience", label: "Intended audience", message: "Describe who the program is for." }]
+      : audience.trim().length > 200
+        ? [{ id: "program-audience", label: "Intended audience", message: "Use 200 characters or fewer." }]
+        : []),
+  ]);
   const plan = restoreProgramPlan({
     id: nextProgramId(state.programPlans),
     title,
@@ -97,19 +127,26 @@ export function ProgramCreateSetup({
             </Typography>
             {step === 0 && (
               <Stack>
-                <Field label="Program name" required>
-                  <Input value={title} maxLength={120} onChange={(event) => save({ title: event.target.value })} />
+                <Field label="Program name" required error={programCheck.error("program-title")}>
+                  <Input
+                    id="program-title"
+                    value={title}
+                    maxLength={120}
+                    onChange={(event) => save({ title: event.target.value })}
+                  />
                 </Field>
-                <Field label="Purpose and learning outcomes" required>
+                <Field label="Purpose and learning outcomes" required error={programCheck.error("program-description")}>
                   <Textarea
+                    id="program-description"
                     rows={4}
                     value={description}
                     maxLength={2000}
                     onChange={(event) => save({ description: event.target.value })}
                   />
                 </Field>
-                <Field label="Intended audience" required>
+                <Field label="Intended audience" required error={programCheck.error("program-audience")}>
                   <Input
+                    id="program-audience"
                     value={audience}
                     maxLength={200}
                     onChange={(event) => save({ audience: event.target.value })}
@@ -193,8 +230,11 @@ export function ProgramCreateSetup({
                 </Button>
               )}
               <Button
-                disabled={step === 0 ? !detailsReady : !plan}
-                onClick={() => (step === 2 ? finish() : save({ step: String(step + 1) }))}
+                onClick={() => {
+                  if (!programCheck.check()) return;
+                  if (step === 2) finish();
+                  else save({ step: String(step + 1) });
+                }}
               >
                 {step === 2 ? "Create program" : "Continue"}
               </Button>

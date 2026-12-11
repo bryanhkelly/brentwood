@@ -3,7 +3,6 @@ import { demoPortrait } from "../../src/reference/fixtures/example-record-images
 import {
   ActionFooter,
   Button,
-  Checkbox,
   Field,
   Inline,
   Input,
@@ -35,6 +34,7 @@ import {
   Stack,
   Typography,
   Tooltip,
+  Switch,
 } from "@becomuna/brentwood";
 import {
   learningRecommendationReason,
@@ -1244,7 +1244,7 @@ export function PublicInstitutionProfile({
                 <Stack>
                   <Typography as="p">Following · Recommendations may include this institution.</Typography>
                   <Field label="Receive institutional announcements in-app" layout="row">
-                    <Checkbox
+                    <Switch
                       checked={follow.announcements}
                       onChange={(event) =>
                         onFollowChange(
@@ -1598,7 +1598,7 @@ export function InstitutionRelationships({
               </Inline>
               {follow && (
                 <Field label={"In-app announcements from " + institution.name} layout="row">
-                  <Checkbox
+                  <Switch
                     checked={follow.announcements}
                     onChange={(event) =>
                       onChange(institution.id, event.target.checked ? "enable-announcements" : "disable-announcements")

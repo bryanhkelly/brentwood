@@ -4,6 +4,15 @@ import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { verifyIntelligence } from "./intelligence-browser.mjs";
 
+/** A command must not proceed: either a real prerequisite keeps it unavailable, or it stays available and
+ * explains missing or invalid input on the field (Brentwood form practice). */
+async function assertHeld(button) {
+  if (await button.isDisabled()) return;
+  await button.click();
+  // An invalid control, or a field-level error for a choice group (checkbox cards have no single control).
+  await button.page().locator("[aria-invalid=true], p[role=alert].text-destructive").first().waitFor({ timeout: 5000 });
+}
+
 const origin = "http://127.0.0.1:4174";
 const server = spawn(
   process.execPath,
@@ -273,11 +282,11 @@ try {
         await page.goto(origin + "/#/community/institutions/shcu");
         const follow = page.getByRole("button", { name: "Follow South Hayward Community University", exact: true });
         await follow.and(page.locator("[aria-pressed=false]")).click();
-        await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).check();
+        await page.getByRole("switch", { name: "Receive institutional announcements in-app" }).check();
         await page.reload();
         await follow.and(page.locator("[aria-pressed=true]")).waitFor();
         assert.equal(
-          await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).isChecked(),
+          await page.getByRole("switch", { name: "Receive institutional announcements in-app" }).isChecked(),
           true,
         );
         await verifySurface("institution-follow-preferences");
@@ -670,9 +679,9 @@ try {
         await page.getByRole("menuitem", { name: "Ask preferences", exact: true }).click();
         await page.getByRole("textbox", { name: "Saved personal preference" }).fill("Use concise explanations.");
         await page.getByRole("button", { name: "Save preferences", exact: true }).click();
-        await page.getByText("Preferences saved.", { exact: true }).waitFor();
+        await page.getByText("Preferences saved", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Discard changes", exact: true }).waitFor();
-        assert.equal(await page.getByRole("button", { name: "Discard changes", exact: true }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Discard changes", exact: true }));
         await page.goto(origin + "/#/registrar");
         await page.getByRole("button", { name: "Ask", exact: true }).click();
         await page.getByRole("textbox", { name: "Message Ask" }).fill("What is my saved preference?");
@@ -931,7 +940,7 @@ try {
         await page.getByRole("button", { name: "Stay on this page" }).click();
         assert.equal(await page.getByLabel("Preferred name").inputValue(), "Alex");
         await page.getByRole("button", { name: "Save preferences" }).click();
-        await page.getByText("Preferences saved.", { exact: true }).waitFor();
+        await page.getByText("Preferences saved", { exact: true }).waitFor();
         await page.reload();
         assert.equal(await page.getByLabel("Preferred name").inputValue(), "Alex");
         await verifySurface("account-personal-information");
@@ -1353,15 +1362,15 @@ try {
         }
         const presenceGroup = page.getByRole("group", { name: "Alex Morgan — room presence" });
         await presenceGroup.getByRole("button", { name: "Mark here" }).click();
-        assert.equal(await presenceGroup.getByRole("button", { name: "Mark here" }).isDisabled(), true);
+        await assertHeld(presenceGroup.getByRole("button", { name: "Mark here" }));
         await page.getByRole("button", { name: "Classes", exact: true }).click();
         await page.getByRole("heading", { name: "Algebra II", exact: true }).waitFor();
         await page.getByRole("heading", { name: "Biology", exact: true }).waitFor();
         await page.getByRole("button", { name: "Resources", exact: true }).click();
         await page.getByText("• Virtual lab instructions", { exact: true }).waitFor();
         await page.reload();
-        assert.equal(await presenceGroup.getByRole("button", { name: "Mark here" }).isDisabled(), true);
-        assert.equal(await page.getByRole("button", { name: "Close room" }).isDisabled(), true);
+        await assertHeld(presenceGroup.getByRole("button", { name: "Mark here" }));
+        await assertHeld(page.getByRole("button", { name: "Close room" }));
         await verifySurface("facilitator-class");
         await page.goto(origin + "/#/");
         await page.getByRole("link", { name: "Request room assistance" }).click();
@@ -1380,7 +1389,15 @@ try {
         await page.getByRole("button", { name: "Learners", exact: true }).click();
         await presenceGroup.getByRole("button", { name: "Record departure" }).click();
         await page.getByText("Current presence: Here", { exact: true }).waitFor();
-        assert.equal(await page.getByRole("button", { name: "Confirm departure" }).isDisabled(), true);
+        // Confirm stays available; the unverified authorization is explained on its checkbox.
+        await page.getByRole("button", { name: "Confirm departure" }).click();
+        await page.getByText("Current presence: Here", { exact: true }).waitFor();
+        assert.equal(
+          await page
+            .getByRole("checkbox", { name: "Identity and release authorization verified" })
+            .getAttribute("aria-invalid"),
+          "true",
+        );
         await page.getByRole("checkbox", { name: "Identity and release authorization verified" }).check();
         await page.getByRole("button", { name: "Confirm departure" }).click();
         for (const person of ["Sam Rivera", "Maya Chen", "Taylor Brooks"])
@@ -1583,7 +1600,7 @@ try {
         await page.getByText("Feedback responses", { exact: true }).waitFor();
         await verifySurface("event-lifecycle-reporting");
         await page.goto(origin + "/#/register/digital");
-        assert.equal(await page.getByRole("button", { name: "Confirm registration" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Confirm registration" }));
         await page.goto(origin + "/#/registrar");
         await page.getByRole("button", { name: "Open Morgan Chen", exact: true }).click();
         await page.waitForURL("**/#/enrollments?review=applicant");
@@ -1643,7 +1660,7 @@ try {
         await page.reload();
         await page.getByText("Published version 1", { exact: true }).waitFor();
         await page.getByRole("textbox", { name: /Section title/ }).fill("Revised introduction");
-        assert.equal(await page.getByRole("button", { name: "Publish saved curriculum" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Publish saved curriculum" }));
         await page.getByRole("button", { name: "Save draft" }).click();
         await page.getByRole("button", { name: "Approve saved draft" }).click();
         await page.getByRole("button", { name: "Publish saved curriculum" }).click();
@@ -1651,7 +1668,7 @@ try {
         await page.goto(origin + "/#/catalog");
         await page.getByRole("button", { name: "Adopt published version" }).click();
         await page.reload();
-        assert.equal(await page.getByRole("button", { name: "Pin adopted version to class" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Pin adopted version to class" }));
         await verifySurface("catalog-adoption");
         await page.goto(origin + "/#/curriculum/digital");
         await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
@@ -1737,7 +1754,8 @@ try {
         await page.getByRole("heading", { name: "Public presence", exact: true }).waitFor();
         await page.getByRole("link", { name: "Programs and classes", exact: true }).click();
         await page.getByRole("button", { name: "Create program", exact: true }).click();
-        assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        assert.equal(await page.getByLabel("Program name").getAttribute("aria-invalid"), "true");
         await page.getByLabel("Program name").fill("Community digital confidence");
         await page
           .getByLabel("Purpose and learning outcomes")
@@ -1768,11 +1786,11 @@ try {
         await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
         await page.getByRole("heading", { name: "Launch Studio", exact: true }).waitFor();
         await stages.getByRole("button", { name: "Establish", exact: true }).click();
-        assert.equal(await page.getByRole("button", { name: "Save site profile" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Save site profile" }));
         assert.equal(await page.getByLabel(/Hosting organization/).inputValue(), "Example Church");
         assert.equal(await page.getByRole("checkbox", { name: "Adult Learning", exact: true }).isChecked(), true);
         await stages.getByRole("button", { name: "Introduce", exact: true }).click();
-        assert.equal(await page.getByRole("button", { name: "Record outreach preparation" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Record outreach preparation" }));
         await page.getByLabel(/Outreach plan name/).fill("Digital skills invitation");
         await page.getByLabel(/People to reach/).fill("Adult learners");
         for (let step = 0; step < 5; step++) {
@@ -1794,14 +1812,14 @@ try {
         await page.getByRole("table", { name: "Campaign directory" }).waitFor();
         await verifySurface("campaign-directory");
         await page.getByRole("button", { name: "Create campaign", exact: true }).click();
-        assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
         await page.getByLabel("Campaign name").fill("Reference dashboard announcement");
         await page.getByLabel("Distribution channel").selectOption("dashboard");
         await page
           .getByRole("textbox", { name: /^Message\s*\(required\)$/ })
           .fill("A fictional community announcement.");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
-        assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
         await page.getByLabel("Last display date").fill("2026-12-31");
         await page.reload();
         assert.equal(await page.getByLabel("Last display date").inputValue(), "2026-12-31");
@@ -1814,7 +1832,7 @@ try {
         await page.getByRole("button", { name: "Set up academic year" }).click();
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByLabel("Last instructional day").fill("2027-01-01");
-        assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
         await page.getByLabel("Last instructional day").fill("2028-06-05");
         await page.reload();
         assert.equal(await page.getByLabel("Last instructional day").inputValue(), "2028-06-05");
@@ -1835,10 +1853,7 @@ try {
         await page.getByText("Materials reviewed", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Record outreach preparation" }).click();
         await stages.getByRole("button", { name: "Prepare", exact: true }).click();
-        assert.equal(
-          await page.getByRole("button", { name: "Review Program Catalog", exact: true }).isDisabled(),
-          true,
-        );
+        await assertHeld(page.getByRole("button", { name: "Review Program Catalog", exact: true }));
         await page.getByRole("link", { name: "Open Program Catalog", exact: true }).click();
         await page.getByRole("button", { name: "Set up local program and class" }).click();
         await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -1867,15 +1882,12 @@ try {
         await page.getByRole("button", { name: "Observe example processing" }).click();
         await page.getByRole("button", { name: "Observe example result" }).click();
         await page.getByRole("button", { name: "Refresh operation status" }).click();
-        assert.equal(await page.getByRole("button", { name: "Record example review" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Record example review" }));
         await page.getByRole("link", { name: "Open Safety & Readiness", exact: true }).click();
         await page.getByRole("button", { name: "Record checklist review" }).click();
         await page.goBack();
         await stages.getByRole("button", { name: "Prepare", exact: true }).click();
-        assert.equal(
-          await page.getByRole("button", { name: "Review Facilities & Resources", exact: true }).isDisabled(),
-          true,
-        );
+        await assertHeld(page.getByRole("button", { name: "Review Facilities & Resources", exact: true }));
         await page.getByRole("textbox", { name: "Room or learning space" }).fill("Room A");
         await page.getByRole("spinbutton", { name: "Maximum occupancy" }).fill("24");
         await page.getByRole("combobox", { name: /^Internet access/ }).selectOption("yes");
@@ -1974,12 +1986,12 @@ try {
             staff: "/teaching/onboarding",
           }[audience];
           await page.goto(origin + "/#" + onboardingPath);
-          assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
+          await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
           await page.getByRole("textbox", { name: label }).fill("Fictional " + audience + " preparation");
           await page.getByRole("button", { name: "Continue", exact: true }).click();
           await page.reload();
           await page.getByRole("checkbox", { name: check }).waitFor();
-          assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
+          await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
           const evidenceLabels = {
             family: [
               "Example guardian relationship record",
@@ -2091,20 +2103,20 @@ try {
         await verifySurface("website-brand");
         await page.getByRole("button", { name: "View published website" }).click();
         await page.getByRole("heading", { name: "Community Learning Center", exact: true, level: 1 }).waitFor();
-        assert.equal(await page.getByRole("button", { name: "Registered for AI & Digital Skills" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Registered for AI & Digital Skills" }));
         await page.reload();
         await page.getByRole("heading", { name: "Community Learning Center", exact: true, level: 1 }).waitFor();
         await verifySurface("published-website");
         await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
         await stages.getByRole("button", { name: "Open", exact: true }).click();
-        assert.equal(await page.getByRole("button", { name: "Enable enrollment" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Enable enrollment" }));
         await page.getByLabel("Authorization reason").fill("Independent fictional operating review");
         await page.getByRole("button", { name: "Grant example operating authorization" }).click();
         await page.getByRole("button", { name: "Enable enrollment" }).click();
         await page.getByRole("dialog").getByRole("button", { name: "Confirm enrollment activation" }).click();
         await page.goto(origin + "/#/website-preview/center");
         // The earlier journey already enrolled this participant. The website must not offer duplicate registration.
-        assert.equal(await page.getByRole("button", { name: "Registered for AI & Digital Skills" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Registered for AI & Digital Skills" }));
         await page.goto(origin + "/#/register/digital");
         await verifySurface("website-registration");
         await page.goto(origin + "/#/teaching/attendance");
@@ -2192,10 +2204,7 @@ try {
         await page.getByLabel("Credential title").fill("Digital skills badge");
         await page.getByLabel("Credential type").selectOption("digital_badge");
         await page.getByRole("button", { name: "Create credential draft" }).click();
-        assert.equal(
-          await page.getByRole("button", { name: "Approve and publish Digital skills badge" }).isDisabled(),
-          true,
-        );
+        await assertHeld(page.getByRole("button", { name: "Approve and publish Digital skills badge" }));
         await page.getByLabel("Credential responsibility").selectOption("reference-approver");
         await page.getByRole("button", { name: "Approve and publish Digital skills badge" }).click();
         await page.getByLabel("Credential version to issue").selectOption("definition-1-1");
@@ -2238,7 +2247,7 @@ try {
         async function completeIntake(dialogTitle, noteLabel, note, checks) {
           const dialog = page.getByRole("dialog", { name: dialogTitle });
           const next = dialog.getByRole("button", { name: "Review details", exact: true });
-          assert.equal(await next.isDisabled(), true);
+          await assertHeld(next);
           await dialog.getByRole("textbox", { name: noteLabel }).fill(note);
           for (const check of checks) await dialog.getByRole("checkbox", { name: check }).check();
           assert.equal(await next.isDisabled(), false);
@@ -2276,7 +2285,7 @@ try {
         await page.goto(origin + "/#/teaching/offerings");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("spinbutton", { name: /^Capacity/ }).fill("0");
-        assert.equal(await page.getByRole("button", { name: "Continue", exact: true }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
         await page.getByRole("spinbutton", { name: /^Capacity/ }).fill("20");
         await page.reload();
         assert.equal(await page.getByRole("spinbutton", { name: /^Capacity/ }).inputValue(), "20");
@@ -2304,10 +2313,7 @@ try {
         await page.getByRole("main").getByRole("link", { name: "AI for Small Business", exact: true }).waitFor();
         await verifySurface("independent-learner-portfolio");
         await page.goto(origin + "/#/website-preview/center");
-        assert.equal(
-          await page.getByRole("button", { name: "Registered for AI for Small Business", exact: true }).isDisabled(),
-          true,
-        );
+        await assertHeld(page.getByRole("button", { name: "Registered for AI for Small Business", exact: true }));
         await verifySurface("website-independent-educator-registration");
         await page.goto(origin + "/#/people/independent-educator");
         await page.getByRole("heading", { name: "Marcus Johnson", exact: true }).waitFor();
@@ -2440,7 +2446,7 @@ try {
         await page.goto(origin + "/#/learning");
         await page.getByRole("button", { name: "Open class National Leadership Initiative" }).waitFor();
         await page.goto(origin + "/#/completion/demo-leadership");
-        assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
         await page.goto(origin + "/#/learning/classes/demo-leadership?lesson=knowledge-review&tab=overview");
         const assessment = page.getByRole("combobox", { name: /^Knowledge assessment/ });
         await assessment.selectOption("assume");
@@ -2577,7 +2583,7 @@ try {
         await page.getByRole("button", { name: "Adopt regional curriculum" }).click();
         await page.getByRole("button", { name: "Pin local version to class" }).click();
         await page.reload();
-        assert.equal(await page.getByRole("button", { name: "Pin local version to class" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Pin local version to class" }));
         await page.goto(origin + "/#/classes/network-local");
         await page
           .getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 })
@@ -2599,7 +2605,7 @@ try {
         await page.getByRole("tab", { name: "Roster" }).click();
         await page.getByText("Alex Morgan", { exact: true }).first().waitFor();
         await page.goto(origin + "/#/completion/demo-ministry");
-        assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
         await page.goto(origin + "/#/learning/classes/demo-ministry");
         for (const lesson of [
           "Church history",
@@ -2623,7 +2629,7 @@ try {
         await page.reload();
         await page.getByText("Noncredit ministry certificate", { exact: true }).waitFor();
         await page.goto(origin + "/#/completion/network-local");
-        assert.equal(await page.getByRole("button", { name: "Confirm noncredit completion" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
         await page.goto(origin + "/#/learning/classes/network-local");
         await page.getByRole("button", { name: "Open Practice activity", exact: true }).click();
         await page.getByRole("heading", { name: "Practice activity", exact: true, level: 2 }).waitFor();
@@ -2653,9 +2659,9 @@ try {
         await page.getByRole("spinbutton", { name: "Academic planning portfolio" }).fill("90");
         await page.getByRole("button", { name: "Save academic scores" }).click();
         await page.getByRole("button", { name: "Open registrar review" }).click();
-        assert.equal(await page.getByRole("button", { name: "Issue academic transcript" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Issue academic transcript" }));
         await page.getByRole("button", { name: "Release academic grades" }).click();
-        assert.equal(await page.getByRole("button", { name: "Issue academic transcript" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Issue academic transcript" }));
         await page.getByRole("button", { name: "Adopt official academic grade" }).click();
         await page.getByRole("button", { name: "Award academic credit" }).click();
         await page.getByRole("button", { name: "Release report card" }).click();
@@ -2811,7 +2817,7 @@ try {
 
         // Assessment authoring, access, scoring and release all consume the same fictional record.
         await page.goto(origin + "/#/learning/assessments/pilot");
-        assert.equal(await page.getByRole("button", { name: "Start assessment" }).isDisabled(), true);
+        await assertHeld(page.getByRole("button", { name: "Start assessment" }));
         await page.goto(origin + "/#/assessment-scoring/pilot");
         for (const command of [
           "Author assessment item",
@@ -2859,7 +2865,7 @@ try {
         await page.goto(origin + "/#/platform/accounts");
         await page.getByRole("button", { name: "System announcements", exact: true }).click();
         const announcements = page.getByRole("dialog", { name: "Manage system announcements" });
-        await announcements.getByLabel("Title", { exact: true }).fill("Learner service bulletin");
+        await announcements.getByRole("textbox", { name: /^Title/ }).fill("Learner service bulletin");
         await announcements.getByLabel("Message", { exact: true }).fill("Review the service update.");
         await announcements.getByLabel("Severity").selectOption("danger");
         await announcements.getByLabel("Audience").selectOption("dashboard");

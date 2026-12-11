@@ -17,6 +17,8 @@ import {
   Textarea,
   Typography,
   Inline,
+  useFormValidation,
+  FieldError,
 } from "@becomuna/brentwood";
 import {
   saveAudienceDraft,
@@ -96,13 +98,23 @@ export function LaunchOnboarding({
     requirements !== (saved?.requirements ?? false) ||
     JSON.stringify(normalizeAudienceEvidence(audience, evidence)) !== JSON.stringify(saved?.evidence ?? []);
   const submitted = !!saved && saved.submittedRevision === saved.revision;
-  const ready = !!detail.trim() && requirements && audienceEvidenceComplete(audience, evidence);
+  const launchCheck = useFormValidation([
+    ...(detail.trim()
+      ? []
+      : [{ id: "launch-detail", label: config.detailLabel, message: "Enter this information to continue." }]),
+    ...(audienceEvidenceComplete(audience, evidence)
+      ? []
+      : [{ id: "launch-evidence", label: "Supporting evidence", message: "Select each required record." }]),
+    ...(requirements
+      ? []
+      : [{ id: "launch-requirements", label: config.check, message: "Confirm you have reviewed the requirements." }]),
+  ]);
+  const stepFields = [["launch-detail"], ["launch-evidence", "launch-requirements"], []];
   function saveDraft() {
     if (dirty) update(saveAudienceDraft(drafts, audience, detail, requirements, evidence));
   }
   function advance() {
-    if (step === 0 && !detail.trim()) return;
-    if (step === 1 && !ready) return;
+    if (!launchCheck.check(...stepFields[step])) return;
     saveDraft();
     setStep((current) => Math.min(2, current + 1));
   }
@@ -141,8 +153,9 @@ export function LaunchOnboarding({
               {steps[step]}
             </Typography>
             {step === 0 && (
-              <Field label={config.detailLabel}>
+              <Field label={config.detailLabel} required error={launchCheck.error("launch-detail")}>
                 <Textarea
+                  id="launch-detail"
                   rows={5}
                   maxLength={1000}
                   value={detail}
@@ -156,7 +169,8 @@ export function LaunchOnboarding({
                   title={audience === "student" ? "Profile and course request" : "Supporting evidence"}
                   description="Select the reference sample records only. No real documents or personal data are uploaded."
                 >
-                  <Stack gap="compact">
+                  <Stack gap="compact" id="launch-evidence" tabIndex={-1}>
+                    <FieldError>{launchCheck.error("launch-evidence")}</FieldError>
                     {launchAudienceEvidence[audience].map((item) => (
                       <SelectionCard
                         key={item.id}
@@ -172,7 +186,15 @@ export function LaunchOnboarding({
                     ))}
                   </Stack>
                 </Panel>
-                <SelectionCard kind="checkbox" title={config.check} checked={requirements} onChange={setRequirements} />
+                <Stack gap="compact" id="launch-requirements" tabIndex={-1}>
+                  <FieldError>{launchCheck.error("launch-requirements")}</FieldError>
+                  <SelectionCard
+                    kind="checkbox"
+                    title={config.check}
+                    checked={requirements}
+                    onChange={setRequirements}
+                  />
+                </Stack>
               </Stack>
             )}
             {step === 2 && (
@@ -204,11 +226,9 @@ export function LaunchOnboarding({
                 Save private draft
               </Button>
               {step < 2 ? (
-                <Button disabled={step === 0 ? !detail.trim() : !ready} onClick={advance}>
-                  Continue
-                </Button>
+                <Button onClick={advance}>Continue</Button>
               ) : (
-                <Button disabled={dirty || !ready || submitted} onClick={() => setConfirm(true)}>
+                <Button disabled={dirty || submitted} onClick={() => launchCheck.check() && setConfirm(true)}>
                   {config.submit}
                 </Button>
               )}
@@ -250,6 +270,15 @@ export function LaunchAudienceReview({
   include?: readonly LaunchAudience[];
 }) {
   const [notes, setNotes] = useState<Partial<Record<LaunchAudience, string>>>({});
+  const noteCheck = useFormValidation(
+    include
+      .filter((audience) => !notes[audience]?.trim())
+      .map((audience) => ({
+        id: "review-note-" + audience,
+        label: audiences[audience].title + " review note",
+        message: "Enter a review note.",
+      })),
+  );
   const submitted = include.filter((audience) => {
     const record = drafts[audience];
     return (
@@ -289,8 +318,13 @@ export function LaunchAudienceReview({
                   <Typography as="p">{record.review.note}</Typography>
                 ) : (
                   <>
-                    <Field label={audiences[audience].title + " review note"} required>
+                    <Field
+                      label={audiences[audience].title + " review note"}
+                      required
+                      error={noteCheck.error("review-note-" + audience)}
+                    >
                       <Textarea
+                        id={"review-note-" + audience}
                         rows={3}
                         maxLength={1000}
                         value={notes[audience] ?? ""}
@@ -299,15 +333,19 @@ export function LaunchAudienceReview({
                     </Field>
                     <Inline>
                       <Button
-                        disabled={!notes[audience]?.trim()}
-                        onClick={() => update(reviewAudienceDraft(drafts, audience, "accepted", notes[audience]!))}
+                        onClick={() =>
+                          noteCheck.check("review-note-" + audience) &&
+                          update(reviewAudienceDraft(drafts, audience, "accepted", notes[audience]!))
+                        }
                       >
                         Accept {audience} preparation
                       </Button>
                       <Button
                         variant="outline"
-                        disabled={!notes[audience]?.trim()}
-                        onClick={() => update(reviewAudienceDraft(drafts, audience, "returned", notes[audience]!))}
+                        onClick={() =>
+                          noteCheck.check("review-note-" + audience) &&
+                          update(reviewAudienceDraft(drafts, audience, "returned", notes[audience]!))
+                        }
                       >
                         Return {audience} preparation
                       </Button>

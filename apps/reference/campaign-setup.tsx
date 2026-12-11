@@ -14,6 +14,7 @@ import {
   Stack,
   Textarea,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import {
   audienceCatalog,
@@ -77,6 +78,57 @@ export function CampaignSetup({
   const messageReady =
     !!draft.name.trim() && draft.name.length <= 160 && !!draft.content.trim() && draft.content.length <= 4000;
   const ready = messageReady && validDate(draft.date) && canScheduleCampaign(record);
+  const nameError = !draft.name.trim()
+    ? "Enter a campaign name."
+    : draft.name.length > 160
+      ? "Use 160 characters or fewer."
+      : "";
+  const deliveryErrors = [
+    ...(validDate(draft.date)
+      ? []
+      : [
+          {
+            id: "campaign-date",
+            label: dashboard ? "First display date" : "Send date",
+            message: "Enter a valid date.",
+          },
+        ]),
+    ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)
+      ? []
+      : [{ id: "campaign-time", label: "Send time", message: "Enter a send time." }]),
+    ...(dashboard && !(draft.endDate && validDate(draft.endDate) && draft.endDate >= draft.date)
+      ? [
+          {
+            id: "campaign-end",
+            label: "Last display date",
+            message: "Enter a last display date on or after the first display date.",
+          },
+        ]
+      : []),
+  ];
+  const campaignCheck = useFormValidation([
+    ...(nameError ? [{ id: "campaign-name", label: "Campaign name", message: nameError }] : []),
+    ...(draft.content.trim()
+      ? []
+      : [{ id: "campaign-message", label: "Message", message: "Enter the campaign message." }]),
+    ...deliveryErrors,
+    ...(deliveryErrors.length || !messageReady || canScheduleCampaign(record)
+      ? []
+      : [
+          {
+            id: "campaign-audience",
+            label: "Authorized audience",
+            message: dashboard
+              ? "Choose an audience this channel can reach."
+              : "No one in this audience has agreed to email. Choose another audience.",
+          },
+        ]),
+  ]);
+  const stepFields = [
+    ["campaign-name", "campaign-message"],
+    ["campaign-audience", "campaign-date", "campaign-time", "campaign-end"],
+    [],
+  ];
   const step = !messageReady
     ? 0
     : saved?.step === "2" && ready
@@ -125,8 +177,13 @@ export function CampaignSetup({
             </Typography>
             {step === 0 && (
               <Stack>
-                <Field label="Campaign name" required>
-                  <Input value={draft.name} maxLength={160} onChange={(event) => save({ title: event.target.value })} />
+                <Field label="Campaign name" required error={campaignCheck.error("campaign-name")}>
+                  <Input
+                    id="campaign-name"
+                    value={draft.name}
+                    maxLength={160}
+                    onChange={(event) => save({ title: event.target.value })}
+                  />
                 </Field>
                 <Field label="Distribution channel" required>
                   <Select
@@ -143,8 +200,9 @@ export function CampaignSetup({
                     <option value="dashboard">Dashboard hero</option>
                   </Select>
                 </Field>
-                <Field label="Message" required>
+                <Field label="Message" required error={campaignCheck.error("campaign-message")}>
                   <Textarea
+                    id="campaign-message"
                     rows={5}
                     maxLength={4000}
                     value={draft.content}
@@ -155,8 +213,12 @@ export function CampaignSetup({
             )}
             {step === 1 && (
               <Stack>
-                <Field label="Authorized audience" required>
-                  <Select value={draft.audience} onChange={(event) => save({ audience: event.target.value })}>
+                <Field label="Authorized audience" required error={campaignCheck.error("campaign-audience")}>
+                  <Select
+                    id="campaign-audience"
+                    value={draft.audience}
+                    onChange={(event) => save({ audience: event.target.value })}
+                  >
                     {(dashboard ? ["Active learners", "All site members"] : Object.keys(audienceCatalog)).map(
                       (value) => (
                         <option key={value}>{value}</option>
@@ -172,15 +234,30 @@ export function CampaignSetup({
                   </Select>
                 </Field>
                 <Grid columns={2}>
-                  <Field label={dashboard ? "First display date" : "Send date"} required>
-                    <Input type="date" value={draft.date} onChange={(event) => save({ date: event.target.value })} />
+                  <Field
+                    label={dashboard ? "First display date" : "Send date"}
+                    required
+                    error={campaignCheck.error("campaign-date")}
+                  >
+                    <Input
+                      id="campaign-date"
+                      type="date"
+                      value={draft.date}
+                      onChange={(event) => save({ date: event.target.value })}
+                    />
                   </Field>
-                  <Field label="Send time" required>
-                    <Input type="time" value={draft.time} onChange={(event) => save({ time: event.target.value })} />
+                  <Field label="Send time" required error={campaignCheck.error("campaign-time")}>
+                    <Input
+                      id="campaign-time"
+                      type="time"
+                      value={draft.time}
+                      onChange={(event) => save({ time: event.target.value })}
+                    />
                   </Field>
                   {dashboard && (
-                    <Field label="Last display date" required>
+                    <Field label="Last display date" required error={campaignCheck.error("campaign-end")}>
                       <Input
+                        id="campaign-end"
                         type="date"
                         value={draft.endDate ?? ""}
                         onChange={(event) => save({ endDate: event.target.value })}
@@ -202,11 +279,6 @@ export function CampaignSetup({
                       { label: "Suppressed recipients", value: String(projection.suppressed.length) },
                     ]}
                   />
-                )}
-                {!ready && (
-                  <Notice tone="attention">
-                    Choose an authorized audience and a valid delivery window before continuing.
-                  </Notice>
                 )}
               </Stack>
             )}
@@ -257,8 +329,11 @@ export function CampaignSetup({
                 </Button>
               )}
               <Button
-                disabled={step === 0 ? !messageReady : !ready}
-                onClick={() => (step === 2 ? finish() : save({ step: String(step + 1) }))}
+                onClick={() => {
+                  if (!campaignCheck.check(...stepFields[step])) return;
+                  if (step === 2) finish();
+                  else save({ step: String(step + 1) });
+                }}
               >
                 {step === 2 ? "Create campaign draft" : "Continue"}
               </Button>

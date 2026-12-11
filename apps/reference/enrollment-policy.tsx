@@ -11,6 +11,7 @@ import {
   RecordFacts,
   Stack,
   Typography,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import { EnrollmentPolicyFields } from "../../src/reference/fixtures/enrollment-policy-fields";
 import {
@@ -48,6 +49,23 @@ export function EnrollmentPolicy({
     sponsor: working?.sponsor ?? saved.sponsor,
     registrationRequirements: working?.requirements ?? saved.registrationRequirements,
   };
+  const policyCheck = useFormValidation([
+    ...(plan.funding
+      ? []
+      : [{ id: "policy-funding", label: "Pilot funding model", message: "Select a funding model." }]),
+    ...(plan.funding === "sponsored" && !plan.sponsor.trim()
+      ? [{ id: "policy-sponsor", label: "Sponsor name", message: "Enter the sponsor's name." }]
+      : []),
+    ...(plan.registrationRequirements.trim()
+      ? []
+      : [
+          {
+            id: "policy-requirements",
+            label: "Registration requirements",
+            message: "Describe what learners need before registering, or enter None.",
+          },
+        ]),
+  ]);
   const ready = validLaunchFunding(restoreOperationsPlan(plan));
   function draft(next: LaunchOperationsPlan) {
     update({
@@ -60,7 +78,7 @@ export function EnrollmentPolicy({
     });
   }
   function save() {
-    if (!ready) return;
+    if (!policyCheck.check() || !ready) return;
     update({
       ...state,
       launch: { ...state.launch, operationsPlan: restoreOperationsPlan(plan) },
@@ -90,7 +108,7 @@ export function EnrollmentPolicy({
                 body="Will your programs be free to participants or funded by a sponsor? Tell me about any additional registration requirements, eligibility or support."
               />
             )}
-            <EnrollmentPolicyFields plan={plan} onChange={draft} />
+            <EnrollmentPolicyFields plan={plan} onChange={draft} error={policyCheck.error} />
             <ActionFooter>
               <Button
                 variant="outline"
@@ -101,9 +119,7 @@ export function EnrollmentPolicy({
               >
                 Discard changes
               </Button>
-              <Button disabled={!ready} onClick={save}>
-                Save enrollment policy
-              </Button>
+              <Button onClick={save}>Save enrollment policy</Button>
             </ActionFooter>
             <Link href={"#" + returnPath}>Return to operations</Link>
           </Stack>

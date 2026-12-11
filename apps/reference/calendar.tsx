@@ -14,7 +14,6 @@ import {
   RecordAttribution,
   Link,
   CalendarSourceFilter,
-  Checkbox,
   Select,
   ScheduleConflictList,
   SchedulingAssistant,
@@ -30,6 +29,7 @@ import {
   type CalendarPageProps,
   type ScheduleEntry,
   type ScheduleColor,
+  CheckboxField,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
@@ -1161,12 +1161,11 @@ export function ReferenceCalendar({
                     onChange={(event) => setDraft({ ...draft, date: event.target.value })}
                   />
                 </Field>
-                <Field label="All-day event">
-                  <Checkbox
-                    checked={draft.allDay === true}
-                    onChange={(event) => setDraft({ ...draft, allDay: event.target.checked, through: undefined })}
-                  />
-                </Field>
+                <CheckboxField
+                  label="All-day event"
+                  checked={draft.allDay === true}
+                  onChange={(event) => setDraft({ ...draft, allDay: event.target.checked, through: undefined })}
+                />
                 {draft.allDay ? (
                   <Field label="Through date" description="Inclusive; leave blank for one day.">
                     <Input

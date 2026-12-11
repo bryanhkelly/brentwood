@@ -35,7 +35,7 @@ export function AcademicRecordExperience({
   const record = state.academicRecord;
   const completed = state.ecosystem["demo-secondary"];
   const [scores, setScores] = useState(record.scores);
-  const ready = academicReady(record, completed);
+  const releasable = academicReady(record, completed);
   const result = academicResult(record);
   const apply = (action: "save" | "release" | "reopen" | "adopt" | "credit" | "report" | "transcript") => {
     const next = changeAcademicRecord(record, completed, action, scores);
@@ -121,7 +121,7 @@ export function AcademicRecordExperience({
                     ]}
                   />
                   <Inline>
-                    <Button disabled={!ready || record.released} onClick={() => apply("release")}>
+                    <Button disabled={!releasable || record.released} onClick={() => apply("release")}>
                       Release academic grades
                     </Button>
                     <Button

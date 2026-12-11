@@ -82,6 +82,23 @@ export const COMPONENT_USAGE = {
     avoid: "Groups of related controls; read-only facts.",
     instead: [["SettingsList", "a list of read-only or toggled settings"]],
   },
+  Form: {
+    use: "Any set of fields that is submitted or saved: validation on submit, error summary, save status and unsaved-change guard.",
+    avoid:
+      "Disabling the submit command for invalid input; one-off notices for field errors; a single search or filter box.",
+    instead: [
+      ["FilterBar", "the fields narrow a list rather than save anything"],
+      ["ActionDialog", "a short confirmation with no fields"],
+    ],
+  },
+  CheckboxField: {
+    use: "One checkbox whose label sits beside it, such as a confirmation or an on/off preference in a form.",
+    avoid: "Wrapping a Checkbox in Field, which puts the label above the box; a raw label element around a checkbox.",
+    instead: [
+      ["SelectionCard", "each choice needs a title, detail or card presentation"],
+      ["Switch", "the setting takes effect immediately without a save command"],
+    ],
+  },
   Label: {
     use: "A visible label for a custom control that Field cannot wrap.",
     avoid: "Ordinary form controls, which get their label from Field.",

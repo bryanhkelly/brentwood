@@ -5,10 +5,9 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { ActionFooter } from "./action-footer";
+import { Form, useFormValidation } from "./form";
 import type { ContentTab } from "./content-tabs";
 import { headerTabs } from "./tab-list";
-import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { CardCollection, EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
@@ -298,14 +297,29 @@ export function ProfessionalProfilePage({
       .split("\n")
       .map((topic) => topic.trim())
       .filter(Boolean) ?? [];
-  const valid =
-    !!draft?.displayName.trim() &&
-    !!draft.title.trim() &&
-    draft.displayName.length <= 200 &&
-    draft.title.length <= 200 &&
-    draft.biography.length <= 4000 &&
-    topics.length <= 20 &&
-    topics.every((topic) => topic.length <= 100);
+  const ids = useId();
+  const validation = useFormValidation(
+    draft
+      ? [
+          ...(draft.displayName.trim()
+            ? []
+            : [{ id: ids + "name", label: "Professional name", message: "Enter your professional name." }]),
+          ...(draft.title.trim()
+            ? []
+            : [{ id: ids + "title", label: "Professional title", message: "Enter your professional title." }]),
+          ...(topics.length > 20 || topics.some((topic) => topic.length > 100)
+            ? [
+                {
+                  id: ids + "expertise",
+                  label: "Areas of expertise",
+                  message: "Use up to 20 topics, each up to 100 characters.",
+                },
+              ]
+            : []),
+        ]
+      : [],
+  );
+  const status = savedMessage ?? revisionLabel;
   const tabs: ContentTab[] = [];
   if (editable) {
     tabs.push({
@@ -313,25 +327,43 @@ export function ProfessionalProfilePage({
       label: "Edit profile",
       content: (
         <Panel title="Professional information" description="Saving creates a private version. It does not publish it.">
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (valid && dirty && !saving) onSave();
-            }}
+          <Form
+            validation={validation}
+            dirty={dirty}
+            saveState={
+              saving
+                ? { kind: "saving" }
+                : saveError
+                  ? { kind: "failed", detail: saveError }
+                  : status
+                    ? { kind: "saved" }
+                    : undefined
+            }
+            savedLabel={status}
+            onSubmit={onSave}
+            actions={
+              <Button type="submit" loading={saving} disabled={!dirty}>
+                Save profile version
+              </Button>
+            }
           >
             <Stack gap="relaxed">
               {photoActions}
               <Grid columns={2}>
-                <Field label="Professional name" required>
+                <Field label="Professional name" required error={validation.error(ids + "name")}>
                   <Input
+                    id={ids + "name"}
+                    autoComplete="name"
                     value={draft.displayName}
                     maxLength={200}
                     disabled={saving}
                     onChange={(event) => onDraftChange({ ...draft, displayName: event.target.value })}
                   />
                 </Field>
-                <Field label="Professional title" required>
+                <Field label="Professional title" required error={validation.error(ids + "title")}>
                   <Input
+                    id={ids + "title"}
+                    autoComplete="organization-title"
                     value={draft.title}
                     maxLength={200}
                     disabled={saving}
@@ -351,33 +383,18 @@ export function ProfessionalProfilePage({
               <Field
                 label="Areas of expertise"
                 description="One topic per line; up to 20 topics, each up to 100 characters."
-                error={
-                  topics.length > 20 || topics.some((topic) => topic.length > 100)
-                    ? "Check the number and length of topics."
-                    : undefined
-                }
+                error={validation.error(ids + "expertise")}
               >
                 <Textarea
+                  id={ids + "expertise"}
                   rows={4}
                   value={draft.expertise}
                   disabled={saving}
                   onChange={(event) => onDraftChange({ ...draft, expertise: event.target.value })}
                 />
               </Field>
-              {saveError && <Notice tone="danger">{saveError}</Notice>}
-              {savedMessage && <Notice tone="success">{savedMessage}</Notice>}
             </Stack>
-            <ActionFooter>
-              <Button type="submit" loading={saving} disabled={!valid || !dirty}>
-                Save profile version
-              </Button>
-              {revisionLabel && (
-                <Typography variant="caption" tone="muted">
-                  {revisionLabel}
-                </Typography>
-              )}
-            </ActionFooter>
-          </form>
+          </Form>
         </Panel>
       ),
     });

@@ -79,6 +79,8 @@ const FOUNDATION_MODULES = new Set([
   "workspace/record-layout",
   "workspace/workspace-panel",
   "workspace/action-footer",
+  "workspace/form",
+  "workspace/checkbox-field",
   "workspace/action-dialog",
   "workspace/context-tray",
   "workspace/selection-card",

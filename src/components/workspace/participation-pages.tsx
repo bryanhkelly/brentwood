@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
+import { Form, useFormValidation } from "./form";
 import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 
@@ -60,6 +61,12 @@ export function SurveyAdministrationPage({
   workflow,
 }: SurveyAdministrationPageProps) {
   const [question, setQuestion] = useState(workflow?.question ?? "");
+  const questionId = useId();
+  const questionCheck = useFormValidation(
+    workflow?.editQuestion && !question.trim()
+      ? [{ id: questionId, label: "Survey question", message: "Enter the survey question." }]
+      : [],
+  );
   return (
     <PageFrame width="reading">
       <PageHeader title="Survey administration" subtitle={title} />
@@ -82,17 +89,17 @@ export function SurveyAdministrationPage({
           {workflow ? (
             <>
               {workflow.editQuestion && (
-                <Field label="Survey question" required>
-                  <Input maxLength={800} value={question} onChange={(event) => setQuestion(event.target.value)} />
+                <Field label="Survey question" required error={questionCheck.error(questionId)}>
+                  <Input
+                    id={questionId}
+                    maxLength={800}
+                    value={question}
+                    onChange={(event) => setQuestion(event.target.value)}
+                  />
                 </Field>
               )}
               {workflow.action && (
-                <Button
-                  disabled={workflow.editQuestion && !question.trim()}
-                  onClick={() => workflow.onAdvance(question)}
-                >
-                  {workflow.action}
-                </Button>
+                <Button onClick={() => questionCheck.check() && workflow.onAdvance(question)}>{workflow.action}</Button>
               )}
               <Notice>Published questions are fixed for this campaign. Invitations are required for responses.</Notice>
             </>
@@ -126,6 +133,10 @@ export function SurveyInvitationPage({
   singleSubmission = false,
 }: SurveyInvitationPageProps) {
   const [response, setResponse] = useState(savedResponse);
+  const responseId = useId();
+  const validation = useFormValidation(
+    response.trim() ? [] : [{ id: responseId, label: question, message: "Enter your feedback." }],
+  );
   return (
     <PageFrame width="reading">
       <PageHeader title={title} />
@@ -133,29 +144,23 @@ export function SurveyInvitationPage({
         {singleSubmission && savedResponse ? (
           <Notice tone="success">Feedback submitted. This invitation has been redeemed.</Notice>
         ) : open ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (response.trim()) onSubmit(response.trim().slice(0, 1000));
-            }}
+          <Form
+            label={title}
+            validation={validation}
+            saveState={savedResponse && response === savedResponse ? { kind: "saved" } : undefined}
+            savedLabel="Feedback recorded"
+            onSubmit={() => onSubmit(response.trim().slice(0, 1000))}
+            actions={<Button type="submit">Submit feedback</Button>}
           >
-            <Stack>
-              <Field label={question} required>
-                <Input
-                  required
-                  maxLength={1000}
-                  value={response}
-                  onChange={(event) => setResponse(event.target.value)}
-                />
-              </Field>
-              <Button type="submit" disabled={!response.trim()}>
-                Submit feedback
-              </Button>
-              {savedResponse && response === savedResponse && (
-                <Notice tone="success">Feedback recorded locally.</Notice>
-              )}
-            </Stack>
-          </form>
+            <Field label={question} required error={validation.error(responseId)}>
+              <Input
+                id={responseId}
+                maxLength={1000}
+                value={response}
+                onChange={(event) => setResponse(event.target.value)}
+              />
+            </Field>
+          </Form>
         ) : (
           <Notice>{singleSubmission ? "An active invitation is required." : "Feedback is not currently open."}</Notice>
         )}

@@ -46,6 +46,7 @@ import {
   type LaunchStage,
   type LaunchWorkspacePageProps,
   type OperationState,
+  useFormValidation,
 } from "../../index";
 
 export function LaunchExample({
@@ -78,6 +79,11 @@ export function LaunchExample({
   classHref?: string;
 }) {
   const [authorizationReason, setAuthorizationReason] = useState("");
+  const revokeCheck = useFormValidation(
+    authorizationReason.trim()
+      ? []
+      : [{ id: "authorization-reason", label: "Authorization reason", message: "Enter why authorization is revoked." }],
+  );
   const [stage, setStage] = useState<LaunchStage>(initialStage);
   const [local, setLocal] = useState(initialLaunch);
   const current = snapshot ?? local;
@@ -263,8 +269,9 @@ export function LaunchExample({
                     Publication and readiness review do not grant operating authority. This is a local simulation, not
                     legal authorization.
                   </Notice>
-                  <Field label="Authorization reason">
+                  <Field label="Authorization reason" error={revokeCheck.error("authorization-reason")}>
                     <Textarea
+                      id="authorization-reason"
                       value={authorizationReason}
                       maxLength={1000}
                       onChange={(event) => setAuthorizationReason(event.target.value)}
@@ -282,8 +289,8 @@ export function LaunchExample({
                   {authorization && (
                     <Button
                       variant="outline"
-                      disabled={!authorizationReason.trim()}
                       onClick={() => {
+                        if (!revokeCheck.check()) return;
                         change(revokeOperatingAuthorization(current, authorizationReason));
                         setAuthorizationReason("");
                       }}

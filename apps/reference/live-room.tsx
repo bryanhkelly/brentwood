@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Button,
-  Checkbox,
   Field,
   Inline,
   Link,
@@ -15,6 +14,8 @@ import {
   Textarea,
   Typography,
   TeachingDashboardPage,
+  useFormValidation,
+  CheckboxField,
 } from "@becomuna/brentwood";
 import {
   roomAssignments,
@@ -173,6 +174,14 @@ function RoomWorkspace({
   const [kind, setKind] = useState<RoomRecord["kind"]>("observation"),
     [learner, setLearner] = useState(""),
     [detail, setDetail] = useState("");
+  const recordCheck = useFormValidation([
+    ...((kind === "observation" || kind === "support") && !learner
+      ? [{ id: "room-record-learner", label: "Learner", message: "Choose the learner this is about." }]
+      : []),
+    ...(detail.trim()
+      ? []
+      : [{ id: "room-record-detail", label: "Factual description", message: "Describe what happened." }]),
+  ]);
   const [releaseId, setReleaseId] = useState(""),
     [verified, setVerified] = useState(false);
   const [handoffTo, setHandoffTo] = useState<Supervisor>("David Roberts"),
@@ -180,6 +189,37 @@ function RoomWorkspace({
   const [transferId, setTransferId] = useState("");
   const [destination, setDestination] = useState("");
   const [transferConfirmed, setTransferConfirmed] = useState(false);
+  const releaseCheck = useFormValidation(
+    verified
+      ? []
+      : [
+          {
+            id: "release-verified",
+            label: "Release verification",
+            message: "Verify the adult's identity and authorization first.",
+          },
+        ],
+  );
+  const transferCheck = useFormValidation([
+    ...(destination
+      ? []
+      : [
+          {
+            id: "transfer-destination",
+            label: "Destination room",
+            message: "Choose the room the learner is going to.",
+          },
+        ]),
+    ...(transferConfirmed
+      ? []
+      : [
+          {
+            id: "transfer-confirmed",
+            label: "Receipt confirmation",
+            message: "Confirm the receiving adult has the learner.",
+          },
+        ]),
+  ]);
   const conflict = roomAssignments.some(
     (x) => x.id !== a.id && x.roomId === a.roomId && state.roomSupervision[x.id]?.phase === "open",
   );
@@ -377,13 +417,19 @@ function RoomWorkspace({
                           <Typography as="p">
                             Authorized adult: {approvedPickup(person.id) ?? "None recorded"}
                           </Typography>
-                          <Field label="Identity and release authorization verified">
-                            <Checkbox checked={verified} onChange={(e) => setVerified(e.target.checked)} />
-                          </Field>
+                          <CheckboxField
+                            id="release-verified"
+                            label="Identity and release authorization verified"
+                            required
+                            error={releaseCheck.error("release-verified")}
+                            checked={verified}
+                            onChange={(e) => setVerified(e.target.checked)}
+                          />
                           <Inline>
                             <Button
-                              disabled={!verified || !approvedPickup(person.id)}
+                              disabled={!approvedPickup(person.id)}
                               onClick={() => {
+                                if (!releaseCheck.check()) return;
                                 save(
                                   releaseLearner(
                                     p,
@@ -422,8 +468,12 @@ function RoomWorkspace({
                     {editable && transferId === person.id && (
                       <Panel title="Transfer supervision">
                         <Stack>
-                          <Field label="Destination room">
-                            <Select value={destination} onChange={(e) => setDestination(e.target.value)}>
+                          <Field label="Destination room" required error={transferCheck.error("transfer-destination")}>
+                            <Select
+                              id="transfer-destination"
+                              value={destination}
+                              onChange={(e) => setDestination(e.target.value)}
+                            >
                               <option value="">Choose open assigned room</option>
                               {roomAssignments
                                 .filter(
@@ -439,16 +489,18 @@ function RoomWorkspace({
                                 ))}
                             </Select>
                           </Field>
-                          <Field label="Receiving responsible adult confirmed receipt">
-                            <Checkbox
-                              checked={transferConfirmed}
-                              onChange={(e) => setTransferConfirmed(e.target.checked)}
-                            />
-                          </Field>
+                          <CheckboxField
+                            id="transfer-confirmed"
+                            required
+                            error={transferCheck.error("transfer-confirmed")}
+                            label="Receiving responsible adult confirmed receipt"
+                            checked={transferConfirmed}
+                            onChange={(e) => setTransferConfirmed(e.target.checked)}
+                          />
                           <Inline>
                             <Button
-                              disabled={!destination || !transferConfirmed}
                               onClick={() => {
+                                if (!transferCheck.check()) return;
                                 const target = roomAssignments.find((x) => x.id === destination);
                                 if (target) {
                                   const next = transferLearner(state, a, target, person.id, new Date().toISOString());
@@ -637,8 +689,8 @@ function RoomWorkspace({
                     </Select>
                   </Field>
                   {(kind === "observation" || kind === "support") && (
-                    <Field label="Learner">
-                      <Select value={learner} onChange={(e) => setLearner(e.target.value)}>
+                    <Field label="Learner" required error={recordCheck.error("room-record-learner")}>
+                      <Select id="room-record-learner" value={learner} onChange={(e) => setLearner(e.target.value)}>
                         <option value="">Choose learner</option>
                         {people.map((x) => (
                           <option key={x.id} value={x.id}>
@@ -648,12 +700,12 @@ function RoomWorkspace({
                       </Select>
                     </Field>
                   )}
-                  <Field label="Factual description">
-                    <Textarea value={detail} onChange={(e) => setDetail(e.target.value)} />
+                  <Field label="Factual description" required error={recordCheck.error("room-record-detail")}>
+                    <Textarea id="room-record-detail" value={detail} onChange={(e) => setDetail(e.target.value)} />
                   </Field>
                   <Button
-                    disabled={!detail.trim() || ((kind === "observation" || kind === "support") && !learner)}
                     onClick={() => {
+                      if (!recordCheck.check()) return;
                       save({
                         ...p,
                         records: [
