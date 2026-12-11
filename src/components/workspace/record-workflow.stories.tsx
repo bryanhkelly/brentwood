@@ -47,7 +47,7 @@ export const HistoricalRecord: Story = {
   render: () => <History />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Supersedes: Version 1")).toBeVisible();
+    await expect(canvas.getByText(/Supersedes: Version 1/)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "View Version 1" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "View Version 2" }));
     await expect(canvas.getByText("View requested: 2")).toBeVisible();

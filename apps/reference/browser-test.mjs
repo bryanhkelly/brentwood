@@ -184,12 +184,24 @@ try {
           .click();
         await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
         await page
-          .getByRole("region", { name: "About this institution", exact: true })
-          .getByText("Areas of learning", { exact: true })
+          .getByRole("region", { name: "What you can learn", exact: true })
+          .getByText("Digital literacy", { exact: true })
           .waitFor();
         await verifySurface("public-shcu-institution", false);
-        await page.getByRole("tab", { name: "Faculty", exact: true }).click();
-        await page.getByRole("link", { name: /Maya Thompson/ }).click();
+        // Scrolling the header away keeps its commands and tabs in reach.
+        const pinned = page.getByRole("group", { name: "South Hayward Community University actions", exact: true });
+        assert.equal(await pinned.count(), 0);
+        await page.mouse.move(700, 600);
+        await page.mouse.wheel(0, 700);
+        await pinned.getByRole("button", { name: "Share South Hayward Community University", exact: true }).click();
+        await page.getByRole("dialog", { name: "Share institution", exact: true }).waitFor();
+        assert.match(await page.getByLabel("Public page link").inputValue(), /#\/community\/institutions\/shcu$/);
+        await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+        await pinned.getByRole("tab", { name: "Faculty", exact: true }).click();
+        await page
+          .getByRole("tabpanel", { name: "Faculty", exact: true })
+          .getByRole("link", { name: /Maya Thompson/ })
+          .click();
         await page.getByRole("heading", { name: "Maya Thompson", exact: true }).waitFor();
         await assertPageArrival();
         await page
@@ -209,8 +221,11 @@ try {
           .getByRole("link", { name: "South Hayward Community University", exact: true })
           .click();
         await page.getByRole("tab", { name: "Learning", exact: true }).click();
-        await page.getByRole("link", { name: /Digital Confidence/ }).click();
-        await page.getByRole("heading", { name: "Digital Confidence", exact: true }).waitFor();
+        await page
+          .getByRole("tabpanel", { name: "Learning", exact: true })
+          .getByRole("link", { name: /Digital Confidence/ })
+          .click();
+        await page.getByRole("heading", { level: 1, name: "Digital Confidence", exact: true }).waitFor();
         await page
           .getByRole("region", { name: "Explore the learning pathway", exact: true })
           .getByRole("link", { name: "Digital Skills & AI Foundations", exact: true })
@@ -256,17 +271,18 @@ try {
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
         await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
         await page.goto(origin + "/#/community/institutions/shcu");
-        await page.getByRole("button", { name: "Follow institution", exact: true }).click();
+        const follow = page.getByRole("button", { name: "Follow South Hayward Community University", exact: true });
+        await follow.and(page.locator("[aria-pressed=false]")).click();
         await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).check();
         await page.reload();
-        await page.getByRole("button", { name: "Unfollow institution", exact: true }).waitFor();
+        await follow.and(page.locator("[aria-pressed=true]")).waitFor();
         assert.equal(
           await page.getByRole("checkbox", { name: "Receive institutional announcements in-app" }).isChecked(),
           true,
         );
         await verifySurface("institution-follow-preferences");
-        await page.getByRole("button", { name: "Unfollow institution", exact: true }).click();
-        await page.getByRole("button", { name: "Follow institution", exact: true }).waitFor();
+        await follow.click();
+        await follow.and(page.locator("[aria-pressed=false]")).waitFor();
         await verifyIntelligence(page, origin, verifySurface);
       },
     },
@@ -2321,9 +2337,13 @@ try {
           .fill("Alex");
         const learnerLink = page.getByRole("main").getByRole("link", { name: "Alex Morgan", exact: true });
         assert.equal(await learnerLink.getAttribute("href"), "#/people/record/alex");
+        // The photo opens the same record through that one link.
         assert.equal(
-          await page.getByRole("main").getByRole("link", { name: "View profile for Alex Morgan" }).getAttribute("href"),
-          "#/people/record/alex",
+          await learnerLink.evaluate((link) => {
+            const photo = link.closest("th").querySelector("img, [data-avatar], span").getBoundingClientRect();
+            return document.elementFromPoint(photo.x + photo.width / 2, photo.y + photo.height / 2) === link;
+          }),
+          true,
         );
         await page.mouse.move(0, 0);
         assert.equal(await learnerLink.evaluate((element) => getComputedStyle(element).textDecorationLine), "none");

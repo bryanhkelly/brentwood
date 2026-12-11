@@ -2,6 +2,27 @@ import type { ReactNode } from "react";
 import { Inline } from "../ui/layout";
 import { useBrentwood } from "../ui/provider";
 
+export type RecordIdentityKind =
+  "person" | "organization" | "site" | "program" | "class" | "deployment" | "event" | "study-group" | "course";
+
+/** The icon that stands in for a missing entity image. People show initials instead. */
+export function identityFallbackIcon(kind: RecordIdentityKind) {
+  switch (kind) {
+    case "person":
+      return undefined;
+    case "deployment":
+      return "program";
+    case "event":
+      return "calendar";
+    case "study-group":
+      return "people";
+    case "course":
+      return "class";
+    default:
+      return kind;
+  }
+}
+
 /** Internal anatomy shared by page and record headers; not a public component contract. */
 export function HeaderNavigation({ children }: { children?: ReactNode }) {
   const { strings } = useBrentwood();

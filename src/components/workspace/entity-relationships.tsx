@@ -1,12 +1,13 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
-import { Button } from "../ui/button";
+import { type ComponentProps, type ReactNode } from "react";
 import { Field } from "../ui/field";
 import { Select } from "../ui/select";
-import { Stack, Inline } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EntityPicker, type EntityPickerOption } from "./entity-picker";
 import { Avatar } from "./workspace-panel";
 import { useBrentwood } from "../ui/provider";
+import { RecordList, RecordRow } from "./record-list";
+import { RecordCommand } from "./record-command";
 
 /** Metadata is supplied independently from the current search result window. */
 export type SelectedEntity = {
@@ -35,51 +36,37 @@ export function SelectedEntityCollection({
   const { strings } = useBrentwood();
   const empty = emptyProp ?? strings.relationships.noSelections;
   const label = labelProp ?? strings.relationships.selectedEntities;
-  const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="min-w-0 space-y-[var(--space-compact)]">
-      <Typography id={headingId} as="h3" variant="subheading">
-        {label}
-      </Typography>
-      {!items.length ? (
+    <RecordList
+      label={label}
+      headingLevel="h3"
+      empty={
         <Typography as="p" variant="caption" tone="muted">
           {empty}
         </Typography>
-      ) : (
-        <ul className="divide-y divide-border border border-border bg-card">
-          {items.map((item) => (
-            <li key={item.id} className="min-w-0 p-3">
-              <Inline justify="between" align="start">
-                <div className="flex min-w-0 flex-1 items-start gap-[var(--space-compact)]">
-                  {item.kind === "person" && <Avatar name={item.label} />}
-                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <Typography as="p" weight="strong">
-                      {item.label}
-                    </Typography>
-                    {item.detail && (
-                      <Typography as="div" variant="caption" tone="muted">
-                        {item.detail}
-                      </Typography>
-                    )}
-                  </div>
-                </div>
-                {!readOnly && item.removable === true && onRemove && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={disabled}
-                    aria-label={strings.remove(item.label)}
-                    onClick={() => onRemove(item.id)}
-                  >
-                    {strings.common.remove}
-                  </Button>
-                )}
-              </Inline>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+      }
+    >
+      {items.map((item) => (
+        <RecordRow
+          key={item.id}
+          title={item.label}
+          leading={item.kind === "person" && <Avatar name={item.label} />}
+          detail={item.detail}
+          actions={
+            !readOnly &&
+            item.removable === true &&
+            onRemove && (
+              <RecordCommand
+                label={strings.common.remove}
+                disabled={disabled}
+                name={strings.remove(item.label)}
+                onClick={() => onRemove(item.id)}
+              />
+            )
+          }
+        />
+      ))}
+    </RecordList>
   );
 }
 export type TagOption = { id: string; label: string; detail?: ReactNode; disabled?: boolean };

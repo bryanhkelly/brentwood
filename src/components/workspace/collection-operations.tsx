@@ -10,6 +10,7 @@ import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
+import { RecordCommand } from "./record-command";
 
 export type SavedCollectionView = { id: string; label: string; description?: string; editable?: boolean };
 /** View definitions and the active view are caller-owned. Does not persist filters. */
@@ -119,24 +120,18 @@ export function ColumnConfiguration({
               <Inline justify="between">
                 <span className="min-w-0 [overflow-wrap:anywhere]">{column.label}</span>
                 <Inline>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label={strings.common.moveItemUp(column.label)}
+                  <RecordCommand
+                    label={strings.common.moveUp}
+                    name={strings.common.moveItemUp(column.label)}
                     disabled={disabled || index === 0}
                     onClick={() => move(id, -1)}
-                  >
-                    {strings.common.moveUp}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label={strings.common.moveItemDown(column.label)}
+                  />
+                  <RecordCommand
+                    label={strings.common.moveDown}
+                    name={strings.common.moveItemDown(column.label)}
                     disabled={disabled || index === visible.length - 1}
                     onClick={() => move(id, 1)}
-                  >
-                    {strings.common.moveDown}
-                  </Button>
+                  />
                 </Inline>
               </Inline>
             </li>

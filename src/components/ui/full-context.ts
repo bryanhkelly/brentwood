@@ -15,8 +15,8 @@ type WithOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
  * Strings added after the approved downstream package are optional here, so an application that
  * builds a full set keeps compiling. Make them required when the downstream baseline is promoted.
  */
-export type BrentwoodStrings = Omit<CompleteStrings, "activity" | "common" | "content"> &
-  Partial<Pick<CompleteStrings, "activity">> & {
+export type BrentwoodStrings = Omit<CompleteStrings, "activity" | "common" | "content" | "profile"> &
+  Partial<Pick<CompleteStrings, "activity" | "profile">> & {
     common: WithOptional<CompleteStrings["common"], "collapse">;
     content: WithOptional<
       CompleteStrings["content"],

@@ -14,13 +14,11 @@ import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { EntityIdentity } from "./record-list";
 import { RecordFacts, type RecordFact } from "./record-layout";
-import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
+import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
+import { queryProps, type WindowState } from "./window-state";
 
-type WindowState<T> =
-  | { kind: "ready"; rows: readonly T[]; partial?: string }
-  | { kind: "loading" }
-  | { kind: "error" | "restricted"; message: string };
 type Status = { label: string; tone: StatusTone };
 type MatrixSection<T> = {
   matrix: T;
@@ -111,19 +109,13 @@ export function StaffClassWorkspacePage({
                 caption="Authorized submission revisions"
                 rows={state.kind === "ready" ? state.rows : []}
                 rowKey={(row) => row.id}
-                loading={state.kind === "loading" && "Loading submissions…"}
-                error={state.kind === "error" ? state.message : undefined}
+                {...queryProps(state, "Loading submissions…")}
                 onRetry={onRetry}
                 columns={[
                   {
                     id: "learner",
                     title: "Learner",
-                    render: (row) => (
-                      <Inline wrap={false}>
-                        <Avatar name={row.learner} photoSrc={row.photoSrc} />
-                        {row.learner}
-                      </Inline>
-                    ),
+                    render: (row) => <EntityIdentity name={row.learner} kind="person" imageSrc={row.photoSrc} />,
                   },
                   { id: "activity", title: "Assignment", render: (row) => row.activity },
                   { id: "submitted", title: "Submitted", render: (row) => row.submitted },
@@ -146,7 +138,7 @@ export function StaffClassWorkspacePage({
                     : undefined
                 }
                 rowActionsPresentation="menu"
-                rowActionLabel={(row) => "Actions for " + row.learner + ": " + row.activity}
+                rowLabel={(row) => row.learner + ": " + row.activity}
               />
             </Stack>
           )}
@@ -232,8 +224,7 @@ export function AttendancePage({
               caption="Day-level records and correction lineage"
               rows={ready ? state.rows : []}
               rowKey={(row) => row.id}
-              loading={state.kind === "loading" && "Loading daily attendance…"}
-              error={state.kind === "error" ? state.message : undefined}
+              {...queryProps(state, "Loading daily attendance…")}
               onRetry={onRetry}
               pagination={ready ? pagination : undefined}
               empty={
@@ -244,17 +235,7 @@ export function AttendancePage({
                   id: "learner",
                   title: "Learner",
                   render: (row) => (
-                    <Inline wrap={false}>
-                      <Avatar name={row.learner} photoSrc={row.photoSrc} />
-                      <Stack gap="none">
-                        <Typography>{row.learner}</Typography>
-                        {row.context && (
-                          <Typography variant="caption" tone="muted">
-                            {row.context}
-                          </Typography>
-                        )}
-                      </Stack>
-                    </Inline>
+                    <EntityIdentity name={row.learner} kind="person" imageSrc={row.photoSrc} detail={row.context} />
                   ),
                 },
                 { id: "date", title: "Date", render: (row) => row.date },
@@ -289,7 +270,7 @@ export function AttendancePage({
                   : []),
               ]}
               rowActionsPresentation="menu"
-              rowActionLabel={(row) => "Actions for " + row.learner + " on " + row.date}
+              rowLabel={(row) => row.learner + " on " + row.date}
             />
             {ready && editor}
           </>
@@ -357,137 +338,127 @@ export function AssessmentScoringPage({
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       <PageHeader title="Assessment scoring" titleId={titleId} subtitle={context} />
       <Stack gap="relaxed" className="mt-6">
-        {state.kind === "restricted" ? (
-          <Notice tone="attention">{state.message}</Notice>
-        ) : (
-          <QueryState
-            loading={state.kind === "loading" && "Loading authorized responses…"}
-            error={state.kind === "error" ? state.message : undefined}
-            onRetry={onRetry}
-            isEmpty={state.kind === "ready" && !rows.length && !state.partial}
-            empty={<EmptyState title="No responses in this scoring assignment" />}
-          >
-            {state.kind === "ready" && (
-              <>
-                {state.partial && <Notice tone="attention">{state.partial}</Notice>}
-                {notice}
-                <MasterDetailWorkspace
-                  title="Response queue"
-                  description="Select the exact response revision to score."
-                  mobileMode={item ? mobileMode : "list"}
-                  queueSize={queueSize}
-                  onQueueSizeChange={setQueueSize}
-                  list={
-                    <div ref={queueRef}>
-                      {rows.map((row) => (
-                        <MasterDetailListItem
-                          key={row.id}
-                          title={row.label}
-                          description={row.learner + " · " + row.revision}
-                          status={<StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
-                          selected={selected === row.id}
-                          onSelect={() => {
-                            onSelect(row.id);
-                            setMobileMode("detail");
-                            requestAnimationFrame(() => detailRef.current?.focus());
-                          }}
-                        />
-                      ))}
-                    </div>
-                  }
-                  detail={
-                    item ? (
-                      <Panel title={item.label} description={item.learner + " · " + item.revision}>
-                        <Button
-                          variant="ghost"
-                          className="mb-3 md:hidden"
-                          onClick={() => {
-                            setMobileMode("list");
-                            requestAnimationFrame(() =>
-                              queueRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(),
-                            );
-                          }}
-                        >
-                          Back to responses
-                        </Button>
-                        <div
-                          ref={detailRef}
-                          tabIndex={-1}
-                          role="group"
-                          aria-label={"Selected response: " + item.label}
-                        />
-                        <Stack gap="relaxed">
-                          <div>
-                            <Typography as="h3" variant="subheading">
-                              Prompt
-                            </Typography>
-                            {item.prompt}
-                          </div>
-                          <div>
-                            <Typography as="h3" variant="subheading">
-                              Learner response
-                            </Typography>
-                            {item.response}
-                          </div>
-                          {item.scoringKey !== undefined && (
-                            <Panel title="Authorized scoring key">{item.scoringKey}</Panel>
-                          )}
-                          <Field label={"Awarded points (maximum " + item.maxPoints + ")"} error={item.error}>
-                            <Input
-                              type="number"
-                              min={0}
-                              max={item.maxPoints}
-                              step="any"
-                              value={item.points}
-                              readOnly={!item.scoreAllowed || !onPointsChange}
-                              disabled={item.pending}
-                              onChange={(event) => onPointsChange?.(item.id, event.target.value)}
-                            />
-                          </Field>
-                          {item.scoreAllowed && onRecordScore && (
-                            <Button
-                              loading={item.pending}
-                              disabled={!item.points.trim() || !!item.error}
-                              onClick={() => onRecordScore(item.id)}
-                            >
-                              Record score
-                            </Button>
-                          )}
-                          {item.receipt && <Notice tone="success">{item.receipt}</Notice>}
+        <QueryState
+          {...queryProps(state, "Loading authorized responses…")}
+          onRetry={onRetry}
+          isEmpty={state.kind === "ready" && !rows.length && !state.partial}
+          empty={<EmptyState title="No responses in this scoring assignment" />}
+        >
+          {state.kind === "ready" && (
+            <>
+              {state.partial && <Notice tone="attention">{state.partial}</Notice>}
+              {notice}
+              <MasterDetailWorkspace
+                title="Response queue"
+                description="Select the exact response revision to score."
+                mobileMode={item ? mobileMode : "list"}
+                queueSize={queueSize}
+                onQueueSizeChange={setQueueSize}
+                list={
+                  <div ref={queueRef}>
+                    {rows.map((row) => (
+                      <MasterDetailListItem
+                        key={row.id}
+                        title={row.label}
+                        description={row.learner + " · " + row.revision}
+                        status={<StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>}
+                        selected={selected === row.id}
+                        onSelect={() => {
+                          onSelect(row.id);
+                          setMobileMode("detail");
+                          requestAnimationFrame(() => detailRef.current?.focus());
+                        }}
+                      />
+                    ))}
+                  </div>
+                }
+                detail={
+                  item ? (
+                    <Panel title={item.label} description={item.learner + " · " + item.revision}>
+                      <Button
+                        variant="ghost"
+                        className="mb-3 md:hidden"
+                        onClick={() => {
+                          setMobileMode("list");
+                          requestAnimationFrame(() =>
+                            queueRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(),
+                          );
+                        }}
+                      >
+                        Back to responses
+                      </Button>
+                      <div ref={detailRef} tabIndex={-1} role="group" aria-label={"Selected response: " + item.label} />
+                      <Stack gap="relaxed">
+                        <div>
+                          <Typography as="h3" variant="subheading">
+                            Prompt
+                          </Typography>
+                          {item.prompt}
+                        </div>
+                        <div>
+                          <Typography as="h3" variant="subheading">
+                            Learner response
+                          </Typography>
+                          {item.response}
+                        </div>
+                        {item.scoringKey !== undefined && (
+                          <Panel title="Authorized scoring key">{item.scoringKey}</Panel>
+                        )}
+                        <Field label={"Awarded points (maximum " + item.maxPoints + ")"} error={item.error}>
+                          <Input
+                            type="number"
+                            min={0}
+                            max={item.maxPoints}
+                            step="any"
+                            value={item.points}
+                            readOnly={!item.scoreAllowed || !onPointsChange}
+                            disabled={item.pending}
+                            onChange={(event) => onPointsChange?.(item.id, event.target.value)}
+                          />
+                        </Field>
+                        {item.scoreAllowed && onRecordScore && (
+                          <Button
+                            loading={item.pending}
+                            disabled={!item.points.trim() || !!item.error}
+                            onClick={() => onRecordScore(item.id)}
+                          >
+                            Record score
+                          </Button>
+                        )}
+                        {item.receipt && <Notice tone="success">{item.receipt}</Notice>}
+                      </Stack>
+                    </Panel>
+                  ) : (
+                    <EmptyState title="Select a response" />
+                  )
+                }
+              />
+              {attempts && (
+                <Panel
+                  title="Attempt results"
+                  description="Finalization does not independently review or release a gradebook result."
+                >
+                  <Stack>
+                    {attempts.map((attempt) => (
+                      <Inline key={attempt.id} justify="between">
+                        <Stack gap="compact">
+                          <Typography>{attempt.label}</Typography>
+                          <StatusBadge tone={attempt.status.tone}>{attempt.status.label}</StatusBadge>
                         </Stack>
-                      </Panel>
-                    ) : (
-                      <EmptyState title="Select a response" />
-                    )
-                  }
-                />
-                {attempts && (
-                  <Panel
-                    title="Attempt results"
-                    description="Finalization does not independently review or release a gradebook result."
-                  >
-                    <Stack>
-                      {attempts.map((attempt) => (
-                        <Inline key={attempt.id} justify="between">
-                          <Stack gap="compact">
-                            <Typography>{attempt.label}</Typography>
-                            <StatusBadge tone={attempt.status.tone}>{attempt.status.label}</StatusBadge>
-                          </Stack>
-                          {attempt.finalizeAllowed && onFinalize && (
-                            <Button variant="outline" loading={attempt.pending} onClick={() => onFinalize(attempt.id)}>
-                              Finalize attempt<span className="sr-only"> {attempt.label}</span>
-                            </Button>
-                          )}
-                        </Inline>
-                      ))}
-                    </Stack>
-                  </Panel>
-                )}
-                {confirmation}
-              </>
-            )}
-          </QueryState>
-        )}
+                        {attempt.finalizeAllowed && onFinalize && (
+                          <Button variant="outline" loading={attempt.pending} onClick={() => onFinalize(attempt.id)}>
+                            Finalize attempt<span className="sr-only"> {attempt.label}</span>
+                          </Button>
+                        )}
+                      </Inline>
+                    ))}
+                  </Stack>
+                </Panel>
+              )}
+              {confirmation}
+            </>
+          )}
+        </QueryState>
       </Stack>
     </PageFrame>
   );

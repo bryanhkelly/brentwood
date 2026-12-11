@@ -15,25 +15,26 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 
 | Owner                | Routed for migration | Legitimate (recorded reason) |
 | -------------------- | -------------------- | ---------------------------- |
-| ACTIONS              | 7                    | 4                            |
-| ASYNC-STATES         | 14                   | 0                            |
-| CALENDAR             | 27                   | 0                            |
-| CARD-CLOSURE         | 25                   | 0                            |
+| ACTIONS              | 5                    | 4                            |
+| ASYNC-STATES         | 12                   | 0                            |
+| CALENDAR             | 26                   | 0                            |
+| CARD-CLOSURE         | 27                   | 0                            |
 | COMMUNICATIONS       | 42                   | 0                            |
-| DISCOVERY            | 2                    | 0                            |
-| ENFORCEMENT          | 197                  | 0                            |
+| DISCOVERY            | 1                    | 0                            |
+| ENFORCEMENT          | 228                  | 0                            |
 | FORMS                | 15                   | 21                           |
 | FOUNDATIONS          | 0                    | 6                            |
 | HEADERS              | 21                   | 0                            |
 | INTELLIGENCE         | 127                  | 0                            |
-| LISTS-TABLES         | 24                   | 7                            |
+| LISTS-TABLES         | 27                   | 5                            |
 | MEDIA                | 35                   | 0                            |
 | NAVIGATION           | 38                   | 1                            |
 | OVERLAYS             | 21                   | 19                           |
-| PAGE-TEMPLATES       | 50                   | 0                            |
-| PHYSICAL-LAYOUT      | 46                   | 0                            |
+| PAGE-TEMPLATES       | 44                   | 0                            |
+| PHYSICAL-LAYOUT      | 42                   | 0                            |
 | QUESTIONNAIRE        | 6                    | 0                            |
 | REFERENCE-ACCEPTANCE | 9                    | 7                            |
-| STATUS               | 22                   | 2                            |
+| STATUS               | 10                   | 2                            |
+| undefined            | 0                    | 0                            |
 
 <!-- foundation-routing:end -->

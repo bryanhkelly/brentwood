@@ -21,6 +21,8 @@ const CORE_WORKSPACE_MODULES = new Set([
   "workspace/selection-chip",
   // Internal two-column geometry primitive used by core ContentTabs and pattern layouts.
   "workspace/rail-layout",
+  // Internal tab strip used by core ContentTabs and the profile pattern.
+  "workspace/tab-list",
   "workflow/recorded-time",
 ]);
 const PATTERN_UI_MODULES = new Set(["ui/structured-fields", "ui/unsaved-changes", "ui/form-error-summary"]);

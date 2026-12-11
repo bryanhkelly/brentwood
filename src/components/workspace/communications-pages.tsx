@@ -17,12 +17,9 @@ import { BackNavigation } from "./page-navigation";
 import { QueryState } from "./query-state";
 import { RecordAttribution, RecordFacts, type RecordFact } from "./record-layout";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
+import { queryProps, type ValueState } from "./window-state";
 
 type Status = { label: string; tone: StatusTone };
-type WindowState<T> =
-  | { kind: "ready"; value: T; partial?: string }
-  | { kind: "loading" }
-  | { kind: "restricted" | "error"; message: string };
 type ThreadRow = {
   id: string;
   title: string;
@@ -53,8 +50,8 @@ type ThreadDetail = {
 
 export type CommunicationsPageProps = {
   context: string;
-  threads: WindowState<readonly ThreadRow[]>;
-  detail: WindowState<ThreadDetail> | { kind: "none" };
+  threads: ValueState<readonly ThreadRow[]>;
+  detail: ValueState<ThreadDetail> | { kind: "none" };
   selected: string;
   mobileMode: "list" | "detail";
   queueSize?: ComponentProps<typeof MasterDetailWorkspace>["queueSize"];
@@ -136,12 +133,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
         }
       />
       <Stack gap="standard" className="mt-[var(--space-compact)] md:mt-6">
-        <QueryState
-          restricted={props.threads.kind === "restricted" ? props.threads.message : undefined}
-          loading={props.threads.kind === "loading" && "Loading conversations…"}
-          error={props.threads.kind === "error" ? props.threads.message : undefined}
-          onRetry={props.onRetryThreads}
-        >
+        <QueryState {...queryProps(props.threads, "Loading conversations…")} onRetry={props.onRetryThreads}>
           {props.threads.kind === "ready" && (
             <>
               {props.threads.partial && <Notice tone="attention">{props.threads.partial}</Notice>}
@@ -247,9 +239,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-[var(--space-compact)]">
                       {!detail && back}
                       <QueryState
-                        restricted={props.detail.kind === "restricted" ? props.detail.message : undefined}
-                        loading={props.detail.kind === "loading" && "Loading conversation…"}
-                        error={props.detail.kind === "error" ? props.detail.message : undefined}
+                        {...queryProps(props.detail, "Loading conversation…")}
                         onRetry={props.onRetryDetail}
                         isEmpty={!detail}
                         empty={<EmptyState title="Select a conversation" />}

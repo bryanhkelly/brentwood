@@ -3,10 +3,11 @@ import { ActivityIcon, activityText, type ActivityColor, type ActivityType } fro
 import { Button, type ButtonProps } from "../ui/button";
 import { Link } from "../ui/link";
 import { Popover } from "../ui/popover";
-import { Inline, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
+import { RecordList, RecordRow } from "./record-list";
 
 /** Calendar dates and localized display labels are supplied by the owner. */
 export type ScheduleDay = {
@@ -137,33 +138,24 @@ export function WeeklyAgenda({
             {range ? label : (selected?.label ?? strings.schedule.selectedDate)}
           </Typography>
           {visible.length ? (
-            <ul className="divide-y divide-border border border-border bg-card">
+            <RecordList>
               {visible.map((entry) => (
-                <li key={entry.id} className="p-[var(--space-standard)]">
-                  <Inline align="start" justify="between" gap="standard">
-                    {entry.activity && <ActivityIcon type={entry.activity} size="emphasis" />}
-                    <Stack gap="compact" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      <Typography variant="caption" tone="muted">
-                        {range ? (days.find((day) => day.date === entry.date)?.label ?? entry.date) + " · " : ""}
-                        {activityText(strings.activity, entry.activity, entry.timeLabel)}
-                        {entry.sourceLabel ? " · " + entry.sourceLabel : ""}
-                      </Typography>
-                      <Typography as="h3" variant="subheading">
-                        {entry.recordHref ? (
-                          <Link variant="entity" href={entry.recordHref}>
-                            {entry.title}
-                          </Link>
-                        ) : (
-                          entry.title
-                        )}
-                      </Typography>
-                      {entry.description && (
-                        <Typography as="p" variant="body" tone="muted">
-                          {entry.description}
-                        </Typography>
-                      )}
-                      {entry.status}
-                    </Stack>
+                <RecordRow
+                  key={entry.id}
+                  title={entry.title}
+                  href={entry.recordHref}
+                  headingLevel="h3"
+                  leading={entry.activity && <ActivityIcon type={entry.activity} size="emphasis" />}
+                  context={[
+                    range && (days.find((day) => day.date === entry.date)?.label ?? entry.date),
+                    activityText(strings.activity, entry.activity, entry.timeLabel),
+                    entry.sourceLabel,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  detail={entry.description}
+                  status={entry.status}
+                  actions={
                     <CalendarEventPreview
                       entry={entry}
                       preview={preview}
@@ -173,10 +165,10 @@ export function WeeklyAgenda({
                     >
                       {strings.schedule.viewDetails}
                     </CalendarEventPreview>
-                  </Inline>
-                </li>
+                  }
+                />
               ))}
-            </ul>
+            </RecordList>
           ) : (
             <EmptyState title={strings.schedule.noEvents} description={strings.schedule.noEventsHint} />
           )}

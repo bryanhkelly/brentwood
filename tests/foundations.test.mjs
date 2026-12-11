@@ -448,3 +448,51 @@ test("page regions use the shared container-aware geometry, not viewport grid tr
       path + " no longer needs its exemption; remove it",
     );
 });
+
+test("record rows and tables use the shared list and table components", () => {
+  // A divided list is RecordList, a table is DirectoryTable or RecordMatrix (LISTS-TABLES).
+  const dividedList = /<(?:ul|ol)\b[^>]*\bdivide-y\b/;
+  const nativeTable = /<(?:table|TableRow)\b/;
+  assert.match('<ul className="min-w-0 divide-y divide-border">', dividedList);
+  assert.doesNotMatch('<RecordList label="Files">', dividedList);
+  assert.match("<table>", nativeTable);
+  assert.doesNotMatch("<DirectoryTable rows={rows} />", nativeTable);
+  // Each exemption names the assignment that decides it. An exemption that is no longer needed fails.
+  const exemptions = new Map([
+    ["src/components/workspace/collection-operations.tsx", [dividedList, "FORMS: reorderable column settings"]],
+    ["src/components/workspace/communication-fields.tsx", [dividedList, "COMMUNICATIONS: message reading view"]],
+    ["src/components/workspace/notification-feed-content.tsx", [dividedList, "COMMUNICATIONS: notification feed"]],
+    ["src/components/ui/table.tsx", [nativeTable, "the canonical table primitives"]],
+    ["src/components/workspace/directory-table.tsx", [nativeTable, "the canonical record table"]],
+    ["src/components/workspace/record-matrix.tsx", [nativeTable, "the canonical two-axis record table"]],
+    ["src/components/workflow/user-flow-map.tsx", [nativeTable, "REFERENCE-ACCEPTANCE: flow documentation"]],
+    ["src/components/workspace/calendar-views.tsx", [nativeTable, "CALENDAR: month grid"]],
+    ["src/components/workspace/scheduling-fields.tsx", [nativeTable, "CALENDAR: availability grid"]],
+    ["src/components/workspace/geographic-evidence.tsx", [nativeTable, "INTELLIGENCE: analytical table"]],
+    ["src/components/workspace/report-chart.tsx", [nativeTable, "INTELLIGENCE: analytical table"]],
+    ["src/components/workspace/report-heatmap.tsx", [nativeTable, "INTELLIGENCE: analytical table"]],
+    ["src/components/workspace/report-workspace.tsx", [nativeTable, "INTELLIGENCE: analytical table"]],
+    ["apps/reference/historical-intelligence.tsx", [nativeTable, "INTELLIGENCE: analytical table"]],
+  ]);
+  const violations = [];
+  for (const scope of ["src/components/", "apps/reference/"]) {
+    for (const entry of readdirSync(new URL("../" + scope, import.meta.url), { recursive: true })) {
+      const path = scope + String(entry).replaceAll("\\", "/");
+      if (!path.endsWith(".tsx") || /\.(?:stories|test)\.tsx$/.test(path) || /\/(?:node_modules|dist)\//.test(path)) {
+        continue;
+      }
+      const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
+      for (const pattern of [dividedList, nativeTable]) {
+        if (pattern.test(source) && exemptions.get(path)?.[0] !== pattern) violations.push(path);
+      }
+    }
+  }
+  assert.deepEqual(violations, [], "Use RecordList, DirectoryTable or RecordMatrix");
+  for (const [path, [pattern]] of exemptions) {
+    assert.match(
+      readFileSync(new URL("../" + path, import.meta.url), "utf8"),
+      pattern,
+      path + " no longer needs its exemption; remove it",
+    );
+  }
+});

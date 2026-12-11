@@ -59,11 +59,12 @@
     },
     {
       "id": "LISTS-TABLES",
-      "status": "queued",
+      "status": "in-progress",
       "title": "Lists, rows and tables",
       "dependsOn": ["FOUNDATIONS", "ACTIONS"],
       "spec": "work/LISTS-TABLES.md",
-      "intake": "intake/lists-tables/README.md"
+      "intake": "intake/lists-tables/README.md",
+      "owner": "integration owner"
     },
     {
       "id": "ACTIONS",

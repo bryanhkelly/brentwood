@@ -9,6 +9,7 @@ import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { EntityIdentity } from "./record-list";
 import { RecordFacts, type RecordFact } from "./record-layout";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
@@ -120,35 +121,29 @@ export function ProgramAdministrationPage({
                 density="compact"
                 rows={offerings}
                 rowKey={(row) => row.id}
+                rowLabel={(row) => row.name}
+                rowActions={
+                  onEdit && [
+                    {
+                      id: "edit",
+                      label: "Edit",
+                      allowed: (row) => !!row.editAllowed,
+                      onClick: (row) => onEdit(row.id),
+                    },
+                  ]
+                }
                 columns={[
                   {
                     id: "name",
                     title: "Offering",
-                    render: (row) => (
-                      <Stack gap="none">
-                        {row.editAllowed && onEdit ? (
-                          <Button
-                            variant="ghost"
-                            className="max-w-[14rem] justify-start px-0 py-1 text-left text-primary underline underline-offset-4"
-                            onClick={() => onEdit(row.id)}
-                          >
-                            <span className="sr-only">Edit </span>
-                            <span className="min-w-0 [overflow-wrap:anywhere]">{row.name}</span>
-                          </Button>
-                        ) : (
-                          <Typography weight="strong">{row.name}</Typography>
-                        )}
-                        <Typography variant="caption" tone="muted">
-                          {row.site}
-                        </Typography>
-                      </Stack>
-                    ),
+                    render: (row) => <EntityIdentity name={row.name} detail={row.site} />,
                   },
                   { id: "delivery", title: "Delivery", render: (row) => row.delivery },
                   {
                     id: "seats",
                     title: "Enrolled / capacity",
-                    render: (row) => <span className="tabular-nums">{row.capacity}</span>,
+                    align: "end",
+                    render: (row) => row.capacity,
                   },
                   {
                     id: "state",

@@ -82,7 +82,7 @@ export function AnnouncementExample({
             { id: "review", label: "Review record", allowed: () => true, onClick: (row) => setSelected(row.id) },
           ]}
           rowActionsPresentation="menu"
-          rowActionLabel={(row) => "Actions for " + row.title}
+          rowLabel={(row) => row.title}
         />
       </Panel>
       {manage && (

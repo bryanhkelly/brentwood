@@ -153,7 +153,7 @@ export const CampaignOperationsInteractive: Story = {
     await expect(c.getByRole("combobox", { name: "Authorized audience" })).toBeDisabled();
     await expect(c.getByRole("button", { name: "Cancel scheduled campaign" })).toBeEnabled();
     await userEvent.click(c.getByRole("button", { name: "Record delivery results" }));
-    await expect(c.getByRole("cell", { name: "Riley Chen" })).toBeVisible();
+    await expect(c.getByRole("rowheader", { name: "Riley Chen" })).toBeVisible();
     await expect(c.getByRole("cell", { name: "Failed" })).toBeVisible();
     await expect(c.getByRole("cell", { name: "Delivered" })).toBeVisible();
     await expect(c.getByText("Alex Morgan · Failed")).toBeVisible();
@@ -203,7 +203,7 @@ export const OperationalReportingInteractive: Story = {
       c.getByText("No observations for this evidence window. Available periods: November and October 2026."),
     ).toBeVisible();
     await expect(c.queryAllByText("19", { exact: true })).toHaveLength(0);
-    await expect(c.queryByRole("cell", { name: "Avery Chen section" })).not.toBeInTheDocument();
+    await expect(c.queryByRole("rowheader", { name: "Avery Chen section" })).not.toBeInTheDocument();
   },
 };
 export const OperationalReportingVisualReview: Story = { render: () => <OperationalReporting /> };

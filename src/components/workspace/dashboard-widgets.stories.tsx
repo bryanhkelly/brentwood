@@ -105,9 +105,7 @@ export const StudentDashboardWidgets: Story = {
     await userEvent.click(banner.getByRole("button", { name: "Next highlight" }));
     await expect(banner.getByRole("link", { name: /Spring arts showcase/ })).toBeVisible();
     await expect(banner.queryByRole("link", { name: /Chapel & spiritual life/ })).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole("link", { name: "Spring arts showcase Published school announcement" }),
-    ).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Spring arts showcase" })).toBeVisible();
     await userEvent.click(banner.getByRole("button", { name: "Next highlight" }));
     await expect(banner.getByRole("link", { name: /Serve together/ })).toBeVisible();
     await userEvent.click(banner.getByRole("button", { name: "Previous highlight" }));

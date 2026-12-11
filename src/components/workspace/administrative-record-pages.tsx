@@ -1,13 +1,13 @@
-import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Inline, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DirectoryTable, type DirectoryColumn, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { EntityIdentity } from "./record-list";
 import {
   CardCollection,
   EntityCard,
@@ -18,6 +18,8 @@ import {
   type RecordFact,
 } from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
+import { queryProps } from "./window-state";
+import { recordTarget } from "./record-command";
 
 type RecordIdentity = {
   name: string;
@@ -96,41 +98,28 @@ function RelatedRecords<T extends RelatedRow>({
         rowKey={(row) => row.id}
         rowActions={rowActions}
         rowActionsPresentation="menu"
-        rowActionLabel={(row) => "Actions for " + row.name}
+        rowLabel={(row) => row.name}
         columns={[
           {
             id: "name",
             title: identity,
-            render: (row) => (
-              <Inline wrap={false} gap="standard">
-                {people &&
-                  (row.openAllowed && row.href ? (
-                    <Link variant="entity" href={row.href} aria-label={"View profile for " + row.name}>
-                      <Avatar name={row.name} photoSrc={row.photoSrc} />
-                    </Link>
-                  ) : (
-                    <Avatar name={row.name} photoSrc={row.photoSrc} />
-                  ))}
-                <Stack gap="none">
-                  {row.openAllowed && row.href ? (
-                    <Link variant="entity" href={row.href}>
-                      {row.name}
-                    </Link>
-                  ) : row.openAllowed && onOpen ? (
-                    <Button variant="ghost" className="justify-start px-0 text-primary" onClick={() => onOpen(row.id)}>
-                      {row.name}
-                    </Button>
-                  ) : (
-                    <Typography weight="strong">{row.name}</Typography>
+            render: (row) => {
+              const identity = {
+                name: row.name,
+                kind: people ? ("person" as const) : undefined,
+                imageSrc: row.photoSrc,
+                detail: row.detail,
+              };
+              return (
+                <EntityIdentity
+                  {...identity}
+                  {...recordTarget(
+                    row.openAllowed ? row.href : undefined,
+                    row.openAllowed && onOpen ? () => onOpen(row.id) : undefined,
                   )}
-                  {row.detail && (
-                    <Typography variant="caption" tone="muted">
-                      {row.detail}
-                    </Typography>
-                  )}
-                </Stack>
-              </Inline>
-            ),
+                />
+              );
+            },
           },
           ...columns,
           {
@@ -294,12 +283,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
       ) : (
         <>
           <PageHeader title={label} titleId={titleId} breadcrumbs={breadcrumbs} />
-          <QueryState
-            restricted={state.kind === "restricted" ? state.message : undefined}
-            loading={state.kind === "loading" && "Loading record…"}
-            error={state.kind === "error" ? state.message : undefined}
-            onRetry={onRetry}
-          />
+          <QueryState {...queryProps(state, "Loading record…")} onRetry={onRetry} />
         </>
       )}
     </PageFrame>

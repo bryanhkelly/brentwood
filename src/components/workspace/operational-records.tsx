@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Select } from "../ui/select";
 import { SegmentedControl } from "../ui/segmented-control";
-import { Stack, Inline, Surface } from "../ui/layout";
+import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { SelectionCard } from "./selection-card";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
@@ -12,6 +12,8 @@ import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
 import { useBrentwood } from "../ui/provider";
+import { RecordList, RecordRow } from "./record-list";
+import { RecordCommand } from "./record-command";
 
 export type StructuralTemplateOption = {
   id: string;
@@ -162,44 +164,32 @@ export function ReadinessRequirements({
         )
       }
     >
-      {!items.length ? (
-        <EmptyState title={strings.operations.noRequirements} />
-      ) : (
-        <ul className="divide-y divide-border">
-          {items.map((item) => (
-            <li key={item.id} className="min-w-0 py-3 first:pt-0">
-              <Stack gap="compact">
-                <Inline justify="between" align="start">
-                  <Typography as="h3" variant="subheading">
-                    {item.label}
-                  </Typography>
-                  <StatusBadge tone={readinessLabels[item.state].tone}>
-                    {strings.status.readiness[item.state]}
-                  </StatusBadge>
-                </Inline>
-                {item.detail && <Typography as="p">{item.detail}</Typography>}
-                {item.sourceLabel && (
-                  <Typography as="p" variant="caption" tone="muted">
-                    {item.sourceLabel}
-                  </Typography>
-                )}
-                {item.reviewAllowed && onReview && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={disabled}
-                    className="self-start"
-                    aria-label={strings.common.reviewItem(item.label)}
-                    onClick={() => onReview(item.id)}
-                  >
-                    {strings.common.review}
-                  </Button>
-                )}
-              </Stack>
-            </li>
-          ))}
-        </ul>
-      )}
+      <RecordList presentation="plain" empty={strings.operations.noRequirements}>
+        {items.map((item) => (
+          <RecordRow
+            key={item.id}
+            title={item.label}
+            headingLevel="h3"
+            detail={item.sourceLabel}
+            status={
+              <StatusBadge tone={readinessLabels[item.state].tone}>{strings.status.readiness[item.state]}</StatusBadge>
+            }
+            actions={
+              item.reviewAllowed &&
+              onReview && (
+                <RecordCommand
+                  label={strings.common.review}
+                  disabled={disabled}
+                  name={strings.common.reviewItem(item.label)}
+                  onClick={() => onReview(item.id)}
+                />
+              )
+            }
+          >
+            {item.detail && <Typography as="p">{item.detail}</Typography>}
+          </RecordRow>
+        ))}
+      </RecordList>
     </Panel>
   );
 }
@@ -253,56 +243,41 @@ export function RecipientConsentCollection({
           isEmpty={!items.length && !pagination}
           empty={<EmptyState title={strings.operations.noRecipients} />}
         >
-          {!items.length ? (
-            <EmptyState title={strings.operations.noRecipients} />
-          ) : (
-            <ul className="divide-y divide-border border border-border">
-              {items.map((item) => (
-                <li key={item.id} className="min-w-0 p-3">
-                  <Stack gap="compact">
-                    <Inline justify="between" align="start">
-                      <Typography as="h3" variant="subheading" className="[overflow-wrap:anywhere]">
-                        {item.label}
-                      </Typography>
-                      <StatusBadge tone={consentLabels[item.state].tone}>
-                        {strings.status.consent[item.state]}
-                      </StatusBadge>
-                    </Inline>
-                    {(item.sourceLabel || item.dateLabel) && (
-                      <Typography as="p" variant="caption" tone="muted">
-                        {[item.sourceLabel, item.dateLabel].filter(Boolean).join(" · ")}
-                      </Typography>
+          <RecordList empty={strings.operations.noRecipients}>
+            {items.map((item) => (
+              <RecordRow
+                key={item.id}
+                title={item.label}
+                headingLevel="h3"
+                detail={[item.sourceLabel, item.dateLabel].filter(Boolean).join(" · ")}
+                status={
+                  <StatusBadge tone={consentLabels[item.state].tone}>{strings.status.consent[item.state]}</StatusBadge>
+                }
+                actions={
+                  <>
+                    {item.removeAllowed && onReviewRemoval && (
+                      <RecordCommand
+                        label={strings.operations.reviewRemoval}
+                        disabled={disabled}
+                        name={strings.operations.reviewRemovalOf(item.label)}
+                        onClick={() => onReviewRemoval(item.id)}
+                      />
                     )}
-                    {item.detail && <Typography as="p">{item.detail}</Typography>}
-                    <Inline>
-                      {item.removeAllowed && onReviewRemoval && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={disabled}
-                          aria-label={strings.operations.reviewRemovalOf(item.label)}
-                          onClick={() => onReviewRemoval(item.id)}
-                        >
-                          {strings.operations.reviewRemoval}
-                        </Button>
-                      )}
-                      {item.withdrawAllowed && onReviewWithdrawal && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={disabled}
-                          aria-label={strings.operations.reviewWithdrawalFor(item.label)}
-                          onClick={() => onReviewWithdrawal(item.id)}
-                        >
-                          {strings.operations.reviewWithdrawal}
-                        </Button>
-                      )}
-                    </Inline>
-                  </Stack>
-                </li>
-              ))}
-            </ul>
-          )}
+                    {item.withdrawAllowed && onReviewWithdrawal && (
+                      <RecordCommand
+                        label={strings.operations.reviewWithdrawal}
+                        disabled={disabled}
+                        name={strings.operations.reviewWithdrawalFor(item.label)}
+                        onClick={() => onReviewWithdrawal(item.id)}
+                      />
+                    )}
+                  </>
+                }
+              >
+                {item.detail && <Typography as="p">{item.detail}</Typography>}
+              </RecordRow>
+            ))}
+          </RecordList>
           {pagination}
         </QueryState>
       </Stack>

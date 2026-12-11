@@ -8,6 +8,7 @@ import { CardCollection, EntityCard } from "./record-layout";
 import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { RecordList, RecordRow } from "./record-list";
 
 /** Reusable dashboard progress: server-computed values only. */
 export function DashboardProgress({
@@ -109,39 +110,21 @@ export function DashboardTimeline({
       </Typography>
     );
   return (
-    <ol className={cn("min-w-0 divide-y divide-border", className)}>
-      {entries.map((entry) => (
-        <li
-          key={entry.id}
-          className="grid grid-cols-[5rem_minmax(0,1fr)] gap-[var(--space-standard)] py-[var(--space-standard)] first:pt-0"
-        >
-          <time data-type="caption" data-tone="muted" className="v7-type tabular-nums">
-            {entry.time}
-          </time>
-          <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-start justify-between gap-[var(--space-compact)]">
-              {entry.href ? (
-                <Typography as="h3" weight="strong" className="min-w-0">
-                  <Link variant="entity" href={entry.href}>
-                    {entry.title}
-                  </Link>
-                </Typography>
-              ) : (
-                <Typography as="h3" weight="strong" className="min-w-0">
-                  {entry.title}
-                </Typography>
-              )}
-              {entry.status}
-            </div>
-            {entry.description && (
-              <Typography as="p" variant="caption" tone="muted" className="mt-1">
-                {entry.description}
-              </Typography>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
+    <div className={className}>
+      <RecordList ordered presentation="plain">
+        {entries.map((entry) => (
+          <RecordRow
+            key={entry.id}
+            title={entry.title}
+            href={entry.href}
+            headingLevel="h3"
+            lead={<time>{entry.time}</time>}
+            detail={entry.description}
+            status={entry.status}
+          />
+        ))}
+      </RecordList>
+    </div>
   );
 }
 
@@ -211,41 +194,27 @@ export function DashboardPreviewList({
       </div>
     );
   return (
-    <ul className={cn("min-w-0 divide-y divide-border", className)}>
-      {items.map((item) => (
-        <li key={item.id}>
-          <a
+    <div className={className}>
+      <RecordList presentation="plain">
+        {items.map((item) => (
+          <RecordRow
+            key={item.id}
+            title={item.title}
             href={item.href}
-            className="group flex min-w-0 items-center justify-between gap-[var(--space-standard)] py-[var(--space-standard)] text-foreground transition-colors hover:bg-muted/30 v7-focus-boundary"
-          >
-            {item.leading && <span className="shrink-0">{item.leading}</span>}
-            <span className="min-w-0 flex-1">
-              <Typography
-                variant="caption"
-                weight="strong"
-                className="block group-hover:underline group-focus-visible:underline"
-              >
-                {item.title}
-              </Typography>
-              {item.description && (
-                <Typography variant="caption" tone="muted" className="mt-1 block">
-                  {item.description}
-                </Typography>
-              )}
-              {item.meta && (
-                <Typography variant="caption" tone="muted" className="mt-1 block">
-                  {item.meta}
-                </Typography>
-              )}
-            </span>
-            {item.status}
-            <span className="text-primary" aria-hidden="true">
-              →
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
+            leading={item.leading}
+            detail={
+              (item.description || item.meta) && (
+                <>
+                  {item.description && <div>{item.description}</div>}
+                  {item.meta && <div>{item.meta}</div>}
+                </>
+              )
+            }
+            status={item.status}
+          />
+        ))}
+      </RecordList>
+    </div>
   );
 }
 

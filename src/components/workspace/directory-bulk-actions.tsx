@@ -35,7 +35,7 @@ export function DirectoryBulkActions({
   return (
     <section
       aria-label={strings.collection.bulkActions(label)}
-      className="border border-border bg-muted/30 p-[var(--space-standard)]"
+      className="border-b border-border bg-muted/30 px-[var(--space-standard)] py-[var(--space-compact)]"
     >
       <Inline gap="standard" justify="end">
         <Typography as="p" variant="label" role="status" aria-live="polite" className="me-auto">

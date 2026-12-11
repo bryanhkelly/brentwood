@@ -1,5 +1,4 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
-import { Button } from "../ui/button";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs } from "./content-tabs";
@@ -11,9 +10,11 @@ import { OperationalMetricCard } from "./metric-card-layout";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { EntityIdentity } from "./record-list";
 import { RecordFacts, RecordHeader, type RecordFact } from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { RailLayout } from "./rail-layout";
+import { queryProps } from "./window-state";
 
 type Status = { label: string; tone: StatusTone };
 type View = "applications" | "placements" | "waitlist" | "capacity" | "history";
@@ -79,13 +80,7 @@ export type EnrollmentOperationsPageProps = {
 function Queue({ view }: { view: EnrollmentQueueView }) {
   if (view.state.kind === "restricted") return <Notice tone="attention">{view.state.message}</Notice>;
   if (view.state.kind !== "ready")
-    return (
-      <QueryState
-        loading={view.state.kind === "loading" && "Loading enrollment records…"}
-        error={view.state.kind === "error" ? view.state.message : undefined}
-        onRetry={view.onRetry}
-      />
-    );
+    return <QueryState {...queryProps(view.state, "Loading enrollment records…")} onRetry={view.onRetry} />;
   const capacity = view.id === "capacity";
   const rows = view.state.data;
   return (
@@ -102,6 +97,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
         {view.actions}
       </Inline>
       <DirectoryTable<EnrollmentQueueRow>
+        stickyHeader
         {...view.table}
         label={view.label}
         caption={rows.length + " authorized records shown"}
@@ -113,27 +109,13 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
             title: capacity ? "Class" : "Learner",
             sortable: true,
             render: (row) => (
-              <Inline wrap={false}>
-                <Avatar name={row.name} photoSrc={row.photoSrc} shape={capacity ? "square" : "circle"} />
-                <Stack gap="none">
-                  {row.reviewAllowed && view.onReview ? (
-                    <Button
-                      variant="ghost"
-                      className="justify-start px-0 text-primary"
-                      onClick={() => view.onReview?.(row.id)}
-                    >
-                      {row.name}
-                    </Button>
-                  ) : (
-                    <Typography weight="strong">{row.name}</Typography>
-                  )}
-                  {row.reference && (
-                    <Typography variant="caption" tone="muted">
-                      {row.reference}
-                    </Typography>
-                  )}
-                </Stack>
-              </Inline>
+              <EntityIdentity
+                name={row.name}
+                kind={capacity ? "class" : "person"}
+                imageSrc={row.photoSrc}
+                detail={row.reference}
+                onOpen={row.reviewAllowed && view.onReview ? () => view.onReview?.(row.id) : undefined}
+              />
             ),
           },
           {
@@ -155,19 +137,28 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
             ? [
                 {
                   id: "occupied",
+                  align: "end" as const,
                   title: "Occupied",
                   sortable: true,
                   render: (row: EnrollmentQueueRow) => row.occupied ?? "—",
                 },
-                { id: "held", title: "Held", sortable: true, render: (row: EnrollmentQueueRow) => row.held ?? "—" },
+                {
+                  id: "held",
+                  align: "end" as const,
+                  title: "Held",
+                  sortable: true,
+                  render: (row: EnrollmentQueueRow) => row.held ?? "—",
+                },
                 {
                   id: "available",
+                  align: "end" as const,
                   title: "Available",
                   sortable: true,
                   render: (row: EnrollmentQueueRow) => row.availability ?? "—",
                 },
                 {
                   id: "waiting",
+                  align: "end" as const,
                   title: "Waitlisted",
                   sortable: true,
                   render: (row: EnrollmentQueueRow) => row.waiting ?? "—",
@@ -206,7 +197,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
         ]}
         rowActions={view.rowActions}
         rowActionsPresentation="menu"
-        rowActionLabel={(row) => "Actions for " + row.name}
+        rowLabel={(row) => row.name}
         pagination={view.pagination}
         empty={<EmptyState title={"No matching " + view.label.toLowerCase()} />}
       />
@@ -226,41 +217,33 @@ export function EnrollmentOperationsPage(props: EnrollmentOperationsPageProps) {
         subtitle={props.context}
         actions={state.kind === "ready" ? props.actions : undefined}
       />
-      {state.kind === "restricted" ? (
-        <Notice tone="attention">{state.message}</Notice>
-      ) : (
-        <QueryState
-          loading={state.kind === "loading" && "Loading enrollment workspace…"}
-          error={state.kind === "error" ? state.message : undefined}
-          onRetry={props.onRetry}
-        >
-          {state.kind === "ready" && (
-            <Stack gap="relaxed" className="mt-6">
-              {state.partial && <Notice tone="attention">{state.partial}</Notice>}
-              {!!state.data.metrics.length && (
-                <Grid columns={4}>
-                  {state.data.metrics.map((metric) => (
-                    <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
-                  ))}
-                </Grid>
-              )}
-              <ContentTabs
-                label="Enrollment operations"
-                selected={props.selectedView}
-                onChange={(id) => {
-                  const view = state.data.views.find((item) => item.id === id);
-                  if (view) props.onViewChange(view.id);
-                }}
-                tabs={state.data.views.map((view) => ({
-                  id: view.id,
-                  label: view.label,
-                  content: <Queue view={view} />,
-                }))}
-              />
-            </Stack>
-          )}
-        </QueryState>
-      )}
+      <QueryState {...queryProps(state, "Loading enrollment workspace…")} onRetry={props.onRetry}>
+        {state.kind === "ready" && (
+          <Stack gap="relaxed" className="mt-6">
+            {state.partial && <Notice tone="attention">{state.partial}</Notice>}
+            {!!state.data.metrics.length && (
+              <Grid columns={4}>
+                {state.data.metrics.map((metric) => (
+                  <OperationalMetricCard key={metric.label} surface="plain" {...metric} />
+                ))}
+              </Grid>
+            )}
+            <ContentTabs
+              label="Enrollment operations"
+              selected={props.selectedView}
+              onChange={(id) => {
+                const view = state.data.views.find((item) => item.id === id);
+                if (view) props.onViewChange(view.id);
+              }}
+              tabs={state.data.views.map((view) => ({
+                id: view.id,
+                label: view.label,
+                content: <Queue view={view} />,
+              }))}
+            />
+          </Stack>
+        )}
+      </QueryState>
       {state.kind === "ready" && props.review && (
         <Drawer open title={props.review.title} onClose={props.review.onClose}>
           <Stack gap="relaxed">
@@ -326,49 +309,41 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
       ) : (
         <PageHeader titleId={id} title="Class registration" />
       )}
-      {state.kind === "restricted" ? (
-        <Notice tone="attention">{state.message}</Notice>
-      ) : (
-        <QueryState
-          loading={state.kind === "loading" && "Loading registration…"}
-          error={state.kind === "error" ? state.message : undefined}
-          onRetry={props.onRetry}
-        >
-          {state.kind === "ready" && (
-            <Stack gap="relaxed" className="mt-6">
-              {state.partial && <Notice tone="attention">{state.partial}</Notice>}
-              {props.notice}
-              <RailLayout
-                gap="relaxed"
-                railLabel="Availability and help"
-                rail={
-                  <Stack gap="relaxed">
-                    <Panel title="Current availability">
-                      <RecordFacts columns={1} items={state.data.availability} />
-                    </Panel>
-                    {state.data.help}
-                  </Stack>
-                }
-              >
+      <QueryState {...queryProps(state, "Loading registration…")} onRetry={props.onRetry}>
+        {state.kind === "ready" && (
+          <Stack gap="relaxed" className="mt-6">
+            {state.partial && <Notice tone="attention">{state.partial}</Notice>}
+            {props.notice}
+            <RailLayout
+              gap="relaxed"
+              railLabel="Availability and help"
+              rail={
                 <Stack gap="relaxed">
-                  <Panel title="Who is attending?">{state.data.participant}</Panel>
-                  {state.data.entitlement}
-                  {state.data.consent && <Panel title="Registration consent">{state.data.consent}</Panel>}
-                  <Panel title="Registration status">{state.data.registrationStatus}</Panel>
-                  {state.data.participation && (
-                    <Panel title={state.data.participationTitle ?? "Register for this Class"}>
-                      <Stack>
-                        {state.data.participation}
-                        {state.data.commands}
-                      </Stack>
-                    </Panel>
-                  )}
+                  <Panel title="Current availability">
+                    <RecordFacts columns={1} items={state.data.availability} />
+                  </Panel>
+                  {state.data.help}
                 </Stack>
-              </RailLayout>
-            </Stack>
-          )}
-        </QueryState>
-      )}
+              }
+            >
+              <Stack gap="relaxed">
+                <Panel title="Who is attending?">{state.data.participant}</Panel>
+                {state.data.entitlement}
+                {state.data.consent && <Panel title="Registration consent">{state.data.consent}</Panel>}
+                <Panel title="Registration status">{state.data.registrationStatus}</Panel>
+                {state.data.participation && (
+                  <Panel title={state.data.participationTitle ?? "Register for this Class"}>
+                    <Stack>
+                      {state.data.participation}
+                      {state.data.commands}
+                    </Stack>
+                  </Panel>
+                )}
+              </Stack>
+            </RailLayout>
+          </Stack>
+        )}
+      </QueryState>
     </PageFrame>
   );
 }

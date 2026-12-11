@@ -7,6 +7,8 @@ import { DashboardProgress } from "./dashboard-widgets";
 import { QueryState } from "./query-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { useBrentwood } from "../ui/provider";
+import { RecordList, RecordRow } from "./record-list";
+import { RecordCommand } from "./record-command";
 
 export type DashboardTask = {
   id: string;
@@ -64,82 +66,60 @@ export function DashboardTaskQueue({
         }
       >
         {limited && <p className="mb-3 text-sm text-muted-foreground">{strings.dashboard.tasksShown(items.length)}</p>}
-        <ul className="divide-y divide-border">
+        <RecordList presentation="plain">
           {items.map((item) => {
             const commands = onAction ? (item.actions ?? []).filter((action) => action.allowed) : [];
             const openAllowed = item.actionAllowed && onOpen;
             return (
-              <li key={item.id} className="min-w-0 py-3 first:pt-0">
-                <Stack gap="compact">
-                  <Inline justify="between" align="start">
-                    <div className="min-w-0">
-                      {item.category && (
-                        <Typography as="p" variant="caption" tone="muted">
-                          {item.category}
-                        </Typography>
-                      )}
-                      <Typography as="h3" variant="subheading" className="min-w-0 [overflow-wrap:anywhere]">
-                        {item.title}
-                      </Typography>
-                    </div>
-                    {item.status && <StatusBadge tone={item.tone ?? "neutral"}>{item.status}</StatusBadge>}
-                  </Inline>
-                  {item.priority && item.priority !== "normal" && (
-                    <div>
+              <RecordRow
+                key={item.id}
+                title={item.title}
+                headingLevel="h3"
+                context={item.category}
+                detail={[item.dueLabel, item.responsibility && strings.dashboard.responsible(item.responsibility)]
+                  .filter(Boolean)
+                  .join(" · ")}
+                status={
+                  <>
+                    {item.priority && item.priority !== "normal" && (
                       <StatusBadge tone={item.priority === "critical" ? "danger" : "attention"}>
                         {item.priority === "critical"
                           ? strings.dashboard.criticalPriority
                           : strings.dashboard.highPriority}
                       </StatusBadge>
-                    </div>
-                  )}
-                  {item.responsibility && (
-                    <Typography as="p" variant="caption">
-                      {strings.dashboard.responsible(item.responsibility)}
-                    </Typography>
-                  )}
-                  {item.description && (
-                    <Typography as="p" variant="body">
-                      {item.description}
-                    </Typography>
-                  )}
-                  {item.dueLabel && (
-                    <Typography as="p" variant="caption" tone="muted">
-                      {item.dueLabel}
-                    </Typography>
-                  )}
-                  {(openAllowed || commands.length > 0) && (
-                    <Inline justify="end" data-task-actions="">
+                    )}
+                    {item.status && <StatusBadge tone={item.tone ?? "neutral"}>{item.status}</StatusBadge>}
+                  </>
+                }
+                actions={
+                  (openAllowed || commands.length > 0) && (
+                    <>
                       {commands.map((action) => (
-                        <Button
+                        <RecordCommand
+                          label={action.label}
                           key={action.id}
-                          variant="outline"
-                          size="sm"
                           disabled={action.disabled}
-                          aria-label={action.label + ": " + item.title}
+                          name={action.label + ": " + item.title}
                           onClick={() => onAction?.(item.id, action.id)}
-                        >
-                          {action.label}
-                        </Button>
+                        />
                       ))}
                       {openAllowed && (
-                        <Button
-                          variant="outline"
-                          size="sm"
+                        <RecordCommand
+                          label={item.actionLabel ?? strings.dashboard.openTask}
                           disabled={item.actionDisabled}
-                          aria-label={(item.actionLabel ?? strings.dashboard.openTask) + ": " + item.title}
+                          name={(item.actionLabel ?? strings.dashboard.openTask) + ": " + item.title}
                           onClick={() => onOpen?.(item.id)}
-                        >
-                          {item.actionLabel ?? strings.dashboard.openTask}
-                        </Button>
+                        />
                       )}
-                    </Inline>
-                  )}
-                </Stack>
-              </li>
+                    </>
+                  )
+                }
+              >
+                {item.description && <Typography as="p">{item.description}</Typography>}
+              </RecordRow>
             );
           })}
-        </ul>
+        </RecordList>
       </QueryState>
     </DashboardPanel>
   );

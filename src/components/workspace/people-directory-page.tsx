@@ -1,11 +1,10 @@
-import { Link } from "../ui/link";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
-import { Inline, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { SegmentedControl } from "../ui/segmented-control";
 import { CardCollection, PersonCard, RecordAttribution } from "./record-layout";
 import { QueryState } from "./query-state";
-import { Typography } from "../ui/typography";
-import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
+import { EntityIdentity } from "./record-list";
+import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { DirectoryPage, DirectoryTable } from "./directory-table";
 
 export type PeopleDirectoryRow = {
@@ -23,7 +22,7 @@ export type PeopleDirectoryRow = {
 export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>, "children" | "titleId"> & {
   table: Omit<
     ComponentProps<typeof DirectoryTable<PeopleDirectoryRow>>,
-    "columns" | "rowKey" | "rowActionLabel" | "rowActionsPresentation"
+    "columns" | "rowKey" | "rowLabel" | "rowActionsPresentation"
   >;
   overlays?: ReactNode;
   /** Browse-only alternative. Keep operational selection and commands in the table. */
@@ -82,41 +81,24 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
         </QueryState>
       ) : (
         <DirectoryTable
+          stickyHeader
           {...table}
           rowKey={(row) => row.id}
           rowActionsPresentation="menu"
-          rowActionLabel={(row) => "Actions for " + row.name}
+          rowLabel={(row) => row.name}
           columns={[
             {
               id: "name",
               title: "Person",
               sortable: true,
               render: (row) => (
-                <Inline wrap={false} gap="standard">
-                  {row.profileHref ? (
-                    <Link variant="entity" href={row.profileHref} aria-label={"View profile for " + row.name}>
-                      <Avatar name={row.name} photoSrc={row.photoSrc} />
-                    </Link>
-                  ) : (
-                    <Avatar name={row.name} photoSrc={row.photoSrc} />
-                  )}
-                  <Stack gap="none" className="min-w-0">
-                    {row.profileHref ? (
-                      <Link variant="entity" href={row.profileHref}>
-                        {row.name}
-                      </Link>
-                    ) : (
-                      <Typography as="span" weight="strong">
-                        {row.name}
-                      </Typography>
-                    )}
-                    {row.secondary && (
-                      <Typography as="span" variant="caption" tone="muted">
-                        {row.secondary}
-                      </Typography>
-                    )}
-                  </Stack>
-                </Inline>
+                <EntityIdentity
+                  name={row.name}
+                  kind="person"
+                  imageSrc={row.photoSrc}
+                  detail={row.secondary}
+                  href={row.profileHref}
+                />
               ),
             },
             { id: "role", title: "Role", sortable: true, render: (row) => row.role },
@@ -124,14 +106,7 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
               id: "scope",
               title: "Scope",
               sortable: true,
-              render: (row) =>
-                row.scopeHref ? (
-                  <Link variant="entity" href={row.scopeHref}>
-                    {row.scope}
-                  </Link>
-                ) : (
-                  row.scope
-                ),
+              render: (row) => <RecordAttribution name={row.scope} href={row.scopeHref} />,
             },
             {
               id: "status",

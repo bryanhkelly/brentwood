@@ -1,11 +1,8 @@
-import { Link } from "../ui/link";
 import { useId, type ComponentProps, type ReactNode } from "react";
-import { Button } from "../ui/button";
-import { Inline, Stack } from "../ui/layout";
-import { type ProductIconName } from "../ui/product-icon";
-import { Typography } from "../ui/typography";
 import { DirectoryPage, DirectoryTable, type DirectoryColumn } from "./directory-table";
-import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
+import { EntityIdentity } from "./record-list";
+import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { recordTarget } from "./record-command";
 
 type EntityRow = {
   id: string;
@@ -20,10 +17,7 @@ export type ProductDirectoryProps<T extends EntityRow> = Omit<
   ComponentProps<typeof DirectoryPage>,
   "children" | "titleId" | "title"
 > & {
-  table: Omit<
-    ComponentProps<typeof DirectoryTable<T>>,
-    "columns" | "rowKey" | "rowActionsPresentation" | "rowActionLabel"
-  >;
+  table: Omit<ComponentProps<typeof DirectoryTable<T>>, "columns" | "rowKey" | "rowActionsPresentation" | "rowLabel">;
   onOpen?: (id: string) => void;
   /** Caller-authorized record destination. */
   recordHref?: (id: string) => string | undefined;
@@ -33,7 +27,7 @@ export type ProductDirectoryProps<T extends EntityRow> = Omit<
 function EntityDirectory<T extends EntityRow>({
   title,
   identity,
-  icon,
+  kind,
   columns,
   table,
   onOpen,
@@ -43,51 +37,33 @@ function EntityDirectory<T extends EntityRow>({
 }: ProductDirectoryProps<T> & {
   title: string;
   identity: string;
-  icon: ProductIconName;
+  kind: "class" | "organization" | "deployment";
   columns: readonly DirectoryColumn<T>[];
 }) {
   const titleId = useId();
   return (
     <DirectoryPage {...page} width="wide" title={title} titleId={titleId}>
       <DirectoryTable
+        stickyHeader
         {...table}
         rowKey={(row) => row.id}
         rowActionsPresentation="menu"
-        rowActionLabel={(row) => "Actions for " + row.name}
+        rowLabel={(row) => row.name}
         columns={[
           {
             id: "name",
             title: identity,
             sortable: true,
-            render: (row) => (
-              <Inline wrap={false} gap="standard">
-                {row.openAllowed && recordHref?.(row.id) ? (
-                  <Link variant="entity" href={recordHref(row.id)} aria-label={"View details for " + row.name}>
-                    <Avatar name={row.name} photoSrc={row.imageSrc} shape="square" fallbackIcon={icon} />
-                  </Link>
-                ) : (
-                  <Avatar name={row.name} photoSrc={row.imageSrc} shape="square" fallbackIcon={icon} />
-                )}
-                <Stack gap="none">
-                  {row.openAllowed && recordHref?.(row.id) ? (
-                    <Link variant="entity" href={recordHref(row.id)}>
-                      {row.name}
-                    </Link>
-                  ) : row.openAllowed && onOpen ? (
-                    <Button variant="ghost" className="justify-start px-0 text-primary" onClick={() => onOpen(row.id)}>
-                      {row.name}
-                    </Button>
-                  ) : (
-                    <Typography weight="strong">{row.name}</Typography>
-                  )}
-                  {row.detail && (
-                    <Typography variant="caption" tone="muted">
-                      {row.detail}
-                    </Typography>
-                  )}
-                </Stack>
-              </Inline>
-            ),
+            render: (row) => {
+              const href = row.openAllowed ? recordHref?.(row.id) : undefined;
+              const identity = { name: row.name, kind, imageSrc: row.imageSrc, detail: row.detail };
+              return (
+                <EntityIdentity
+                  {...identity}
+                  {...recordTarget(href, row.openAllowed && onOpen ? () => onOpen(row.id) : undefined)}
+                />
+              );
+            },
           },
           ...columns,
           {
@@ -117,7 +93,7 @@ export function ClassDirectoryPage(props: ProductDirectoryProps<ClassDirectoryRo
       {...props}
       title="Classes"
       identity="Class"
-      icon="class"
+      kind="class"
       columns={[
         { id: "delivery", title: "Delivery", sortable: true, render: (row) => row.delivery },
         { id: "sessions", title: "Sessions", sortable: true, render: (row) => row.sessions },
@@ -139,7 +115,7 @@ export function OrganizationDirectoryPage(props: ProductDirectoryProps<Organizat
       {...props}
       title="Organizations"
       identity="Organization"
-      icon="organization"
+      kind="organization"
       columns={[{ id: "legalName", title: "Legal name", sortable: true, render: (row) => row.legalName }]}
     />
   );
@@ -158,7 +134,7 @@ export function DeploymentDirectoryPage(props: ProductDirectoryProps<DeploymentD
       {...props}
       title="Deployments"
       identity="Deployment"
-      icon="program"
+      kind="deployment"
       columns={[
         { id: "offering", title: "Offering version", sortable: true, render: (row) => row.offering },
         { id: "operation", title: "Operation", sortable: true, render: (row) => row.operation },

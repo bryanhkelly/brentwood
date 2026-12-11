@@ -33,24 +33,10 @@ export function Pagination(props: PaginationProps) {
   if (props.mode === "cursor")
     return (
       <nav aria-label={label} className="flex flex-wrap items-center gap-[var(--space-compact)]">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="min-h-11"
-          disabled={disabled || !props.hasPrevious}
-          onClick={props.onPrevious}
-        >
+        <Button type="button" variant="outline" disabled={disabled || !props.hasPrevious} onClick={props.onPrevious}>
           {strings.previous}
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="min-h-11"
-          disabled={disabled || !props.hasNext}
-          onClick={props.onNext}
-        >
+        <Button type="button" variant="outline" disabled={disabled || !props.hasNext} onClick={props.onNext}>
           {strings.next}
         </Button>
         <Typography as="p" role="status" tone="muted">
@@ -66,8 +52,6 @@ export function Pagination(props: PaginationProps) {
       <Button
         type="button"
         variant="outline"
-        size="sm"
-        className="min-h-11 min-w-11"
         disabled={disabled || safePage <= 1}
         onClick={() => onPageChange(safePage - 1)}
       >
@@ -82,8 +66,6 @@ export function Pagination(props: PaginationProps) {
           <Button
             key={item}
             type="button"
-            size="sm"
-            className="min-h-11 min-w-11"
             variant={item === safePage ? "outline-selected" : "outline"}
             disabled={disabled}
             aria-current={item === safePage ? "page" : undefined}
@@ -96,8 +78,6 @@ export function Pagination(props: PaginationProps) {
       <Button
         type="button"
         variant="outline"
-        size="sm"
-        className="min-h-11 min-w-11"
         disabled={disabled || safePage >= safeCount}
         onClick={() => onPageChange(safePage + 1)}
       >

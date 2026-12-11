@@ -59,10 +59,12 @@ export type PatternStrings = {
     columnRecord: string;
     columnResult: string;
     bulkActions: (label: string) => string;
-    deselectPage: string;
     selectPage: string;
-    deselectRow: (key: string) => string;
-    selectRow: (key: string) => string;
+    selectRow: (name: string) => string;
+    rowActions: (name: string) => string;
+    scrollArea: (label: string) => string;
+    sortByMultiple: string;
+    sortAdditiveHint: string;
   };
   records: {
     queue: string;
@@ -78,6 +80,19 @@ export type PatternStrings = {
     change_added: string;
     change_removed: string;
     notAvailable: string;
+  };
+  profile: {
+    overview: string;
+    sections: string;
+    viewAll: string;
+    follow: string;
+    following: string;
+    followEntity: (name: string) => string;
+    share: string;
+    shareEntity: (name: string) => string;
+    pinnedActions: (name: string) => string;
+    /** Names the swipeable row of cards inside a titled section. */
+    sectionCards: (title: string) => string;
   };
   studio: {
     sections: string;
@@ -690,10 +705,12 @@ export const defaultPatternStrings: PatternStrings = {
     columnRecord: "Record",
     columnResult: "Result",
     bulkActions: (label: string) => `${label} bulk actions`,
-    deselectPage: "Deselect page",
-    selectPage: "Select page",
-    deselectRow: (key: string) => `Deselect row ${key}`,
-    selectRow: (key: string) => `Select row ${key}`,
+    selectPage: "Select all on this page",
+    selectRow: (name) => "Select " + name,
+    rowActions: (name) => "Actions for " + name,
+    scrollArea: (label) => label + " scroll area",
+    sortByMultiple: "Multi-column sort",
+    sortAdditiveHint: "Hold Shift to add this sort criterion",
   },
   records: {
     queue: "Records in queue",
@@ -709,6 +726,18 @@ export const defaultPatternStrings: PatternStrings = {
     change_added: "Added",
     change_removed: "Removed",
     notAvailable: "Not available",
+  },
+  profile: {
+    overview: "Overview",
+    sections: "Profile sections",
+    viewAll: "View all",
+    follow: "Follow",
+    following: "Following",
+    followEntity: (name) => "Follow " + name,
+    share: "Share",
+    shareEntity: (name) => "Share " + name,
+    pinnedActions: (name) => name + " actions",
+    sectionCards: (title) => `${title} cards`,
   },
   studio: {
     sections: "Editor sections",

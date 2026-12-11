@@ -470,11 +470,16 @@ export function ProductShell({
   }, []);
   function revealContentFocus(event: FocusEvent<HTMLDivElement>) {
     const target = event.target,
-      header = topbarRef.current;
+      header = topbarRef.current,
+      content = event.currentTarget;
     if (!(target instanceof HTMLElement) || !header) return;
     requestAnimationFrame(() => {
-      if (target.ownerDocument.activeElement !== target || getComputedStyle(header).position !== "sticky") return;
-      const obstruction = header.getBoundingClientRect().bottom;
+      if (target.ownerDocument.activeElement !== target) return;
+      // A profile pins its own bar below the product header, or at the top where that header scrolls away.
+      const pinned = content.querySelector("[data-pinned-header]");
+      if (pinned?.contains(target)) return;
+      if (!pinned && getComputedStyle(header).position !== "sticky") return;
+      const obstruction = (pinned ?? header).getBoundingClientRect().bottom;
       const bounds = target.getBoundingClientRect();
       if (bounds.top < obstruction + 4) window.scrollBy({ top: bounds.top - obstruction - 8, behavior: "instant" });
     });

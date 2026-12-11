@@ -1558,6 +1558,15 @@ dialog[data-v7-modal-active] {
 /* A single leading identity column stays visible during horizontal table scrolling.
    The pin is disabled at narrow widths so the remaining columns remain reachable. */
 @media (min-width: 768px) {
+  .v7-directory[data-selectable] .v7-table:has([data-directory-pinned]) [data-directory-cell="select"] {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--card);
+  }
+  .v7-directory[data-selectable] .v7-table [data-directory-pinned] {
+    inset-inline-start: 3rem;
+  }
   .v7-table [data-directory-pinned] {
     position: sticky;
     inset-inline-start: 0;
@@ -1577,6 +1586,126 @@ dialog[data-v7-modal-active] {
 }
 .v7-table [data-directory-width="wide"] {
   min-width: 20rem;
+}
+.v7-table [data-align="end"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+/* Row headers identify the record; their content sets its own weight. */
+.v7-directory .v7-table tbody th {
+  font-weight: 400;
+}
+/* Long record pages scroll inside the table, so headings stay above their columns. */
+.v7-directory[data-sticky-header] .v7-table-scroll {
+  max-block-size: max(24rem, calc(100dvh - 14rem));
+  scroll-padding-block-start: 3.5rem;
+}
+.v7-directory[data-sticky-header] .v7-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--card);
+  box-shadow: inset 0 -1px var(--border);
+}
+.v7-directory[data-sticky-header] .v7-table thead th:is([data-directory-pinned], [data-directory-cell="select"]) {
+  z-index: 3;
+}
+/* Narrow containers: each record is a labeled stack. Markup and table semantics are unchanged;
+   sort controls stay available above the records. */
+.v7-directory {
+  container: directory / inline-size;
+}
+@container directory (max-width: 39.99rem) {
+  .v7-directory[data-narrow="stack"] {
+    .v7-table-scroll {
+      max-block-size: none;
+      overflow: visible;
+    }
+    .v7-table,
+    .v7-table :is(caption, thead, tbody, tr, th, td) {
+      display: block;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      text-align: start;
+    }
+    .v7-table :is(th, td):is([data-directory-pinned], [data-directory-cell="select"]),
+    .v7-table thead th {
+      position: static;
+      border: 0;
+      box-shadow: none;
+    }
+    .v7-table thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-compact) var(--space-standard);
+      padding: var(--space-compact) var(--space-standard);
+    }
+    .v7-table thead:not(:has([data-directory-cell])) tr {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    .v7-table thead th {
+      height: auto;
+      padding: 0;
+    }
+    .v7-table thead th:not([data-directory-cell]) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .v7-table tbody tr {
+      position: relative;
+      display: grid;
+      gap: var(--space-compact);
+      padding: var(--table-cell-comfortable) var(--space-standard);
+    }
+    .v7-table tbody :is(th, td) {
+      padding: 0;
+      overflow-wrap: anywhere;
+    }
+    .v7-table tbody td[data-label] {
+      display: grid;
+      grid-template-columns: minmax(5rem, 35%) minmax(0, 1fr);
+      gap: var(--space-standard);
+      align-items: baseline;
+    }
+    .v7-table tbody td[data-label]::before {
+      content: attr(data-label) / "";
+      font-size: var(--type-caption-size);
+      line-height: var(--type-caption-line);
+      color: var(--muted-foreground);
+    }
+    /* Extra content stays under its value, not under the label. */
+    .v7-table tbody td[data-label] > * {
+      grid-column: 2;
+    }
+    .v7-table tbody td:empty {
+      display: none;
+    }
+    /* One row menu belongs beside the record it acts on. */
+    .v7-table tbody td[data-directory-cell="actions"][data-align="end"] {
+      position: absolute;
+      inset-inline-end: var(--space-compact);
+      inset-block-start: var(--table-cell-comfortable);
+    }
+    .v7-table tbody tr:has([data-directory-cell="actions"][data-align="end"]) > th {
+      padding-inline-end: 2.5rem;
+    }
+    &[data-selectable] .v7-table tbody tr {
+      padding-inline-start: 3.5rem;
+    }
+    .v7-table tbody td[data-directory-cell="select"] {
+      position: absolute;
+      inset-inline-start: 0.5rem;
+      inset-block-start: var(--table-cell-comfortable);
+    }
+  }
 }
 .v7-table[data-density="compact"] {
   --table-cell-y: var(--table-cell-compact);

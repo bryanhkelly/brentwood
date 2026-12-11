@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, CheckSquare, MinusSquare, Square } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/choice";
 import { OverflowMenu } from "../ui/menu";
 import {
   Table,
@@ -10,6 +12,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowHead,
   type TableDensity,
 } from "../ui/table";
 import { QueryState } from "./query-state";
@@ -66,6 +69,8 @@ export type DirectoryColumn<T> = {
   title: string;
   render: (row: T) => ReactNode;
   sortable?: boolean;
+  /** `end` aligns numbers so magnitudes can be compared down the column. */
+  align?: "start" | "end";
 };
 export type DirectorySort = { column: string; direction: "ascending" | "descending" };
 export type DirectoryRowAction<T> = {
@@ -77,6 +82,40 @@ export type DirectoryRowAction<T> = {
   onClick: (row: T) => void;
 };
 
+/** Selection for one row or the page. The label gives the small native control a comfortable target. */
+function SelectionCheckbox({
+  label,
+  checked,
+  mixed = false,
+  disabled,
+  onCheckedChange,
+}: {
+  label: string;
+  checked: boolean;
+  mixed?: boolean;
+  disabled?: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <label data-type="label" className="v7-type flex size-10 items-center justify-center">
+      <Checkbox
+        ref={(input) => {
+          if (input) input.indeterminate = mixed;
+        }}
+        aria-label={label}
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onCheckedChange(event.target.checked)}
+      />
+    </label>
+  );
+}
+
+/**
+ * The table for record collections. The first displayed column identifies the row and is its header.
+ * Where the container is too narrow for columns, each record becomes a labeled stack; keep columns
+ * with `narrow="scroll"` only when people compare values across rows.
+ */
 export function DirectoryTable<T>({
   label,
   caption,
@@ -91,6 +130,7 @@ export function DirectoryTable<T>({
   columnWidths,
   pinnedColumn,
   configuration,
+  restricted,
   loading,
   error,
   onRetry,
@@ -100,10 +140,12 @@ export function DirectoryTable<T>({
   onSelectionChange,
   rowActions,
   rowActionsPresentation = "inline",
-  rowActionLabel,
+  rowLabel,
   bulkActions,
   bulkPending,
   density = "standard",
+  stickyHeader = false,
+  narrow = "stack",
 }: {
   label: string;
   caption: string;
@@ -118,9 +160,11 @@ export function DirectoryTable<T>({
   /** Caller-selected column order and visibility. */
   visibleColumns?: readonly string[];
   columnWidths?: Readonly<Record<string, "compact" | "standard" | "wide">>;
-  /** One leading pinned column; ignored for tables with bulk selection. */
+  /** One leading column that stays in view while the others scroll. */
   pinnedColumn?: string;
   configuration?: ReactNode;
+  /** Permission denial, shown instead of records and every command. */
+  restricted?: string;
   loading?: string | false;
   error?: string;
   onRetry?: () => void;
@@ -130,10 +174,14 @@ export function DirectoryTable<T>({
   onSelectionChange?: (keys: ReadonlySet<string>) => void;
   rowActions?: readonly DirectoryRowAction<T>[];
   rowActionsPresentation?: "inline" | "menu";
-  rowActionLabel?: (row: T) => string;
+  /** Names the record in selection and row menus. Defaults to its key. */
+  rowLabel?: (row: T) => string;
   bulkActions?: readonly DirectoryBulkAction[];
   bulkPending?: boolean;
   density?: TableDensity;
+  /** Scrolls long pages of records inside the table, with the column headings in view. */
+  stickyHeader?: boolean;
+  narrow?: "stack" | "scroll";
 }) {
   const { strings } = useBrentwood();
   const visible = visibleColumns
@@ -142,7 +190,7 @@ export function DirectoryTable<T>({
   const criteria = sortOrder ?? (sort ? [sort] : []);
   const [additiveSort, setAdditiveSort] = useState(false);
   const selectable = !!selectedKeys && !!onSelectionChange;
-  const pinned = !selectable && visible.find((column) => column.id === pinnedColumn);
+  const pinned = visible.find((column) => column.id === pinnedColumn);
   const displayed = pinned ? [pinned, ...visible.filter((column) => column !== pinned)] : visible;
   function sortBy(column: string, additive: boolean) {
     const previous = criteria.find((item) => item.column === column);
@@ -157,6 +205,7 @@ export function DirectoryTable<T>({
       );
     } else onSort?.(next);
   }
+  const nameOf = rowLabel ?? rowKey;
   const keysOnPage = rows.map(rowKey);
   const allSelected = keysOnPage.length > 0 && keysOnPage.every((key) => selectedKeys?.has(key));
   const someSelected = !allSelected && keysOnPage.some((key) => selectedKeys?.has(key));
@@ -171,13 +220,19 @@ export function DirectoryTable<T>({
   }
   return (
     <QueryState
+      restricted={restricted}
       loading={loading}
       error={error}
       onRetry={onRetry}
       isEmpty={rows.length === 0 && !pagination && !configuration && !onSortOrderChange}
       empty={empty}
     >
-      <div className="mt-[var(--space-standard)] min-w-0 border border-border bg-card sm:mt-[var(--space-relaxed)]">
+      <div
+        data-narrow={narrow}
+        data-selectable={selectable || undefined}
+        data-sticky-header={stickyHeader || undefined}
+        className="v7-directory mt-[var(--space-standard)] min-w-0 border border-border bg-card sm:mt-[var(--space-relaxed)]"
+      >
         {configuration && <div className="border-b border-border p-[var(--space-standard)]">{configuration}</div>}
         {onSortOrderChange && (
           <div className="flex justify-end border-b border-border px-[var(--space-standard)] py-[var(--space-compact)]">
@@ -187,7 +242,7 @@ export function DirectoryTable<T>({
               aria-pressed={additiveSort}
               onClick={() => setAdditiveSort(!additiveSort)}
             >
-              Multi-column sort
+              {strings.collection.sortByMultiple}
             </Button>
           </div>
         )}
@@ -205,31 +260,26 @@ export function DirectoryTable<T>({
             {empty ?? <EmptyState title={strings.collection.noRecordsOnPage} />}
           </div>
         ) : (
-          <Table aria-label={label} scrollLabel={`${label} scroll area`} density={density} className="w-max min-w-full">
+          <Table
+            aria-label={label}
+            scrollLabel={strings.collection.scrollArea(label)}
+            density={density}
+            className="w-max min-w-full"
+          >
             <TableCaption className="px-[var(--space-standard)] pb-[var(--space-standard)] text-start">
               {caption}
             </TableCaption>
             <TableHeader>
               <TableRow>
                 {selectable && (
-                  <TableHead scope="col" className="w-12 px-[var(--space-standard)]">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      aria-label={allSelected ? strings.collection.deselectPage : strings.collection.selectPage}
-                      aria-pressed={allSelected ? true : someSelected ? "mixed" : false}
+                  <TableHead data-directory-cell="select" className="w-12 px-1">
+                    <SelectionCheckbox
+                      label={strings.collection.selectPage}
+                      checked={allSelected}
+                      mixed={someSelected}
                       disabled={bulkPending}
-                      onClick={() => toggle(keysOnPage, !allSelected)}
-                    >
-                      {allSelected ? (
-                        <CheckSquare aria-hidden="true" />
-                      ) : someSelected ? (
-                        <MinusSquare aria-hidden="true" />
-                      ) : (
-                        <Square aria-hidden="true" />
-                      )}
-                    </Button>
+                      onCheckedChange={(checked) => toggle(keysOnPage, checked)}
+                    />
                   </TableHead>
                 )}
                 {displayed.map((column) => {
@@ -241,23 +291,27 @@ export function DirectoryTable<T>({
                   return (
                     <TableHead
                       key={column.id}
-                      scope="col"
+                      data-align={column.align}
+                      data-directory-cell={sortable ? "sort" : undefined}
                       aria-sort={rank === 0 ? direction : undefined}
                       data-directory-width={columnWidths?.[column.id]}
                       data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
                       className="px-[var(--space-standard)]"
                     >
                       {sortable ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
+                        <button
+                          type="button"
+                          className={cn(
+                            "inline-flex min-h-6 items-center gap-1 text-start hover:text-foreground v7-focus-unbordered [&_svg]:size-[var(--icon-size-standard)] [&_svg]:shrink-0",
+                            direction && "text-foreground",
+                          )}
                           onClick={(event) => sortBy(column.id, additiveSort || event.shiftKey)}
-                          title={onSortOrderChange ? "Hold Shift to add this sort criterion" : undefined}
+                          title={onSortOrderChange ? strings.collection.sortAdditiveHint : undefined}
                         >
                           {column.title}
                           <Icon aria-hidden="true" />
                           {criteria.length > 1 && rank >= 0 && <span>({rank + 1})</span>}
-                        </Button>
+                        </button>
                       ) : (
                         column.title
                       )}
@@ -265,7 +319,10 @@ export function DirectoryTable<T>({
                   );
                 })}
                 {!!rowActions?.length && (
-                  <TableHead scope="col" className="px-[var(--space-standard)]">
+                  <TableHead
+                    className="px-[var(--space-standard)]"
+                    data-align={rowActionsPresentation === "menu" ? "end" : undefined}
+                  >
                     {strings.collection.actions}
                   </TableHead>
                 )}
@@ -279,40 +336,40 @@ export function DirectoryTable<T>({
                 return (
                   <TableRow key={key} data-state={selected ? "selected" : undefined}>
                     {selectable && (
-                      <TableCell className="px-[var(--space-standard)]">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          aria-label={
-                            selected
-                              ? strings.collection.deselectRow(String(key))
-                              : strings.collection.selectRow(String(key))
-                          }
-                          aria-pressed={selected}
+                      <TableCell data-directory-cell="select" className="px-1">
+                        <SelectionCheckbox
+                          label={strings.collection.selectRow(nameOf(row))}
+                          checked={selected}
                           disabled={bulkPending}
-                          onClick={() => toggle([key], !selected)}
-                        >
-                          {selected ? <CheckSquare aria-hidden="true" /> : <Square aria-hidden="true" />}
-                        </Button>
+                          onCheckedChange={(checked) => toggle([key], checked)}
+                        />
                       </TableCell>
                     )}
-                    {displayed.map((column) => (
-                      <TableCell
-                        key={column.id}
-                        data-directory-width={columnWidths?.[column.id]}
-                        data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
-                        className="px-[var(--space-standard)] align-top"
-                      >
-                        {column.render(row)}
-                      </TableCell>
-                    ))}
+                    {displayed.map((column, index) => {
+                      const Cell = index === 0 ? TableRowHead : TableCell;
+                      return (
+                        <Cell
+                          key={column.id}
+                          data-align={column.align}
+                          data-label={index === 0 ? undefined : column.title}
+                          data-directory-width={columnWidths?.[column.id]}
+                          data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
+                          className="px-[var(--space-standard)]"
+                        >
+                          {column.render(row)}
+                        </Cell>
+                      );
+                    })}
                     {!!rowActions?.length && (
-                      <TableCell className="px-[var(--space-standard)]">
+                      <TableCell
+                        data-directory-cell="actions"
+                        data-align={rowActionsPresentation === "menu" ? "end" : undefined}
+                        className="px-[var(--space-standard)]"
+                      >
                         {rowActionsPresentation === "menu" ? (
                           permittedActions.length > 0 && (
                             <OverflowMenu
-                              label={rowActionLabel?.(row) ?? `${strings.collection.actions}: ${key}`}
+                              label={strings.collection.rowActions(nameOf(row))}
                               appearance="ghost"
                               items={permittedActions.map((action) => ({
                                 id: action.id,
@@ -328,18 +385,25 @@ export function DirectoryTable<T>({
                           )
                         ) : (
                           <div className="flex flex-wrap gap-[var(--space-compact)]">
-                            {permittedActions.map((action) => (
-                              <Button
-                                key={action.id}
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={action.disabled?.(row) ?? false}
-                                onClick={() => action.onClick(row)}
-                              >
-                                {typeof action.label === "function" ? action.label(row) : action.label}
-                              </Button>
-                            ))}
+                            {permittedActions.map((action) => {
+                              const label = typeof action.label === "function" ? action.label(row) : action.label;
+                              return (
+                                <Button
+                                  key={action.id}
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  // A shared label such as "Edit" also needs the record it applies to.
+                                  aria-label={
+                                    label === action.label && rowLabel ? label + " " + rowLabel(row) : undefined
+                                  }
+                                  disabled={action.disabled?.(row) ?? false}
+                                  onClick={() => action.onClick(row)}
+                                >
+                                  {label}
+                                </Button>
+                              );
+                            })}
                           </div>
                         )}
                       </TableCell>

@@ -8,6 +8,8 @@ import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { cn } from "../../lib/utils";
 import { useBrentwood } from "../ui/provider";
+import { RecordList, RecordRow } from "./record-list";
+import { RecordCommand } from "./record-command";
 
 /** Owner-reported lifecycle; an empty collection represents the empty state. */
 export type FileUploadState =
@@ -106,6 +108,7 @@ export function AttachmentCollection({
   const { strings } = useBrentwood();
   const empty = emptyProp ?? strings.files.noAttachments;
   const label = labelProp ?? strings.files.attachments;
+  const prefix = useId();
   const root = useRef<HTMLElement>(null);
   const pendingFocus = useRef<{ id: string; button: HTMLElement } | null>(null);
   useLayoutEffect(() => {
@@ -113,19 +116,30 @@ export function AttachmentCollection({
     if (!pending || pending.button.isConnected) return;
     pendingFocus.current = null;
     if (document.activeElement !== document.body) return;
-    const row = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-attachment-id]") ?? []).find(
-      (el) => el.dataset.attachmentId === pending.id,
+    const row = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-record-row]") ?? []).find(
+      (el) => el.id === pending.id,
     );
     (row ?? root.current)?.focus();
   });
   return (
-    <section ref={root} tabIndex={-1} aria-label={label} className={cn("min-w-0", className)}>
+    <section
+      ref={root}
+      tabIndex={-1}
+      aria-label={label}
+      className={cn("min-w-0", className)}
+      onClickCapture={(event) => {
+        // A command may remove its own button; focus then returns to the same file's row.
+        const button = event.target instanceof Element && event.target.closest("button");
+        const row = button && button.closest("[data-record-row]");
+        if (button && row) pendingFocus.current = { id: row.id, button };
+      }}
+    >
       {items.length === 0 ? (
         <Typography as="p" tone="muted">
           {empty}
         </Typography>
       ) : (
-        <ul className="divide-y divide-border border border-border bg-card">
+        <RecordList>
           {items.map((item) => {
             const status = { ...states[item.state.kind], label: strings.status.upload[item.state.kind] };
             const commands = [
@@ -167,112 +181,90 @@ export function AttachmentCollection({
             const percent =
               progress !== undefined && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : undefined;
             return (
-              <li
+              <RecordRow
                 key={item.id}
-                data-attachment-id={item.id}
+                id={prefix + item.id}
                 tabIndex={-1}
-                className="min-w-0 p-[var(--space-standard)]"
-              >
-                <Stack gap="compact">
-                  <div className="flex min-w-0 items-start gap-[var(--space-standard)]">
-                    <FileTypeIcon mimeType={item.mimeType} />
-                    <div className="min-w-0 flex-1">
-                      <Typography as="p" weight="strong">
-                        {item.name}
-                      </Typography>
-                      {item.relativePath && (
-                        <Typography as="p" variant="caption" tone="muted">
-                          {item.relativePath}
-                        </Typography>
-                      )}
-                      <Typography as="p" variant="caption" tone="muted">
-                        {[item.size === undefined ? undefined : sizeLabel(item.size), item.mimeType, item.dateLabel]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </Typography>
-                    </div>
-                  </div>
-                  <div role="status" aria-atomic="true" className="min-w-0">
-                    <span className="sr-only">{item.name}: </span>
-                    <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-                    {"detail" in item.state && (
-                      <Typography as="p" className="mt-1">
-                        {item.state.detail}
-                      </Typography>
-                    )}
-                  </div>
-                  {item.state.kind === "uploading" && (
-                    <div className="min-w-0">
-                      <progress
-                        aria-label={strings.files.uploadProgress(item.name)}
-                        max={100}
-                        value={percent}
-                        className="v7-native-progress block h-2 w-full"
+                title={item.name}
+                leading={<FileTypeIcon mimeType={item.mimeType} />}
+                detail={
+                  <>
+                    {item.relativePath && <div>{item.relativePath}</div>}
+                    {[item.size === undefined ? undefined : sizeLabel(item.size), item.mimeType, item.dateLabel]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </>
+                }
+                actions={commands.map(
+                  (command) =>
+                    command.available &&
+                    item.actions?.[command.key] &&
+                    command.callback && (
+                      <RecordCommand
+                        label={command.label}
+                        key={command.key}
+                        disabled={disabled}
+                        name={command.label + " " + item.name}
+                        onClick={() => command.callback?.(item.id)}
                       />
-                      {percent !== undefined && (
-                        <Typography as="p" variant="caption" tone="muted" className="mt-1">
-                          {Math.round(percent)}%
-                        </Typography>
-                      )}
-                    </div>
+                    ),
+                )}
+              >
+                <div role="status" aria-atomic="true" className="min-w-0">
+                  <span className="sr-only">{item.name}: </span>
+                  <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+                  {"detail" in item.state && (
+                    <Typography as="p" className="mt-1">
+                      {item.state.detail}
+                    </Typography>
                   )}
-                  <Inline>
-                    {commands.map(
-                      (command) =>
-                        command.available &&
-                        item.actions?.[command.key] &&
-                        command.callback && (
-                          <Button
-                            key={command.key}
-                            variant="outline"
-                            size="sm"
-                            disabled={disabled}
-                            aria-label={command.label + " " + item.name}
-                            onClick={(event) => {
-                              pendingFocus.current = { id: item.id, button: event.currentTarget };
-                              command.callback?.(item.id);
-                            }}
-                          >
-                            {command.label}
-                          </Button>
-                        ),
+                </div>
+                {item.state.kind === "uploading" && (
+                  <div className="min-w-0">
+                    <progress
+                      aria-label={strings.files.uploadProgress(item.name)}
+                      max={100}
+                      value={percent}
+                      className="v7-native-progress block h-2 w-full"
+                    />
+                    {percent !== undefined && (
+                      <Typography as="p" variant="caption" tone="muted" className="mt-1">
+                        {Math.round(percent)}%
+                      </Typography>
                     )}
-                  </Inline>
-                  {!!item.versions?.length && (
-                    <details className="min-w-0 text-sm">
-                      <summary className="min-h-11 cursor-pointer py-[var(--space-standard)] font-medium v7-focus-unbordered">
-                        {strings.files.versionHistory(item.versions.length)}
-                      </summary>
-                      <ul className="space-y-[var(--space-compact)]">
-                        {item.versions.map((version) => (
-                          <li key={version.id} className="min-w-0 border-t border-border pt-[var(--space-compact)]">
-                            <Inline justify="between">
-                              <span className="min-w-0 [overflow-wrap:anywhere]">
-                                {version.label}
-                                {version.dateLabel ? " · " + version.dateLabel : ""}
-                              </span>
-                              {item.actions?.downloadVersion && actions.onDownloadVersion && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  disabled={disabled}
-                                  aria-label={strings.files.downloadVersion(item.name, version.label)}
-                                  onClick={() => actions.onDownloadVersion?.(item.id, version.id)}
-                                >
-                                  {strings.files.download}
-                                </Button>
-                              )}
-                            </Inline>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                </Stack>
-              </li>
+                  </div>
+                )}
+                {!!item.versions?.length && (
+                  <details className="min-w-0 text-sm">
+                    <summary className="min-h-11 cursor-pointer py-[var(--space-standard)] font-medium v7-focus-unbordered">
+                      {strings.files.versionHistory(item.versions.length)}
+                    </summary>
+                    <ul className="space-y-[var(--space-compact)]">
+                      {item.versions.map((version) => (
+                        <li key={version.id} className="min-w-0 border-t border-border pt-[var(--space-compact)]">
+                          <Inline justify="between">
+                            <span className="min-w-0 [overflow-wrap:anywhere]">
+                              {version.label}
+                              {version.dateLabel ? " · " + version.dateLabel : ""}
+                            </span>
+                            {item.actions?.downloadVersion && actions.onDownloadVersion && (
+                              <RecordCommand
+                                label={strings.files.download}
+                                disabled={disabled}
+                                name={strings.files.downloadVersion(item.name, version.label)}
+                                onClick={() => actions.onDownloadVersion?.(item.id, version.id)}
+                              />
+                            )}
+                          </Inline>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </RecordRow>
             );
           })}
-        </ul>
+        </RecordList>
       )}
     </section>
   );

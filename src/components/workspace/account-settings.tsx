@@ -5,6 +5,7 @@ import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { PersonCard } from "./record-layout";
 import { RailLayout } from "./rail-layout";
+import { RecordList, RecordRow } from "./record-list";
 
 /** Account navigation belongs inside the account experience, never in workspace navigation. */
 export function AccountPageNavigation({
@@ -111,7 +112,7 @@ export function AccountSettingsDirectory({
                 <Stack key={column[0].title} data-account-settings-column>
                   {column.map((group) => (
                     <section key={group.title} className="min-w-0 border border-border bg-card">
-                      <div className="border-b border-border p-[var(--space-standard)]">
+                      <div className="p-[var(--space-standard)] pb-0">
                         <Typography as="h2" variant="section">
                           {group.title}
                         </Typography>
@@ -119,30 +120,21 @@ export function AccountSettingsDirectory({
                           {group.description}
                         </Typography>
                       </div>
-                      <Stack gap="none" className="divide-y divide-border">
+                      <RecordList presentation="plain">
                         {group.items.map((item) => (
-                          <Link
+                          <RecordRow
                             key={item.id}
+                            title={item.label}
                             href={item.href}
-                            variant="standalone"
-                            className="flex min-h-14 min-w-0 items-center gap-[var(--space-standard)] p-[var(--space-standard)] hover:bg-muted hover:no-underline"
-                          >
-                            <span aria-hidden="true" className="shrink-0 text-primary">
-                              {item.icon}
-                            </span>
-                            <span className="min-w-0 flex-1 break-words">
-                              <span className="block font-semibold">{item.label}</span>
-                              <span className="block text-xs font-normal leading-5 text-muted-foreground">
-                                {item.description}
+                            detail={item.description}
+                            leading={
+                              <span aria-hidden="true" className="text-primary">
+                                {item.icon}
                               </span>
-                            </span>
-                            <ChevronRight
-                              aria-hidden="true"
-                              className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
-                            />
-                          </Link>
+                            }
+                          />
                         ))}
-                      </Stack>
+                      </RecordList>
                     </section>
                   ))}
                 </Stack>

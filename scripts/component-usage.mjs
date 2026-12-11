@@ -302,6 +302,41 @@ export const COMPONENT_USAGE = {
       ["RichContentEditor", "the author arranges distinct content blocks"],
     ],
   },
+  RecordList: {
+    use: "A short or ordered list of records: files, tasks, versions, connections, schedules.",
+    avoid: "Comparing values across records; large collections that need sorting or selection.",
+    instead: [
+      ["DirectoryTable", "people sort, select or compare columns"],
+      ["CardCollection", "people browse by image or description"],
+      ["SettingsList", "rows hold form controls"],
+    ],
+  },
+  RecordRow: {
+    use: "One record in a RecordList: identity, title, facts, then status and commands.",
+    avoid: "Use outside a RecordList; table rows.",
+    instead: [["EntityIdentity", "the record is named inside a table cell"]],
+  },
+  EntityIdentity: {
+    use: "The first column of a table: photo or mark, name and one fact, opened by one control.",
+    avoid: "Page headers; inline mentions of an organization.",
+    instead: [
+      ["RecordHeader", "the record is the page"],
+      ["RecordAttribution", "naming the responsible organization"],
+    ],
+  },
+  ProfileLayout: {
+    use: "The public profile of an institution, site, course, teacher or event, with standard actions and sections.",
+    avoid: "Operational records, editing, and private work such as assignments.",
+    instead: [
+      ["RecordLayout", "staff manage the record"],
+      ["PersonProfilePage", "an authorized viewer needs a person's full record"],
+    ],
+  },
+  ProfileSection: {
+    use: "A titled section inside a ProfileLayout tab.",
+    avoid: "Operational pages; content that needs a visible boundary.",
+    instead: [["Panel", "the section needs its own boxed surface"]],
+  },
   DisclosureSection: {
     use: "An independently expandable section that keeps its content mounted while hidden.",
     avoid: "Switching between alternative views; essential content.",

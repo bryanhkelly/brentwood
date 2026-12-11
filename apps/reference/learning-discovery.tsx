@@ -19,7 +19,9 @@ import {
   ProductIcon,
   Modal,
   Surface,
-  ContentTabs,
+  DashboardPanel,
+  ProfileLayout,
+  ProfileSection,
   Grid,
   PersonProfilePage,
   ProgramProfilePage,
@@ -63,6 +65,7 @@ import {
   publicFaculty,
   publicFacultyHref,
   publicProgram,
+  publicProgramHref,
   publicOfferingRelationships,
   publicOfferingEditorial,
   publicOfferingSearchText,
@@ -81,7 +84,7 @@ import type { ParticipantProfile } from "./participant-intelligence";
 import type { CommunityEvent } from "./event-state";
 import type { Persona } from "./persona";
 
-import { communityDateLabel, communityTimeRange } from "./community-schedule";
+import { communityDateLabel, communityMonthDayLabel, communityTimeRange, communityToday } from "./community-schedule";
 
 export { learningScheduleLabel } from "./community-cards";
 import {
@@ -99,6 +102,120 @@ export type InternalLearningShare = {
   onSend: (id: string, recipient: string) => boolean;
 };
 
+/** Copy, device share, email, text and QR for one public page. Nothing about the viewer is included. */
+function SharePublicPage({
+  open,
+  onClose,
+  heading,
+  description,
+  linkLabel,
+  title,
+  organization,
+  path,
+  qr,
+  status,
+  onStatus,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  heading: string;
+  description: string;
+  linkLabel: string;
+  title: string;
+  organization?: string;
+  path: string;
+  qr: { title: string; caption: string };
+  status: string;
+  onStatus: (status: string) => void;
+  children?: ReactNode;
+}) {
+  const [showQr, setShowQr] = useState(false);
+  const url = new URL("/#" + path, window.location.origin).href;
+  const message = title + (organization ? " · " + organization : "") + "\n" + url;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      onStatus("Link copied.");
+    } catch {
+      onStatus("Copy the link from the field below.");
+    }
+  }
+  async function share() {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text: organization, url });
+        onStatus("Share completed.");
+      } else {
+        await copy();
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        onStatus("Sharing unavailable. Copy the link or use email.");
+      }
+    }
+  }
+  return (
+    <Modal open={open} onClose={onClose} label={heading}>
+      <Surface padding="relaxed">
+        <Stack gap="standard">
+          <Inline justify="between">
+            <Typography as="h2" variant="section">
+              {heading}
+            </Typography>
+            <Button variant="ghost" size="icon" aria-label="Close share dialog" onClick={onClose}>
+              <ProductIcon name="close" />
+            </Button>
+          </Inline>
+          <Typography as="p" tone="muted">
+            {description}
+          </Typography>
+          <Field label={linkLabel}>
+            <Input value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
+          </Field>
+          <Inline>
+            <Button variant="outline" size="sm" onClick={() => void copy()}>
+              Copy link
+            </Button>
+            {typeof navigator.share === "function" && (
+              <Button variant="outline" size="sm" onClick={() => void share()}>
+                Share using device
+              </Button>
+            )}
+            <Link href={"mailto:?subject=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(message)}>
+              Email
+            </Link>
+            <Link href={"sms:?body=" + encodeURIComponent(message)}>Text message</Link>
+          </Inline>
+          <Button variant="outline" size="sm" aria-expanded={showQr} onClick={() => setShowQr(!showQr)}>
+            {showQr ? "Hide QR code" : "Show QR code"}
+          </Button>
+          {showQr && (
+            <ImagePreview
+              title={qr.title}
+              alt={"Scan to view " + title}
+              state={(() => {
+                const src = publicLinkQrImage(url);
+                return src
+                  ? { kind: "ready" as const, src }
+                  : {
+                      kind: "unavailable" as const,
+                      message: "This URL is too long for the local QR preview. Copy the link instead.",
+                    };
+              })()}
+              caption={qr.caption}
+            />
+          )}
+          {children}
+          <Typography as="p" role="status">
+            {status}
+          </Typography>
+        </Stack>
+      </Surface>
+    </Modal>
+  );
+}
+
 export function ShareLearning({
   id,
   internal,
@@ -111,39 +228,12 @@ export function ShareLearning({
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [recipient, setRecipient] = useState("");
-  const [showQr, setShowQr] = useState(false);
   const recipients =
     internal && learningSharePeople.some((person) => person.id === internal.sender)
       ? learningSharePeople.filter((person) => person.id !== internal.sender)
       : [];
   const offering = publicLearningOffering(id);
   if (!offering) return null;
-  const title = offering.title;
-  const organization = offering.organization;
-  const url = new URL("/#" + publicLearningPath(id), window.location.origin).href;
-  const message = offering.title + " · " + offering.organization + "\n" + url;
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus("Link copied.");
-    } catch {
-      setStatus("Copy the link from the field below.");
-    }
-  }
-  async function share() {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title, text: organization, url });
-        setStatus("Share completed.");
-      } else {
-        await copy();
-      }
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        setStatus("Sharing unavailable. Copy the link or use email.");
-      }
-    }
-  }
   return (
     <>
       {iconOnly ? (
@@ -163,95 +253,53 @@ export function ShareLearning({
           Share class
         </Button>
       )}
-      <Modal open={open} onClose={() => setOpen(false)} label="Share class">
-        <Surface padding="relaxed">
-          <Stack gap="standard">
-            <Inline justify="between">
-              <Typography as="h2" variant="section">
-                Share class
-              </Typography>
-              <Button variant="ghost" size="icon" aria-label="Close share dialog" onClick={() => setOpen(false)}>
-                <ProductIcon name="close" />
-              </Button>
-            </Inline>
-            <Typography as="p" tone="muted">
-              Anyone with the link can view this public offering. Your learning record is not shared.
-            </Typography>
-            <Field label="Public class link">
-              <Input value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
+      <SharePublicPage
+        open={open}
+        onClose={() => setOpen(false)}
+        heading="Share class"
+        description="Anyone with the link can view this public offering. Your learning record is not shared."
+        linkLabel="Public class link"
+        title={offering.title}
+        organization={offering.organization}
+        path={publicLearningPath(id)}
+        qr={{
+          title: "Public class QR code",
+          caption:
+            "Scan with a phone camera to open the public class page. No private learning information is included.",
+        }}
+        status={status}
+        onStatus={setStatus}
+      >
+        {recipients.length > 0 && internal && (
+          <Stack gap="compact">
+            <Field label="Recommend to another learner">
+              <Select value={recipient} onChange={(event) => setRecipient(event.target.value)}>
+                <option value="">Select a recipient</option>
+                {recipients.map((person) => (
+                  <option key={person.id} value={person.id}>
+                    {person.label}
+                  </option>
+                ))}
+              </Select>
             </Field>
-            <Inline>
-              <Button variant="outline" size="sm" onClick={() => void copy()}>
-                Copy link
-              </Button>
-              {typeof navigator.share === "function" && (
-                <Button variant="outline" size="sm" onClick={() => void share()}>
-                  Share using device
-                </Button>
-              )}
-              <Link
-                href={"mailto:?subject=" + encodeURIComponent(offering.title) + "&body=" + encodeURIComponent(message)}
-              >
-                Email
-              </Link>
-              <Link href={"sms:?body=" + encodeURIComponent(message)}>Text message</Link>
-            </Inline>
-            <Button variant="outline" size="sm" aria-expanded={showQr} onClick={() => setShowQr(!showQr)}>
-              {showQr ? "Hide QR code" : "Show QR code"}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!recipients.some((person) => person.id === recipient)}
+              onClick={() => {
+                const sent = internal.onSend(id, recipient);
+                setStatus(sent ? "Recommendation added to the recipient’s notifications." : "Recommendation not sent.");
+                if (sent) setRecipient("");
+              }}
+            >
+              Send recommendation
             </Button>
-            {showQr && (
-              <ImagePreview
-                title="Public class QR code"
-                alt={"Scan to view " + title}
-                state={(() => {
-                  const src = publicLinkQrImage(url);
-                  return src
-                    ? { kind: "ready" as const, src }
-                    : {
-                        kind: "unavailable" as const,
-                        message: "This URL is too long for the local QR preview. Copy the link instead.",
-                      };
-                })()}
-                caption="Scan with a phone camera to open the public class page. No private learning information is included."
-              />
-            )}
-            {recipients.length > 0 && internal && (
-              <Stack gap="compact">
-                <Field label="Recommend to another learner">
-                  <Select value={recipient} onChange={(event) => setRecipient(event.target.value)}>
-                    <option value="">Select a recipient</option>
-                    {recipients.map((person) => (
-                      <option key={person.id} value={person.id}>
-                        {person.label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!recipients.some((person) => person.id === recipient)}
-                  onClick={() => {
-                    const sent = internal.onSend(id, recipient);
-                    setStatus(
-                      sent ? "Recommendation added to the recipient’s notifications." : "Recommendation not sent.",
-                    );
-                    if (sent) setRecipient("");
-                  }}
-                >
-                  Send recommendation
-                </Button>
-                <Typography as="p" tone="muted" variant="caption">
-                  Recommendations are delivered in-app only.
-                </Typography>
-              </Stack>
-            )}
-            <Typography as="p" role="status">
-              {status}
+            <Typography as="p" tone="muted" variant="caption">
+              Recommendations are delivered in-app only.
             </Typography>
           </Stack>
-        </Surface>
-      </Modal>
+        )}
+      </SharePublicPage>
     </>
   );
 }
@@ -846,243 +894,305 @@ export function PublicInstitutionProfile({
   ) => void;
 }) {
   const [tab, setTab] = useState("overview");
+  const [sharing, setSharing] = useState(false);
+  const [shareStatus, setShareStatus] = useState("");
   const site = kind === "site" ? publicLearningSite(id) : undefined;
   const institution = kind === "site" ? site?.institution : publicInstitution(id);
   const profile = institution && publicCommunityProfile(institution.id, site?.id, events);
   if (!institution || !profile || (kind === "site" && !site))
     return <NotFoundPage message="Public community profile unavailable." onReturn={onReturn} />;
+  const name = site?.name ?? institution.name;
   const follow = follows?.find((row) => row.id === institution.id);
-  const announcements = publicInstitutionAnnouncements(institution.id);
+  const announcements = site ? [] : publicInstitutionAnnouncements(institution.id);
   const brand = site ? siteProfileBrand(site.id, website) : institutionProfileBrand(institution.id);
-  const institutionBrand = institutionProfileBrand(institution.id);
   const offerings = site?.offerings ?? institution.offerings;
-  const formats = [...new Set(offerings.map((offering) => offering.delivery))];
+  const formats = [...new Set(offerings.map((offering) => offering.delivery))].join(" · ");
   const expertise = [...new Set(profile.faculty.flatMap((person) => [...person.expertise]))];
-  const sites = [
-    ...new Map(
-      institution.offerings.flatMap((offering) => {
-        const href = publicLearningSiteHref(offering);
-        return href ? [[href, offering.site] as const] : [];
-      }),
-    ),
+  const sites = site
+    ? []
+    : [
+        ...new Map(
+          institution.offerings.flatMap((offering) => {
+            const href = publicLearningSiteHref(offering);
+            return href ? [[href, offering.site] as const] : [];
+          }),
+        ),
+      ];
+  const [program] = profile.programs;
+  const upcoming = profile.events.filter((event) => event.date >= communityToday());
+  const [nextEvent] = upcoming;
+  const aboutText =
+    brand.about ??
+    (site
+      ? "Explore the public classes and learning opportunities at this reference learning site."
+      : (profile.editorial?.about ?? institution.kind));
+  const aboutTitle = site ? "About this site" : "About this institution";
+  const tabs = [
+    {
+      id: "learning",
+      label: "Learning",
+      content: (
+        <Stack gap="relaxed">
+          <ProfileSection title="Classes">
+            <CardCollection>
+              {offerings.map((offering) => (
+                <LearningOfferingCard key={offering.id} offering={offering} />
+              ))}
+            </CardCollection>
+          </ProfileSection>
+          <ProfileSection title="Programs">
+            {profile.programs.length ? (
+              <CardCollection>
+                {profile.programs.map((item) => (
+                  <CommunityProgramCard key={item.id} id={item.id} />
+                ))}
+              </CardCollection>
+            ) : (
+              <EmptyState title="No published programs" description="Individual classes may still be available." />
+            )}
+          </ProfileSection>
+        </Stack>
+      ),
+    },
+    {
+      id: "faculty",
+      label: "Faculty",
+      content: (
+        <ProfileSection title="Faculty and educators">
+          {profile.faculty.length ? (
+            <CardCollection>
+              {profile.faculty.map((person) => (
+                <CommunityFacultyCard key={person.id} id={person.id} />
+              ))}
+            </CardCollection>
+          ) : (
+            <EmptyState
+              title="No published faculty profiles"
+              description="Explore the learning catalog for available classes."
+            />
+          )}
+        </ProfileSection>
+      ),
+    },
+    {
+      id: "events",
+      label: "Events",
+      content: (
+        <ProfileSection title="Public events">
+          {profile.events.length ? (
+            <CardCollection>
+              {profile.events.map((event) => (
+                <CommunityEventCard key={event.id} event={event} href={"#" + publicEventPath(event.id)} />
+              ))}
+            </CardCollection>
+          ) : (
+            <EmptyState
+              title="No public events listed"
+              description="Explore classes or return when new events are published."
+            />
+          )}
+        </ProfileSection>
+      ),
+    },
+    ...(sites.length
+      ? [
+          {
+            id: "sites",
+            label: "Sites",
+            content: (
+              <ProfileSection title="Learning sites">
+                <CardCollection>
+                  {sites.map(([href]) => (
+                    <CommunitySiteCard key={href} id={href.split("/").at(-1)!} website={website} />
+                  ))}
+                </CardCollection>
+              </ProfileSection>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "about",
+      label: "About",
+      content: (
+        <ProfileSection title={aboutTitle}>
+          <Stack>
+            {brand.welcomeMessage && (
+              <Typography as="p" variant="reading">
+                {brand.welcomeMessage}
+              </Typography>
+            )}
+            <Typography as="p" variant="reading">
+              {aboutText}
+            </Typography>
+            {!site && profile.editorial?.community && (
+              <Typography as="p" variant="reading">
+                {profile.editorial.community}
+              </Typography>
+            )}
+          </Stack>
+        </ProfileSection>
+      ),
+    },
   ];
-  const learning = (
-    <Panel title="Explore classes">
-      <CardCollection>
-        {offerings.map((offering) => (
-          <LearningOfferingCard key={offering.id} offering={offering} />
-        ))}
-      </CardCollection>
-    </Panel>
-  );
-  const facultyPanel = (
-    <Panel title="Faculty and educators">
-      {profile.faculty.length ? (
-        <CardCollection>
-          {profile.faculty.map((person) => (
-            <CommunityFacultyCard key={person.id} id={person.id} />
-          ))}
-        </CardCollection>
-      ) : (
-        <EmptyState
-          title="No published faculty profiles"
-          description="Explore the learning catalog for available classes."
-        />
-      )}
-    </Panel>
-  );
-  const programsPanel = (
-    <Panel title="Programs">
-      {profile.programs.length ? (
-        <CardCollection>
-          {profile.programs.map((program) => (
-            <CommunityProgramCard key={program.id} id={program.id} />
-          ))}
-        </CardCollection>
-      ) : (
-        <EmptyState title="No published programs" description="Individual classes may still be available." />
-      )}
-    </Panel>
-  );
-  const sitesPanel =
-    !site && sites.length > 0 ? (
-      <Panel title="Learning sites">
-        <CardCollection>
-          {sites.map(([href]) => (
-            <CommunitySiteCard key={href} id={href.split("/").at(-1)!} website={website} />
-          ))}
-        </CardCollection>
-      </Panel>
-    ) : undefined;
-  const eventsPanel = (
-    <Panel title="Public events">
-      {profile.events.length ? (
-        <CardCollection>
-          {profile.events.map((event) => (
-            <CommunityEventCard key={event.id} event={event} href={"#" + publicEventPath(event.id)} />
-          ))}
-        </CardCollection>
-      ) : (
-        <EmptyState
-          title="No public events listed"
-          description="Explore classes or return when new events are published."
-        />
-      )}
-    </Panel>
-  );
-  const about = (
-    <Panel title={site ? "About this site" : "About this institution"}>
-      <Stack>
-        {brand.welcomeMessage && (
-          <Typography as="p" variant="reading">
-            {brand.welcomeMessage}
-          </Typography>
-        )}
-        <Typography as="p" variant="reading">
-          {brand.about ??
-            (site
-              ? "Explore the public classes and learning opportunities at this reference learning site."
-              : (profile.editorial?.about ?? institution.kind))}
-        </Typography>
-        {!site && profile.editorial?.community && <Typography as="p">{profile.editorial.community}</Typography>}
-        <RecordFacts
-          items={[
-            { label: "Learning formats", value: formats.join(" · ") },
-            ...(expertise.length ? [{ label: "Areas of learning", value: expertise.join(" · ") }] : []),
-            ...(!site ? [{ label: "Public learning sites", value: String(sites.length) }] : []),
-          ]}
-        />
-      </Stack>
-    </Panel>
-  );
-  const relationship = (
-    <>
-      {!site && follow && onFollowChange && (
-        <Panel title="Your relationship">
-          <Stack>
-            <Typography as="p">Following · Recommendations may include this institution.</Typography>
-            <Field label="Receive institutional announcements in-app" layout="row">
-              <Checkbox
-                checked={follow.announcements}
-                onChange={(event) =>
-                  onFollowChange(
-                    institution.id,
-                    event.target.checked ? "enable-announcements" : "disable-announcements",
-                  )
-                }
-              />
-            </Field>
-          </Stack>
-        </Panel>
-      )}
-    </>
-  );
-  const news = (
-    <>
-      {!site && announcements.length > 0 && (
-        <Panel title="Announcements">
-          <Stack>
-            {announcements.map((item) => (
-              <Stack key={item.id} gap="compact">
-                <Typography as="h3" variant="subheading">
-                  {item.title}
-                </Typography>
-                <Typography as="p">{item.body}</Typography>
-              </Stack>
-            ))}
-          </Stack>
-        </Panel>
-      )}
-    </>
-  );
   return (
     <PageFrame width="wide" id="main-content">
-      <RecordLayout
-        header={
-          <RecordHeader
-            title={site?.name ?? institution.name}
-            subtitle={
-              site ? (
-                <>
-                  Provided by{" "}
-                  <RecordAttribution
-                    name={institution.name}
-                    href={publicInstitutionHref(institution.name)}
-                    imageSrc={institutionBrand.imageSrc}
-                  />
-                </>
-              ) : (
-                institution.kind
-              )
-            }
-            identity={{ kind: site ? "site" : "organization", imageSrc: brand.imageSrc }}
-            coverImageSrc={brand.coverImageSrc}
-            coverImageFit={brand.coverImageFit}
-            brandAccent={brand.brandAccent}
-            presentation="profile"
-            breadcrumbs={<BackNavigation onBack={onReturn} />}
-            metadata={[
-              { label: "Public classes", value: String(offerings.length) },
-              { label: "Public programs", value: String(profile.programs.length) },
-              { label: "Published faculty", value: String(profile.faculty.length) },
-            ]}
-            actions={
-              !site &&
-              onFollowChange && (
-                <Button
-                  variant={follow ? "outline" : undefined}
-                  onClick={() => onFollowChange(institution.id, follow ? "unfollow" : "follow")}
-                >
-                  {follow ? "Unfollow institution" : "Follow institution"}
-                </Button>
-              )
-            }
-          />
+      <ProfileLayout
+        title={name}
+        subtitle={site ? undefined : institution.kind}
+        attribution={
+          site && (
+            <>
+              Provided by <RecordAttribution {...institutionAttribution(institution.name)} />
+            </>
+          )
         }
-        main={
-          <Stack gap="relaxed">
-            <Typography as="p" variant="caption" tone="muted">
-              Following does not grant affiliation, enrollment or access.
-            </Typography>
-            <ContentTabs
-              label="Community profile sections"
-              selected={tab}
-              onChange={setTab}
-              tabs={[
-                {
-                  id: "overview",
-                  label: "Overview",
-                  content: (
-                    <Stack gap="relaxed">
-                      {about}
-                      {learning}
-                      {profile.programs.length > 0 && programsPanel}
-                      {profile.faculty.length > 0 && facultyPanel}
-                      {sitesPanel}
-                      {profile.events.length > 0 && eventsPanel}
-                      {news}
-                      {relationship}
-                    </Stack>
-                  ),
-                },
-                {
-                  id: "learning",
-                  label: "Learning",
-                  content: (
-                    <Stack gap="relaxed">
-                      {learning}
-                      {programsPanel}
-                    </Stack>
-                  ),
-                },
-                { id: "faculty", label: "Faculty", content: facultyPanel },
-                { id: "events", label: "Events", content: eventsPanel },
-                ...(!site && sitesPanel ? [{ id: "sites", label: "Sites", content: sitesPanel }] : []),
-                { id: "about", label: "About", content: about },
-              ]}
-            />
-          </Stack>
+        identity={{ kind: site ? "site" : "organization", imageSrc: brand.imageSrc }}
+        cover={brand.coverImageSrc ? { imageSrc: brand.coverImageSrc, fit: brand.coverImageFit } : undefined}
+        breadcrumbs={<BackNavigation onBack={onReturn} />}
+        primaryAction={{ label: "Explore classes", onSelect: () => setTab("learning") }}
+        follow={
+          !site && onFollowChange
+            ? {
+                following: !!follow,
+                onFollowingChange: (following) => onFollowChange(institution.id, following ? "follow" : "unfollow"),
+              }
+            : undefined
         }
+        onShare={() => {
+          setShareStatus("");
+          setSharing(true);
+        }}
+        overview={{
+          about: { title: aboutTitle, text: brand.welcomeMessage ?? aboutText },
+          highlights: { title: "What you can learn", items: expertise },
+          list: {
+            title: "Upcoming events",
+            items: upcoming.slice(0, 4).map((event) => ({
+              id: event.id,
+              lead: communityMonthDayLabel(event.date),
+              title: event.title,
+              detail: communityTimeRange(event.start, event.end) + " · " + event.location,
+              href: "#" + publicEventPath(event.id),
+            })),
+            more: profile.events.length > 1 ? { tabId: "events" } : undefined,
+          },
+          offerings: {
+            title: "Explore classes",
+            items: offerings.slice(0, 2).map((offering) => ({
+              id: offering.id,
+              title: offering.title,
+              description: publicOfferingEditorial(offering.id)?.overview ?? offering.description,
+              imageSrc: offeringProfileBrand(offering, website).imageSrc,
+              meta: offering.delivery + " · Free",
+              href: "#" + publicLearningPath(offering.id),
+            })),
+            more: offerings.length > 1 ? { tabId: "learning" } : undefined,
+          },
+          people: {
+            title: "Meet your educators",
+            items: profile.faculty.slice(0, 3).map((person) => ({
+              id: person.id,
+              name: person.name,
+              role: person.role,
+              imageSrc: demoPortrait(person.id),
+              href: publicFacultyHref(person.id),
+            })),
+            more: profile.faculty.length > 1 ? { tabId: "faculty" } : undefined,
+          },
+        }}
+        tabs={tabs}
+        selectedTab={tab}
+        onTabChange={setTab}
+        details={{
+          title: site ? "Site details" : "Institution details",
+          facts: [
+            { label: "Learning formats", value: formats },
+            ...(sites.length
+              ? [
+                  {
+                    label: sites.length === 1 ? "Learning site" : "Learning sites",
+                    value: (
+                      <Stack gap="compact">
+                        {sites.map(([href, label]) => (
+                          <span key={href}>
+                            <Link variant="entity" href={href}>
+                              {label}
+                            </Link>
+                          </span>
+                        ))}
+                      </Stack>
+                    ),
+                  },
+                ]
+              : []),
+            ...(nextEvent ? [{ label: "Next event", value: communityDateLabel(nextEvent.date) }] : []),
+          ],
+        }}
+        related={
+          program && {
+            title: program.name,
+            subtitle: "Featured program",
+            description: program.description,
+            href: publicProgramHref(program.id),
+            identity: { kind: "program" },
+          }
+        }
+        supporting={
+          <>
+            {announcements.length > 0 && (
+              <DashboardPanel title="Announcements">
+                <Stack>
+                  {announcements.map((item) => (
+                    <Stack key={item.id} gap="compact">
+                      <Typography as="h3" variant="subheading">
+                        {item.title}
+                      </Typography>
+                      <Typography as="p">{item.body}</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              </DashboardPanel>
+            )}
+            {!site && follow && onFollowChange && (
+              <DashboardPanel title="Your relationship">
+                <Stack>
+                  <Typography as="p">Following · Recommendations may include this institution.</Typography>
+                  <Field label="Receive institutional announcements in-app" layout="row">
+                    <Checkbox
+                      checked={follow.announcements}
+                      onChange={(event) =>
+                        onFollowChange(
+                          institution.id,
+                          event.target.checked ? "enable-announcements" : "disable-announcements",
+                        )
+                      }
+                    />
+                  </Field>
+                  <Typography as="p" variant="caption" tone="muted">
+                    Following does not grant affiliation, enrollment or access.
+                  </Typography>
+                </Stack>
+              </DashboardPanel>
+            )}
+          </>
+        }
+      />
+      <SharePublicPage
+        open={sharing}
+        onClose={() => setSharing(false)}
+        heading={site ? "Share site" : "Share institution"}
+        description="Anyone with the link can view this public page. Your learning record is not shared."
+        linkLabel="Public page link"
+        title={name}
+        organization={site ? institution.name : undefined}
+        path={"/community/" + (site ? "sites/" + site.id : "institutions/" + institution.id)}
+        qr={{
+          title: "Public page QR code",
+          caption: "Scan with a phone camera to open this public page. No private learning information is included.",
+        }}
+        status={shareStatus}
+        onStatus={setShareStatus}
       />
     </PageFrame>
   );

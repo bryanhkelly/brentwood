@@ -10,6 +10,7 @@ import { Tooltip } from "../ui/tooltip";
 import { Typography } from "../ui/typography";
 import { DashboardPanel } from "./dashboard-layout";
 import type { GuideAnnouncement, GuideDefinition, GuidanceLevel, GuidedExperienceState } from "./guided-experience";
+import { RecordList, RecordRow } from "./record-list";
 
 /** Static, nonanimated feature discovery marker; put it inside an existing named control. */
 export function FeatureBeacon({ label = "New feature" }: { label?: string }) {
@@ -271,32 +272,25 @@ export function OnboardingChecklist({
           max={guide.steps.length}
           valueText={completed + " of " + guide.steps.length}
         />
-        <ol className="divide-y divide-border">
+        <RecordList ordered presentation="plain">
           {guide.steps.map((step, index) => (
-            <li key={index} className="py-3 first:pt-0 last:pb-0">
-              <Inline align="start" wrap={false}>
-                <span className="mt-1 shrink-0 text-muted-foreground">
-                  <ProductIcon name={step.completed ? "check" : "circle"} />
-                </span>
-                <Stack gap="compact" className="min-w-0 flex-1">
-                  <Typography as="h3" variant="subheading">
-                    {step.title}
-                  </Typography>
-                  <Typography as="p" variant="caption" tone="muted">
-                    {step.completed ? "Completed" : step.description}
-                  </Typography>
-                  {!step.completed && step.href && (
-                    <Inline>
-                      <Button variant="ghost" size="sm" onClick={() => onOpen(step.href!)}>
-                        Open workspace
-                      </Button>
-                    </Inline>
-                  )}
-                </Stack>
-              </Inline>
-            </li>
+            <RecordRow
+              key={index}
+              title={step.title}
+              headingLevel="h3"
+              leading={<ProductIcon name={step.completed ? "check" : "circle"} />}
+              detail={step.completed ? "Completed" : step.description}
+              actions={
+                !step.completed &&
+                step.href && (
+                  <Button variant="ghost" size="sm" onClick={() => onOpen(step.href!)}>
+                    Open workspace
+                  </Button>
+                )
+              }
+            />
           ))}
-        </ol>
+        </RecordList>
       </Stack>
     </DashboardPanel>
   );

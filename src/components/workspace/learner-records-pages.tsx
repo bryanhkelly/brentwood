@@ -1,6 +1,5 @@
 import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
-import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Inline, Stack } from "../ui/layout";
@@ -13,8 +12,11 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { CardCollection, RecordAttribution, RecordHeader, type RecordFact } from "./record-layout";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { QueryState } from "./query-state";
+import { EntityIdentity } from "./record-list";
 import { CredentialCollection, type AchievementKind, type AchievementMotif } from "./credential-card";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { queryProps, type WindowState } from "./window-state";
+import { recordTarget } from "./record-command";
 
 type SummaryItem = { id: string; label: string; value: string; detail?: string };
 type Status = { label: string; tone: StatusTone };
@@ -29,10 +31,6 @@ type WorkRow = {
   feedback?: string;
   openAllowed?: boolean;
 };
-type WindowState<T> =
-  | { kind: "loading" }
-  | { kind: "error" | "restricted"; message: string }
-  | { kind: "ready"; rows: readonly T[]; partial?: string };
 type WorkView = "assignments" | "grades";
 type RecordView = "attendance" | "transcripts" | "report-cards" | "credentials";
 type RecordRow = {
@@ -112,9 +110,7 @@ function RecordWindow<T>({
 }) {
   return (
     <QueryState
-      restricted={state.kind === "restricted" ? state.message : undefined}
-      loading={state.kind === "loading" && "Loading records…"}
-      error={state.kind === "error" ? state.message : undefined}
+      {...queryProps(state, "Loading records…")}
       onRetry={onRetry}
       isEmpty={state.kind === "ready" && !state.rows.length && !state.partial}
       empty={<EmptyState title={emptyTitle} />}
@@ -226,38 +222,21 @@ export function LearnerWorkPage({
               {
                 id: "work",
                 title: "Activity",
-                render: (row) => (
-                  <Stack gap="none">
-                    {row.openAllowed && assignmentHref?.(row.id) ? (
-                      <Link variant="entity" href={assignmentHref(row.id)}>
-                        {row.title}
-                      </Link>
-                    ) : row.openAllowed && onOpen ? (
-                      <Button variant="ghost" size="sm" onClick={() => onOpen(row.id)}>
-                        {row.title}
-                      </Button>
-                    ) : (
-                      <Typography>{row.title}</Typography>
-                    )}
-                    {row.detail && (
-                      <Typography variant="caption" tone="muted">
-                        {row.detail}
-                      </Typography>
-                    )}
-                  </Stack>
-                ),
+                render: (row) => {
+                  const href = row.openAllowed ? assignmentHref?.(row.id) : undefined;
+                  return (
+                    <EntityIdentity
+                      name={row.title}
+                      detail={row.detail}
+                      {...recordTarget(href, row.openAllowed && onOpen ? () => onOpen(row.id) : undefined)}
+                    />
+                  );
+                },
               },
               {
                 id: "class",
                 title: "Class",
-                render: (row) =>
-                  classHref?.(row.id) ? (
-                    <Link variant="entity" href={classHref(row.id)}>
-                      {row.className}
-                    </Link>
-                  ) : (
-                    row.className
-                  ),
+                render: (row) => <RecordAttribution name={row.className} href={classHref?.(row.id)} />,
               },
               ...(view === "assignments"
                 ? [{ id: "due", title: "Due", render: (row: WorkRow) => row.due ?? "—" }]
@@ -401,7 +380,7 @@ export function LearnerRecordsPage({
                   : undefined
               }
               rowActionsPresentation="menu"
-              rowActionLabel={(row) => "Actions for " + row.title}
+              rowLabel={(row) => row.title}
             />
           )}
         </RecordWindow>

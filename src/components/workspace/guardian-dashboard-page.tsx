@@ -5,12 +5,12 @@ import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
 import { OperationalMetricCard } from "./metric-card-layout";
-import { Notice } from "./notice";
 import { CardCollection, PersonCard, RecordHeader } from "./record-layout";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
+import { queryProps } from "./window-state";
 
 export type GuardianDashboardSnapshot = {
   name: string;
@@ -113,160 +113,149 @@ export function GuardianDashboardPage({
           }
         />
       )}
-      {state.kind === "restricted" ? (
-        <Notice tone="attention">{state.message}</Notice>
-      ) : (
-        <QueryState
-          loading={state.kind === "loading" && "Loading family overview…"}
-          error={state.kind === "error" ? state.message : undefined}
-          onRetry={onRetry}
-        >
-          {learner && (
-            <DashboardLayout
-              quickActions={quickActions}
-              featured={
-                profileLearner ? undefined : learners ? (
-                  <DashboardPanel title="Your students">
-                    {learners.length ? (
-                      <CardCollection
-                        size="lg"
-                        mobilePaging={learners.length > 1 ? "Student learning cards" : undefined}
-                      >
-                        {learners.map((student) => (
-                          <PersonCard
-                            key={student.id}
-                            navigation="card"
-                            href={student.href}
-                            openLabel="View learning overview"
-                            name={student.name}
-                            detail={student.detail ?? "Student"}
-                            photoSrc={student.photoSrc}
-                            size="lg"
-                            status={
-                              student.status && (
-                                <StatusBadge tone={student.status.tone}>{student.status.label}</StatusBadge>
-                              )
-                            }
-                          >
-                            <Stack gap="compact">
-                              {student.currentLearning && (
-                                <Typography as="p" variant="body">
-                                  {student.currentLearning}
-                                </Typography>
-                              )}
-                              {student.progress && (
-                                <DashboardProgress label={student.name + " learning progress"} {...student.progress} />
-                              )}
-                              {student.attendance !== undefined && (
-                                <Typography as="p" variant="caption" tone="muted">
-                                  Sessions attended: {student.attendance}
-                                </Typography>
-                              )}
-                              {student.upcoming[0] && (
-                                <Typography as="p" variant="caption" tone="muted">
-                                  Next: {student.upcoming[0].title} · {student.upcoming[0].time}
-                                </Typography>
-                              )}
-                            </Stack>
-                          </PersonCard>
-                        ))}
-                      </CardCollection>
-                    ) : (
-                      <EmptyState title="No students to display" description="Authorized students will appear here." />
+      <QueryState {...queryProps(state, "Loading family overview…")} onRetry={onRetry}>
+        {learner && (
+          <DashboardLayout
+            quickActions={quickActions}
+            featured={
+              profileLearner ? undefined : learners ? (
+                <DashboardPanel title="Your students">
+                  {learners.length ? (
+                    <CardCollection size="lg" mobilePaging={learners.length > 1 ? "Student learning cards" : undefined}>
+                      {learners.map((student) => (
+                        <PersonCard
+                          key={student.id}
+                          navigation="card"
+                          href={student.href}
+                          openLabel="View learning overview"
+                          name={student.name}
+                          detail={student.detail ?? "Student"}
+                          photoSrc={student.photoSrc}
+                          size="lg"
+                          status={
+                            student.status && (
+                              <StatusBadge tone={student.status.tone}>{student.status.label}</StatusBadge>
+                            )
+                          }
+                        >
+                          <Stack gap="compact">
+                            {student.currentLearning && (
+                              <Typography as="p" variant="body">
+                                {student.currentLearning}
+                              </Typography>
+                            )}
+                            {student.progress && (
+                              <DashboardProgress label={student.name + " learning progress"} {...student.progress} />
+                            )}
+                            {student.attendance !== undefined && (
+                              <Typography as="p" variant="caption" tone="muted">
+                                Sessions attended: {student.attendance}
+                              </Typography>
+                            )}
+                            {student.upcoming[0] && (
+                              <Typography as="p" variant="caption" tone="muted">
+                                Next: {student.upcoming[0].title} · {student.upcoming[0].time}
+                              </Typography>
+                            )}
+                          </Stack>
+                        </PersonCard>
+                      ))}
+                    </CardCollection>
+                  ) : (
+                    <EmptyState title="No students to display" description="Authorized students will appear here." />
+                  )}
+                </DashboardPanel>
+              ) : (
+                <Surface tone="editorial" padding="relaxed">
+                  <Stack gap="standard">
+                    <Inline wrap={false}>
+                      <Avatar name={learner.name} photoSrc={learner.photoSrc} size="profile" />
+                      <Typography as="h2" variant="section">
+                        {learner.name}
+                      </Typography>
+                    </Inline>
+                    {learner.currentLearning && (
+                      <Typography as="p" variant="reading">
+                        {learner.currentLearning}
+                      </Typography>
                     )}
-                  </DashboardPanel>
-                ) : (
-                  <Surface tone="editorial" padding="relaxed">
-                    <Stack gap="standard">
-                      <Inline wrap={false}>
-                        <Avatar name={learner.name} photoSrc={learner.photoSrc} size="profile" />
-                        <Typography as="h2" variant="section">
-                          {learner.name}
-                        </Typography>
-                      </Inline>
-                      {learner.currentLearning && (
-                        <Typography as="p" variant="reading">
-                          {learner.currentLearning}
-                        </Typography>
+                    <Inline justify="between">
+                      {learner.status && <StatusBadge tone={learner.status.tone}>{learner.status.label}</StatusBadge>}
+                      {onViewDetails && (
+                        <Button variant="outline" size="lg" onClick={onViewDetails}>
+                          View learning details
+                        </Button>
                       )}
-                      <Inline justify="between">
-                        {learner.status && <StatusBadge tone={learner.status.tone}>{learner.status.label}</StatusBadge>}
-                        {onViewDetails && (
-                          <Button variant="outline" size="lg" onClick={onViewDetails}>
-                            View learning details
-                          </Button>
-                        )}
-                      </Inline>
-                    </Stack>
-                  </Surface>
-                )
-              }
-              primary={
-                directory ? null : (
-                  <Stack gap="relaxed">
-                    <DashboardPanel
-                      title={profileLearner ? "Student intelligence" : "Family intelligence"}
-                      action={metricsAction}
-                    >
-                      <Grid columns={3}>
-                        {learners && <OperationalMetricCard surface="plain" label="Students" value={learners.length} />}
-                        {learner.classes !== undefined && (
-                          <OperationalMetricCard
-                            surface="plain"
-                            label={learners ? "Active enrollments" : "Active classes"}
-                            value={learner.classes}
-                          />
-                        )}
-                        {learner.progress && (
-                          <OperationalMetricCard
-                            surface="plain"
-                            label="Lessons completed"
-                            value={learner.progress.value + " of " + learner.progress.max}
-                          />
-                        )}
-                        {learner.attendance !== undefined && (
-                          <OperationalMetricCard
-                            surface="plain"
-                            label="Sessions attended"
-                            value={learner.attendance}
-                            hint="Of recorded sessions"
-                          />
-                        )}
-                      </Grid>
-                    </DashboardPanel>
-                    {!learners && learner.progress && (
-                      <DashboardPanel id="learning" title="Learning progress">
-                        <Stack gap="standard">
-                          <DashboardProgress label="Learner lesson progress" {...learner.progress} />
-                        </Stack>
-                      </DashboardPanel>
-                    )}
-                    {!learners && learner.update && (
-                      <DashboardPanel id="updates" title="Latest learning update">
-                        <Typography as="p" variant="reading">
-                          {learner.update}
-                        </Typography>
-                      </DashboardPanel>
-                    )}
-                    {related}
+                    </Inline>
                   </Stack>
-                )
-              }
-              tasks={tasks}
-              rail={
-                <>
-                  {contextRail}
-                  {!directory && (
-                    <DashboardPanel id="schedule" title="Upcoming session">
-                      <DashboardTimeline entries={learner.upcoming} />
+                </Surface>
+              )
+            }
+            primary={
+              directory ? null : (
+                <Stack gap="relaxed">
+                  <DashboardPanel
+                    title={profileLearner ? "Student intelligence" : "Family intelligence"}
+                    action={metricsAction}
+                  >
+                    <Grid columns={3}>
+                      {learners && <OperationalMetricCard surface="plain" label="Students" value={learners.length} />}
+                      {learner.classes !== undefined && (
+                        <OperationalMetricCard
+                          surface="plain"
+                          label={learners ? "Active enrollments" : "Active classes"}
+                          value={learner.classes}
+                        />
+                      )}
+                      {learner.progress && (
+                        <OperationalMetricCard
+                          surface="plain"
+                          label="Lessons completed"
+                          value={learner.progress.value + " of " + learner.progress.max}
+                        />
+                      )}
+                      {learner.attendance !== undefined && (
+                        <OperationalMetricCard
+                          surface="plain"
+                          label="Sessions attended"
+                          value={learner.attendance}
+                          hint="Of recorded sessions"
+                        />
+                      )}
+                    </Grid>
+                  </DashboardPanel>
+                  {!learners && learner.progress && (
+                    <DashboardPanel id="learning" title="Learning progress">
+                      <Stack gap="standard">
+                        <DashboardProgress label="Learner lesson progress" {...learner.progress} />
+                      </Stack>
                     </DashboardPanel>
                   )}
-                </>
-              }
-            />
-          )}
-        </QueryState>
-      )}
+                  {!learners && learner.update && (
+                    <DashboardPanel id="updates" title="Latest learning update">
+                      <Typography as="p" variant="reading">
+                        {learner.update}
+                      </Typography>
+                    </DashboardPanel>
+                  )}
+                  {related}
+                </Stack>
+              )
+            }
+            tasks={tasks}
+            rail={
+              <>
+                {contextRail}
+                {!directory && (
+                  <DashboardPanel id="schedule" title="Upcoming session">
+                    <DashboardTimeline entries={learner.upcoming} />
+                  </DashboardPanel>
+                )}
+              </>
+            }
+          />
+        )}
+      </QueryState>
       {learner && overlays}
     </PageFrame>
   );

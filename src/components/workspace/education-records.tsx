@@ -1,4 +1,3 @@
-import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field, FieldError } from "../ui/field";
@@ -14,9 +13,9 @@ import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
 import { SelectionCard } from "./selection-card";
 import { Radio } from "../ui/choice";
 import { Label } from "../ui/label";
-import { EmptyState } from "./empty-state";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { useBrentwood } from "../ui/provider";
+import { RecordList, RecordRow } from "./record-list";
 
 export type LearningActivityItem = {
   id: string;
@@ -47,56 +46,34 @@ export function LearningActivityList({
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.education.activities;
   return (
-    <section aria-label={label} className="min-w-0">
-      <Stack>
-        <Typography as="h2" variant="subheading">
-          {label}
-        </Typography>
-        {!items.length ? (
-          <EmptyState title={strings.education.noActivities} />
-        ) : (
-          <ol className="divide-y divide-border border border-border">
-            {items.map((item) => (
-              <li key={item.id} className="p-3 min-w-0">
-                <Stack gap="compact">
-                  <Inline justify="between" align="start">
-                    <Typography as="h3" variant="subheading">
-                      {item.openAllowed && item.href && item.id !== selectedId ? (
-                        <Link variant="entity" href={item.href}>
-                          {item.title}
-                        </Link>
-                      ) : (
-                        item.title
-                      )}
-                    </Typography>
-                    <StatusBadge tone={activityLabels[item.state].tone}>
-                      {strings.status.activity[item.state]}
-                    </StatusBadge>
-                  </Inline>
-                  {item.detail && (
-                    <Typography as="p" variant="caption" tone="muted">
-                      {item.detail}
-                    </Typography>
-                  )}
-                  {item.openAllowed && onOpen && (
-                    <Button
-                      variant={selectedId === item.id ? "outline-selected" : "outline"}
-                      aria-current={selectedId === item.id ? "step" : undefined}
-                      size="sm"
-                      className="self-start"
-                      aria-label={strings.common.openItem(item.title)}
-                      onClick={() => onOpen(item.id)}
-                    >
-                      {strings.records.open}
-                    </Button>
-                  )}
-                </Stack>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Stack>
-    </section>
+    <RecordList ordered label={label} headingLevel="h2" empty={strings.education.noActivities}>
+      {items.map((item) => (
+        <RecordRow
+          key={item.id}
+          title={item.title}
+          headingLevel="h3"
+          href={item.openAllowed && item.id !== selectedId ? item.href : undefined}
+          detail={item.detail}
+          status={
+            <StatusBadge tone={activityLabels[item.state].tone}>{strings.status.activity[item.state]}</StatusBadge>
+          }
+          actions={
+            item.openAllowed &&
+            onOpen && (
+              <Button
+                variant={selectedId === item.id ? "outline-selected" : "outline"}
+                aria-current={selectedId === item.id ? "step" : undefined}
+                size="sm"
+                aria-label={strings.common.openItem(item.title)}
+                onClick={() => onOpen(item.id)}
+              >
+                {strings.records.open}
+              </Button>
+            )
+          }
+        />
+      ))}
+    </RecordList>
   );
 }
 export type AssessmentOption = { id: string; label: string; disabled?: boolean };

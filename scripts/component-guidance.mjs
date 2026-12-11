@@ -30,7 +30,7 @@ const groups = [
     "Use named destinations and expose current state; preserve native link behavior and keyboard navigation.",
   ],
   [
-    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/shared-reference-pages workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
+    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/shared-reference-pages workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
     "Composition",
     "Compose semantic content regions with Brentwood geometry and typography.",
     "Applying local visual overrides or embedding routing and business logic.",
@@ -44,7 +44,7 @@ const groups = [
     "Communicate status in text, announce meaningful changes without repeated alerts, and provide labeled recovery when applicable.",
   ],
   [
-    "ui/table workspace/directory-table workspace/people-directory-page workspace/product-directories workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/institutional-relationships-pages workspace/selection-chip workspace/selection-card",
+    "ui/table workspace/directory-table workspace/record-list workspace/people-directory-page workspace/product-directories workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/institutional-relationships-pages workspace/selection-chip workspace/selection-card",
     "Records",
     "Display, filter, select or edit caller-owned structured records.",
     "Fetching unauthorized data, implementing an alternate record lifecycle, or hiding significant state.",
@@ -163,6 +163,17 @@ const specific = {
     "Render structured escaped content without interpreting arbitrary HTML.",
     "RichContentEditor, DocumentPreview",
   ],
+  RecordList: [
+    "Present a list of records with one row anatomy for identity, facts, status and commands.",
+    "DirectoryTable, CardCollection",
+  ],
+  RecordRow: ["Present one record inside a RecordList.", "RecordList, EntityIdentity"],
+  EntityIdentity: ["Identify and open a person or record in a table cell.", "DirectoryTable, RecordAttribution"],
+  ProfileLayout: [
+    "Compose the public profile of an institution, site, course, teacher or event in one fixed section order.",
+    "RecordLayout, PersonProfilePage",
+  ],
+  ProfileSection: ["Give a profile tab the same open section heading as its overview.", "Panel, ProfileLayout"],
   FormattedTextField: [
     "Write one continuous formatted response or message with a small set of text styles.",
     "Textarea, RichContentEditor, RichContentViewer",

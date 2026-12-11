@@ -125,7 +125,7 @@ describe("mergeStrings", () => {
   test("keeps interpolated strings as functions", () => {
     const merged = mergeStrings({ collection: { selectRow: (key) => `Zeile ${key} auswählen` } });
     expect(merged.collection.selectRow("7")).toBe("Zeile 7 auswählen");
-    expect(merged.collection.deselectRow("7")).toBe("Deselect row 7");
+    expect(merged.collection.selectRow("Jordan Lee")).toBe("Select Jordan Lee");
   });
 });
 

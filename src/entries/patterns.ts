@@ -67,6 +67,8 @@ export * from "../components/workspace/import-review";
 export * from "../components/workspace/recipient-selection";
 export * from "../components/workspace/artifact-preview";
 export * from "../components/workflow/user-flow-map";
+export * from "../components/workspace/profile-layout";
+export * from "../components/workspace/record-list";
 export * from "../components/workspace/profile-pages";
 export * from "../components/workspace/guardian-dashboard-page";
 export * from "../components/workspace/site-leader-dashboard-page";

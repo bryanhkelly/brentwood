@@ -266,6 +266,7 @@ function BulkSelectionExample() {
         caption="Example teachers"
         rows={fixtures}
         rowKey={(row) => row.id}
+        rowLabel={(row) => row.name}
         selectedKeys={selected}
         onSelectionChange={setSelected}
         bulkPending={pending}
@@ -276,11 +277,12 @@ function BulkSelectionExample() {
     </>
   );
 }
-/** Narrow containers scroll the table. Status words stay intact. */
+/** A comparison table keeps its columns in a narrow container and scrolls. Status words stay intact. */
 export const NarrowReadableColumns: Story = {
   render: () => (
     <div className="w-80 max-w-full bg-background p-4 text-foreground">
       <DirectoryTable
+        narrow="scroll"
         label="People"
         caption="Narrow example"
         rows={[{ id: "p", name: "Jordan Lee", status: "Active" }]}
@@ -314,7 +316,9 @@ export const PendingBulkSelection: Story = {
   render: () => <BulkSelectionExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Select page" })).toHaveAttribute("aria-pressed", "mixed");
+    const page = canvas.getByRole("checkbox", { name: "Select all on this page" });
+    const jordan = canvas.getByRole("checkbox", { name: "Select Jordan Lee" });
+    await expect(page).toBePartiallyChecked();
     const update = canvas.getByRole("button", { name: "Update selected" });
     const clear = canvas.getByRole("button", { name: "Clear selection" });
     const group = update.closest("[data-bulk-actions]")!;
@@ -326,13 +330,11 @@ export const PendingBulkSelection: Story = {
     const rtl = getComputedStyle(group).direction === "rtl";
     await expect(Math.abs(rtl ? action.left - edge.left : action.right - edge.right)).toBeLessThan(2);
     await userEvent.click(update);
-    for (const name of ["Select page", "Deselect row a", "Select row b", "Update selected", "Clear selection"]) {
-      await expect(canvas.getByRole("button", { name })).toBeDisabled();
-    }
+    for (const control of [page, jordan, update, clear]) await expect(control).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Complete example update" }));
-    await expect(canvas.getByRole("button", { name: "Select row b" })).toBeEnabled();
-    await userEvent.click(canvas.getByRole("button", { name: "Select row b" }));
-    await expect(canvas.getByRole("button", { name: "Deselect row b" })).toHaveAttribute("aria-pressed", "true");
+    await expect(jordan).toBeEnabled();
+    await userEvent.click(jordan);
+    await expect(jordan).toBeChecked();
     await expect(canvas.getByText("2 records selected")).toBeVisible();
   },
 };
@@ -347,7 +349,7 @@ export const PermissionGatedRowMenu: Story = {
       rowKey={(row) => row.id}
       columns={[{ id: "name", title: "Name", render: (row) => row.name }]}
       rowActionsPresentation="menu"
-      rowActionLabel={(row) => "Actions for " + row.name}
+      rowLabel={(row) => row.name}
       rowActions={[
         { id: "view", label: "View profile", allowed: (row) => row.id !== "c", onClick: () => undefined },
         {

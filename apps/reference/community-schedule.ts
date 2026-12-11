@@ -9,6 +9,17 @@ export function communityDateLabel(date: string, detail: "short" | "long" = "sho
   }).format(new Date(date + "T12:00:00Z"));
 }
 
+export function communityMonthDayLabel(date: string) {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+    new Date(date + "T12:00:00Z"),
+  );
+}
+
+/** Today as a schedule date, in the Pacific wall clock the schedules use. */
+export function communityToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+}
+
 export function communityTimeLabel(value: string) {
   const [hour, minute] = value.split(":").map(Number);
   return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");

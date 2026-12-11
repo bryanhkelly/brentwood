@@ -15,6 +15,8 @@ import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { useBrentwood } from "../ui/provider";
+import { RecordList, RecordRow } from "./record-list";
+import { RecordCommand } from "./record-command";
 
 export type AvailabilitySlot = {
   id: string;
@@ -291,49 +293,38 @@ export function ScheduleExceptionCollection({
             {strings.schedule.noExceptions}
           </Typography>
         ) : (
-          <ul className="divide-y divide-border border border-border">
+          <RecordList>
             {items.map((item) => (
-              <li key={item.id} className="min-w-0 p-3">
-                <Stack gap="compact">
-                  <Typography as="p" className="[overflow-wrap:anywhere]">
-                    {item.occurrenceLabel}
-                  </Typography>
-                  <StatusBadge tone="neutral">{strings.status.exception[item.kind]}</StatusBadge>
-                  {item.detail && (
-                    <Typography as="p" variant="caption" tone="muted">
-                      {item.detail}
-                    </Typography>
-                  )}
-                  {!readOnly && (
-                    <Inline>
+              <RecordRow
+                key={item.id}
+                title={item.occurrenceLabel}
+                detail={item.detail}
+                status={<StatusBadge tone="neutral">{strings.status.exception[item.kind]}</StatusBadge>}
+                actions={
+                  !readOnly && (
+                    <>
                       {onEdit && (item.editable ?? item.removable) && (
-                        <Button
-                          size="sm"
-                          variant="outline"
+                        <RecordCommand
+                          label={strings.common.edit}
                           disabled={disabled}
-                          aria-label={strings.common.editItem(item.occurrenceLabel)}
+                          name={strings.common.editItem(item.occurrenceLabel)}
                           onClick={() => onEdit(item.id)}
-                        >
-                          {strings.common.edit}
-                        </Button>
+                        />
                       )}
                       {onRemove && item.removable && (
-                        <Button
-                          size="sm"
-                          variant="outline"
+                        <RecordCommand
+                          label={strings.common.remove}
                           disabled={disabled}
-                          aria-label={strings.remove(item.occurrenceLabel)}
+                          name={strings.remove(item.occurrenceLabel)}
                           onClick={() => onRemove(item.id)}
-                        >
-                          {strings.common.remove}
-                        </Button>
+                        />
                       )}
-                    </Inline>
-                  )}
-                </Stack>
-              </li>
+                    </>
+                  )
+                }
+              />
             ))}
-          </ul>
+          </RecordList>
         )}
         {!readOnly && onAdd && (
           <Button variant="outline" disabled={disabled} className="self-start" onClick={onAdd}>

@@ -12,6 +12,8 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { CardCollection, EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
+import { RecordList, RecordRow } from "./record-list";
+import { queryProps } from "./window-state";
 
 export type PersonProfileData = {
   name: string;
@@ -81,12 +83,7 @@ export function PersonProfilePage({
     return (
       <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
         <PageHeader title="Person profile" titleId={titleId} breadcrumbs={breadcrumbs} />
-        <QueryState
-          restricted={state.kind === "restricted" ? state.message : undefined}
-          loading={state.kind === "loading" && "Loading profile…"}
-          error={state.kind === "error" ? state.message : undefined}
-          onRetry={onRetry}
-        />
+        <QueryState {...queryProps(state, "Loading profile…")} onRetry={onRetry} />
       </PageFrame>
     );
   }
@@ -194,19 +191,16 @@ export function PersonProfilePage({
       {!hasRail && facts}
       {!!profile.connections?.length && (
         <Panel title="Connections">
-          <Stack gap="none" className="divide-y divide-border">
+          <RecordList presentation="plain">
             {profile.connections.map((connection) => (
-              <Inline key={connection.id} wrap={false} className="py-3 first:pt-0 last:pb-0">
-                <Avatar name={connection.name} photoSrc={connection.photoSrc} />
-                <Stack gap="none" className="min-w-0 wrap-break-word">
-                  <Typography weight="strong">{connection.name}</Typography>
-                  <Typography variant="caption" tone="muted">
-                    {connection.detail}
-                  </Typography>
-                </Stack>
-              </Inline>
+              <RecordRow
+                key={connection.id}
+                title={connection.name}
+                leading={<Avatar name={connection.name} photoSrc={connection.photoSrc} />}
+                detail={connection.detail}
+              />
             ))}
-          </Stack>
+          </RecordList>
         </Panel>
       )}
     </Stack>

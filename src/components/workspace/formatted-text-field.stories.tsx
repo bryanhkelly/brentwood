@@ -83,7 +83,7 @@ export const FormatsSelectedText: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const editor = canvas.getByRole("textbox", { name: "Your response" });
+    const editor = await canvas.findByRole("textbox", { name: "Your response" });
     const saved = canvas.getByRole("region", { name: "Saved response" });
     await write(editor, "Check the original source");
     select(editor, "original");
@@ -104,7 +104,7 @@ export const LinksSelectedText: Story = {
   render: () => <Example initial={[{ id: "1", kind: "paragraph", text: "Read the guide first" }]} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const editor = canvas.getByRole("textbox", { name: "Your response" });
+    const editor = await canvas.findByRole("textbox", { name: "Your response" });
     const saved = canvas.getByRole("region", { name: "Saved response" });
     editor.focus();
     select(editor, "guide");
@@ -127,7 +127,7 @@ export const PastesTextOnly: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const editor = canvas.getByRole("textbox", { name: "Your response" });
+    const editor = await canvas.findByRole("textbox", { name: "Your response" });
     await write(editor, "Note:");
     const clipboard = new DataTransfer();
     clipboard.setData("text/html", '<img src="x" onerror="alert(1)"><b style="color:red">copied</b>');

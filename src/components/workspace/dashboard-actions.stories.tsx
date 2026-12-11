@@ -65,8 +65,7 @@ export const DashboardActions: Story = {
     await expect(canvas.getByRole("progressbar", { name: "Course progress" })).toHaveAttribute("aria-valuenow", "0");
     await expect(canvas.queryByRole("button", { name: /Restricted record/ })).not.toBeInTheDocument();
     const review = canvas.getByRole("button", { name: "Review: Review submitted work" });
-    const group = review.closest("[data-task-actions]")!;
-    await expect(group).toHaveAttribute("data-justify", "end");
+    const group = review.closest("[data-row-actions]")!;
     const edge = group.getBoundingClientRect();
     const action = review.getBoundingClientRect();
     const rtl = getComputedStyle(group).direction === "rtl";

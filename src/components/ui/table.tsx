@@ -134,7 +134,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
       ref={ref}
       scope="col"
       className={cn(
-        "h-10 px-[var(--space-compact)] py-[var(--table-cell-y)] text-start align-middle text-muted-foreground [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "h-10 px-[var(--space-compact)] py-[var(--table-cell-y)] text-start align-middle text-muted-foreground",
         className,
       )}
       {...props}
@@ -166,10 +166,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
   ({ className, ...props }, ref) => (
     <td
       ref={ref}
-      className={cn(
-        "px-[var(--space-compact)] py-[var(--table-cell-y)] align-middle [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-[2px]",
-        className,
-      )}
+      className={cn("px-[var(--space-compact)] py-[var(--table-cell-y)] align-middle", className)}
       {...props}
     />
   ),

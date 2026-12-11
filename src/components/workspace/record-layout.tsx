@@ -6,7 +6,13 @@ import { cn } from "../../lib/utils";
 import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
 import { Grid } from "../ui/layout";
-import { HeaderActions, HeaderNavigation, HeaderRow } from "./header-foundation";
+import {
+  HeaderActions,
+  HeaderNavigation,
+  HeaderRow,
+  identityFallbackIcon,
+  type RecordIdentityKind,
+} from "./header-foundation";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
@@ -51,13 +57,14 @@ export function RecordHeader({
   coverFocalPoint,
   coverEditorial,
   brandAccent,
+  navigation,
 }: {
   title: string;
   titleId?: string;
   subtitle?: React.ReactNode;
   leading?: React.ReactNode;
   identity?: {
-    kind: "person" | "organization" | "site" | "program" | "class" | "deployment" | "event" | "study-group" | "course";
+    kind: RecordIdentityKind;
     imageSrc?: string;
   };
   metadata?: readonly RecordFact[];
@@ -77,6 +84,8 @@ export function RecordHeader({
   coverEditorial?: string;
   /** Optional authorized decorative sRGB accent; never applied to text, actions or statuses. */
   brandAccent?: string;
+  /** Section tabs attached to the base of a profile header. The cover then spans the full header width. */
+  navigation?: React.ReactNode;
 }) {
   const { strings } = useBrentwood();
   const titleRef = React.useRef<HTMLHeadingElement>(null);
@@ -84,6 +93,7 @@ export function RecordHeader({
   const hasCover = presentation === "profile" && !!coverImageSrc && failedCoverSrc !== coverImageSrc;
   const editorialCopy = coverEditorial?.trim();
   const editorial = presentation === "profile" && editorialCopy !== title.trim() ? editorialCopy : undefined;
+  const attached = presentation === "profile" && !!navigation;
   const personal = identity?.kind === "person";
   const institutional = identity?.kind === "organization" || identity?.kind === "site";
   const accent =
@@ -99,23 +109,35 @@ export function RecordHeader({
       data-record-kind={identity?.kind}
       className={cn(
         "@container/page-header min-w-0 border-b border-border pb-[var(--space-standard)]",
-        presentation === "profile" && "border bg-card p-[var(--space-standard)] sm:p-[var(--space-relaxed)]",
+        presentation === "profile" && "border bg-card",
+        presentation === "profile" && (attached ? "pb-0" : "p-[var(--space-standard)] sm:p-[var(--space-relaxed)]"),
         className,
       )}
     >
-      <HeaderNavigation>{breadcrumbs}</HeaderNavigation>
+      {breadcrumbs && (
+        <div
+          className={cn(
+            attached && "px-[var(--space-standard)] pt-[var(--space-standard)] sm:px-[var(--space-relaxed)]",
+          )}
+        >
+          <HeaderNavigation>{breadcrumbs}</HeaderNavigation>
+        </div>
+      )}
       {accent && (
         <div
           aria-hidden="true"
           data-record-brand-accent=""
-          className="mb-[var(--space-compact)] h-1 w-full"
+          className={cn("h-1 w-full", !attached && "mb-[var(--space-compact)]")}
           style={{ backgroundColor: accent }}
         />
       )}
       {hasCover && (
         <div
           data-record-cover=""
-          className="mb-[var(--space-standard)] grid min-w-0 overflow-hidden border border-border bg-muted"
+          className={cn(
+            "grid min-w-0 overflow-hidden bg-muted",
+            !attached && "mb-[var(--space-standard)] border border-border",
+          )}
         >
           <img
             key={coverImageSrc}
@@ -145,88 +167,95 @@ export function RecordHeader({
           )}
         </div>
       )}
-      <HeaderRow
-        identity={
-          (identity || leading) && (
-            <div
-              className={cn("shrink-0", hasCover && !editorial && identity && "relative -mt-[var(--space-section)]")}
-              data-record-identity=""
-            >
-              {identity ? (
-                <Avatar
-                  name={title}
-                  photoSrc={identity.imageSrc}
-                  size={presentation === "profile" && (personal || institutional) ? "record" : "profile"}
-                  shape={personal ? "circle" : "square"}
-                  fallbackIcon={
-                    identity.kind === "person"
-                      ? undefined
-                      : identity.kind === "deployment"
-                        ? "program"
-                        : identity.kind === "event"
-                          ? "calendar"
-                          : identity.kind === "study-group"
-                            ? "people"
-                            : identity.kind === "course"
-                              ? "class"
-                              : identity.kind
-                  }
-                  photoFit={institutional ? "contain" : "cover"}
-                />
-              ) : (
-                leading
-              )}
-            </div>
-          )
-        }
-        actions={<HeaderActions label={strings.records.actions}>{actions}</HeaderActions>}
-      >
-        <PageTitle
-          ref={titleRef}
-          id={titleId}
-          data-variant="record"
-          data-arrival-focus={focusOnMount ? "" : undefined}
-          tabIndex={focusOnMount ? -1 : undefined}
+      <div className={cn(attached && "p-[var(--space-standard)] sm:px-[var(--space-relaxed)]")}>
+        <HeaderRow
+          identity={
+            (identity || leading) && (
+              <div
+                className={cn(
+                  "shrink-0",
+                  hasCover && !editorial && identity && "relative",
+                  hasCover &&
+                    !editorial &&
+                    identity &&
+                    (attached
+                      ? "mt-[calc(-1*(var(--space-section)+var(--space-standard)))]"
+                      : "-mt-[var(--space-section)]"),
+                )}
+                data-record-identity=""
+              >
+                {identity ? (
+                  <Avatar
+                    name={title}
+                    photoSrc={identity.imageSrc}
+                    size={presentation === "profile" && (personal || institutional) ? "record" : "profile"}
+                    shape={personal ? "circle" : "square"}
+                    fallbackIcon={identityFallbackIcon(identity.kind)}
+                    photoFit={institutional ? "contain" : "cover"}
+                  />
+                ) : (
+                  leading
+                )}
+              </div>
+            )
+          }
+          actions={<HeaderActions label={strings.records.actions}>{actions}</HeaderActions>}
         >
-          {title}
-        </PageTitle>
-        {subtitle && (
-          <Typography as="div" tone="muted" className="mt-[var(--space-compact)]">
-            {subtitle}
-          </Typography>
-        )}
-        {!hasCover && editorial && (
-          <Typography as="div" variant="reading" className="mt-[var(--space-compact)] wrap-break-word">
-            {editorial}
-          </Typography>
-        )}
-        {status && (
-          <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">
-            {status}
+          <PageTitle
+            ref={titleRef}
+            id={titleId}
+            data-variant="record"
+            data-arrival-focus={focusOnMount ? "" : undefined}
+            tabIndex={focusOnMount ? -1 : undefined}
+          >
+            {title}
+          </PageTitle>
+          {subtitle && (
+            <Typography as="div" tone="muted" className="mt-[var(--space-compact)]">
+              {subtitle}
+            </Typography>
+          )}
+          {!hasCover && editorial && (
+            <Typography as="div" variant="reading" className="mt-[var(--space-compact)] wrap-break-word">
+              {editorial}
+            </Typography>
+          )}
+          {status && (
+            <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">
+              {status}
+            </div>
+          )}
+          {!!metadata?.length && (
+            <dl className="mt-[var(--space-standard)] flex min-w-0 flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
+              {metadata.map((fact, index) => (
+                <div key={fact.id ?? index} className="min-w-0">
+                  <dt className="v7-type" data-type="caption" data-tone="muted">
+                    {fact.label}
+                  </dt>
+                  <dd className="v7-type mt-0.5 wrap-break-word" data-type="body">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </HeaderRow>
+        {!!summary?.length && (
+          <div className="mt-[var(--space-standard)] sm:mt-[var(--space-relaxed)]">
+            <CardCollection arrangement="fill" size="sm" label="Profile summary">
+              {summary.map((metric) => (
+                <OperationalMetricCard key={metric.id} label={metric.label} value={metric.value} hint={metric.detail} />
+              ))}
+            </CardCollection>
           </div>
         )}
-        {!!metadata?.length && (
-          <dl className="mt-[var(--space-standard)] flex min-w-0 flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
-            {metadata.map((fact, index) => (
-              <div key={fact.id ?? index} className="min-w-0">
-                <dt className="v7-type" data-type="caption" data-tone="muted">
-                  {fact.label}
-                </dt>
-                <dd className="v7-type mt-0.5 wrap-break-word" data-type="body">
-                  {fact.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </HeaderRow>
-      {!!summary?.length && (
-        <div className="mt-[var(--space-standard)] sm:mt-[var(--space-relaxed)]">
-          <CardCollection arrangement="fill" size="sm" label="Profile summary">
-            {summary.map((metric) => (
-              <OperationalMetricCard key={metric.id} label={metric.label} value={metric.value} hint={metric.detail} />
-            ))}
-          </CardCollection>
+      </div>
+      {attached && (
+        <div
+          data-record-navigation=""
+          className="border-t border-border px-[var(--space-compact)] sm:px-[var(--space-standard)]"
+        >
+          {navigation}
         </div>
       )}
     </header>
@@ -360,6 +389,10 @@ type EntityCardBaseProps = {
   coverImageSrc?: string;
   mediaAspect?: "wide" | "banner";
   coverImageFit?: "cover" | "contain";
+  /** Image-space percentages that stay in view when the image is cropped, such as a face. */
+  coverFocalPoint?: { x: number; y: number };
+  /** A quiet icon that keeps the media area when this card has no image but its neighbors do. */
+  coverFallback?: React.ReactNode;
   /** Entity-specific visual artwork, independent of the surrounding card chrome. */
   visual?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
@@ -392,7 +425,7 @@ export function EntityCard(props: EntityCardProps) {
     shape === "square" && "aspect-square",
     navigable && "group hover:border-primary v7-focus-boundary",
   );
-  const media = props.coverImageSrc || props.visual;
+  const media = props.coverImageSrc || props.visual || props.coverFallback;
   const body = (
     <>
       {media && (
@@ -404,6 +437,11 @@ export function EntityCard(props: EntityCardProps) {
             <img
               src={props.coverImageSrc}
               alt=""
+              style={
+                props.coverFocalPoint && {
+                  objectPosition: `${props.coverFocalPoint.x}% ${props.coverFocalPoint.y}%`,
+                }
+              }
               className={cn(
                 "block w-full",
                 props.mediaAspect === "banner" ? "aspect-[3/1]" : "aspect-video",
@@ -412,6 +450,17 @@ export function EntityCard(props: EntityCardProps) {
             />
           )}
           {props.visual && <div className="flex justify-center p-3">{props.visual}</div>}
+          {!props.coverImageSrc && !props.visual && (
+            <div
+              aria-hidden="true"
+              className={cn(
+                "flex items-center justify-center text-muted-foreground",
+                props.mediaAspect === "banner" ? "aspect-[3/1]" : "aspect-video",
+              )}
+            >
+              {props.coverFallback}
+            </div>
+          )}
         </div>
       )}
       <div className={cn("flex min-w-0 flex-1 flex-col", spacing)}>

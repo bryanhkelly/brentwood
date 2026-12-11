@@ -7,9 +7,10 @@ import { FilterBar } from "./filter-bar";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { EntityIdentity } from "./record-list";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { OperationalMetricCard } from "./metric-card-layout";
-import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
+import { StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type RegistrarApplication = {
   id: string;
@@ -114,6 +115,7 @@ export function RegistrarDashboardPage({
                     caption={rows.length + " matching applications"}
                     rows={rows}
                     rowKey={(row) => row.id}
+                    rowLabel={(row) => row.name}
                     sort={sort}
                     onSort={onSort}
                     columns={[
@@ -122,15 +124,7 @@ export function RegistrarDashboardPage({
                         title: "Applicant",
                         sortable: true,
                         render: (row) => (
-                          <Inline wrap={false}>
-                            <Avatar name={row.name} photoSrc={row.photoSrc} />
-                            <Stack gap="none">
-                              <Typography weight="strong">{row.name}</Typography>
-                              <Typography variant="caption" tone="muted">
-                                {row.id}
-                              </Typography>
-                            </Stack>
-                          </Inline>
+                          <EntityIdentity name={row.name} kind="person" imageSrc={row.photoSrc} detail={row.id} />
                         ),
                       },
                       { id: "program", title: "Program", sortable: true, render: (row) => row.program },
@@ -146,7 +140,7 @@ export function RegistrarDashboardPage({
                         ? [
                             {
                               id: "open",
-                              label: (row) => "Open " + row.name,
+                              label: "Open",
                               allowed: (row) => row.openAllowed,
                               onClick: (row) => onOpen(row.id),
                             },

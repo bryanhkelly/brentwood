@@ -285,7 +285,7 @@ export const DetailInteractive: Story = {
     await expect(canvas.getByRole("link", { name: /Source credibility guide/ })).toBeVisible();
     await expect(canvas.queryByRole("textbox", { name: "Search work" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("textbox", { name: "Your response" }));
+    await userEvent.click(await canvas.findByRole("textbox", { name: "Your response" }));
     document.execCommand("insertText", false, "I compared both sources.");
     await expect(await canvas.findByText("In progress", { exact: true })).toBeVisible();
     await expect(canvas.getByText("All changes saved")).toBeVisible();
