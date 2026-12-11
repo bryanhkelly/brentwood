@@ -186,15 +186,15 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
     await dialog.getByRole("button",{name:"Save changes"}).click();
     await dialog.waitFor({state:"hidden"});
     await page.getByRole("status").filter({hasText:"Example program saved."}).waitFor();
-    await page.getByRole("cell",{name:"Digital literacy",exact:true}).waitFor();
+    await page.getByRole("rowheader",{name:"Digital literacy",exact:true}).waitFor();
     await page.getByRole("button",{name:"Edit Digital literacy"}).click();
     await dialog.waitFor();await page.keyboard.press("Escape");
     await dialog.waitFor({state:"hidden"});
     await page.waitForFunction(()=>document.activeElement?.textContent==="Edit Digital literacy");
     await page.getByRole("button",{name:/Switch site: North site/}).click();
     await page.getByRole("dialog",{name:"Switch site"}).getByRole("button",{name:"West site"}).click();
-    await page.getByRole("cell",{name:"Career exploration",exact:true}).waitFor();
-    if(await page.getByRole("cell",{name:"Digital literacy",exact:true}).count())throw Error("Prior-site record remains visible");
+    await page.getByRole("rowheader",{name:"Career exploration",exact:true}).waitFor();
+    if(await page.getByRole("rowheader",{name:"Digital literacy",exact:true}).count())throw Error("Prior-site record remains visible");
     if(width<1024)await page.getByRole("button",{name:"Open navigation"}).click();
     await page.getByRole("link",{name:"Schedule",exact:true}).click();
     await page.getByRole("main",{name:"Schedule"}).waitFor();
@@ -203,7 +203,7 @@ console.log("Installed package: public exports, SSR rendering, compiled styleshe
     await page.goBack();
     await main.waitFor();
     await page.waitForFunction(()=>document.activeElement===document.querySelector("main")&&document.querySelectorAll("main").length===1&&document.querySelectorAll("h1").length===1);
-    await page.getByRole("cell",{name:"Career exploration",exact:true}).waitFor();
+    await page.getByRole("rowheader",{name:"Career exploration",exact:true}).waitFor();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     if(overflow>1||errors.length)throw Error("Consumer browser defects at "+width+": "+JSON.stringify({overflow,errors}));
     // Browser CSS text-resize probe; not a claim of native browser zoom equivalence.

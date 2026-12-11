@@ -59,7 +59,11 @@ export type PatternStrings = {
     columnRecord: string;
     columnResult: string;
     bulkActions: (label: string) => string;
+    /** @deprecated Not displayed. Selection is one checkbox named by selectPage. */
+    deselectPage: string;
     selectPage: string;
+    /** @deprecated Not displayed. Selection is one checkbox named by selectRow. */
+    deselectRow: (key: string) => string;
     selectRow: (name: string) => string;
     rowActions: (name: string) => string;
     scrollArea: (label: string) => string;
@@ -705,12 +709,14 @@ export const defaultPatternStrings: PatternStrings = {
     columnRecord: "Record",
     columnResult: "Result",
     bulkActions: (label: string) => `${label} bulk actions`,
+    deselectPage: "Deselect page",
     selectPage: "Select all on this page",
+    deselectRow: (key) => "Deselect " + key,
     selectRow: (name) => "Select " + name,
     rowActions: (name) => "Actions for " + name,
     scrollArea: (label) => label + " scroll area",
     sortByMultiple: "Multi-column sort",
-    sortAdditiveHint: "Hold Shift to add this sort criterion",
+    sortAdditiveHint: "Hold Shift to add this sort",
   },
   records: {
     queue: "Records in queue",
@@ -737,7 +743,7 @@ export const defaultPatternStrings: PatternStrings = {
     share: "Share",
     shareEntity: (name) => "Share " + name,
     pinnedActions: (name) => name + " actions",
-    sectionCards: (title) => `${title} cards`,
+    sectionCards: (title) => title + " cards",
   },
   studio: {
     sections: "Editor sections",

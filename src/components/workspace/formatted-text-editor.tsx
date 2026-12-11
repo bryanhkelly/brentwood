@@ -1,7 +1,28 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Bold, Italic, Link2, List, ListOrdered, Redo2, Underline, Undo2 } from "lucide-react";
 import { contentKey, readContent, writeContent } from "./formatted-text-dom";
-import type { FormattedTextControls, FormattedTextStrings, FormattedTextFieldProps } from "./formatted-text-field";
+import type { Button } from "../ui/button";
+import type { Field } from "../ui/field";
+import type { Input } from "../ui/input";
+import type { Inline } from "../ui/layout";
+import type { useBrentwood } from "../ui/provider";
+import type { Select } from "../ui/select";
+import type { Toolbar } from "../ui/toolbar";
+import type { cn } from "../../lib/utils";
+import type { safeLink } from "./rich-content-model";
+import type { FormattedTextFieldProps } from "./formatted-text-field";
+
+type FormattedTextControls = {
+  Button: typeof Button;
+  Field: typeof Field;
+  Input: typeof Input;
+  Inline: typeof Inline;
+  Select: typeof Select;
+  Toolbar: typeof Toolbar;
+  cn: typeof cn;
+  safeLink: typeof safeLink;
+};
+type FormattedTextStrings = ReturnType<typeof useBrentwood>["strings"];
 
 type Formatting = { bold: boolean; italic: boolean; underline: boolean; list: string; heading: boolean; link: boolean };
 const noFormatting: Formatting = {

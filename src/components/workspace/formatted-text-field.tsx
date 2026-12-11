@@ -27,8 +27,6 @@ export type FormattedTextFieldProps = {
 const loadEditor = () => import("./formatted-text-editor");
 // Passed in, not imported by the lazy module, so shared code is not split into extra chunks (see rich-content.tsx).
 const controls = { Button, Field, Input, Inline, Select, Toolbar, cn, safeLink };
-export type FormattedTextControls = typeof controls;
-export type FormattedTextStrings = ReturnType<typeof useBrentwood>["strings"];
 
 /**
  * Formatted writing in one continuous field: paragraphs, headings, lists, links and emphasis.

@@ -16,7 +16,7 @@ LISTS-TABLES implementation. Status: candidate, not closed. Visual changes await
 
 ## Deleted
 
-- Every hand-written row in the modules above, the Radix checkbox styling in the table, `rowActionLabel`, `deselectRow`, `deselectPage`, and five copies of the window-state type.
+- Every hand-written row in the modules above, the Radix checkbox styling in the table, `rowActionLabel`, and five copies of the window-state type.
 
 ## Left to their owners
 

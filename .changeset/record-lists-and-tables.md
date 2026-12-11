@@ -13,5 +13,5 @@ One row for lists and one table for records.
 **Breaking**
 
 - `DirectoryTable`: rename `rowActionLabel` to `rowLabel`. It now names the row for selection and for every row action.
-- String overrides: `collection.deselectRow` and `collection.deselectPage` are removed; `selectRow` and `selectPage` name the checkbox.
+- Strings: `collection.selectRow` and `collection.selectPage` now name the checkbox. `deselectRow` and `deselectPage` are deprecated and no longer displayed.
 - The first cell of a record row has the role `rowheader`, not `cell`.

@@ -4,15 +4,10 @@ import { Typography } from "./typography";
 
 function pages(page: number, pageCount: number): (number | "gap")[] {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
-  const window = new Set([1, pageCount, page - 1, page, page + 1].filter((item) => item >= 1 && item <= pageCount));
-  const ordered = [...window].sort((a, b) => a - b);
-  const result: (number | "gap")[] = [];
-  for (const [index, item] of ordered.entries()) {
-    const previous = ordered[index - 1];
-    if (previous && item - previous > 1) result.push("gap");
-    result.push(item);
-  }
-  return result;
+  const shown = new Set([1, page - 1, page, page + 1, pageCount].filter((item) => item >= 1 && item <= pageCount));
+  return [...shown].flatMap((item, index, all) =>
+    index && item - all[index - 1]! > 1 ? ["gap" as const, item] : [item],
+  );
 }
 
 /** Page navigation for a caller-owned record window. Page numbers are 1-based. */

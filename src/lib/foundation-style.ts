@@ -10,11 +10,12 @@ const typographyUtility =
 const gapUtility = /(?:^|:)(?:gap(?:-[xy])?|space-[xy])-.*$/;
 const paddingUtility = /(?:^|:)-?p(?:[xysetblr])?-.*$/;
 const arbitraryType = /(?:^|:)\[(?:font(?:-[\w-]+)?|line-height|letter-spacing):.+\]$/;
-const arbitraryGap = /(?:^|:)\[(?:(?:row-|column-)?gap|grid-(?:row-|column-)?gap):.+\]$/;
+const arbitraryGap = /(?:^|:)\[(?:grid-)?(?:row-|column-)?gap:.+\]$/;
 const arbitraryPadding = /(?:^|:)\[padding(?:-[\w-]+)?:.+\]$/;
-const arbitraryToken = /(?:^|:)\[--(?:type-|space-|control-height-|table-cell-|layout-gap|icon-size-)[\w-]*:.+\]$/;
+const ownedToken = /^--(?:type-|space-|control-height-|table-cell-|layout-gap|icon-size-)/;
+const arbitraryToken = /(?:^|:)\[(--[\w-]+):.+\]$/;
 const sizeUtility =
-  /(?:^|:)(?:size|w|h|min-w|min-h|max-w|max-h)-.+$|(?:^|:)\[(?:(?:min-|max-)?(?:width|height)|inline-size|block-size):.+\]$/;
+  /(?:^|:)(?:size-.+|(?:min-|max-)?[wh]-.+|\[(?:min-|max-)?(?:width|height|inline-size|block-size):.+\])$/;
 
 export function normalizeFoundationUtility(token: string) {
   return token.replace(/(^|:)!/, "$1").replace(/!$/, "");
@@ -32,18 +33,18 @@ export function isFoundationPaddingUtility(utility: string) {
   return paddingUtility.test(utility) || arbitraryPadding.test(utility);
 }
 
+const ownsType = (owner: string) => /^(?:Typography|Label|PageTitle|Button)$/.test(owner);
+const ownsGap = (owner: string) => /^(?:Stack|Inline|Grid)$/.test(owner);
+
 /** Return the same conflict category for source auditing and actual component input. */
 export function foundationClassConflict(owner: string, token: string) {
   const utility = normalizeFoundationUtility(token);
-  if (arbitraryToken.test(utility)) return "local-token-definition";
-  if (
-    (owner === "Typography" || owner === "Label" || owner === "PageTitle" || owner === "Button") &&
-    isFoundationTypeUtility(utility)
-  ) {
+  if (ownedToken.test(arbitraryToken.exec(utility)?.[1] ?? "")) return "local-token-definition";
+  if (ownsType(owner) && isFoundationTypeUtility(utility)) {
     return "typography-override";
   }
   if (
-    ((owner === "Stack" || owner === "Inline" || owner === "Grid") && isFoundationGapUtility(utility)) ||
+    (ownsGap(owner) && isFoundationGapUtility(utility)) ||
     (owner === "Surface" && isFoundationPaddingUtility(utility))
   ) {
     return "canonical-spacing-override";
@@ -52,12 +53,16 @@ export function foundationClassConflict(owner: string, token: string) {
   return undefined;
 }
 
+function reject(owner: string, conflict: string): never {
+  throw new Error(owner + ": " + conflict + " is owned by the Brentwood foundation contract.");
+}
+
 /** Reject known conflicts without stripping or rewriting permitted class names. */
 export function foundationClassName(owner: FoundationStyleOwner, className: string | undefined) {
   if (className) {
     for (const token of className.split(/\s+/)) {
       if (foundationClassConflict(owner, token)) {
-        throw new Error(owner + ": class " + token + " is owned by the Brentwood foundation contract.");
+        reject(owner, "class " + token);
       }
     }
   }
@@ -66,18 +71,14 @@ export function foundationClassName(owner: FoundationStyleOwner, className: stri
 
 /** Guard only owned inline properties. Composition geometry and unrelated native styles remain available. */
 export function foundationStyle(owner: FoundationStyleOwner, style: CSSProperties | undefined) {
-  if (!style) return style;
-  for (const property of Object.keys(style)) {
-    const token = /^--(?:type-|space-|control-height-|table-cell-|layout-gap|icon-size-)/.test(property);
-    const typography =
-      (owner === "Typography" || owner === "Label" || owner === "PageTitle" || owner === "Button") &&
-      /^(?:font(?:[A-Z].*)?|lineHeight|letterSpacing)$/.test(property);
-    const gap =
-      (owner === "Stack" || owner === "Inline" || owner === "Grid") &&
-      /^(?:gap|rowGap|columnGap|gridGap|gridRowGap|gridColumnGap)$/.test(property);
-    const padding = owner === "Surface" && /^padding(?:[A-Z].*)?$/.test(property);
-    if (token || typography || gap || padding) {
-      throw new Error(owner + ": inline " + property + " is owned by the Brentwood foundation contract.");
+  for (const property of Object.keys(style ?? {})) {
+    if (
+      ownedToken.test(property) ||
+      (ownsType(owner) && /^(?:font|lineHeight|letterSpacing)/.test(property)) ||
+      (ownsGap(owner) && /^\w*gap$/i.test(property)) ||
+      (owner === "Surface" && /^padding/.test(property))
+    ) {
+      reject(owner, "inline " + property);
     }
   }
   return style;
