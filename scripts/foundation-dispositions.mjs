@@ -34,7 +34,7 @@ export const FAMILY_OWNERS = [
   [/dashboard-layout|dashboard-widgets|master-detail|studio-layout|guided-setup-shell/, "PHYSICAL-LAYOUT"],
   [/button|toolbar|segmented|dashboard-actions/, "ACTIONS"],
   [
-    /field|input|select|combobox|choice|date-range|textarea|label|form-error|unsaved-changes|account-settings|profile/,
+    /field|formatted-text|input|select|combobox|choice|date-range|textarea|label|form-error|unsaved-changes|account-settings|profile/,
     "FORMS",
   ],
   [/ui\/(?:layout|typography|product-icon)\./, "FOUNDATIONS"],

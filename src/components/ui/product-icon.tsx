@@ -55,6 +55,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { foundationClassName } from "../../lib/foundation-style";
 
 /** One product vocabulary, independent of labels, routes, permissions and status. */
 const productIcons = {
@@ -133,6 +134,7 @@ export function ProductIcon({
 }: {
   name: ProductIconName;
   size?: ProductIconSize;
+  /** Composition only (color, visibility, rotation). Size comes from the canonical icon-size tokens. */
   className?: string;
 }) {
   const Icon = productIcons[name];
@@ -146,7 +148,7 @@ export function ProductIcon({
         "shrink-0",
         sizeClasses[size],
         (name === "back" || name === "forward") && "rtl:-scale-x-100",
-        className,
+        foundationClassName("ProductIcon", className),
       )}
     />
   );

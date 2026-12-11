@@ -315,31 +315,37 @@ test("foundation enforcement covers important, custom size, arbitrary and tokeni
   assert.deepEqual(values("local-token-definition"), ["[--type-label-size:2rem]"]);
 });
 
-test("canonical typography and layout consumers cannot override their presentation contracts", () => {
+test("canonical typography, layout, icon and color consumers cannot override their presentation contracts", () => {
   // Library components and the reference application, which demonstrates consumer use.
+  const gated = [
+    "typography-override",
+    "canonical-spacing-override",
+    "canonical-icon-size-override",
+    "local-token-definition",
+    "literal-color",
+  ];
   const violations = [];
-  for (const root of [new URL("../src/components/", import.meta.url), new URL("../apps/reference/", import.meta.url)]) {
-    for (const entry of readdirSync(root, { recursive: true })) {
-      const path = entry.replaceAll("\\", "/");
-      if (
-        !path.endsWith(".tsx") ||
-        /\.(?:stories|test)\.tsx$/.test(path) ||
-        /(?:^|\/)(?:node_modules|dist)\//.test(path)
-      )
+  for (const scope of ["src/components/", "apps/reference/"]) {
+    for (const entry of readdirSync(new URL("../" + scope, import.meta.url), { recursive: true })) {
+      const path = scope + String(entry).replaceAll("\\", "/");
+      if (!path.endsWith(".tsx") || /\.(?:stories|test)\.tsx$/.test(path) || /\/(?:node_modules|dist)\//.test(path)) {
         continue;
-      const source = readFileSync(new URL(path, root), "utf8");
+      }
+      const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
       for (const finding of auditFoundationSource(source, path)) {
-        if (
-          ["typography-override", "canonical-spacing-override", "local-token-definition", "literal-color"].includes(
-            finding.kind,
-          )
-        ) {
-          violations.push(path + ":" + finding.line + " " + finding.value);
-        }
+        if (gated.includes(finding.kind)) violations.push(path + ":" + finding.line + " " + finding.value);
       }
     }
   }
-  assert.deepEqual(violations, [], "Use canonical typography, spacing, color and token contracts");
+  assert.deepEqual(violations, [], "Use canonical typography, spacing, icon size, color and token contracts");
+});
+
+test("named colors in SVG color attributes are literal colors", () => {
+  const findings = auditFoundationSource('<svg><rect stroke="white" fill="none" /><p title="white" /></svg>;');
+  assert.deepEqual(
+    findings.filter((finding) => finding.kind === "literal-color").map((finding) => finding.value),
+    ["white"],
+  );
 });
 
 test("canonical caption weight is independent of a parent emphasis", () => {

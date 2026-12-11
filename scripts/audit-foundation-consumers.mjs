@@ -298,9 +298,16 @@ export function auditFoundationSource(source, file = "fixture.tsx") {
         }
       }
     }
+    // A named color in an SVG color attribute (stroke="white") bypasses tokens like a hex value.
+    const namedColorAttribute =
+      ts.isStringLiteral(node) &&
+      ts.isJsxAttribute(node.parent) &&
+      /^(?:fill|stroke|color|stopColor|floodColor|lightingColor)$/.test(node.parent.name.getText(ast)) &&
+      /^(?:white|black)$/i.test(node.text.trim());
     if (
-      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
-      literalColorValue.test(node.text.trim())
+      ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+        literalColorValue.test(node.text.trim())) ||
+      namedColorAttribute
     ) {
       const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
       findings.push({

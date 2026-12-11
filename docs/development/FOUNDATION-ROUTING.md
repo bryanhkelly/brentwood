@@ -22,8 +22,8 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | COMMUNICATIONS       | 42                   | 0                            |
 | DISCOVERY            | 1                    | 0                            |
 | ENFORCEMENT          | 228                  | 0                            |
-| FORMS                | 15                   | 21                           |
-| FOUNDATIONS          | 0                    | 6                            |
+| FORMS                | 17                   | 21                           |
+| FOUNDATIONS          | 0                    | 4                            |
 | HEADERS              | 21                   | 0                            |
 | INTELLIGENCE         | 127                  | 0                            |
 | LISTS-TABLES         | 27                   | 5                            |
@@ -35,6 +35,5 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | QUESTIONNAIRE        | 6                    | 0                            |
 | REFERENCE-ACCEPTANCE | 9                    | 7                            |
 | STATUS               | 10                   | 2                            |
-| undefined            | 0                    | 0                            |
 
 <!-- foundation-routing:end -->
