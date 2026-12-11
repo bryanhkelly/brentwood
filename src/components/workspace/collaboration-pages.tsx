@@ -58,7 +58,6 @@ export type CollaborationDirectoryPageProps = {
 const views = {
   events: {
     title: "Interest events",
-
     date: "Date and time",
     person: "Organizer",
     context: "Location",
@@ -68,7 +67,6 @@ const views = {
   },
   groups: {
     title: "Study groups",
-
     date: "Next session",
     person: "Facilitator",
     context: "Subject",
@@ -78,7 +76,6 @@ const views = {
   },
   conferences: {
     title: "Parent-teacher conferences",
-
     date: "Scheduled time",
     person: "Participant",
     context: "Learner / Class",

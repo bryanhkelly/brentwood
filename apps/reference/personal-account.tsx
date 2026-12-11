@@ -458,7 +458,6 @@ export function AccountExperience({
     const personalLearner = ["adult", "olderAdult", "teaching"].includes(persona);
     return (
       <PersonProfilePage
-        eyebrow="My account"
         alignment="center"
         breadcrumbs={
           <AccountPageNavigation overviewHref={"#" + routes.account.path} workspaceHref={"#" + returnPath} />

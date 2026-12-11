@@ -264,7 +264,6 @@ export function LearnerRecordsPage({
   state,
   recordHref,
   person,
-  family,
   summary,
   navigation,
   filters,

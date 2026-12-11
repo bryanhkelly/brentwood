@@ -17,6 +17,7 @@ export type ProfileBrand = {
   imageSrc?: string;
   coverImageSrc?: string;
   coverImageFit?: "cover" | "contain";
+  brandAccent?: string;
   about?: string;
   welcomeMessage?: string;
   revision?: number;
@@ -25,7 +26,7 @@ export type ProfileBrand = {
 /** This reference app has one mutable website publication, owned by the center site.
  * Never assign it to another site or institution based on editable display text. */
 export function siteProfileBrand(id: string, website?: WebsiteSnapshot): ProfileBrand {
-  if (id === "shcu-reference-site") return { coverImageSrc: exampleShcuCover };
+  if (id === "shcu-reference-site") return { coverImageSrc: exampleShcuCover, brandAccent: "#18364b" };
   if (
     id !== "community-learning-center" ||
     !website ||
@@ -53,7 +54,7 @@ export function siteProfileBrand(id: string, website?: WebsiteSnapshot): Profile
 
 /** SHCU imagery is explicitly fictional; the center publication is not its brand. */
 export function institutionProfileBrand(id: string): ProfileBrand {
-  return id === "shcu" ? { imageSrc: exampleShcuMark, coverImageSrc: exampleShcuCover } : {};
+  return id === "shcu" ? { imageSrc: exampleShcuMark, coverImageSrc: exampleShcuCover, brandAccent: "#18364b" } : {};
 }
 
 export function offeringProfileBrand(
@@ -73,6 +74,7 @@ export function offeringProfileBrand(
         : undefined,
     coverImageSrc: institution.coverImageSrc ?? site.coverImageSrc,
     coverImageFit: institution.coverImageSrc ? ("cover" as const) : site.coverImageFit,
+    brandAccent: institution.brandAccent ?? site.brandAccent,
   };
 }
 

@@ -558,12 +558,12 @@ export function PublicLearningDetails({
           header={
             <RecordHeader
               title={offering.title}
-              eyebrow="Community learning / Class"
               identity={{ kind: "class", imageSrc: brand.imageSrc }}
               presentation="profile"
               breadcrumbs={onReturn && <BackNavigation onBack={onReturn} />}
               coverImageSrc={brand.coverImageSrc}
               coverImageFit={brand.coverImageFit}
+              brandAccent={brand.brandAccent}
               coverEditorial={editorial?.headline}
               actions={actions ?? <ShareLearning id={offering.id} />}
               subtitle={
@@ -1000,7 +1000,7 @@ export function PublicInstitutionProfile({
       <RecordLayout
         header={
           <RecordHeader
-            eyebrow={site ? "Community learning / Site" : "Community learning / Institution"}
+
             title={site?.name ?? institution.name}
             subtitle={
               site ? (
@@ -1110,7 +1110,6 @@ export function PublicCommunityRelatedProfile({
     ];
     return (
       <PersonProfilePage
-        eyebrow="Community learning / Faculty"
         state={{
           kind: "ready",
           profile: {
@@ -1184,6 +1183,7 @@ export function PublicCommunityRelatedProfile({
           subtitle: "Community learning program",
           description: program.description,
           coverImageSrc: brand.coverImageSrc,
+          brandAccent: brand.brandAccent,
           headerMetadata: [
             {
               label: "Provided by",
@@ -1262,7 +1262,6 @@ export function PublicEventDetails({
           header={
             <RecordHeader
               title={event.title}
-              eyebrow="Community / Event"
               presentation="profile"
               identity={{ kind: "event" }}
               breadcrumbs={<BackNavigation onBack={onReturn} />}

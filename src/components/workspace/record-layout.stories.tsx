@@ -35,7 +35,6 @@ export const SchoolSiteDirectory: Story = {
   render: () => (
     <PageFrame width="wide">
       <RecordHeader
-        eyebrow="Network / Sites"
         title="Your school sites"
         subtitle="Choose a site to view current authorized operations and programs."
       />
@@ -96,7 +95,7 @@ export const ApplicantRecord: Story = {
       <RecordLayout
         header={
           <RecordHeader
-            eyebrow="Admissions / APP-2026-1042"
+            metadata={[{ label: "Application", value: "APP-2026-1042" }]}
             title="Avery Kelly"
             focusOnMount
             subtitle="Valor Academy · Grade 9 · Application submitted October 29"
@@ -170,10 +169,9 @@ export const ApplicantRecord: Story = {
   ),
   play: async ({ canvas }) => {
     const heading = canvas.getByRole("heading", { name: "Avery Kelly" });
-    const eyebrow = canvas.getByText("Admissions / APP-2026-1042");
     const portrait = canvas.getByRole("img", { name: "Avery Kelly: no profile photo" });
-    // Redundant record context is accessible, but must not consume visible header space.
-    await expect(eyebrow).toHaveClass("sr-only");
+    await expect(canvas.getByText("APP-2026-1042")).toBeVisible();
+    await expect(canvas.queryByText("Admissions / APP-2026-1042")).not.toBeInTheDocument();
     const subtitle = canvas.getByText("Valor Academy · Grade 9 · Application submitted October 29");
     const edge = getComputedStyle(heading).direction === "rtl" ? "right" : "left";
     await expect(Math.abs(heading.getBoundingClientRect()[edge] - subtitle.getBoundingClientRect()[edge])).toBeLessThan(
@@ -264,7 +262,6 @@ export const IdentityHeaderFamily: Story = {
   render: () => (
     <main className="space-y-8 bg-background p-4 sm:p-8">
       <RecordHeader
-        eyebrow="People"
         title="Jordan Williams"
         subtitle="Instructor · Central Learning Center"
         identity={{ kind: "person", imageSrc: examplePortrait }}
@@ -273,27 +270,24 @@ export const IdentityHeaderFamily: Story = {
         actions={<Button>Schedule meeting</Button>}
       />
       <RecordHeader
-        eyebrow="Learning / Class"
         title="AI & Digital Skills"
         subtitle="Four-session community learning program"
         identity={{ kind: "class", imageSrc: exampleClassArtwork }}
         status={<StatusBadge>Scheduled</StatusBadge>}
       />
       <RecordHeader
-        eyebrow="Organizations"
         title="Central Community Learning"
         subtitle="Community learning network"
         identity={{ kind: "organization", imageSrc: exampleOrganizationMark }}
       />
       <RecordHeader
-        eyebrow="Sites"
         title="North Learning Center"
         subtitle="Physical learning site · Pacific time"
         identity={{ kind: "site", imageSrc: exampleSiteArtwork }}
       />
-      <RecordHeader eyebrow="Programs" title="Digital skills" identity={{ kind: "program" }} />
-      <RecordHeader eyebrow="Events" title="Community open house" identity={{ kind: "event" }} />
-      <RecordHeader eyebrow="Study groups" title="Digital skills study circle" identity={{ kind: "study-group" }} />
+      <RecordHeader title="Digital skills" identity={{ kind: "program" }} />
+      <RecordHeader title="Community open house" identity={{ kind: "event" }} />
+      <RecordHeader title="Digital skills study circle" identity={{ kind: "study-group" }} />
     </main>
   ),
   play: async ({ canvasElement }) => {
