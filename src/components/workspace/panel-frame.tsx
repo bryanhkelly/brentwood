@@ -40,12 +40,7 @@ export function PanelFrame({
         className,
       )}
     >
-      <header
-        className={cn(
-          "flex min-w-0 flex-wrap items-center justify-between gap-[var(--space-compact)] border-b border-border/70 p-[var(--space-standard)] sm:gap-[var(--space-standard)]",
-          !dashboard && "sm:py-[var(--space-relaxed)]",
-        )}
-      >
+      <header className="flex min-w-0 flex-wrap items-center justify-between gap-[var(--space-compact)] border-b border-border/70 p-[var(--space-standard)] sm:gap-[var(--space-standard)]">
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <Typography
             as={Heading}
