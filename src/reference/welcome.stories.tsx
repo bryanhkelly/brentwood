@@ -26,7 +26,6 @@ function WelcomePage() {
     <PageFrame width="reading" aria-labelledby="brentwood-welcome-title">
       <PageHeader
         titleId="brentwood-welcome-title"
-        eyebrow="Start here"
         title="Brentwood Design System V1"
         subtitle="The design foundation for Becomuna. Explore the canonical components, interaction patterns and reference experiences in one place."
       />

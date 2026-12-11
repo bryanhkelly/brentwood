@@ -54,7 +54,6 @@ function ResourceExample() {
       <PageHeader
         titleId="resources-title"
         title="Learning resources"
-        eyebrow="Example resource library"
         subtitle="Find and preview supplied learning materials."
       />
       <Stack gap="relaxed">

@@ -9,7 +9,6 @@ export const GettingStarted: Story = {
       <PageHeader
         titleId="guide-title"
         title="Build with Brentwood"
-        eyebrow="Developer resources"
         subtitle="Choose a composition, reuse the public components and keep business state in the owning feature."
       />
       <Stack gap="relaxed" className="mt-6">

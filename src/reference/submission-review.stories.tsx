@@ -52,7 +52,6 @@ function ReviewExample() {
       <PageHeader
         titleId="review-title"
         title="Review submitted work"
-        eyebrow="Example instructor workspace"
         subtitle="Digital skills · Alex Morgan"
         actions={
           <StatusBadge tone={released ? "success" : "neutral"}>

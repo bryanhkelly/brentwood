@@ -43,7 +43,6 @@ function Example() {
       <PageHeader
         titleId="distribution-title"
         title="Distribute a program update"
-        eyebrow="Example communications"
         subtitle="Choose eligible recipients, compose a message and confirm the intended distribution."
       />
       <Stack gap="relaxed" className="mt-6">

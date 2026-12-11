@@ -91,7 +91,6 @@ function ScheduleExample() {
       <PageHeader
         titleId="schedule-title"
         title="Schedule"
-        eyebrow="Example operations"
         subtitle="View class sessions, conferences and community events. All times Pacific."
       />
       <Stack gap="relaxed" className="mt-6">

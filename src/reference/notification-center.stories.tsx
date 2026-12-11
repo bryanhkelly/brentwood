@@ -36,7 +36,6 @@ function Example() {
       <PageHeader
         titleId="notice-title"
         title="Notifications"
-        eyebrow="Example communications"
         subtitle="Review updates and manage your activity feed."
       />
       <Stack className="mt-6">

@@ -40,7 +40,6 @@ function AssessmentExample() {
       <PageHeader
         titleId="assessment-title"
         title="Information evaluation"
-        eyebrow="Example assessment"
         subtitle="Digital information skills · Knowledge check"
         actions={
           <StatusBadge tone={submitted ? "success" : "neutral"}>{submitted ? "Submitted" : "In progress"}</StatusBadge>

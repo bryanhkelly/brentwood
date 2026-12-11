@@ -42,7 +42,6 @@ function Appointment() {
     <PageFrame width="reading" aria-labelledby="appointment-title">
       <PageHeader
         titleId="appointment-title"
-        eyebrow="Example family scheduling"
         title="Choose a conference time"
         subtitle="Select an available appointment with your instructor. All times Pacific."
       />

@@ -90,7 +90,6 @@ function CalendarExample({ initialView = "month" }: { initialView?: "month" | "w
       <PageHeader
         titleId="calendar-title"
         title="Learning calendar"
-        eyebrow="Example scheduling"
         subtitle="Month, week and daily agenda. All event times Pacific."
       />
       <Stack gap="relaxed" className="mt-6">

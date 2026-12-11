@@ -80,7 +80,6 @@ function ConversationExample() {
       <PageHeader
         titleId="conversation-title"
         title="Messages"
-        eyebrow="Example communications"
         subtitle="Review conversations and compose a message. No real message is transmitted."
       />
       <MasterDetailWorkspace

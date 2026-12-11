@@ -66,7 +66,6 @@ function Configuration() {
       <PageHeader
         titleId="setup-title"
         title="Configure a learning program"
-        eyebrow="Example setup"
         subtitle="Define a program, select a delivery format and review the draft."
       />
       <Stack gap="relaxed" className="mt-6">

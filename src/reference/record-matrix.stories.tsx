@@ -71,7 +71,6 @@ function MatrixExample({ attendance = false }: { attendance?: boolean }) {
       <PageHeader
         titleId="matrix-title"
         title={title}
-        eyebrow="Example class operations"
         subtitle={
           attendance
             ? "Record attendance for each class meeting."

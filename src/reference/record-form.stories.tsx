@@ -35,7 +35,6 @@ function RecordForm() {
     <PageFrame width="reading" aria-labelledby="record-form-title">
       <PageHeader
         titleId="record-form-title"
-        eyebrow="Example configuration"
         title="Edit program information"
         subtitle="Update the name and description of this example record."
       />
