@@ -190,16 +190,11 @@ export const Interactive: Story = {
     await expect(within(earned as HTMLElement).queryByText("Confirmed", { exact: true })).not.toBeInTheDocument();
     const others = within(canvas.getByRole("region", { name: "Other classes" }));
     await expect(others.getByText("Develop a solution")).toBeVisible();
-    await expect(others.getByRole("progressbar", { name: "Creative problem solving progress" })).toHaveAttribute(
-      "aria-valuenow",
-      "1",
-    );
+    await expect(others.getByText("1 of 3 lessons completed")).toBeVisible();
+    await expect(others.queryByRole("progressbar")).not.toBeInTheDocument();
     await expect(others.queryByText("Creative problem solving progress")).not.toBeInTheDocument();
     await expect(others.queryByText("Digital information skills", { exact: true })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("progressbar", { name: "Applied AI progress" })).toHaveAttribute(
-      "aria-valuenow",
-      "3",
-    );
+    await expect(canvas.getByText("One required activity remaining. Review and issuance required.")).toBeVisible();
     await expect(canvas.getByText("Badge · not issued")).toBeVisible();
     const momentum = within(canvas.getByRole("region", { name: "Learning momentum" }));
     await expect(momentum.getByRole("heading", { name: "Next milestones" })).toBeVisible();
@@ -208,20 +203,15 @@ export const Interactive: Story = {
       "href",
       "#classes",
     );
-    const hero = within(canvas.getByRole("region", { name: /^Digital information skills$/ }));
-    await expect(hero.getByRole("heading", { name: "Digital information skills", level: 2 })).toBeVisible();
+    const hero = within(canvas.getByRole("region", { name: /^Evaluate information sources$/ }));
+    await expect(hero.getByRole("heading", { name: "Evaluate information sources", level: 2 })).toBeVisible();
     await expect(hero.getByText("Community Learning Network · Independent learning")).toBeVisible();
     await expect(hero.getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");
-    await expect(hero.getByRole("heading", { name: "Your instructor" })).toBeVisible();
     await expect(canvasElement.querySelector("[data-learner-resume-hero] img")).toHaveAttribute("src", examplePortrait);
-    await expect(hero.getByText("Evaluate information sources")).toBeVisible();
     await expect(hero.queryByText("Digital information skills progress")).not.toBeInTheDocument();
-    await expect(hero.getByText("50%")).toBeVisible();
+    await expect(hero.getByText("2 activities remaining")).toBeVisible();
     const next = hero.getByRole("button", { name: "Continue learning" });
-    await expect(canvas.getByRole("progressbar", { name: "Digital information skills progress" })).toHaveAttribute(
-      "aria-valuenow",
-      "2",
-    );
+    await expect(hero.queryByRole("progressbar")).not.toBeInTheDocument();
     await userEvent.click(next);
     const detail = within(canvas.getByRole("dialog", { name: "Digital information skills" }));
     await expect(detail.getByText("Evaluate information sources")).toBeVisible();
@@ -266,10 +256,10 @@ export const DirectResume: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
-    const hero = within(within(canvasElement).getByRole("region", { name: "Community Health Education" }));
+    const hero = within(within(canvasElement).getByRole("region", { name: "Community resources" }));
     await expect(hero.getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
     await expect(hero.getByRole("link", { name: "View class details" })).toHaveAttribute("href", "#class");
-    await expect(hero.getByText("33%")).toBeVisible();
+    await expect(hero.getByText("2 activities remaining")).toBeVisible();
     await expect(hero.getByRole("link", { name: "Riley James" })).toHaveAttribute("href", "#faculty");
     await expect(hero.getByText("RJ", { exact: true })).toBeVisible();
   },

@@ -455,7 +455,8 @@ try {
               .count(),
             1,
           );
-          await page.getByRole("region", { name: "Your schedule", exact: true }).waitFor();
+          await page.getByRole("region", { name: "Your agenda", exact: true }).waitFor();
+          assert.equal(await page.getByRole("region", { name: "Calendar", exact: true }).count(), 0);
           const discoveryCards = discover.locator('[data-dashboard-preview="card"]');
           assert.ok((await discoveryCards.count()) > 0 && (await discoveryCards.count()) <= 4);
           const classCards = discoveryCards.filter({
@@ -766,13 +767,8 @@ try {
         await learnerTasks.waitFor();
         await page.getByRole("heading", { name: "Awaiting feedback" }).waitFor();
         assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
-        await page.getByRole("button", { name: /^Tuesday, December 8, 2026/ }).click();
-        await page.getByRole("button", { name: /^Tuesday, December 8, 2026/ }).waitFor();
-        assert.equal(
-          await page.getByRole("button", { name: /^Tuesday, December 8, 2026/ }).getAttribute("aria-pressed"),
-          "true",
-        );
-        await page.getByRole("button", { name: /^Monday, December 7, 2026/ }).click();
+        await page.getByRole("region", { name: "Your agenda" }).waitFor();
+        assert.equal(await page.getByRole("button", { name: /^Tuesday, December 8, 2026/ }).count(), 0);
         await verifySurface("dashboard");
         assert.equal(await page.getByRole("button", { name: "Add favorite", exact: true }).count(), 0);
         assert.equal(await page.getByRole("button", { name: "Demo controls", exact: true }).count(), 0);
@@ -1255,20 +1251,14 @@ try {
         await page.getByRole("heading", { name: "Prompt writing worksheet", exact: true }).waitFor();
         await page.getByRole("link", { name: "Home", exact: true }).click();
         await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
-        assert.equal(
-          await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
-          "2",
-        );
+        await page.getByRole("region", { name: "Your progress" }).getByText(/^2 of \d+ activities completed$/).waitFor();
       },
     },
     {
       name: "staff-dashboards-and-records",
       signedIn: true,
       run: async () => {
-        assert.equal(
-          await page.getByRole("progressbar", { name: "Overall lesson progress" }).getAttribute("aria-valuenow"),
-          "1",
-        );
+        await page.getByRole("region", { name: "Your progress" }).getByText(/^1 of \d+ activities completed$/).waitFor();
         await page.goto(origin + "/#/teaching");
         await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
         await page.getByRole("heading", { name: "Teaching work queue", exact: true }).waitFor();

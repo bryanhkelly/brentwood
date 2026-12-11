@@ -1640,9 +1640,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       };
     });
   const personalResume = personalClasses.find((entry) => entry.openAllowed && entry.next);
-  const studentResume = [item, ...ecosystemClasses, ...practiceClasses].find(
-    (entry) => entry.openAllowed && entry.next,
-  );
+  const revision = state.assignments.find((record) => assignmentStatus(record) === "Revision requested");
+  const studentResume = revision && item.openAllowed
+    ? {
+        ...item,
+        next: revision.title,
+        activityLabel: "Assignment revision",
+        activityMeta: revision.dueDate ? "Due " + revision.dueDate : undefined,
+        resumeLabel: "Revise assignment",
+        resumeHref: "#" + assignmentPath(revision.id),
+      }
+    : [item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.openAllowed && entry.next);
   function updateClassroomProjection(classroom: PilotState["classroom"]) {
     const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
     update({
@@ -1769,15 +1777,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           title: "Welcome, " + identity.name.split(" ")[0] + ".",
           context: "Your learning day · December 2026",
         }}
-        upcoming={[
-          {
-            id: "m3",
-            time: nextSession.label + " · " + nextSession.timeLabel,
-            title: pilotClass.title,
-            description: nextSession.detail,
-            href: "#/calendar/session/m3",
-          },
-        ]}
         tasks={state.assignments
           .filter((record) => ["Assigned", "Revision requested"].includes(assignmentStatus(record)))
           .sort(
@@ -1848,6 +1847,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
         contextRail={
           <>
+            <AdultLearningRail section="schedule" state={state} persona={activeRole} onToggle={toggleSaved} />
             <DashboardPanel
               title="Recent announcements"
               action={<Link href={"#" + routes.notifications.path}>View all</Link>}
@@ -2056,10 +2056,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         welcome={{ title: greeting.greeting, context: greeting.date }}
         classes={personalClasses.filter((entry) => entry.status.label !== "Completed")}
         resume={personalResume}
-        overallProgress={{
-          value: personalClasses.reduce((sum, entry) => sum + entry.progress.value, 0),
-          max: personalClasses.reduce((sum, entry) => sum + entry.progress.max, 0),
-        }}
         momentum={learnerMomentum({ credentials: personalCredentials, credentialHref, classes: personalClasses })}
         discovery={
           <AdultLearningRail
@@ -3517,7 +3513,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             ? {
                 ...greeting,
                 wallpaper: accountValues.homeWallpaper !== "Hide",
-                calendar: <HomeCalendar key={activeRole} state={state} persona={activeRole} />,
+                calendar: ["dashboard", "adult", "olderAdult"].includes(activeRole) ? undefined : (
+                  <HomeCalendar key={activeRole} state={state} persona={activeRole} />
+                ),
                 intelligence: ["practice", "siteHome", "platform"].includes(activeRole) ? (
                   <WorkspaceIntelligenceSummary scope={measures} />
                 ) : undefined,

@@ -6,7 +6,6 @@ import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import {
   DashboardPreviewList,
-  DashboardProgress,
   DashboardTimeline,
   type DashboardPreviewItem,
   type TimelineEntry,
@@ -28,6 +27,10 @@ export type LearnerDashboardClass = {
   title: string;
   description: string;
   next?: string;
+  activityLabel?: string;
+  activityDescription?: string;
+  activityMeta?: string;
+  resumeLabel?: string;
   progress?: Progress;
   openAllowed: boolean;
   href?: string;
@@ -174,13 +177,9 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
                       />
                     }
                   >
-                    <DashboardProgress
-                      label={entry.title + " progress"}
-                      value={entry.value}
-                      max={entry.max}
-                      description={entry.context}
-                      showLabel={false}
-                    />
+                    <Typography as="p" variant="caption" tone="muted">
+                      {entry.context}
+                    </Typography>
                   </EntityCard>
                 ))}
                 {momentum.upcoming.length > upcoming.length && (
@@ -279,7 +278,6 @@ export function LearnerDashboardPage({
           }
           primary={
             <Stack gap="relaxed">
-              {momentum && <LearningMomentum momentum={momentum} />}
               {(releasedGrades || community) && (
                 <Grid columns={2}>
                   {releasedGrades && (
@@ -318,6 +316,7 @@ export function LearnerDashboardPage({
                   </Stack>
                 </section>
               )}
+              {momentum && <LearningMomentum momentum={momentum} />}
               {discovery}
               {overallProgress && (
                 <DashboardPanel title="Your progress" id="progress">
@@ -327,11 +326,15 @@ export function LearnerDashboardPage({
                         {overallProgress.description}
                       </Typography>
                     )}
-                    <DashboardProgress
-                      label="Overall lesson progress"
-                      value={overallProgress.value}
-                      max={overallProgress.max}
-                    />
+                    {Number.isFinite(overallProgress.value) &&
+                      Number.isFinite(overallProgress.max) &&
+                      overallProgress.max > 0 &&
+                      overallProgress.value >= 0 &&
+                      overallProgress.value <= overallProgress.max && (
+                        <Typography as="p" variant="body" weight="strong">
+                          {overallProgress.value} of {overallProgress.max} activities completed
+                        </Typography>
+                      )}
                     {overallProgress.status && (
                       <StatusBadge tone={overallProgress.status.tone}>{overallProgress.status.label}</StatusBadge>
                     )}

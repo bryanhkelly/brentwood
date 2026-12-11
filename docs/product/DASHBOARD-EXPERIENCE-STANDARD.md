@@ -68,7 +68,7 @@ Use the same canonical page in Storybook and reference; populate realistic share
 
 ## System-wide visual consistency
 
-Use the primary 75/25 dashboard composition unless the role has a documented need for a wider contextual rail. Keep task previews first in the rail, then the shared compact calendar and other contextual content. Personal commitments and discovery opportunities remain distinct. The full and compact calendars use the same owner-projected events, dates, source semantics and contextual record links; compact views are not independent calendars.
+Use the primary 75/25 dashboard composition unless the role has a documented need for a wider contextual rail. Keep actionable task previews first in the rail, then a chronological agenda of scheduled commitments and due work on personal learner homes. Do not show a monthly calendar on learner homes; the dedicated Calendar page retains date planning. Other role homes may retain their compact calendar until their agenda is reconciled. Personal commitments and discovery opportunities remain distinct. The full and compact calendars use the same owner-projected events, dates, source semantics and contextual record links; compact views are not independent calendars.
 
 Use the same EntityCard family for home, discovery, records and other contextual previews. Rich cards in narrow rails use compact density; do not create alternate card chrome. Use a whole-card link and trailing chevron for a single navigation destination, and separate accessible icon commands when the card has independent actions. Use one primary blue action per action region at the lower right. Put neutral secondary commands before it, keep navigation neutral, and use shared form/dialog/step and card footer geometry. Toolbar commands are neutral; the primary command belongs in its action footer. Preserve accessible focus and reading order when the row wraps.
 
@@ -81,3 +81,7 @@ The universal editorial hero has a content-driven height with a 176px minimum on
 ### Owner direction: non-promotional home banner
 
 The reference home hero is a personal greeting and optional wallpaper, not a marketing surface. Do not mount featured class or campaign banners in the greeting. Discovery, editorial scheduling and campaign administration remain separate capabilities.
+
+### Owner direction: action-first learner homes (2026-12-11)
+
+Use the canonical LearnerDashboardPage, LearnerResumeHero, ActivityHeroFrame, EnrolledClassCard, DashboardTaskQueue and DashboardTimeline. The next activity title is primary; class and instructor are context. Use existing class artwork and a specific authorized action where available. Show remaining activities or meaningful state instead of routine progress bars on learner homes and active class cards. Keep detailed progress measures in learning records and substantive program or credential journeys. Show other active classes before achievements; keep discovery separate. Use no consumer styling overrides. Selection, ordering and permission decisions are caller-owned. Full verification is deferred by owner direction until Becomuna integration; existing checks are not removed or weakened.

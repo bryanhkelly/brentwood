@@ -1,11 +1,12 @@
-import { Avatar, Button, DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
+import { Avatar, Button, DashboardPanel, DashboardPreviewList, DashboardTimeline, Link, Stack } from "@becomuna/brentwood";
 import { projectCalendar } from "./calendar";
+import { assignmentStatus } from "./assignment-state";
 import { LearningActions, type InternalLearningShare } from "./learning-discovery";
 import { discoverCommunityEvents } from "./community-discovery";
 import { learningRecommendationReason, personalLearningRecommendations, publicLearningPath } from "./ecosystem-state";
 import type { Persona } from "./persona";
 import { offeringProfileBrand } from "./profile-brand";
-import { accountSectionPath, calendarPath, communityEventPath, myLearningSectionPath, routes } from "./routes";
+import { accountSectionPath, assignmentPath, calendarPath, communityEventPath, myLearningSectionPath, routes } from "./routes";
 import type { PilotState } from "./state";
 
 const referenceDate = "2026-12-06";
@@ -40,14 +41,19 @@ export function AdultLearningRail({
         entry.date >= referenceDate &&
         !entry.cancelled &&
         !entry.title.endsWith(" (Declined)") &&
-        (entry.blocksTime === true || entry.sourceLabel === "Personal"),
+        (entry.blocksTime === true || entry.sourceLabel === "Personal" || entry.sourceLabel === "Classes" ||
+          (entry.sourceLabel === "Assignments" && state.assignments.some(
+            (record) => record.id === entry.assignmentId && assignmentStatus(record) === "Assigned",
+          ))),
     )
-    .slice(0, 3)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.startMinute ?? 0) - (b.startMinute ?? 0))
+    .slice(0, 5)
     .map((entry) => ({
       id: entry.id,
       title: entry.title.replace(/ \(Registered\)$/, ""),
-      description: shortDate(entry.date) + " · " + entry.timeLabel,
-      href: "#" + calendarPath(entry.date, entry.id),
+      time: shortDate(entry.date) + " · " + entry.timeLabel,
+      description: entry.sourceLabel,
+      href: "#" + (entry.assignmentId ? assignmentPath(entry.assignmentId) : calendarPath(entry.date, entry.id)),
     }));
   const time = (value: string) => {
     const [hour, minute] = value.split(":").map(Number);
@@ -106,8 +112,8 @@ export function AdultLearningRail({
       href: "#" + communityEventPath(event.id),
     }));
   return section === "schedule" ? (
-    <DashboardPanel title="Your schedule" action={<Link href={"#" + routes.calendar.path}>Calendar</Link>}>
-      <DashboardPreviewList items={scheduled} emptyMessage="No upcoming commitments." />
+    <DashboardPanel title="Your agenda" action={<Link href={"#" + routes.calendar.path}>View calendar</Link>}>
+      <DashboardTimeline entries={scheduled} emptyMessage="No upcoming commitments." />
     </DashboardPanel>
   ) : (
     <DashboardPanel
