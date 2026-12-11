@@ -129,7 +129,7 @@ export function RecordHeader({
         identity={
           (identity || leading) && (
             <div
-              className={cn("shrink-0", hasCover && !editorial && identity && "relative -mt-[var(--space-section)]")
+              className={cn("shrink-0", hasCover && !editorial && identity && "relative -mt-[var(--space-section)]")}
               data-record-identity=""
             >
               {identity ? (
@@ -157,7 +157,7 @@ export function RecordHeader({
                 leading
               )}
             </div>
-          )}
+          )
         }
         actions={<HeaderActions label={strings.records.actions}>{actions}</HeaderActions>}
       >
