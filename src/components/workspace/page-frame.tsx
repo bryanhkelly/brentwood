@@ -4,7 +4,7 @@ import { foundationClassName, foundationStyle } from "../../lib/foundation-style
 import { cn } from "../../lib/utils";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { HeaderActions, HeaderNavigation } from "./header-foundation";
 import { HomePresentationContext } from "./home-presentation-context";
 
 export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
@@ -82,7 +82,6 @@ export function PageHeader({
   className?: string;
   children?: React.ReactNode;
 }) {
-  const { strings } = useBrentwood();
   const home = React.useContext(HomePresentationContext);
   if (home) {
     return (
@@ -109,25 +108,18 @@ export function PageHeader({
   }
   return (
     <>
-      {breadcrumbs && (
-        <nav
-          aria-label={strings.shell.breadcrumb}
-          className="mb-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)] text-sm text-muted-foreground"
-        >
-          {breadcrumbs}
-        </nav>
-      )}
+      <HeaderNavigation>{breadcrumbs}</HeaderNavigation>
       <header
         data-appearance={appearance}
         data-guidance-id={guidanceId}
         className={cn(
-          "can-workspace-header border-b border-border/60",
+          "@container/page-header can-workspace-header min-w-0 border-b border-border/60",
           appearance === "dashboard" && "bg-primary p-6 text-primary-foreground sm:p-8",
           className,
         )}
       >
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 [overflow-wrap:anywhere]">
+        <div className="flex min-w-0 flex-wrap items-start gap-[var(--space-standard)]">
+          <div className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">
             <PageTitle id={titleId}>{title}</PageTitle>
             {subtitle && (
               <Typography
@@ -140,11 +132,7 @@ export function PageHeader({
               </Typography>
             )}
           </div>
-          {actions && (
-            <Inline justify="end" className="ms-auto max-w-full">
-              {actions}
-            </Inline>
-          )}
+          <HeaderActions>{actions}</HeaderActions>
         </div>
         {children}
       </header>

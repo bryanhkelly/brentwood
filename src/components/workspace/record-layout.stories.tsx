@@ -14,7 +14,7 @@ import { DashboardProgress } from "./dashboard-widgets";
 import { EnrolledClassCard as EnrolledClassCardComponent } from "./enrolled-class-card";
 import { Avatar, StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
-import { PageFrame } from "./page-frame";
+import { PageFrame, PageHeader } from "./page-frame";
 import { BackNavigation } from "./page-navigation";
 import {
   examplePortrait,
@@ -364,6 +364,38 @@ export const BrandedClassProfile: Story = {
     await expect(header.querySelector("[data-record-cover]")).toBeNull();
     await expect(canvas.getByRole("heading", { name: "Wellness 101" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Register" })).toBeVisible();
+  },
+};
+
+export const NarrowPageHeader: Story = {
+  render: () => (
+    <div className="w-72 max-w-full bg-background">
+      <PageHeader
+        title="Community learning opportunities and professional development"
+        subtitle="Find courses, classes and events."
+        breadcrumbs={<BackNavigation onBack={() => {}} />}
+        actions={
+          <>
+            <Button variant="outline">Filters</Button>
+            <Button>Create class</Button>
+          </>
+        }
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const heading = canvas.getByRole("heading", { level: 1 });
+    const header = heading.closest("header")!;
+    const actions = header.querySelector("[data-header-actions]")!;
+    const back = canvas.getByRole("button", { name: "Back" });
+    await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    await expect(back.closest("nav")).toBeInTheDocument();
+    await expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth + 1);
+    await expect(actions.getBoundingClientRect().top).toBeGreaterThanOrEqual(heading.getBoundingClientRect().bottom);
+    await expect(canvasElement.querySelectorAll("[data-header-actions]")).toHaveLength(1);
+    await expect(["flex-end", "end", "flow-end"]).toContain(getComputedStyle(actions).justifyContent);
+    await canvas.getByRole("button", { name: "Create class" }).focus();
+    await expect(canvas.getByRole("button", { name: "Create class" })).toHaveFocus();
   },
 };
 
