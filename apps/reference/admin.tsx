@@ -733,7 +733,6 @@ export function AdminExperience({
         <PeopleDirectoryPage
           enableCardView
           title="People"
-          eyebrow={organization}
           actions={
             <Inline>
               <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>

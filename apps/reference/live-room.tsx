@@ -211,7 +211,6 @@ function RoomWorkspace({
     <PageFrame width="wide">
       <PageHeader
         title="Live Room"
-        eyebrow={room}
         subtitle={a.label + " · December 7 · " + a.start + "–" + a.end}
         actions={
           <Link href={"#" + (mode === "instructor" ? routes.teaching.path : routes.facilitation.path)}>

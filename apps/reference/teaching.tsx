@@ -105,7 +105,6 @@ export function TeachingWorkspace({
   return (
     <PageFrame width="wide">
       <PageHeader
-        eyebrow={role === "practice" ? "Independent educator" : "Instructor"}
         title={queue ? "Teaching work queue" : "My Teaching"}
         subtitle={
           queue

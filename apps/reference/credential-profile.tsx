@@ -65,7 +65,6 @@ export function CredentialProfile({
         header={
           <RecordHeader
             presentation="profile"
-            eyebrow={"My learning / " + kind}
             title={record.title}
             leading={<CredentialArtwork kind={record.kind} motif={record.motif} size="record" />}
             breadcrumbs={

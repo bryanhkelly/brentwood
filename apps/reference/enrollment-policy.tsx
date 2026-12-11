@@ -75,7 +75,6 @@ export function EnrollmentPolicy({
         primary={
           <Stack gap="relaxed">
             <PageHeader
-              eyebrow="Enrollment"
               title={setup ? "Let’s make joining easy." : "Enrollment settings"}
               subtitle="Tell us how participation will work, who will fund it and what learners need to know before registering."
             />

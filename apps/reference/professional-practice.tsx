@@ -193,7 +193,6 @@ export function ProfessionalPractice({
   return (
     <DirectoryPage
       width="wide"
-      eyebrow={provider ? "Independent educator" : "Marketplace"}
       title={provider ? "My professional services" : "Educator services"}
       subtitle={
         provider

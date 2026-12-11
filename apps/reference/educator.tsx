@@ -181,7 +181,6 @@ export function EducatorExperience({
     return (
       <PageFrame width="dashboard">
         <PageHeader
-          eyebrow="Independent educator"
           title="My practice"
           subtitle={instructor + " · " + state.educatorPublicProfile.title}
           actions={
@@ -363,7 +362,6 @@ export function EducatorExperience({
     return (
       <PeopleDirectoryPage
         title="Faculty"
-        eyebrow={siteLabel(siteId)}
         subtitle="Manage institutional instructors and independent educators."
         query={query}
         onQueryChange={setQuery}

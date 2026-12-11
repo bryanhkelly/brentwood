@@ -170,7 +170,7 @@ export function SharedExperience({
     const back = learnerRecordPath(kind, undefined, family);
     return (
       <PageFrame width="wide" id="main-content">
-        <PageHeader title={record?.title ?? "Record unavailable"} eyebrow={family ? "Family" : "My learning"} />
+        <PageHeader title={record?.title ?? "Record unavailable"} />
         <Stack gap="relaxed">
           <Link href={"#" + back}>Back to records</Link>
           {record ? (

@@ -45,7 +45,6 @@ export function AcademicRecordExperience({
     <PageFrame width="wide">
       <PageHeader
         title={mode === "teacher" ? "Secondary Academy gradebook" : "Secondary Academy academic records"}
-        eyebrow={mode === "teacher" ? "Instructor" : "Registrar"}
         subtitle="Grades 6–12 Academy · Alex Morgan · December 2026"
         actions={
           <Button variant="outline" onClick={() => go("/organizations/secondary-academy")}>

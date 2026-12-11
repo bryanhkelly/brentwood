@@ -93,7 +93,6 @@ export function EducatorCommerce({
   return (
     <PageFrame width="wide">
       <PageHeader
-        eyebrow={operator ? "Site operations" : "Independent educator"}
         title={earnings ? "Earnings" : operator ? "Faculty agreements" : "My agreements"}
         subtitle={state.educatorPublicProfile.displayName + " · Commercial practice"}
         actions={

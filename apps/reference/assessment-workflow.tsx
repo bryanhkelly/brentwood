@@ -68,7 +68,6 @@ export function AssessmentExperience({
       <PageFrame width="reading" id="main-content">
         <PageHeader
           title={assessmentTitle}
-          eyebrow="My learning"
           subtitle="AI & Digital Skills · Fixed assessment"
           actions={returnHref ? <Link href={returnHref}>Back to Class assessments</Link> : undefined}
         />
@@ -146,7 +145,7 @@ export function AssessmentExperience({
   if (state.attempt !== "submitted" || !state.scorer) {
     return (
       <PageFrame width="wide" id="main-content">
-        <PageHeader title="Assessment scoring" eyebrow="Instruction" subtitle={assessmentTitle + " · Administration"} />
+        <PageHeader title="Assessment scoring" subtitle={assessmentTitle + " · Administration"} />
         <Stack gap="relaxed">
           <Panel title="Assessment authoring and administration">
             <Stack>

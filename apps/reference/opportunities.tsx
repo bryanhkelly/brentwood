@@ -202,7 +202,6 @@ export function OpportunityExperience({
     return (
       <PageFrame width="wide">
         <PageHeader
-          eyebrow="Sponsored opportunity"
           title={opportunity.title}
           subtitle={opportunity.sponsor + " · " + siteLabel(site)}
           actions={
@@ -299,7 +298,6 @@ export function OpportunityExperience({
   return (
     <DirectoryPage
       width="wide"
-      eyebrow={network ? "Network leadership" : operator ? "Site operations" : "Independent educator"}
       title={network ? "Sponsored opportunities" : operator ? "Opportunity recruitment" : "My opportunities"}
       subtitle={
         network

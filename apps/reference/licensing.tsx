@@ -224,7 +224,6 @@ export function LicensingExperience({
     return (
       <PageFrame width="wide">
         <PageHeader
-          eyebrow="Curriculum marketplace"
           title={detail.title}
           subtitle={state.educatorPublicProfile.displayName + " · " + detail.subject}
           actions={

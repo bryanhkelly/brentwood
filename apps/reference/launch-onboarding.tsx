@@ -111,7 +111,6 @@ export function LaunchOnboarding({
       <PageHeader
         titleId="audience-launch-title"
         title={config.title}
-        eyebrow="Guided onboarding"
         subtitle={config.detail}
       />
       <Stack gap="relaxed">
