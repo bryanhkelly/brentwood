@@ -1018,6 +1018,7 @@ export function PublicInstitutionProfile({
             identity={{ kind: site ? "site" : "organization", imageSrc: brand.imageSrc }}
             coverImageSrc={brand.coverImageSrc}
             coverImageFit={brand.coverImageFit}
+            brandAccent={brand.brandAccent}
             presentation="profile"
             breadcrumbs={<BackNavigation onBack={onReturn} />}
             metadata={[

@@ -82,7 +82,8 @@ export function RecordHeader({
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const [failedCoverSrc, setFailedCoverSrc] = React.useState<string>();
   const hasCover = presentation === "profile" && !!coverImageSrc && failedCoverSrc !== coverImageSrc;
-  const editorial = presentation === "profile" && coverEditorial?.trim() !== title.trim() ? coverEditorial : undefined;
+  const editorialCopy = coverEditorial?.trim();
+  const editorial = presentation === "profile" && editorialCopy !== title.trim() ? editorialCopy : undefined;
   const personal = identity?.kind === "person";
   const institutional = identity?.kind === "organization" || identity?.kind === "site";
   const accent =
@@ -124,7 +125,11 @@ export function RecordHeader({
             style={objectPosition ? { objectPosition } : undefined}
             className={cn(
               "col-start-1 row-start-1 block h-28 w-full",
-              personal ? "@lg/page-header:h-36" : "@lg/page-header:h-44 @3xl/page-header:h-52",
+              personal
+                ? "@lg/page-header:h-36"
+                : institutional
+                  ? "@lg/page-header:h-44 @3xl/page-header:h-52"
+                  : "@lg/page-header:h-48 @3xl/page-header:h-60",
               coverImageFit === "contain" ? "object-contain" : "object-cover",
             )}
           />
@@ -166,7 +171,7 @@ export function RecordHeader({
                               ? "class"
                               : identity.kind
                   }
-                  photoFit={identity.kind === "organization" ? "contain" : "cover"}
+                  photoFit={institutional ? "contain" : "cover"}
                 />
               ) : (
                 leading

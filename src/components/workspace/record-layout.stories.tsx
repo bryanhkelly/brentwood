@@ -21,6 +21,7 @@ import {
   exampleClassArtwork,
   exampleOrganizationMark,
   exampleSiteArtwork,
+  exampleShcuCover,
 } from "../../reference/fixtures/example-record-images";
 
 const meta = {
@@ -421,6 +422,64 @@ export const FocusedPageHeader: Story = {
     const back = canvas.getByRole("button", { name: "Class overview" });
     await expect(back.closest("nav")).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Get help" })).toBeVisible();
+  },
+};
+
+export const ProfileVisualFamily: Story = {
+  render: () => (
+    <div className="grid gap-[var(--space-section)] bg-background p-[var(--space-standard)]">
+      <RecordHeader
+        presentation="profile"
+        title="Jordan Williams"
+        subtitle="Instructor · Digital literacy and responsible AI"
+        identity={{ kind: "person", imageSrc: examplePortrait }}
+        metadata={[{ label: "Teaching location", value: "Central Learning Center" }]}
+        actions={<Button>Schedule meeting</Button>}
+      />
+      <RecordHeader
+        presentation="profile"
+        title="South Hayward Community University"
+        subtitle="Community learning institution"
+        identity={{ kind: "organization", imageSrc: exampleOrganizationMark }}
+        coverImageSrc={exampleShcuCover}
+        brandAccent="#18364b"
+        actions={<Button variant="outline">Follow</Button>}
+      />
+      <RecordHeader
+        presentation="profile"
+        title="Practical digital skills"
+        subtitle="Introductory course"
+        identity={{ kind: "course", imageSrc: exampleClassArtwork }}
+        coverImageSrc={exampleShcuCover}
+        coverEditorial="Build confidence with everyday technology."
+        actions={<Button>Enroll</Button>}
+      />
+      <RecordHeader presentation="profile" title="Alex Morgan" subtitle="Learner" identity={{ kind: "person" }} />
+      <RecordHeader
+        presentation="profile"
+        title="Community open house"
+        subtitle="Hosted by Central Learning Center"
+        identity={{ kind: "event" }}
+        metadata={[
+          { label: "Date", value: "Saturday, January 16" },
+          { label: "Time", value: "10 AM" },
+          { label: "Venue", value: "Central Learning Center" },
+        ]}
+        actions={<Button>Register</Button>}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const headers = [...canvasElement.querySelectorAll("header")];
+    await expect(headers).toHaveLength(5);
+    for (const header of headers) {
+      await expect(header.querySelectorAll("h1")).toHaveLength(1);
+      await expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth + 1);
+    }
+    await expect(headers[1].querySelector("[data-record-cover] img")).toBeVisible();
+    await expect(headers[2].querySelector("[data-record-editorial]")).toBeVisible();
+    await expect(headers[3].querySelector("[data-record-cover]")).toBeNull();
+    await expect(headers[4]).toHaveTextContent("Saturday, January 16");
   },
 };
 
