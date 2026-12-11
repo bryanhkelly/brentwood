@@ -55,7 +55,6 @@ export function IntelligencePage({
     <PageFrame width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        eyebrow="National executive dashboard"
         title={title}
         subtitle={subtitle}
         actions={
@@ -150,7 +149,6 @@ export function FundingWorkspacePage({
       <PageHeader
         titleId="institutional-title"
         title={title}
-        eyebrow={document ? "Report document · Example" : "Institutional intelligence"}
         subtitle={context.definition}
       />
       <Stack gap="relaxed">

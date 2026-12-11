@@ -74,8 +74,6 @@ export function PageHeader({
   appearance?: "standard" | "dashboard";
   presentation?: "standard" | "collection" | "focused";
   guidanceId?: string;
-  /** @deprecated Redundant header eyebrows are not rendered. Use subtitle for meaningful context. */
-  eyebrow?: React.ReactNode;
   title: React.ReactNode;
   titleId?: string;
   subtitle?: React.ReactNode;

@@ -132,7 +132,7 @@ function ReportMatrixBranch({ children }: { children: ReactNode }) { return <>{c
 
 /** Presentation-only analytical shell. The caller owns filtering, access, aggregation,
  * navigation and persistence. Focus and evidence disclosure are local presentation state. */
-export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice, dataLabel, detail, highlights = [] }: {
+export function ReportWorkspace({ title, scope, period, asOf, sections = [], activeSection, measures, visuals = [], filters, filterSummary, onReset, matrix, actions, footer, notice, dataLabel, detail, highlights = [] }: {
   title: string;
   eyebrow?: string;
   scope: string;
@@ -264,7 +264,7 @@ export function ReportWorkspace({ title, eyebrow = "Intelligence", scope, period
           </div>
         </aside>;
   return <PageFrame width="dashboard" aria-labelledby={titleId}>
-    <PageHeader titleId={titleId} eyebrow={eyebrow} title={title} subtitle={scope + " · " + period}/>
+    <PageHeader titleId={titleId} title={title} subtitle={scope + " · " + period}/>
     <div className="min-w-0">
       {!visual && sections.length > 0 && <nav aria-label="Intelligence reports" className="mb-3 flex min-w-0 flex-wrap gap-x-2 gap-y-1 border-b border-border">
         {sections.map(section => <Button key={section.id} size="tab" variant={activeSection===section.id?"local-tab-selected":"local-tab"} aria-current={activeSection===section.id?"page":undefined} onClick={()=>openSection(section)}>{section.label}</Button>)}

@@ -3,6 +3,7 @@ import path from "node:path";
 import ts from "typescript";
 import { layerOf } from "./catalog-classification.mjs";
 import { checkCardProps } from "./card-prop-boundaries.mjs";
+import { checkHeaderProps } from "./header-prop-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -162,6 +163,7 @@ for (const base of [root, referenceRoot]) {
     const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
     const file = path.relative(process.cwd(), full).split(path.sep).join("/");
     checkCardProps(source, file, addViolation, (candidate) => cardCandidates.push(candidate));
+    checkHeaderProps(source, file, addViolation);
   }
 }
 // Inventory named card implementations, including non-exported helpers.

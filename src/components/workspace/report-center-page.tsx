@@ -49,7 +49,6 @@ export function ReportCenterPage({
       <PageHeader
         titleId={titleId}
         title="Operational reporting"
-        eyebrow="Role-based evidence"
         subtitle="Each reporting scope has its own metrics, chart, table, definition and evidence."
         breadcrumbs={
           <Breadcrumbs

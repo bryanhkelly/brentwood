@@ -57,8 +57,6 @@ export type PersonProfilePageProps = {
   actions?: ReactNode;
   rail?: ReactNode;
   breadcrumbs?: ReactNode;
-  /** @deprecated Redundant header eyebrows are not rendered. */
-  eyebrow?: string;
   alignment?: "start" | "center";
   onRetry?: () => void;
   onOpenPortfolioItem?: (id: string) => void;

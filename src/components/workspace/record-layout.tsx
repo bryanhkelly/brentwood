@@ -52,8 +52,6 @@ export function RecordHeader({
   coverEditorial,
   brandAccent,
 }: {
-  /** @deprecated Redundant header eyebrows are not rendered. Use subtitle for meaningful context. */
-  eyebrow?: string;
   title: string;
   titleId?: string;
   subtitle?: React.ReactNode;

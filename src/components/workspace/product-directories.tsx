@@ -18,7 +18,7 @@ type EntityRow = {
 
 export type ProductDirectoryProps<T extends EntityRow> = Omit<
   ComponentProps<typeof DirectoryPage>,
-  "children" | "titleId" | "title" | "eyebrow"
+  "children" | "titleId" | "title"
 > & {
   table: Omit<
     ComponentProps<typeof DirectoryTable<T>>,

@@ -10,8 +10,6 @@ export interface WorkspaceShellProps {
   headerPresentation?: React.ComponentProps<typeof PageHeader>["presentation"];
   title: React.ReactNode;
   titleId?: string;
-  /** @deprecated Redundant header eyebrows are not rendered. */
-  eyebrow?: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
   breadcrumbs?: React.ReactNode;
