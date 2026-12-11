@@ -39,7 +39,7 @@ export function UserFlowMap({
         {!stages.length ? (
           <p role="status">{strings.flow.noStages}</p>
         ) : (
-          <ol className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-3">
+          <ol className="grid min-w-0 grid-cols-1 gap-[var(--space-standard)] lg:grid-cols-3">
             {stages.map((stage) => (
               <li key={stage.id}>
                 <Surface tone="panel" padding="standard">
@@ -47,9 +47,12 @@ export function UserFlowMap({
                     <Typography as="h3" variant="subheading">
                       {stage.title}
                     </Typography>
-                    <ol className="space-y-3">
+                    <ol className="space-y-[var(--space-standard)]">
                       {stage.nodes.map((node) => (
-                        <li key={node.id} className="min-w-0 border-t border-border pt-3 [overflow-wrap:anywhere]">
+                        <li
+                          key={node.id}
+                          className="min-w-0 border-t border-border pt-[var(--space-standard)] [overflow-wrap:anywhere]"
+                        >
                           <Inline>
                             <Typography as="p" weight="strong">
                               {node.title}
@@ -68,11 +71,11 @@ export function UserFlowMap({
                               </StatusBadge>
                             )}
                           </Inline>
-                          <p className="text-xs text-muted-foreground">
+                          <Typography as="p" variant="caption" tone="muted">
                             {node.kind}
                             {node.owner ? " · " + node.owner : ""}
-                          </p>
-                          {node.description && <p className="text-sm">{node.description}</p>}
+                          </Typography>
+                          {node.description && <Typography as="p">{node.description}</Typography>}
                           {node.action}
                         </li>
                       ))}

@@ -7,6 +7,7 @@ import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
+import { PageSection } from "./page-section";
 import { ActionFooter } from "./action-footer";
 import { MasterDetailListItem } from "./master-detail-workspace";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -96,7 +97,7 @@ export function CurriculumPage({
           </Inline>
         }
       />
-      <div className="mt-6">
+      <div className="mt-[var(--space-section)]">
         <StudioLayout
           paneSize={paneSize}
           onPaneSizeChange={onPaneSizeChange}
@@ -140,15 +141,15 @@ export function CurriculumPage({
             </Stack>
           }
           canvas={
-            <Stack gap="relaxed">
-              <Inline justify="between">
-                <Typography as="h2" variant="section">
-                  Edit section
-                </Typography>
+            <PageSection
+              title="Edit section"
+              gap="relaxed"
+              actions={
                 <StatusBadge tone="neutral">
                   {item.kind === "assessment" ? "Assessment" : "Learning content"}
                 </StatusBadge>
-              </Inline>
+              }
+            >
               <Field
                 label="Section title"
                 required
@@ -185,7 +186,7 @@ export function CurriculumPage({
                   />
                 </Field>
               )}
-              <div className="border-t border-border pt-4">
+              <div className="border-t border-border pt-[var(--space-relaxed)]">
                 <Stack>
                   {notice && <Notice tone="success">{notice}</Notice>}
                   <Typography as="p" variant="caption" tone="muted">
@@ -201,7 +202,7 @@ export function CurriculumPage({
                   Save draft
                 </Button>
               </ActionFooter>
-            </Stack>
+            </PageSection>
           }
           inspector={
             <Stack>

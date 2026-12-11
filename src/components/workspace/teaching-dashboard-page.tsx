@@ -134,7 +134,7 @@ export function TeachingDashboardPage({
                       </Inline>
                     </Stack>
                     {session.objective && (
-                      <div className="border-l-2 border-primary pl-4">
+                      <div className="border-l-2 border-primary ps-[var(--space-relaxed)]">
                         <Typography as="p" variant="caption" tone="muted">
                           Session focus
                         </Typography>
@@ -170,7 +170,10 @@ export function TeachingDashboardPage({
                         {facilitator ? "Room at a glance" : "Class at a glance"}
                       </Typography>
                       {session.metrics.map((metric, index) => (
-                        <div key={metric.label} className={index ? "border-t border-border pt-3" : undefined}>
+                        <div
+                          key={metric.label}
+                          className={index ? "border-t border-border pt-[var(--space-standard)]" : undefined}
+                        >
                           <Typography as="p" variant={index ? "subheading" : "metric"}>
                             {metric.value}
                           </Typography>

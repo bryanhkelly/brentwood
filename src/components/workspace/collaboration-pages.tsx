@@ -97,7 +97,7 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
         subtitle={props.context}
         actions={ready ? props.actions : undefined}
       />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="relaxed" className="mt-[var(--space-section)]">
         <QueryState {...queryProps(props.state, "Loading records…")} onRetry={props.onRetry}>
           {props.state.kind === "ready" && (
             <>
@@ -213,7 +213,7 @@ export function CalendarEventDetails({
 
 function SurfaceLink({ href, label }: { href: string; label: string }) {
   return (
-    <div className="border border-border bg-muted/30 p-3">
+    <div className="border border-border bg-muted/30 p-[var(--space-standard)]">
       <Link href={href}>{label}</Link>
     </div>
   );
@@ -291,7 +291,7 @@ export function CalendarPage(props: CalendarPageProps) {
   return (
     <PageFrame width="dashboard" id="main-content" aria-labelledby={id}>
       <PageHeader title="Calendar" titleId={id} actions={ready ? props.actions : undefined} />
-      <Stack gap="standard" className="mt-3">
+      <Stack gap="standard" className="mt-[var(--space-standard)]">
         <QueryState {...queryProps(props.state, "Loading calendar…")} onRetry={props.onRetry}>
           {props.state.kind === "ready" && (
             <>

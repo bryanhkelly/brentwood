@@ -48,11 +48,15 @@ export function ClassroomConnectionStatus({
           </Inline>
           {state.kind === "connected" && (
             <>
-              <p className="text-sm">{state.roomLabel}</p>
-              {state.observedLabel && <p className="text-xs text-muted-foreground">{state.observedLabel}</p>}
+              <Typography as="p">{state.roomLabel}</Typography>
+              {state.observedLabel && (
+                <Typography as="p" variant="caption" tone="muted">
+                  {state.observedLabel}
+                </Typography>
+              )}
             </>
           )}
-          {"detail" in state && <p className="text-sm">{state.detail}</p>}
+          {"detail" in state && <Typography as="p">{state.detail}</Typography>}
         </div>
         <Typography as="p" variant="caption" tone="muted">
           {strings.classroom.connectionBoundary}
@@ -99,7 +103,7 @@ export function PairingCodePanel({
         </Typography>
         {offer.kind === "active" ? (
           <>
-            <div className="min-w-0 border border-border bg-card p-3">
+            <div className="min-w-0 border border-border bg-card p-[var(--space-standard)]">
               <Typography as="p" variant="caption">
                 {strings.classroom.pairingCode}
               </Typography>
@@ -201,9 +205,9 @@ export function DevicePairingPanel({
           </Button>
         )}
         {command.kind === "pending" && (
-          <p role="status" className="text-sm">
+          <Typography as="p" role="status">
             {strings.classroom.requestPending}
-          </p>
+          </Typography>
         )}
         {"detail" in command && <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>}
       </Stack>
@@ -261,9 +265,11 @@ export function SharedPlaybackControls({
           <Typography as="p" variant="caption">
             {strings.classroom.observedDisplay(observation.kind)}
           </Typography>
-          {observation.detail && <p className="text-sm">{observation.detail}</p>}
+          {observation.detail && <Typography as="p">{observation.detail}</Typography>}
           {"observedLabel" in observation && observation.observedLabel && (
-            <p className="text-xs text-muted-foreground">{observation.observedLabel}</p>
+            <Typography as="p" variant="caption" tone="muted">
+              {observation.observedLabel}
+            </Typography>
           )}
         </div>
         {onRefresh && (

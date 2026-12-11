@@ -28,6 +28,7 @@ import {
   Typography,
   FieldError,
   useFormValidation,
+  PageSection,
 } from "@becomuna/brentwood";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import {
@@ -294,16 +295,10 @@ export function AssignmentDetail({
     persona === "dashboard" && record.state === "published" && (!submission.response || !!submission.revisionRequest);
   const status = assignmentStatus(record, staff, learnerId);
   const task = (
-    <Stack>
-      <Typography as="h2" variant="section">
-        Task
-      </Typography>
+    <PageSection title="Task">
       <RichContentViewer blocks={[{ id: "instructions", kind: "paragraph", text: record.instructions }]} />
       {!!criteria.length && (
-        <Stack gap="compact">
-          <Typography as="h3" variant="subheading">
-            Criteria
-          </Typography>
+        <PageSection title="Criteria" gap="compact" headingLevel="h3">
           <RichContentViewer
             blocks={[
               {
@@ -317,9 +312,9 @@ export function AssignmentDetail({
               },
             ]}
           />
-        </Stack>
+        </PageSection>
       )}
-    </Stack>
+    </PageSection>
   );
   const released = result && (
     <Surface tone="panel" padding="standard" role="region" aria-label="Released result">
@@ -343,23 +338,17 @@ export function AssignmentDetail({
             }))}
           />
         )}
-        <Stack gap="compact">
-          <Typography as="h3" variant="subheading">
-            Teacher feedback
-          </Typography>
+        <PageSection title="Teacher feedback" gap="compact" headingLevel="h3">
           <RichContentViewer
             blocks={[{ id: "feedback", kind: "paragraph", text: result.feedback || "No feedback provided." }]}
           />
-        </Stack>
+        </PageSection>
       </Stack>
     </Surface>
   );
   const history = !!submission.priorAttempts?.length && (
     <Surface tone="panel" padding="standard" role="region" aria-label="Previous attempts">
-      <Stack>
-        <Typography as="h2" variant="section">
-          Previous attempts
-        </Typography>
+      <PageSection title="Previous attempts">
         <SettingsList>
           {submission.priorAttempts.map((prior, index) => (
             <Stack key={index} gap="compact">
@@ -382,7 +371,7 @@ export function AssignmentDetail({
             </Stack>
           ))}
         </SettingsList>
-      </Stack>
+      </PageSection>
     </Surface>
   );
   const submitted = (
@@ -696,12 +685,9 @@ export function AssignmentDetail({
             >
               <Stack>
                 {record.summary && (
-                  <Stack gap="compact">
-                    <Typography as="h3" variant="label" weight="strong">
-                      Assignment
-                    </Typography>
+                  <PageSection title="Assignment" gap="compact" headingLevel="h3">
                     <Typography as="p">{record.summary}</Typography>
-                  </Stack>
+                  </PageSection>
                 )}
                 <Stack gap="compact">
                   <Typography as="h3" variant="label" weight="strong">
@@ -717,10 +703,7 @@ export function AssignmentDetail({
                     ))}
                 </Stack>
                 {!!criteria.length && (
-                  <Stack gap="compact">
-                    <Typography as="h3" variant="label" weight="strong">
-                      Success criteria
-                    </Typography>
+                  <PageSection title="Success criteria" gap="compact" headingLevel="h3">
                     <Grid columns={2}>
                       {criteria.map((criterion) => (
                         <Stack key={criterion.id} gap="none">
@@ -734,7 +717,7 @@ export function AssignmentDetail({
                         </Stack>
                       ))}
                     </Grid>
-                  </Stack>
+                  </PageSection>
                 )}
               </Stack>
             </DisclosureSection>
@@ -900,12 +883,14 @@ export function AssignmentDetail({
         onClose={() => setReviewingRubric(false)}
       >
         {criteria.map((criterion) => (
-          <Stack key={criterion.id} gap="compact">
-            <Typography as="h3" variant="subheading">
-              {criterion.label + " · " + criterion.maxPoints + " points"}
-            </Typography>
+          <PageSection
+            title={criterion.label + " · " + criterion.maxPoints + " points"}
+            key={criterion.id}
+            gap="compact"
+            headingLevel="h3"
+          >
             <Typography as="p">{criterion.description}</Typography>
-          </Stack>
+          </PageSection>
         ))}
       </AssignmentDialog>
     </Stack>

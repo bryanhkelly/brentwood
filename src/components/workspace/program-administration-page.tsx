@@ -1,10 +1,11 @@
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Inline, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { Select } from "../ui/select";
 import { Typography } from "../ui/typography";
 import { DirectoryTable } from "./directory-table";
+import { PageSection } from "./page-section";
 import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -69,7 +70,6 @@ export function ProgramAdministrationPage({
   onRetry,
 }: ProgramAdministrationPageProps) {
   const titleId = useId();
-  const offeringsId = useId();
   return (
     <PageFrame id="portfolio" width="wide" aria-labelledby={titleId}>
       <PageHeader
@@ -100,74 +100,70 @@ export function ProgramAdministrationPage({
             </Panel>
           )}
           {notice}
-          <section id="offerings" aria-labelledby={offeringsId}>
-            <Stack>
-              <Inline justify="between">
-                <Typography as="h2" id={offeringsId} variant="section">
-                  Offerings
-                </Typography>
-                {onAdd && <Button onClick={onAdd}>Add offering</Button>}
-              </Inline>
-              <FilterBar
-                label="Offerings"
-                searchLabel="Search offerings"
-                query={query}
-                onQueryChange={onQueryChange}
-                filters={filters}
-              />
-              <DirectoryTable
-                label="Program offerings"
-                caption={offerings.length + " matching offerings"}
-                density="compact"
-                rows={offerings}
-                rowKey={(row) => row.id}
-                rowLabel={(row) => row.name}
-                rowActions={
-                  onEdit && [
-                    {
-                      id: "edit",
-                      label: "Edit",
-                      allowed: (row) => !!row.editAllowed,
-                      onClick: (row) => onEdit(row.id),
-                    },
-                  ]
-                }
-                columns={[
+          <PageSection
+            title="Offerings"
+            id="offerings"
+            actions={onAdd && <Button onClick={onAdd}>Add offering</Button>}
+          >
+            <FilterBar
+              label="Offerings"
+              searchLabel="Search offerings"
+              query={query}
+              onQueryChange={onQueryChange}
+              filters={filters}
+            />
+            <DirectoryTable
+              label="Program offerings"
+              caption={offerings.length + " matching offerings"}
+              density="compact"
+              rows={offerings}
+              rowKey={(row) => row.id}
+              rowLabel={(row) => row.name}
+              rowActions={
+                onEdit && [
                   {
-                    id: "name",
-                    title: "Offering",
-                    render: (row) => <EntityIdentity name={row.name} detail={row.site} />,
+                    id: "edit",
+                    label: "Edit",
+                    allowed: (row) => !!row.editAllowed,
+                    onClick: (row) => onEdit(row.id),
                   },
-                  { id: "delivery", title: "Delivery", render: (row) => row.delivery },
-                  {
-                    id: "seats",
-                    title: "Enrolled / capacity",
-                    align: "end",
-                    render: (row) => row.capacity,
-                  },
-                  {
-                    id: "state",
-                    title: "State",
-                    render: (row) => <StatusBadge tone={row.tone}>{row.state}</StatusBadge>,
-                  },
-                ]}
-                empty={
-                  <EmptyState
-                    title="No matching offerings"
-                    kind="matches"
-                    actions={
-                      onClear && (
-                        <Button variant="outline" onClick={onClear}>
-                          Clear filters
-                        </Button>
-                      )
-                    }
-                  />
-                }
-              />
-              {pagination}
-            </Stack>
-          </section>
+                ]
+              }
+              columns={[
+                {
+                  id: "name",
+                  title: "Offering",
+                  render: (row) => <EntityIdentity name={row.name} detail={row.site} />,
+                },
+                { id: "delivery", title: "Delivery", render: (row) => row.delivery },
+                {
+                  id: "seats",
+                  title: "Enrolled / capacity",
+                  align: "end",
+                  render: (row) => row.capacity,
+                },
+                {
+                  id: "state",
+                  title: "State",
+                  render: (row) => <StatusBadge tone={row.tone}>{row.state}</StatusBadge>,
+                },
+              ]}
+              empty={
+                <EmptyState
+                  title="No matching offerings"
+                  kind="matches"
+                  actions={
+                    onClear && (
+                      <Button variant="outline" onClick={onClear}>
+                        Clear filters
+                      </Button>
+                    )
+                  }
+                />
+              }
+            />
+            {pagination}
+          </PageSection>
           {related}
           {overlays}
         </Stack>

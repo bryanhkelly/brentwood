@@ -34,7 +34,7 @@ export function InstitutionalSettingsPage({ organization, settings, onSave }: In
     setSaved(false);
   };
   return (
-    <PageFrame width="reading">
+    <PageFrame width="standard">
       <PageHeader title="Organization settings" subtitle={organization} />
       <Surface tone="panel" padding="standard">
         <Form

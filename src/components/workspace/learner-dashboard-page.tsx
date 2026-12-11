@@ -4,6 +4,7 @@ import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
+import { PageSection } from "./page-section";
 import {
   DashboardPreviewList,
   DashboardTimeline,
@@ -102,7 +103,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
     >
       <Stack gap="relaxed">
         <Surface tone="subtle" padding="standard">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]">
+          <div className="grid grid-cols-2 gap-[var(--space-relaxed)] sm:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]">
             {metrics.map((metric) => (
               <Stack key={metric.label} gap="compact">
                 <Inline>
@@ -124,10 +125,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
           </div>
         </Surface>
         <Grid columns={2} gap="relaxed">
-          <Stack>
-            <Typography as="h3" variant="subheading">
-              Earned badges
-            </Typography>
+          <PageSection title="Earned badges" headingLevel="h3">
             {recognition ? (
               <>
                 <CredentialCard
@@ -155,11 +153,8 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
                 </Stack>
               </Surface>
             )}
-          </Stack>
-          <Stack>
-            <Typography as="h3" variant="subheading">
-              Next milestones
-            </Typography>
+          </PageSection>
+          <PageSection title="Next milestones" headingLevel="h3">
             {upcoming.length ? (
               <Stack gap="compact">
                 {upcoming.map((entry) => (
@@ -196,7 +191,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
                 </Typography>
               </Surface>
             )}
-          </Stack>
+          </PageSection>
         </Grid>
       </Stack>
     </DashboardPanel>
@@ -253,12 +248,11 @@ export function LearnerDashboardPage({
   onOpen,
 }: LearnerDashboardPageProps) {
   const titleId = useId();
-  const classesId = useId();
   const featured = resume?.openAllowed ? resume : undefined;
   const otherClasses = featured ? classes.filter((item) => item.id !== featured.id) : classes;
   return (
     <PageFrame width="dashboard" aria-labelledby={titleId} id="home">
-      {announcement && <div className="mb-6">{announcement}</div>}
+      {announcement && <div className="mb-[var(--space-section)]">{announcement}</div>}
       <PageHeader
         titleId={titleId}
         appearance={welcome ? "dashboard" : "standard"}
@@ -331,27 +325,25 @@ export function LearnerDashboardPage({
               )}
               {highlights}
               {(!featured || (!momentum && otherClasses.length > 3)) && (
-                <section id={featured ? undefined : "classes"} aria-labelledby={classesId}>
-                  <Stack>
-                    <Typography id={classesId} as="h2" variant="section">
-                      {featured ? "All other classes" : "My classes"}
-                    </Typography>
-                    {otherClasses.length ? (
-                      <CardCollection size="lg" mobilePaging="Active class cards">
-                        {otherClasses.map((item) => (
-                          <EnrolledClassCard
-                            key={item.id}
-                            item={item}
-                            onOpen={onOpen}
-                            openLabel={item.next && item.resumeHref ? undefined : "View class"}
-                          />
-                        ))}
-                      </CardCollection>
-                    ) : (
-                      <EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />
-                    )}
-                  </Stack>
-                </section>
+                <PageSection
+                  title={featured ? "All other classes" : "My classes"}
+                  id={featured ? undefined : "classes"}
+                >
+                  {otherClasses.length ? (
+                    <CardCollection size="lg" mobilePaging="Active class cards">
+                      {otherClasses.map((item) => (
+                        <EnrolledClassCard
+                          key={item.id}
+                          item={item}
+                          onOpen={onOpen}
+                          openLabel={item.next && item.resumeHref ? undefined : "View class"}
+                        />
+                      ))}
+                    </CardCollection>
+                  ) : (
+                    <EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />
+                  )}
+                </PageSection>
               )}
               {momentum && <LearningMomentum momentum={momentum} />}
               {discovery}

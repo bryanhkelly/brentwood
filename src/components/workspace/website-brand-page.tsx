@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Textarea } from "../ui/textarea";
 import { RecordFacts } from "./record-layout";
+import { PageSection } from "./page-section";
 import { ArtifactPreview } from "./artifact-preview";
 import { ActionDialog } from "./action-dialog";
 import { DeferredContent } from "./deferred-feature-boundary";
@@ -258,10 +259,7 @@ export function WebsiteBrandPage({
                 </Stack>
               }
               canvas={
-                <Stack gap="relaxed">
-                  <Typography as="h2" variant="section">
-                    {selectedDesign?.name ?? "Choose a layout"}
-                  </Typography>
+                <PageSection title={selectedDesign?.name ?? "Choose a layout"} gap="relaxed">
                   <Grid columns={2}>
                     <Field label="Preview page structure">
                       <Select value={wireframePage} onChange={(event) => setWireframePage(event.target.value)}>
@@ -288,7 +286,7 @@ export function WebsiteBrandPage({
                   <Typography as="p" tone="muted" variant="caption">
                     Structure only. Brand colors, copy and imagery are applied separately.
                   </Typography>
-                </Stack>
+                </PageSection>
               }
             />
           </Stack>

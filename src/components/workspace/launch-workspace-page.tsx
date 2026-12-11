@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { SelectionCard } from "./selection-card";
+import { PageSection } from "./page-section";
 import { Textarea } from "../ui/textarea";
 import { Select } from "../ui/select";
 import { ActionDialog } from "./action-dialog";
@@ -123,15 +124,17 @@ function LaunchReadiness({ items, opening }: { items: readonly LaunchReadinessIt
     >
       <Stack gap="relaxed">
         {items.map((item) => (
-          <Stack key={item.id} gap="compact">
-            <Inline justify="between">
-              <Typography as="h3" variant="subheading">
-                {item.title}
-              </Typography>
+          <PageSection
+            title={item.title}
+            key={item.id}
+            gap="compact"
+            headingLevel="h3"
+            actions={
               <StatusBadge tone={item.status === "reviewed" ? "success" : "attention"}>
                 {item.status === "reviewed" ? "Reviewed" : item.status === "blocked" ? "Blocked" : "Review required"}
               </StatusBadge>
-            </Inline>
+            }
+          >
             <Typography as="p" tone="muted">
               {item.evidence}
             </Typography>
@@ -143,7 +146,7 @@ function LaunchReadiness({ items, opening }: { items: readonly LaunchReadinessIt
                 </Button>
               )}
             </Inline>
-          </Stack>
+          </PageSection>
         ))}
       </Stack>
     </Panel>
@@ -246,10 +249,10 @@ export function LaunchWorkspacePage({
           </StatusBadge>
         }
       />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="relaxed" className="mt-[var(--space-section)]">
         <nav
           aria-label="Launch stages"
-          className="flex flex-wrap gap-[var(--space-compact)] border-b border-border pb-3"
+          className="flex flex-wrap gap-[var(--space-compact)] border-b border-border pb-[var(--space-standard)]"
         >
           {stages.map((item) => (
             <Button

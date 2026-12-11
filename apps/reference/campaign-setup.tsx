@@ -15,6 +15,7 @@ import {
   Textarea,
   Typography,
   useFormValidation,
+  PageSection,
 } from "@becomuna/brentwood";
 import {
   audienceCatalog,
@@ -171,10 +172,7 @@ export function CampaignSetup({
             status: index === step ? "current" : index < step ? "complete" : "upcoming",
           }))}
         >
-          <Stack gap="relaxed">
-            <Typography as="h2" variant="section">
-              {labels[step]}
-            </Typography>
+          <PageSection title={labels[step]} gap="relaxed">
             {step === 0 && (
               <Stack>
                 <Field label="Campaign name" required error={campaignCheck.error("campaign-name")}>
@@ -338,7 +336,7 @@ export function CampaignSetup({
                 {step === 2 ? "Create campaign draft" : "Continue"}
               </Button>
             </ActionFooter>
-          </Stack>
+          </PageSection>
         </GuidedSetupShell>
         <Typography as="p" variant="caption" tone="muted">
           Setup progress is retained in this browser.

@@ -200,7 +200,7 @@ export function AttendancePage({
         subtitle={context}
         actions={ready ? actions : undefined}
       />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="relaxed" className="mt-[var(--space-section)]">
         {state.kind === "restricted" ? (
           <Notice tone="attention">{state.message}</Notice>
         ) : (
@@ -337,7 +337,7 @@ export function AssessmentScoringPage({
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       <PageHeader title="Assessment scoring" titleId={titleId} subtitle={context} />
-      <Stack gap="relaxed" className="mt-6">
+      <Stack gap="relaxed" className="mt-[var(--space-section)]">
         <QueryState
           {...queryProps(state, "Loading authorized responses…")}
           onRetry={onRetry}
@@ -377,7 +377,7 @@ export function AssessmentScoringPage({
                     <Panel title={item.label} description={item.learner + " · " + item.revision}>
                       <Button
                         variant="ghost"
-                        className="mb-3 md:hidden"
+                        className="mb-[var(--space-standard)] md:hidden"
                         onClick={() => {
                           setMobileMode("list");
                           requestAnimationFrame(() =>

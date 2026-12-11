@@ -20,6 +20,7 @@ import {
   Typography,
   type NotificationItem,
   type AttachmentItem,
+  PageSection,
 } from "@becomuna/brentwood";
 import { createAuthoredCourse } from "../../src/reference/fixtures/curriculum-state";
 import type { AccountValues } from "./personal-account";
@@ -641,10 +642,7 @@ export function ReferenceAsk(props: AskProps) {
                 </Typography>
               )}
               {history.weekly && !isInstitutional(props.contextPath) && (
-                <Stack>
-                  <Typography as="h3" variant="subheading">
-                    Weekly workspace report
-                  </Typography>
+                <PageSection title="Weekly workspace report" headingLevel="h3">
                   <Typography as="p">
                     {history.weekly.lastRun
                       ? "Last run: " + new Date(history.weekly.lastRun).toLocaleString()
@@ -654,7 +652,7 @@ export function ReferenceAsk(props: AskProps) {
                   <Button variant="outline" onClick={() => persist({ ...history, weekly: undefined })}>
                     Remove weekly report
                   </Button>
-                </Stack>
+                </PageSection>
               )}
               <Typography as="p" variant="caption" tone="muted">
                 Watches are evaluated when you open Ask. Background jobs and external alerts are not enabled.

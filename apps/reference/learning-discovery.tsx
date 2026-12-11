@@ -20,7 +20,7 @@ import {
   Surface,
   DashboardPanel,
   ProfileLayout,
-  ProfileSection,
+  PageSection,
   Grid,
   PersonProfilePage,
   ProgramProfilePage,
@@ -1018,14 +1018,14 @@ export function PublicInstitutionProfile({
       label: "Learning",
       content: (
         <Stack gap="relaxed">
-          <ProfileSection title="Classes">
+          <PageSection title="Classes">
             <CardCollection>
               {offerings.map((offering) => (
                 <LearningOfferingCard key={offering.id} offering={offering} />
               ))}
             </CardCollection>
-          </ProfileSection>
-          <ProfileSection title="Programs">
+          </PageSection>
+          <PageSection title="Programs">
             {profile.programs.length ? (
               <CardCollection>
                 {profile.programs.map((item) => (
@@ -1035,7 +1035,7 @@ export function PublicInstitutionProfile({
             ) : (
               <EmptyState title="No published programs" description="Individual classes may still be available." />
             )}
-          </ProfileSection>
+          </PageSection>
         </Stack>
       ),
     },
@@ -1043,7 +1043,7 @@ export function PublicInstitutionProfile({
       id: "faculty",
       label: "Faculty",
       content: (
-        <ProfileSection title="Faculty and educators">
+        <PageSection title="Faculty and educators">
           {profile.faculty.length ? (
             <CardCollection>
               {profile.faculty.map((person) => (
@@ -1056,14 +1056,14 @@ export function PublicInstitutionProfile({
               description="Explore the learning catalog for available classes."
             />
           )}
-        </ProfileSection>
+        </PageSection>
       ),
     },
     {
       id: "events",
       label: "Events",
       content: (
-        <ProfileSection title="Public events">
+        <PageSection title="Public events">
           {profile.events.length ? (
             <CardCollection>
               {profile.events.map((event) => (
@@ -1076,7 +1076,7 @@ export function PublicInstitutionProfile({
               description="Explore classes or return when new events are published."
             />
           )}
-        </ProfileSection>
+        </PageSection>
       ),
     },
     ...(sites.length
@@ -1085,13 +1085,13 @@ export function PublicInstitutionProfile({
             id: "sites",
             label: "Sites",
             content: (
-              <ProfileSection title="Learning sites">
+              <PageSection title="Learning sites">
                 <CardCollection>
                   {sites.map(([href]) => (
                     <CommunitySiteCard key={href} id={href.split("/").at(-1)!} website={website} />
                   ))}
                 </CardCollection>
-              </ProfileSection>
+              </PageSection>
             ),
           },
         ]
@@ -1100,7 +1100,7 @@ export function PublicInstitutionProfile({
       id: "about",
       label: "About",
       content: (
-        <ProfileSection title={aboutTitle}>
+        <PageSection title={aboutTitle}>
           <Stack>
             {brand.welcomeMessage && (
               <Typography as="p" variant="reading">
@@ -1116,7 +1116,7 @@ export function PublicInstitutionProfile({
               </Typography>
             )}
           </Stack>
-        </ProfileSection>
+        </PageSection>
       ),
     },
   ];
@@ -1229,12 +1229,9 @@ export function PublicInstitutionProfile({
               <DashboardPanel title="Announcements">
                 <Stack>
                   {announcements.map((item) => (
-                    <Stack key={item.id} gap="compact">
-                      <Typography as="h3" variant="subheading">
-                        {item.title}
-                      </Typography>
+                    <PageSection title={item.title} key={item.id} gap="compact" headingLevel="h3">
                       <Typography as="p">{item.body}</Typography>
-                    </Stack>
+                    </PageSection>
                   ))}
                 </Stack>
               </DashboardPanel>

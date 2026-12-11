@@ -469,7 +469,7 @@ export function EducatorExperience({
     );
   }
   return (
-    <PageFrame>
+    <PageFrame width="wide">
       <PageHeader title={titles[kind]} subtitle={instructor + " · " + site} />
       <Stack gap="relaxed">
         {kind === "affiliations" ? (

@@ -1,0 +1,169 @@
+import type { routes } from "./routes.ts";
+
+/**
+ * Functional page patterns and physical geometry (docs/PAGE-ARCHETYPES.md). Every reference route declares
+ * both; the page frame width follows from them, so a page never chooses its own width.
+ */
+export const pagePatterns = [
+  "dashboard",
+  "discovery",
+  "collection",
+  "record",
+  "form",
+  "questionnaire",
+  "instructional",
+  "analytical",
+  "document",
+  "editorial",
+  "landing",
+  "guided",
+] as const;
+export type PagePattern = (typeof pagePatterns)[number];
+
+export const pageGeometries = ["single", "two-column", "three-column", "split-pane", "full-canvas", "focused"] as const;
+export type PageGeometry = (typeof pageGeometries)[number];
+
+export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
+
+/** The one width rule: overviews and canvases use the dashboard frame, multi-region work the wide frame,
+ * routine forms the standard frame and focused reading or answering the reading frame. */
+export function pageWidthFor(pattern: PagePattern, geometry: PageGeometry): PageWidth {
+  if (pattern === "dashboard" || pattern === "analytical" || geometry === "full-canvas") return "dashboard";
+  if (geometry === "focused") return "reading";
+  if (geometry !== "single") return "wide";
+  if (pattern === "form" || pattern === "guided") return "standard";
+  if (pattern === "questionnaire" || pattern === "document" || pattern === "editorial") return "reading";
+  return "wide";
+}
+
+type Mapping = readonly [PagePattern, PageGeometry];
+const dashboard: Mapping = ["dashboard", "two-column"];
+const collection: Mapping = ["collection", "single"];
+const record: Mapping = ["record", "single"];
+const profile: Mapping = ["record", "two-column"];
+const form: Mapping = ["form", "single"];
+const guided: Mapping = ["guided", "single"];
+const instructional: Mapping = ["instructional", "single"];
+const discovery: Mapping = ["discovery", "single"];
+const analytical: Mapping = ["analytical", "single"];
+
+export const routePatterns: Record<keyof typeof routes, Mapping> = {
+  practice: dashboard,
+  educatorProfile: profile,
+  publicEducator: profile,
+  affiliations: collection,
+  educatorCurriculum: collection,
+  offerings: collection,
+  faculty: collection,
+  facultyReview: collection,
+  entrepreneurClass: record,
+  educatorDelivery: instructional,
+  educatorRegistration: guided,
+  educatorAgreements: collection,
+  siteAgreements: collection,
+  curriculumMarketplace: discovery,
+  publisherLicensing: collection,
+  siteLicensing: collection,
+  networkOpportunities: collection,
+  siteOpportunities: collection,
+  educatorOpportunities: collection,
+  educatorServices: collection,
+  serviceDiscovery: discovery,
+  educatorEarnings: collection,
+  fieldTrips: collection,
+  schoolYears: record,
+  goLinks: collection,
+  enrichment: collection,
+  workflows: collection,
+  catalog: collection,
+  completion: record,
+  activity: collection,
+  discovery: discovery,
+  studentServices: collection,
+  safeguarding: collection,
+  studentCare: form,
+  roomHelp: form,
+  guardianGroups: form,
+  surveys: collection,
+  surveyResponse: ["questionnaire", "single"],
+  settings: form,
+  relationships: collection,
+  classification: collection,
+  virtualMeeting: instructional,
+  session: instructional,
+  liveRoom: instructional,
+  display: instructional,
+  purchase: guided,
+  procurement: guided,
+  staffAttendance: collection,
+  accountAccess: ["form", "focused"],
+  billing: record,
+  account: form,
+  websiteBrand: ["document", "three-column"],
+  websitePreview: ["landing", "single"],
+  shcuExecutive: dashboard,
+  intelligence: analytical,
+  geography: analytical,
+  funding: analytical,
+  impact: analytical,
+  scopedReporting: analytical,
+  analysis: analytical,
+  reports: analytical,
+  platform: dashboard,
+  campaigns: collection,
+  services: collection,
+  curriculum: collection,
+  connect: instructional,
+  assistant: ["instructional", "single"],
+  assessmentAttempt: ["questionnaire", "single"],
+  scoring: collection,
+  conferences: collection,
+  course: record,
+  groups: collection,
+  studyGroup: record,
+  professional: profile,
+  events: collection,
+  communityEvents: collection,
+  registrar: dashboard,
+  siteHome: dashboard,
+  organizations: collection,
+  organization: record,
+  people: collection,
+  site: record,
+  programs: collection,
+  program: record,
+  deployments: collection,
+  deployment: record,
+  classes: collection,
+  classRecord: record,
+  enrollment: collection,
+  registration: ["guided", "two-column"],
+  assignments: collection,
+  grades: collection,
+  attendance: collection,
+  records: collection,
+  reportCards: collection,
+  credentials: collection,
+  familyRecords: collection,
+  messages: ["collection", "full-canvas"],
+  notifications: collection,
+  calendar: ["collection", "full-canvas"],
+  event: record,
+  dashboard,
+  adult: dashboard,
+  olderAdult: dashboard,
+  learning: collection,
+  family: dashboard,
+  familyMembers: dashboard,
+  teaching: dashboard,
+  myTeaching: collection,
+  teachingQueue: collection,
+  facilitation: dashboard,
+  launch: ["guided", "two-column"],
+  practiceTeaching: collection,
+  practiceQueue: collection,
+  teacherAssignments: collection,
+  staffClass: ["instructional", "two-column"],
+  teacher: profile,
+  class: ["instructional", "two-column"],
+};

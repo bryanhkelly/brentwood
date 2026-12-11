@@ -3,7 +3,6 @@ import {
   Button,
   DashboardPanel,
   Field,
-  Inline,
   Input,
   Link,
   MasterDetailListItem,
@@ -18,6 +17,7 @@ import {
   Textarea,
   Typography,
   useFormValidation,
+  PageSection,
 } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { assignmentSourceLessons } from "../../src/reference/fixtures/pilot-teaching";
@@ -119,15 +119,15 @@ export function AssignmentSourceMaterials({
         )}
         {selected && (
           <Surface tone="subtle" padding="standard" role="region" aria-label="Source preview">
-            <Stack>
-              <Inline justify="between" align="start">
-                <Typography as="h3" variant="subheading">
-                  {selected.title}
-                </Typography>
+            <PageSection
+              title={selected.title}
+              headingLevel="h3"
+              actions={
                 <Button variant="ghost" size="icon" aria-label="Close source preview" onClick={closePreview}>
                   <ProductIcon name="close" />
                 </Button>
-              </Inline>
+              }
+            >
               <Typography variant="caption" tone="muted">
                 {"Document · Revision " + selected.revision}
               </Typography>
@@ -140,7 +140,7 @@ export function AssignmentSourceMaterials({
                   Open lesson resources
                 </Link>
               )}
-            </Stack>
+            </PageSection>
           </Surface>
         )}
       </Stack>

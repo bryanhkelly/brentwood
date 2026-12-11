@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Typography } from "../ui/typography";
 import { PageFrame } from "./page-frame";
-import { ProfileLayout, ProfileSection, type ProfileLayoutProps } from "./profile-layout";
+import { PageSection } from "./page-section";
+import { ProfileLayout, type ProfileLayoutProps } from "./profile-layout";
 import { RecordAttribution } from "./record-layout";
 import {
   demoPortrait,
@@ -127,18 +128,18 @@ function Example({ height, ...props }: Partial<ProfileLayoutProps> & { height?: 
             id: "learning",
             label: "Learning",
             content: (
-              <ProfileSection title="Classes">
+              <PageSection title="Classes">
                 <Typography as="p">Two classes are open for registration.</Typography>
-              </ProfileSection>
+              </PageSection>
             ),
           },
           {
             id: "events",
             label: "Events",
             content: (
-              <ProfileSection title="Public events">
+              <PageSection title="Public events">
                 <Typography as="p">Two events are scheduled.</Typography>
-              </ProfileSection>
+              </PageSection>
             ),
           },
         ]}

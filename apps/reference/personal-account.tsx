@@ -31,6 +31,7 @@ import {
   Stack,
   Typography,
   CheckboxField,
+  PageSection,
 } from "@becomuna/brentwood";
 import { accountSectionPath, accountSections, classPath, routes, type AccountSection } from "./routes";
 import { type Persona, homeFor } from "./persona";
@@ -823,13 +824,13 @@ export function AccountExperience({
                     section === "appearance" &&
                     (setting.id === "theme" || setting.id === "density") &&
                     setting.options ? (
-                      <Stack key={setting.id} gap="compact">
-                        <Typography as="h3" variant="subheading">
-                          {setting.label}
-                        </Typography>
-                        <Typography as="p" tone="muted" variant="caption">
-                          {settingDescriptions[setting.id]}
-                        </Typography>
+                      <PageSection
+                        title={setting.label}
+                        key={setting.id}
+                        gap="compact"
+                        headingLevel="h3"
+                        description={settingDescriptions[setting.id]}
+                      >
                         <Grid columns={3}>
                           {setting.options.map((option) => (
                             <SelectionCard
@@ -862,7 +863,7 @@ export function AccountExperience({
                             />
                           ))}
                         </Grid>
-                      </Stack>
+                      </PageSection>
                     ) : (
                       <Field
                         key={setting.id}

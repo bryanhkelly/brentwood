@@ -219,7 +219,7 @@ export function EnrollmentOperationsPage(props: EnrollmentOperationsPageProps) {
       />
       <QueryState {...queryProps(state, "Loading enrollment workspace…")} onRetry={props.onRetry}>
         {state.kind === "ready" && (
-          <Stack gap="relaxed" className="mt-6">
+          <Stack gap="relaxed" className="mt-[var(--space-section)]">
             {state.partial && <Notice tone="attention">{state.partial}</Notice>}
             {!!state.data.metrics.length && (
               <Grid columns={4}>
@@ -312,7 +312,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
       )}
       <QueryState {...queryProps(state, "Loading registration…")} onRetry={props.onRetry}>
         {state.kind === "ready" && (
-          <Stack gap="relaxed" className="mt-6">
+          <Stack gap="relaxed" className="mt-[var(--space-section)]">
             {state.partial && <Notice tone="attention">{state.partial}</Notice>}
             {props.notice}
             <RailLayout

@@ -80,6 +80,7 @@ const FOUNDATION_MODULES = new Set([
   "workspace/workspace-panel",
   "workspace/action-footer",
   "workspace/form",
+  "workspace/page-section",
   "workspace/checkbox-field",
   "workspace/action-dialog",
   "workspace/context-tray",

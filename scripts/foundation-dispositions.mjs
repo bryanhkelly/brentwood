@@ -72,6 +72,23 @@ export const DISPOSITION_RULES = [
     "Fixture content: a customer website's chosen brand palette is data the brand page displays, not Brentwood theming.",
   ],
   [
+    "classroom-join-code",
+    "legitimate",
+    (f) =>
+      f.kind === "native-text-candidate" &&
+      /workspace\/facilitated-learning\.tsx$/.test(f.file) &&
+      ["font-mono", "text-2xl", "font-semibold", "tracking-wider"].includes(f.value),
+    () => "PAGE-TEMPLATES",
+    "A join code read aloud and typed on another device: monospace with wide tracking keeps similar characters (0/O, 1/l) apart. It is a code display, not a type role.",
+  ],
+  [
+    "numbered-list-marker-indent",
+    "legitimate",
+    (f) => f.kind === "spacing-candidate" && f.value === "ps-5" && f.tag === "ol",
+    () => "PAGE-TEMPLATES",
+    "Inline-start padding of a list-decimal ordered list reserves the marker column for its numbers; it is list anatomy, not a spacing role.",
+  ],
+  [
     "control-internal-geometry",
     "legitimate",
     (f) => f.kind === "spacing-candidate" && /^src\/components\/ui\//.test(f.file),

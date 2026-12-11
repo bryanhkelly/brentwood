@@ -11,8 +11,8 @@ import {
   PageHeader,
   RecordFacts,
   Stack,
-  Typography,
   useFormValidation,
+  PageSection,
 } from "@becomuna/brentwood";
 import { defaultSchoolYear, restoreSchoolYear, schoolDateLabel } from "./school-year-state";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
@@ -99,10 +99,7 @@ export function SchoolYearSetup({
             status: index === step ? "current" : index < step ? "complete" : "upcoming",
           }))}
         >
-          <Stack gap="relaxed">
-            <Typography as="h2" variant="section">
-              {labels[step]}
-            </Typography>
+          <PageSection title={labels[step]} gap="relaxed">
             {step === 0 && (
               <Field label="Academic year name" required error={yearCheck.error("school-year-name")}>
                 <Input
@@ -176,7 +173,7 @@ export function SchoolYearSetup({
                 {step === 2 ? "Confirm academic year" : "Continue"}
               </Button>
             </ActionFooter>
-          </Stack>
+          </PageSection>
         </GuidedSetupShell>
         <Link href={"#" + routes.schoolYears.path}>Return to academic operations</Link>
       </Stack>

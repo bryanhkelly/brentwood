@@ -58,6 +58,7 @@ import {
   UnsavedChangesDialog,
   WorkspaceSearchDialog,
   type WorkspaceSearchResult,
+  PageSection,
 } from "@becomuna/brentwood";
 import "../../src/library.css";
 import "../../src/fonts.css";
@@ -2215,12 +2216,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     </Typography>
                   )}
                   {personalSkills.map((skill) => (
-                    <Stack key={skill.skill}>
-                      <Typography as="h3" variant="subheading">
-                        {skill.skill}
-                      </Typography>
+                    <PageSection title={skill.skill} key={skill.skill} headingLevel="h3">
                       <Link href={"#" + personalLearningPath(skill.classId)}>View supporting class</Link>
-                    </Stack>
+                    </PageSection>
                   ))}
                   <Typography as="p" tone="muted">
                     Completed activities provide learning evidence, not independent competency certification.
@@ -2239,13 +2237,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     Private collection of completed learning evidence. Public sharing is not enabled.
                   </Typography>
                   {personalSkills.map((skill) => (
-                    <Stack key={skill.skill}>
-                      <Typography as="h3" variant="subheading">
-                        {skill.skill}
-                      </Typography>
+                    <PageSection title={skill.skill} key={skill.skill} headingLevel="h3">
                       <Typography as="p">{skill.lessons.join(" · ")}</Typography>
                       <Link href={"#" + personalLearningPath(skill.classId)}>Open source evidence</Link>
-                    </Stack>
+                    </PageSection>
                   ))}
                   {!personalSkills.length && <Typography as="p">No portfolio evidence recorded.</Typography>}
                 </Stack>

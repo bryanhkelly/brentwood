@@ -1,8 +1,8 @@
 import { useId, useState, type ReactNode } from "react";
 import { Stack } from "../ui/layout";
 import { SegmentedControl } from "../ui/segmented-control";
-import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
+import { PageSection } from "./page-section";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -121,16 +121,13 @@ export function MyLearningPage({
     <Stack gap="relaxed">
       {!loading && !error && featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
       {!loading && !error && sections && otherActive.length > 0 && (
-        <Stack gap="standard">
-          <Typography as="h2" variant="section">
-            Other classes in progress
-          </Typography>
+        <PageSection title="Other classes in progress">
           <CardCollection size="lg" mobilePaging="Classes in progress cards">
             {otherActive.map((item) => (
               <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} />
             ))}
           </CardCollection>
-        </Stack>
+        </PageSection>
       )}
       {!loading && !error && (
         <>
@@ -162,7 +159,7 @@ export function MyLearningPage({
         }
         actions={actions}
       />
-      <Stack gap="relaxed" className="mt-3 sm:mt-6">
+      <Stack gap="relaxed" className="mt-[var(--space-section)]">
         {relatedNavigation}
         {sections && !loading && !error ? (
           <ContentTabs

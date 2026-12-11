@@ -349,10 +349,13 @@ export const COMPONENT_USAGE = {
       ["PersonProfilePage", "an authorized viewer needs a person's full record"],
     ],
   },
-  ProfileSection: {
-    use: "A titled section inside a ProfileLayout tab.",
-    avoid: "Operational pages; content that needs a visible boundary.",
-    instead: [["Panel", "the section needs its own boxed surface"]],
+  PageSection: {
+    use: "An open, titled section of a page or profile tab: heading, optional description, View all and section commands.",
+    avoid: "Content that needs a visible boundary; a heading hand-built from Typography inside a Stack.",
+    instead: [
+      ["Panel", "the section needs its own boxed surface"],
+      ["DisclosureSection", "the section expands and collapses"],
+    ],
   },
   DisclosureSection: {
     use: "An independently expandable section that keeps its content mounted while hidden.",

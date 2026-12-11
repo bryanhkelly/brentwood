@@ -16,6 +16,7 @@ import {
   TeachingDashboardPage,
   useFormValidation,
   CheckboxField,
+  PageSection,
 } from "@becomuna/brentwood";
 import {
   roomAssignments,
@@ -280,10 +281,7 @@ function RoomWorkspace({
               <Notice tone="info">Close the previous operating period before opening this room.</Notice>
             )}
             {editable && (
-              <Stack gap="compact">
-                <Typography as="h3" variant="subheading">
-                  Room readiness
-                </Typography>
+              <PageSection title="Room readiness" gap="compact" headingLevel="h3">
                 <Stack gap="compact">
                   {readinessChecks.map((check) => (
                     <SelectionCard
@@ -303,7 +301,7 @@ function RoomWorkspace({
                     />
                   ))}
                 </Stack>
-              </Stack>
+              </PageSection>
             )}
             {authorized && p && (
               <Typography as="p">

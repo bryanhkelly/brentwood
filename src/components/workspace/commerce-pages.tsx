@@ -194,7 +194,7 @@ export function OrganizationInvoicePage({
   const [action, setAction] = useState<"pay" | "refund" | null>(null);
   const settled = state === "settled" || state === "refundPending";
   return (
-    <PageFrame>
+    <PageFrame width="wide">
       <PageHeader title={title} subtitle={subtitle} />
       <Grid>
         <Panel title="Invoice details">

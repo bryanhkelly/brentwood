@@ -5,6 +5,7 @@ import { layerOf } from "./catalog-classification.mjs";
 import { checkCardProps } from "./card-prop-boundaries.mjs";
 import { checkHeaderProps } from "./header-prop-boundaries.mjs";
 import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundaries.mjs";
+import { checkSectionPractices, SECTION_PRACTICE_GAPS } from "./section-practice-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -154,6 +155,7 @@ const referenceRoot = path.resolve("apps/reference");
 const cardInventory = [];
 const cardCandidates = [];
 const formGapCounts = new Map();
+const sectionGapCounts = new Map();
 for (const base of [root, referenceRoot]) {
   for (const entry of readdirSync(base, { recursive: true }).map(String)) {
     if (
@@ -170,7 +172,19 @@ for (const base of [root, referenceRoot]) {
       checkFormPractices(source, file, addViolation, (gap) =>
         formGapCounts.set(gap, (formGapCounts.get(gap) ?? 0) + 1),
       );
+    checkSectionPractices(source, file, addViolation, (gap) =>
+      sectionGapCounts.set(gap, (sectionGapCounts.get(gap) ?? 0) + 1),
+    );
   }
+}
+for (const [file, expected] of SECTION_PRACTICE_GAPS) {
+  const actual = sectionGapCounts.get(file) ?? 0;
+  if (actual !== expected)
+    addViolation(
+      file,
+      "SECTION_PRACTICE_GAPS",
+      "Known section-practice gaps changed from " + expected + " to " + actual + "; update the shrink-only list.",
+    );
 }
 for (const [file, expected] of FORM_PRACTICE_GAPS) {
   const actual = formGapCounts.get(file) ?? 0;

@@ -42,7 +42,7 @@ function EntityDirectory<T extends EntityRow>({
 }) {
   const titleId = useId();
   return (
-    <DirectoryPage {...page} width="wide" title={title} titleId={titleId}>
+    <DirectoryPage {...page} title={title} titleId={titleId}>
       <DirectoryTable
         stickyHeader
         {...table}

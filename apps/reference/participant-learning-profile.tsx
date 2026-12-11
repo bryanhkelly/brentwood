@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Field, Panel, Select, Stack, Typography } from "@becomuna/brentwood";
+import { Button, Field, Panel, Select, Stack, Typography, PageSection } from "@becomuna/brentwood";
 import { personalLearningOfferings, type EcosystemState } from "./ecosystem-state";
 import { LearningPreferenceFields } from "./learning-preference-fields";
 import { emptyParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
@@ -32,10 +32,7 @@ export function ParticipantLearningProfile({
         </Typography>
         <LearningPreferenceFields value={draft} onChange={change} />
         {completed.map((item) => (
-          <Stack key={item.id}>
-            <Typography as="h3" variant="subheading">
-              {item.title}
-            </Typography>
+          <PageSection title={item.title} key={item.id} headingLevel="h3">
             <Field label="Class satisfaction">
               <Select
                 value={String(draft.reflections[item.id]?.satisfaction ?? "")}
@@ -84,7 +81,7 @@ export function ParticipantLearningProfile({
                   </Select>
                 </Field>
               ))}
-          </Stack>
+          </PageSection>
         ))}
         <Field label="Share anonymous aggregate learning statistics">
           <Select

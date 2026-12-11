@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
+import { PageSection } from "./page-section";
 import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { RecordFacts } from "./record-layout";
@@ -66,20 +67,17 @@ export function SiteLeaderDashboardPage({
             featured={
               snapshot.readiness && (
                 <Surface tone="panel" padding="relaxed">
-                  <Stack>
-                    <Typography as="h2" variant="section">
-                      Operational readiness
-                    </Typography>
-                    <Typography as="p" variant="body" tone="muted">
-                      Recorded milestones are not an operational approval or publication decision.
-                    </Typography>
+                  <PageSection
+                    title="Operational readiness"
+                    description="Recorded milestones are not an operational approval or publication decision."
+                  >
                     <DashboardProgress label="Readiness milestones" {...snapshot.readiness} />
                     {onReview && (
                       <Inline justify="end">
                         <Button onClick={onReview}>Review readiness</Button>
                       </Inline>
                     )}
-                  </Stack>
+                  </PageSection>
                 </Surface>
               )
             }

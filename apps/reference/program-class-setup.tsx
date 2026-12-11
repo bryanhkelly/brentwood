@@ -13,8 +13,8 @@ import {
   Input,
   Stack,
   Textarea,
-  Typography,
   useFormValidation,
+  PageSection,
 } from "@becomuna/brentwood";
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
 import {
@@ -125,10 +125,7 @@ export function ProgramClassSetup({
             status: index === step ? "current" : index < step ? "complete" : "upcoming",
           }))}
         >
-          <Stack gap="relaxed">
-            <Typography as="h2" variant="section">
-              {labels[step]}
-            </Typography>
+          <PageSection title={labels[step]} gap="relaxed">
             {step === 0 && (
               <Stack>
                 <RecordFacts
@@ -233,7 +230,7 @@ export function ProgramClassSetup({
                 {step === 2 ? "Save local deployment" : "Continue"}
               </Button>
             </ActionFooter>
-          </Stack>
+          </PageSection>
         </GuidedSetupShell>
         <Link href={"#" + routes.catalog.path}>Return to Program Catalog</Link>
       </Stack>

@@ -30,7 +30,7 @@ const groups = [
     "Use named destinations and expose current state; preserve native link behavior and keyboard navigation.",
   ],
   [
-    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/shared-reference-pages workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
+    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/shared-reference-pages workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/page-section workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
     "Composition",
     "Compose semantic content regions with Brentwood geometry and typography.",
     "Applying local visual overrides or embedding routing and business logic.",
@@ -173,7 +173,10 @@ const specific = {
     "Compose the public profile of an institution, site, course, teacher or event in one fixed section order.",
     "RecordLayout, PersonProfilePage",
   ],
-  ProfileSection: ["Give a profile tab the same open section heading as its overview.", "Panel, ProfileLayout"],
+  PageSection: [
+    "Give a page or profile tab an open section with heading, description, View all and section commands.",
+    "Panel, CardCollection, ProfileLayout",
+  ],
   FormattedTextField: [
     "Write one continuous formatted response or message with a small set of text styles.",
     "Textarea, RichContentEditor, RichContentViewer",

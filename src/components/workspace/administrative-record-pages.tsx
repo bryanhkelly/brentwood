@@ -190,7 +190,7 @@ function RelatedPreview<T extends RelatedRow>({
         })}
       </CardCollection>
       {collection.rows.length > 4 && (
-        <Typography as="p" variant="caption" tone="muted" className="mt-3">
+        <Typography as="p" variant="caption" tone="muted" className="mt-[var(--space-standard)]">
           Showing 4 of {collection.rows.length} records on the current page.
         </Typography>
       )}

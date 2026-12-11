@@ -12,8 +12,8 @@ import {
   Select,
   Stack,
   Textarea,
-  Typography,
   useFormValidation,
+  PageSection,
 } from "@becomuna/brentwood";
 import { nextProgramId, programProfiles, restoreProgramPlan, type ProgramProfile } from "./program-plan-state";
 import type { PilotState } from "./state";
@@ -121,10 +121,7 @@ export function ProgramCreateSetup({
             status: index === step ? "current" : index < step ? "complete" : "upcoming",
           }))}
         >
-          <Stack gap="relaxed">
-            <Typography as="h2" variant="section">
-              {labels[step]}
-            </Typography>
+          <PageSection title={labels[step]} gap="relaxed">
             {step === 0 && (
               <Stack>
                 <Field label="Program name" required error={programCheck.error("program-title")}>
@@ -239,7 +236,7 @@ export function ProgramCreateSetup({
                 {step === 2 ? "Create program" : "Continue"}
               </Button>
             </ActionFooter>
-          </Stack>
+          </PageSection>
         </GuidedSetupShell>
         <Link href={"#" + routes.programs.path}>Return to Programs</Link>
       </Stack>

@@ -11,7 +11,7 @@ export type InstitutionalRelationshipsPageProps = {
 };
 export function InstitutionalRelationshipsPage({ organization, picker }: InstitutionalRelationshipsPageProps) {
   return (
-    <PageFrame>
+    <PageFrame width="wide">
       <PageHeader title="Relationships" subtitle={organization} />
       <RelationshipPicker {...picker} />
     </PageFrame>
@@ -33,7 +33,7 @@ export function InstitutionalTagsPage({
   assignedTags,
 }: InstitutionalTagsPageProps) {
   return (
-    <PageFrame>
+    <PageFrame width="wide">
       <PageHeader title="Classification" subtitle={organization} />
       <Stack gap="relaxed">
         <Panel title="People and classification">

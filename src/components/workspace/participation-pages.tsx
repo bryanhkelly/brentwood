@@ -17,7 +17,7 @@ export type StudyGroupGuardianPageProps = {
 
 export function StudyGroupGuardianPage({ learner, group, allowed, onDecision }: StudyGroupGuardianPageProps) {
   return (
-    <PageFrame width="reading">
+    <PageFrame width="standard">
       <PageHeader title="Study group permissions" subtitle={group} />
       <Surface tone="panel" padding="standard">
         <Stack gap="relaxed">
@@ -68,7 +68,7 @@ export function SurveyAdministrationPage({
       : [],
   );
   return (
-    <PageFrame width="reading">
+    <PageFrame width="wide">
       <PageHeader title="Survey administration" subtitle={title} />
       <Surface tone="panel" padding="standard">
         <Stack gap="relaxed">

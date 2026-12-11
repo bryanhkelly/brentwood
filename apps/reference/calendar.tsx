@@ -30,6 +30,7 @@ import {
   type ScheduleEntry,
   type ScheduleColor,
   CheckboxField,
+  PageSection,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
@@ -921,10 +922,7 @@ export function ReferenceCalendar({
             onDateChange={setDate}
             onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
           />
-          <Stack gap="compact">
-            <Typography as="h2" variant="subheading">
-              My calendars
-            </Typography>
+          <PageSection title="My calendars" gap="compact">
             <Stack gap="compact">
               <CalendarSourceFilter
                 sources={defaultSources.map((source) => ({
@@ -946,11 +944,8 @@ export function ReferenceCalendar({
                 Show all
               </Button>
             </Stack>
-          </Stack>
-          <Stack gap="compact">
-            <Typography as="h2" variant="subheading">
-              Selected date
-            </Typography>
+          </PageSection>
+          <PageSection title="Selected date" gap="compact">
             <Stack gap="compact">
               <Typography variant="caption">{label(date)}</Typography>
               {rows
@@ -976,7 +971,7 @@ export function ReferenceCalendar({
                 </Typography>
               )}
             </Stack>
-          </Stack>
+          </PageSection>
         </Stack>
       }
       detail={

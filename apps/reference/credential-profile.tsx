@@ -17,6 +17,7 @@ import {
   Stack,
   StatusBadge,
   Typography,
+  PageSection,
 } from "@becomuna/brentwood";
 import { visibleCredentialDetail } from "./record-access";
 import { accountIdentity } from "./personal-account";
@@ -88,10 +89,7 @@ export function CredentialProfile({
                   {detail.description ?? record.detail}
                 </Typography>
                 {skills.length > 0 && (
-                  <Stack gap="compact">
-                    <Typography as="h3" variant="subheading">
-                      Related skills
-                    </Typography>
+                  <PageSection title="Related skills" gap="compact" headingLevel="h3">
                     {skills.map((skill) => (
                       <Inline key={skill} align="start">
                         <ProductIcon name="check" />
@@ -101,7 +99,7 @@ export function CredentialProfile({
                     <Typography as="p" variant="caption" tone="muted">
                       Skills are mapped to learning activities; this does not imply independent competency assessment.
                     </Typography>
-                  </Stack>
+                  </PageSection>
                 )}
               </Stack>
             </Panel>
@@ -119,17 +117,18 @@ export function CredentialProfile({
                     </Typography>
                   )}
                   {evidence.length > 0 && (
-                    <Stack gap="compact">
-                      <Typography as="h3" variant="subheading">
-                        {exceptional ? "Historical learning evidence" : "Supporting learning activities"}
-                      </Typography>
+                    <PageSection
+                      title={exceptional ? "Historical learning evidence" : "Supporting learning activities"}
+                      gap="compact"
+                      headingLevel="h3"
+                    >
                       {evidence.map((activity, index) => (
                         <Inline key={index} align="start">
                           <ProductIcon name={exceptional ? "class" : "check"} />
                           <Typography as="p">{activity}</Typography>
                         </Inline>
                       ))}
-                    </Stack>
+                    </PageSection>
                   )}
                 </Stack>
               </Panel>

@@ -31,7 +31,7 @@ export type PersonalActivityPageProps = {
 
 export function PersonalActivityPage({ offering, items, completionConfirmed, onReturn }: PersonalActivityPageProps) {
   return (
-    <PageFrame>
+    <PageFrame width="wide">
       <PageHeader title="My activity" subtitle={offering} />
       <Surface tone="panel" padding="standard">
         <Stack gap="relaxed">

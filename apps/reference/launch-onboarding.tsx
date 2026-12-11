@@ -19,6 +19,7 @@ import {
   Inline,
   useFormValidation,
   FieldError,
+  PageSection,
 } from "@becomuna/brentwood";
 import {
   saveAudienceDraft,
@@ -148,10 +149,7 @@ export function LaunchOnboarding({
             status: index === step ? "current" : index < step ? "complete" : "upcoming",
           }))}
         >
-          <Stack gap="relaxed">
-            <Typography as="h2" variant="section">
-              {steps[step]}
-            </Typography>
+          <PageSection title={steps[step]} gap="relaxed">
             {step === 0 && (
               <Field label={config.detailLabel} required error={launchCheck.error("launch-detail")}>
                 <Textarea
@@ -233,7 +231,7 @@ export function LaunchOnboarding({
                 </Button>
               )}
             </ActionFooter>
-          </Stack>
+          </PageSection>
         </GuidedSetupShell>
         <Panel title="What's next" description="Continue in the existing role-specific workspace.">
           <Stack>

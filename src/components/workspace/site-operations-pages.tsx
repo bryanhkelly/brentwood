@@ -7,7 +7,7 @@ import { RecordFacts } from "./record-layout";
 
 function OperationsFrame({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <PageFrame>
+    <PageFrame width="wide">
       <PageHeader title={title} subtitle={subtitle} />
       <Surface tone="panel" padding="standard">
         <Stack gap="relaxed">{children}</Stack>

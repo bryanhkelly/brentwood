@@ -9,6 +9,7 @@ import { Pagination } from "../ui/pagination";
 import { ToastRegion, type ToastMessage } from "../ui/toast";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
+import { PageSection } from "./page-section";
 import { DirectoryTable } from "./directory-table";
 import { DashboardLayout } from "./dashboard-layout";
 import { OverflowMenu } from "../ui/menu";
@@ -142,13 +143,7 @@ export function ProfessionalServicesPage({
         {view === "discover" && (
           <Grid columns={2}>
             <Panel title="Available provider">
-              <Stack>
-                <Typography as="h3" variant="subheading">
-                  {providerName}
-                </Typography>
-                <Typography as="p" variant="body" tone="muted">
-                  {providerDescription}
-                </Typography>
+              <PageSection title={providerName} headingLevel="h3" description={providerDescription}>
                 <StatusBadge tone="success">Available</StatusBadge>
                 <Button
                   disabled={!requestAllowed || (strictRoles && viewpoint === "provider")}
@@ -157,7 +152,7 @@ export function ProfessionalServicesPage({
                 >
                   Request engagement
                 </Button>
-              </Stack>
+              </PageSection>
             </Panel>
             <Panel title="Provider scope">
               <RecordFacts

@@ -435,7 +435,7 @@ export function LearnerClassPage({
       ) : state.kind === "restricted" ? (
         <Notice tone="attention">{state.message}</Notice>
       ) : (
-        <Stack gap="relaxed" className="mt-3 sm:mt-6">
+        <Stack gap="relaxed" className="mt-[var(--space-section)]">
           <RailLayout
             railId={outlineId}
             railLabel="Classroom tools"

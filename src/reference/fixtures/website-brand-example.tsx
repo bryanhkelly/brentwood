@@ -14,6 +14,7 @@ import {
   Stack,
   Typography,
   WebsiteBrandPage,
+  PageSection,
 } from "../../index";
 import {
   applySiteStorySuggestion,
@@ -350,10 +351,7 @@ export function PublishedWebsiteExample({
           {revision && <WebsitePreviewContent content={revision.content} programs={programs} events={events} />}
         </ArtifactPreview>
         {revision && programs?.length ? (
-          <Stack>
-            <Typography as="h2" variant="section">
-              Registration
-            </Typography>
+          <PageSection title="Registration">
             {programs.map((program) => (
               <Stack key={program.id} gap="compact">
                 <Typography as="p">{program.title}</Typography>
@@ -373,7 +371,7 @@ export function PublishedWebsiteExample({
                 </Button>
               </Stack>
             ))}
-          </Stack>
+          </PageSection>
         ) : null}
       </Stack>
     </PageFrame>

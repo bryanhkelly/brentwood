@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Stack } from "../ui/layout";
-import { Link } from "../ui/link";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { useBrentwood } from "../ui/provider";
 import { Tooltip } from "../ui/tooltip";
@@ -9,6 +8,7 @@ import { Typography } from "../ui/typography";
 import type { ContentTab } from "./content-tabs";
 import { DashboardPanel } from "./dashboard-layout";
 import { HeaderNavigation, identityFallbackIcon, type RecordIdentityKind } from "./header-foundation";
+import { PageSection } from "./page-section";
 import { RailLayout } from "./rail-layout";
 import { EntityCard, RecordFacts, RecordHeader, type RecordFact } from "./record-layout";
 import { TabList, TabPanels } from "./tab-list";
@@ -101,54 +101,6 @@ const OVERVIEW = "overview";
 /** Portraits keep the face when a square photo fills a wide card. */
 const PORTRAIT = { x: 50, y: 12 };
 
-/** Open profile section: a heading and an optional "View all" on the page, without an enclosing box. */
-export function ProfileSection({
-  title,
-  href,
-  onViewAll,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-} & ({ href?: string; onViewAll?: never } | { onViewAll?: () => void; href?: never })) {
-  const { strings } = useBrentwood();
-  const titleId = useId();
-  const label = (
-    <>
-      {strings.profile.viewAll}
-      <span className="sr-only"> {title}</span>
-    </>
-  );
-  return (
-    <section aria-labelledby={titleId} className="min-w-0">
-      <div className="mb-[var(--space-standard)] flex min-w-0 flex-wrap items-center justify-between gap-x-[var(--space-standard)] gap-y-[var(--space-compact)]">
-        <Typography as="h2" id={titleId} variant="section" className="min-w-0 wrap-break-word">
-          {title}
-        </Typography>
-        {(href || onViewAll) && (
-          <span className="inline-flex shrink-0 items-center gap-1 text-sm text-primary">
-            {href ? (
-              <Link variant="standalone" href={href} className="text-primary">
-                {label}
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={onViewAll}
-                className="min-h-6 font-semibold underline-offset-4 hover:underline v7-focus-unbordered"
-              >
-                {label}
-              </button>
-            )}
-            <ProductIcon name="forward" />
-          </span>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** Primary command, follow and share. `data-profile-control` pairs each control with its copy in the pinned bar. */
 function ProfileActions({
   title,
@@ -216,7 +168,7 @@ function Overview({ overview, onTabChange }: { overview: ProfileOverview; onTabC
   );
   return (
     <div className="grid min-w-0 gap-[var(--space-section)]">
-      <ProfileSection title={about.title}>
+      <PageSection title={about.title}>
         {about.media ? (
           <Grid columns={2} gap="relaxed">
             {text}
@@ -239,9 +191,9 @@ function Overview({ overview, onTabChange }: { overview: ProfileOverview; onTabC
         ) : (
           text
         )}
-      </ProfileSection>
+      </PageSection>
       {!!highlights?.items.length && (
-        <ProfileSection title={highlights.title}>
+        <PageSection title={highlights.title}>
           <ul className="grid gap-[var(--space-standard)] border border-border bg-card p-[var(--space-standard)] sm:grid-cols-2">
             {highlights.items.map((item) => (
               <li key={item} className="flex min-w-0 items-start gap-[var(--space-compact)]">
@@ -252,19 +204,19 @@ function Overview({ overview, onTabChange }: { overview: ProfileOverview; onTabC
               </li>
             ))}
           </ul>
-        </ProfileSection>
+        </PageSection>
       )}
       {!!list?.items.length && (
-        <ProfileSection title={list.title} {...more(list.more)}>
+        <PageSection title={list.title} {...more(list.more)}>
           <RecordList>
             {list.items.map((item) => (
               <RecordRow key={item.id} lead={item.lead} title={item.title} href={item.href} detail={item.detail} />
             ))}
           </RecordList>
-        </ProfileSection>
+        </PageSection>
       )}
       {!!offerings?.items.length && (
-        <ProfileSection title={offerings.title} {...more(offerings.more)}>
+        <PageSection title={offerings.title} {...more(offerings.more)}>
           <Grid
             columns={2}
             mobilePaging={offerings.items.length > 1 ? strings.profile.sectionCards(offerings.title) : undefined}
@@ -282,10 +234,10 @@ function Overview({ overview, onTabChange }: { overview: ProfileOverview; onTabC
               </EntityCard>
             ))}
           </Grid>
-        </ProfileSection>
+        </PageSection>
       )}
       {!!people?.items.length && (
-        <ProfileSection title={people.title} {...more(people.more)}>
+        <PageSection title={people.title} {...more(people.more)}>
           <Grid
             columns={3}
             mobilePaging={people.items.length > 1 ? strings.profile.sectionCards(people.title) : undefined}
@@ -302,7 +254,7 @@ function Overview({ overview, onTabChange }: { overview: ProfileOverview; onTabC
               />
             ))}
           </Grid>
-        </ProfileSection>
+        </PageSection>
       )}
     </div>
   );

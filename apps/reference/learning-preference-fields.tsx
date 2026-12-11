@@ -13,6 +13,7 @@ import {
   Stack,
   Typography,
   GuidedSetupProgress,
+  PageSection,
 } from "@becomuna/brentwood";
 import {
   participantGoals,
@@ -39,10 +40,7 @@ export function LearningPreferenceFields({
         Optional. Choose what you enjoy and what you want to learn. You can change or clear these choices later. Your
         personal preferences are not shared with other learners.
       </Typography>
-      <Stack>
-        <Typography as="h3" variant="subheading">
-          Learning goals
-        </Typography>
+      <PageSection title="Learning goals" headingLevel="h3">
         <Grid columns={2}>
           {participantGoals.map((item) => (
             <SelectionCard
@@ -61,11 +59,8 @@ export function LearningPreferenceFields({
             onChange={(event) => onChange({ ...value, otherGoals: event.target.value })}
           />
         </Field>
-      </Stack>
-      <Stack>
-        <Typography as="h3" variant="subheading">
-          Interests
-        </Typography>
+      </PageSection>
+      <PageSection title="Interests" headingLevel="h3">
         <Grid columns={2}>
           {participantInterests.map((item) => (
             <SelectionCard
@@ -84,11 +79,8 @@ export function LearningPreferenceFields({
             onChange={(event) => onChange({ ...value, otherInterests: event.target.value })}
           />
         </Field>
-      </Stack>
-      <Stack>
-        <Typography as="h3" variant="subheading">
-          Hobbies
-        </Typography>
+      </PageSection>
+      <PageSection title="Hobbies" headingLevel="h3">
         <Grid columns={2}>
           {participantHobbies.map((item) => (
             <SelectionCard
@@ -107,7 +99,7 @@ export function LearningPreferenceFields({
             onChange={(event) => onChange({ ...value, otherHobbies: event.target.value })}
           />
         </Field>
-      </Stack>
+      </PageSection>
     </Stack>
   );
 }

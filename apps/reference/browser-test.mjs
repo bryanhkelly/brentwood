@@ -3,6 +3,8 @@ import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { verifyIntelligence } from "./intelligence-browser.mjs";
+import { pageWidthFor, routePatterns } from "./page-patterns.ts";
+import { routes } from "./routes.ts";
 
 /** A command must not proceed: either a real prerequisite keeps it unavailable, or it stays available and
  * explains missing or invalid input on the field (Brentwood form practice). */
@@ -2908,6 +2910,40 @@ try {
         await page.goto(origin + "/#/family/attendance");
         await page.reload();
         await page.getByRole("row", { name: /Dec 7, 2026.*Excused/ }).waitFor();
+      },
+    },
+    {
+      // Every route renders the frame width its functional pattern and geometry call for (page-patterns.ts).
+      name: "page-patterns",
+      signedIn: true,
+      run: async () => {
+        const samples = { ":classId": "digital", ":personId": "teacher" };
+        const mismatches = [];
+        const unavailable = [];
+        for (const [key, route] of Object.entries(routes)) {
+          const [pattern, geometry] = routePatterns[key];
+          await page.goto(origin + "/#" + route.path.replace(/:\w+/g, (m) => samples[m]));
+          await page.reload();
+          const heading = page.locator("h1").first();
+          await heading.waitFor();
+          // A route whose fixture prerequisites are absent renders the shared unavailable state instead.
+          if (/unavailable$/.test((await heading.textContent()) ?? "")) {
+            unavailable.push(key);
+            continue;
+          }
+          const width = await page.locator("[data-width]").first().getAttribute("data-width");
+          const expected = pageWidthFor(pattern, geometry);
+          if (width !== expected)
+            mismatches.push(key + ": " + pattern + "/" + geometry + " renders " + width + ", expected " + expected);
+        }
+        assert.deepEqual(mismatches, []);
+        // Shrink-only: these routes need demo setup first, which other journeys create.
+        assert.deepEqual(unavailable.sort(), [
+          "educatorDelivery",
+          "educatorRegistration",
+          "virtualMeeting",
+          "websitePreview",
+        ]);
       },
     },
     {

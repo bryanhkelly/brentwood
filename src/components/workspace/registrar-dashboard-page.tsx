@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Grid, Inline, Stack } from "../ui/layout";
-import { Typography } from "../ui/typography";
+import { Grid, Stack } from "../ui/layout";
 import { DirectoryTable, type DirectorySort } from "./directory-table";
+import { PageSection } from "./page-section";
 import { FilterBar } from "./filter-bar";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -66,7 +66,6 @@ export function RegistrarDashboardPage({
   onRetry,
 }: RegistrarDashboardPageProps) {
   const titleId = useId();
-  const queueId = useId();
   return (
     <PageFrame id="registrar-overview" width="dashboard" aria-labelledby={titleId}>
       <PageHeader
@@ -95,75 +94,68 @@ export function RegistrarDashboardPage({
                   </Grid>
                 </DashboardPanel>
               )}
-              <section id="application-queue" aria-labelledby={queueId}>
-                <Stack>
-                  <Inline justify="between">
-                    <Typography as="h2" id={queueId} variant="section">
-                      Enrollment work queue
-                    </Typography>
-                  </Inline>
-                  <FilterBar
-                    label="Applications"
-                    searchLabel="Search applications"
-                    query={query}
-                    onQueryChange={onQueryChange}
-                    filters={filters}
-                  />
-                  <DirectoryTable
-                    density="compact"
-                    label="Enrollment applications"
-                    caption={rows.length + " matching applications"}
-                    rows={rows}
-                    rowKey={(row) => row.id}
-                    rowLabel={(row) => row.name}
-                    sort={sort}
-                    onSort={onSort}
-                    columns={[
-                      {
-                        id: "name",
-                        title: "Applicant",
-                        sortable: true,
-                        render: (row) => (
-                          <EntityIdentity name={row.name} kind="person" imageSrc={row.photoSrc} detail={row.id} />
-                        ),
-                      },
-                      { id: "program", title: "Program", sortable: true, render: (row) => row.program },
-                      { id: "received", title: "Received", render: (row) => row.received },
-                      {
-                        id: "status",
-                        title: "Review status",
-                        render: (row) => <StatusBadge tone={row.tone}>{row.status}</StatusBadge>,
-                      },
-                    ]}
-                    rowActions={
-                      onOpen
-                        ? [
-                            {
-                              id: "open",
-                              label: "Open",
-                              allowed: (row) => row.openAllowed,
-                              onClick: (row) => onOpen(row.id),
-                            },
-                          ]
-                        : undefined
-                    }
-                    empty={
-                      <EmptyState
-                        kind="matches"
-                        title="No matching applications"
-                        actions={
-                          onClear && (
-                            <Button variant="outline" onClick={onClear}>
-                              Clear filters
-                            </Button>
-                          )
-                        }
-                      />
-                    }
-                  />
-                  {pagination}
-                </Stack>
-              </section>
+              <PageSection title="Enrollment work queue" id="application-queue">
+                <FilterBar
+                  label="Applications"
+                  searchLabel="Search applications"
+                  query={query}
+                  onQueryChange={onQueryChange}
+                  filters={filters}
+                />
+                <DirectoryTable
+                  density="compact"
+                  label="Enrollment applications"
+                  caption={rows.length + " matching applications"}
+                  rows={rows}
+                  rowKey={(row) => row.id}
+                  rowLabel={(row) => row.name}
+                  sort={sort}
+                  onSort={onSort}
+                  columns={[
+                    {
+                      id: "name",
+                      title: "Applicant",
+                      sortable: true,
+                      render: (row) => (
+                        <EntityIdentity name={row.name} kind="person" imageSrc={row.photoSrc} detail={row.id} />
+                      ),
+                    },
+                    { id: "program", title: "Program", sortable: true, render: (row) => row.program },
+                    { id: "received", title: "Received", render: (row) => row.received },
+                    {
+                      id: "status",
+                      title: "Review status",
+                      render: (row) => <StatusBadge tone={row.tone}>{row.status}</StatusBadge>,
+                    },
+                  ]}
+                  rowActions={
+                    onOpen
+                      ? [
+                          {
+                            id: "open",
+                            label: "Open",
+                            allowed: (row) => row.openAllowed,
+                            onClick: (row) => onOpen(row.id),
+                          },
+                        ]
+                      : undefined
+                  }
+                  empty={
+                    <EmptyState
+                      kind="matches"
+                      title="No matching applications"
+                      actions={
+                        onClear && (
+                          <Button variant="outline" onClick={onClear}>
+                            Clear filters
+                          </Button>
+                        )
+                      }
+                    />
+                  }
+                />
+                {pagination}
+              </PageSection>
               {related}
             </Stack>
           }

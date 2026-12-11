@@ -5,9 +5,20 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import type { ReactNode } from "react";
 
-function CareFrame({ title, children, notice }: { title: string; children: ReactNode; notice?: ReactNode }) {
+function CareFrame({
+  title,
+  width,
+  children,
+  notice,
+}: {
+  title: string;
+  /** A learner's own request is a form; staff queues are collections. */
+  width: "standard" | "wide";
+  children: ReactNode;
+  notice?: ReactNode;
+}) {
   return (
-    <PageFrame width="reading">
+    <PageFrame width={width}>
       <PageHeader title={title} />
       <Stack gap="relaxed">
         {notice}
@@ -26,7 +37,7 @@ export type PersonalStudentCarePageProps = {
 };
 export function PersonalStudentCarePage({ status, onRequest, notice }: PersonalStudentCarePageProps) {
   return (
-    <CareFrame title="Student care" notice={notice}>
+    <CareFrame title="Student care" width="standard" notice={notice}>
       <RecordFacts
         label="Learning support"
         items={[
@@ -52,7 +63,7 @@ export type StudentServicesPageProps = {
 };
 export function StudentServicesPage({ learner, status, onReview, notice }: StudentServicesPageProps) {
   return (
-    <CareFrame title="Student services" notice={notice}>
+    <CareFrame title="Student services" width="wide" notice={notice}>
       <RecordFacts
         label="Support queue"
         items={[
@@ -83,7 +94,7 @@ export function SafeguardingWorkspacePage({
   notice,
 }: SafeguardingWorkspacePageProps) {
   return (
-    <CareFrame title="Safeguarding" notice={notice}>
+    <CareFrame title="Safeguarding" width="wide" notice={notice}>
       {!canReview ? (
         <Notice>Restricted staff review is unavailable.</Notice>
       ) : (

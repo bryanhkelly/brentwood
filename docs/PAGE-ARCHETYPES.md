@@ -64,7 +64,7 @@ Owner-approved direction; implementation and rendered acceptance remain pending.
 
 Dashboard, Discovery, Collection, Record detail, Form, Questionnaire / Assessment, Instructional, Analytical, Document, Editorial, Landing and Guided workflow. Standard pages use single-column geometry with ordinary content sections. Public websites remain outside Brentwood.
 
-Reuse current PageFrame width tokens until a verified migration establishes any additional widths. Share container-aware region behavior, scroll ownership, gutters, sticky actions and narrow-screen reading order. Do not introduce route-specific geometry or a runtime page builder.
+Width follows pattern and geometry, using the existing PageFrame tokens: dashboard and analytical pages, and any full-canvas geometry, use `dashboard`; focused geometry uses `reading`; two-column, three-column and split-pane geometry use `wide`; single-column Form and Guided pages use `standard`; single-column Questionnaire, Document and Editorial pages use `reading`; other single-column patterns use `wide`. The reference application records every route's pattern and geometry in `apps/reference/page-patterns.ts` (`pageWidthFor`), and its `page-patterns` journey fails when a route renders another width. The Page Pattern Gallery composes one existing reference page per pattern. Add widths only through a verified migration. Share container-aware region behavior, scroll ownership, gutters, sticky actions and narrow-screen reading order. Do not introduce route-specific geometry or a runtime page builder.
 
 ### Breaking contract cleanup
 
@@ -72,7 +72,7 @@ Remove redundant legacy properties and aliases in the same coherent change as th
 
 ### Section contracts
 
-Seven section families: feature, collection, editorial, summary, activity, content and question. Feature variants include static hero, split, banner, mosaic, paired and immersive presentation; reuse RotatingDashboardBanner for carousel mechanics, including explicit pause and reduced motion. Collection variants include grid, shelf, ranked, people, featured and list; arrangement is separate from card anatomy. Coordinate canonical card contracts with the card workstream. Discovery keeps search visible and filters usable on mobile. No fabricated merchandising or business data.
+Seven section families: feature, collection, editorial, summary, activity, content and question. Every page section uses one of three containers: `PageSection` (open: heading, optional description, View all link and actions, then content), `Panel` (framed) or `DisclosureSection` (expandable). Arrangement belongs to the content inside. A heading at the root of a layout pane is that pane's title, because the layout already names the region. `scripts/section-practice-boundaries.mjs` rejects hand-built section headings in page compositions; its gap list only shrinks. The Section Gallery shows one example of each family. Feature variants include static hero, split, banner, mosaic, paired and immersive presentation; reuse RotatingDashboardBanner for carousel mechanics, including explicit pause and reduced motion. Collection variants include grid, shelf, ranked, people, featured and list; arrangement is separate from card anatomy. Coordinate canonical card contracts with the card workstream. Discovery keeps search visible and filters usable on mobile. No fabricated merchandising or business data.
 
 ### Questionnaire and assessment
 
