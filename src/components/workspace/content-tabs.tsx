@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { RailLayout } from "./rail-layout";
-import { TabList, tabId, tabPanelId } from "./tab-list";
+import { TabList, TabPanels } from "./tab-list";
 
 export type ContentTab = { id: string; label: string; content: ReactNode; guidanceId?: string };
 
@@ -46,20 +46,8 @@ export function ContentTabs({
         {trailing}
       </div>
       <PanelArea sidebar={sidebar}>
-        <div className="min-w-0">
-          {tabs.map((tab, index) => (
-            <div
-              key={tab.id}
-              id={tabPanelId(prefix, index)}
-              role="tabpanel"
-              aria-labelledby={tabId(prefix, index)}
-              tabIndex={index === active ? 0 : -1}
-              hidden={index !== active}
-              className={cn("min-w-0 v7-focus-unbordered", !sidebar && "pt-4")}
-            >
-              {tab.content}
-            </div>
-          ))}
+        <div className={cn("min-w-0", !sidebar && "pt-4")}>
+          <TabPanels tabs={tabs} active={active} prefix={prefix} />
         </div>
       </PanelArea>
     </div>

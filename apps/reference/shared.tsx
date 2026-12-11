@@ -831,7 +831,11 @@ export function SharedExperience({
           onBulkStatusChange: (ids, status) => update(changeNotificationStatuses(state, persona, ids, status)),
           onReadAll: () => update(markNotificationsRead(state, persona, notificationValues, notificationClock)),
         }}
-        preferences={<Link href={"#" + accountSectionPath("notifications")}>Notification preferences</Link>}
+        preferences={
+          <Button asChild variant="outline">
+            <Link href={"#" + accountSectionPath("notifications")}>Notification preferences</Link>
+          </Button>
+        }
         deliveryHistory={
           <Panel
             title="Delivery history"

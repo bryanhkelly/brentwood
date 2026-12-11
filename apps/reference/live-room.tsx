@@ -212,7 +212,7 @@ function RoomWorkspace({
       <PageHeader
         title="Live Room"
         subtitle={a.label + " · December 7 · " + a.start + "–" + a.end}
-        actions={
+        breadcrumbs={
           <Link href={"#" + (mode === "instructor" ? routes.teaching.path : routes.facilitation.path)}>
             Return to your day
           </Link>

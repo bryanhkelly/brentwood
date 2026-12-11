@@ -15,6 +15,12 @@ export function communityMonthDayLabel(date: string) {
   );
 }
 
+/** The month and day an event header shows in place of artwork. */
+export function communityDateTile(date: string) {
+  const [month = "", day = ""] = communityMonthDayLabel(date).split(" ");
+  return { month, day };
+}
+
 /** Today as a schedule date, in the Pacific wall clock the schedules use. */
 export function communityToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());

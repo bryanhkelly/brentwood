@@ -2909,6 +2909,113 @@ try {
         await page.getByRole("row", { name: /Dec 7, 2026.*Excused/ }).waitFor();
       },
     },
+    {
+      // Every entity page shows the approved header, not only a compliant component:
+      // back link above one box, full-width cover, primary command first, tabs joined to the base.
+      name: "entity-headers",
+      signedIn: true,
+      run: async () => {
+        const pages = [
+          ["siteHome", "/people/teacher", "person", "Jordan Williams"],
+          ["siteHome", "/organizations/community", "organization", "Community Learning Network", { tabs: true }],
+          [
+            "intelligence",
+            "/organizations/shcu",
+            "organization",
+            "South Hayward Community University",
+            { cover: true },
+          ],
+          ["siteHome", "/organizations/community/sites/center", "site", "Community Learning Center", { tabs: true }],
+          ["siteHome", "/programs/digital", "program", "AI & Digital Skills", { tabs: true }],
+          ["siteHome", "/courses/digital", "course", "Practical Digital Skills", { tabs: true }],
+          ["siteHome", "/classes/digital", "class", "AI & Digital Skills", { tabs: true }],
+          ["siteHome", "/deployments/pilot", "deployment", "AI & Digital Skills deployment", { tabs: true }],
+          ["teaching", "/teaching/classes/digital?mode=instructor", "class", "AI & Digital Skills", { tabs: true }],
+          ["dashboard", "/learning/study-groups/digital", "study-group", "Digital skills study circle", { tabs: true }],
+          ["dashboard", "/calendar/session/m3", "event", undefined, { tabs: true, date: true }],
+          ["adult", "/events/site-1", "event", "Community learning open house", { tabs: true, date: true }],
+          [
+            "adult",
+            "/personal-learning/classes/demo-shcu-digital",
+            "class",
+            "Digital Skills & AI Foundations",
+            { cover: true },
+          ],
+          [
+            "adult",
+            "/community/classes/demo-shcu-digital",
+            "class",
+            "Digital Skills & AI Foundations",
+            { cover: true },
+          ],
+          [
+            "adult",
+            "/community/programs/shcu-digital-confidence",
+            "program",
+            "Digital Confidence",
+            { cover: true, tabs: true },
+          ],
+          ["adult", "/community/faculty/shcu-maya-thompson", "person", "Maya Thompson"],
+          [
+            "adult",
+            "/community/institutions/shcu",
+            "organization",
+            "South Hayward Community University",
+            { cover: true, tabs: true },
+          ],
+          ["adult", "/community/sites/community-learning-center", "site", "Community Learning Center", { tabs: true }],
+        ];
+        for (const [persona, path, kind, title, expected = {}] of pages) {
+          await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), persona);
+          await page.goto(origin + "/#" + path);
+          await page.reload();
+          for (const width of [1280, 390]) {
+            await page.setViewportSize({ width, height: 900 });
+            const name = path + " at " + width;
+            const header = page.locator("[data-record-presentation=profile]").first();
+            await header.waitFor();
+            if (title) await header.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
+            const seen = await header.evaluate((element) => {
+              const rect = (node) => node?.getBoundingClientRect();
+              const heading = element.querySelector("h1");
+              const back = element.querySelector(":scope > nav");
+              const box = element.lastElementChild;
+              const cover = element.querySelector("[data-record-cover] img");
+              const controls = [...element.querySelectorAll("[data-header-actions] :is(a, button)")].filter((item) =>
+                item.classList.contains("inline-flex"),
+              );
+              const solid = controls.map((item) => item.classList.contains("bg-primary"));
+              return {
+                kind: element.dataset.recordKind,
+                cover: cover ? Math.abs(rect(cover).width - box.clientWidth) <= 1 : undefined,
+                date: !!element.querySelector("[data-record-date]"),
+                tabs: !!element.querySelector("[data-record-navigation] [role=tablist]"),
+                backAbove: !back || rect(back).bottom <= rect(box).top,
+                inside: rect(heading).left > rect(box).left && rect(heading).right <= rect(box).right,
+                primaries: solid.filter(Boolean).length,
+                primaryFirst: !solid.includes(true) || solid[0],
+                overflow: document.documentElement.scrollWidth > window.innerWidth,
+              };
+            });
+            assert.deepEqual(
+              seen,
+              {
+                kind,
+                cover: expected.cover ? true : undefined,
+                date: !!expected.date,
+                tabs: !!expected.tabs,
+                backAbove: true,
+                inside: true,
+                primaries: Math.min(seen.primaries, 1),
+                primaryFirst: true,
+                overflow: false,
+              },
+              name,
+            );
+          }
+        }
+      },
+    },
   ];
   const unknown = (requestedJourneys ?? []).filter((name) => !journeys.some((journey) => journey.name === name));
   assert.deepEqual(unknown, [], "Unknown reference journeys");

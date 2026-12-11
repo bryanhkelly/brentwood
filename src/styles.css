@@ -1353,6 +1353,17 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Header commands align to the end even when a page groups them. A back button's arrow lines up near the title. */
+[data-header-actions] > * {
+  justify-content: flex-end;
+}
+nav.v7-type > button {
+  margin-inline-start: -0.75rem;
+}
+/* A link presented as a Button already reads as a control; it drops the running-text underline. */
+a.v7-type.inline-flex.justify-center {
+  text-decoration-line: none;
+}
 .can-page-title,
 .v7-type[data-type="page"],
 .v7-type[data-type="record"] {
@@ -2036,6 +2047,10 @@ dialog[data-v7-modal-active] {
 }
 .v7-grid[data-card-collection="sm"] {
   --card-track: 14rem;
+}
+/* Header measures are short numbers, so they pair up on a phone instead of filling the first screen. */
+[data-record-presentation] .v7-grid[data-card-collection] {
+  --card-track: 8rem;
 }
 .v7-grid[data-card-collection="lg"] {
   --card-track: 25rem;

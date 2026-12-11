@@ -47,6 +47,7 @@ import {
   type CalendarResponse,
   type PersonalCalendarEvent,
 } from "./calendar-state";
+import { communityDateTile } from "./community-schedule";
 import {
   assignmentPath,
   calendarPath,
@@ -1364,6 +1365,16 @@ function calendarRelatedLinks(entry: Entry) {
   ];
 }
 
+export function AddToCalendar({ onAdd }: { onAdd: () => void }) {
+  return (
+    <Tooltip content="Add to calendar" describe={false}>
+      <Button variant="outline" size="icon" aria-label="Add to calendar (.ics)" onClick={onAdd}>
+        <ProductIcon name="calendar" />
+      </Button>
+    </Tooltip>
+  );
+}
+
 /** Full record experience uses the same role-filtered projection as calendar previews. */
 export function CalendarRecordExperience({
   id,
@@ -1399,6 +1410,7 @@ export function CalendarRecordExperience({
                     ? entry.title + " · " + entry.description.split(" · ")[0]
                     : entry.title,
                 subtitle: label(entry.date) + " · " + entry.timeLabel,
+                date: communityDateTile(entry.date),
                 description: entry.description,
                 facts: [
                   { label: "Date", value: label(entry.date) },
@@ -1474,19 +1486,21 @@ export function CalendarRecordExperience({
         entry && (
           <Inline>
             {calendarRelatedLinks(entry).map((link) => (
-              <Link key={link.href} href={link.href}>
-                {link.label}
-              </Link>
+              <Button key={link.href} asChild>
+                <Link href={link.href}>{link.label}</Link>
+              </Button>
             ))}
             {entry.sourceLabel === "Professional services" && entry.destination && (
-              <Link href={"#" + entry.destination}>Open appointment</Link>
-            )}
-            {!entry.cancelled && (
-              <Button variant="outline" onClick={() => downloadCalendar([entry])}>
-                Add to calendar (.ics)
+              <Button asChild>
+                <Link href={"#" + entry.destination}>Open appointment</Link>
               </Button>
             )}
-            {personal && !personal.cancelled && <Link href={"#" + back}>Manage invitation or event</Link>}
+            {personal && !personal.cancelled && (
+              <Button asChild>
+                <Link href={"#" + back}>Manage invitation or event</Link>
+              </Button>
+            )}
+            {!entry.cancelled && <AddToCalendar onAdd={() => downloadCalendar([entry])} />}
           </Inline>
         )
       }

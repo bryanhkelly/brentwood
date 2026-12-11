@@ -37,6 +37,22 @@ export function RecordAttribution({ name, href, imageSrc }: { name: string; href
   );
 }
 
+/** Decorative: the header text always states the full date and time. */
+function DateTile({ month, day }: { month: string; day: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-record-date=""
+      className="flex size-20 flex-col items-center justify-center border border-border bg-card sm:size-28"
+    >
+      <Typography variant="label" weight="strong" tone="inherit" className="text-primary">
+        {month}
+      </Typography>
+      <Typography variant="metric">{day}</Typography>
+    </span>
+  );
+}
+
 /** Route-stable, entity-first record view. The route owns the data and permissions. */
 export function RecordHeader({
   title,
@@ -66,6 +82,8 @@ export function RecordHeader({
   identity?: {
     kind: RecordIdentityKind;
     imageSrc?: string;
+    /** Scheduled events lead with their localized month and day instead of artwork. */
+    date?: { month: string; day: string };
   };
   metadata?: readonly RecordFact[];
   summary?: readonly { id: string; label: string; value: string; detail?: string }[];
@@ -84,20 +102,19 @@ export function RecordHeader({
   coverEditorial?: string;
   /** Optional authorized decorative sRGB accent; never applied to text, actions or statuses. */
   brandAccent?: string;
-  /** Section tabs attached to the base of a profile header. The cover then spans the full header width. */
+  /** Section tabs attached to the base of a profile header. */
   navigation?: React.ReactNode;
 }) {
   const { strings } = useBrentwood();
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const [failedCoverSrc, setFailedCoverSrc] = React.useState<string>();
-  const hasCover = presentation === "profile" && !!coverImageSrc && failedCoverSrc !== coverImageSrc;
+  const profile = presentation === "profile";
+  const hasCover = profile && !!coverImageSrc && failedCoverSrc !== coverImageSrc;
   const editorialCopy = coverEditorial?.trim();
-  const editorial = presentation === "profile" && editorialCopy !== title.trim() ? editorialCopy : undefined;
-  const attached = presentation === "profile" && !!navigation;
+  const editorial = profile && editorialCopy !== title.trim() ? editorialCopy : undefined;
   const personal = identity?.kind === "person";
   const institutional = identity?.kind === "organization" || identity?.kind === "site";
-  const accent =
-    presentation === "profile" && brandAccent && /^#[0-9a-f]{6}$/i.test(brandAccent) ? brandAccent : undefined;
+  const accent = profile && !hasCover && brandAccent && /^#[0-9a-f]{6}$/i.test(brandAccent) ? brandAccent : undefined;
   const focal = (value: number) => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50);
   const objectPosition = coverFocalPoint && `${focal(coverFocalPoint.x)}% ${focal(coverFocalPoint.y)}%`;
   React.useEffect(() => {
@@ -108,156 +125,139 @@ export function RecordHeader({
       data-record-presentation={presentation}
       data-record-kind={identity?.kind}
       className={cn(
-        "@container/page-header min-w-0 border-b border-border pb-[var(--space-standard)]",
-        presentation === "profile" && "border bg-card",
-        presentation === "profile" && (attached ? "pb-0" : "p-[var(--space-standard)] sm:p-[var(--space-relaxed)]"),
+        "@container/page-header min-w-0",
+        !profile && "border-b border-border pb-[var(--space-standard)]",
         className,
       )}
     >
-      {breadcrumbs && (
-        <div
-          className={cn(
-            attached && "px-[var(--space-standard)] pt-[var(--space-standard)] sm:px-[var(--space-relaxed)]",
-          )}
-        >
-          <HeaderNavigation>{breadcrumbs}</HeaderNavigation>
-        </div>
-      )}
-      {accent && (
-        <div
-          aria-hidden="true"
-          data-record-brand-accent=""
-          className={cn("h-1 w-full", !attached && "mb-[var(--space-compact)]")}
-          style={{ backgroundColor: accent }}
-        />
-      )}
-      {hasCover && (
-        <div
-          data-record-cover=""
-          className={cn(
-            "grid min-w-0 overflow-hidden bg-muted",
-            !attached && "mb-[var(--space-standard)] border border-border",
-          )}
-        >
-          <img
-            key={coverImageSrc}
-            src={coverImageSrc}
-            alt=""
-            onError={() => setFailedCoverSrc(coverImageSrc)}
-            style={objectPosition ? { objectPosition } : undefined}
-            className={cn(
-              "col-start-1 row-start-1 block h-28 w-full",
-              personal
-                ? "@lg/page-header:h-36"
-                : institutional
-                  ? "@lg/page-header:h-44 @3xl/page-header:h-52"
-                  : "@lg/page-header:h-48 @3xl/page-header:h-60",
-              coverImageFit === "contain" ? "object-contain" : "object-cover",
-            )}
+      <HeaderNavigation>{breadcrumbs}</HeaderNavigation>
+      <div className={cn(profile && "border border-border bg-card")}>
+        {accent && (
+          <div
+            aria-hidden="true"
+            data-record-brand-accent=""
+            className="h-1 w-full"
+            style={{ backgroundColor: accent }}
           />
-          {editorial && (
-            <div
-              data-record-editorial=""
-              className="col-start-1 min-w-0 bg-card p-[var(--space-standard)] @lg/page-header:row-start-1 @lg/page-header:mb-[var(--space-standard)] @lg/page-header:me-[var(--space-standard)] @lg/page-header:max-w-[60%] @lg/page-header:self-end @lg/page-header:justify-self-end"
+        )}
+        {hasCover && (
+          <div data-record-cover="" className="min-w-0 overflow-hidden bg-muted">
+            <img
+              key={coverImageSrc}
+              src={coverImageSrc}
+              alt=""
+              onError={() => setFailedCoverSrc(coverImageSrc)}
+              style={objectPosition ? { objectPosition } : undefined}
+              className={cn(
+                "block h-28 w-full",
+                personal
+                  ? "@lg/page-header:h-36"
+                  : institutional
+                    ? "@lg/page-header:h-44 @3xl/page-header:h-52"
+                    : "@lg/page-header:h-48 @3xl/page-header:h-60",
+                coverImageFit === "contain" ? "object-contain" : "object-cover",
+              )}
+            />
+          </div>
+        )}
+        <div className={cn(profile && "p-[var(--space-standard)] sm:px-[var(--space-relaxed)]")}>
+          <HeaderRow
+            identity={
+              (identity || leading) && (
+                <div
+                  className={cn(
+                    "shrink-0",
+                    hasCover && identity && "relative mt-[calc(-1*(var(--space-section)+var(--space-standard)))]",
+                  )}
+                  data-record-identity=""
+                >
+                  {identity?.date ? (
+                    <DateTile {...identity.date} />
+                  ) : identity ? (
+                    <Avatar
+                      name={title}
+                      photoSrc={identity.imageSrc}
+                      size={profile && (personal || institutional) ? "record" : "profile"}
+                      shape={personal ? "circle" : "square"}
+                      fallbackIcon={identityFallbackIcon(identity.kind)}
+                      photoFit={institutional ? "contain" : "cover"}
+                    />
+                  ) : (
+                    leading
+                  )}
+                </div>
+              )
+            }
+            actions={<HeaderActions label={strings.records.actions}>{actions}</HeaderActions>}
+          >
+            <PageTitle
+              ref={titleRef}
+              id={titleId}
+              data-variant="record"
+              data-arrival-focus={focusOnMount ? "" : undefined}
+              tabIndex={focusOnMount ? -1 : undefined}
             >
-              <Typography as="div" variant="section" className="wrap-break-word">
+              {title}
+            </PageTitle>
+            {subtitle && (
+              <Typography as="div" tone="muted" className="mt-[var(--space-compact)]">
+                {subtitle}
+              </Typography>
+            )}
+            {editorial && (
+              <Typography
+                as="div"
+                data-record-editorial=""
+                variant="reading"
+                className="mt-[var(--space-compact)] wrap-break-word"
+              >
                 {editorial}
               </Typography>
+            )}
+            {status && (
+              <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">
+                {status}
+              </div>
+            )}
+            {!!metadata?.length && (
+              <dl className="mt-[var(--space-standard)] flex min-w-0 flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
+                {metadata.map((fact, index) => (
+                  <div key={fact.id ?? index} className="min-w-0">
+                    <dt className="v7-type" data-type="caption" data-tone="muted">
+                      {fact.label}
+                    </dt>
+                    <dd className="v7-type mt-0.5 wrap-break-word" data-type="body">
+                      {fact.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </HeaderRow>
+          {!!summary?.length && (
+            <div className="mt-[var(--space-standard)] sm:mt-[var(--space-relaxed)]">
+              <CardCollection arrangement="fill" size="sm" label="Profile summary">
+                {summary.map((metric) => (
+                  <OperationalMetricCard
+                    key={metric.id}
+                    label={metric.label}
+                    value={metric.value}
+                    hint={metric.detail}
+                  />
+                ))}
+              </CardCollection>
             </div>
           )}
         </div>
-      )}
-      <div className={cn(attached && "p-[var(--space-standard)] sm:px-[var(--space-relaxed)]")}>
-        <HeaderRow
-          identity={
-            (identity || leading) && (
-              <div
-                className={cn(
-                  "shrink-0",
-                  hasCover && !editorial && identity && "relative",
-                  hasCover &&
-                    !editorial &&
-                    identity &&
-                    (attached
-                      ? "mt-[calc(-1*(var(--space-section)+var(--space-standard)))]"
-                      : "-mt-[var(--space-section)]"),
-                )}
-                data-record-identity=""
-              >
-                {identity ? (
-                  <Avatar
-                    name={title}
-                    photoSrc={identity.imageSrc}
-                    size={presentation === "profile" && (personal || institutional) ? "record" : "profile"}
-                    shape={personal ? "circle" : "square"}
-                    fallbackIcon={identityFallbackIcon(identity.kind)}
-                    photoFit={institutional ? "contain" : "cover"}
-                  />
-                ) : (
-                  leading
-                )}
-              </div>
-            )
-          }
-          actions={<HeaderActions label={strings.records.actions}>{actions}</HeaderActions>}
-        >
-          <PageTitle
-            ref={titleRef}
-            id={titleId}
-            data-variant="record"
-            data-arrival-focus={focusOnMount ? "" : undefined}
-            tabIndex={focusOnMount ? -1 : undefined}
+        {profile && navigation && (
+          <div
+            data-record-navigation=""
+            className="border-t border-border px-[var(--space-compact)] sm:px-[var(--space-standard)]"
           >
-            {title}
-          </PageTitle>
-          {subtitle && (
-            <Typography as="div" tone="muted" className="mt-[var(--space-compact)]">
-              {subtitle}
-            </Typography>
-          )}
-          {!hasCover && editorial && (
-            <Typography as="div" variant="reading" className="mt-[var(--space-compact)] wrap-break-word">
-              {editorial}
-            </Typography>
-          )}
-          {status && (
-            <div className="mt-[var(--space-compact)] flex flex-wrap items-center gap-[var(--space-compact)]">
-              {status}
-            </div>
-          )}
-          {!!metadata?.length && (
-            <dl className="mt-[var(--space-standard)] flex min-w-0 flex-wrap gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)]">
-              {metadata.map((fact, index) => (
-                <div key={fact.id ?? index} className="min-w-0">
-                  <dt className="v7-type" data-type="caption" data-tone="muted">
-                    {fact.label}
-                  </dt>
-                  <dd className="v7-type mt-0.5 wrap-break-word" data-type="body">
-                    {fact.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </HeaderRow>
-        {!!summary?.length && (
-          <div className="mt-[var(--space-standard)] sm:mt-[var(--space-relaxed)]">
-            <CardCollection arrangement="fill" size="sm" label="Profile summary">
-              {summary.map((metric) => (
-                <OperationalMetricCard key={metric.id} label={metric.label} value={metric.value} hint={metric.detail} />
-              ))}
-            </CardCollection>
+            {navigation}
           </div>
         )}
       </div>
-      {attached && (
-        <div
-          data-record-navigation=""
-          className="border-t border-border px-[var(--space-compact)] sm:px-[var(--space-standard)]"
-        >
-          {navigation}
-        </div>
-      )}
     </header>
   );
 }
@@ -384,7 +384,7 @@ type EntityCardBaseProps = {
   eyebrow?: string;
   facts?: readonly RecordFact[];
   actions?: React.ReactNode;
-  /** Secondary commands, separate from the primary action in the footer. */
+  /** Secondary commands such as save and share. They lead the footer so the title keeps the top line. */
   headerActions?: React.ReactNode;
   coverImageSrc?: string;
   mediaAspect?: "wide" | "banner";
@@ -464,9 +464,6 @@ export function EntityCard(props: EntityCardProps) {
         </div>
       )}
       <div className={cn("flex min-w-0 flex-1 flex-col", spacing)}>
-        {!navigable && props.headerActions && (
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">{props.headerActions}</div>
-        )}
         <div className="flex min-w-0 items-start gap-3">
           {leading && <div className="shrink-0">{leading}</div>}
           <div className="min-w-0 flex-1 wrap-break-word">
@@ -490,12 +487,25 @@ export function EntityCard(props: EntityCardProps) {
         {status && <div className="flex flex-wrap gap-[var(--space-compact)]">{status}</div>}
         {children && <Typography as="div">{children}</Typography>}
         {!!props.facts?.length && <RecordFacts items={props.facts} columns={1} density="compact" />}
-        {(meta || navigable || props.actions) && (
+        {(meta || navigable || props.actions || props.headerActions) && (
           <div className={cardFooterClass} data-card-footer="">
             {meta && (
-              <Typography as="div" variant="caption" tone="muted" className="me-auto min-w-0 flex-1">
+              <Typography
+                as="div"
+                variant="caption"
+                tone="muted"
+                className={cn("me-auto min-w-0", props.headerActions ? "basis-full" : "flex-1")}
+              >
                 {meta}
               </Typography>
+            )}
+            {props.headerActions && (
+              <div
+                data-entity-card-secondary=""
+                className="-ms-[var(--space-compact)] me-auto flex min-w-0 flex-wrap items-center gap-1"
+              >
+                {props.headerActions}
+              </div>
             )}
             {navigable && (
               <span className="flex shrink-0 items-center gap-1 text-primary" aria-hidden="true">

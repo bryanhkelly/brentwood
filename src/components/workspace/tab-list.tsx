@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { logicalArrowKey } from "../../lib/direction";
 
@@ -95,4 +95,58 @@ export function TabList({
       ))}
     </div>
   );
+}
+
+/** The panels a TabList controls. Hidden panels stay mounted so their state survives a tab change. */
+export function TabPanels({
+  tabs,
+  active,
+  prefix,
+}: {
+  tabs: readonly { id: string; content: ReactNode }[];
+  active: number;
+  prefix: string;
+}) {
+  return (
+    <>
+      {tabs.map((tab, index) => (
+        <div
+          key={tab.id}
+          id={tabPanelId(prefix, index)}
+          role="tabpanel"
+          aria-labelledby={tabId(prefix, index)}
+          tabIndex={index === active ? 0 : -1}
+          hidden={index !== active}
+          className="min-w-0 v7-focus-unbordered"
+        >
+          {tab.content}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Record pages place the strip in their header and the panels in the page body. */
+export function headerTabs({
+  prefix,
+  tabs,
+  selected,
+  onChange,
+  label,
+}: {
+  prefix: string;
+  tabs: readonly { id: string; label: string; content: ReactNode; guidanceId?: string }[];
+  selected?: string;
+  onChange?: (id: string) => void;
+  label: string;
+}) {
+  const active = Math.max(
+    0,
+    tabs.findIndex((tab) => tab.id === selected),
+  );
+  if (tabs.length < 2 || !onChange) return { navigation: undefined, panels: tabs[0]?.content };
+  return {
+    navigation: <TabList tabs={tabs} active={active} onChange={onChange} label={label} prefix={prefix} />,
+    panels: <TabPanels tabs={tabs} active={active} prefix={prefix} />,
+  };
 }

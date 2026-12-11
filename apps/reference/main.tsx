@@ -1964,6 +1964,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         offering={offering}
         website={state.website}
         onReturn={() => returnToVisitedPage(profileTrail.current.at(-1) ?? homeFor(activeRole))}
+        registered={registered}
+        registrationUnavailable={!personal && activeRole !== "dashboard"}
         actionLabel={registered ? "Open my class" : personal ? "Confirm free registration" : "View registration"}
         onContinue={() => {
           if (personal) registerPersonal();
@@ -1989,6 +1991,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               onToggle={toggleSaved}
               internal={internalShare}
               iconOnly
+              outlined
               showDetails={false}
             />
           ) : undefined
@@ -2013,6 +2016,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               onToggle={toggleSaved}
               internal={internalShare}
               iconOnly
+              outlined
               showDetails={false}
             />
           }

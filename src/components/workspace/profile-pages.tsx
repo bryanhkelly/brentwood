@@ -6,7 +6,8 @@ import { Textarea } from "../ui/textarea";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
-import { ContentTabs, type ContentTab } from "./content-tabs";
+import type { ContentTab } from "./content-tabs";
+import { headerTabs } from "./tab-list";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
@@ -205,6 +206,13 @@ export function PersonProfilePage({
       )}
     </Stack>
   );
+  const { navigation, panels } = headerTabs({
+    prefix: titleId,
+    label: "Profile sections",
+    selected: selectedTab,
+    onChange: onTabChange,
+    tabs: [{ id: "overview", label: "Overview", content: overview }, ...tabs],
+  });
   return (
     <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
       <RecordLayout
@@ -224,20 +232,10 @@ export function PersonProfilePage({
             status={profile.status && <StatusBadge tone={profile.status.tone}>{profile.status.label}</StatusBadge>}
             actions={actions}
             breadcrumbs={breadcrumbs}
+            navigation={navigation}
           />
         }
-        main={
-          tabs.length > 0 && onTabChange ? (
-            <ContentTabs
-              label="Profile sections"
-              tabs={[{ id: "overview", label: "Overview", content: overview }, ...tabs]}
-              selected={selectedTab ?? "overview"}
-              onChange={onTabChange}
-            />
-          ) : (
-            overview
-          )
-        }
+        main={panels}
         rail={
           hasRail && (
             <Stack>

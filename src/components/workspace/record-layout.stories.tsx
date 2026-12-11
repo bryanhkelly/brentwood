@@ -14,6 +14,7 @@ import { DashboardProgress } from "./dashboard-widgets";
 import { EnrolledClassCard as EnrolledClassCardComponent } from "./enrolled-class-card";
 import { Avatar, StatusBadge } from "./workspace-panel";
 import { Button } from "../ui/button";
+import { ProductIcon } from "../ui/product-icon";
 import { PageFrame, PageHeader } from "./page-frame";
 import { BackNavigation } from "./page-navigation";
 import {
@@ -353,9 +354,11 @@ export const BrandedClassProfile: Story = {
     await expect(cover).toBeVisible();
     await expect(cover).toHaveAttribute("alt", "");
     await expect(cover.style.objectPosition).toBe("65% 35%");
-    const accent = header.querySelector<HTMLElement>("[data-record-brand-accent]")!;
-    await expect(accent).toHaveAttribute("aria-hidden", "true");
-    await expect(accent.style.backgroundColor).toBe("rgb(36, 73, 90)");
+    // The cover carries the brand, spans the whole box, and the back link sits above it.
+    await expect(header.querySelector("[data-record-brand-accent]")).toBeNull();
+    const box = cover.closest("[data-record-cover]")!.parentElement!;
+    await expect(Math.abs(cover.getBoundingClientRect().width - box.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(back.getBoundingClientRect().bottom).toBeLessThanOrEqual(box.getBoundingClientRect().top);
     await expect(canvas.getByText("Build everyday wellness habits.")).toBeVisible();
     await expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth + 1);
     const actions = canvas.getByRole("group", { name: "Record actions" });
@@ -364,6 +367,9 @@ export const BrandedClassProfile: Story = {
     // An unavailable decorative cover must not leave a broken image or hide identity/actions.
     await fireEvent.error(cover);
     await expect(header.querySelector("[data-record-cover]")).toBeNull();
+    const accent = header.querySelector<HTMLElement>("[data-record-brand-accent]")!;
+    await expect(accent).toHaveAttribute("aria-hidden", "true");
+    await expect(accent.style.backgroundColor).toBe("rgb(36, 73, 90)");
     await expect(canvas.getByText("Build everyday wellness habits.")).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Wellness 101" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Register" })).toBeVisible();
@@ -468,7 +474,7 @@ export const ProfileVisualFamily: Story = {
           presentation="profile"
           title="Community open house"
           subtitle="Hosted by Central Learning Center"
-          identity={{ kind: "event" }}
+          identity={{ kind: "event", date: { month: "Jan", day: "16" } }}
           metadata={[
             { label: "Date", value: "Saturday, January 16" },
             { label: "Time", value: "10 AM" },
@@ -490,6 +496,9 @@ export const ProfileVisualFamily: Story = {
     await expect(headers[2].querySelector("[data-record-editorial]")).toBeVisible();
     await expect(headers[3].querySelector("[data-record-cover]")).toBeNull();
     await expect(headers[4]).toHaveTextContent("Saturday, January 16");
+    const date = headers[4].querySelector("[data-record-date]")!;
+    await expect(date).toHaveTextContent("Jan16");
+    await expect(date).toHaveAttribute("aria-hidden", "true");
   },
 };
 
@@ -561,6 +570,51 @@ export const RichEntityCards: Story = {
     await expect(footer).not.toBeNull();
     await expect(["flex-end", "flow-end", "end"]).toContain(getComputedStyle(footer!).justifyContent);
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
+  },
+};
+
+/** Save and share share the bottom row with the main command, so the title starts on the top line. */
+export const CardWithSecondaryActions: Story = {
+  render: () => (
+    <div className="bg-background p-5">
+      <CardCollection>
+        {[undefined, exampleClassArtwork].map((cover, index) => (
+          <EntityCard
+            key={index}
+            title="Making sense of Social Security"
+            href="#class"
+            subtitle="Community Learning Network"
+            coverImageSrc={cover}
+            leading={!cover && <Avatar name="Class" shape="square" fallbackIcon="class" />}
+            meta={cover && "Matches your learning goals"}
+            headerActions={
+              <>
+                <Button variant="ghost" size="icon" aria-label="Save for later">
+                  <ProductIcon name="favorite" />
+                </Button>
+                <Button variant="ghost" size="icon" aria-label="Share class">
+                  <ProductIcon name="share" />
+                </Button>
+              </>
+            }
+            actions={<Button>Register</Button>}
+          />
+        ))}
+      </CardCollection>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const card of canvasElement.querySelectorAll("[data-entity-card]")) {
+      const title = card.querySelector("h3")!.getBoundingClientRect();
+      const media = card.querySelector("[data-card-media]")?.getBoundingClientRect();
+      const top = media?.bottom ?? card.getBoundingClientRect().top;
+      await expect(title.top - top).toBeLessThanOrEqual(20);
+      const save = card.querySelector('[aria-label="Save for later"]')!.getBoundingClientRect();
+      const register = [...card.querySelectorAll("button")].at(-1)!.getBoundingClientRect();
+      await expect(save.top).toBeGreaterThan(title.bottom);
+      await expect(Math.abs(save.bottom - register.bottom)).toBeLessThanOrEqual(1);
+      await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+    }
   },
 };
 

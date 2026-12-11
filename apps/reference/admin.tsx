@@ -68,7 +68,7 @@ import {
   demoOrganizations,
   distributeCurriculum,
 } from "./ecosystem-state";
-import { siteProfileBrand } from "./profile-brand";
+import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
 import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
@@ -589,7 +589,7 @@ export function AdminExperience({
                 id: item.id,
                 name: item.name,
                 legalName: item.name,
-                imageSrc: exampleOrganizationMark,
+                imageSrc: institutionProfileBrand(item.id).imageSrc ?? exampleOrganizationMark,
                 status: active,
                 openAllowed: true,
               })),
@@ -610,6 +610,7 @@ export function AdminExperience({
               record: {
                 name: selectedOrganization.name,
                 imageSrc: exampleOrganizationMark,
+                ...institutionProfileBrand(selectedOrganization.id),
                 subtitle: selectedOrganization.kind,
                 status: active,
                 facts: [
@@ -630,7 +631,9 @@ export function AdminExperience({
               state.curriculum.published > (distribution.regionalVersion ?? 0) ? (
                 <Button onClick={() => distribute("release")}>Release published curriculum to region</Button>
               ) : (
-                <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+                <Button asChild variant="outline">
+                  <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+                </Button>
               )
             }
             overviewContent={
@@ -715,7 +718,11 @@ export function AdminExperience({
             },
           }}
           breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
-          actions={<Link href={"#" + routes.people.path}>People directory</Link>}
+          actions={
+            <Button asChild variant="outline">
+              <Link href={"#" + routes.people.path}>People directory</Link>
+            </Button>
+          }
           overviewContent={
             <Panel title="Organization management">
               <Stack>
@@ -735,10 +742,10 @@ export function AdminExperience({
           title="People"
           actions={
             <Inline>
+              <Button onClick={to("faculty")}>Manage faculty</Button>
               <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>
                 Review staff onboarding
               </Button>
-              <Button onClick={to("faculty")}>Manage faculty</Button>
             </Inline>
           }
           query={people.query}
@@ -1030,6 +1037,7 @@ export function AdminExperience({
             record: {
               ...record,
               name: program,
+              subtitle: site,
               imageSrc: exampleClassArtwork,
               description: pilotClass.description,
               faculty: {
@@ -1136,6 +1144,7 @@ export function AdminExperience({
                 },
               },
             }}
+            breadcrumbs={<Link href={"#" + routes.deployments.path}>Deployments</Link>}
             actions={
               <Inline>
                 <Button
@@ -1147,6 +1156,7 @@ export function AdminExperience({
                   Adopt regional curriculum
                 </Button>
                 <Button
+                  variant="outline"
                   disabled={distribution.localVersion === null || distribution.classVersion !== null}
                   onClick={() => distribute("pin")}
                 >
@@ -1165,6 +1175,7 @@ export function AdminExperience({
             record: {
               ...record,
               name: program + " deployment",
+              subtitle: site,
               facts: [
                 ...record.facts,
                 { label: "Adopted curriculum", value: adopted },
@@ -1185,6 +1196,7 @@ export function AdminExperience({
               classes: { rows: [classRow], onOpen: to("classRecord") },
             },
           }}
+          breadcrumbs={<Link href={"#" + routes.deployments.path}>Deployments</Link>}
           actions={
             <Button onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
               Configure local deployment
@@ -1643,12 +1655,13 @@ export function AdminExperience({
           context={site}
           actions={
             <Inline>
-              <Link href={"#" + onboardingPaths.enrollmentReview} variant="standalone">
-                Review onboarding
-              </Link>
+              <Button asChild variant="outline">
+                <Link href={"#" + onboardingPaths.enrollmentReview}>Review onboarding</Link>
+              </Button>
               <DropdownMenu
                 label="Enrollment options"
                 appearance="ghost"
+                iconOnly
                 items={[
                   {
                     id: policyPath,
@@ -1873,7 +1886,11 @@ export function AdminExperience({
               ),
             },
           }}
-          actions={<Link href={"#" + routes.program.path}>View program</Link>}
+          actions={
+            <Button asChild variant="outline">
+              <Link href={"#" + routes.program.path}>View program</Link>
+            </Button>
+          }
         />
       );
   }

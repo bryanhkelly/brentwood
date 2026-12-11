@@ -285,6 +285,7 @@ export function LearnerRecordsPage({
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       {ready && person ? (
         <RecordHeader
+          presentation="profile"
           title={person.name}
           titleId={titleId}
           subtitle={person.subtitle}

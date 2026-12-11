@@ -7,6 +7,8 @@ import { Grid, Inline, Stack } from "../ui/layout";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { DirectoryTable } from "./directory-table";
+import { DropdownMenu } from "../ui/menu";
+import { BackNavigation } from "./page-navigation";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Panel, StatusBadge } from "./workspace-panel";
 import { RecordFacts } from "./record-layout";
@@ -81,6 +83,7 @@ export function CatalogPage({
         titleId={titleId}
         title="Program Catalog"
         presentation="collection"
+        breadcrumbs={onReturnToLaunch && <BackNavigation onBack={onReturnToLaunch} label="Return to Launch Studio" />}
         subtitle="Review published learning content and configure the local pilot offering."
         actions={
           <Inline>
@@ -88,14 +91,18 @@ export function CatalogPage({
             <Button variant={onOpenSetup ? "outline" : "default"} onClick={onOpenLibrary}>
               Curriculum library
             </Button>
-            {onOpenLicensing && (
+            {onOpenSetup && onOpenLicensing && (
+              <DropdownMenu
+                label="Catalog options"
+                appearance="ghost"
+                iconOnly
+                items={[{ id: "licensing", label: "Site curriculum licensing" }]}
+                onSelect={onOpenLicensing}
+              />
+            )}
+            {!onOpenSetup && onOpenLicensing && (
               <Button variant="outline" onClick={onOpenLicensing}>
                 Site curriculum licensing
-              </Button>
-            )}
-            {onReturnToLaunch && (
-              <Button variant="outline" onClick={onReturnToLaunch}>
-                Return to Launch Studio
               </Button>
             )}
           </Inline>

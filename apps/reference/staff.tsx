@@ -1,6 +1,6 @@
 import { StaffResources } from "./resources";
 import { InstitutionalCurriculum } from "./class-materials";
-import { TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
+import { TeachingBreadcrumb, TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
 import { teachingPortfolio, teachingWork } from "./teaching-state";
 import { InstructionalIntelligencePanel } from "./instructional-intelligence-panel";
 import { useState } from "react";
@@ -288,11 +288,12 @@ export function StaffClass({
         },
       }}
       selectedTab={tab}
+      breadcrumbs={!facilitator && <TeachingBreadcrumb teachingRole="teaching" />}
       actions={
         !facilitator && (
           <Inline>
-            <TeachingClassSwitcher state={state} teachingRole="teaching" classId={pilotClass.id} go={go} />
             <Button onClick={() => go(routes.virtualMeeting.path)}>Start virtual meeting</Button>
+            <TeachingClassSwitcher state={state} teachingRole="teaching" classId={pilotClass.id} go={go} />
           </Inline>
         )
       }

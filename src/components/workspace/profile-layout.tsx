@@ -11,7 +11,7 @@ import { DashboardPanel } from "./dashboard-layout";
 import { HeaderNavigation, identityFallbackIcon, type RecordIdentityKind } from "./header-foundation";
 import { RailLayout } from "./rail-layout";
 import { EntityCard, RecordFacts, RecordHeader, type RecordFact } from "./record-layout";
-import { TabList, tabId, tabPanelId } from "./tab-list";
+import { TabList, TabPanels } from "./tab-list";
 import { Avatar } from "./workspace-panel";
 import { RecordList, RecordRow } from "./record-list";
 
@@ -517,21 +517,7 @@ export function ProfileLayout({
           }
         >
           <div ref={panels} className="min-w-0">
-            {changeTab
-              ? sections.map((tab, index) => (
-                  <div
-                    key={tab.id}
-                    id={tabPanelId(prefix, index)}
-                    role="tabpanel"
-                    aria-labelledby={tabId(prefix, index)}
-                    tabIndex={index === active ? 0 : -1}
-                    hidden={index !== active}
-                    className="min-w-0 v7-focus-unbordered"
-                  >
-                    {tab.content}
-                  </div>
-                ))
-              : sections[0]!.content}
+            {changeTab ? <TabPanels tabs={sections} active={active} prefix={prefix} /> : sections[0]!.content}
           </div>
         </RailLayout>
       </div>

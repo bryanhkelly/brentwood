@@ -2,7 +2,8 @@ import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { ContentTabs, type ContentTab } from "./content-tabs";
+import type { ContentTab } from "./content-tabs";
+import { headerTabs } from "./tab-list";
 import { DirectoryTable, type DirectoryColumn, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -25,6 +26,8 @@ type RecordIdentity = {
   name: string;
   subtitle?: string;
   imageSrc?: string;
+  /** Localized month and day shown in place of artwork on a scheduled event. */
+  date?: { month: string; day: string };
   coverImageSrc?: string;
   coverImageFit?: "cover" | "contain";
   coverFocalPoint?: { x: number; y: number };
@@ -218,6 +221,41 @@ function AdministrativeRecord<T extends RecordIdentity>({
   sections: readonly ContentTab[];
 }) {
   const titleId = useId();
+  const record = state.kind === "ready" ? state.record : undefined;
+  const { navigation, panels } = headerTabs({
+    prefix: titleId,
+    label: label + " sections",
+    selected: selectedTab,
+    onChange: onTabChange,
+    tabs: record
+      ? [
+          {
+            id: "overview",
+            label: "Overview",
+            content: (
+              <Stack gap="relaxed">
+                {(record.description || record.facts.length > 0) && (
+                  <Panel title={label + " details"}>
+                    <Stack>
+                      {record.description && (
+                        <Typography as="p" variant="reading" className="max-w-prose whitespace-pre-wrap">
+                          {record.description}
+                        </Typography>
+                      )}
+                      {record.facts.length > 0 && <RecordFacts items={record.facts} />}
+                    </Stack>
+                  </Panel>
+                )}
+                {overviewContent}
+                {overviewPreview}
+              </Stack>
+            ),
+          },
+          ...sections,
+          ...additionalTabs,
+        ]
+      : [],
+  });
   return (
     <PageFrame id="main-content" width="wide" aria-labelledby={titleId}>
       {state.kind === "ready" ? (
@@ -227,8 +265,9 @@ function AdministrativeRecord<T extends RecordIdentity>({
               titleId={titleId}
               title={state.record.name}
               subtitle={state.record.subtitle}
-              identity={{ kind: identityKind, imageSrc: state.record.imageSrc }}
-              presentation={identityKind === "deployment" || identityKind === "class" ? "compact" : "profile"}
+              identity={{ kind: identityKind, imageSrc: state.record.imageSrc, date: state.record.date }}
+              presentation="profile"
+              navigation={navigation}
               coverImageSrc={state.record.coverImageSrc}
               coverImageFit={state.record.coverImageFit}
               coverFocalPoint={state.record.coverFocalPoint}
@@ -245,39 +284,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
               breadcrumbs={breadcrumbs}
             />
           }
-          main={
-            <ContentTabs
-              label={label + " sections"}
-              selected={selectedTab}
-              onChange={onTabChange}
-              tabs={[
-                {
-                  id: "overview",
-                  label: "Overview",
-                  content: (
-                    <Stack gap="relaxed">
-                      {(state.record.description || state.record.facts.length > 0) && (
-                        <Panel title={label + " details"}>
-                          <Stack>
-                            {state.record.description && (
-                              <Typography as="p" variant="reading" className="max-w-prose whitespace-pre-wrap">
-                                {state.record.description}
-                              </Typography>
-                            )}
-                            {state.record.facts.length > 0 && <RecordFacts items={state.record.facts} />}
-                          </Stack>
-                        </Panel>
-                      )}
-                      {overviewContent}
-                      {overviewPreview}
-                    </Stack>
-                  ),
-                },
-                ...sections,
-                ...additionalTabs,
-              ]}
-            />
-          }
+          main={panels}
           rail={rail}
         />
       ) : (

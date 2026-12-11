@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import {
   ActionFooter,
@@ -84,7 +84,13 @@ import type { ParticipantProfile } from "./participant-intelligence";
 import type { CommunityEvent } from "./event-state";
 import type { Persona } from "./persona";
 
-import { communityDateLabel, communityMonthDayLabel, communityTimeRange, communityToday } from "./community-schedule";
+import {
+  communityDateLabel,
+  communityDateTile,
+  communityMonthDayLabel,
+  communityTimeRange,
+  communityToday,
+} from "./community-schedule";
 
 export { learningScheduleLabel } from "./community-cards";
 import {
@@ -216,14 +222,67 @@ function SharePublicPage({
   );
 }
 
+/** Icon share command for a public page header. Sharing never includes a learning record. */
+export function SharePublicProfile({
+  kind,
+  title,
+  organization,
+  path,
+}: {
+  kind: "class" | "event" | "faculty profile" | "program";
+  title: string;
+  organization?: string;
+  path: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState("");
+  return (
+    <>
+      <Tooltip content={"Share " + kind} describe={false}>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={"Share " + kind}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setStatus("");
+            setOpen(true);
+          }}
+        >
+          <ProductIcon name="share" />
+        </Button>
+      </Tooltip>
+      <SharePublicPage
+        open={open}
+        onClose={() => setOpen(false)}
+        heading={"Share " + kind}
+        description="Anyone with the link can view this public page. Your learning record is not shared."
+        linkLabel="Public page link"
+        title={title}
+        organization={organization}
+        path={path}
+        qr={{
+          title: "Public page QR code",
+          caption: "Scan with a phone camera to open this public page. No private learning information is included.",
+        }}
+        status={status}
+        onStatus={setStatus}
+      />
+    </>
+  );
+}
+
 export function ShareLearning({
   id,
   internal,
   iconOnly = false,
+  outlined = false,
 }: {
   id: string;
   internal?: InternalLearningShare;
   iconOnly?: boolean;
+  /** Page headers outline their icons; cards keep them quiet. */
+  outlined?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
@@ -239,7 +298,7 @@ export function ShareLearning({
       {iconOnly ? (
         <Tooltip content="Share class" describe={false}>
           <Button
-            variant="ghost"
+            variant={outlined ? "outline" : "ghost"}
             size="icon"
             aria-label="Share class"
             aria-haspopup="dialog"
@@ -311,21 +370,23 @@ export function LearningActions({
   internal,
   showDetails = true,
   iconOnly = false,
+  outlined = false,
 }: {
   id: string;
   saved: boolean;
   showDetails?: boolean;
   iconOnly?: boolean;
+  outlined?: boolean;
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
 }) {
   if (!publicLearningOffering(id)) return null;
   if (iconOnly)
     return (
-      <Inline gap="none" wrap={false}>
+      <Inline gap={outlined ? "compact" : "none"} wrap={false}>
         <Tooltip content={saved ? "Remove saved class" : "Save for later"} describe={false}>
           <Button
-            variant="ghost"
+            variant={outlined ? "outline" : "ghost"}
             size="icon"
             aria-label={saved ? "Remove saved class" : "Save for later"}
             aria-pressed={saved}
@@ -334,7 +395,7 @@ export function LearningActions({
             <ProductIcon name={saved ? "favorited" : "favorite"} />
           </Button>
         </Tooltip>
-        <ShareLearning id={id} internal={internal} iconOnly />
+        <ShareLearning id={id} internal={internal} iconOnly outlined={outlined} />
       </Inline>
     );
   return (
@@ -578,8 +639,10 @@ export function PublicLearningDetails({
   offering,
   onContinue,
   actionLabel,
+  registered = false,
   actions,
   registrationAction,
+  registrationUnavailable = false,
   onReturn,
   website,
 }: {
@@ -587,8 +650,11 @@ export function PublicLearningDetails({
   website?: WebsiteSnapshot;
   onContinue: () => void;
   actionLabel: string;
+  registered?: boolean;
   actions?: ReactNode;
   registrationAction?: ReactNode;
+  /** This viewer cannot register, so the header offers no registration command. */
+  registrationUnavailable?: boolean;
   onReturn?: () => void;
 }) {
   const brand = offeringProfileBrand(offering, website);
@@ -599,6 +665,7 @@ export function PublicLearningDetails({
   const date = offering.schedule ? communityDateLabel(offering.schedule.date, "long") : undefined;
   const timeLabel = offering.schedule ? communityTimeRange(offering.schedule.start, offering.schedule.end) : undefined;
   const isWorkshop = offering.experienceProfile === "community-workshop";
+  const registration = useRef<HTMLDivElement>(null);
   return (
     <PageFrame width="wide" id="main-content">
       <Stack gap="relaxed">
@@ -612,12 +679,28 @@ export function PublicLearningDetails({
               coverImageSrc={brand.coverImageSrc}
               coverImageFit={brand.coverImageFit}
               brandAccent={brand.brandAccent}
-              coverEditorial={editorial?.headline}
-              actions={actions ?? <ShareLearning id={offering.id} />}
-              subtitle={
-                <>
+              actions={
+                <Inline>
+                  {!registrationUnavailable && (
+                    <Button
+                      onClick={() => {
+                        // A registration form is completed in its panel; otherwise continue directly.
+                        if (!registrationAction) return onContinue();
+                        registration.current?.scrollIntoView({ block: "center" });
+                        registration.current?.focus({ preventScroll: true });
+                      }}
+                    >
+                      {registered ? "Open class" : "Register"}
+                    </Button>
+                  )}
+                  {actions ?? <ShareLearning id={offering.id} iconOnly outlined />}
+                </Inline>
+              }
+              subtitle={editorial?.headline ?? offering.description}
+              status={
+                <Typography as="div">
                   By <RecordAttribution {...attribution.provider} />
-                </>
+                </Typography>
               }
               metadata={[
                 { label: "Location", value: <RecordAttribution {...attribution.site} /> },
@@ -701,9 +784,11 @@ export function PublicLearningDetails({
                     },
                   ]}
                 />
-                <ActionFooter layout="inline" mobilePersistent>
-                  {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
-                </ActionFooter>
+                <div ref={registration} tabIndex={-1}>
+                  <ActionFooter layout="inline" mobilePersistent>
+                    {registrationAction ?? <Button onClick={onContinue}>{actionLabel}</Button>}
+                  </ActionFooter>
+                </div>
               </Stack>
             </Panel>
           }
@@ -1276,6 +1361,14 @@ export function PublicCommunityRelatedProfile({
           )
         }
         breadcrumbs={<BackNavigation onBack={onReturn} />}
+        actions={
+          <SharePublicProfile
+            kind="faculty profile"
+            title={person.name}
+            organization={person.institution.name}
+            path={"/community/faculty/" + person.id}
+          />
+        }
       />
     );
   }
@@ -1345,6 +1438,17 @@ export function PublicCommunityRelatedProfile({
         },
       }}
       breadcrumbs={<BackNavigation onBack={onReturn} />}
+      actions={
+        <Inline>
+          <Button onClick={() => setTab("offerings")}>Explore classes</Button>
+          <SharePublicProfile
+            kind="program"
+            title={program.name}
+            organization={program.institution.name}
+            path={"/community/programs/" + program.id}
+          />
+        </Inline>
+      }
     />
   );
 }
@@ -1373,8 +1477,19 @@ export function PublicEventDetails({
             <RecordHeader
               title={event.title}
               presentation="profile"
-              identity={{ kind: "event" }}
+              identity={{ kind: "event", date: communityDateTile(event.date) }}
               breadcrumbs={<BackNavigation onBack={onReturn} />}
+              actions={
+                <Inline>
+                  <Button onClick={onContinue}>Register</Button>
+                  <SharePublicProfile
+                    kind="event"
+                    title={event.title}
+                    organization={host?.name}
+                    path={publicEventPath(event.id)}
+                  />
+                </Inline>
+              }
               subtitle={
                 host ? (
                   <>

@@ -30,12 +30,13 @@ import {
   type EventCommand,
   type EventDraft,
 } from "./event-state";
-import { calendarPath, communityEventPath, routes, type CalendarScope } from "./routes";
+import { calendarPath, communityEventPath, publicEventPath, routes, type CalendarScope } from "./routes";
 import type { Persona } from "./persona";
 import type { PilotState } from "./state";
-import { downloadCalendar } from "./calendar";
+import { AddToCalendar, downloadCalendar } from "./calendar";
+import { SharePublicProfile } from "./learning-discovery";
 import { siteAttribution } from "./profile-brand";
-import { communityScheduleLabel } from "./community-schedule";
+import { communityDateTile, communityScheduleLabel } from "./community-schedule";
 
 const names: Record<Persona, string> = {
   dashboard: "Alex Morgan",
@@ -330,6 +331,7 @@ export function CommunityEventsExperience({
           record: {
             name: event.title,
             subtitle: event.type + " · " + schedule(event),
+            date: communityDateTile(event.date),
             description: event.description,
             status: status(event),
             headerMetadata: [
@@ -371,28 +373,6 @@ export function CommunityEventsExperience({
         }}
         actions={
           <Inline>
-            {event.publishedOnce && <Link href={"#" + back}>Show in calendar</Link>}
-            {event.publishedOnce && event.status !== "cancelled" && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
-                  downloadCalendar([
-                    {
-                      id: event.id,
-                      date: event.date,
-                      title: event.title,
-                      description: event.description,
-                      timeLabel: event.start + "–" + event.end,
-                      startMinute: minutes(event.start),
-                      endMinute: minutes(event.end),
-                    },
-                  ]);
-                }}
-              >
-                Add to calendar (.ics)
-              </Button>
-            )}
             {owner && event.status === "draft" && (
               <>
                 <Button variant="outline" onClick={() => setDraft(event)}>
@@ -460,11 +440,33 @@ export function CommunityEventsExperience({
                 Cancel event
               </Button>
             )}
+            {event.publishedOnce && event.status !== "cancelled" && (
+              <AddToCalendar
+                onAdd={() => {
+                  const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+                  downloadCalendar([
+                    {
+                      id: event.id,
+                      date: event.date,
+                      title: event.title,
+                      description: event.description,
+                      timeLabel: event.start + "–" + event.end,
+                      startMinute: minutes(event.start),
+                      endMinute: minutes(event.end),
+                    },
+                  ]);
+                }}
+              />
+            )}
+            {event.publishedOnce && event.audience === "public" && event.status !== "cancelled" && (
+              <SharePublicProfile kind="event" title={event.title} path={publicEventPath(event.id)} />
+            )}
           </Inline>
         }
         overviewContent={
           <Stack>
             {error && <Notice tone="attention">{error}</Notice>}
+            {event.publishedOnce && <Link href={"#" + back}>Show in calendar</Link>}
             {active && (
               <Notice tone="info">
                 {event.status === "cancelled"

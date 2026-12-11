@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Button,
   DashboardPanel,
   DashboardPreviewList,
   Field,
@@ -37,26 +38,29 @@ export function TeachingClassSwitcher({
     (item) => teachingRole === "teaching" || item.status === "published",
   );
   return (
-    <Inline>
-      <Field label="Switch class">
-        <Select
-          value={classId}
-          onChange={(event) => {
-            const next = classes.find((item) => item.id === event.target.value);
-            if (next) go(next.path);
-          }}
-        >
-          {classes.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.title}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Link href={"#" + (teachingRole === "practice" ? routes.practiceTeaching.path : routes.myTeaching.path)}>
-        My Teaching
-      </Link>
-    </Inline>
+    <Field label="Switch class" visuallyHiddenLabel>
+      <Select
+        value={classId}
+        onChange={(event) => {
+          const next = classes.find((item) => item.id === event.target.value);
+          if (next) go(next.path);
+        }}
+      >
+        {classes.map((item) => (
+          <option key={item.id} value={item.id}>
+            {item.title}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+}
+
+export function TeachingBreadcrumb({ teachingRole }: { teachingRole: TeachingRole }) {
+  return (
+    <Link href={"#" + (teachingRole === "practice" ? routes.practiceTeaching.path : routes.myTeaching.path)}>
+      My Teaching
+    </Link>
   );
 }
 
@@ -112,7 +116,9 @@ export function TeachingWorkspace({
             : "Your assigned Classes and instructional responsibilities."
         }
         actions={
-          <Link href={"#" + (queue ? portfolioPath : queuePath)}>{queue ? "My Teaching" : "Open work queue"}</Link>
+          <Button asChild variant="outline">
+            <Link href={"#" + (queue ? portfolioPath : queuePath)}>{queue ? "My Teaching" : "Open work queue"}</Link>
+          </Button>
         }
       />
       <Stack gap="relaxed">
@@ -221,6 +227,7 @@ export function SecondaryTeachingClass({ state, go }: { state: PilotState; go: (
       }}
       selectedTab={tab}
       onTabChange={setTab}
+      breadcrumbs={<TeachingBreadcrumb teachingRole="teaching" />}
       actions={<TeachingClassSwitcher state={state} teachingRole="teaching" classId={offering.id} go={go} />}
       overviewContent={
         <Stack>

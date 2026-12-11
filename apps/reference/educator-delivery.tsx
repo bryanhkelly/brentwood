@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TeachingClassSwitcher } from "./teaching";
+import { TeachingBreadcrumb, TeachingClassSwitcher } from "./teaching";
 import { PinnedCurriculum } from "./class-materials";
 import {
   ActionDialog,
@@ -91,7 +91,11 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
             ),
           },
         }}
-        actions={<Link href={"#" + routes.publicEducator.path}>View instructor</Link>}
+        actions={
+          <Button asChild variant="outline">
+            <Link href={"#" + routes.publicEducator.path}>View instructor</Link>
+          </Button>
+        }
         notice={
           practice.tuition > 0 ? (
             <Notice>Payment processing is not enabled. No payment details are collected.</Notice>
@@ -175,6 +179,7 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
       }}
       selectedTab={tab}
       onTabChange={setTab}
+      breadcrumbs={<TeachingBreadcrumb teachingRole="practice" />}
       actions={<TeachingClassSwitcher state={state} teachingRole="practice" classId={id} go={go} />}
       overviewContent={
         <Panel title="Class preparation" description="Review the pinned curriculum and roster before instruction.">

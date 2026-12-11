@@ -298,6 +298,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
     <PageFrame id="main-content" width="wide" aria-labelledby={id}>
       {state.kind === "ready" ? (
         <RecordHeader
+          presentation="profile"
           titleId={id}
           title={state.data.title}
           subtitle={state.data.subtitle}

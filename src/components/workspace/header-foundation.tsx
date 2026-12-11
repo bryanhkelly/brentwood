@@ -47,7 +47,7 @@ export function HeaderActions({ children, label }: { children?: ReactNode; label
       role={label ? "group" : undefined}
       aria-label={label}
       justify="end"
-      className="ms-auto w-full min-w-0 max-w-full @2xl/page-header:w-auto @2xl/page-header:max-w-[40%]"
+      className="ms-auto w-full min-w-0 max-w-full @2xl/page-header:w-auto @2xl/page-header:max-w-1/2"
     >
       {children}
     </Inline>
