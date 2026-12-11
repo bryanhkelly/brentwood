@@ -19,6 +19,8 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { LearnerResumeHero } from "./learner-resume-hero";
+import { RecordList, RecordRow } from "./record-list";
+import { Avatar } from "./workspace-panel";
 
 type Progress = { value: number; max: number; description?: string };
 
@@ -266,6 +268,39 @@ export function LearnerDashboardPage({
         <DashboardLayout
           quickActions={quickActions}
           featured={featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
+          next={
+            featured && (
+              <DashboardPanel
+                title="Up next"
+                id="classes"
+                action={momentum && <Link href={momentum.learningHref}>My learning</Link>}
+              >
+                <RecordList
+                  presentation="plain"
+                  empty={
+                    <Typography as="p" variant="caption" tone="muted">
+                      No other active classes.
+                    </Typography>
+                  }
+                >
+                  {otherClasses.slice(0, 3).map((item) => {
+                    const destination = item.openAllowed ? item.resumeHref ?? item.href : undefined;
+                    return (
+                      <RecordRow
+                        key={item.id}
+                        title={item.next ?? item.title}
+                        context={item.next ? item.title : undefined}
+                        detail={item.scheduledDate ?? item.activityMeta ?? item.progress?.description}
+                        leading={<Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />}
+                        href={destination}
+                        onOpen={item.openAllowed && !destination ? () => onOpen(item.id) : undefined}
+                      />
+                    );
+                  })}
+                </RecordList>
+              </DashboardPanel>
+            )
+          }
           tasks={
             tasks && (
               <DashboardTaskQueue
@@ -293,11 +328,11 @@ export function LearnerDashboardPage({
                 </Grid>
               )}
               {highlights}
-              {(!featured || otherClasses.length > 0) && (
-                <section id="classes" aria-labelledby={classesId}>
+              {(!featured || (!momentum && otherClasses.length > 3)) && (
+                <section id={featured ? undefined : "classes"} aria-labelledby={classesId}>
                   <Stack>
                     <Typography id={classesId} as="h2" variant="section">
-                      {featured ? "Other classes" : "My classes"}
+                      {featured ? "All other classes" : "My classes"}
                     </Typography>
                     {otherClasses.length ? (
                       <CardCollection size="lg" mobilePaging="Active class cards">

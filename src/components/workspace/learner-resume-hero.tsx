@@ -33,14 +33,17 @@ export function LearnerResumeHero({
       titleId={titleId}
       kind="learning"
       primary={
-        <Stack gap="relaxed">
+        <Stack gap="standard">
+          <Typography as="p" variant="label" weight="strong">
+            Now
+          </Typography>
           <Inline align="start" gap="standard">
-            <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" size="record" fallbackIcon="class" />
+            {item.imageSrc && <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" size="profile" />}
             <Stack gap="compact">
               <Typography as="p" variant="caption" tone="muted">
                 {item.activityLabel ?? (item.next ? item.title : "Your class")}
               </Typography>
-              <Typography id={titleId} as="h2" variant="page">
+              <Typography id={titleId} as="h2" variant="section">
                 {item.next ?? item.title}
               </Typography>
               {item.activityLabel && item.next && (
@@ -73,19 +76,25 @@ export function LearnerResumeHero({
               )}
             </Stack>
           </Inline>
-          {instructors.map((person) => (
-            <Inline key={person.name} align="center" gap="compact">
-              <Avatar name={person.name} photoSrc={person.photoSrc} />
-              <Typography as="p" variant="caption">
-                {person.href ? <Link href={person.href} variant="entity">{person.name}</Link> : person.name}
-              </Typography>
+          <Inline gap="standard" justify="between" align="center">
+            <Inline gap="standard">
+              {instructors.map((person) => (
+                <Inline key={person.name} align="center" gap="compact">
+                  <Avatar name={person.name} photoSrc={person.photoSrc} />
+                  <Typography as="p" variant="caption">
+                    {person.href ? <Link href={person.href} variant="entity">{person.name}</Link> : person.name}
+                  </Typography>
+                </Inline>
+              ))}
             </Inline>
-          ))}
-          {remaining !== undefined && (
-            <Typography as="p" variant="body" weight="strong">
-              {remaining === 0 ? "All activities completed" : remaining + (remaining === 1 ? " activity remaining" : " activities remaining")}
-            </Typography>
-          )}
+            {remaining !== undefined && (
+              <Typography as="p" variant="caption" weight="strong">
+                {remaining === 0
+                  ? "All activities completed"
+                  : remaining + (remaining === 1 ? " activity remaining" : " activities remaining")}
+              </Typography>
+            )}
+          </Inline>
           <Inline gap="standard" justify="end">
             {item.href && (
               <Link href={item.href} variant="standalone">
@@ -93,13 +102,13 @@ export function LearnerResumeHero({
               </Link>
             )}
             {item.resumeHref ? (
-              <Button size="lg" asChild>
+              <Button asChild>
                 <a href={item.resumeHref}>
                   {actionLabel} <span aria-hidden="true">→</span>
                 </a>
               </Button>
             ) : (
-              <Button size="lg" onClick={() => onOpen(item.id)}>
+              <Button onClick={() => onOpen(item.id)}>
                 {actionLabel} <span aria-hidden="true">→</span>
               </Button>
             )}

@@ -16,6 +16,7 @@ export function DashboardLayout({
   quickActions,
   primary,
   featured,
+  next,
   tasks,
   rail,
   composition = "primary",
@@ -27,6 +28,8 @@ export function DashboardLayout({
   primary: React.ReactNode;
   /** Functional hero stays in the primary column, unlike full-width editorial content. */
   featured?: React.ReactNode;
+  /** Compact companion to the current activity. With a rail, wide layouts allocate 50/25/25. */
+  next?: React.ReactNode;
   /** Role-authorized, ordered task preview at the top of the contextual rail. */
   tasks?: React.ReactNode;
   rail?: React.ReactNode;
@@ -50,7 +53,14 @@ export function DashboardLayout({
       )}
       <div className="can-dashboard-grid grid min-w-0 items-start" data-rail={hasRail} data-composition={composition}>
         <div className="min-w-0" data-dashboard-primary="">
-          {featured}
+          {featured && next ? (
+            <div data-dashboard-focus="">
+              {featured}
+              {next}
+            </div>
+          ) : (
+            featured ?? next
+          )}
           {tasks && (
             <div className="can-dashboard-task-jump">
               <Button

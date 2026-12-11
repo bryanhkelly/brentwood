@@ -188,7 +188,7 @@ export const Interactive: Story = {
     await expect(earned).not.toBeNull();
     await expect(earned).toHaveAttribute("data-credential-navigation", "card");
     await expect(within(earned as HTMLElement).queryByText("Confirmed", { exact: true })).not.toBeInTheDocument();
-    const others = within(canvas.getByRole("region", { name: "Other classes" }));
+    const others = within(canvas.getByRole("region", { name: "Up next" }));
     await expect(others.getByText("Develop a solution")).toBeVisible();
     await expect(others.getByText("1 of 3 lessons completed")).toBeVisible();
     await expect(others.queryByRole("progressbar")).not.toBeInTheDocument();
@@ -217,12 +217,12 @@ export const Interactive: Story = {
     await expect(detail.getByText("Evaluate information sources")).toBeVisible();
     await userEvent.click(detail.getByRole("button", { name: "Back to my learning" }));
     await expect(next).toHaveFocus();
-    await userEvent.click(canvas.getByRole("button", { name: /View class Creative problem solving/ }));
+    await userEvent.click(others.getByRole("button", { name: "Develop a solution" }));
     await expect(
       within(canvas.getByRole("dialog", { name: "Creative problem solving" })).getByText("Develop a solution"),
     ).toBeVisible();
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.getByRole("button", { name: /View class Creative problem solving/ })).toHaveFocus();
+    await expect(others.getByRole("button", { name: "Develop a solution" })).toHaveFocus();
   },
 };
 export const VisualReview: Story = { render: () => <LearnerHome /> };

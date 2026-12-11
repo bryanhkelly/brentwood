@@ -1042,7 +1042,8 @@ body {
 .can-dashboard,
 .can-dashboard-grid,
 .can-dashboard-grid > [data-dashboard-primary],
-.can-dashboard-grid > [data-dashboard-rail] {
+.can-dashboard-grid > [data-dashboard-rail],
+[data-dashboard-focus] {
   display: grid;
   align-content: start;
   gap: var(--space-dashboard-block);
@@ -1102,6 +1103,18 @@ body {
   .can-dashboard-grid[data-rail="true"][data-composition="contextual"] {
     grid-template-columns: minmax(0, 2fr) minmax(var(--workspace-rail-min), 1fr);
   }
+}
+[data-dashboard-focus] {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@container workspace-dashboard (min-width: 68rem) {
+  .can-dashboard-grid[data-rail="true"][data-composition="primary"] > [data-dashboard-primary] > [data-dashboard-focus] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+[data-workspace-rail="stacked"] .can-dashboard-grid[data-rail="true"][data-composition="primary"] > [data-dashboard-primary] > [data-dashboard-focus] {
+  grid-template-columns: minmax(0, 1fr);
 }
 @container workspace-rail (min-width: 56rem) {
   .can-rail-grid[data-rail="true"] {

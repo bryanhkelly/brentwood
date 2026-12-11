@@ -1,0 +1,3 @@
+# Compact learner dashboard — 2026-12-11
+
+Owner requested 50/25/25 Now, Up next and agenda following review of the large learner hero. Extended the existing DashboardLayout with a canonical optional next slot and allocated-width CSS; no new public component or consumer override. LearnerDashboardPage now uses a compact RecordList preview, and LearnerResumeHero uses standard typography, spacing, image and button sizes. Existing staff and reporting layouts are unchanged. Story assertions migrated. Verification and deployed visual review deferred by owner direction; source changes are not acceptance.
