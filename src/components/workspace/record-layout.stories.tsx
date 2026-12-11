@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, fireEvent } from "storybook/test";
 import {
   EntityCard,
   PersonCard,
@@ -351,6 +351,19 @@ export const BrandedClassProfile: Story = {
     await expect(back).toBeVisible();
     await expect(back.closest("nav")).toBeInTheDocument();
     await expect(back.closest('[role="group"]')).toBeNull();
+    const header = back.closest("header")!;
+    const cover = header.querySelector<HTMLImageElement>("[data-record-cover] img")!;
+    await expect(cover).toBeVisible();
+    await expect(cover).toHaveAttribute("alt", "");
+    await expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth + 1);
+    const actions = canvas.getByRole("group", { name: "Record actions" });
+    await expect(actions).toContainElement(canvas.getByRole("button", { name: "Register" }));
+    await expect(["flex-end", "end", "flow-end"]).toContain(getComputedStyle(actions).justifyContent);
+    // An unavailable decorative cover must not leave a broken image or hide identity/actions.
+    await fireEvent.error(cover);
+    await expect(header.querySelector("[data-record-cover]")).toBeNull();
+    await expect(canvas.getByRole("heading", { name: "Wellness 101" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Register" })).toBeVisible();
   },
 };
 

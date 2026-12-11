@@ -5,7 +5,7 @@ import { OperationalMetricCard } from "./metric-card-layout";
 import { cn } from "../../lib/utils";
 import { PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
-import { Grid } from "../ui/layout";
+import { Grid, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
@@ -72,6 +72,8 @@ export function RecordHeader({
 }) {
   const { strings } = useBrentwood();
   const titleRef = React.useRef<HTMLHeadingElement>(null);
+  const [failedCoverSrc, setFailedCoverSrc] = React.useState<string>();
+  const hasCover = presentation === "profile" && !!coverImageSrc && failedCoverSrc !== coverImageSrc;
   React.useEffect(() => {
     if (focusOnMount) titleRef.current?.focus({ preventScroll: true });
   }, [focusOnMount, title]);
@@ -79,7 +81,7 @@ export function RecordHeader({
     <header
       data-record-presentation={presentation}
       className={cn(
-        "min-w-0 border-b border-border pb-[var(--space-standard)]",
+        "@container/record-header min-w-0 border-b border-border pb-[var(--space-standard)]",
         presentation === "profile" && "border bg-card p-[var(--space-standard)] sm:p-[var(--space-relaxed)]",
         className,
       )}
@@ -94,13 +96,18 @@ export function RecordHeader({
           {breadcrumbs}
         </nav>
       )}
-      {presentation === "profile" && coverImageSrc && (
-        <div className="mb-[var(--space-standard)] overflow-hidden border border-border bg-muted sm:mb-[var(--space-relaxed)]">
+      {hasCover && (
+        <div
+          data-record-cover=""
+          className="mb-[var(--space-standard)] overflow-hidden border border-border bg-muted"
+        >
           <img
+            key={coverImageSrc}
             src={coverImageSrc}
             alt=""
+            onError={() => setFailedCoverSrc(coverImageSrc)}
             className={cn(
-              "block h-28 w-full sm:h-44 lg:h-52",
+              "block h-28 w-full @lg/record-header:h-44 @3xl/record-header:h-52",
               coverImageFit === "contain" ? "object-contain" : "object-cover",
             )}
           />
@@ -108,12 +115,15 @@ export function RecordHeader({
       )}
       <div
         className={cn(
-          "flex min-w-0 flex-wrap items-start gap-[var(--space-standard)] sm:gap-[var(--space-relaxed)]",
-          presentation === "compact" && "sm:flex-nowrap",
+          "flex min-w-0 flex-wrap items-start gap-[var(--space-standard)] @lg/record-header:gap-[var(--space-relaxed)]",
+          presentation === "compact" && "@2xl/record-header:flex-nowrap",
         )}
       >
         {(identity || leading) && (
-          <div className="shrink-0" data-record-identity="">
+          <div
+            className={cn("shrink-0", hasCover && identity && "relative -mt-[var(--space-relaxed)]")}
+            data-record-identity=""
+          >
             {identity ? (
               <Avatar
                 name={title}
@@ -177,13 +187,14 @@ export function RecordHeader({
           )}
         </div>
         {actions && (
-          <div
+          <Inline
             role="group"
             aria-label={strings.records.actions}
-            className="flex w-full min-w-0 flex-wrap items-center gap-[var(--space-compact)] sm:w-auto sm:max-w-[40%] sm:justify-end"
+            justify="end"
+            className="ms-auto w-full min-w-0 max-w-full @2xl/record-header:w-auto @2xl/record-header:max-w-[40%]"
           >
             {actions}
-          </div>
+          </Inline>
         )}
       </div>
       {!!summary?.length && (
