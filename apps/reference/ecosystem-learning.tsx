@@ -4,6 +4,7 @@ import {
   Button,
   ClassRegistrationPage,
   Field,
+  Inline,
   Link,
   Notice,
   LearnerClassPage,
@@ -23,6 +24,8 @@ import {
   enrollDemo,
   submitAcademicAdmission,
 } from "./ecosystem-state";
+import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
+import { publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { classPath, routes } from "./routes";
 import type { PilotState } from "./state";
 import { GuidedDecision } from "./guided-decision";
@@ -196,6 +199,20 @@ export function DemoOfferingClass({
     );
   }
   const brand = offeringProfileBrand(offering, state.website);
+  const classBrand = {
+    imageSrc: brand.imageSrc,
+    coverImageSrc: brand.coverImageSrc,
+    coverImageFit: brand.coverImageFit,
+    brandAccent: brand.brandAccent,
+  };
+  const instructors = publicOfferingRelationships(id).faculty.map((person) => ({
+    id: person.id,
+    name: person.name,
+    detail: person.role,
+    photoSrc: demoPortrait(person.id),
+    profileAllowed: true,
+    profileHref: publicFacultyHref(person.id),
+  }));
   const workshop = offering.experienceProfile === "community-workshop";
   if (workshop) {
     return (
@@ -204,8 +221,8 @@ export function DemoOfferingClass({
           kind: "ready",
           title: offering.title,
           description: offering.description,
-          imageSrc: brand.imageSrc,
-          instructors: [],
+          ...classBrand,
+          instructors,
           experiencePresentation: "participation",
           headerMetadata: [
             {
@@ -266,12 +283,12 @@ export function DemoOfferingClass({
             },
           ],
           actions: (
-            <Stack>
-              {learningActions ?? <ShareLearning id={id} />}
+            <Inline justify="end">
               <Button variant="outline" onClick={() => go(routes.discovery.path)}>
                 Discover more learning
               </Button>
-            </Stack>
+              {learningActions ?? <ShareLearning id={id} />}
+            </Inline>
           ),
         }}
         onTabChange={setTab}
@@ -285,8 +302,8 @@ export function DemoOfferingClass({
         kind: "ready",
         title: offering.title,
         description: offering.description,
-        imageSrc: brand.imageSrc,
-        instructors: [],
+        ...classBrand,
+        instructors,
         headerMetadata: [
           {
             label: "Provided by",

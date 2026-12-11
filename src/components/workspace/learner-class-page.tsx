@@ -5,7 +5,7 @@ import { useId, useRef, useEffect, useLayoutEffect, useState, type ComponentProp
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { PageFrame, PageHeader } from "./page-frame";
-import { RecordFacts, RecordHeader, type RecordFact } from "./record-layout";
+import { RecordHeader, type RecordFact } from "./record-layout";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DashboardProgress } from "./dashboard-widgets";
 import { LearningActivityList, type LearningActivityItem } from "./education-records";
@@ -39,6 +39,11 @@ export type LearnerClassPageProps = {
         title: string;
         description: string;
         imageSrc?: string;
+        /** Authorized banner and accent, the same ones the public class page shows. */
+        coverImageSrc?: string;
+        coverImageFit?: "cover" | "contain";
+        coverFocalPoint?: { x: number; y: number };
+        brandAccent?: string;
         headerMetadata?: readonly RecordFact[];
         instructors: readonly {
           id: string;
@@ -405,12 +410,13 @@ export function LearnerClassPage({
       {state.kind === "ready" ? (
         focused ? (
           <PageHeader presentation="focused" titleId={titleId} title={state.title} actions={headerActions} />
-        ) : !participation ? (
-          <PageHeader titleId={titleId} title={state.title} subtitle={state.description} actions={headerActions}>
-            {state.headerMetadata && <RecordFacts items={state.headerMetadata} variant="inline" />}
-          </PageHeader>
         ) : (
           <RecordHeader
+            presentation="profile"
+            coverImageSrc={state.coverImageSrc}
+            coverImageFit={state.coverImageFit}
+            coverFocalPoint={state.coverFocalPoint}
+            brandAccent={state.brandAccent}
             titleId={titleId}
             title={state.title}
             subtitle={state.description}

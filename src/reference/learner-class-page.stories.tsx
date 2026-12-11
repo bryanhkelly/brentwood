@@ -14,7 +14,7 @@ import {
 } from "../index";
 import { DiscussionExample } from "./fixtures/discussion-example";
 import { exampleRecording } from "./fixtures/example-media";
-import { exampleClassArtwork, examplePortrait } from "./fixtures/example-record-images";
+import { exampleClassArtwork, exampleShcuCover, examplePortrait } from "./fixtures/example-record-images";
 import { pilotClass, pilotLessons as lessons } from "./fixtures/pilot-learning";
 
 const meta = {
@@ -91,6 +91,8 @@ function PilotClass({
   const state: LearnerClassPageProps["state"] = {
     kind: "ready",
     imageSrc: exampleClassArtwork,
+    coverImageSrc: exampleShcuCover,
+    brandAccent: "#18364b",
     headerMetadata: [{ label: "Sessions", value: workshop ? "1" : "4" }],
     title: workshop ? "Introduction to AI" : pilotClass.title,
     description: workshop ? "One-hour introductory workshop" : pilotClass.description,
@@ -174,6 +176,9 @@ export const PhaseTwoProgram: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
+    const header = canvas.getByRole("heading", { name: "AI & Digital Skills", level: 1 }).closest("header")!;
+    await expect(header.querySelector("[data-record-cover] img")).toBeVisible();
+    await expect(within(header).getByText("Jordan Williams")).toBeVisible();
     await expect(canvas.getByText("Jordan Williams")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Message Jordan Williams" })).toHaveAttribute(
       "href",
