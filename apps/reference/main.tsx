@@ -3,7 +3,7 @@ import { publicCommunitySearch, publicFacultyHref, publicOfferingRelationships }
 import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile, type ParticipantProfile } from "./participant-intelligence";
 import { LearningPreferenceRegistration } from "./learning-preference-fields";
-import { AdultLearningRail } from "./adult-learning-rail";
+import { AdultLearningRail, learnerAgendaEntries } from "./adult-learning-rail";
 import { bestParticipationStreak, participationStreak } from "./participation-streak";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -738,7 +738,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const route = resolveRoute(path);
   const result = progress(state);
   const sessions = launchSchedule(state.launch);
-  const nextSession = sessions.find((meeting) => meeting.id === "m3")!;
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   useEffect(() => {
     try {
@@ -1641,16 +1640,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   const personalResume = personalClasses.find((entry) => entry.openAllowed && entry.next);
   const revision = state.assignments.find((record) => assignmentStatus(record) === "Revision requested");
-  const studentResume = revision && item.openAllowed
-    ? {
-        ...item,
-        next: revision.title,
-        activityLabel: "Assignment revision",
-        activityMeta: revision.dueDate ? "Due " + revision.dueDate : undefined,
-        resumeLabel: "Revise assignment",
-        resumeHref: "#" + assignmentPath(revision.id),
-      }
-    : [item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.openAllowed && entry.next);
+  const studentResume = [item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.openAllowed && entry.next);
+  const studentHomeResume =
+    revision && item.openAllowed
+      ? {
+          ...item,
+          next: revision.title,
+          activityLabel: "Assignment revision",
+          activityMeta: revision.dueDate ? "Due " + revision.dueDate : undefined,
+          resumeLabel: "Revise assignment",
+          resumeHref: "#" + assignmentPath(revision.id),
+          progress: undefined,
+        }
+      : studentResume;
+  const agendaAssignmentIds = new Set(
+    learnerAgendaEntries(state, "dashboard").flatMap((entry) => (entry.assignmentId ? [entry.assignmentId] : [])),
+  );
   function updateClassroomProjection(classroom: PilotState["classroom"]) {
     const classroomLearner = restoreClassroomLearner(state.classroomLearner, classroom);
     update({
@@ -1765,7 +1770,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <LearnerDashboardPage
         classes={[item, ...ecosystemClasses, ...practiceClasses]}
-        resume={studentResume}
+        resume={studentHomeResume}
         overallProgress={{
           value:
             result.value +
@@ -1778,7 +1783,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           context: "Your learning day · December 2026",
         }}
         tasks={state.assignments
-          .filter((record) => ["Assigned", "Revision requested"].includes(assignmentStatus(record)))
+          .filter(
+            (record) =>
+              ["Assigned", "Revision requested"].includes(assignmentStatus(record)) &&
+              !agendaAssignmentIds.has(record.id) &&
+              !(record.id === revision?.id && item.openAllowed),
+          )
           .sort(
             (a, b) =>
               Number(assignmentStatus(b) === "Revision requested") -

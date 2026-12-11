@@ -18,6 +18,26 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 });
 const shortDate = (date: string) => dateFormat.format(new Date(date + "T12:00:00Z"));
 
+/** Shared reference projection for the learner agenda and task-queue deduplication. */
+export function learnerAgendaEntries(state: PilotState, persona: Persona) {
+  return projectCalendar(state, persona)
+    .filter(
+      (entry) =>
+        entry.date >= referenceDate &&
+        !entry.cancelled &&
+        !entry.title.endsWith(" (Declined)") &&
+        (entry.blocksTime === true ||
+          entry.sourceLabel === "Personal" ||
+          entry.sourceLabel === "Classes" ||
+          (entry.sourceLabel === "Assignments" &&
+            state.assignments.some(
+              (record) => record.id === entry.assignmentId && assignmentStatus(record) === "Assigned",
+            ))),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.startMinute ?? 0) - (b.startMinute ?? 0))
+    .slice(0, 5);
+}
+
 /** Home is a bounded, actionable preview of learning opportunities. Registration remains on the linked record. */
 export function AdultLearningRail({
   state,
@@ -35,26 +55,13 @@ export function AdultLearningRail({
   const placements = persona === "dashboard" ? state.ecosystem : (state.personalLearning[persona] ?? {});
   const profile = state.participantIntelligence[persona];
   const saved = state.savedLearning?.[persona] ?? [];
-  const scheduled = projectCalendar(state, persona)
-    .filter(
-      (entry) =>
-        entry.date >= referenceDate &&
-        !entry.cancelled &&
-        !entry.title.endsWith(" (Declined)") &&
-        (entry.blocksTime === true || entry.sourceLabel === "Personal" || entry.sourceLabel === "Classes" ||
-          (entry.sourceLabel === "Assignments" && state.assignments.some(
-            (record) => record.id === entry.assignmentId && assignmentStatus(record) === "Assigned",
-          ))),
-    )
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.startMinute ?? 0) - (b.startMinute ?? 0))
-    .slice(0, 5)
-    .map((entry) => ({
-      id: entry.id,
-      title: entry.title.replace(/ \(Registered\)$/, ""),
-      time: shortDate(entry.date) + " · " + entry.timeLabel,
-      description: entry.sourceLabel,
-      href: "#" + (entry.assignmentId ? assignmentPath(entry.assignmentId) : calendarPath(entry.date, entry.id)),
-    }));
+  const scheduled = learnerAgendaEntries(state, persona).map((entry) => ({
+    id: entry.id,
+    title: entry.title.replace(/ \(Registered\)$/, ""),
+    time: shortDate(entry.date) + " · " + entry.timeLabel,
+    description: entry.sourceLabel,
+    href: "#" + (entry.assignmentId ? assignmentPath(entry.assignmentId) : calendarPath(entry.date, entry.id)),
+  }));
   const time = (value: string) => {
     const [hour, minute] = value.split(":").map(Number);
     return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");

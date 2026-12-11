@@ -34,7 +34,7 @@ export function LearnerResumeHero({
       kind="learning"
       primary={
         <Stack gap="relaxed">
-          <Inline align="start" gap="standard" wrap={false}>
+          <Inline align="start" gap="standard">
             <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" size="record" fallbackIcon="class" />
             <Stack gap="compact">
               <Typography as="p" variant="caption" tone="muted">
@@ -83,7 +83,7 @@ export function LearnerResumeHero({
           ))}
           {remaining !== undefined && (
             <Typography as="p" variant="body" weight="strong">
-              {remaining === 0 ? "All required activities completed" : remaining + (remaining === 1 ? " activity remaining" : " activities remaining")}
+              {remaining === 0 ? "All activities completed" : remaining + (remaining === 1 ? " activity remaining" : " activities remaining")}
             </Typography>
           )}
           <Inline gap="standard" justify="end">
