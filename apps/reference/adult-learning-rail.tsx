@@ -1,4 +1,12 @@
-import { Avatar, Button, DashboardPanel, DashboardPreviewList, DashboardTimeline, Link, Stack } from "@becomuna/brentwood";
+import {
+  Avatar,
+  Button,
+  DashboardPanel,
+  DashboardPreviewList,
+  DashboardTimeline,
+  Link,
+  Stack,
+} from "@becomuna/brentwood";
 import { projectCalendar } from "./calendar";
 import { assignmentStatus } from "./assignment-state";
 import { LearningActions, type InternalLearningShare } from "./learning-discovery";
@@ -6,7 +14,14 @@ import { discoverCommunityEvents } from "./community-discovery";
 import { learningRecommendationReason, personalLearningRecommendations, publicLearningPath } from "./ecosystem-state";
 import type { Persona } from "./persona";
 import { offeringProfileBrand } from "./profile-brand";
-import { accountSectionPath, assignmentPath, calendarPath, communityEventPath, myLearningSectionPath, routes } from "./routes";
+import {
+  accountSectionPath,
+  assignmentPath,
+  calendarPath,
+  communityEventPath,
+  myLearningSectionPath,
+  routes,
+} from "./routes";
 import type { PilotState } from "./state";
 
 const referenceDate = "2026-12-06";

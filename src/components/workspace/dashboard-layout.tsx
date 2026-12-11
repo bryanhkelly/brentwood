@@ -59,7 +59,7 @@ export function DashboardLayout({
               {next}
             </div>
           ) : (
-            featured ?? next
+            (featured ?? next)
           )}
           {tasks && (
             <div className="can-dashboard-task-jump">

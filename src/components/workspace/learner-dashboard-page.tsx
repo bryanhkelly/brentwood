@@ -20,6 +20,7 @@ import { QueryState } from "./query-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { LearnerResumeHero } from "./learner-resume-hero";
 import { RecordList, RecordRow } from "./record-list";
+import { recordTarget } from "./record-command";
 import { Avatar } from "./workspace-panel";
 
 type Progress = { value: number; max: number; description?: string };
@@ -284,16 +285,17 @@ export function LearnerDashboardPage({
                   }
                 >
                   {otherClasses.slice(0, 3).map((item) => {
-                    const destination = item.openAllowed ? item.resumeHref ?? item.href : undefined;
+                    const destination = item.openAllowed ? (item.resumeHref ?? item.href) : undefined;
                     return (
                       <RecordRow
                         key={item.id}
                         title={item.next ?? item.title}
                         context={item.next ? item.title : undefined}
                         detail={item.scheduledDate ?? item.activityMeta ?? item.progress?.description}
-                        leading={<Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />}
-                        href={destination}
-                        onOpen={item.openAllowed && !destination ? () => onOpen(item.id) : undefined}
+                        leading={
+                          <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" fallbackIcon="class" />
+                        }
+                        {...recordTarget(destination, item.openAllowed ? () => onOpen(item.id) : undefined)}
                       />
                     );
                   })}
@@ -302,7 +304,7 @@ export function LearnerDashboardPage({
             )
           }
           tasks={
-            tasks && (
+            !!tasks?.length && (
               <DashboardTaskQueue
                 title="Your next steps"
                 items={tasksHref ? tasks.slice(0, 5) : tasks}

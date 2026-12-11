@@ -1251,14 +1251,20 @@ try {
         await page.getByRole("heading", { name: "Prompt writing worksheet", exact: true }).waitFor();
         await page.getByRole("link", { name: "Home", exact: true }).click();
         await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
-        await page.getByRole("region", { name: "Your progress" }).getByText(/^2 of \d+ activities completed$/).waitFor();
+        await page
+          .getByRole("region", { name: "Your progress" })
+          .getByText(/^2 of \d+ activities completed$/)
+          .waitFor();
       },
     },
     {
       name: "staff-dashboards-and-records",
       signedIn: true,
       run: async () => {
-        await page.getByRole("region", { name: "Your progress" }).getByText(/^1 of \d+ activities completed$/).waitFor();
+        await page
+          .getByRole("region", { name: "Your progress" })
+          .getByText(/^1 of \d+ activities completed$/)
+          .waitFor();
         await page.goto(origin + "/#/teaching");
         await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
         await page.getByRole("heading", { name: "Teaching work queue", exact: true }).waitFor();

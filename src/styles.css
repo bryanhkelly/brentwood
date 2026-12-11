@@ -1109,11 +1109,16 @@ body {
   align-items: start;
 }
 @container workspace-dashboard (min-width: 68rem) {
-  .can-dashboard-grid[data-rail="true"][data-composition="primary"] > [data-dashboard-primary] > [data-dashboard-focus] {
+  .can-dashboard-grid[data-rail="true"][data-composition="primary"]
+    > [data-dashboard-primary]
+    > [data-dashboard-focus] {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
-[data-workspace-rail="stacked"] .can-dashboard-grid[data-rail="true"][data-composition="primary"] > [data-dashboard-primary] > [data-dashboard-focus] {
+[data-workspace-rail="stacked"]
+  .can-dashboard-grid[data-rail="true"][data-composition="primary"]
+  > [data-dashboard-primary]
+  > [data-dashboard-focus] {
   grid-template-columns: minmax(0, 1fr);
 }
 @container workspace-rail (min-width: 56rem) {

@@ -1640,7 +1640,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   const personalResume = personalClasses.find((entry) => entry.openAllowed && entry.next);
   const revision = state.assignments.find((record) => assignmentStatus(record) === "Revision requested");
-  const studentResume = [item, ...ecosystemClasses, ...practiceClasses].find((entry) => entry.openAllowed && entry.next);
+  const studentResume = [item, ...ecosystemClasses, ...practiceClasses].find(
+    (entry) => entry.openAllowed && entry.next,
+  );
   const studentHomeResume =
     revision && item.openAllowed
       ? {

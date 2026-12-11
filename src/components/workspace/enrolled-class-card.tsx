@@ -117,8 +117,8 @@ export function EnrolledClassCard({
             {item.participation}
           </Typography>
         )}
-        {item.progress && (
-          presentation === "history" ? (
+        {item.progress &&
+          (presentation === "history" ? (
             <DashboardProgress label={item.title + " progress"} {...item.progress} showLabel={false} />
           ) : Number.isInteger(item.progress.value) &&
             Number.isInteger(item.progress.max) &&
@@ -128,8 +128,7 @@ export function EnrolledClassCard({
             <Typography as="p" variant="caption" tone="muted">
               {item.progress.description ?? item.progress.value + " of " + item.progress.max + " activities completed"}
             </Typography>
-          ) : null
-        )}
+          ) : null)}
       </Stack>
     </EntityCard>
   );

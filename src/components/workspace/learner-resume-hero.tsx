@@ -24,8 +24,12 @@ export function LearnerResumeHero({
   const actionLabel = item.resumeLabel ?? "Continue learning";
   const progress = item.progress;
   const remaining =
-    progress && Number.isInteger(progress.value) && Number.isInteger(progress.max) &&
-    progress.max > 0 && progress.value >= 0 && progress.value <= progress.max
+    progress &&
+    Number.isInteger(progress.value) &&
+    Number.isInteger(progress.max) &&
+    progress.max > 0 &&
+    progress.value >= 0 &&
+    progress.value <= progress.max
       ? progress.max - progress.value
       : undefined;
   return (
@@ -82,7 +86,13 @@ export function LearnerResumeHero({
                 <Inline key={person.name} align="center" gap="compact">
                   <Avatar name={person.name} photoSrc={person.photoSrc} />
                   <Typography as="p" variant="caption">
-                    {person.href ? <Link href={person.href} variant="entity">{person.name}</Link> : person.name}
+                    {person.href ? (
+                      <Link href={person.href} variant="entity">
+                        {person.name}
+                      </Link>
+                    ) : (
+                      person.name
+                    )}
                   </Typography>
                 </Inline>
               ))}
