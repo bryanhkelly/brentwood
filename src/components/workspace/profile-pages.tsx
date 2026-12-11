@@ -57,6 +57,7 @@ export type PersonProfilePageProps = {
   actions?: ReactNode;
   rail?: ReactNode;
   breadcrumbs?: ReactNode;
+  /** @deprecated Redundant header eyebrows are not rendered. */
   eyebrow?: string;
   alignment?: "start" | "center";
   onRetry?: () => void;
@@ -73,7 +74,6 @@ export function PersonProfilePage({
   actions,
   rail,
   breadcrumbs,
-  eyebrow = "",
   alignment = "start",
   onRetry,
   onOpenPortfolioItem,
@@ -82,7 +82,7 @@ export function PersonProfilePage({
   if (state.kind !== "ready") {
     return (
       <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
-        <PageHeader title="Person profile" titleId={titleId} eyebrow={eyebrow} breadcrumbs={breadcrumbs} />
+        <PageHeader title="Person profile" titleId={titleId} breadcrumbs={breadcrumbs} />
         <QueryState
           restricted={state.kind === "restricted" ? state.message : undefined}
           loading={state.kind === "loading" && "Loading profile…"}
@@ -218,7 +218,6 @@ export function PersonProfilePage({
       <RecordLayout
         header={
           <RecordHeader
-            eyebrow={eyebrow}
             title={profile.name}
             titleId={titleId}
             subtitle={profile.subtitle}

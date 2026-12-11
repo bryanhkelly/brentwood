@@ -48,7 +48,7 @@ function EntityDirectory<T extends EntityRow>({
 }) {
   const titleId = useId();
   return (
-    <DirectoryPage {...page} width="wide" title={title} titleId={titleId} eyebrow="Administration">
+    <DirectoryPage {...page} width="wide" title={title} titleId={titleId}>
       <DirectoryTable
         {...table}
         rowKey={(row) => row.id}

@@ -236,7 +236,6 @@ function AdministrativeRecord<T extends RecordIdentity>({
           header={
             <RecordHeader
               titleId={titleId}
-              eyebrow={label}
               title={state.record.name}
               subtitle={state.record.subtitle}
               identity={{ kind: identityKind, imageSrc: state.record.imageSrc }}
@@ -294,7 +293,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
         />
       ) : (
         <>
-          <PageHeader title={label} titleId={titleId} eyebrow="Administration" breadcrumbs={breadcrumbs} />
+          <PageHeader title={label} titleId={titleId} breadcrumbs={breadcrumbs} />
           <QueryState
             restricted={state.kind === "restricted" ? state.message : undefined}
             loading={state.kind === "loading" && "Loading record…"}

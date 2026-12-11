@@ -33,7 +33,6 @@ export function RecordAttribution({ name, href, imageSrc }: { name: string; href
 
 /** Route-stable, entity-first record view. The route owns the data and permissions. */
 export function RecordHeader({
-  eyebrow,
   title,
   titleId,
   subtitle,
@@ -53,6 +52,7 @@ export function RecordHeader({
   coverEditorial,
   brandAccent,
 }: {
+  /** @deprecated Redundant header eyebrows are not rendered. Use subtitle for meaningful context. */
   eyebrow?: string;
   title: string;
   titleId?: string;
@@ -178,7 +178,6 @@ export function RecordHeader({
         }
         actions={<HeaderActions label={strings.records.actions}>{actions}</HeaderActions>}
       >
-        {eyebrow && <span className="sr-only">{eyebrow}</span>}
         <PageTitle
           ref={titleRef}
           id={titleId}

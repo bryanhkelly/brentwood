@@ -320,7 +320,6 @@ export const BrandedClassProfile: Story = {
   render: () => (
     <div className="bg-background p-5 sm:p-8">
       <RecordHeader
-        eyebrow="Community learning / Class"
         title="Wellness 101"
         breadcrumbs={<BackNavigation onBack={() => {}} />}
         presentation="profile"
@@ -382,6 +381,7 @@ export const NarrowPageHeader: Story = {
       <PageHeader
         presentation="collection"
         title="Community learning opportunities and professional development"
+        eyebrow="Obsolete heading label"
         subtitle="Find courses, classes and events."
         breadcrumbs={<BackNavigation onBack={() => {}} />}
         actions={
@@ -398,6 +398,7 @@ export const NarrowPageHeader: Story = {
     const header = heading.closest("header")!;
     const actions = header.querySelector("[data-header-actions]")!;
     await expect(header).toHaveAttribute("data-header-presentation", "collection");
+    await expect(canvas.queryByText("Obsolete heading label")).not.toBeInTheDocument();
     const back = canvas.getByRole("button", { name: "Back" });
     await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     await expect(back.closest("nav")).toBeInTheDocument();

@@ -79,7 +79,6 @@ export function GuardianDashboardPage({
           presentation="profile"
           titleId={titleId}
           title={profileLearner.name}
-          eyebrow="Student"
           identity={{ kind: "person", imageSrc: profileLearner.photoSrc }}
           subtitle={profileLearner.detail ?? profileLearner.currentLearning}
           metadata={
@@ -105,7 +104,6 @@ export function GuardianDashboardPage({
         <PageHeader
           titleId={titleId}
           appearance={welcome ? "dashboard" : "standard"}
-          eyebrow={welcome?.context}
           title={heading ?? welcome?.title ?? "Family overview"}
           breadcrumbs={navigation}
           subtitle={

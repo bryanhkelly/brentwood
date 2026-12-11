@@ -58,7 +58,7 @@ export type CollaborationDirectoryPageProps = {
 const views = {
   events: {
     title: "Interest events",
-    eyebrow: "Administration",
+
     date: "Date and time",
     person: "Organizer",
     context: "Location",
@@ -68,7 +68,7 @@ const views = {
   },
   groups: {
     title: "Study groups",
-    eyebrow: "Collaboration",
+
     date: "Next session",
     person: "Facilitator",
     context: "Subject",
@@ -78,7 +78,7 @@ const views = {
   },
   conferences: {
     title: "Parent-teacher conferences",
-    eyebrow: "Family and staff",
+
     date: "Scheduled time",
     person: "Participant",
     context: "Learner / Class",
@@ -98,7 +98,6 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
       <PageHeader
         title={view.title}
         titleId={id}
-        eyebrow={view.eyebrow}
         subtitle={props.context}
         actions={ready ? props.actions : undefined}
       />

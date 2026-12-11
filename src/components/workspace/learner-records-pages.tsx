@@ -169,9 +169,9 @@ export function LearnerWorkPage({
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       <PageHeader
+        presentation="collection"
         title={title}
         titleId={titleId}
-        eyebrow="My learning"
         subtitle={context ?? "Review your work and released learning results across Classes."}
         actions={state.kind === "ready" ? actions : undefined}
       />
@@ -277,14 +277,12 @@ export function LearnerRecordsPage({
   const title = recordTitles[view];
   const ready = state.kind === "ready";
   const rows = ready ? state.rows : [];
-  const context = family ? "Family" : "My learning";
   return (
     <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
       {ready && person ? (
         <RecordHeader
           title={person.name}
           titleId={titleId}
-          eyebrow={context + " / " + title}
           subtitle={person.subtitle}
           identity={{ kind: "person", imageSrc: person.photoSrc }}
           metadata={person.metadata}
@@ -292,7 +290,7 @@ export function LearnerRecordsPage({
           actions={actions}
         />
       ) : (
-        <PageHeader title={title} titleId={titleId} eyebrow={context} actions={ready ? actions : undefined} />
+        <PageHeader title={title} titleId={titleId} presentation="collection" actions={ready ? actions : undefined} />
       )}
       <Stack gap="relaxed" className="mt-6">
         {navigation}
