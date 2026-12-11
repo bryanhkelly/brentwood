@@ -204,7 +204,7 @@ import { WebsiteBrandExample, PublishedWebsiteExample } from "../../src/referenc
 import { LaunchConversation } from "./launch-conversation";
 import { launchSections } from "./launch-conversation-config";
 import { LaunchExample } from "../../src/reference/fixtures/launch-example";
-import { demoPortrait, exampleClassArtwork, examplePortrait } from "../../src/reference/fixtures/example-record-images";
+import { demoPortrait, exampleClassArtwork, exampleDigitalSkillsCover, examplePortrait } from "../../src/reference/fixtures/example-record-images";
 import {
   completeActivity,
   initialState,
@@ -362,6 +362,7 @@ function ClassExperience({
         title: pilotClass.title,
         description: pilotClass.description,
         imageSrc: exampleClassArtwork,
+        coverImageSrc: exampleDigitalSkillsCover,
         instructors: [
           {
             ...instructorFor(state),
@@ -1350,6 +1351,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     href: "#" + classPath(pilotClass.id),
     title: pilotClass.title,
     description: pilotClass.description,
+    imageSrc: exampleClassArtwork,
+    coverImageSrc: exampleDigitalSkillsCover,
     next: pilotLessons.find((lesson) => !state.completed.includes(lesson.id))?.title,
     resumeHref:
       "#" +
@@ -1373,7 +1376,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         organization: offering.organization,
         organizationHref: publicInstitutionHref(offering.organization),
         organizationImageSrc: offeringProfileBrand(offering).institutionImageSrc,
-        imageSrc: offeringProfileBrand(offering).imageSrc,
+        imageSrc: offeringProfileBrand(offering, state.website).imageSrc,
+        coverImageSrc: offeringProfileBrand(offering, state.website).coverImageSrc,
+        coverImageFit: offeringProfileBrand(offering, state.website).coverImageFit,
         participation: offering.id === "demo-secondary" ? "Academic learning" : "Noncredit learning",
         next,
         resumeHref: next ? "#" + classPath(offering.id, { lesson: demoLessonId(next) }) : undefined,
@@ -1602,7 +1607,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         organization: offering.organization,
         organizationHref: publicInstitutionHref(offering.organization),
         organizationImageSrc: offeringProfileBrand(offering).institutionImageSrc,
-        imageSrc: offeringProfileBrand(offering).imageSrc,
+        imageSrc: offeringProfileBrand(offering, state.website).imageSrc,
+        coverImageSrc: offeringProfileBrand(offering, state.website).coverImageSrc,
+        coverImageFit: offeringProfileBrand(offering, state.website).coverImageFit,
         participation: "Noncredit learning",
         description: offering.description,
         next,
@@ -1866,15 +1873,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             internal={internalShare}
           />
         }
+        agenda={
+          <AdultLearningRail
+            section="schedule"
+            state={state}
+            persona={activeRole}
+            onToggle={toggleSaved}
+            asOfDate={agendaDate}
+          />
+        }
         contextRail={
           <>
-            <AdultLearningRail
-              section="schedule"
-              state={state}
-              persona={activeRole}
-              onToggle={toggleSaved}
-              asOfDate={agendaDate}
-            />
             <DashboardPanel
               title="Recent announcements"
               action={<Link href={"#" + routes.notifications.path}>View all</Link>}
@@ -2093,7 +2102,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             internal={internalShare}
           />
         }
-        contextRail={
+        agenda={
           <AdultLearningRail
             section="schedule"
             state={state}

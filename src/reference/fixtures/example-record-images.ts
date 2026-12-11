@@ -38,3 +38,16 @@ export const exampleShcuCover =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360"><rect width="1200" height="360" fill="#18364b"/><path d="M0 310 480 90 870 360H0Z" fill="#24495a"/><path d="M730 0h470v360H920L730 0Z" fill="#315766"/><path d="M780 0 960 360M820 0l180 360M860 0l180 360" stroke="#d9bf8c" stroke-opacity=".55" stroke-width="2"/><path d="M80 80h180M80 91h120" stroke="#d9bf8c" stroke-width="3"/></svg>',
   );
+
+/** Fictional class-specific banner artwork, shared by class headers and learner home. */
+export const exampleCommunityHealthCover =
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360"><rect width="1200" height="360" fill="#183f46"/><circle cx="940" cy="180" r="270" fill="#376d72"/><circle cx="260" cy="340" r="260" fill="#28565e"/><path d="M120 180h960" stroke="#86b4ad" stroke-opacity=".55" stroke-width="2"/><g fill="#c4dfd3"><circle cx="475" cy="105" r="42"/><circle cx="600" cy="85" r="49"/><circle cx="725" cy="105" r="42"/><path d="M390 275v-24a85 85 0 0 1 170 0v24zm110 0v-35a100 100 0 0 1 200 0v35zm140 0v-24a85 85 0 0 1 170 0v24z"/></g><circle cx="970" cy="180" r="74" fill="#f1e8cc"/><path d="M950 135h40v25h25v40h-25v25h-40v-25h-25v-40h25z" fill="#376d72"/></svg>',
+  );
+
+export const exampleDigitalSkillsCover =
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360"><rect width="1200" height="360" fill="#16375e"/><path d="M0 360 420 0h350L350 360z" fill="#244c76"/><circle cx="880" cy="180" r="280" fill="#285681"/><g stroke="#b9d6ec" stroke-width="3" fill="none"><path d="M100 85h250l100 95h180m-530 95h250l100-95m180 0h430"/><circle cx="100" cy="85" r="12"/><circle cx="100" cy="275" r="12"/><circle cx="1060" cy="180" r="12"/></g><rect x="540" y="66" width="350" height="206" rx="12" fill="#dce8fa"/><rect x="555" y="81" width="320" height="176" rx="5" fill="#f7fbff"/><path d="M600 135h74m-74 42h105m25-52 48 48-48 48" fill="none" stroke="#135fdb" stroke-width="14"/><path d="M495 280h440l-35 22H530z" fill="#7794b6"/></svg>',
+  );

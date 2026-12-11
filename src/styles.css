@@ -1022,6 +1022,9 @@ body {
   padding: 1.25rem;
   overflow-wrap: anywhere;
 }
+[data-activity-hero][data-activity-density="compact"] [data-activity-hero-primary] {
+  padding: var(--space-standard);
+}
 [data-activity-hero-context] {
   border-block-start: 1px solid var(--editorial-border);
 }
@@ -1031,6 +1034,9 @@ body {
   }
   [data-activity-hero-primary] {
     padding: 2rem;
+  }
+  [data-activity-hero][data-activity-density="compact"] [data-activity-hero-primary] {
+    padding: var(--space-standard);
   }
   [data-activity-hero-context] {
     padding: 1.5rem;
@@ -1105,21 +1111,48 @@ body {
   }
 }
 [data-dashboard-focus] {
+  grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  align-items: stretch;
 }
-@container workspace-dashboard (min-width: 68rem) {
-  .can-dashboard-grid[data-rail="true"][data-composition="primary"]
-    > [data-dashboard-primary]
-    > [data-dashboard-focus] {
+@container workspace-dashboard (min-width: 56rem) {
+  [data-dashboard-focus] {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
+  [data-dashboard-focus][data-has-agenda="true"] > :last-child {
+    grid-column: 1 / -1;
+  }
 }
-[data-workspace-rail="stacked"]
-  .can-dashboard-grid[data-rail="true"][data-composition="primary"]
-  > [data-dashboard-primary]
-  > [data-dashboard-focus] {
+@container workspace-dashboard (min-width: 68rem) {
+  [data-dashboard-focus][data-has-agenda="true"] {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  }
+  [data-dashboard-focus][data-has-agenda="true"] > :last-child {
+    grid-column: auto;
+  }
+}
+[data-workspace-rail="stacked"] [data-dashboard-focus] {
   grid-template-columns: minmax(0, 1fr);
+}
+[data-workspace-rail="stacked"] [data-dashboard-focus][data-has-agenda="true"] > :last-child {
+  grid-column: auto;
+}
+[data-dashboard-focus] > [data-activity-hero] {
+  display: flex;
+  flex-direction: column;
+}
+[data-dashboard-focus] > [data-activity-hero] > [data-activity-hero-layout] {
+  flex: 1;
+}
+[data-activity-hero-cover] {
+  display: block;
+  width: 100%;
+  height: 6rem;
+  object-fit: cover;
+  background: var(--muted);
+}
+[data-activity-hero-cover][data-fit="contain"] {
+  object-fit: contain;
 }
 @container workspace-rail (min-width: 56rem) {
   .can-rail-grid[data-rail="true"] {

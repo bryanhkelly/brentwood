@@ -1,5 +1,6 @@
 import {
   exampleClassArtwork,
+  exampleCommunityHealthCover,
   exampleOrganizationMark,
   exampleSiteArtwork,
   exampleShcuCover,
@@ -72,8 +73,10 @@ export function offeringProfileBrand(
       offering.id && ["demo-shcu-digital", "demo-technology", "demo-online-safety"].includes(offering.id)
         ? exampleClassArtwork
         : undefined,
-    coverImageSrc: institution.coverImageSrc ?? site.coverImageSrc,
-    coverImageFit: institution.coverImageSrc ? ("cover" as const) : site.coverImageFit,
+    coverImageSrc:
+      offering.id === "demo-community" ? exampleCommunityHealthCover : (institution.coverImageSrc ?? site.coverImageSrc),
+    coverImageFit:
+      offering.id === "demo-community" || institution.coverImageSrc ? ("cover" as const) : site.coverImageFit,
     brandAccent: institution.brandAccent ?? site.brandAccent,
   };
 }

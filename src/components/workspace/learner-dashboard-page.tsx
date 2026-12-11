@@ -46,6 +46,8 @@ export type LearnerDashboardClass = {
   delivery?: string;
   scheduledDate?: string;
   imageSrc?: string;
+  coverImageSrc?: string;
+  coverImageFit?: "cover" | "contain";
 };
 
 type LearnerMomentumProps = {
@@ -206,6 +208,7 @@ export type LearnerDashboardPageProps = {
   releasedGrades?: readonly DashboardPreviewItem[];
   community?: readonly DashboardPreviewItem[];
   contextRail?: ReactNode;
+  agenda?: ReactNode;
   highlights?: ReactNode;
   /** Recommended learning follows enrolled classes, not the task/calendar rail. */
   discovery?: ReactNode;
@@ -232,6 +235,7 @@ export function LearnerDashboardPage({
   releasedGrades,
   community,
   contextRail,
+  agenda,
   highlights,
   discovery,
   momentum,
@@ -262,7 +266,7 @@ export function LearnerDashboardPage({
       <QueryState loading={loading && "Loading your learning…"} error={error} onRetry={onRetry}>
         <DashboardLayout
           quickActions={quickActions}
-          featured={featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
+          featured={featured && <LearnerResumeHero item={featured} onOpen={onOpen} compact />}
           next={
             featured && (
               <DashboardPanel
@@ -296,6 +300,14 @@ export function LearnerDashboardPage({
                 </RecordList>
               </DashboardPanel>
             )
+          }
+          agenda={
+            agenda ??
+            (upcoming && (
+              <DashboardPanel id="schedule" title="Your agenda">
+                <DashboardTimeline entries={upcoming} />
+              </DashboardPanel>
+            ))
           }
           tasks={
             !!tasks?.length && (
@@ -372,18 +384,7 @@ export function LearnerDashboardPage({
               )}
             </Stack>
           }
-          rail={
-            contextRail || upcoming ? (
-              <>
-                {contextRail}
-                {upcoming && (
-                  <DashboardPanel id="schedule" title="Coming up">
-                    <DashboardTimeline entries={upcoming} />
-                  </DashboardPanel>
-                )}
-              </>
-            ) : undefined
-          }
+          rail={contextRail}
         />
       </QueryState>
       {overlays}
