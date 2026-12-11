@@ -132,7 +132,8 @@ export const PastesTextOnly: Story = {
     const clipboard = new DataTransfer();
     clipboard.setData("text/html", '<img src="x" onerror="alert(1)"><b style="color:red">copied</b>');
     clipboard.setData("text/plain", " copied <b>text</b>");
-    editor.dispatchEvent(new ClipboardEvent("paste", { clipboardData: clipboard, bubbles: true, cancelable: true }));
+    // Firefox empties the clipboard data of a ClipboardEvent built by a page; userEvent supplies it readable.
+    await userEvent.paste(clipboard);
     await waitFor(() => expect(editor).toHaveTextContent("Note: copied <b>text</b>"));
     await expect(editor.querySelector("img,b,[style]")).toBeNull();
   },
