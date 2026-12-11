@@ -428,45 +428,55 @@ export const FocusedPageHeader: Story = {
 export const ProfileVisualFamily: Story = {
   render: () => (
     <div className="grid gap-[var(--space-section)] bg-background p-[var(--space-standard)]">
-      <RecordHeader
-        presentation="profile"
-        title="Jordan Williams"
-        subtitle="Instructor · Digital literacy and responsible AI"
-        identity={{ kind: "person", imageSrc: examplePortrait }}
-        metadata={[{ label: "Teaching location", value: "Central Learning Center" }]}
-        actions={<Button>Schedule meeting</Button>}
-      />
-      <RecordHeader
-        presentation="profile"
-        title="South Hayward Community University"
-        subtitle="Community learning institution"
-        identity={{ kind: "organization", imageSrc: exampleOrganizationMark }}
-        coverImageSrc={exampleShcuCover}
-        brandAccent="#18364b"
-        actions={<Button variant="outline">Follow</Button>}
-      />
-      <RecordHeader
-        presentation="profile"
-        title="Practical digital skills"
-        subtitle="Introductory course"
-        identity={{ kind: "course", imageSrc: exampleClassArtwork }}
-        coverImageSrc={exampleShcuCover}
-        coverEditorial="Build confidence with everyday technology."
-        actions={<Button>Enroll</Button>}
-      />
-      <RecordHeader presentation="profile" title="Alex Morgan" subtitle="Learner" identity={{ kind: "person" }} />
-      <RecordHeader
-        presentation="profile"
-        title="Community open house"
-        subtitle="Hosted by Central Learning Center"
-        identity={{ kind: "event" }}
-        metadata={[
-          { label: "Date", value: "Saturday, January 16" },
-          { label: "Time", value: "10 AM" },
-          { label: "Venue", value: "Central Learning Center" },
-        ]}
-        actions={<Button>Register</Button>}
-      />
+      <article>
+        <RecordHeader
+          presentation="profile"
+          title="Jordan Williams"
+          subtitle="Instructor · Digital literacy and responsible AI"
+          identity={{ kind: "person", imageSrc: examplePortrait }}
+          metadata={[{ label: "Teaching location", value: "Central Learning Center" }]}
+          actions={<Button>Schedule meeting</Button>}
+        />
+      </article>
+      <article>
+        <RecordHeader
+          presentation="profile"
+          title="South Hayward Community University"
+          subtitle="Community learning institution"
+          identity={{ kind: "organization", imageSrc: exampleOrganizationMark }}
+          coverImageSrc={exampleShcuCover}
+          brandAccent="#18364b"
+          actions={<Button variant="outline">Follow</Button>}
+        />
+      </article>
+      <article>
+        <RecordHeader
+          presentation="profile"
+          title="Practical digital skills"
+          subtitle="Introductory course"
+          identity={{ kind: "course", imageSrc: exampleClassArtwork }}
+          coverImageSrc={exampleShcuCover}
+          coverEditorial="Build confidence with everyday technology."
+          actions={<Button>Enroll</Button>}
+        />
+      </article>
+      <article>
+        <RecordHeader presentation="profile" title="Alex Morgan" subtitle="Learner" identity={{ kind: "person" }} />
+      </article>
+      <article>
+        <RecordHeader
+          presentation="profile"
+          title="Community open house"
+          subtitle="Hosted by Central Learning Center"
+          identity={{ kind: "event" }}
+          metadata={[
+            { label: "Date", value: "Saturday, January 16" },
+            { label: "Time", value: "10 AM" },
+            { label: "Venue", value: "Central Learning Center" },
+          ]}
+          actions={<Button>Register</Button>}
+        />
+      </article>
     </div>
   ),
   play: async ({ canvasElement }) => {

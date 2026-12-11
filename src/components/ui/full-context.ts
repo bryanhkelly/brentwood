@@ -2,25 +2,40 @@ import { useContext, useMemo } from "react";
 import { BrentwoodContext, defaultCoreStrings, type CoreStrings } from "./core-context";
 import { defaultPatternStrings, type PatternStrings } from "./pattern-strings";
 
+/** Every string, with defaults applied. This is what components read. */
+type CompleteStrings = CoreStrings & PatternStrings;
+
+type WithOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+
 /**
  * Interface text supplied by the design system itself (labels it adds around caller content).
  * Caller-provided labels and props always win over these defaults. Functions receive the
  * caller's own text so translations control word order.
+ *
+ * Strings added after the approved downstream package are optional here, so an application that
+ * builds a full set keeps compiling. Make them required when the downstream baseline is promoted.
  */
-export type BrentwoodStrings = CoreStrings & PatternStrings;
+export type BrentwoodStrings = Omit<CompleteStrings, "activity" | "common" | "content"> &
+  Partial<Pick<CompleteStrings, "activity">> & {
+    common: WithOptional<CompleteStrings["common"], "collapse">;
+    content: WithOptional<
+      CompleteStrings["content"],
+      "emphasisUnderline" | "textFormatting" | "textStyle" | "linkAddress" | "addLink" | "undo" | "redo"
+    >;
+  };
 
-export const defaultStrings: BrentwoodStrings = { ...defaultCoreStrings, ...defaultPatternStrings };
+export const defaultStrings: CompleteStrings = { ...defaultCoreStrings, ...defaultPatternStrings };
 
 /** Overrides for any string; pattern namespaces can be overridden one key at a time. */
 export type BrentwoodStringOverrides = Partial<CoreStrings> & {
   [Namespace in keyof PatternStrings]?: Partial<PatternStrings[Namespace]>;
 };
 
-const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, BrentwoodStrings>();
+const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, CompleteStrings>();
 
 /** @internal Exported for tests; applications pass overrides to BrentwoodProvider.
  * Merged once per overrides object, not once per component. */
-export function mergeStrings(overrides?: BrentwoodStringOverrides): BrentwoodStrings {
+export function mergeStrings(overrides?: BrentwoodStringOverrides): CompleteStrings {
   if (!overrides) return defaultStrings;
   const cached = mergedByOverrides.get(overrides);
   if (cached) return cached;
@@ -30,8 +45,8 @@ export function mergeStrings(overrides?: BrentwoodStringOverrides): BrentwoodStr
     merged[key] =
       value && typeof value === "object" && base && typeof base === "object" ? { ...base, ...value } : value;
   }
-  mergedByOverrides.set(overrides, merged as BrentwoodStrings);
-  return merged as BrentwoodStrings;
+  mergedByOverrides.set(overrides, merged as CompleteStrings);
+  return merged as CompleteStrings;
 }
 
 export type BrentwoodSettings = {
@@ -43,7 +58,7 @@ export type BrentwoodSettings = {
 };
 
 /** Current locale, time zone and interface text. */
-export function useBrentwood(): BrentwoodSettings {
+export function useBrentwood(): BrentwoodSettings & { strings: CompleteStrings } {
   const settings = useContext(BrentwoodContext);
   return useMemo(
     () => ({ locale: settings.locale, timeZone: settings.timeZone, strings: mergeStrings(settings.overrides) }),

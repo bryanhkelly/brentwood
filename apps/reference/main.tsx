@@ -3020,6 +3020,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
         fromLesson={"fromLesson" in route ? route.fromLesson : undefined}
         storageFailed={storageFailed}
+        focusMode={focusMode}
+        onFocusModeChange={setFocusMode}
         persona={activeRole}
         state={state}
         update={update}

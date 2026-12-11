@@ -48,6 +48,10 @@ import {
   NotebookPen,
   Presentation,
   Star,
+  Award,
+  ChevronRight,
+  FileText,
+  Save,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
@@ -103,6 +107,10 @@ const productIcons = {
   remove: Trash2,
   expand: ChevronDown,
   back: ArrowLeft,
+  document: FileText,
+  points: Award,
+  save: Save,
+  forward: ChevronRight,
 } satisfies Record<string, LucideIcon>;
 
 export type ProductIconName = keyof typeof productIcons;
@@ -134,7 +142,12 @@ export function ProductIcon({
       focusable="false"
       data-product-icon={name}
       strokeWidth={size === "prominent" || size === "display" ? 1.5 : 2}
-      className={cn("shrink-0", sizeClasses[size], name === "back" && "rtl:-scale-x-100", className)}
+      className={cn(
+        "shrink-0",
+        sizeClasses[size],
+        (name === "back" || name === "forward") && "rtl:-scale-x-100",
+        className,
+      )}
     />
   );
 }

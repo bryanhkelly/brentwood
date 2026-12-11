@@ -294,6 +294,14 @@ export const COMPONENT_USAGE = {
     avoid: "Tabular data with columns; navigation lists.",
     instead: [["Table", "rows share several comparable columns"]],
   },
+  FormattedTextField: {
+    use: "Writing one continuous formatted piece, such as an assignment response.",
+    avoid: "Short or plain text; content assembled from resources and separately ordered blocks.",
+    instead: [
+      ["Textarea", "formatting adds nothing"],
+      ["RichContentEditor", "the author arranges distinct content blocks"],
+    ],
+  },
   DisclosureSection: {
     use: "An independently expandable section that keeps its content mounted while hidden.",
     avoid: "Switching between alternative views; essential content.",

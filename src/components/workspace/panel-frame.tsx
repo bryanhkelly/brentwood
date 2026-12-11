@@ -6,6 +6,8 @@ import { Typography } from "../ui/typography";
 export type PanelFrameProps = {
   title: string;
   description?: string;
+  /** A decorative icon element. Passing the element keeps the icon set out of every panel. */
+  icon?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -17,6 +19,7 @@ export type PanelFrameProps = {
 export function PanelFrame({
   title,
   description,
+  icon,
   actions,
   children,
   className,
@@ -44,7 +47,13 @@ export function PanelFrame({
         )}
       >
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <Typography as={Heading} id={titleId} variant="subheading">
+          <Typography
+            as={Heading}
+            id={titleId}
+            variant="subheading"
+            className={icon ? "flex items-center gap-[var(--space-compact)]" : undefined}
+          >
+            {icon}
             {title}
           </Typography>
           {description && (

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   Button,
+  DashboardPanel,
   Field,
   Inline,
   Input,
@@ -84,13 +85,20 @@ export function AssignmentSourceMaterials({
   const selected = rows.find((row) => row.key === selectedId);
   if (!lessons.length) return null;
   return (
-    <Surface tone="panel" padding="standard" role="region" aria-label="Source materials">
-      <Stack>
-        <Typography as="h2" variant="subheading">
-          Source materials
+    <DashboardPanel
+      title="Source materials"
+      icon={<ProductIcon name="class" />}
+      action={
+        <Typography variant="caption" tone="muted">
+          {rows.length + (rows.length === 1 ? " item" : " items")}
         </Typography>
-        <Typography as="p" variant="caption" tone="muted">
-          Reference these materials while completing your work.
+      }
+    >
+      <Stack>
+        <Typography as="p" tone="muted">
+          {openLessonAllowed
+            ? "Refer to these resources while completing your work."
+            : "Learners can open these resources beside their work."}
         </Typography>
         {rows.length ? (
           <Stack gap="none" ref={sourceList}>
@@ -98,7 +106,8 @@ export function AssignmentSourceMaterials({
               <MasterDetailListItem
                 key={row.key}
                 title={row.title}
-                description={row.lesson.title + " · Revision " + row.revision}
+                icon="document"
+                description={"Document · " + row.lesson.detail}
                 selected={selectedId === row.key}
                 onSelect={() => setSelectedId(selectedId === row.key ? undefined : row.key)}
               />
@@ -134,7 +143,7 @@ export function AssignmentSourceMaterials({
           </Surface>
         )}
       </Stack>
-    </Surface>
+    </DashboardPanel>
   );
 }
 

@@ -1,5 +1,8 @@
 import { useId, type ReactNode } from "react";
+import { CircleCheck } from "lucide-react";
 import { Button, type ButtonProps } from "../ui/button";
+import { Inline } from "../ui/layout";
+import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { Notice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
@@ -19,12 +22,41 @@ const presentation: Record<SaveState["kind"], { tone: StatusTone }> = {
   conflict: { tone: "attention" },
   partial: { tone: "attention" },
 };
-export function SaveStatus({ state }: { state: SaveState }) {
+export function SaveStatus({
+  state,
+  presentation: layout = "badge",
+  label: labelProp,
+  timeLabel,
+}: {
+  state: SaveState;
+  /** "inline" is a quiet confirmation for a page whose work saves continuously. */
+  presentation?: "badge" | "inline";
+  /** Names what was saved when the default state name is too general. */
+  label?: string;
+  /** When the confirmed save happened, already formatted by the owner. */
+  timeLabel?: string;
+}) {
   const { strings } = useBrentwood();
-  const view = { ...presentation[state.kind], label: strings.status.saveState[state.kind] };
+  const view = { ...presentation[state.kind], label: labelProp ?? strings.status.saveState[state.kind] };
   return (
     <div role="status" aria-live="polite" className="min-w-0 space-y-1">
-      <StatusBadge tone={view.tone}>{view.label}</StatusBadge>
+      {layout === "inline" && state.kind === "saved" ? (
+        <Inline gap="compact">
+          <span className="inline-flex items-center gap-[var(--space-compact)] text-status-success-foreground">
+            <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
+            <Typography weight="strong" tone="inherit">
+              {view.label}
+            </Typography>
+          </span>
+          {timeLabel && (
+            <Typography variant="caption" tone="muted">
+              {timeLabel}
+            </Typography>
+          )}
+        </Inline>
+      ) : (
+        <StatusBadge tone={view.tone}>{view.label}</StatusBadge>
+      )}
       {"detail" in state && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{state.detail}</p>}
     </div>
   );

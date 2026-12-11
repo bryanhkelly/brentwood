@@ -1095,10 +1095,59 @@ try {
           .waitFor();
         await verifySurface("assignment-graded");
         await page.goto(origin + "/#/learning/assignments/a3");
-        const responseEditor = page.getByLabel("Your response");
+        const responseEditor = page.getByRole("textbox", { name: "Your response" });
         await responseEditor.fill("My source comparison draft.");
+        // Formatting is stored with the private draft and survives a reload.
+        await page.keyboard.press("Control+a");
+        await page.getByRole("toolbar", { name: "Text formatting" }).getByRole("button", { name: "Bold" }).click();
+        await page.getByText("All changes saved", { exact: true }).waitFor();
+        await page.reload();
+        await responseEditor.locator("strong").getByText("My source comparison draft.", { exact: true }).waitFor();
+        // Typing at the end of a long response stays above the pinned action bar.
+        await responseEditor.click();
+        await page.keyboard.press("Control+End");
+        for (let line = 0; line < 25; line++) {
+          await page.keyboard.press("Enter");
+          await page.keyboard.type("Evidence " + line);
+        }
+        const typing = await page.evaluate(() => {
+          const anchor = document.getSelection().anchorNode;
+          const line = anchor instanceof Element ? anchor : anchor.parentElement;
+          return {
+            line: line.getBoundingClientRect().bottom,
+            bar: document.querySelector("[data-pinned-actions]").getBoundingClientRect().top,
+          };
+        });
+        assert.ok(typing.line <= typing.bar, "The pinned actions hide the line being typed: " + JSON.stringify(typing));
+        await responseEditor.fill("My source comparison draft.");
+        const overview = page.getByRole("button", { name: /^Assignment overview/ });
+        assert.equal(await overview.getAttribute("aria-expanded"), "true");
+        await overview.click();
+        await page.reload();
+        assert.equal(await overview.getAttribute("aria-expanded"), "false");
+        await verifySurface("assignment-overview-collapsed");
+        await overview.click();
+        await page.getByRole("button", { name: "View full rubric" }).click();
+        const rubricDialog = page.getByRole("dialog", { name: /Grading rubric/ });
+        await rubricDialog.getByText("Explains the conclusion clearly.", { exact: true }).waitFor();
+        await rubricDialog.getByRole("button", { name: /^Close/ }).click();
+        await page.getByRole("button", { name: "Get help" }).click();
+        await page
+          .getByRole("dialog", { name: "Get help" })
+          .getByRole("link", { name: "Message your instructor" })
+          .waitFor();
+        await page.keyboard.press("Escape");
+        assert.equal(
+          await page.getByRole("link", { name: "Due Dec 14, 5:00 PM PT" }).getAttribute("href"),
+          "#/calendar?date=2026-12-14&event=due-a3",
+        );
+        const focusMode = page.getByRole("button", { name: "Focus mode", exact: true });
+        await focusMode.click();
+        assert.equal(await focusMode.getAttribute("aria-pressed"), "true");
+        assert.equal(await page.getByRole("link", { name: "My Learning", exact: true }).count(), 0);
+        await focusMode.click();
         await page.getByRole("button", { name: /Practical AI reflection guide/ }).click();
-        assert.equal(await responseEditor.inputValue(), "My source comparison draft.");
+        assert.equal(await responseEditor.innerText(), "My source comparison draft.");
         await page.getByRole("button", { name: "Close source preview" }).click();
         await page.getByRole("button", { name: /Practical AI reflection guide/ }).waitFor();
         assert.ok(
@@ -2680,10 +2729,22 @@ try {
         await page.getByRole("button", { name: "Publish assignment" }).click();
         await page.goto(origin + "/#/");
         await page.goto(origin + "/#/learning/assignments/a4");
-        await page.getByLabel("Your response").fill("I verified both sources.");
+        await page.getByRole("textbox", { name: "Your response" }).fill("I verified both sources.");
         await page.reload();
-        assert.equal(await page.getByLabel("Your response").inputValue(), "I verified both sources.");
+        assert.equal(
+          await page.getByRole("textbox", { name: "Your response" }).innerText(),
+          "I verified both sources.",
+        );
         await page.getByRole("button", { name: "Submit assignment" }).click();
+        const submission = page.getByRole("dialog", { name: "Review submission" });
+        await submission.getByRole("button", { name: "Cancel" }).click();
+        assert.equal(
+          await page.getByRole("textbox", { name: "Your response" }).innerText(),
+          "I verified both sources.",
+        );
+        await page.getByRole("button", { name: "Submit assignment" }).click();
+        await submission.getByRole("button", { name: "Submit", exact: true }).click();
+        await page.getByRole("heading", { name: "Submitted response" }).waitFor();
         await page.goto(origin + "/#/teaching/assignments/a4");
         await page.getByLabel("Points awarded").fill("8");
         await page.getByLabel("Feedback", { exact: true }).fill("Good independent comparison.");
@@ -2710,8 +2771,11 @@ try {
         await page.goto(origin + "/#/");
         await page.goto(origin + "/#/learning/assignments/a4");
         await verifySurface("assignment-revision-requested");
-        await page.getByLabel("Your response").fill("I verified the claim with an independent source.");
+        await page
+          .getByRole("textbox", { name: "Your revision" })
+          .fill("I verified the claim with an independent source.");
         await page.getByRole("button", { name: "Submit revised assignment", exact: true }).click();
+        await submission.getByRole("button", { name: "Submit", exact: true }).click();
         await page.getByText("I verified both sources.", { exact: true }).waitFor();
         await page.goto(origin + "/#/teaching/assignments/a4");
         await page.getByLabel("Points awarded").fill("9");

@@ -1374,6 +1374,52 @@ body {
   line-height: var(--type-subheading-line);
   font-weight: 600;
 }
+/* Scrolling to focus or to the caret stops above a pinned action bar, and above the mobile navigation under it. */
+:root:has([data-pinned-actions]) {
+  scroll-padding-block-end: 15rem;
+}
+@media (min-width: 768px) {
+  :root:has([data-pinned-actions]) {
+    scroll-padding-block-end: 6rem;
+  }
+}
+/* One continuous writing field. The browser creates these elements, so their roles live here. */
+.can-formatted-text {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 767px) {
+  /* iOS zooms the page when a focused field is under 16px. */
+  .can-formatted-text {
+    font-size: 1rem;
+  }
+}
+.can-formatted-text > * + * {
+  margin-block-start: var(--space-standard);
+}
+.can-formatted-text h3 {
+  font-size: var(--type-subheading-size);
+  line-height: var(--type-subheading-line);
+  font-weight: 600;
+}
+.can-formatted-text ul,
+.can-formatted-text ol {
+  padding-inline-start: var(--space-relaxed);
+}
+.can-formatted-text ul {
+  list-style: disc;
+}
+.can-formatted-text ol {
+  list-style: decimal;
+}
+.can-formatted-text a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .v7-type[data-type="label"] {
   font-family: var(--font-sans);
   font-size: var(--type-label-size);

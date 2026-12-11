@@ -1,4 +1,4 @@
-import { Suspense, useId, type ReactNode } from "react";
+import { Fragment, Suspense, useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -10,33 +10,57 @@ import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
 import { QueryState } from "./query-state";
 import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
-import { kinds, safeLink, type ContentBlock, type RichContentEditorProps } from "./rich-content-model";
+import { kinds, safeLink, type FormattedContentBlock, type RichContentEditorProps } from "./rich-content-model";
 
-export type { ContentBlockKind, ContentInlineMark, ContentResourceOption, ContentBlock } from "./rich-content-model";
+export type {
+  ContentBlockKind,
+  ContentInlineMark,
+  ContentResourceOption,
+  ContentBlock,
+  FormattedContentBlock,
+} from "./rich-content-model";
 
-function TextContent({ block }: { block: ContentBlock }) {
-  const marks = [...(block.marks ?? [])]
-    .filter(
-      (mark) =>
-        Number.isSafeInteger(mark.start) &&
-        Number.isSafeInteger(mark.end) &&
-        mark.start >= 0 &&
-        mark.end > mark.start &&
-        mark.end <= block.text.length &&
-        block.text.slice(mark.start, mark.end) === mark.quote,
-    )
-    .sort((a, b) => a.start - b.start);
-  const segments: ReactNode[] = [];
-  let offset = 0;
-  for (const mark of marks) {
-    if (mark.start < offset) continue;
-    segments.push(block.text.slice(offset, mark.start));
-    segments.push(
-      mark.kind === "strong" ? <strong key={mark.start}>{mark.quote}</strong> : <em key={mark.start}>{mark.quote}</em>,
+/** Passages may overlap (bold inside a link), so text is cut at every mark edge and wrapped by each mark covering it. */
+function TextContent({
+  block,
+  from = 0,
+  to = block.text.length,
+}: {
+  block: FormattedContentBlock;
+  /** One list item's range within the block text. */
+  from?: number;
+  to?: number;
+}) {
+  const marks = (block.marks ?? []).filter(
+    (mark) =>
+      Number.isSafeInteger(mark.start) &&
+      Number.isSafeInteger(mark.end) &&
+      mark.start >= 0 &&
+      mark.end > mark.start &&
+      mark.end <= block.text.length &&
+      block.text.slice(mark.start, mark.end) === mark.quote,
+  );
+  const edges = [...new Set([from, to, ...marks.flatMap((mark) => [mark.start, mark.end])])]
+    .filter((edge) => edge >= from && edge <= to)
+    .sort((a, b) => a - b);
+  const segments = edges.slice(0, -1).map((start, index) => {
+    const end = edges[index + 1]!;
+    const active = marks.filter((mark) => mark.start <= start && mark.end >= end);
+    const has = (kind: NonNullable<FormattedContentBlock["marks"]>[number]["kind"]) =>
+      active.some((mark) => mark.kind === kind);
+    let content: ReactNode = block.text.slice(start, end);
+    if (has("underline")) content = <u>{content}</u>;
+    if (has("italic")) content = <em>{content}</em>;
+    if (has("strong")) content = <strong>{content}</strong>;
+    const href = safeLink(active.find((mark) => mark.kind === "link")?.href);
+    return href ? (
+      <Link key={start} href={href}>
+        {content}
+      </Link>
+    ) : (
+      <Fragment key={start}>{content}</Fragment>
     );
-    offset = mark.end;
-  }
-  segments.push(block.text.slice(offset));
+  });
   return block.emphasis === "strong" ? (
     <strong>{segments}</strong>
   ) : block.emphasis === "italic" ? (
@@ -51,7 +75,7 @@ export function RichContentViewer({
   label: labelProp,
   renderResource,
 }: {
-  blocks: readonly ContentBlock[];
+  blocks: readonly FormattedContentBlock[];
   label?: string;
   renderResource?: (id: string) => ReactNode;
 }) {
@@ -109,16 +133,23 @@ export function RichContentViewer({
           case "bulletList":
           case "numberedList": {
             const List = block.kind === "bulletList" ? "ul" : "ol";
+            let offset = 0;
+            const lines = block.text.split("\n").map((line) => {
+              const start = offset;
+              offset += line.length + 1;
+              return { line, start };
+            });
             return (
               <List
                 key={block.id}
                 className={block.kind === "bulletList" ? "list-disc space-y-1 ps-5" : "list-decimal space-y-1 ps-5"}
               >
-                {block.text
-                  .split("\n")
-                  .filter((line) => line.trim())
-                  .map((line, i) => (
-                    <li key={i}>{line}</li>
+                {lines
+                  .filter(({ line }) => line.trim())
+                  .map(({ line, start }) => (
+                    <li key={start}>
+                      <TextContent block={block} from={start} to={start + line.length} />
+                    </li>
                   ))}
               </List>
             );
@@ -196,7 +227,7 @@ export type DocumentRevision = {
   status: "draft" | "published" | "superseded";
   dateLabel?: string;
   authorLabel?: string;
-  blocks: readonly ContentBlock[];
+  blocks: readonly FormattedContentBlock[];
 };
 /** Side-by-side semantic revision comparison; not a computed diff or publication decision. */
 export function DocumentRevisionComparison({ before, after }: { before: DocumentRevision; after: DocumentRevision }) {

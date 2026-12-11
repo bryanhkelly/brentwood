@@ -75,7 +75,7 @@ export const sharedCoreStrings = {
     selectOption: "Select an option.",
     selectAtLeastOne: "Select at least one option.",
   },
-  common: { unavailable: "Unavailable" },
+  common: { unavailable: "Unavailable", collapse: "Collapse" },
   activity: {
     "class-session": "Class session",
     "online-class": "Live online class",

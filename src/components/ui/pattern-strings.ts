@@ -151,6 +151,7 @@ export type PatternStrings = {
     saveAndContinue: string;
     saving: string;
     countSelected: (count: number) => string;
+    collapse: string;
     moveUp: string;
     moveDown: string;
     moveItemUp: (item: string) => string;
@@ -308,6 +309,13 @@ export type PatternStrings = {
     emphasisPlain: string;
     emphasisStrong: string;
     emphasisItalic: string;
+    emphasisUnderline: string;
+    textFormatting: string;
+    textStyle: string;
+    linkAddress: string;
+    addLink: string;
+    undo: string;
+    redo: string;
     earlierRevision: string;
     laterRevision: string;
   };
@@ -775,6 +783,7 @@ export const defaultPatternStrings: PatternStrings = {
     saveAndContinue: "Save and continue",
     saving: "Saving…",
     countSelected: (count) => count + " selected",
+    collapse: sharedCoreStrings.common.collapse,
     moveUp: "Move up",
     moveDown: "Move down",
     moveItemUp: (item) => "Move up " + item,
@@ -934,6 +943,13 @@ export const defaultPatternStrings: PatternStrings = {
     emphasisPlain: "Plain",
     emphasisStrong: "Bold",
     emphasisItalic: "Italic",
+    emphasisUnderline: "Underline",
+    textFormatting: "Text formatting",
+    textStyle: "Text style",
+    linkAddress: "Link address",
+    addLink: "Add link",
+    undo: "Undo",
+    redo: "Redo",
     earlierRevision: "Earlier revision",
     laterRevision: "Later revision",
   },

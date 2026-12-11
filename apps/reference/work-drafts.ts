@@ -11,6 +11,8 @@ const fieldsAllowed = new Set([
   "dueDate",
   "max",
   "response",
+  "content",
+  "overview",
   "points",
   "feedback",
   "reason",
@@ -56,6 +58,9 @@ export function restoreWorkDrafts(raw: unknown): WorkDrafts {
       if (!fieldsAllowed.has(field) || typeof text !== "string") continue;
       if (field === "conversation") {
         if (key.startsWith("siteHome:conversation:") && text.length <= 120000) fields[field] = text;
+      } else if (field === "content") {
+        // Formatting is structured text: a shortened copy would be unreadable, so drop it and keep the response.
+        if (key.includes(":assignment-response:") && text.length <= 120000) fields[field] = text;
       } else {
         fields[field] = text.slice(0, 12000);
       }

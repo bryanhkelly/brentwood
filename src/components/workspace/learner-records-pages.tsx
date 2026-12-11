@@ -4,6 +4,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Inline, Stack } from "../ui/layout";
+import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { DirectoryTable } from "./directory-table";
 import { EmptyState } from "./empty-state";
@@ -73,6 +74,10 @@ export type LearnerWorkPageProps = CommonProps & {
   detailStatus?: Status;
   detailClassHref?: string;
   detailMeta?: string;
+  /** Facts needed before starting, such as the due date, points and response type. */
+  detailFacts?: readonly { id: string; icon: ProductIconName; value: ReactNode }[];
+  /** Page commands that stay beside the return navigation, such as help. */
+  detailActions?: ReactNode;
 };
 
 export type LearnerRecordsPageProps = CommonProps & {
@@ -134,6 +139,8 @@ export function LearnerWorkPage({
   detailStatus,
   detailClassHref,
   detailMeta,
+  detailFacts,
+  detailActions,
   summary,
   navigation,
   filters,
@@ -149,7 +156,14 @@ export function LearnerWorkPage({
     return (
       <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
         <Stack>
-          {navigation}
+          {detailActions ? (
+            <Inline justify="between">
+              {navigation}
+              <Inline gap="compact">{detailActions}</Inline>
+            </Inline>
+          ) : (
+            navigation
+          )}
           <RecordHeader
             title={detailTitle}
             titleId={titleId}
@@ -159,7 +173,19 @@ export function LearnerWorkPage({
                 {detailMeta && <Typography tone="muted">{detailMeta}</Typography>}
               </Inline>
             }
-            status={detailStatus && <StatusBadge tone={detailStatus.tone}>{detailStatus.label}</StatusBadge>}
+            status={
+              (detailStatus || !!detailFacts?.length) && (
+                <Inline gap="standard">
+                  {detailStatus && <StatusBadge tone={detailStatus.tone}>{detailStatus.label}</StatusBadge>}
+                  {detailFacts?.map((fact) => (
+                    <Inline key={fact.id} gap="compact">
+                      <ProductIcon name={fact.icon} />
+                      <Typography>{fact.value}</Typography>
+                    </Inline>
+                  ))}
+                </Inline>
+              )
+            }
           />
           {detail}
         </Stack>

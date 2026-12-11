@@ -2997,3 +2997,32 @@ test("pilot assignment fixtures retain their rubric scores and legacy points-onl
   assert.equal(releasedGrade(restored)?.points, "18");
   assert.equal(assignmentSubmission(restored, "sam").grades[0]?.points, "16");
 });
+
+test("formatted responses keep only known structure that matches the submitted text", async () => {
+  const { initialAssignments, responseBlocks, responseText, restoreAssignments, restoreContent, submitAssignment } =
+    await import("./assignment-state.ts");
+  const marks = [{ start: 0, end: 5, quote: "Check", kind: "strong" as const }];
+  const content = [
+    { id: "x", kind: "paragraph" as const, text: "Check the source", marks },
+    { id: "y", kind: "bulletList" as const, text: "Publisher\nDate" },
+  ];
+  const response = responseText(content);
+  const stored = restoreContent(JSON.stringify(content), response);
+  assert.deepEqual(stored?.[0]?.marks, marks);
+  assert.equal(restoreContent(JSON.stringify(content), "Different text"), undefined);
+  assert.equal(restoreContent("{not json", response), undefined);
+  assert.equal(restoreContent([{ kind: "resource", text: response }], response), undefined);
+  assert.equal(
+    restoreContent([{ kind: "paragraph", text: "Check", marks: [{ ...marks[0], quote: "Other" }] }], "Check")?.[0]
+      ?.marks,
+    undefined,
+  );
+  const submitted = submitAssignment(initialAssignments(), "a3", response, "alex", ["alex"], 1, content);
+  const restored = restoreAssignments(JSON.parse(JSON.stringify(submitted))).find((record) => record.id === "a3");
+  assert.equal(restored?.response, response);
+  assert.deepEqual(restored?.content?.[0]?.marks, marks);
+  assert.deepEqual(
+    responseBlocks("First\n\nSecond").map((block) => block.text),
+    ["First", "Second"],
+  );
+});

@@ -1,13 +1,18 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "../ui/button";
+import type { ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
+import { useCoreBrentwood } from "../ui/core-context";
+import { IconTile } from "../ui/icon-tile";
 import { cn } from "../../lib/utils";
 
 /** V6.1 rectangular, independently expandable section. Keeps child state mounted while hidden. */
 export function DisclosureSection({
   title,
   description,
+  icon,
+  collapsedSummary,
   children,
   defaultOpen = false,
   open,
@@ -18,6 +23,10 @@ export function DisclosureSection({
 }: {
   title: string;
   description?: string;
+  /** Identifies a primary section; omit it in a stack of similar sections. */
+  icon?: ProductIconName;
+  /** What the closed section contains. It gives way to the content when the section opens. */
+  collapsedSummary?: string;
   children: ReactNode;
   defaultOpen?: boolean;
   open?: boolean;
@@ -26,6 +35,7 @@ export function DisclosureSection({
   id?: string;
   headingLevel?: "h2" | "h3" | "h4" | "h5" | "h6";
 }) {
+  const { strings } = useCoreBrentwood();
   const reactId = useId();
   const [localOpen, setLocalOpen] = useState(defaultOpen);
   const expanded = open ?? localOpen;
@@ -45,10 +55,14 @@ export function DisclosureSection({
           aria-controls={panelId}
           onClick={change}
           size="lg"
-          className="flex min-h-14 h-auto w-full items-start justify-between gap-4 text-start"
+          className={cn(
+            "flex min-h-14 h-auto w-full justify-between gap-4 text-start",
+            icon ? "items-center py-[var(--space-compact)]" : "items-start",
+          )}
         >
+          {icon && <IconTile name={icon} />}
           <span className="min-w-0 flex-1 whitespace-normal [overflow-wrap:anywhere]">
-            <Typography weight="strong" className="block">
+            <Typography variant={icon ? "subheading" : "body"} weight="strong" className="block">
               {title}
             </Typography>
             {description && (
@@ -56,11 +70,22 @@ export function DisclosureSection({
                 {description}
               </Typography>
             )}
+            {collapsedSummary && !expanded && (
+              <Typography variant="caption" tone="muted" className="block">
+                {collapsedSummary}
+              </Typography>
+            )}
           </span>
+          {collapsedSummary && expanded && (
+            // The expanded state already tells assistive technology what the button does.
+            <Typography variant="caption" tone="muted" aria-hidden="true">
+              {strings.common.collapse}
+            </Typography>
+          )}
           {expanded ? (
-            <ChevronUp aria-hidden="true" className="mt-1 size-4" />
+            <ChevronUp aria-hidden="true" className={cn("size-4", !icon && "mt-1")} />
           ) : (
-            <ChevronDown aria-hidden="true" className="mt-1 size-4" />
+            <ChevronDown aria-hidden="true" className={cn("size-4", !icon && "mt-1")} />
           )}
         </Button>
       </Heading>

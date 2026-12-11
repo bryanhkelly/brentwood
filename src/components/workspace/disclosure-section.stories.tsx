@@ -63,6 +63,25 @@ export const UncontrolledObserver: Story = {
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);
   },
 };
+/** A primary section says what it holds while closed, then gives that space to the content. */
+export const CollapsedSummary: Story = {
+  args: {
+    title: "Assignment overview",
+    icon: "assignment",
+    collapsedSummary: "Assignment, task and success criteria",
+    headingLevel: "h2",
+    defaultOpen: true,
+    children: <p>Reflect on a practical experience using AI.</p>,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Assignment overview" });
+    await expect(canvas.queryByText("Assignment, task and success criteria")).not.toBeInTheDocument();
+    await userEvent.click(trigger);
+    await expect(canvas.getByText("Assignment, task and success criteria")).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+};
 export const RetainsEditorState: Story = {
   args: {
     title: "Optional content",

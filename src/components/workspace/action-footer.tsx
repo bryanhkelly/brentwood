@@ -18,7 +18,7 @@ export function ActionFooter({
   /** Step navigation at inline-start; draft and forward commands remain trailing. */
   leading?: ReactNode;
   layout?: "form" | "dialog" | "inline" | "step";
-  /** Opt in for long forms; caller must verify focus is not obscured. */
+  /** Opt in for long forms. The page reserves room so focus and typing stay above the bar. */
   sticky?: boolean;
   /** Keep the same caller-owned primary action reachable on narrow screens. */
   mobilePersistent?: boolean;
@@ -30,6 +30,7 @@ export function ActionFooter({
       gap={pinned ? "compact" : "standard"}
       justify="end"
       data-action-footer={layout}
+      data-pinned-actions={pinned ? "" : undefined}
       data-mobile-persistent-action={mobilePersistent && layout !== "dialog" ? "" : undefined}
       data-form-actions={layout === "form" ? "" : undefined}
       data-dialog-actions={layout === "dialog" ? "" : undefined}
@@ -53,7 +54,7 @@ export function ActionFooter({
               {leading}
             </Inline>
           )}
-          <Inline gap="standard" justify="end" className="ms-auto min-w-0" data-step-actions="">
+          <Inline gap={pinned ? "compact" : "standard"} justify="end" className="ms-auto min-w-0" data-step-actions="">
             {children}
           </Inline>
         </>

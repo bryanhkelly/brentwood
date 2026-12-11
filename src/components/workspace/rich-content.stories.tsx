@@ -67,6 +67,37 @@ export const SafeRendering: Story = {
     await expect(canvas.getByText("Supporting evidence")).toBeVisible();
   },
 };
+export const OverlappingPassages: Story = {
+  render: () => (
+    <RichContentViewer
+      blocks={[
+        {
+          id: "1",
+          kind: "paragraph",
+          text: "Compare an independent source",
+          marks: [
+            { start: 8, end: 29, quote: "an independent source", kind: "link", href: "https://example.org/a" },
+            { start: 11, end: 22, quote: "independent", kind: "strong" },
+            { start: 0, end: 7, quote: "Compare", kind: "link", href: "javascript:alert(1)" },
+          ],
+        },
+        {
+          id: "2",
+          kind: "bulletList",
+          text: "Publisher\nDate",
+          marks: [{ start: 10, end: 14, quote: "Date", kind: "underline" }],
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const links = canvas.getAllByRole("link");
+    await expect(links.map((link) => link.textContent).join("")).toBe("an independent source");
+    await expect(canvasElement.querySelector("a strong")).toHaveTextContent("independent");
+    await expect(canvasElement.querySelector("li u")).toHaveTextContent("Date");
+  },
+};
 export const RevisionComparison: Story = {
   render: () => (
     <DocumentRevisionComparison

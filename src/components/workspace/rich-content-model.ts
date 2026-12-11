@@ -14,6 +14,14 @@ export type ContentBlock = {
   marks?: readonly ContentInlineMark[];
   resourceId?: string;
 };
+/** A block written in FormattedTextField. Its passages can also be underlined or linked; every ContentBlock is one. */
+export type FormattedContentBlock = Omit<ContentBlock, "marks"> & {
+  marks?: readonly (Omit<ContentInlineMark, "kind"> & {
+    kind: ContentInlineMark["kind"] | "underline" | "link";
+    /** Destination of a link passage. Unsafe destinations render as plain text. */
+    href?: string;
+  })[];
+};
 export const kinds: readonly ContentBlockKind[] = [
   "paragraph",
   "heading",

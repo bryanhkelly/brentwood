@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/provider";
+import { IconTile } from "../ui/icon-tile";
 import { PaneWidthControl, type WorkspacePaneSize } from "./pane-width-control";
 
 /**
@@ -126,6 +128,8 @@ export function MasterDetailWorkspace({
 type ListItemProps = {
   title: string;
   description?: string;
+  /** A document or resource that opens beside its list: an icon tile, a full title and a forward cue. */
+  icon?: ProductIconName;
   leading?: ReactNode;
   subject?: string;
   timestamp?: string;
@@ -138,6 +142,7 @@ type ListItemProps = {
 export function MasterDetailListItem({
   title,
   description,
+  icon,
   leading,
   subject,
   timestamp,
@@ -151,51 +156,68 @@ export function MasterDetailListItem({
   const classes = cn(
     "block w-full min-w-0 border-b border-border border-s-[3px] p-[var(--space-standard)] text-start transition-colors hover:bg-muted/40 v7-focus-boundary",
     selected ? "border-s-primary bg-accent/60" : "border-s-transparent",
+    icon && "px-[var(--space-compact)] last:border-b-0",
     className,
   );
-  const content =
-    leading || subject || timestamp || unread ? (
-      <span className="flex min-w-0 items-start gap-[var(--space-standard)]">
-        {leading}
-        <span className="min-w-0 flex-1">
-          <span className="flex items-start justify-between gap-[var(--space-compact)]">
-            <Typography weight={unread ? "strong" : "medium"} className="min-w-0 truncate">
-              {title}
-            </Typography>
-            {timestamp && (
-              <Typography variant="caption" tone="muted" className="shrink-0">
-                {timestamp}
-              </Typography>
-            )}
-          </span>
-          {subject && (
-            <Typography weight={unread ? "strong" : "normal"} className="mt-1 block truncate">
-              {subject}
-            </Typography>
-          )}
-          {description && (
-            <Typography variant="caption" tone="muted" className="mt-1 block truncate">
-              {description}
-            </Typography>
-          )}
-          {status && <span className="mt-1 block">{status}</span>}
-        </span>
-      </span>
-    ) : (
-      <>
-        <span className="flex flex-wrap items-start justify-between gap-[var(--space-compact)]">
-          <Typography weight="strong" className="min-w-0">
+  const content = icon ? (
+    <span className="flex min-w-0 items-center gap-[var(--space-compact)]">
+      <IconTile name={icon} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-primary">
+          <Typography weight="strong" tone="inherit">
             {title}
           </Typography>
-          {status}
         </span>
         {description && (
-          <Typography variant="caption" tone="muted" className="mt-1 block">
+          <Typography variant="caption" tone="muted" className="block">
             {description}
           </Typography>
         )}
-      </>
-    );
+      </span>
+      <ProductIcon name="forward" />
+    </span>
+  ) : leading || subject || timestamp || unread ? (
+    <span className="flex min-w-0 items-start gap-[var(--space-standard)]">
+      {leading}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-start justify-between gap-[var(--space-compact)]">
+          <Typography weight={unread ? "strong" : "medium"} className="min-w-0 truncate">
+            {title}
+          </Typography>
+          {timestamp && (
+            <Typography variant="caption" tone="muted" className="shrink-0">
+              {timestamp}
+            </Typography>
+          )}
+        </span>
+        {subject && (
+          <Typography weight={unread ? "strong" : "normal"} className="mt-1 block truncate">
+            {subject}
+          </Typography>
+        )}
+        {description && (
+          <Typography variant="caption" tone="muted" className="mt-1 block truncate">
+            {description}
+          </Typography>
+        )}
+        {status && <span className="mt-1 block">{status}</span>}
+      </span>
+    </span>
+  ) : (
+    <>
+      <span className="flex flex-wrap items-start justify-between gap-[var(--space-compact)]">
+        <Typography weight="strong" className="min-w-0">
+          {title}
+        </Typography>
+        {status}
+      </span>
+      {description && (
+        <Typography variant="caption" tone="muted" className="mt-1 block">
+          {description}
+        </Typography>
+      )}
+    </>
+  );
   return href !== undefined ? (
     <a href={href} aria-current={selected ? "page" : undefined} className={classes}>
       {content}

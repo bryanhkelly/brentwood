@@ -1,18 +1,24 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
+  ActionDialog,
   ActionFooter,
   Button,
+  DashboardPanel,
   DisclosureSection,
   Field,
+  FormattedTextField,
   Grid,
   Inline,
   Input,
+  Modal,
   Notice,
   Panel,
+  ProductIcon,
   RecordFacts,
   RecordLayout,
   RichContentViewer,
   RubricScoreFields,
+  SaveStatus,
   Select,
   SettingsList,
   Stack,
@@ -27,10 +33,14 @@ import {
   assignmentStatus,
   assignmentSubmission,
   finalizeAssignmentGrade,
+  maxResponseLength,
   publishAssignment,
   releaseAssignmentGrade,
   releasedGrade,
   requestAssignmentRevision,
+  responseBlocks,
+  responseText,
+  restoreContent,
   rubricTotal,
   saveAssignmentDraft,
   submissionAttempt,
@@ -125,6 +135,37 @@ export function AssignmentAuthor({
   );
 }
 
+/** Reference information that opens over the work without leaving it. */
+export function AssignmentDialog({
+  title,
+  open,
+  onClose,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Modal open={open} onClose={onClose} label={title}>
+      <Surface padding="relaxed">
+        <Stack>
+          <Inline justify="between">
+            <Typography as="h2" variant="section">
+              {title}
+            </Typography>
+            <Button variant="ghost" size="icon" aria-label={"Close " + title} onClick={onClose}>
+              <ProductIcon name="close" />
+            </Button>
+          </Inline>
+          {children}
+        </Stack>
+      </Surface>
+    </Modal>
+  );
+}
+
 export function AssignmentDetail({
   record,
   records,
@@ -134,7 +175,6 @@ export function AssignmentDetail({
   learners,
   initialLearner,
   sourceMaterials,
-  help,
 }: {
   record: AssignmentRecord;
   records: AssignmentRecord[];
@@ -144,9 +184,12 @@ export function AssignmentDetail({
   learners: readonly { id: string; label: string }[];
   initialLearner?: string;
   sourceMaterials?: ReactNode;
-  help?: ReactNode;
 }) {
   const staff = persona === "teaching";
+  const responseTitleId = useId();
+  const [saved, setSaved] = useState<"automatically" | "on request">();
+  const [reviewingRubric, setReviewingRubric] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [selectedLearner, setSelectedLearner] = useState(
     initialLearner && learners.some((learner) => learner.id === initialLearner) ? initialLearner : "alex",
   );
@@ -162,7 +205,11 @@ export function AssignmentDetail({
     ":" +
     record.revision +
     (submission.revisionRequest ? ":attempt-" + (attempt + 1) : "");
-  const response = drafts.values[responseKey]?.response ?? "";
+  const responseDraft = drafts.values[responseKey];
+  const response = responseDraft?.response ?? "";
+  const responseContent = responseBlocks(response, restoreContent(responseDraft?.content, response));
+  const responseWords = response.trim() ? response.trim().split(/\s+/).length : 0;
+  const responseTooLong = response.length > maxResponseLength;
   const head = submission.grades.at(-1);
   const result = releasedGrade(record, learnerId);
   const gradeKey =
@@ -275,7 +322,7 @@ export function AssignmentDetail({
                 </Typography>
                 <StatusBadge>Superseded</StatusBadge>
               </Inline>
-              <RichContentViewer blocks={[{ id: "response", kind: "paragraph", text: prior.response }]} />
+              <RichContentViewer blocks={responseBlocks(prior.response, prior.content)} />
               <Typography tone="muted">{prior.revisionRequest}</Typography>
               <RecordFacts
                 items={prior.grades
@@ -291,22 +338,8 @@ export function AssignmentDetail({
       </Stack>
     </Surface>
   );
-  const submissionContent = (
-    <Stack>
-      <Inline justify="between" align="start">
-        <Typography as="h2" variant="section">
-          {canRespond
-            ? submission.revisionRequest
-              ? "Your revision"
-              : "Your work"
-            : staff
-              ? learnerName + "'s response"
-              : "Submitted response"}
-        </Typography>
-        <Typography variant="caption" tone="muted">
-          {"Attempt " + (canRespond && submission.revisionRequest ? attempt + 1 : attempt)}
-        </Typography>
-      </Inline>
+  const submitted = (
+    <>
       {submission.revisionRequest && <Notice tone="attention">Revision requested: {submission.revisionRequest}</Notice>}
       {submission.response && (
         <Stack gap="compact">
@@ -315,73 +348,11 @@ export function AssignmentDetail({
               Previous response
             </Typography>
           )}
-          <RichContentViewer blocks={[{ id: "response", kind: "paragraph", text: submission.response }]} />
+          <RichContentViewer blocks={responseBlocks(submission.response, submission.content)} />
         </Stack>
       )}
       {!submission.response && !canRespond && <Notice>No submission has been recorded.</Notice>}
-      {canRespond && (
-        <Stack gap="compact">
-          <Field label="Your response" required>
-            <Textarea
-              rows={12}
-              maxLength={12000}
-              placeholder="Write your response here..."
-              value={response}
-              onChange={(event) => drafts.write(responseKey, { response: event.target.value })}
-            />
-          </Field>
-          <Inline justify="end">
-            <Typography variant="caption" tone="muted">
-              {response.trim() ? response.trim().split(/\s+/).length : 0} words
-            </Typography>
-          </Inline>
-        </Stack>
-      )}
-    </Stack>
-  );
-  const details = (
-    <Surface tone="panel" padding="standard">
-      <Stack>
-        <Typography as="h2" variant="subheading">
-          Assignment details
-        </Typography>
-        <RecordFacts
-          columns={1}
-          density="compact"
-          items={[
-            { label: "Maximum points", value: String(record.max) },
-            { label: "Due date", value: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : "No due date" },
-            ...(staff ? [{ label: "Revision", value: String(record.revision) }] : []),
-          ]}
-        />
-      </Stack>
-    </Surface>
-  );
-  const rubric = !!criteria.length && (
-    <Surface tone="panel" padding="standard" role="region" aria-label="Rubric">
-      <Stack>
-        <Typography as="h2" variant="subheading">
-          Rubric
-        </Typography>
-        <SettingsList>
-          {criteria.map((criterion) => (
-            <Stack key={criterion.id} gap="compact">
-              <Inline justify="between" align="start">
-                <Typography weight="strong">{criterion.label}</Typography>
-                <Typography>
-                  {result?.rubricScores
-                    ? result.rubricScores[criterion.id] + " / " + criterion.maxPoints
-                    : criterion.maxPoints + " points"}
-                </Typography>
-              </Inline>
-              <Typography as="p" variant="caption" tone="muted">
-                {criterion.description}
-              </Typography>
-            </Stack>
-          ))}
-        </SettingsList>
-      </Stack>
-    </Surface>
+    </>
   );
 
   if (staff && record.state === "draft") {
@@ -455,7 +426,17 @@ export function AssignmentDetail({
         <Grid columns={2} align="start">
           <Stack>
             <Surface tone="panel" padding="standard">
-              {submissionContent}
+              <Stack>
+                <Inline justify="between" align="start">
+                  <Typography as="h2" variant="section">
+                    {learnerName + "'s response"}
+                  </Typography>
+                  <Typography variant="caption" tone="muted">
+                    {"Attempt " + attempt}
+                  </Typography>
+                </Inline>
+                {submitted}
+              </Stack>
             </Surface>
             {history}
             <DisclosureSection title="Assignment instructions" headingLevel="h2">
@@ -635,51 +616,220 @@ export function AssignmentDetail({
     );
   }
 
+  const overviewOpen = canRespond ? responseDraft?.overview !== "closed" : undefined;
+  const writeResponse = (fields: Record<string, string>) => drafts.write(responseKey, fields);
   return (
     <Stack>
       <RecordLayout
         header={null}
         main={
-          <Stack>
+          <>
             {released}
-            <Surface tone="panel" padding="standard">
-              <Stack gap="relaxed">
-                {result || submission.response ? (
-                  <DisclosureSection title="Assignment instructions" headingLevel="h2" defaultOpen={canRespond}>
-                    {task}
-                  </DisclosureSection>
-                ) : (
-                  task
+            <DisclosureSection
+              title="Assignment overview"
+              icon="assignment"
+              collapsedSummary={criteria.length ? "Assignment, task and success criteria" : "Assignment and task"}
+              headingLevel="h2"
+              open={overviewOpen}
+              onOpenChange={canRespond ? (open) => writeResponse({ overview: open ? "open" : "closed" }) : undefined}
+            >
+              <Stack>
+                {record.summary && (
+                  <Stack gap="compact">
+                    <Typography as="h3" variant="label" weight="strong">
+                      Assignment
+                    </Typography>
+                    <Typography as="p">{record.summary}</Typography>
+                  </Stack>
                 )}
-                {submissionContent}
+                <Stack gap="compact">
+                  <Typography as="h3" variant="label" weight="strong">
+                    Your task
+                  </Typography>
+                  {record.instructions
+                    .split(/\n+/)
+                    .filter((text) => text.trim())
+                    .map((text, index) => (
+                      <Typography key={index} as="p">
+                        {text}
+                      </Typography>
+                    ))}
+                </Stack>
+                {!!criteria.length && (
+                  <Stack gap="compact">
+                    <Typography as="h3" variant="label" weight="strong">
+                      Success criteria
+                    </Typography>
+                    <Grid columns={2}>
+                      {criteria.map((criterion) => (
+                        <Stack key={criterion.id} gap="none">
+                          <Inline gap="compact">
+                            <ProductIcon name="check" size="compact" />
+                            <Typography weight="strong">{criterion.label}</Typography>
+                          </Inline>
+                          <Typography as="p" tone="muted">
+                            {criterion.description}
+                          </Typography>
+                        </Stack>
+                      ))}
+                    </Grid>
+                  </Stack>
+                )}
               </Stack>
-            </Surface>
+            </DisclosureSection>
+            <DashboardPanel
+              id={"response" + responseTitleId}
+              title={
+                canRespond ? (submission.revisionRequest ? "Your revision" : "Your response") : "Submitted response"
+              }
+              action={
+                <Typography variant="caption" tone="muted">
+                  {"Attempt " + (canRespond && submission.revisionRequest ? attempt + 1 : attempt)}
+                </Typography>
+              }
+            >
+              <Stack>
+                {submitted}
+                {canRespond && (
+                  <Stack gap="compact">
+                    <FormattedTextField
+                      labelledBy={"response" + responseTitleId + "-title"}
+                      placeholder="Write your response here"
+                      required
+                      invalid={responseTooLong}
+                      size={overviewOpen ? "standard" : "tall"}
+                      blocks={responseContent}
+                      onChange={(blocks) => {
+                        writeResponse({ response: responseText(blocks), content: JSON.stringify(blocks) });
+                        setSaved("automatically");
+                      }}
+                    />
+                    {responseTooLong && (
+                      <Notice tone="attention">
+                        {"Shorten your response to " +
+                          maxResponseLength.toLocaleString("en-US") +
+                          " characters or fewer."}
+                      </Notice>
+                    )}
+                    <Inline justify="between">
+                      <Typography variant="caption" tone="muted">
+                        Private working copy · Not submitted
+                      </Typography>
+                      <Typography variant="caption" tone="muted">
+                        {responseWords + (responseWords === 1 ? " word" : " words")}
+                      </Typography>
+                    </Inline>
+                  </Stack>
+                )}
+              </Stack>
+            </DashboardPanel>
             {history}
-          </Stack>
+          </>
         }
         railLabel="Assignment resources and rubric"
         rail={
-          <Stack>
-            {details}
-            {rubric}
-            {sourceMaterials}
-            {help}
-          </Stack>
+          (sourceMaterials || !!criteria.length) && (
+            <>
+              {sourceMaterials}
+              {!!criteria.length && (
+                <DashboardPanel
+                  title="Grading rubric"
+                  icon={<ProductIcon name="points" />}
+                  action={
+                    <Typography variant="caption" tone="muted">
+                      {record.max + " pts"}
+                    </Typography>
+                  }
+                >
+                  <Stack>
+                    <SettingsList>
+                      {criteria.map((criterion) => (
+                        <Inline key={criterion.id} justify="between">
+                          <Typography>{criterion.label}</Typography>
+                          <Typography weight="strong">
+                            {result?.rubricScores
+                              ? result.rubricScores[criterion.id] + " / " + criterion.maxPoints
+                              : criterion.maxPoints + " pts"}
+                          </Typography>
+                        </Inline>
+                      ))}
+                    </SettingsList>
+                    <Inline>
+                      <Button variant="outline" size="sm" onClick={() => setReviewingRubric(true)}>
+                        View full rubric
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </DashboardPanel>
+              )}
+            </>
+          )
         }
       />
       {canRespond && (
-        <ActionFooter layout="step" leading={<DraftFeedback drafts={drafts} draftKey={responseKey} />}>
+        <ActionFooter
+          layout="step"
+          sticky
+          leading={
+            drafts.storageFailed ? (
+              <DraftFeedback drafts={drafts} draftKey={responseKey} />
+            ) : (
+              !!response && (
+                <SaveStatus
+                  presentation="inline"
+                  state={{ kind: "saved" }}
+                  label={saved === "on request" ? "Draft saved" : "All changes saved"}
+                  timeLabel={saved && "Saved just now"}
+                />
+              )
+            )
+          }
+        >
           <Button
-            disabled={!response.trim() || drafts.storageFailed}
+            variant="outline"
+            disabled={!response.trim()}
             onClick={() => {
-              const next = submitAssignment(records, record.id, response, "alex", ["alex"], attempt);
-              if (next !== records) update(next, responseKey);
+              writeResponse({ response, content: JSON.stringify(responseContent) });
+              setSaved("on request");
             }}
+          >
+            <ProductIcon name="save" />
+            Save draft
+          </Button>
+          <Button
+            disabled={!response.trim() || responseTooLong || drafts.storageFailed}
+            onClick={() => setSubmitting(true)}
           >
             {submission.revisionRequest ? "Submit revised assignment" : "Submit assignment"}
           </Button>
         </ActionFooter>
       )}
+      <ActionDialog
+        open={submitting}
+        title="Review submission"
+        description="Review your response and the grading criteria before submitting. You cannot edit your work after you submit it."
+        confirmLabel="Submit"
+        onClose={() => setSubmitting(false)}
+        onConfirm={() => {
+          setSubmitting(false);
+          const next = submitAssignment(records, record.id, response, "alex", ["alex"], attempt, responseContent);
+          if (next !== records) update(next, responseKey);
+        }}
+      />
+      <AssignmentDialog
+        title={"Grading rubric · " + record.max + " points"}
+        open={reviewingRubric}
+        onClose={() => setReviewingRubric(false)}
+      >
+        {criteria.map((criterion) => (
+          <Stack key={criterion.id} gap="compact">
+            <Typography as="h3" variant="subheading">
+              {criterion.label + " · " + criterion.maxPoints + " points"}
+            </Typography>
+            <Typography as="p">{criterion.description}</Typography>
+          </Stack>
+        ))}
+      </AssignmentDialog>
     </Stack>
   );
 }

@@ -22,6 +22,7 @@ import {
   Panel,
   ProductIcon,
   Typography,
+  SettingsList,
   Stack,
   RecordFacts,
   RecordAttribution,
@@ -29,7 +30,7 @@ import {
   type NotificationItem,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
-import { AssignmentAuthor, AssignmentDetail } from "./assignment-workflow";
+import { AssignmentAuthor, AssignmentDetail, AssignmentDialog } from "./assignment-workflow";
 import { AssignmentSourceMaterials } from "./resources";
 import { assignmentSourceLessons } from "../../src/reference/fixtures/pilot-teaching";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
@@ -86,6 +87,12 @@ export type SharedKind =
   | "calendar"
   | "event";
 
+function shortDate(value: string) {
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+    new Date(value + "T00:00:00Z"),
+  );
+}
+
 export function SharedExperience({
   kind,
   persona,
@@ -106,12 +113,16 @@ export function SharedExperience({
   queueSize,
   onQueueSizeChange,
   storageFailed,
+  focusMode = false,
+  onFocusModeChange,
 }: {
   kind: SharedKind;
   persona: Persona;
   state: PilotState;
   update: (next: PilotState) => void;
   storageFailed: boolean;
+  focusMode?: boolean;
+  onFocusModeChange?: (focused: boolean) => void;
   go: (path: string) => void;
   calendarDate?: string;
   calendarScope?: CalendarScope;
@@ -135,6 +146,7 @@ export function SharedExperience({
   const [moderationReason, setModerationReason] = useState("");
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [creatingAssignment, setCreatingAssignment] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const drafts: DraftAccess = {
     values: state.workDrafts,
     storageFailed,
@@ -286,7 +298,52 @@ export function SharedExperience({
         detailTitle={assignment?.title}
         context={assignment ? pilotClass.title : undefined}
         detailClassHref={pilotHref}
-        detailMeta={assignment ? (staff ? "· " + assignment.max + " points" : "· Assignment") : undefined}
+        detailMeta={assignment ? "· " + (staff ? assignment.max + " points" : pilotClass.instructor.name) : undefined}
+        detailFacts={
+          assignment && !staff
+            ? [
+                ...(dueDate
+                  ? [
+                      {
+                        id: "due",
+                        icon: "calendar" as const,
+                        value: (
+                          <Link
+                            variant="entity"
+                            href={"#" + calendarPath(dueDate, "due-" + assignment.id, calendarScope)}
+                          >
+                            {"Due " + shortDate(dueDate) + ", 5:00 PM PT"}
+                          </Link>
+                        ),
+                      },
+                    ]
+                  : []),
+                { id: "points", icon: "points" as const, value: assignment.max + " points" },
+                { id: "type", icon: "document" as const, value: "Written response" },
+              ]
+            : undefined
+        }
+        detailActions={
+          assignment && persona === "dashboard" ? (
+            <>
+              <Button onClick={() => setHelpOpen(true)}>
+                <ProductIcon name="help" />
+                Get help
+              </Button>
+              {onFocusModeChange && (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Focus mode"
+                  aria-pressed={focusMode}
+                  onClick={() => onFocusModeChange(!focusMode)}
+                >
+                  <ProductIcon name={focusMode ? "unfocus" : "focus"} />
+                </Button>
+              )}
+            </>
+          ) : undefined
+        }
         detailStatus={
           assignment && (!staff || assignment.state === "draft")
             ? {
@@ -335,13 +392,18 @@ export function SharedExperience({
               <Inline justify="between">
                 <Inline>
                   <ProductIcon name="back" />
-                  <Link href={"#" + (staff ? routes.teacherAssignments.path : routes.assignments.path)}>
-                    Back to assignments
+                  <Link
+                    variant={staff ? "inline" : "standalone"}
+                    href={"#" + (staff ? routes.teacherAssignments.path : routes.assignments.path)}
+                  >
+                    {staff ? "Back to assignments" : "Assignments"}
                   </Link>
                 </Inline>
-                <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
-                  Back to calendar
-                </Link>
+                {staff && (
+                  <Link href={"#" + calendarPath(dueDate, dueDate ? "due-" + assignmentId : undefined, calendarScope)}>
+                    Back to calendar
+                  </Link>
+                )}
               </Inline>
             )
           ) : undefined
@@ -355,39 +417,50 @@ export function SharedExperience({
         }
         detail={
           assignment ? (
-            <AssignmentDetail
-              key={assignment.id}
-              record={assignment}
-              records={state.assignments}
-              persona={persona}
-              drafts={drafts}
-              learners={enrolledPeople(state)}
-              initialLearner={assignmentLearnerId}
-              sourceMaterials={
-                (persona === "dashboard" || staff) && assignmentSourceLessons[assignment.id]?.length ? (
-                  <AssignmentSourceMaterials
-                    state={state}
-                    assignmentId={assignment.id}
-                    openLessonAllowed={persona === "dashboard"}
-                  />
-                ) : undefined
-              }
-              help={
-                persona === "dashboard" ? (
-                  <Panel title="Get help">
-                    <Stack gap="compact">
-                      <Typography as="p" variant="caption" tone="muted">
-                        Questions about the task or feedback?
-                      </Typography>
-                      <Link href={"#" + messageThreadPath()}>Message your instructor</Link>
-                    </Stack>
-                  </Panel>
-                ) : undefined
-              }
-              update={(assignments, clearDraft) =>
-                update({ ...state, assignments, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) })
-              }
-            />
+            <>
+              <AssignmentDetail
+                key={assignment.id}
+                record={assignment}
+                records={state.assignments}
+                persona={persona}
+                drafts={drafts}
+                learners={enrolledPeople(state)}
+                initialLearner={assignmentLearnerId}
+                sourceMaterials={
+                  (persona === "dashboard" || staff) && assignmentSourceLessons[assignment.id]?.length ? (
+                    <AssignmentSourceMaterials
+                      state={state}
+                      assignmentId={assignment.id}
+                      openLessonAllowed={persona === "dashboard"}
+                    />
+                  ) : undefined
+                }
+                update={(assignments, clearDraft) =>
+                  update({ ...state, assignments, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) })
+                }
+              />
+              <AssignmentDialog title="Get help" open={helpOpen} onClose={() => setHelpOpen(false)}>
+                <Typography as="p" tone="muted">
+                  {assignment.title + " · " + pilotClass.title}
+                </Typography>
+                <SettingsList>
+                  <Link href={"#" + messageThreadPath()}>Message your instructor</Link>
+                  {assignmentSourceLessons[assignment.id]?.[0] && (
+                    <Link
+                      href={
+                        "#" +
+                        classPath(pilotClass.id, {
+                          lesson: assignmentSourceLessons[assignment.id]![0],
+                          tab: "resources",
+                        })
+                      }
+                    >
+                      Review class resources
+                    </Link>
+                  )}
+                </SettingsList>
+              </AssignmentDialog>
+            </>
           ) : staff && creatingAssignment ? (
             <AssignmentAuthor
               records={state.assignments}

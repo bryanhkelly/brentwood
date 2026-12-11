@@ -72,7 +72,7 @@ const groups = [
     "Expose explicit dates, selected state and labels; provide keyboard access to date controls and nonvisual time context.",
   ],
   [
-    "workspace/file-selection-field workspace/file-uploader workspace/media-assets workspace/rich-content workspace/artifact-preview workspace/text-annotations",
+    "workspace/file-selection-field workspace/file-uploader workspace/media-assets workspace/rich-content workspace/formatted-text-field workspace/artifact-preview workspace/text-annotations",
     "Media and content",
     "Display or edit authorized content and owner-reported file state.",
     "Interpreting arbitrary HTML, fetching protected content, or performing transport and persistence.",
@@ -162,6 +162,10 @@ const specific = {
   RichContentViewer: [
     "Render structured escaped content without interpreting arbitrary HTML.",
     "RichContentEditor, DocumentPreview",
+  ],
+  FormattedTextField: [
+    "Write one continuous formatted response or message with a small set of text styles.",
+    "Textarea, RichContentEditor, RichContentViewer",
   ],
   RichContentEditor: [
     "Edit structured blocks using caller-owned state.",

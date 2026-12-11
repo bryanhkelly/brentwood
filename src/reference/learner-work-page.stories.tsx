@@ -4,16 +4,21 @@ import { expect, userEvent, within } from "storybook/test";
 import {
   ActionFooter,
   Button,
+  DashboardPanel,
+  DisclosureSection,
   Drawer,
   Field,
+  FormattedTextField,
   LearnerWorkPage,
   Link,
+  MasterDetailListItem,
+  ProductIcon,
   RecordLayout,
+  SaveStatus,
   Select,
   Stack,
-  Surface,
-  Textarea,
   Typography,
+  type FormattedContentBlock,
   type LearnerWorkPageProps,
 } from "../index";
 
@@ -180,56 +185,90 @@ export const Restricted: Story = {
 };
 
 function DetailExample() {
-  const [response, setResponse] = useState("");
+  const [blocks, setBlocks] = useState<FormattedContentBlock[]>([]);
   const [submitted, setSubmitted] = useState(false);
+  const [overviewOpen, setOverviewOpen] = useState(true);
+  const started = blocks.length > 0;
   return (
     <LearnerWorkPage
       view="assignments"
       state={{ kind: "ready", rows: assignments }}
       query=""
       onQueryChange={() => undefined}
+      navigation={<Link href="#assignments">Assignments</Link>}
       detailTitle="Evaluate online sources"
       context="Digital information skills"
-      detailMeta="· 20 points"
-      detailStatus={{ label: submitted ? "Submitted" : response ? "In progress" : "Assigned", tone: "info" }}
+      detailClassHref="#class"
+      detailMeta="· Jordan Williams"
+      detailStatus={{ label: submitted ? "Submitted" : started ? "In progress" : "Assigned", tone: "info" }}
+      detailFacts={[
+        { id: "due", icon: "calendar", value: "Due Dec 4, 11:59 PM PT" },
+        { id: "points", icon: "points", value: "20 points" },
+        { id: "type", icon: "document", value: "Written response" },
+      ]}
+      detailActions={
+        <Button>
+          <ProductIcon name="help" />
+          Get help
+        </Button>
+      }
       detail={
         <Stack>
           <RecordLayout
             header={null}
             railLabel="Assignment resources and rubric"
             main={
-              <Surface tone="panel" padding="standard">
-                <Stack>
-                  <Typography as="h2" variant="section">
-                    Task
-                  </Typography>
+              <>
+                <DisclosureSection
+                  title="Assignment overview"
+                  icon="assignment"
+                  collapsedSummary="Assignment and task"
+                  headingLevel="h2"
+                  open={overviewOpen}
+                  onOpenChange={setOverviewOpen}
+                >
                   <Typography as="p">
                     Evaluate two sources and compare their credibility using specific evidence.
                   </Typography>
-                  <Field label="Your response">
-                    <Textarea
-                      rows={12}
-                      value={response}
-                      readOnly={submitted}
-                      onChange={(event) => setResponse(event.target.value)}
-                    />
-                  </Field>
-                </Stack>
-              </Surface>
+                </DisclosureSection>
+                <DashboardPanel id="assignment-response" title="Your response">
+                  <FormattedTextField
+                    labelledBy="assignment-response-title"
+                    placeholder="Write your response here"
+                    size={overviewOpen ? "standard" : "tall"}
+                    blocks={blocks}
+                    disabled={submitted}
+                    onChange={setBlocks}
+                  />
+                </DashboardPanel>
+              </>
             }
             rail={
-              <Surface tone="panel" padding="standard">
-                <Stack>
-                  <Typography as="h2" variant="subheading">
-                    Source materials
-                  </Typography>
-                  <Link href="#source">Source credibility guide</Link>
-                </Stack>
-              </Surface>
+              <DashboardPanel title="Source materials" icon={<ProductIcon name="class" />}>
+                <MasterDetailListItem
+                  href="#source"
+                  icon="document"
+                  title="Source credibility guide"
+                  description="Document · Session 1"
+                />
+              </DashboardPanel>
             }
           />
-          <ActionFooter layout="inline">
-            <Button disabled={!response.trim() || submitted} onClick={() => setSubmitted(true)}>
+          <ActionFooter
+            layout="step"
+            sticky
+            leading={
+              started && (
+                <SaveStatus
+                  presentation="inline"
+                  state={{ kind: "saved" }}
+                  label="All changes saved"
+                  timeLabel="Saved just now"
+                />
+              )
+            }
+          >
+            <Button disabled={!started || submitted} onClick={() => setSubmitted(true)}>
               Submit assignment
             </Button>
           </ActionFooter>
@@ -243,11 +282,16 @@ export const DetailInteractive: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Evaluate online sources" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Source credibility guide" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /Source credibility guide/ })).toBeVisible();
     await expect(canvas.queryByRole("textbox", { name: "Search work" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
-    await userEvent.type(canvas.getByRole("textbox", { name: "Your response" }), "I compared both sources.");
-    await expect(canvas.getByText("In progress", { exact: true })).toBeVisible();
+    await userEvent.click(canvas.getByRole("textbox", { name: "Your response" }));
+    document.execCommand("insertText", false, "I compared both sources.");
+    await expect(await canvas.findByText("In progress", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("All changes saved")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Assignment overview" }));
+    await expect(canvas.getByText("Assignment and task")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Your response" })).toHaveTextContent("I compared both sources.");
     await userEvent.click(canvas.getByRole("button", { name: "Submit assignment" }));
     await expect(canvas.getByText("Submitted", { exact: true })).toBeVisible();
   },

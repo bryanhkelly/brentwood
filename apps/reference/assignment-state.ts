@@ -1,3 +1,4 @@
+import type { FormattedContentBlock } from "@becomuna/brentwood";
 import { activities, learners } from "../../src/reference/fixtures/pilot-teaching.ts";
 
 export type GradeRevision = {
@@ -8,9 +9,17 @@ export type GradeRevision = {
   reason?: string;
   rubricScores?: Record<string, string>;
 };
-export type AssignmentAttempt = { response: string; grades: GradeRevision[]; revisionRequest: string };
+export type AssignmentAttempt = {
+  response: string;
+  content?: FormattedContentBlock[];
+  grades: GradeRevision[];
+  revisionRequest: string;
+};
 export type AssignmentSubmission = {
+  /** Plain text of the submitted work. */
   response?: string;
+  /** The same work with its formatting. Absent for work saved before formatting existed. */
+  content?: FormattedContentBlock[];
   grades: GradeRevision[];
   priorAttempts?: AssignmentAttempt[];
   revisionRequest?: string;
@@ -20,6 +29,8 @@ export type AssignmentRecord = AssignmentSubmission & {
   otherSubmissions?: Record<string, AssignmentSubmission>;
   id: string;
   title: string;
+  /** One-sentence purpose shown before the task. */
+  summary?: string;
   instructions: string;
   dueDate?: string;
   revision: number;
@@ -27,16 +38,86 @@ export type AssignmentRecord = AssignmentSubmission & {
   max: number;
 };
 
+export const maxResponseLength = 12000;
+
+export function responseText(blocks: readonly FormattedContentBlock[]) {
+  return blocks.map((block) => block.text).join("\n\n");
+}
+
+/** Work saved as plain text reads and edits as paragraphs. */
+export function responseBlocks(
+  response = "",
+  content?: readonly FormattedContentBlock[],
+): readonly FormattedContentBlock[] {
+  if (content?.length) return content;
+  return response
+    .split(/\n{2,}/)
+    .filter((text) => text.trim())
+    .map((text, index) => ({ id: "block-" + (index + 1), kind: "paragraph" as const, text }));
+}
+
+/** Stored formatting is untrusted: keep only known structure, and only when it matches the saved text. */
+export function restoreContent(raw: unknown, response: string): FormattedContentBlock[] | undefined {
+  let value = raw;
+  if (typeof raw === "string") {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      return undefined;
+    }
+  }
+  if (!Array.isArray(value) || !value.length || value.length > 2000) return undefined;
+  const blocks: FormattedContentBlock[] = [];
+  for (const item of value) {
+    if (
+      !item ||
+      typeof item.text !== "string" ||
+      !["paragraph", "heading", "bulletList", "numberedList"].includes(item.kind)
+    )
+      return undefined;
+    const marks = (Array.isArray(item.marks) ? item.marks : []).flatMap((mark: Record<string, unknown> | null) =>
+      mark &&
+      Number.isSafeInteger(mark.start) &&
+      Number.isSafeInteger(mark.end) &&
+      ["strong", "italic", "underline", "link"].includes(mark.kind as string) &&
+      mark.quote === item.text.slice(mark.start as number, mark.end as number)
+        ? [
+            {
+              start: mark.start as number,
+              end: mark.end as number,
+              quote: mark.quote as string,
+              kind: mark.kind as "strong",
+              ...(typeof mark.href === "string" ? { href: mark.href.slice(0, 2000) } : {}),
+            },
+          ]
+        : [],
+    );
+    blocks.push({
+      id: "block-" + (blocks.length + 1),
+      kind: item.kind,
+      text: item.text,
+      ...(marks.length ? { marks } : {}),
+    });
+  }
+  return responseText(blocks).trim() === response.trim() ? blocks : undefined;
+}
+
 export function initialAssignments(): AssignmentRecord[] {
   return activities.map((item) => ({
     id: item.id,
     title: item.label,
+    summary:
+      item.id === "a1"
+        ? "Compare two sources and decide which one deserves more trust."
+        : item.id === "a2"
+          ? "Check a factual claim from an AI-generated answer against original evidence."
+          : "Reflect on a practical experience using AI and evaluate how effectively it supported your work.",
     instructions:
       item.id === "a1"
         ? "Evaluate two sources about a current topic in AI. Identify each source's publisher, date, purpose and supporting evidence.\n\nCompare the two sources, explain which is more credible and useful, and justify your conclusion using specific details."
         : item.id === "a2"
           ? "Choose a factual claim from an AI-generated answer. Find the original evidence and compare it with an independent source. Explain what you verified, what remains uncertain and how you would communicate the claim."
-          : "Reflect on a task you completed using AI. Describe your goal, explain how you checked the evidence, identify one limitation and propose a specific improvement.",
+          : "Describe your goal and approach, explain how you checked the evidence, identify one limitation and propose a specific improvement.",
     ...(item.id === "a1" || item.id === "a3" ? { rubric: "evidence-v1" as const } : {}),
     ...(item.dueDate ? { dueDate: item.dueDate } : {}),
     revision: 1,
@@ -100,6 +181,7 @@ export function assignmentSubmission(record: AssignmentRecord, learnerId = "alex
   if (learnerId !== "alex") return record.otherSubmissions?.[learnerId] ?? { grades: [] };
   return {
     ...(record.response ? { response: record.response } : {}),
+    ...(record.content ? { content: record.content } : {}),
     grades: record.grades,
     ...(record.priorAttempts?.length ? { priorAttempts: record.priorAttempts } : {}),
     ...(record.revisionRequest ? { revisionRequest: record.revisionRequest } : {}),
@@ -218,6 +300,7 @@ function changeSubmission(
     }
     const updated = { ...record, ...next };
     if (!next.revisionRequest) delete updated.revisionRequest;
+    if (!next.content) delete updated.content;
     return updated;
   });
 }
@@ -229,18 +312,26 @@ export function submitAssignment(
   learnerId = "alex",
   allowedLearners: readonly string[] = ["alex"],
   expectedAttempt = 1,
+  content?: readonly FormattedContentBlock[],
 ) {
   return changeSubmission(records, id, learnerId, allowedLearners, (submission) => {
     if (submissionAttempt(submission) !== expectedAttempt || !response.trim()) return submission;
-    const text = response.trim().slice(0, 12000);
-    if (!submission.response) return { ...submission, response: text };
+    const text = response.trim().slice(0, maxResponseLength);
+    const formatted = restoreContent(content, text);
+    const work = { response: text, ...(formatted ? { content: formatted } : {}) };
+    if (!submission.response) return { ...submission, ...work };
     if (!submission.revisionRequest) return submission;
     return {
-      response: text,
+      ...work,
       grades: [],
       priorAttempts: [
         ...(submission.priorAttempts ?? []),
-        { response: submission.response, grades: submission.grades, revisionRequest: submission.revisionRequest },
+        {
+          response: submission.response,
+          ...(submission.content ? { content: submission.content } : {}),
+          grades: submission.grades,
+          revisionRequest: submission.revisionRequest,
+        },
       ],
     };
   });
@@ -375,7 +466,13 @@ function restoreAttempt(raw: unknown, record: Pick<AssignmentRecord, "max" | "ru
     grades.at(-1)?.released && typeof value.revisionRequest === "string"
       ? value.revisionRequest.trim().slice(0, 1000)
       : "";
-  return { ...(response ? { response } : {}), grades, ...(revisionRequest ? { revisionRequest } : {}) };
+  const content = response ? restoreContent(value.content, response) : undefined;
+  return {
+    ...(response ? { response } : {}),
+    ...(content ? { content } : {}),
+    grades,
+    ...(revisionRequest ? { revisionRequest } : {}),
+  };
 }
 
 function restoreSubmission(raw: unknown, record: Pick<AssignmentRecord, "max" | "rubric">): AssignmentSubmission {
@@ -388,6 +485,7 @@ function restoreSubmission(raw: unknown, record: Pick<AssignmentRecord, "max" | 
       if (!attempt.response || !attempt.revisionRequest || !attempt.grades.at(-1)?.released) break;
       priorAttempts.push({
         response: attempt.response,
+        ...(attempt.content ? { content: attempt.content } : {}),
         grades: attempt.grades,
         revisionRequest: attempt.revisionRequest,
       });
@@ -452,6 +550,9 @@ export function restoreAssignments(
     rows.push({
       id: item.id,
       title: item.title.trim().slice(0, 200),
+      ...(typeof item.summary === "string" && item.summary.trim()
+        ? { summary: item.summary.trim().slice(0, 500) }
+        : {}),
       instructions: item.instructions.trim().slice(0, 12000),
       ...(validDate(item.dueDate) ? { dueDate: item.dueDate } : {}),
       revision: item.revision,
