@@ -62,7 +62,7 @@ export const DockedGuidance: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const help = await canvas.findByRole("button", { name: "Help & learning" });
+    const help = await canvas.findByRole("button", { name: "Help & learning" }, { timeout: 10000 });
     await userEvent.click(help);
     const panel = within(await canvas.findByRole("complementary", { name: "Help & learning" }));
     // One owner for full-canvas height: the viewport below the measured product header.
@@ -106,7 +106,7 @@ export const ManualHelpWhenOff: Story = {
   render: () => <Example off />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole("button", { name: "Help & learning" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Help & learning" }, { timeout: 10000 }));
     const panel = within(await canvas.findByRole("complementary", { name: "Help & learning" }));
     await userEvent.click(panel.getByRole("button", { name: "Guidance preferences" }));
     await expect(panel.getByRole("switch", { name: "Suggest training tours" })).not.toBeChecked();

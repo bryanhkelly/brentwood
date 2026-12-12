@@ -29,7 +29,7 @@ The generated inventory from `13f1bf648acf518ce41818c830d62b25761d2006` (run [48
 | workspace/calendar-views.tsx              | 170, 327, 335, 339, 450     | Retain calendar scroll areas, time/day headers and week sections                                                               |
 | workspace/communication-fields.tsx        | 513                         | Retain expandable discussion thread with reply composer and disclosure semantics                                               |
 | workspace/communications-pages.tsx        | 321                         | Retain composer dock                                                                                                           |
-| workspace/context-tray.tsx                | 62, 84                      | Retain drawer header and footer                                                                                                |
+| workspace/drawer.tsx                      | 62, 84                      | Retain drawer header and footer                                                                                                |
 | workspace/conversation-studio.tsx         | 173                         | Retain compose form                                                                                                            |
 | workspace/dashboard-layout.tsx            | 107                         | Retain compact navigation shortcut action                                                                                      |
 | workspace/directory-table.tsx             | 180                         | Retain table container                                                                                                         |

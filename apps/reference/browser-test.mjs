@@ -184,7 +184,7 @@ try {
           await page.getByRole("textbox", { name: "Public class link" }).inputValue(),
           origin + "/#/community/classes/demo-shcu-digital",
         );
-        await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+        await page.getByRole("button", { name: "Close Share class", exact: true }).click();
         await page.setViewportSize({ width: 320, height: 900 });
         await verifySurface("public-shcu-class-mobile", false);
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -207,7 +207,7 @@ try {
         await pinned.getByRole("button", { name: "Share South Hayward Community University", exact: true }).click();
         await page.getByRole("dialog", { name: "Share institution", exact: true }).waitFor();
         assert.match(await page.getByLabel("Public page link").inputValue(), /#\/community\/institutions\/shcu$/);
-        await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+        await page.getByRole("button", { name: "Close Share institution", exact: true }).click();
         await pinned.getByRole("tab", { name: "Faculty", exact: true }).click();
         await page
           .getByRole("tabpanel", { name: "Faculty", exact: true })
@@ -505,7 +505,7 @@ try {
             await unsave.click();
             await first.getByRole("button", { name: "Share class", exact: true }).click();
             await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
-            await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+            await page.getByRole("button", { name: "Close Share class", exact: true }).click();
             const earned = page
               .getByRole("region", { name: "Learning momentum" })
               .locator("[data-credential-navigation=card]");
@@ -595,7 +595,7 @@ try {
             await unsave.click();
             await share.click();
             await page.getByRole("dialog", { name: "Share class", exact: true }).waitFor();
-            await page.getByRole("button", { name: "Close share dialog", exact: true }).click();
+            await page.getByRole("button", { name: "Close Share class", exact: true }).click();
             await verifySurface("learning-discovery-cards");
             const badge = page.getByRole("link", { name: "Budgeting and saving", exact: true });
             await badge.waitFor();
@@ -1345,7 +1345,7 @@ try {
         const classroomUrl = page.url();
         const messageTeacher = page.getByRole("button", { name: "Message Jordan Williams", exact: true });
         await messageTeacher.click();
-        const teacherPanel = page.getByRole("region", { name: "Instructor messages" });
+        const teacherPanel = page.getByRole("region", { name: "Message Jordan Williams", exact: true });
         await teacherPanel.waitFor();
         assert.equal(page.url(), classroomUrl);
         await teacherPanel.getByRole("textbox", { name: "Message" }).fill("Question about the practice activity.");
@@ -1793,7 +1793,7 @@ try {
         await createCourse.getByLabel(/Course code/).fill("WORK-101");
         await createCourse.getByLabel(/Subject/).fill("Workforce");
         await createCourse.getByLabel(/Course title/).fill("Workplace communication");
-        await createCourse.getByRole("button", { name: "Create course" }).click();
+        await createCourse.getByRole("button", { name: "Create course", exact: true }).click();
         await page.getByRole("heading", { name: "Workplace communication", exact: true }).waitFor();
         await page.reload();
         await page.getByRole("heading", { name: "Workplace communication", exact: true }).waitFor();
@@ -2979,7 +2979,7 @@ try {
         await page.reload();
         await page.getByRole("button", { name: "Review submission" }).click();
         await page.getByRole("button", { name: "Submit assessment", exact: true }).click();
-        await page.getByRole("dialog").getByRole("button", { name: "Submit assessment" }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "Submit assessment", exact: true }).click();
         await page.goto(origin + "/#/assessment-scoring/pilot");
         await page.getByLabel("Awarded points (maximum 5)").fill("4");
         await page.getByRole("button", { name: "Record score" }).click();

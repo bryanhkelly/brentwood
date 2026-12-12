@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, type ReactNode, type Ref } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/choice";
-import { Inline, SettingsList, Stack } from "../ui/layout";
+import { Inline, SettingsList, Stack, Surface } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Label } from "../ui/label";
 import { ProductIcon } from "../ui/product-icon";
@@ -11,6 +11,7 @@ import { Typography } from "../ui/typography";
 import { DashboardPanel } from "./dashboard-layout";
 import type { GuideAnnouncement, GuideDefinition, GuidanceLevel, GuidedExperienceState } from "./guided-experience";
 import { RecordList, RecordRow } from "./record-list";
+import { SupplementalPanel } from "./supplemental-panel";
 
 /** Static, nonanimated feature discovery marker; put it inside an existing named control. */
 export function FeatureBeacon({ label = "New feature" }: { label?: string }) {
@@ -62,41 +63,12 @@ export function HelpLauncher({
 
 /** Docked, nonmodal help region. The shell owns its responsive placement. */
 export function GuidancePanel({ id, onClose, children }: { id?: string; onClose: () => void; children: ReactNode }) {
-  const title = useId();
-  const panel = useRef<HTMLElement>(null);
-  useEffect(() => {
-    panel.current?.focus();
-  }, []);
-  useEffect(() => {
-    const element = panel.current;
-    if (!element) return;
-    const escape = (event: KeyboardEvent) => {
-      if (
-        event.key === "Escape" &&
-        !event.defaultPrevented &&
-        !(event.target instanceof Element && event.target.closest("[popover]:popover-open"))
-      ) {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    element.addEventListener("keydown", escape);
-    return () => element.removeEventListener("keydown", escape);
-  }, [onClose]);
   return (
-    <aside ref={panel} tabIndex={-1} id={id} aria-labelledby={title} className="min-w-0 bg-card text-foreground">
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-[var(--space-compact)]">
-        <Typography as="h2" variant="subheading" id={title}>
-          Help &amp; learning
-        </Typography>
-        <Button variant="ghost" size="icon" aria-label="Close help" onClick={onClose}>
-          <ProductIcon name="close" />
-        </Button>
-      </div>
-      <Stack gap="relaxed" className="p-4">
-        {children}
-      </Stack>
-    </aside>
+    <SupplementalPanel as="aside" id={id} title="Help & learning" onClose={onClose} closeLabel="Close help">
+      <Surface padding="standard">
+        <Stack gap="relaxed">{children}</Stack>
+      </Surface>
+    </SupplementalPanel>
   );
 }
 

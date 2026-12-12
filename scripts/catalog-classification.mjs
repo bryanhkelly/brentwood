@@ -84,7 +84,8 @@ const FOUNDATION_MODULES = new Set([
   "workspace/page-section",
   "workspace/checkbox-field",
   "workspace/action-dialog",
-  "workspace/context-tray",
+  "workspace/drawer",
+  "workspace/supplemental-panel",
   "workspace/selection-card",
   "workspace/selection-chip",
   // Internal two-column geometry primitive used by core ContentTabs and pattern layouts.

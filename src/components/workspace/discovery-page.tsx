@@ -5,12 +5,12 @@ import { Inline, Stack } from "../ui/layout";
 import { Modal } from "../ui/modal";
 import { Select } from "../ui/select";
 import { Typography } from "../ui/typography";
+import { ActionFooter } from "./action-footer";
 import { FilterBar } from "./filter-bar";
 import { PageFrame, PageHeader } from "./page-frame";
 import { PageSection } from "./page-section";
 import { QueryState } from "./query-state";
 import { CardCollection } from "./record-layout";
-import { Panel } from "./workspace-panel";
 
 export type DiscoveryFilterOption = {
   value: string;
@@ -161,23 +161,21 @@ export function DiscoveryCollection({
               <Modal
                 open={filtersOpen}
                 onClose={() => setFiltersOpen(false)}
-                label={search.filtersDialogLabel}
+                title={search.filtersDialogLabel}
                 presentation="sheet"
+                footer={
+                  <ActionFooter layout="dialog">
+                    <Button variant="ghost" onClick={search.onClear}>
+                      {search.clearLabel}
+                    </Button>
+                    <Button onClick={() => setFiltersOpen(false)}>{search.showResultsLabel(search.resultCount)}</Button>
+                  </ActionFooter>
+                }
               >
-                <Panel title={search.filtersDialogLabel}>
-                  <Stack>
-                    {filterFields}
-                    {sortField}
-                    <Inline justify="between">
-                      <Button variant="ghost" onClick={search.onClear}>
-                        {search.clearLabel}
-                      </Button>
-                      <Button onClick={() => setFiltersOpen(false)}>
-                        {search.showResultsLabel(search.resultCount)}
-                      </Button>
-                    </Inline>
-                  </Stack>
-                </Panel>
+                <Stack>
+                  {filterFields}
+                  {sortField}
+                </Stack>
               </Modal>
             )}
             <Inline justify="between" align="start">

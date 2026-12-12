@@ -74,8 +74,8 @@ export const Interactive: Story = {
 function InDialog() {
   const [open, setOpen] = useState(true);
   return (
-    <Modal open={open} onClose={() => setOpen(false)} label="Edit cohort">
-      <Stack className="p-6">
+    <Modal open={open} onClose={() => setOpen(false)} title="Edit cohort">
+      <Stack>
         <Popover
           label="Cohort tips"
           trigger={(props) => (

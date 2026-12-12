@@ -17,7 +17,6 @@ import {
   BackNavigation,
   ProductIcon,
   Modal,
-  Surface,
   DashboardPanel,
   ProfileLayout,
   PageSection,
@@ -162,62 +161,49 @@ function SharePublicPage({
     }
   }
   return (
-    <Modal open={open} onClose={onClose} label={heading}>
-      <Surface padding="relaxed">
-        <Stack gap="standard">
-          <Inline justify="between">
-            <Typography as="h2" variant="section">
-              {heading}
-            </Typography>
-            <Button variant="ghost" size="icon" aria-label="Close share dialog" onClick={onClose}>
-              <ProductIcon name="close" />
-            </Button>
-          </Inline>
-          <Typography as="p" tone="muted">
-            {description}
-          </Typography>
-          <Field label={linkLabel}>
-            <Input value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
-          </Field>
-          <Inline>
-            <Button variant="outline" size="sm" onClick={() => void copy()}>
-              Copy link
-            </Button>
-            {typeof navigator.share === "function" && (
-              <Button variant="outline" size="sm" onClick={() => void share()}>
-                Share using device
-              </Button>
-            )}
-            <Link href={"mailto:?subject=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(message)}>
-              Email
-            </Link>
-            <Link href={"sms:?body=" + encodeURIComponent(message)}>Text message</Link>
-          </Inline>
-          <Button variant="outline" size="sm" aria-expanded={showQr} onClick={() => setShowQr(!showQr)}>
-            {showQr ? "Hide QR code" : "Show QR code"}
+    <Modal open={open} onClose={onClose} title={heading} description={description}>
+      <Stack gap="standard">
+        <Field label={linkLabel}>
+          <Input value={url} readOnly onFocus={(event) => event.currentTarget.select()} />
+        </Field>
+        <Inline>
+          <Button variant="outline" size="sm" onClick={() => void copy()}>
+            Copy link
           </Button>
-          {showQr && (
-            <ImagePreview
-              title={qr.title}
-              alt={"Scan to view " + title}
-              state={(() => {
-                const src = publicLinkQrImage(url);
-                return src
-                  ? { kind: "ready" as const, src }
-                  : {
-                      kind: "unavailable" as const,
-                      message: "This URL is too long for the local QR preview. Copy the link instead.",
-                    };
-              })()}
-              caption={qr.caption}
-            />
+          {typeof navigator.share === "function" && (
+            <Button variant="outline" size="sm" onClick={() => void share()}>
+              Share using device
+            </Button>
           )}
-          {children}
-          <Typography as="p" role="status">
-            {status}
-          </Typography>
-        </Stack>
-      </Surface>
+          <Link href={"mailto:?subject=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(message)}>
+            Email
+          </Link>
+          <Link href={"sms:?body=" + encodeURIComponent(message)}>Text message</Link>
+        </Inline>
+        <Button variant="outline" size="sm" aria-expanded={showQr} onClick={() => setShowQr(!showQr)}>
+          {showQr ? "Hide QR code" : "Show QR code"}
+        </Button>
+        {showQr && (
+          <ImagePreview
+            title={qr.title}
+            alt={"Scan to view " + title}
+            state={(() => {
+              const src = publicLinkQrImage(url);
+              return src
+                ? { kind: "ready" as const, src }
+                : {
+                    kind: "unavailable" as const,
+                    message: "This URL is too long for the local QR preview. Copy the link instead.",
+                  };
+            })()}
+            caption={qr.caption}
+          />
+        )}
+        {children}
+        <Typography as="p" role="status">
+          {status}
+        </Typography>
+      </Stack>
     </Modal>
   );
 }

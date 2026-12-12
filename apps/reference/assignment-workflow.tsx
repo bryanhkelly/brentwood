@@ -163,20 +163,8 @@ export function AssignmentDialog({
   children: ReactNode;
 }) {
   return (
-    <Modal open={open} onClose={onClose} label={title}>
-      <Surface padding="relaxed">
-        <Stack>
-          <Inline justify="between">
-            <Typography as="h2" variant="section">
-              {title}
-            </Typography>
-            <Button variant="ghost" size="icon" aria-label={"Close " + title} onClick={onClose}>
-              <ProductIcon name="close" />
-            </Button>
-          </Inline>
-          {children}
-        </Stack>
-      </Surface>
+    <Modal open={open} onClose={onClose} title={title}>
+      <Stack>{children}</Stack>
     </Modal>
   );
 }

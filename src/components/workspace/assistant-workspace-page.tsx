@@ -15,6 +15,7 @@ import { AssistantMessage, type AssistantProposal } from "./assistant-message";
 import { AsyncOperationStatus, type OperationState } from "./action-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
+import { SupplementalPanel } from "./supplemental-panel";
 
 type AssistantExampleProps = {
   title: string;
@@ -297,82 +298,79 @@ function AssistantConversation({
       </Stack>
     </section>
   );
+  const toolbarActions = (
+    <Inline gap="none" wrap={false}>
+      <Tooltip content="New conversation" describe={false}>
+        <Button variant="ghost" size="icon" aria-label="New conversation" onClick={newConversation} disabled={!enabled}>
+          <ProductIcon name="edit" />
+        </Button>
+      </Tooltip>
+      <Tooltip content="Conversation history" describe={false}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Conversation history"
+          aria-expanded={historyOpen}
+          aria-controls={historyOpen ? historyId : undefined}
+          onClick={() => setHistoryOpen(!historyOpen)}
+        >
+          <History aria-hidden="true" />
+        </Button>
+      </Tooltip>
+      <DropdownMenu
+        label="Ask options"
+        iconOnly
+        appearance="ghost"
+        items={[
+          ...(onFind ? [{ id: "find", label: "Find in workspace" }] : []),
+          ...(help ? [{ id: "help", label: "Help & learning" }] : []),
+          ...(enabled && activities ? [{ id: "activities", label: "My activities" }] : []),
+          ...(onOpenPreferences || preferences ? [{ id: "preferences", label: "Ask preferences" }] : []),
+          ...(current
+            ? [{ id: "delete", label: "Delete conversation", destructive: true, separatorBefore: true }]
+            : []),
+        ]}
+        onSelect={(id) => {
+          if (id === "find") onFind?.();
+          if (id === "help") setView("help");
+          if (id === "activities") setView("activities");
+          if (id === "preferences") {
+            if (onOpenPreferences) onOpenPreferences();
+            else setView("preferences");
+          }
+          if (id === "delete") setDeleteOpen(true);
+        }}
+      />
+      {mode === "panel" && onExpand && (
+        <Tooltip content="Open full Ask workspace" describe={false}>
+          <Button variant="ghost" size="icon" aria-label="Open full Ask workspace" onClick={onExpand}>
+            <ProductIcon name="focus" />
+          </Button>
+        </Tooltip>
+      )}
+      {mode === "workspace" && onCollapse && (
+        <Tooltip content="Return to docked Ask" describe={false}>
+          <Button variant="ghost" size="icon" aria-label="Return to docked Ask" onClick={onCollapse}>
+            <ProductIcon name="back" />
+          </Button>
+        </Tooltip>
+      )}
+      {mode === "workspace" && onClose && (
+        <Tooltip content="Close Ask and return to workspace" describe={false}>
+          <Button variant="ghost" size="icon" aria-label="Close Ask" onClick={onClose}>
+            <ProductIcon name="close" />
+          </Button>
+        </Tooltip>
+      )}
+    </Inline>
+  );
   const toolbar = (
     <header className="shrink-0 border-b border-border px-[var(--space-standard)] py-[var(--space-compact)]">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
-        <Typography as={mode === "panel" ? "h2" : "h1"} id={titleId} variant="subheading" tabIndex={-1}>
+        <Typography as="h1" id={titleId} variant="subheading" tabIndex={-1}>
           {title}
         </Typography>
-        <Inline gap="none">
-          <Tooltip content="New conversation" describe={false}>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="New conversation"
-              onClick={newConversation}
-              disabled={!enabled}
-            >
-              <ProductIcon name="edit" />
-            </Button>
-          </Tooltip>
-          <Tooltip content="Conversation history" describe={false}>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Conversation history"
-              aria-expanded={historyOpen}
-              aria-controls={historyOpen ? historyId : undefined}
-              onClick={() => setHistoryOpen(!historyOpen)}
-            >
-              <History aria-hidden="true" />
-            </Button>
-          </Tooltip>
-          <DropdownMenu
-            label="Ask options"
-            iconOnly
-            appearance="ghost"
-            items={[
-              ...(onFind ? [{ id: "find", label: "Find in workspace" }] : []),
-              ...(help ? [{ id: "help", label: "Help & learning" }] : []),
-              ...(enabled && activities ? [{ id: "activities", label: "My activities" }] : []),
-              ...(onOpenPreferences || preferences ? [{ id: "preferences", label: "Ask preferences" }] : []),
-              ...(current
-                ? [{ id: "delete", label: "Delete conversation", destructive: true, separatorBefore: true }]
-                : []),
-            ]}
-            onSelect={(id) => {
-              if (id === "find") onFind?.();
-              if (id === "help") setView("help");
-              if (id === "activities") setView("activities");
-              if (id === "preferences") {
-                if (onOpenPreferences) onOpenPreferences();
-                else setView("preferences");
-              }
-              if (id === "delete") setDeleteOpen(true);
-            }}
-          />
-          {mode === "panel" && onExpand && (
-            <Tooltip content="Open full Ask workspace" describe={false}>
-              <Button variant="ghost" size="icon" aria-label="Open full Ask workspace" onClick={onExpand}>
-                <ProductIcon name="focus" />
-              </Button>
-            </Tooltip>
-          )}
-          {mode === "workspace" && onCollapse && (
-            <Tooltip content="Return to docked Ask" describe={false}>
-              <Button variant="ghost" size="icon" aria-label="Return to docked Ask" onClick={onCollapse}>
-                <ProductIcon name="back" />
-              </Button>
-            </Tooltip>
-          )}
-          {onClose && (
-            <Tooltip content="Close Ask and return to workspace" describe={false}>
-              <Button variant="ghost" size="icon" aria-label="Close Ask" onClick={onClose}>
-                <ProductIcon name="close" />
-              </Button>
-            </Tooltip>
-          )}
-        </Inline>
+        {toolbarActions}
       </div>
       <Typography as="p" variant="caption" tone="muted" className="break-words">
         {context}
@@ -518,7 +516,7 @@ function AssistantConversation({
   );
   const body = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card">
-      {toolbar}
+      {mode === "workspace" && toolbar}
       <div
         className={
           mode === "workspace"
@@ -570,12 +568,18 @@ function AssistantConversation({
   );
   if (mode === "panel") {
     return (
-      <section
-        aria-labelledby={titleId}
-        className="flex h-[75dvh] min-h-80 min-w-0 flex-col xl:h-[var(--workspace-available-height)] xl:min-h-0"
-      >
-        {body}
-      </section>
+      <div className="h-[75dvh] min-h-80 min-w-0 xl:h-[var(--workspace-available-height)] xl:min-h-0">
+        <SupplementalPanel
+          title={title}
+          titleId={titleId}
+          description={context}
+          actions={toolbarActions}
+          onClose={onClose}
+          closeLabel="Close Ask"
+        >
+          {body}
+        </SupplementalPanel>
+      </div>
     );
   }
   return (

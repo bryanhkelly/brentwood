@@ -25,7 +25,7 @@ export const FAMILY_OWNERS = [
   ],
   [/notice|status|announcement-banner|progress|skeleton|guidance-patterns/, "STATUS"],
   [/query-state|operation-feedback|empty-state|action-state|deferred-feature/, "ASYNC-STATES"],
-  [/dialog|context-tray|disclosure|tooltip|popover|modal|toast|menu/, "OVERLAYS"],
+  [/dialog|drawer|supplemental-panel|disclosure|tooltip|popover|modal|toast|menu/, "OVERLAYS"],
   [
     /product-shell|page-navigation|link-navigation|content-tabs|tab-list|workspace-shell|breadcrumbs|ui\/link\./,
     "NAVIGATION",

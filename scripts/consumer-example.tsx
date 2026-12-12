@@ -9,7 +9,7 @@ import {
   PageFrame,
   PageHeader,
   DirectoryTable,
-  ContextTray,
+  Drawer,
   ActionFooter,
   StatusBadge,
   type ProductContextState,
@@ -125,7 +125,7 @@ function App() {
           ) : (
             <p>No scheduled sessions in this example.</p>
           )}
-          <ContextTray title="Edit program" open={!!draft} onClose={() => setDraft(null)}>
+          <Drawer title="Edit program" open={!!draft} onClose={() => setDraft(null)}>
             {draft && (
               <form
                 onSubmit={(e) => {
@@ -149,7 +149,7 @@ function App() {
                 </ActionFooter>
               </form>
             )}
-          </ContextTray>
+          </Drawer>
         </Stack>
       </PageFrame>
     </ProductShell>

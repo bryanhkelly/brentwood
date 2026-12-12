@@ -19,24 +19,24 @@ function migrate(content) {
 }
 
 test("migrates actual imported bindings and JSX without rewriting strings or unrelated properties", () => {
-  const before = `import { ContextTray, type ActionState } from "@becomuna/brentwood";
+  const before = `import { WorkspacePanel, type ActionState } from "@becomuna/brentwood";
 const state: ActionState = { kind: "ready" };
-const object = { ContextTray };
-const label = "ContextTray";
-const result = <ContextTray title={label} />;
-function unrelated(ContextTray: string) { return ContextTray; }
-export { ContextTray };
+const object = { WorkspacePanel };
+const label = "WorkspacePanel";
+const result = <WorkspacePanel title={label} />;
+function unrelated(WorkspacePanel: string) { return WorkspacePanel; }
+export { WorkspacePanel };
 `;
   const result = migrate(before);
   assert.equal(
     result.content,
-    `import { Drawer, type SaveState } from "@becomuna/brentwood";
+    `import { Panel, type SaveState } from "@becomuna/brentwood";
 const state: SaveState = { kind: "ready" };
-const object = { ContextTray: Drawer };
-const label = "ContextTray";
-const result = <Drawer title={label} />;
-function unrelated(ContextTray: string) { return ContextTray; }
-export { Drawer as ContextTray };
+const object = { WorkspacePanel: Panel };
+const label = "WorkspacePanel";
+const result = <Panel title={label} />;
+function unrelated(WorkspacePanel: string) { return WorkspacePanel; }
+export { Panel as WorkspacePanel };
 `,
   );
   assert.equal(migrate(result.content).edits, 0);
@@ -57,7 +57,7 @@ const result = <WorkspacePanel><Identity name={Panel} /></WorkspacePanel>;
 
 test("migrates namespace and direct re-export names while preserving external export names", () => {
   const before = `import * as bw from "@becomuna/brentwood";
-const a = bw.ContextTray;
+const a = bw.WorkspacePanel;
 const b = bw["StatCard"];
 type Props = bw.StatCardProps;
 export { RecordedTime } from "@becomuna/brentwood";
@@ -66,7 +66,7 @@ export { RecordedTime } from "@becomuna/brentwood";
   assert.equal(
     result.content,
     `import * as bw from "@becomuna/brentwood";
-const a = bw.Drawer;
+const a = bw.Panel;
 const b = bw["MetricCard"];
 type Props = bw.MetricCardProps;
 export { Timestamp as RecordedTime } from "@becomuna/brentwood";

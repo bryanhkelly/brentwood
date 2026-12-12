@@ -11,7 +11,7 @@ import {
   type FocusEvent,
   type MouseEvent,
 } from "react";
-import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "../ui/button";
 import { DropdownMenu, type MenuItem } from "../ui/menu";
 import { Avatar } from "./workspace-panel";
@@ -19,6 +19,7 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Tooltip } from "../ui/tooltip";
 import { Modal } from "../ui/modal";
+import { Drawer } from "./drawer";
 import { Popover } from "../ui/popover";
 import { Inline } from "../ui/layout";
 import { Link } from "../ui/link";
@@ -212,8 +213,7 @@ export function ProductContextSwitcher({
   const { strings } = useBrentwood();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const dialogId = useId(),
-    titleId = useId();
+  const dialogId = useId();
   const selected = options.find((option) => option.id === value);
   const matching = options.filter(
     (option) =>
@@ -279,21 +279,8 @@ export function ProductContextSwitcher({
           )}
         </div>
       )}
-      <Modal id={dialogId} open={open} onClose={() => setOpen(false)} label={label} labelledBy={titleId}>
-        <header className="flex items-start justify-between gap-[var(--space-standard)] border-b border-border p-[var(--space-standard)]">
-          <Typography id={titleId} as="h2" variant="section">
-            {label}
-          </Typography>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={"Close " + label.toLowerCase()}
-            onClick={() => setOpen(false)}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        </header>
-        <div className="space-y-[var(--space-standard)] p-[var(--space-standard)]">
+      <Modal id={dialogId} open={open} onClose={() => setOpen(false)} title={label}>
+        <div className="space-y-[var(--space-standard)]">
           {searchable && (
             <Field label={strings.shell.searchContexts}>
               <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -670,38 +657,25 @@ export function ProductShell({
         </nav>
       )}
       {hasNavigation && (
-        <Modal
+        <Drawer
           id={mobileId}
           open={mobileOpen}
           onClose={() => setMobileOpen(false)}
-          label={strings.shell.productNavigation}
-          className="fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none p-0"
+          title={strings.shell.productNavigation}
+          side="start"
+          footer={footer}
         >
-          <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between border-b border-border p-[var(--space-standard)]">
-              <ProductWordmark />
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={strings.shell.closeNavigation}
-                onClick={() => setMobileOpen(false)}
-              >
-                <X aria-hidden="true" />
-              </Button>
-            </div>
-            <ProductNavigation
-              groups={groups}
-              mode={mode}
-              collapsedGroupIds={collapsedGroupIds}
-              onGroupToggle={onGroupToggle}
-              onNavigate={(item, event) => {
-                setMobileOpen(false);
-                onNavigate?.(item, event);
-              }}
-            />
-            {footer && <div className="border-t border-border p-[var(--space-standard)]">{footer}</div>}
-          </div>
-        </Modal>
+          <ProductNavigation
+            groups={groups}
+            mode={mode}
+            collapsedGroupIds={collapsedGroupIds}
+            onGroupToggle={onGroupToggle}
+            onNavigate={(item, event) => {
+              setMobileOpen(false);
+              onNavigate?.(item, event);
+            }}
+          />
+        </Drawer>
       )}
     </div>
   );

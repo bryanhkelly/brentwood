@@ -213,7 +213,7 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         System announcements
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} label="Manage system announcements">
+      <Modal open={open} onClose={() => setOpen(false)} title="Manage system announcements">
         <Stack>
           <Panel title="Publish a system announcement">
             <Form

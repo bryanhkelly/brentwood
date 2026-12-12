@@ -2,7 +2,6 @@ import { useId, useRef, type FormEvent, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { ActionFooter } from "./action-footer";
-import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/provider";
 
 export function ActionDialog({
@@ -33,8 +32,7 @@ export function ActionDialog({
 }) {
   const { strings } = useBrentwood();
   const cancel = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
-  const descriptionId = useId();
+  const formId = useId();
   // Guard reentrant submission within the current event turn. The owner controls pending for async commands.
   const submitted = useRef(false);
   function confirm(event: FormEvent<HTMLFormElement>) {
@@ -52,33 +50,20 @@ export function ActionDialog({
   return (
     <Modal
       open={open}
-      label={title}
-      labelledBy={titleId}
-      describedBy={descriptionId}
+      title={title}
+      description={description}
       busy={pending}
-      className="max-w-lg p-6"
       initialFocus={cancel}
       dismissOnBackdrop={false}
       dismissible={!pending}
       onClose={onClose}
-    >
-      <form onSubmit={confirm}>
-        <Typography as="h2" id={titleId} variant="section">
-          {title}
-        </Typography>
-        <div id={descriptionId} className="mt-3 text-sm text-muted-foreground">
-          {description}
-        </div>
-        {children && (
-          <fieldset disabled={pending} className="mt-4 min-w-0 space-y-3">
-            {children}
-          </fieldset>
-        )}
+      footer={
         <ActionFooter layout="dialog">
           <Button ref={cancel} type="button" variant="outline" disabled={pending} onClick={onClose}>
             {strings.common.cancel}
           </Button>
           <Button
+            form={formId}
             type="submit"
             variant={destructive ? "destructive" : "default"}
             loading={pending}
@@ -88,6 +73,14 @@ export function ActionDialog({
             {confirmLabel}
           </Button>
         </ActionFooter>
+      }
+    >
+      <form id={formId} onSubmit={confirm}>
+        {children && (
+          <fieldset disabled={pending} className="min-w-0 space-y-3">
+            {children}
+          </fieldset>
+        )}
       </form>
     </Modal>
   );

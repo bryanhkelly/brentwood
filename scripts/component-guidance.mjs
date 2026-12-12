@@ -16,7 +16,7 @@ const groups = [
     "Associate labels, errors and hints; expose required, disabled and read-only states; preserve keyboard and touch access.",
   ],
   [
-    "ui/tooltip ui/popover ui/menu ui/modal workspace/context-tray workspace/action-dialog workspace/guided-experience workspace/guidance-patterns ui/unsaved-changes",
+    "ui/tooltip ui/popover ui/menu ui/modal workspace/drawer workspace/supplemental-panel workspace/action-dialog workspace/guided-experience workspace/guidance-patterns ui/unsaved-changes",
     "Overlays",
     "Expose supplemental information or focused actions.",
     "Replacing the owning page, a business workflow, or an unrelated overlay pattern.",
@@ -160,6 +160,10 @@ const specific = {
     "SelectionCard, Field, Textarea",
   ],
   Drawer: ["Open a contextual side panel for record inspection or editing.", "Modal, ActionDialog"],
+  SupplementalPanel: [
+    "Dock nonmodal guidance or supporting context beside the primary workspace.",
+    "Modal, Drawer, GuidancePanel",
+  ],
   Avatar: ["Display a decorative identity mark beside a person's visible name.", "ProductIcon"],
   Panel: ["Compose a general titled content section.", "DashboardPanel, Surface"],
   DashboardPanel: ["Compose a dashboard-specific titled section with compact spacing.", "Panel, Surface"],

@@ -3,7 +3,7 @@ import { Grid, Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ContentTabs } from "./content-tabs";
 import { DirectoryTable, type DirectoryRowAction } from "./directory-table";
-import { Drawer } from "./context-tray";
+import { Drawer } from "./drawer";
 import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { OperationalMetricCard } from "./metric-card-layout";

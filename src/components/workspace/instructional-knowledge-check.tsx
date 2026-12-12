@@ -138,7 +138,7 @@ export function InstructionalKnowledgeCheck({
           data-checkpoint-origin={active.timecodeOrigin}
         >
           {active.presentation === "overlay" ? (
-            <Modal open label={active.title} onClose={() => resume(active.id)}>
+            <Modal open title={active.title} onClose={() => resume(active.id)}>
               {checkpoint}
             </Modal>
           ) : (

@@ -250,6 +250,14 @@ export const COMPONENT_USAGE = {
     avoid: "Long forms; information that could be shown inline; editing a record beside its list.",
     instead: [["Popover", "the content is small and non-blocking"]],
   },
+  SupplementalPanel: {
+    use: "Nonmodal guidance, assistant context or supporting information beside the primary workspace.",
+    avoid: "Blocking decisions; record editing that needs a modal drawer; permanent page navigation.",
+    instead: [
+      ["Modal", "the task must block the underlying workspace"],
+      ["Drawer", "the task needs modal side-panel editing"],
+    ],
+  },
   // Status and feedback
   Notice: {
     use: "An inline informational, success, warning or error message about a region or operation.",

@@ -44,14 +44,13 @@ export function UnsavedChangesDialog({
   const { strings } = useCoreBrentwood();
   const title = titleProp ?? strings.discardChangesTitle;
   return (
-    <Modal open={open} onClose={onStay} label={title} dismissible>
-      <div className="max-w-lg space-y-4 p-6">
-        <Typography as="h2" variant="section">
-          {title}
-        </Typography>
-        <Typography as="p" tone="muted">
-          {description ?? strings.discardChangesDescription}
-        </Typography>
+    <Modal
+      open={open}
+      onClose={onStay}
+      title={title}
+      description={description ?? strings.discardChangesDescription}
+      dismissible
+      footer={
         <div className="flex flex-wrap justify-end gap-[var(--space-compact)]">
           <Button type="button" variant="outline" onClick={onStay}>
             {strings.stayOnPage}
@@ -60,7 +59,7 @@ export function UnsavedChangesDialog({
             {strings.discardChanges}
           </Button>
         </div>
-      </div>
-    </Modal>
+      }
+    />
   );
 }

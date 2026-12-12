@@ -29,8 +29,8 @@ function NestedExample({ pending = false }: { pending?: boolean }) {
   return (
     <>
       <Button onClick={() => setSharing(true)}>Share preview</Button>
-      <Modal open={sharing} onClose={() => setSharing(false)} label="Sharing">
-        <div className="space-y-3 p-5">
+      <Modal open={sharing} onClose={() => setSharing(false)} title="Sharing">
+        <div className="space-y-3">
           <Button onClick={() => setConfirming(true)}>Revoke preview</Button>
           <Button variant="outline" onClick={() => setSharing(false)}>
             Close sharing
@@ -62,7 +62,7 @@ export const NestedConfirmation: Story = {
     const sharing = within(canvas.getByRole("dialog", { name: "Sharing" }));
     const revoke = sharing.getByRole("button", { name: "Revoke preview" });
     await userEvent.click(revoke);
-    const parent = canvasElement.querySelector<HTMLDialogElement>('dialog[aria-label="Sharing"]')!;
+    const parent = canvasElement.querySelector<HTMLDialogElement>("dialog[data-v7-modal-covered]")!;
     await expect(parent).toHaveAttribute("open");
     await expect(parent).not.toBeVisible();
     let dialog = within(canvas.getByRole("dialog", { name: "Revoke preview" }));

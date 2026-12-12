@@ -6,7 +6,6 @@ import {
   Inline,
   Input,
   Modal,
-  Surface,
   BackNavigation,
   ActionFooter,
   SelectionCard,
@@ -122,35 +121,37 @@ export function LearningPreferenceRegistration({
       <Button aria-haspopup="dialog" onClick={() => setEditing(true)}>
         Continue to registration
       </Button>
-      <Modal open={editing} onClose={() => setEditing(false)} label="Make learning personal" dismissOnBackdrop={false}>
-        <Surface padding="relaxed">
-          <Stack gap="relaxed">
-            <Inline>
-              <BackNavigation onBack={() => setEditing(false)} />
-            </Inline>
-            <Typography as="h2" variant="section">
-              Make learning personal
-            </Typography>
-            <GuidedSetupProgress
-              steps={[
-                { id: "class", title: "Class details", status: "complete" },
-                { id: "preferences", title: "Your interests (optional)", status: "current" },
-              ]}
-            />
-            <LearningPreferenceFields value={draft} onChange={setDraft} />
-            <ActionFooter layout="dialog">
-              <Button
-                variant="outline"
-                onClick={() => onRegister({ ...learningPreferenceDraft(profile, legacy), preferenceSetup: "skipped" })}
-              >
-                Skip and register
-              </Button>
-              <Button onClick={() => onRegister({ ...draft, preferenceSetup: "completed" })}>
-                Save preferences and register
-              </Button>
-            </ActionFooter>
-          </Stack>
-        </Surface>
+      <Modal
+        open={editing}
+        onClose={() => setEditing(false)}
+        title="Make learning personal"
+        dismissOnBackdrop={false}
+        footer={
+          <ActionFooter layout="dialog">
+            <Button
+              variant="outline"
+              onClick={() => onRegister({ ...learningPreferenceDraft(profile, legacy), preferenceSetup: "skipped" })}
+            >
+              Skip and register
+            </Button>
+            <Button onClick={() => onRegister({ ...draft, preferenceSetup: "completed" })}>
+              Save preferences and register
+            </Button>
+          </ActionFooter>
+        }
+      >
+        <Stack gap="relaxed">
+          <Inline>
+            <BackNavigation onBack={() => setEditing(false)} />
+          </Inline>
+          <GuidedSetupProgress
+            steps={[
+              { id: "class", title: "Class details", status: "complete" },
+              { id: "preferences", title: "Your interests (optional)", status: "current" },
+            ]}
+          />
+          <LearningPreferenceFields value={draft} onChange={setDraft} />
+        </Stack>
       </Modal>
     </>
   );

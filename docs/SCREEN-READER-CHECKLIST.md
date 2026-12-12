@@ -18,6 +18,8 @@ Pairings: **NVDA + Firefox** and **JAWS + Chrome** on Windows, **VoiceOver + Saf
 | ProgressBar and Spinner (Core controls / Progress)         | Name and percent; indeterminate read as busy, not 0%                                                               | not run        | not run       | not run            |
 | ToastRegion (Enterprise interactions / Toast live regions) | Danger toasts interrupt; others wait; each read once                                                               | not run        | not run       | not run            |
 | Drawer (Context tray / Sides, description and footer)      | Dialog name and description on open; focus contained; returns on close                                             | not run        | not run       | not run            |
+| Modal / long content and mobile sheet                      | Visible name and description; keyboard-accessible scroll body; persistent actions; Escape and focus return         | not run        | not run       | not run            |
+| SupplementalPanel / shared chrome and dismissal            | Region name and description; action names; nonmodal Escape and close behavior                                      | not run        | not run       | not run            |
 | FormErrorSummary (Enterprise interactions / Feedback)      | Summary heading read on submit; links move to fields                                                               | not run        | not run       | not run            |
 | ProductShell (Product shell / Visual review)               | Skip link first; landmarks named; current page announced                                                           | not run        | not run       | not run            |
 

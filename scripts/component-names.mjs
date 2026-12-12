@@ -4,7 +4,6 @@ export const LEGACY_NAMES = Object.freeze({
   ActionStateIndicator: "SaveStatus",
   CalendarMonthGrid: "MonthCalendar",
   CalendarWeekGrid: "WeekCalendar",
-  ContextTray: "Drawer",
   DashboardResume: "DashboardResumeActivity",
   DashboardResumeItem: "DashboardResumeActivityItem",
   formatRecordedTime: "formatTimestamp",
@@ -43,7 +42,11 @@ export function categoryOf(modulePath, name) {
     )
   )
     return "Navigation";
-  if (/^(Modal|Drawer|Popover|HelpPopover|ActionDialog|GuidedExperience|UnsavedChangesDialog)$/.test(canonical))
+  if (
+    /^(Modal|Drawer|Popover|HelpPopover|ActionDialog|GuidedExperience|UnsavedChangesDialog|SupplementalPanel)$/.test(
+      canonical,
+    )
+  )
     return "Overlays";
   if (
     /^(Notice|StatusBadge|EmptyState|QueryState|ProgressBar|Spinner|ToastRegion|SaveStatus|SaveButton)$/.test(canonical)

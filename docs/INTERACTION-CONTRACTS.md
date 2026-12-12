@@ -28,6 +28,14 @@ These conventions apply to the fixed Becomuna product interface, not partner web
 
 Static boundaries reject removed QueryState and DirectoryTable props, EmptyState/Skeleton `className`, and pulse placeholders outside the canonical Skeleton. The checks are regression guards, not proof that a consumer selected the correct semantic state; stories and actual browser transitions provide that evidence.
 
+## Overlay and contextual-panel anatomy
+
+`Modal`, `Drawer`, `Popover`, menus, tooltips and listboxes have distinct semantics; do not interchange their roles. The internal modal frame is the only owner of native `<dialog>` markup, modality, the nested-modal stack, focus containment and focus restoration. `Modal` and `Drawer` require a visible `title`; optional `description` is programmatically linked. They own the close control, scrollable body and optional `footer`. Consumers supply workflow content and actions, not `className`, external heading ids or replacement header geometry. `ActionDialog` and `UnsavedChangesDialog` compose this same anatomy.
+
+`Drawer` supports logical `side`, `size`, pending dismissal and an optional footer. Mobile navigation uses it rather than constructing another side panel. `Modal` supports the named `sheet` presentation for small-screen filters; do not add consumer-specific dimensions.
+
+`SupplementalPanel` is the shared nonmodal chrome for Ask, guidance and instructor messaging in the `ProductShell` dock. It owns the accessible region name, title, description, actions, optional close, initial focus and Escape handling. ProductShell alone owns dock placement and responsive transformation. Preserve a stable mounted dock target and do not add local panel headers or presentation overrides.
+
 ## Guided experiences
 
 Use `GuidedExperience` for optional product tours and feature introductions. It is a controlled presentation pattern, not a workflow engine or business authorization boundary. The owning application supplies a stable guide ID, revision, ordered steps, announcement ID and user-specific state.

@@ -296,6 +296,30 @@
       "replacement": "Use the required state discriminated union; QueryViewState and RetainedQueryState are public types.",
       "source": "ASYNC-STATES",
       "downstreamMigration": "Required when the package pin is promoted: migrate QueryStateProps consumers to the new state union. The approved production pin remains unchanged."
+    },
+    {
+      "export": "ContextTray",
+      "finding": "missing",
+      "change": "Removed the ContextTray implementation and public export as part of the canonical overlay migration.",
+      "replacement": "Drawer for modal side-panel work; SupplementalPanel for nonmodal docked context.",
+      "source": "OVERLAYS local candidate, 2026-12-11",
+      "downstreamMigration": "Current becomuna apps/web GitHub code search found no ContextTray consumers. The approved production package pin is unchanged; integrated migration remains an owner acceptance gate."
+    },
+    {
+      "export": "ContextTray",
+      "finding": "incompatible",
+      "change": "The declaration is unresolved because the ContextTray export was removed; the compatibility checker reports this alongside the missing export.",
+      "replacement": "Drawer for modal side-panel work; SupplementalPanel for nonmodal docked context.",
+      "source": "OVERLAYS local candidate, 2026-12-11",
+      "downstreamMigration": "Current becomuna apps/web GitHub code search found no ContextTray consumers. The approved production package pin is unchanged; integrated migration remains an owner acceptance gate."
+    },
+    {
+      "export": "Modal",
+      "finding": "incompatible",
+      "change": "Removed label, className, labelledBy and describedBy. Modal now requires a visible title and owns structured description, footer, focus and dismissal anatomy.",
+      "replacement": "Use Modal title, description and footer; use Drawer for modal side-panel work or SupplementalPanel for nonmodal context.",
+      "source": "OVERLAYS local candidate, 2026-12-11",
+      "downstreamMigration": "Current becomuna apps/web GitHub code search found no Modal consumers. The approved production package pin is unchanged; integrated migration remains an owner acceptance gate."
     }
   ]
 }

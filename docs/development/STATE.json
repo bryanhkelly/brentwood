@@ -103,11 +103,13 @@
     },
     {
       "id": "OVERLAYS",
-      "status": "queued",
+      "status": "in-progress",
       "title": "Panels, drawers, dialogs and overlays",
       "dependsOn": ["PHYSICAL-LAYOUT", "ACTIONS"],
       "spec": "work/OVERLAYS.md",
-      "intake": "intake/overlays/README.md"
+      "intake": "intake/overlays/README.md",
+      "owner": "overlay architecture",
+      "note": "Implementation candidate; independent exact-revision review and integration-owner acceptance remain."
     },
     {
       "id": "SEARCH-FILTERS",

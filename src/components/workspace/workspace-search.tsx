@@ -68,11 +68,8 @@ export function WorkspaceSearchDialog({
     if (next) setActive({ query, key: next.identity });
   }
   return (
-    <Modal open={open} onClose={onClose} label={label} initialFocus={input}>
-      <Stack className="p-[var(--space-standard)]">
-        <Typography as="h2" variant="subheading">
-          {label}
-        </Typography>
+    <Modal open={open} onClose={onClose} title={label} initialFocus={input}>
+      <Stack>
         <Inline wrap={false}>
           <Search aria-hidden="true" className="size-5 shrink-0" />
           <Input
@@ -101,9 +98,6 @@ export function WorkspaceSearchDialog({
               }
             }}
           />
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {strings.close}
-          </Button>
         </Inline>
         {error && (
           <Notice tone="attention">

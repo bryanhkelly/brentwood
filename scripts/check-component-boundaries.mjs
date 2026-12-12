@@ -9,6 +9,7 @@ import { checkSectionPractices, SECTION_PRACTICE_GAPS } from "./section-practice
 import { checkDiscoveryPractices } from "./discovery-boundaries.mjs";
 import { checkQuestionnaireDelegates, checkQuestionnairePractices } from "./questionnaire-boundaries.mjs";
 import { checkAsyncStateProps } from "./async-state-boundaries.mjs";
+import { checkOverlayOwners, checkOverlayPractices } from "./overlay-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -174,6 +175,7 @@ for (const base of [root, referenceRoot]) {
     checkQuestionnaireDelegates(file, text, addViolation);
     checkCardProps(source, file, addViolation, (candidate) => cardCandidates.push(candidate));
     checkHeaderProps(source, file, addViolation);
+    checkOverlayPractices(source, file, addViolation);
     if (!/\.stories\.tsx$/.test(file))
       checkFormPractices(source, file, addViolation, (gap) =>
         formGapCounts.set(gap, (formGapCounts.get(gap) ?? 0) + 1),
@@ -267,6 +269,13 @@ for (const base of [root, referenceRoot]) {
     checkDiscoveryPractices(source, file, addViolation);
   }
 }
+checkOverlayOwners((file) => readFileSync(file, "utf8"), addViolation);
+const consumerExample = "scripts/consumer-example.tsx";
+checkOverlayPractices(
+  ts.createSourceFile(consumerExample, readFileSync(consumerExample, "utf8"), ts.ScriptTarget.Latest, true),
+  consumerExample,
+  addViolation,
+);
 for (const [entryLayer, name] of Object.entries(entryPoints)) {
   const entry = "entries/" + name + ".ts";
   const text = readFileSync(path.join(root, entry), "utf8");
