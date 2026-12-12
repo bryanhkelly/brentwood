@@ -248,6 +248,27 @@ test("audit recovers computed classes and inspects statically known spread props
   assert.equal(values("unresolved-class-expression").length, 1);
 });
 
+test("audit resolves finite variant maps without hiding external or missing values", () => {
+  const fixture = `
+    const appearances = {
+      neutral: { surface: "p-4", ink: "font-bold" },
+      danger: { surface: "p-[var(--space-standard)]", ink: "text-destructive" },
+    };
+    const view = <>
+      <div className={cn("p-2", appearances.neutral.surface)} />
+      <span className={appearances["neutral"].ink} />
+      <Typography className={appearances[external].surface} />
+      <div className={appearances.missing} />
+      <div className={external.neutral} />
+    </>;
+  `;
+  const findings = auditFoundationSource(fixture);
+  const values = (kind) => findings.filter((finding) => finding.kind === kind).map((finding) => finding.value);
+  assert.deepEqual(values("spacing-candidate"), ["p-2", "p-4", "p-4"]);
+  assert.deepEqual(values("native-text-candidate"), ["font-bold"]);
+  assert.deepEqual(values("unresolved-class-expression"), ["{appearances.missing}", "{external.neutral}"]);
+});
+
 test("audit does not resolve shadowed aliases and recognizes inline shorthand properties", () => {
   const fixture = `
     const classes = "font-bold";

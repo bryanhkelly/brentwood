@@ -409,8 +409,8 @@ try{
       }finally{await page.emulateMedia({media:"screen"});}
     }
     if(item.id==="confirmation"){
-      await page.locator('dialog[aria-label="Sharing"][data-v7-modal-covered]').waitFor({state:"hidden"});
-      const covered=page.locator('dialog[aria-label="Sharing"][data-v7-modal-covered][open]');
+      await page.locator('dialog[data-v7-modal-covered]').waitFor({state:"hidden"});
+      const covered=page.locator('dialog[data-v7-modal-covered][open]');
       if(await covered.count()!==1)throw Error("Expected mounted covered parent dialog");
     }
 

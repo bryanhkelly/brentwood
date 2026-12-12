@@ -151,7 +151,7 @@ export function WorkspaceSearchDialog({
                     variant="caption"
                     weight="strong"
                     tone="muted"
-                    className="px-[var(--space-compact)] py-1"
+                    className="px-[var(--space-compact)] py-[var(--space-compact)]"
                   >
                     {group.label}
                   </Typography>

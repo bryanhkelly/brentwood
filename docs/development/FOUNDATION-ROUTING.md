@@ -16,23 +16,21 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | Owner                | Routed for migration | Legitimate (recorded reason) |
 | -------------------- | -------------------- | ---------------------------- |
 | ACTIONS              | 5                    | 4                            |
-| CALENDAR             | 26                   | 0                            |
-| CARD-CLOSURE         | 25                   | 0                            |
+| CALENDAR             | 25                   | 0                            |
+| CARD-CLOSURE         | 24                   | 0                            |
 | COMMUNICATIONS       | 49                   | 0                            |
-| DISCOVERY            | 1                    | 0                            |
 | ENFORCEMENT          | 248                  | 0                            |
 | FORMS                | 22                   | 17                           |
 | FOUNDATIONS          | 0                    | 4                            |
 | HEADERS              | 21                   | 0                            |
-| INTELLIGENCE         | 126                  | 0                            |
+| INTELLIGENCE         | 125                  | 0                            |
 | LISTS-TABLES         | 26                   | 5                            |
 | MEDIA                | 40                   | 0                            |
-| NAVIGATION           | 36                   | 1                            |
+| NAVIGATION           | 38                   | 1                            |
 | OVERLAYS             | 9                    | 27                           |
 | PAGE-TEMPLATES       | 0                    | 5                            |
 | PHYSICAL-LAYOUT      | 36                   | 0                            |
-| QUESTIONNAIRE        | 6                    | 0                            |
 | REFERENCE-ACCEPTANCE | 9                    | 7                            |
-| STATUS               | 7                    | 2                            |
+| STATUS               | 0                    | 8                            |
 
 <!-- foundation-routing:end -->

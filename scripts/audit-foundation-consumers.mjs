@@ -55,6 +55,43 @@ function unwrap(node) {
   return node;
 }
 
+function objectPropertyValues(node, key, bindings, seen) {
+  node = unwrap(node);
+  if (!node) return { nodes: [], unresolved: true };
+  if (ts.isIdentifier(node)) {
+    const candidates = bindings.get(node.text) ?? [];
+    if (candidates.length !== 1 || seen.has(node.text)) return { nodes: [], unresolved: true };
+    return objectPropertyValues(candidates[0], key, bindings, new Set([...seen, node.text]));
+  }
+  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+    const parentKey = ts.isPropertyAccessExpression(node)
+      ? node.name.text
+      : node.argumentExpression && ts.isStringLiteralLike(unwrap(node.argumentExpression))
+        ? unwrap(node.argumentExpression).text
+        : undefined;
+    const parents = objectPropertyValues(node.expression, parentKey, bindings, seen);
+    const selected = parents.nodes.map((parent) => objectPropertyValues(parent, key, bindings, seen));
+    return {
+      nodes: selected.flatMap((item) => item.nodes),
+      unresolved: parents.unresolved || selected.some((item) => item.unresolved),
+    };
+  }
+  if (!ts.isObjectLiteralExpression(node)) return { nodes: [], unresolved: true };
+  const properties = node.properties;
+  if (
+    properties.some(
+      (property) =>
+        !ts.isPropertyAssignment(property) ||
+        ts.isComputedPropertyName(property.name) ||
+        (!ts.isIdentifier(property.name) && !ts.isStringLiteralLike(property.name)),
+    )
+  ) {
+    return { nodes: [], unresolved: true };
+  }
+  const selected = key ? properties.filter((property) => property.name.text === key) : properties;
+  return { nodes: selected.map((property) => property.initializer), unresolved: selected.length === 0 };
+}
+
 // Enumerate possible class values, not condition operands. Never execute source or assume
 // a computed expression is harmless. Ambiguous and external bindings remain unresolved.
 function classValues(node, bindings, seen = new Set()) {
@@ -99,6 +136,19 @@ function classValues(node, bindings, seen = new Set()) {
           : { values: [], unresolved: true },
       ),
     );
+  }
+  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+    const key = ts.isPropertyAccessExpression(node)
+      ? node.name.text
+      : node.argumentExpression && ts.isStringLiteralLike(unwrap(node.argumentExpression))
+        ? unwrap(node.argumentExpression).text
+        : undefined;
+    const selected = objectPropertyValues(node.expression, key, bindings, seen);
+    const resolved = selected.nodes.map((property) => classValues(property, bindings, seen));
+    return {
+      values: resolved.flatMap((item) => item.values),
+      unresolved: selected.unresolved || resolved.some((item) => item.unresolved),
+    };
   }
   if (ts.isIdentifier(node)) {
     if (node.text === "undefined") return { values: [], unresolved: false };

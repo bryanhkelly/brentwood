@@ -89,6 +89,31 @@ export const DISPOSITION_RULES = [
     "Inline-start padding of a list-decimal ordered list reserves the marker column for its numbers; it is list anatomy, not a spacing role.",
   ],
   [
+    "canonical-status-palette",
+    "legitimate",
+    (f) =>
+      f.kind === "unresolved-class-expression" &&
+      ((/ui\/announcement-banner\.tsx$/.test(f.file) && /appearance\.(?:surface|ink)/.test(f.value)) ||
+        (/workspace\/notice\.tsx$/.test(f.file) && /standardIconClass/.test(f.value))),
+    () => "STATUS",
+    "The only variable classes come from the typed StatusTone map in status-appearance.ts; callers select a semantic tone, not arbitrary presentation. Cross-module map values require independent visual review.",
+  ],
+  [
+    "notice-control-alignment",
+    "legitimate",
+    (f) =>
+      f.kind === "spacing-candidate" && /workspace\/notice\.tsx$/.test(f.file) && ["mt-1", "-my-1"].includes(f.value),
+    () => "STATUS",
+    "The status icon's optical top alignment and the dismiss control's equal negative block margins center the full-size hit target within the first line; these are component anatomy, not layout spacing roles.",
+  ],
+  [
+    "tour-progress-track-geometry",
+    "legitimate",
+    (f) => f.kind === "spacing-candidate" && /guidance-patterns\.tsx$/.test(f.file) && f.value === "gap-1",
+    () => "STATUS",
+    "TourProgress uses a 0.25rem separation between adjacent progress-track segments; this is the track's visual anatomy, not a layout spacing role.",
+  ],
+  [
     "control-internal-geometry",
     "legitimate",
     (f) => f.kind === "spacing-candidate" && /^src\/components\/ui\//.test(f.file),

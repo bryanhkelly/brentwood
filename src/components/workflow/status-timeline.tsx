@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { cn } from "../../lib/utils";
 import { StatusBadge, type StatusTone } from "../workspace/workspace-panel";
 import { Timestamp } from "./recorded-time";
 import { useBrentwood } from "../ui/provider";
 import { RecordList, RecordRow } from "../workspace/record-list";
+import { Typography } from "../ui/typography";
 
 /** Presentation-only history of events from an authoritative, authorized reader.
  * No lifecycle inference, ordering, permission checks, or data fetching happens here.
@@ -36,9 +36,9 @@ export function StatusTimeline({
   const label = labelProp ?? strings.workflow.statusHistory;
   if (!entries.length)
     return (
-      <p role="status" className={cn("text-sm text-muted-foreground", className)}>
+      <Typography as="p" variant="caption" tone="muted" role="status" className={className}>
         {emptyMessage}
-      </p>
+      </Typography>
     );
   return (
     <div className={className}>

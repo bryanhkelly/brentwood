@@ -27,7 +27,7 @@ export function RubricScoreFields({
   const { strings } = useBrentwood();
   return (
     <fieldset disabled={disabled} className="min-w-0">
-      <legend className="mb-3">
+      <legend className="mb-[var(--space-standard)]">
         <Typography variant="subheading">{strings.education.rubric}</Typography>
       </legend>
       <Stack gap="standard">
