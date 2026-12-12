@@ -2,7 +2,7 @@
 
 QUESTIONNAIRE implementation. Status: candidate, not closed. Independent visual/API review and integration-owner acceptance remain required against the exact integrated revision.
 
-Source revision: `3e66f5bec5ceafc02210439c5595553dca018e08`. Implementation revision: recorded in the docs-only verification follow-up.
+Source revision: `3e66f5bec5ceafc02210439c5595553dca018e08`. Implementation revision: `d429f58f81fd00c7b6014b08eb34d21a51902791`.
 
 ## Canonical architecture
 
