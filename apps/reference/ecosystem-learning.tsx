@@ -3,14 +3,13 @@ import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import {
   Button,
   ClassRegistrationPage,
-  Field,
   Inline,
   Link,
   Notice,
   LearnerClassPage,
   RecordAttribution,
   NotFoundPage,
-  Select,
+  Questionnaire,
   Stack,
   Typography,
 } from "@becomuna/brentwood";
@@ -190,6 +189,7 @@ export function DemoOfferingClass({
   const [tab, setTab] = useState("overview");
   const [answer, setAnswer] = useState("");
   const [attempted, setAttempted] = useState(false);
+  const [assessmentSubmitted, setAssessmentSubmitted] = useState(false);
   if (!offering || !completed || !selected) {
     return (
       <NotFoundPage
@@ -356,31 +356,54 @@ export function DemoOfferingClass({
                 {nextLearning}
                 {id === "demo-leadership" && selected === "Knowledge review" && (
                   <>
-                    <Field label="Knowledge assessment: How should leaders evaluate community learning needs?">
-                      <Select value={answer} onChange={(event) => setAnswer(event.target.value)}>
-                        <option value="">Choose an answer</option>
-                        <option value="assume">Assume every community has identical needs</option>
-                        <option value="listen">Listen to participants and evaluate evidence</option>
-                      </Select>
-                    </Field>
-                    <Button
-                      disabled={!answer || state.leadershipAssessmentPassed}
-                      onClick={() => {
-                        setAttempted(true);
+                    <Questionnaire
+                      title="Leadership knowledge assessment"
+                      experience="assessment"
+                      delivery="single-page"
+                      questions={[
+                        {
+                          id: "leadership-community-needs",
+                          title: "How should leaders evaluate community learning needs?",
+                          required: true,
+                          response: {
+                            kind: "single-choice",
+                            options: [
+                              { id: "assume", label: "Assume every community has identical needs" },
+                              { id: "listen", label: "Listen to participants and evaluate evidence" },
+                            ],
+                          },
+                        },
+                      ]}
+                      responses={{ "leadership-community-needs": answer }}
+                      onResponseChange={(_, value) => {
+                        setAnswer(typeof value === "string" ? value : "");
+                        setAssessmentSubmitted(false);
+                      }}
+                      errors={answer ? {} : { "leadership-community-needs": "Choose an answer before submitting." }}
+                      review={attempted || state.leadershipAssessmentPassed}
+                      onReviewChange={(next) => {
+                        setAttempted(next);
+                        if (!next) setAssessmentSubmitted(false);
+                      }}
+                      submitted={state.leadershipAssessmentPassed}
+                      submitLabel="Submit knowledge assessment"
+                      onSubmit={() => {
+                        setAssessmentSubmitted(true);
                         if (answer === "listen") update({ ...state, leadershipAssessmentPassed: true });
                       }}
-                    >
-                      Submit knowledge assessment
-                    </Button>
-                    {state.leadershipAssessmentPassed ? (
-                      <Typography as="p" role="status">
-                        Knowledge assessment passed.
-                      </Typography>
-                    ) : attempted ? (
-                      <Typography as="p" role="status">
-                        Review the material and try again.
-                      </Typography>
-                    ) : null}
+                      actions={
+                        assessmentSubmitted && !state.leadershipAssessmentPassed ? (
+                          <Typography as="p" role="status">
+                            Review the material and try again.
+                          </Typography>
+                        ) : undefined
+                      }
+                      completion={
+                        <Typography as="p" role="status">
+                          Knowledge assessment passed.
+                        </Typography>
+                      }
+                    />
                   </>
                 )}
                 {id === "demo-secondary" && (

@@ -31,6 +31,7 @@ const DOMAIN_MODULES = new Set([
   "workspace/facilitated-learning",
   "workspace/rubric-score-fields",
   "workspace/instructional-media",
+  "workspace/instructional-knowledge-check",
   "workspace/learner-class-page",
   "workspace/staff-instruction-pages",
 ]);

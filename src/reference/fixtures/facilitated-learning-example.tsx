@@ -14,7 +14,7 @@ import {
   ClassroomPromptResponse,
   type ClassroomPromptDraft,
   type ClassroomPromptState,
-  type AssessmentResponse,
+  type QuestionResponseValue,
   type PairingOffer,
   type ClassroomConnectionState,
   type PairingCommandState,
@@ -128,7 +128,7 @@ export function Prompt() {
   const [state, setState] = useState<ClassroomPromptState>({ kind: "waiting", detail: "Waiting for the facilitator." });
   const [release, setRelease] = useState<PairingCommandState>({ kind: "idle" }),
     [response, setResponse] = useState<PairingCommandState>({ kind: "idle" });
-  const [answer, setAnswer] = useState<AssessmentResponse>("");
+  const [answer, setAnswer] = useState<QuestionResponseValue>("");
   return (
     <Stack>
       <ClassroomPromptComposer
@@ -145,12 +145,14 @@ export function Prompt() {
             kind: "open",
             question: {
               id: "example",
-              prompt: draft.prompt,
-              kind: "single",
-              options: [
-                { id: "yes", label: "Yes" },
-                { id: "no", label: "No" },
-              ],
+              title: draft.prompt,
+              response: {
+                kind: "single-choice",
+                options: [
+                  { id: "yes", label: "Yes" },
+                  { id: "no", label: "No" },
+                ],
+              },
             },
           })
         }

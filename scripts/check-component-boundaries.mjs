@@ -7,6 +7,7 @@ import { checkHeaderProps } from "./header-prop-boundaries.mjs";
 import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundaries.mjs";
 import { checkSectionPractices, SECTION_PRACTICE_GAPS } from "./section-practice-boundaries.mjs";
 import { checkDiscoveryPractices } from "./discovery-boundaries.mjs";
+import { checkQuestionnaireDelegates, checkQuestionnairePractices } from "./questionnaire-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -165,8 +166,11 @@ for (const base of [root, referenceRoot]) {
     )
       continue;
     const full = path.join(base, entry);
-    const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    const text = readFileSync(full, "utf8");
+    const source = ts.createSourceFile(full, text, ts.ScriptTarget.Latest, true);
     const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+    checkQuestionnairePractices(source, file, addViolation);
+    checkQuestionnaireDelegates(file, text, addViolation);
     checkCardProps(source, file, addViolation, (candidate) => cardCandidates.push(candidate));
     checkHeaderProps(source, file, addViolation);
     if (!/\.stories\.tsx$/.test(file))

@@ -50,6 +50,7 @@ import {
   ProductContextSwitcher,
   ProductIcon,
   ProductShell,
+  Questionnaire,
   Select,
   Stack,
   Textarea,
@@ -59,6 +60,7 @@ import {
   WorkspaceSearchDialog,
   type WorkspaceSearchResult,
   PageSection,
+  type QuestionResponseValue,
 } from "@becomuna/brentwood";
 import "../../src/library.css";
 import "../../src/fonts.css";
@@ -358,7 +360,16 @@ function ClassExperience({
   const content = pilotLessonContent[lesson.id]!;
   const check = pilotKnowledgeChecks[lesson.id]!;
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [reviewing, setReviewing] = useState<Record<string, boolean>>({});
   const [checked, setChecked] = useState<Record<string, string>>({});
+  const [activeCheckpoint, setActiveCheckpoint] = useState<{ lessonId: string; id: string }>();
+  const [completedCheckpoints, setCompletedCheckpoints] = useState<readonly string[]>([]);
+  const [submittedCheckpoints, setSubmittedCheckpoints] = useState<readonly string[]>([]);
+  const [checkpointResponses, setCheckpointResponses] = useState<Record<string, QuestionResponseValue>>({});
+  const checkpointId = "recording-check-" + lesson.id;
+  const checkpointQuestionId = "recording-question-" + lesson.id;
+  const checkpointResponse = checkpointResponses[checkpointQuestionId] ?? "";
+  const checkpointSubmitted = submittedCheckpoints.includes(checkpointId);
   return (
     <LearnerClassPage
       focused={focused}
@@ -418,6 +429,44 @@ function ClassExperience({
                     startTime: 1,
                   },
                 ],
+              },
+              knowledgeCheck: {
+                checkpoints: [
+                  {
+                    id: checkpointId,
+                    title: "Recording knowledge check",
+                    seconds: 0.5,
+                    timecodeOrigin: "manual",
+                    presentation: "inline",
+                    questions: [
+                      {
+                        id: checkpointQuestionId,
+                        title: check.question,
+                        required: true,
+                        response: {
+                          kind: "single-choice",
+                          options: check.options.map((option, index) => ({ id: String(index), label: option })),
+                        },
+                        explanation: checkpointSubmitted ? (
+                          <Typography as="p">{check.explanation}</Typography>
+                        ) : undefined,
+                      },
+                    ],
+                  },
+                ],
+                activeCheckpointId: activeCheckpoint?.lessonId === lesson.id ? activeCheckpoint.id : undefined,
+                onActiveCheckpointChange: (id) => setActiveCheckpoint(id ? { lessonId: lesson.id, id } : undefined),
+                completedCheckpointIds: completedCheckpoints,
+                submittedCheckpointIds: submittedCheckpoints,
+                responses: checkpointResponses,
+                onResponseChange: (id, value) => setCheckpointResponses((current) => ({ ...current, [id]: value })),
+                errors: checkpointResponse
+                  ? {}
+                  : { [checkpointQuestionId]: "Choose an answer before submitting the recording check." },
+                onSubmitCheckpoint: (id) => {
+                  setSubmittedCheckpoints((current) => [...new Set([...current, id])]);
+                  setCompletedCheckpoints((current) => [...new Set([...current, id])]);
+                },
               },
             },
         liveClassroom: virtualSession?.stage,
@@ -530,39 +579,45 @@ function ClassExperience({
             label: "Assessments",
             content: (
               <Stack gap="relaxed">
-                <Panel title="Practice knowledge check" description="Self-check only. No grade or credit is awarded.">
-                  <Stack>
-                    <Typography as="p">{check.question}</Typography>
-                    <Field label="Your answer">
-                      <Select
-                        value={answers[lesson.id] ?? ""}
-                        onChange={(event) => {
-                          setAnswers((prior) => ({ ...prior, [lesson.id]: event.target.value }));
-                          setChecked((prior) => ({ ...prior, [lesson.id]: "" }));
-                        }}
-                      >
-                        <option value="">Choose an answer</option>
-                        {check.options.map((option, index) => (
-                          <option key={option} value={String(index)}>
-                            {option}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                    <Button
-                      disabled={!answers[lesson.id]}
-                      onClick={() => setChecked((prior) => ({ ...prior, [lesson.id]: answers[lesson.id]! }))}
-                    >
-                      Check answer
-                    </Button>
-                    {checked[lesson.id] && (
-                      <Notice tone={Number(checked[lesson.id]) === check.correct ? "success" : "info"}>
-                        {Number(checked[lesson.id]) === check.correct ? "Correct. " : "Try again. "}
-                        {check.explanation}
-                      </Notice>
-                    )}
-                  </Stack>
-                </Panel>
+                <Questionnaire
+                  title="Practice knowledge check"
+                  description="Self-check only. No grade or credit is awarded."
+                  experience="knowledge-check"
+                  delivery="single-page"
+                  questions={[
+                    {
+                      id: "practice-" + lesson.id,
+                      title: check.question,
+                      required: true,
+                      response: {
+                        kind: "single-choice",
+                        options: check.options.map((option, index) => ({ id: String(index), label: option })),
+                      },
+                    },
+                  ]}
+                  responses={{ ["practice-" + lesson.id]: answers[lesson.id] ?? "" }}
+                  onResponseChange={(_, value) => {
+                    setAnswers((prior) => ({ ...prior, [lesson.id]: typeof value === "string" ? value : "" }));
+                    setReviewing((prior) => ({ ...prior, [lesson.id]: false }));
+                    setChecked((prior) => ({ ...prior, [lesson.id]: "" }));
+                  }}
+                  errors={answers[lesson.id] ? {} : { ["practice-" + lesson.id]: "Choose an answer before checking." }}
+                  review={!!reviewing[lesson.id]}
+                  onReviewChange={(next) => {
+                    setReviewing((prior) => ({ ...prior, [lesson.id]: next }));
+                    if (!next) setChecked((prior) => ({ ...prior, [lesson.id]: "" }));
+                  }}
+                  submitted={!!checked[lesson.id] && Number(checked[lesson.id]) === check.correct}
+                  reviewLabel="Review answer"
+                  submitLabel="Check answer"
+                  onSubmit={() => setChecked((prior) => ({ ...prior, [lesson.id]: answers[lesson.id] ?? "" }))}
+                  actions={
+                    checked[lesson.id] && Number(checked[lesson.id]) !== check.correct ? (
+                      <Notice tone="info">Try again. {check.explanation}</Notice>
+                    ) : undefined
+                  }
+                  completion={<Notice tone="success">Correct. {check.explanation}</Notice>}
+                />
                 <Panel title="Class assessments">
                   {state.assessment.stage === "open" && state.assessment.access ? (
                     <Stack gap="compact">

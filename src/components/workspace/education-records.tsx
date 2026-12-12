@@ -2,15 +2,12 @@ import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
-import { Select } from "../ui/select";
-import { Textarea } from "../ui/textarea";
 import { Stack, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { EntityCard } from "./record-layout";
 import { CredentialArtwork, type AchievementKind, type AchievementMotif } from "./credential-card";
 import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
-import { SelectionCard } from "./selection-card";
 import { Radio } from "../ui/choice";
 import { Label } from "../ui/label";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
@@ -74,131 +71,6 @@ export function LearningActivityList({
         />
       ))}
     </RecordList>
-  );
-}
-export type AssessmentOption = { id: string; label: string; disabled?: boolean };
-export type AssessmentQuestion = {
-  id: string;
-  prompt: string;
-  description?: string;
-  required?: boolean;
-  kind: "single" | "multiple" | "text" | "rating" | "likert" | "nps";
-  options?: readonly AssessmentOption[];
-  scale?: { min: number; max: number; labels?: Readonly<Record<number, string>> };
-};
-export type AssessmentResponse = string | readonly string[];
-/** Controlled question response. No scoring, correct-answer disclosure or attempt submission. */
-export function AssessmentResponseField({
-  question,
-  value,
-  onChange,
-  disabled = false,
-  readOnly = false,
-  error,
-}: {
-  question: AssessmentQuestion;
-  value: AssessmentResponse;
-  onChange: (value: AssessmentResponse) => void;
-  disabled?: boolean;
-  readOnly?: boolean;
-  error?: string;
-}) {
-  const { strings } = useBrentwood();
-  const id = useId(),
-    locked = disabled || readOnly;
-  if (question.kind === "text")
-    return (
-      <Field label={question.prompt} description={question.description} required={question.required} error={error}>
-        <Textarea
-          value={typeof value === "string" ? value : ""}
-          disabled={disabled}
-          readOnly={readOnly}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      </Field>
-    );
-  if (question.kind === "rating" || question.kind === "likert" || question.kind === "nps") {
-    const scale = question.scale;
-    if (
-      !scale ||
-      !Number.isSafeInteger(scale.min) ||
-      !Number.isSafeInteger(scale.max) ||
-      scale.max < scale.min ||
-      scale.max - scale.min > 20
-    )
-      return (
-        <div role="status" className="border border-border p-3">
-          <p>{question.prompt}</p>
-          <p>{strings.education.scaleUnavailable}</p>
-        </div>
-      );
-    const values = Array.from({ length: scale.max - scale.min + 1 }, (_, i) => String(scale.min + i));
-    const current = typeof value === "string" ? value : "";
-    const retained = !!current && !values.includes(current);
-    return (
-      <Field label={question.prompt} description={question.description} required={question.required} error={error}>
-        <Select value={current} disabled={locked} onChange={(event) => onChange(event.target.value)}>
-          <option value="">{strings.education.selectRating}</option>
-          {retained && (
-            <option value={current} disabled>
-              {strings.education.previousResponse(current)}
-            </option>
-          )}
-          {values.map((n) => (
-            <option key={n} value={n}>
-              {n}
-              {scale.labels?.[Number(n)] ? " — " + scale.labels[Number(n)] : ""}
-            </option>
-          ))}
-        </Select>
-      </Field>
-    );
-  }
-  const selected = typeof value === "string" ? (value ? [value] : []) : value;
-  return (
-    <fieldset
-      disabled={locked}
-      aria-describedby={question.description || error ? id : undefined}
-      className="min-w-0 space-y-[var(--space-compact)]"
-    >
-      <legend>
-        <Typography variant="subheading">
-          {question.prompt}
-          {question.required ? " (required)" : ""}
-        </Typography>
-      </legend>
-      {(question.description || error) && (
-        <div id={id}>
-          <Typography as="p" variant="caption" tone="muted">
-            {question.description}
-          </Typography>
-          <FieldError>{error}</FieldError>
-        </div>
-      )}
-      <Stack gap="compact">
-        {question.options?.map((option) => (
-          <SelectionCard
-            key={option.id}
-            name={id}
-            kind={question.kind === "single" ? "radio" : "checkbox"}
-            value={option.id}
-            title={option.label}
-            checked={selected.includes(option.id)}
-            disabled={locked || option.disabled}
-            compact
-            onChange={(checked) => {
-              if (locked || option.disabled) return;
-              if (question.kind === "single") {
-                if (checked) onChange(option.id);
-              } else
-                onChange(
-                  checked ? [...new Set([...selected, option.id])] : selected.filter((item) => item !== option.id),
-                );
-            }}
-          />
-        ))}
-      </Stack>
-    </fieldset>
   );
 }
 export type ScoreRecordState = "not-recorded" | "draft" | "recorded" | "released" | "excused";

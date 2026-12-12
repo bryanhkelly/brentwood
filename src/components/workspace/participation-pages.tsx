@@ -4,7 +4,8 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
-import { Form, useFormValidation } from "./form";
+import { useFormValidation } from "./form";
+import { Questionnaire } from "./questionnaire";
 import { PageFrame, PageHeader } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 
@@ -133,37 +134,45 @@ export function SurveyInvitationPage({
   singleSubmission = false,
 }: SurveyInvitationPageProps) {
   const [response, setResponse] = useState(savedResponse);
-  const responseId = useId();
-  const validation = useFormValidation(
-    response.trim() ? [] : [{ id: responseId, label: question, message: "Enter your feedback." }],
-  );
+  const [review, setReview] = useState(false);
+  const submitted = singleSubmission && !!savedResponse;
   return (
     <PageFrame width="reading">
       <PageHeader title={title} />
       <Surface tone="panel" padding="standard">
-        {singleSubmission && savedResponse ? (
-          <Notice tone="success">Feedback submitted. This invitation has been redeemed.</Notice>
-        ) : open ? (
-          <Form
-            label={title}
-            validation={validation}
-            saveState={savedResponse && response === savedResponse ? { kind: "saved" } : undefined}
-            savedLabel="Feedback recorded"
-            onSubmit={() => onSubmit(response.trim().slice(0, 1000))}
-            actions={<Button type="submit">Submit feedback</Button>}
-          >
-            <Field label={question} required error={validation.error(responseId)}>
-              <Input
-                id={responseId}
-                maxLength={1000}
-                value={response}
-                onChange={(event) => setResponse(event.target.value)}
-              />
-            </Field>
-          </Form>
-        ) : (
-          <Notice>{singleSubmission ? "An active invitation is required." : "Feedback is not currently open."}</Notice>
-        )}
+        <Questionnaire
+          title={title}
+          experience="survey"
+          delivery="single-page"
+          questions={[
+            {
+              id: "invitation-response",
+              title: question,
+              required: true,
+              response: { kind: "short-text", maxLength: 1000 },
+            },
+          ]}
+          responses={{ "invitation-response": response }}
+          onResponseChange={(_, value) => setResponse(typeof value === "string" ? value : "")}
+          errors={response.trim() ? {} : { "invitation-response": "Enter your feedback." }}
+          state={
+            open || submitted
+              ? { kind: "ready" }
+              : {
+                  kind: "restricted",
+                  message: singleSubmission ? "An active invitation is required." : "Feedback is not currently open.",
+                }
+          }
+          review={review}
+          onReviewChange={setReview}
+          submitted={submitted}
+          saveState={savedResponse && response === savedResponse ? { kind: "saved" } : undefined}
+          savedLabel="Feedback recorded"
+          reviewLabel="Review feedback"
+          submitLabel="Submit feedback"
+          completion={<Notice tone="success">Feedback submitted. This invitation has been redeemed.</Notice>}
+          onSubmit={() => onSubmit(response.trim().slice(0, 1000))}
+        />
       </Surface>
     </PageFrame>
   );

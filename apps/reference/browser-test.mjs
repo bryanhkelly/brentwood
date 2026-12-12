@@ -814,8 +814,8 @@ try {
             const frame = document.querySelector(".can-page-frame");
             const main = document.querySelector("main");
             const grid = document.querySelector(".can-dashboard-grid");
-            const rail = grid?.querySelector("aside");
-            const primary = grid?.querySelector("[data-dashboard-primary]");
+            const rail = grid?.querySelector(":scope > [data-dashboard-rail]");
+            const primary = grid?.querySelector(":scope > [data-dashboard-primary]");
             if (!frame || !main || !grid || !rail || !primary) throw new Error("Dashboard geometry missing");
             const f = frame.getBoundingClientRect();
             const m = main.getBoundingClientRect();
@@ -838,7 +838,11 @@ try {
             `Dashboard failed to use its allocated workspace at ${width}px`,
           );
           assert.ok(Math.abs(geometry.start - geometry.end) < 2, `Asymmetric dashboard gutters at ${width}px`);
-          assert.equal(geometry.railDocked, geometry.frame >= 56 * geometry.rootFont);
+          assert.equal(
+            geometry.railDocked,
+            geometry.frame >= 56 * geometry.rootFont,
+            `Dashboard rail placement at ${width}px: ${JSON.stringify(geometry)}`,
+          );
           if ([1920, 2560, 3440].includes(width)) await verifySurface(`dashboard-${width}`);
         }
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -1018,6 +1022,30 @@ try {
         await page.getByRole("button", { name: "Open recording" }).click();
         const player = page.locator("main video");
         await player.waitFor();
+        await player.evaluate((video) => {
+          const play = video.play.bind(video);
+          Object.defineProperty(video, "play", {
+            configurable: true,
+            value: () => {
+              video.dataset.checkpointResume = "called";
+              return play();
+            },
+          });
+          video.currentTime = 0.5;
+          video.dispatchEvent(new Event("timeupdate", { bubbles: true }));
+        });
+        const recordingCheck = page.getByRole("region", { name: "Recording knowledge check", exact: true });
+        await recordingCheck.waitFor();
+        assert.equal(await player.evaluate((video) => video.paused), true);
+        await recordingCheck
+          .getByRole("radio", { name: "Summarize these three points for a beginner in five sentences" })
+          .click();
+        await recordingCheck.getByRole("button", { name: "Review submission" }).click();
+        await recordingCheck.getByRole("button", { name: "Submit responses" }).click();
+        await recordingCheck.getByText(/A specific goal, audience and output format/).waitFor();
+        await recordingCheck.getByRole("button", { name: "Resume playback" }).click();
+        await recordingCheck.waitFor({ state: "detached" });
+        assert.equal(await player.evaluate((video) => video.dataset.checkpointResume), "called");
         await page.getByRole("tab", { name: "My notes" }).click();
         await player.waitFor();
         await page.getByRole("tab", { name: "Overview" }).click();
@@ -1251,7 +1279,10 @@ try {
         assert.equal(page.url(), classroomUrl);
         await page.getByRole("tab", { name: "Assessments", exact: true }).click();
         await page.getByRole("region", { name: "Practice knowledge check" }).waitFor();
-        await page.getByLabel("Your answer").selectOption("2");
+        await page
+          .getByRole("radio", { name: "Summarize these three points for a beginner in five sentences" })
+          .click();
+        await page.getByRole("button", { name: "Review answer" }).click();
         await page.getByRole("button", { name: "Check answer" }).click();
         await page.getByText("Correct.", { exact: false }).waitFor();
         await page.getByText("No graded assessments are available to you yet.").waitFor();
@@ -1926,13 +1957,25 @@ try {
         await page.getByRole("textbox", { name: /^Registration requirements/ }).fill("Complete learner registration");
         await page.getByRole("button", { name: "Save operational plan" }).click();
         const qualification = page.getByRole("region", { name: "Site readiness questionnaire" });
-        const qualificationFields = qualification.getByRole("combobox");
-        assert.equal(await qualificationFields.count(), 20);
-        for (const field of await qualificationFields.all()) await field.selectOption("yes");
-        await page
-          .getByRole("textbox", { name: "Qualification observations and follow-up" })
+        for (const [sectionIndex, sectionTitle] of [
+          "Facilities and access",
+          "Technology and equipment",
+          "Staffing and safeguarding",
+          "Program and documentation",
+        ].entries()) {
+          await qualification.getByRole("heading", { name: sectionTitle, exact: true }).waitFor();
+          const choices = qualification.getByRole("radio", { name: "Reported ready", exact: true });
+          assert.equal(await choices.count(), 5);
+          for (const choice of await choices.all()) await choice.click();
+          if (sectionIndex < 3) await qualification.getByRole("button", { name: "Next", exact: true }).click();
+        }
+        await qualification.getByRole("button", { name: "Next", exact: true }).click();
+        await qualification.getByRole("heading", { name: "Observations and follow-up", exact: true }).waitFor();
+        await qualification
+          .getByRole("textbox", { name: /Qualification observations and follow-up/ })
           .fill("Reference site evidence reviewed.");
         await page.getByRole("button", { name: "Save qualification draft" }).click();
+        await page.getByRole("button", { name: "Review qualification assessment" }).click();
         await page.getByRole("button", { name: "Submit qualification assessment" }).click();
         await page
           .getByRole("textbox", { name: /^Qualification review note/ })
@@ -2452,12 +2495,15 @@ try {
         await page.goto(origin + "/#/completion/demo-leadership");
         await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
         await page.goto(origin + "/#/learning/classes/demo-leadership?lesson=knowledge-review&tab=overview");
-        const assessment = page.getByRole("combobox", { name: /^Knowledge assessment/ });
-        await assessment.selectOption("assume");
-        await page.getByRole("button", { name: "Submit knowledge assessment" }).click();
+        const assessment = page.getByRole("region", { name: "Leadership knowledge assessment" });
+        await assessment.getByRole("radio", { name: "Assume every community has identical needs" }).click();
+        await assessment.getByRole("button", { name: "Review submission" }).click();
+        await assessment.getByRole("button", { name: "Submit knowledge assessment" }).click();
         await page.getByText("Review the material and try again.", { exact: true }).waitFor();
-        await assessment.selectOption("listen");
-        await page.getByRole("button", { name: "Submit knowledge assessment" }).click();
+        await assessment.getByRole("button", { name: "Edit responses" }).click();
+        await assessment.getByRole("radio", { name: "Listen to participants and evaluate evidence" }).click();
+        await assessment.getByRole("button", { name: "Review submission" }).click();
+        await assessment.getByRole("button", { name: "Submit knowledge assessment" }).click();
         await page.getByText("Knowledge assessment passed.", { exact: true }).waitFor();
         await page.goto(origin + "/#/completion/demo-leadership");
         await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
@@ -2823,6 +2869,10 @@ try {
         await page.goto(origin + "/#/learning/assessments/pilot");
         await assertHeld(page.getByRole("button", { name: "Start assessment" }));
         await page.goto(origin + "/#/assessment-scoring/pilot");
+        await page.getByRole("textbox", { name: /Question title\s*\(required\)/ }).waitFor();
+        await page.getByRole("button", { name: "Participant preview" }).click();
+        await page.getByRole("region", { name: "Digital information skills assessment preview" }).waitFor();
+        await page.getByRole("button", { name: "Participant preview" }).click();
         for (const command of [
           "Author assessment item",
           "Publish item version",
@@ -2837,17 +2887,17 @@ try {
         }
         await page.goto(origin + "/#/learning/assessments/pilot");
         await page.getByRole("button", { name: "Start assessment" }).click();
-        await page
-          .getByLabel("Assessment response")
-          .fill("Compare independent evidence and verify the original source.");
+        const assessmentResponse = page.locator("#question-assessment-response");
+        await assessmentResponse.fill("Compare independent evidence and verify the original source.");
         await page.reload();
         assert.equal(
-          await page.getByLabel("Assessment response").inputValue(),
+          await assessmentResponse.inputValue(),
           "Compare independent evidence and verify the original source.",
         );
         await page.getByRole("button", { name: "Save response" }).click();
         await page.reload();
         await page.getByRole("button", { name: "Review submission" }).click();
+        await page.getByRole("button", { name: "Submit assessment", exact: true }).click();
         await page.getByRole("dialog").getByRole("button", { name: "Submit assessment" }).click();
         await page.goto(origin + "/#/assessment-scoring/pilot");
         await page.getByLabel("Awarded points (maximum 5)").fill("4");
@@ -2864,6 +2914,28 @@ try {
         await page.getByRole("row", { name: /Digital information skills assessment.*4 \/ 5/ }).waitFor();
         await page.reload();
         await page.getByRole("row", { name: /Digital information skills assessment.*4 \/ 5/ }).waitFor();
+
+        // Survey invitation participation uses the same review-before-submission engine.
+        await page.goto(origin + "/#/surveys");
+        for (const command of [
+          "Create survey draft",
+          "Add question",
+          "Publish survey version",
+          "Create campaign",
+          "Open campaign",
+          "Invite Alex Morgan",
+        ]) {
+          await page.getByRole("button", { name: command, exact: true }).click();
+        }
+        await page.goto(origin + "/#/surveys/pilot/respond");
+        await page
+          .getByRole("textbox", { name: /What helped you learn\?\s*\(required\)/ })
+          .fill("Guided source comparison.");
+        await page.getByRole("button", { name: "Review feedback" }).click();
+        await page.getByRole("button", { name: "Submit feedback" }).click();
+        await page.getByText("Feedback submitted. This invitation has been redeemed.").waitFor();
+        await page.reload();
+        await page.getByText("Feedback submitted. This invitation has been redeemed.").waitFor();
 
         // System broadcasts are separate from personal notification receipts.
         await page.goto(origin + "/#/platform/accounts");

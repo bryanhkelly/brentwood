@@ -4,7 +4,8 @@ import { Input } from "../ui/input";
 import { Field } from "../ui/field";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
-import { AssessmentResponseField, type AssessmentQuestion, type AssessmentResponse } from "./education-records";
+import { QuestionResponseField } from "./question-response-field";
+import type { QuestionDefinition, QuestionResponseValue } from "./questionnaire-model";
 import { Grid, Stack, Inline, Surface } from "../ui/layout";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Typography } from "../ui/typography";
@@ -461,7 +462,7 @@ export function ClassroomPromptComposer({
   );
 }
 export type ClassroomPromptState =
-  { kind: "waiting" | "closed" | "unavailable"; detail: string } | { kind: "open"; question: AssessmentQuestion };
+  { kind: "waiting" | "closed" | "unavailable"; detail: string } | { kind: "open"; question: QuestionDefinition };
 /** Private learner response. No answer evaluation, roster, or proof of attendance. */
 export function ClassroomPromptResponse({
   state,
@@ -474,8 +475,8 @@ export function ClassroomPromptResponse({
   error,
 }: {
   state: ClassroomPromptState;
-  value: AssessmentResponse;
-  onChange: (value: AssessmentResponse) => void;
+  value: QuestionResponseValue;
+  onChange: (value: QuestionResponseValue) => void;
   command: PairingCommandState;
   onSubmit: () => void;
   canSubmit?: boolean;
@@ -492,11 +493,10 @@ export function ClassroomPromptResponse({
         </Typography>
         {state.kind === "open" ? (
           <>
-            <AssessmentResponseField
-              question={state.question}
+            <QuestionResponseField
+              question={{ ...state.question, disabled: locked || state.question.disabled }}
               value={value}
-              onChange={onChange}
-              disabled={locked}
+              onValueChange={onChange}
               error={error}
             />
             <Button

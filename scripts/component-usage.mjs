@@ -333,6 +333,31 @@ export const COMPONENT_USAGE = {
       ["RichContentEditor", "the author arranges distinct content blocks"],
     ],
   },
+  QuestionResponseField: {
+    use: "One controlled question response, including choice, text, scale, media, matrix and composite responses.",
+    avoid: "Building a response renderer for a particular survey, examination, application or facility workflow.",
+    instead: [["Questionnaire", "navigation, review, submission or delivery state is also needed"]],
+  },
+  QuestionResponseSummary: {
+    use: "Read-only review of supplied participant responses before submission or after authorization.",
+    avoid: "Inferring correctness, scores, mastery, completion or application approval.",
+    instead: [["AssessmentScoringPage", "an authorized scorer records points and feedback"]],
+  },
+  Questionnaire: {
+    use: "Controlled participation with single-page, section, one-question or contextual delivery and shared review/submission.",
+    avoid: "A separate navigation or submission engine for a particular questionnaire purpose.",
+    instead: [["QuestionResponseField", "only one response control is needed without delivery chrome"]],
+  },
+  QuestionnaireAuthoring: {
+    use: "Three-region question and section editing, question-bank reuse and participant preview.",
+    avoid: "Publishing, persistence, branching execution, assessment configuration rules or AI generation.",
+    instead: [["Form", "a small fixed authoring form without reusable question structure"]],
+  },
+  InstructionalKnowledgeCheck: {
+    use: "Canonical questionnaire checkpoints tied to caller-supplied instructional-media timecodes.",
+    avoid: "Video analysis, question generation, scoring, completion inference or a separate video quiz engine.",
+    instead: [["InstructionalMedia", "media has no embedded participant questions"]],
+  },
   RecordList: {
     use: "A short or ordered list of records: files, tasks, versions, connections, schedules.",
     avoid: "Comparing values across records; large collections that need sorting or selection.",
@@ -432,7 +457,6 @@ export const FAMILY_GUIDANCE_ONLY = new Set([
   "AddressFields",
   "AnnouncementFields",
   "ArtifactPreview",
-  "AssessmentResponseField",
   "AssessmentScoringPage",
   "AssistantMessage",
   "AssistantWorkspacePage",

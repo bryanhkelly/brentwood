@@ -4,7 +4,7 @@ import test from "node:test";
 import ts from "typescript";
 
 const root = new URL("../", import.meta.url);
-const read = (path) => readFileSync(new URL(path, root), "utf8");
+const read = (path) => readFileSync(new URL(path, root), "utf8").replaceAll("\r\n", "\n");
 
 function missingCanonicalReuse(source, required) {
   return required.filter((token) => !source.includes(token));

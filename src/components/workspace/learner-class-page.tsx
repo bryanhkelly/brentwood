@@ -10,6 +10,7 @@ import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DashboardProgress } from "./dashboard-widgets";
 import { LearningActivityList, type LearningActivityItem } from "./education-records";
 import { InstructionalMedia } from "./instructional-media";
+import { InstructionalKnowledgeCheck } from "./instructional-knowledge-check";
 import { EmbeddedExperience, ExternalSessionCard } from "./external-integration";
 import { Notice } from "./notice";
 import { Avatar, Panel } from "./workspace-panel";
@@ -20,7 +21,12 @@ import { RailLayout } from "./rail-layout";
 type MediaProps = Omit<ComponentProps<typeof InstructionalMedia>, "presentation" | "controls" | "showTitle">;
 
 export type LearnerClassDelivery =
-  | { kind: "recorded"; media: MediaProps }
+  | {
+      kind: "recorded";
+      media: MediaProps;
+      /** Optional canonical checkpoints sharing this recording's native player and timeline. */
+      knowledgeCheck?: Omit<ComponentProps<typeof InstructionalKnowledgeCheck>, "media">;
+    }
   | { kind: "synchronized"; media: MediaProps; detail: string; actions?: ReactNode }
   | {
       kind: "live";
@@ -88,7 +94,14 @@ export type LearnerClassPageProps = {
 function Delivery({ delivery }: { delivery: LearnerClassDelivery }) {
   switch (delivery.kind) {
     case "recorded":
-      return <InstructionalMedia {...delivery.media} presentation="learning" showTitle={false} />;
+      return delivery.knowledgeCheck ? (
+        <InstructionalKnowledgeCheck
+          media={{ ...delivery.media, presentation: "learning", showTitle: false }}
+          {...delivery.knowledgeCheck}
+        />
+      ) : (
+        <InstructionalMedia {...delivery.media} presentation="learning" showTitle={false} />
+      );
     case "synchronized":
       return (
         <Stack>
