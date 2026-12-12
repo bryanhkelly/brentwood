@@ -9,6 +9,7 @@ const externalPackages = [
   "class-variance-authority",
   "clsx",
   "lucide-react",
+  "tailwind-merge",
   "recharts",
 ];
 const layerEntries = ["core", "patterns", "domain", "analytics"];

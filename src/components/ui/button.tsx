@@ -42,21 +42,6 @@ const buttonVariants = cva(
   },
 );
 
-// Inactive variants replace, rather than compete with, the enabled surface classes.
-// Keeping these states explicit avoids shipping a general Tailwind conflict resolver.
-const inactiveButtonVariants: Record<NonNullable<VariantProps<typeof buttonVariants>["variant"]>, string> = {
-  default: "v7-focus-unbordered bg-muted text-muted-foreground hover:bg-muted hover:no-underline",
-  secondary: "v7-focus-unbordered bg-muted text-muted-foreground hover:bg-muted hover:no-underline",
-  outline:
-    "v7-focus-unbordered border border-action-outline-disabled-border bg-background text-muted-foreground hover:border-action-outline-disabled-border hover:bg-background hover:text-muted-foreground active:border-action-outline-disabled-border active:bg-background active:text-muted-foreground",
-  "outline-selected":
-    "v7-focus-unbordered border border-selection bg-selection-surface text-muted-foreground hover:bg-selection-surface hover:no-underline",
-  ghost: "v7-focus-unbordered text-muted-foreground hover:no-underline",
-  destructive: "v7-focus-unbordered bg-muted text-muted-foreground hover:bg-muted hover:no-underline",
-  "local-tab": "border-b-2 border-transparent text-muted-foreground hover:no-underline",
-  "local-tab-selected": "border-b-2 border-primary text-muted-foreground hover:no-underline",
-};
-
 /** Icon hit-area geometry is owned by the size contract, including slotted controls. */
 function assertIconGeometry(className: string | undefined, style: React.CSSProperties | undefined) {
   const dimension =
@@ -117,10 +102,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       event.preventDefault();
       event.stopPropagation();
     };
+    const filled = !variant || variant === "default" || variant === "secondary" || variant === "destructive";
     const classes = cn(
-      buttonVariants({ variant: inactive ? null : variant, size }),
+      buttonVariants({ variant, size }),
       className,
-      inactive && inactiveButtonVariants[variant ?? "default"],
+      inactive &&
+        (variant === "outline"
+          ? "border-action-outline-disabled-border bg-background text-muted-foreground hover:border-action-outline-disabled-border hover:bg-background hover:text-muted-foreground active:border-action-outline-disabled-border active:bg-background active:text-muted-foreground"
+          : filled
+            ? "bg-muted text-muted-foreground hover:bg-muted hover:no-underline"
+            : "text-muted-foreground hover:no-underline"),
     );
     const renderContent = (content: React.ReactNode) => (
       <>
