@@ -128,6 +128,62 @@
       "replacement": "ScheduleEntry with date, timeLabel and recordHref.",
       "source": "10abca67",
       "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "CalendarMonthGrid",
+      "finding": "incompatible",
+      "change": "The removed calendar alias has no candidate declaration; this is the same intentional removal as the missing export.",
+      "replacement": "MonthCalendar.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "CalendarWeekGrid",
+      "finding": "incompatible",
+      "change": "The removed calendar alias has no candidate declaration; this is the same intentional removal as the missing export.",
+      "replacement": "WeekCalendar.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "ScheduleWeek",
+      "finding": "incompatible",
+      "change": "The removed agenda alias has no candidate declaration; this is the same intentional removal as the missing export.",
+      "replacement": "WeeklyAgenda for date selection or AgendaList for a chronological activity list.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "TimezoneField",
+      "finding": "incompatible",
+      "change": "The removed time-zone field alias has no candidate declaration; this is the same intentional removal as the missing export.",
+      "replacement": "TimeZoneField.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "TimezoneOption",
+      "finding": "incompatible",
+      "change": "The removed time-zone option type alias has no candidate declaration; this is the same intentional removal as the missing export.",
+      "replacement": "TimeZoneOption.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "DashboardTimeline",
+      "finding": "incompatible",
+      "change": "The removed dashboard agenda renderer has no candidate declaration; this is the same intentional removal as the missing export.",
+      "replacement": "AgendaList. Migrate entry time to timeLabel, href to recordHref, and supply the scheduled date.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "TimelineEntry",
+      "finding": "incompatible",
+      "change": "The removed dashboard timeline data contract has no candidate declaration; this is the same intentional removal as the missing export.",
+      "replacement": "ScheduleEntry with date, timeLabel and recordHref.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
     }
   ]
 }
