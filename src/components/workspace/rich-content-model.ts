@@ -4,6 +4,7 @@ export type ContentBlockKind =
   "paragraph" | "heading" | "quote" | "code" | "link" | "bulletList" | "numberedList" | "disclosure" | "resource";
 export type ContentInlineMark = { start: number; end: number; quote: string; kind: "strong" | "italic" };
 export type ContentResourceOption = { id: string; label: string; disabled?: boolean };
+export type ContentMention = { id: string; label: string; disabled?: boolean };
 export type ContentBlock = {
   id: string;
   kind: ContentBlockKind;
@@ -17,9 +18,11 @@ export type ContentBlock = {
 /** A block written in FormattedTextField. Its passages can also be underlined or linked; every ContentBlock is one. */
 export type FormattedContentBlock = Omit<ContentBlock, "marks"> & {
   marks?: readonly (Omit<ContentInlineMark, "kind"> & {
-    kind: ContentInlineMark["kind"] | "underline" | "link";
+    kind: ContentInlineMark["kind"] | "underline" | "link" | "mention";
     /** Destination of a link passage. Unsafe destinations render as plain text. */
     href?: string;
+    /** Caller-owned identity of a mention. The visible text remains ordinary escaped content. */
+    mentionId?: string;
   })[];
 };
 export const kinds: readonly ContentBlockKind[] = [

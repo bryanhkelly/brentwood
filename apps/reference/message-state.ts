@@ -1,11 +1,17 @@
+import { restoreContent } from "./assignment-state.ts";
+
 export type MessageActor = "learner" | "instructor";
+function storedContent(raw: unknown, body: string) {
+  const content = restoreContent(raw, body);
+  return content ? JSON.stringify(content) : undefined;
+}
 export type ReferenceThread = {
   id: string;
   kind: "private" | "class_discussion";
   subject: string;
   creator: MessageActor;
   locked: boolean;
-  posts: { id: string; sender: MessageActor; body: string; hiddenReason?: string }[];
+  posts: { id: string; sender: MessageActor; body: string; content?: string; hiddenReason?: string }[];
   read: Record<MessageActor, number>;
 };
 export type MessageWorkspace = { threads: ReferenceThread[]; welcomeRead: Record<MessageActor, number> };
@@ -18,6 +24,7 @@ export function createThread(
   subject: string,
   body: string,
   recipient: string,
+  content?: string,
 ): MessageWorkspace {
   subject = subject.trim();
   body = body.trim();
@@ -36,24 +43,35 @@ export function createThread(
   )
     return state;
   const id = "thread-" + (state.threads.length + 1);
+  const formatted = storedContent(content, body);
   const thread: ReferenceThread = {
     id,
     kind,
     subject,
     creator: actor,
     locked: false,
-    posts: [{ id: id + "-1", sender: actor, body }],
+    posts: [{ id: id + "-1", sender: actor, body, ...(formatted ? { content: formatted } : {}) }],
     read: { learner: actor === "learner" ? 1 : 0, instructor: actor === "instructor" ? 1 : 0 },
   };
   return { ...state, threads: [...state.threads, thread] };
 }
 
-export function postThread(state: MessageWorkspace, actor: MessageActor, id: string, body: string): MessageWorkspace {
+export function postThread(
+  state: MessageWorkspace,
+  actor: MessageActor,
+  id: string,
+  body: string,
+  content?: string,
+): MessageWorkspace {
   const thread = state.threads.find((row) => row.id === id);
   body = body.trim();
   if (!thread || thread.locked || !["learner", "instructor"].includes(actor) || !body || body.length > 4000)
     return state;
-  const posts = [...thread.posts, { id: id + "-" + (thread.posts.length + 1), sender: actor, body }];
+  const formatted = storedContent(content, body);
+  const posts = [
+    ...thread.posts,
+    { id: id + "-" + (thread.posts.length + 1), sender: actor, body, ...(formatted ? { content: formatted } : {}) },
+  ];
   return {
     ...state,
     threads: state.threads.map((row) =>
@@ -151,10 +169,13 @@ export function restoreMessageWorkspace(raw: unknown, welcomeCount: number): Mes
         !post.body.trim()
       )
         break;
+      const body = post.body.trim().slice(0, 4000);
+      const content = storedContent(post.content, body);
       posts.push({
         id: post.id,
         sender: post.sender,
-        body: post.body.slice(0, 4000),
+        body,
+        ...(content ? { content } : {}),
         ...(row.kind === "class_discussion" && typeof post.hiddenReason === "string" && post.hiddenReason.trim()
           ? { hiddenReason: post.hiddenReason.slice(0, 1000) }
           : {}),

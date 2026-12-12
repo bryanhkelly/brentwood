@@ -8,10 +8,12 @@ import {
   Field,
   Notice,
   Panel,
+  RichContentViewer,
   Select,
   Stack,
   StatusBadge,
   useFormValidation,
+  type AnnouncementDraft,
 } from "../../index";
 
 const rows = [
@@ -53,9 +55,10 @@ export function AnnouncementExample({
   const [open, setOpen] = useState(composeFirst && manage);
   const [review, setReview] = useState(false);
   const [selected, setSelected] = useState<string>();
-  const [draft, setDraft] = useState({
+  const [draft, setDraft] = useState<AnnouncementDraft>({
     title: "December learning schedule",
     body: "Please review the updated session dates.",
+    content: [{ id: "announcement-1", kind: "paragraph", text: "Please review the updated session dates." }],
     publishAt: "2026-12-07T09:00",
   });
   const [audience, setAudience] = useState("class");
@@ -99,6 +102,12 @@ export function AnnouncementExample({
               value={draft}
               onChange={setDraft}
               idPrefix="class-announcement"
+              composition="formatted"
+              features={["headings", "quotes"]}
+              mentions={[
+                { id: "jordan", label: "Jordan Williams" },
+                { id: "morgan", label: "Morgan Lee" },
+              ]}
               errors={{
                 title: announcementCheck.error("class-announcement-title"),
                 body: announcementCheck.error("class-announcement-body"),
@@ -128,6 +137,7 @@ export function AnnouncementExample({
         <p>
           {draft.title} · {audience === "class" ? "All enrolled learners" : "Teaching team"}
         </p>
+        <RichContentViewer blocks={draft.content ?? []} label="Announcement preview" />
         <Notice>Example only. Publication is not persisted.</Notice>
       </ActionDialog>
       <ActionDialog

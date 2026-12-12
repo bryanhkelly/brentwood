@@ -408,6 +408,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "ContentBlock",
   "ContentBlockKind",
   "ContentInlineMark",
+  "ContentMention",
   "ContentResourceOption",
   "ContentTab",
   "ConversationChoice",

@@ -1,6 +1,6 @@
 import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
-import { useId, useRef, useEffect, type ReactNode, type ComponentProps } from "react";
+import { useId, useRef, useEffect, useLayoutEffect, type ReactNode, type ComponentProps } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -83,10 +83,18 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
   const title = "Messages";
   const queue = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const history = useRef<HTMLElement>(null);
+  const historyPositions = useRef(new Map<string, number>());
   const lastSelection = useRef(props.selected);
   const focusIntent = useRef<"list" | "detail" | null>(null);
   const detail =
     props.detail.kind === "ready" && props.detail.value.id === props.selected ? props.detail.value : undefined;
+  const detailId = detail?.id;
+  useLayoutEffect(() => {
+    const element = history.current;
+    if (!element || !detailId) return;
+    element.scrollTop = historyPositions.current.get(detailId) ?? 0;
+  }, [detailId]);
   useEffect(() => {
     if (focusIntent.current === "detail" && detail) {
       heading.current?.focus({ preventScroll: true });
@@ -272,6 +280,9 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                               </Inline>
                             </div>
                             <section
+                              ref={history}
+                              data-conversation-history={detail.id}
+                              onScroll={() => historyPositions.current.set(detail.id, history.current?.scrollTop ?? 0)}
                               aria-label="Conversation content"
                               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- independently scrollable history
                               tabIndex={0}

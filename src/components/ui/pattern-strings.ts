@@ -256,6 +256,8 @@ export type PatternStrings = {
     announcementText: string;
     scheduledPublication: string;
     attachmentsFrom: (author: string) => string;
+    messageFrom: (author: string) => string;
+    replyingTo: (author: string) => string;
     retryDeliveryOf: (author: string, time: string) => string;
     publicationTimeHint: (zone: string) => string;
   };
@@ -335,6 +337,9 @@ export type PatternStrings = {
     textStyle: string;
     linkAddress: string;
     addLink: string;
+    mention: string;
+    chooseMention: string;
+    addMention: string;
     undo: string;
     redo: string;
     earlierRevision: string;
@@ -907,6 +912,8 @@ export const defaultPatternStrings: PatternStrings = {
     announcementText: "Announcement text",
     scheduledPublication: "Scheduled publication",
     attachmentsFrom: (author) => "Attachments from " + author,
+    messageFrom: (author) => "Formatted message from " + author,
+    replyingTo: (author) => "Replying to " + author,
     retryDeliveryOf: (author, time) => "Retry delivery of message from " + author + " at " + time,
     publicationTimeHint: (zone) => "Optional local time. Time zone: " + zone,
   },
@@ -987,6 +994,9 @@ export const defaultPatternStrings: PatternStrings = {
     textStyle: "Text style",
     linkAddress: "Link address",
     addLink: "Add link",
+    mention: "Person to mention",
+    chooseMention: "Choose a person",
+    addMention: "Insert mention",
     undo: "Undo",
     redo: "Redo",
     earlierRevision: "Earlier revision",

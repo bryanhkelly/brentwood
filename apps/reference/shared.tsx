@@ -10,8 +10,8 @@ import {
   Input,
   Select,
   Notice,
-  ActionDialog,
-  Textarea,
+  Drawer,
+  MessageComposer,
   CommunicationsPage,
   LearnerRecordsPage,
   LearnerWorkPage,
@@ -779,21 +779,7 @@ export function SharedExperience({
           }
         />
         {authorized && active && !thread?.locked && <DraftFeedback drafts={drafts} draftKey={replyKey} />}
-        <ActionDialog
-          open={newThread && authorized}
-          title="Start a conversation"
-          description="Start a private class conversation or publish a class discussion."
-          confirmLabel="Create conversation"
-          confirmDisabled={newState === workspace || storageFailed}
-          onClose={() => setNewThread(false)}
-          onConfirm={() => {
-            if (newState === workspace) return;
-            update({ ...state, messageWorkspace: newState, workDrafts: clearWorkDraft(state.workDrafts, composeKey) });
-            setSelected(newState.threads.at(-1)!.id);
-            go(messageThreadPath(newState.threads.at(-1)!.id));
-            setNewThread(false);
-          }}
-        >
+        <Drawer open={newThread && authorized} title="Start a conversation" onClose={() => setNewThread(false)}>
           <Stack>
             <Field label="Conversation type">
               <Select
@@ -804,27 +790,35 @@ export function SharedExperience({
                 {sender === "instructor" && <option value="class_discussion">Class discussion</option>}
               </Select>
             </Field>
-            <RecordFacts
-              items={[{ label: "Recipient", value: threadKind === "private" ? counterpart : pilotClass.title }]}
+            <MessageComposer
+              label="New conversation"
+              value={newDraft}
+              onChange={(value) => drafts.write(composeKey, { subject: value.subject, body: value.body })}
+              state={{ kind: "editing" }}
+              showSubject
+              canSend={newState !== workspace && !storageFailed}
+              sendLabel="Create conversation"
+              recipients={
+                <RecordFacts
+                  items={[{ label: "Recipient", value: threadKind === "private" ? counterpart : pilotClass.title }]}
+                />
+              }
+              onSend={() => {
+                if (newState === workspace || storageFailed) return;
+                update({
+                  ...state,
+                  messageWorkspace: newState,
+                  workDrafts: clearWorkDraft(state.workDrafts, composeKey),
+                });
+                setSelected(newState.threads.at(-1)!.id);
+                go(messageThreadPath(newState.threads.at(-1)!.id));
+                setNewThread(false);
+              }}
             />
-            <Field label="Subject">
-              <Input
-                value={newDraft.subject}
-                maxLength={160}
-                onChange={(event) => drafts.write(composeKey, { subject: event.target.value })}
-              />
-            </Field>
-            <Field label="Message">
-              <Textarea
-                value={newDraft.body}
-                maxLength={4000}
-                onChange={(event) => drafts.write(composeKey, { body: event.target.value })}
-              />
-            </Field>
             <DraftFeedback drafts={drafts} draftKey={composeKey} />
             {newState === workspace && <Notice>Enter a subject and message of at least three characters.</Notice>}
           </Stack>
-        </ActionDialog>
+        </Drawer>
       </>
     );
   }

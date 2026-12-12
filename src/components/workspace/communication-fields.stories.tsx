@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
+  Button,
   MessageComposer,
   ConversationThread,
   NotificationPreferenceFields,
@@ -22,10 +23,11 @@ import {
 const meta = { title: "03 Components/Communications", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-function Example() {
+function Example({ formatted = false }: { formatted?: boolean }) {
   const [draft, setDraft] = useState<MessageDraft>({ subject: "", body: "" });
   const [state, setState] = useState<MessageComposerState>({ kind: "editing" });
   const [failNext, setFailNext] = useState(true);
+  const [editingId, setEditingId] = useState<string>();
   const [messages, setMessages] = useState<ConversationMessage[]>([
     { id: "1", author: "Jordan Lee", body: "The workshop materials are ready.", timeLabel: "December 4, 9:00 AM" },
   ]);
@@ -39,12 +41,51 @@ function Example() {
   return (
     <Stack className="max-w-2xl">
       <h2 className="text-lg font-semibold">Communications workspace</h2>
-      <ConversationThread messages={messages} />
+      <ConversationThread
+        messages={messages.map((message) => ({
+          ...message,
+          dateLabel: "December 4",
+          actions: (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setEditingId(message.id);
+                setDraft({ subject: message.subject ?? "", body: message.body, content: message.content });
+                setState({ kind: "editing" });
+              }}
+            >
+              Edit
+            </Button>
+          ),
+        }))}
+      />
       <MessageComposer
         value={draft}
         onChange={setDraft}
         state={state}
         showSubject
+        composition={formatted ? "formatted" : "plain"}
+        features={["headings", "quotes"]}
+        mentions={people}
+        sendLabel={editingId ? "Save edit" : undefined}
+        context={
+          editingId && (
+            <div className="flex flex-wrap items-center gap-[var(--space-compact)]">
+              <span>Editing the original message.</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setEditingId(undefined);
+                  setDraft({ subject: "", body: "" });
+                }}
+              >
+                Cancel edit
+              </Button>
+            </div>
+          )
+        }
         canSend={selected.length > 0}
         recipients={
           <Stack>
@@ -77,12 +118,22 @@ function Example() {
                   id: crypto.randomUUID(),
                   name: file.name,
                   size: file.size,
-                  state: rejection ? { kind: "rejected", detail: rejection } : { kind: "selected" },
-                  actions: { remove: true },
+                  state: rejection
+                    ? { kind: "rejected", detail: rejection }
+                    : file.name.includes("fail")
+                      ? { kind: "failed", detail: "Example upload failed; retry is available." }
+                      : { kind: "selected" },
+                  actions: { remove: true, retry: true },
                 })),
               ])
             }
-            actions={{ onRemove: (id) => setAttachments((previous) => previous.filter((item) => item.id !== id)) }}
+            actions={{
+              onRemove: (id) => setAttachments((previous) => previous.filter((item) => item.id !== id)),
+              onRetry: (id) =>
+                setAttachments((previous) =>
+                  previous.map((item) => (item.id === id ? { ...item, state: { kind: "selected" } } : item)),
+                ),
+            }}
           />
         }
         onSend={() => {
@@ -91,18 +142,35 @@ function Example() {
             setState({ kind: "failed", message: "Example send failed; draft retained." });
             return;
           }
-          setMessages((previous) => [
-            ...previous,
-            {
-              id: crypto.randomUUID(),
-              author: "You",
-              body: draft.body,
-              subject: draft.subject,
-              timeLabel: "December 4, 9:15 AM",
-              own: true,
-              delivery: "accepted",
-            },
-          ]);
+          setMessages((previous) =>
+            editingId
+              ? previous.map((message) =>
+                  message.id === editingId
+                    ? {
+                        ...message,
+                        body: draft.body,
+                        content: draft.content,
+                        subject: draft.subject,
+                        editedLabel: "Edited",
+                      }
+                    : message,
+                )
+              : [
+                  ...previous,
+                  {
+                    id: crypto.randomUUID(),
+                    author: "You",
+                    body: draft.body,
+                    ...(draft.content ? { content: draft.content } : {}),
+                    subject: draft.subject,
+                    parentId: formatted ? "1" : undefined,
+                    timeLabel: "December 4, 9:15 AM",
+                    own: true,
+                    delivery: "accepted",
+                  },
+                ],
+          );
+          setEditingId(undefined);
           setDraft({ subject: "", body: "" });
           setAttachments([]);
           setState({ kind: "editing" });
@@ -112,6 +180,22 @@ function Example() {
   );
 }
 export const VisualReview: Story = { render: () => <Example /> };
+export const FormattedVisualReview: Story = { render: () => <Example formatted /> };
+export const FormattedInteraction: Story = {
+  render: () => <Example formatted />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("textbox", { name: /^Message/ });
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Person to mention" }), "1");
+    await userEvent.click(canvas.getByRole("button", { name: "Insert mention" }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Jordan Lee" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Example send failed");
+    await userEvent.click(canvas.getByRole("button", { name: "Retry send" }));
+    await waitFor(() => expect(canvas.getByText("@Jordan Lee")).toBeVisible());
+    await expect(canvas.getByText("Accepted for delivery")).toBeVisible();
+  },
+};
 export const SendRecovery: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
@@ -134,6 +218,20 @@ export const SendRecovery: Story = {
     await expect(canvas.getByText("Accepted for delivery")).toBeVisible();
     await expect(body).toHaveValue("");
     await expect(canvas.queryByText("notes.txt")).not.toBeInTheDocument();
+  },
+};
+export const AttachmentRecovery: Story = {
+  render: () => <Example />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.upload(
+      canvas.getByLabelText("Message attachments"),
+      new File(["example"], "fail.txt", { type: "text/plain" }),
+    );
+    await expect(canvas.getByText("Example upload failed; retry is available.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Retry fail.txt" }));
+    await expect(canvas.queryByText("Example upload failed; retry is available.")).not.toBeInTheDocument();
+    await expect(canvas.getByText("fail.txt")).toBeVisible();
   },
 };
 const initial: NotificationPreference[] = [
@@ -174,11 +272,19 @@ function Announcement() {
   const [value, setValue] = useState<AnnouncementDraft>({
     title: "Workshop update",
     body: "New learning materials are available.",
+    content: [{ id: "announcement-1", kind: "paragraph", text: "New learning materials are available." }],
     publishAt: "",
   });
   return (
     <Stack>
-      <AnnouncementFields value={value} onChange={setValue} timezone="Pacific time" />
+      <AnnouncementFields
+        value={value}
+        onChange={setValue}
+        timezone="Pacific time"
+        composition="formatted"
+        features={["headings", "quotes"]}
+        mentions={[{ id: "jordan", label: "Jordan Lee" }]}
+      />
       <AnnouncementBanner title={value.title || "Untitled announcement"}>{value.body}</AnnouncementBanner>
     </Stack>
   );

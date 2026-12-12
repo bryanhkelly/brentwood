@@ -7,13 +7,14 @@ import {
   Surface,
   Typography,
   Notice,
+  Link,
   type ConversationMessage,
 } from "@becomuna/brentwood";
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { instructorFor, sendPilotMessage, type PilotState } from "./state";
 import { markThreadRead } from "./message-state";
-import { personRecordPath } from "./routes";
+import { messageThreadPath, personRecordPath } from "./routes";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 
 /** Both the full inbox and the contextual dock project this same private thread. */
@@ -75,15 +76,18 @@ export function InstructorMessagePanel({
                 Private conversation
               </Typography>
             </Stack>
-            <Button
-              ref={closeButton}
-              variant="ghost"
-              size="icon"
-              aria-label="Close instructor messages"
-              onClick={onClose}
-            >
-              <X aria-hidden="true" />
-            </Button>
+            <Inline align="center">
+              <Link href={"#" + messageThreadPath("welcome")}>Open full conversation</Link>
+              <Button
+                ref={closeButton}
+                variant="ghost"
+                size="icon"
+                aria-label="Close instructor messages"
+                onClick={onClose}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </Inline>
           </Inline>
           <ConversationThread messages={messages} presentation="reading" />
           {storageFailed && (

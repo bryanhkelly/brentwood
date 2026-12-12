@@ -262,7 +262,10 @@ export const DiscussionParticipation: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
     await userEvent.click(c.getByRole("button", { name: "Evaluating information online" }));
-    await userEvent.type(c.getByRole("textbox", { name: /^Message\b/ }), "Compare evidence from independent sources.");
+    const editor = await c.findByRole("textbox", { name: /^Message\b/ });
+    await userEvent.click(editor);
+    document.execCommand("insertText", false, "Compare evidence from independent sources.");
+    await expect(editor).toHaveTextContent("Compare evidence from independent sources.");
     await userEvent.click(c.getByRole("button", { name: "Post reply" }));
     await expect(c.getByText("Compare evidence from independent sources.")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Back to topics" }));

@@ -16,6 +16,7 @@ export type {
   ContentBlockKind,
   ContentInlineMark,
   ContentResourceOption,
+  ContentMention,
   ContentBlock,
   FormattedContentBlock,
 } from "./rich-content-model";
@@ -52,6 +53,16 @@ function TextContent({
     if (has("underline")) content = <u>{content}</u>;
     if (has("italic")) content = <em>{content}</em>;
     if (has("strong")) content = <strong>{content}</strong>;
+    const mention = active.find((mark) => mark.kind === "mention" && mark.mentionId);
+    if (mention)
+      content = (
+        <span
+          data-mention-id={mention.mentionId}
+          className="rounded-sm bg-accent px-0.5 font-medium text-accent-foreground"
+        >
+          {content}
+        </span>
+      );
     const href = safeLink(active.find((mark) => mark.kind === "link")?.href);
     return href ? (
       <Link key={start} href={href}>

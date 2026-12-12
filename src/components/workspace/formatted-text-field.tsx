@@ -7,9 +7,11 @@ import { Select } from "../ui/select";
 import { Toolbar } from "../ui/toolbar";
 import { cn } from "../../lib/utils";
 import { DeferredContent } from "./deferred-feature-boundary";
-import { safeLink, type FormattedContentBlock } from "./rich-content-model";
+import { safeLink, type ContentMention, type FormattedContentBlock } from "./rich-content-model";
 
 export type FormattedTextFieldProps = {
+  /** Optional control id used by validation summaries and focus management. */
+  id?: string;
   /** Id of the visible heading or label that names the field. */
   labelledBy: string;
   blocks: readonly FormattedContentBlock[];
@@ -20,8 +22,11 @@ export type FormattedTextFieldProps = {
   required?: boolean;
   disabled?: boolean;
   invalid?: boolean;
+  /** Optional block styles and caller-authorized people who can be mentioned inline. */
+  features?: readonly ("headings" | "quotes")[];
+  mentions?: readonly ContentMention[];
   /** Writing area before it grows with its content. */
-  size?: "standard" | "tall";
+  size?: "compact" | "standard" | "tall";
 };
 
 const loadEditor = () => import("./formatted-text-editor");

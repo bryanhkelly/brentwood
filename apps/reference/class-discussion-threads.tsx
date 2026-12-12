@@ -3,6 +3,7 @@ import { DiscussionPanel, type ConversationMessage } from "@becomuna/brentwood";
 import { markThreadRead, postThread } from "./message-state";
 import { instructorFor, type PilotState } from "./state";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
+import { responseBlocks, restoreContent } from "./assignment-state";
 
 export function ClassDiscussionThreads({
   state,
@@ -19,14 +20,20 @@ export function ClassDiscussionThreads({
   const selected = threads.find((thread) => thread.id === selectedId);
   const key = "dashboard:message-reply:" + selectedId;
   const body = state.workDrafts[key]?.body ?? "";
-  const messages: ConversationMessage[] = (selected?.posts ?? []).slice(1).map((post) => ({
-    id: post.id,
-    author: post.sender === "instructor" ? teacher : "Alex Morgan",
-    authorHref: post.sender === "instructor" ? "#/people/teacher" : undefined,
-    body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
-    timeLabel: "Date unavailable",
-    own: post.sender === "learner",
-  }));
+  const serializedContent = state.workDrafts[key]?.content;
+  const content = responseBlocks(body, restoreContent(serializedContent, body));
+  const messages: ConversationMessage[] = (selected?.posts ?? []).slice(1).map((post) => {
+    const formatted = post.content && !post.hiddenReason ? restoreContent(post.content, post.body) : undefined;
+    return {
+      id: post.id,
+      author: post.sender === "instructor" ? teacher : "Alex Morgan",
+      authorHref: post.sender === "instructor" ? "#/people/teacher" : undefined,
+      body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
+      ...(formatted ? { content: formatted } : {}),
+      timeLabel: "Date unavailable",
+      own: post.sender === "learner",
+    };
+  });
   return (
     <DiscussionPanel
       presentation="inline"
@@ -54,15 +61,27 @@ export function ClassDiscussionThreads({
               topicId: selected.id,
               messages,
               composer: {
-                value: { subject: "", body },
+                value: { subject: "", body, content },
+                composition: "formatted",
+                features: ["headings", "quotes"],
+                mentions: [
+                  { id: "teacher", label: teacher },
+                  { id: "alex", label: "Alex Morgan" },
+                ],
                 onChange: (value) =>
-                  update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, key, { body: value.body }) }),
+                  update({
+                    ...state,
+                    workDrafts: writeWorkDraft(state.workDrafts, key, {
+                      body: value.body,
+                      content: JSON.stringify(value.content ?? []),
+                    }),
+                  }),
                 state: { kind: "editing" },
                 canSend: !storageFailed,
                 sendLabel: "Post reply",
                 onSend: () => {
                   if (storageFailed) return;
-                  const next = postThread(state.messageWorkspace, "learner", selected.id, body);
+                  const next = postThread(state.messageWorkspace, "learner", selected.id, body, serializedContent);
                   if (next === state.messageWorkspace) return;
                   update({ ...state, messageWorkspace: next, workDrafts: clearWorkDraft(state.workDrafts, key) });
                 },

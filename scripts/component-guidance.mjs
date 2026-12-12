@@ -186,8 +186,8 @@ const specific = {
     "Panel, CardCollection, ProfileLayout",
   ],
   FormattedTextField: [
-    "Write one continuous formatted response or message with a small set of text styles.",
-    "Textarea, RichContentEditor, RichContentViewer",
+    "Write one continuous formatted response, discussion, message or announcement with text styles, optional quotes and caller-supplied mentions.",
+    "Textarea, RichContentEditor, RichContentViewer, MessageComposer",
   ],
   RichContentEditor: [
     "Edit structured blocks using caller-owned state.",

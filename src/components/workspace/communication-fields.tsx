@@ -3,7 +3,7 @@ import { ArrowUp } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
+import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Checkbox } from "../ui/choice";
@@ -15,6 +15,10 @@ import { Notice } from "./notice";
 import { Panel, StatusBadge, Avatar, type StatusTone } from "./workspace-panel";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
+import { FormattedTextField } from "./formatted-text-field";
+import { RichContentViewer } from "./rich-content";
+import type { ContentMention, FormattedContentBlock } from "./rich-content-model";
+import { changeFormattedMessage, formattedMessageBlocks, type FormattedMessageDraft } from "./formatted-message";
 
 export type MessageDeliveryState = "draft" | "queued" | "sending" | "accepted" | "delivered" | "failed" | "cancelled";
 const deliveryLabels: Record<MessageDeliveryState, { tone: StatusTone }> = {
@@ -41,7 +45,7 @@ export function DeliveryStatus({ state, detail }: { state: MessageDeliveryState;
     </div>
   );
 }
-export type MessageDraft = { subject: string; body: string };
+export type MessageDraft = FormattedMessageDraft & { subject: string };
 export type MessageComposerState = { kind: "editing" } | { kind: "sending" } | { kind: "failed"; message: string };
 /** Controlled text draft. Owner supplies recipient and file controls, validation and command outcome. */
 export function MessageComposer({
@@ -59,6 +63,10 @@ export function MessageComposer({
   subjectError,
   sendLabel: sendLabelProp,
   compact = false,
+  composition = "plain",
+  features,
+  mentions = [],
+  context,
 }: {
   label?: string;
   value: MessageDraft;
@@ -74,12 +82,21 @@ export function MessageComposer({
   subjectError?: string;
   sendLabel?: string;
   compact?: boolean;
+  /** Plain text for short replies; structured rich content for discussions, announcements and detailed messages. */
+  composition?: "plain" | "formatted";
+  features?: readonly ("headings" | "quotes")[];
+  /** Authorized mention identities supplied by the caller; no directory lookup or permission inference. */
+  mentions?: readonly ContentMention[];
+  /** Reply, edit or other caller-owned context shown with the draft. */
+  context?: ReactNode;
 }) {
   const { strings } = useBrentwood();
   const sendLabel = sendLabelProp ?? strings.communication.send;
   const label = labelProp ?? strings.communication.compose;
+  const bodyLabelId = useId();
+  const bodyErrorId = useId();
   const locked = disabled || state.kind === "sending";
-  const reply = compact && !recipients && !showSubject;
+  const reply = compact && !recipients && !showSubject && composition === "plain";
   const submit = (
     <Button
       type="submit"
@@ -121,6 +138,7 @@ export function MessageComposer({
             {state.message}
           </Notice>
         )}
+        {context && <div className={cn("min-w-0", reply && "col-span-full")}>{context}</div>}
         <fieldset
           disabled={locked}
           className="min-w-0 space-y-[var(--space-standard)]"
@@ -148,15 +166,46 @@ export function MessageComposer({
               <Input value={value.subject} onChange={(event) => onChange({ ...value, subject: event.target.value })} />
             </Field>
           )}
-          <Field label={strings.communication.message} error={bodyError} required visuallyHiddenLabel={compact}>
-            <Textarea
-              rows={compact ? 2 : 5}
-              className={reply ? "min-h-11 max-h-40 resize-y" : undefined}
-              placeholder={compact ? strings.communication.message : undefined}
-              value={value.body}
-              onChange={(event) => onChange({ ...value, body: event.target.value })}
-            />
-          </Field>
+          {composition === "formatted" ? (
+            <div className="min-w-0">
+              <Typography as="span" id={bodyLabelId} className={cn("mb-1 block", compact && "sr-only")}>
+                {strings.communication.message}{" "}
+                <Typography as="span" variant="caption" tone="muted">
+                  {strings.forms.required}
+                </Typography>
+              </Typography>
+              <FormattedTextField
+                labelledBy={bodyLabelId}
+                describedBy={bodyError ? bodyErrorId : undefined}
+                required
+                invalid={!!bodyError}
+                disabled={locked}
+                placeholder={strings.communication.message}
+                features={features}
+                mentions={mentions}
+                size={compact ? "compact" : "standard"}
+                blocks={formattedMessageBlocks(value.body, value.content)}
+                onChange={(content) => onChange(changeFormattedMessage(value, content))}
+              />
+              <FieldError id={bodyErrorId}>{bodyError}</FieldError>
+            </div>
+          ) : (
+            <Field label={strings.communication.message} error={bodyError} required visuallyHiddenLabel={compact}>
+              <Textarea
+                rows={compact ? 2 : 5}
+                className={reply ? "min-h-11 max-h-40 resize-y" : undefined}
+                placeholder={compact ? strings.communication.message : undefined}
+                value={value.body}
+                onChange={(event) => onChange({ ...value, body: event.target.value, content: undefined })}
+                onKeyDown={(event) => {
+                  if (compact && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    if (!locked && canSend && value.body.trim()) event.currentTarget.form?.requestSubmit();
+                  }
+                }}
+              />
+            </Field>
+          )}
           {attachments}
         </fieldset>
         {reply ? submit : <ActionFooter>{submit}</ActionFooter>}
@@ -168,16 +217,42 @@ export type ConversationMessage = {
   id: string;
   author: string;
   authorHref?: string;
+  /** Plain-text projection used for search, previews and non-rich rendering. */
   body: string;
+  /** Optional structured equivalent rendered with the canonical safe rich-content viewer. */
+  content?: readonly FormattedContentBlock[];
   timeLabel: string;
+  /** Explicit separator label; chronology remains entirely caller supplied. */
+  dateLabel?: string;
+  /** A direct reply is presented one level beneath its parent, never as a deeply nested tree. */
+  parentId?: string;
+  replyTo?: { author: string; excerpt: string };
   own?: boolean;
   subject?: string;
+  editedLabel?: string;
+  actions?: ReactNode;
   delivery?: MessageDeliveryState;
   deliveryDetail?: string;
   attachments?: readonly AttachmentItem[];
   retryAllowed?: boolean;
 };
-/** Message history preserves supplied ordering and timestamps. No implied delivery, read receipt or auto-scroll. */
+function orderedConversation(messages: readonly ConversationMessage[]) {
+  const byId = new Map(messages.map((message) => [message.id, message]));
+  const rootId = (message: ConversationMessage) => {
+    let current = message;
+    const visited = new Set<string>();
+    while (current.parentId && byId.has(current.parentId) && !visited.has(current.id)) {
+      visited.add(current.id);
+      current = byId.get(current.parentId)!;
+    }
+    return current.id;
+  };
+  return messages
+    .filter((message) => rootId(message) === message.id)
+    .flatMap((root) => [root, ...messages.filter((message) => message.id !== root.id && rootId(message) === root.id)]);
+}
+
+/** Message history preserves supplied chronology within each shallow thread. No implied delivery, read receipt or auto-scroll. */
 export function ConversationThread({
   label: labelProp,
   messages,
@@ -195,6 +270,8 @@ export function ConversationThread({
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.communication.history;
+  const ordered = orderedConversation(messages);
+  const byId = new Map(messages.map((message) => [message.id, message]));
   return (
     <section aria-label={label} className="min-w-0">
       {!messages.length ? (
@@ -206,86 +283,131 @@ export function ConversationThread({
             presentation === "reading" ? "min-w-0 divide-y divide-border" : "min-w-0 space-y-[var(--space-standard)]"
           }
         >
-          {messages.map((message) => (
-            <li key={message.id} className="min-w-0">
-              <Surface
-                tone={presentation === "cards" ? (message.own ? "subtle" : "panel") : "plain"}
-                padding={presentation === "chat" ? "none" : "standard"}
-                className={
-                  presentation === "chat" ? cn("w-fit max-w-[90%] sm:max-w-[80%]", message.own && "ms-auto") : undefined
-                }
-              >
-                <Stack gap="compact">
-                  <div className="flex min-w-0 items-start gap-[var(--space-standard)]">
-                    {presentation !== "chat" &&
-                      (message.authorHref ? (
-                        <Link
-                          variant="entity"
-                          href={message.authorHref}
-                          aria-label={"View profile for " + message.author}
-                        >
-                          <Avatar name={message.author} />
-                        </Link>
-                      ) : (
-                        <Avatar name={message.author} />
-                      ))}
-                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      <Typography as="p" variant={presentation === "chat" ? "caption" : "subheading"}>
-                        {message.authorHref ? (
-                          <Link variant="entity" href={message.authorHref}>
-                            {message.author}
-                          </Link>
-                        ) : (
-                          message.author
-                        )}
-                      </Typography>
-                      <Typography as="p" variant="caption" tone="muted">
-                        {message.timeLabel}
-                      </Typography>
-                    </div>
-                  </div>
-                  {message.subject && (
-                    <Typography as="h3" variant="subheading">
-                      {message.subject}
-                    </Typography>
-                  )}
-                  <Typography
-                    as="p"
-                    tone={presentation === "chat" ? "inherit" : "default"}
+          {ordered.flatMap((message, index) => {
+            const parent = message.parentId ? byId.get(message.parentId) : undefined;
+            const reply = message.replyTo ?? (parent ? { author: parent.author, excerpt: parent.body } : undefined);
+            const item = (
+              <li key={message.id} className="min-w-0">
+                <div className={cn(reply && "ms-4 border-s-2 border-border ps-[var(--space-compact)] sm:ms-6")}>
+                  <Surface
+                    tone={presentation === "cards" ? (message.own ? "subtle" : "panel") : "plain"}
+                    padding={presentation === "chat" ? "none" : "standard"}
                     className={cn(
-                      "whitespace-pre-wrap [overflow-wrap:anywhere]",
-                      presentation === "chat" && "rounded-lg px-[var(--space-standard)] py-[var(--space-compact)]",
-                      presentation === "chat" && (message.own ? "bg-primary text-primary-foreground" : "bg-muted"),
+                      presentation === "chat" && "w-fit max-w-[90%] sm:max-w-[80%]",
+                      presentation === "chat" && message.own && "ms-auto",
                     )}
                   >
-                    {message.body}
+                    <Stack gap="compact">
+                      <div className="flex min-w-0 items-start gap-[var(--space-standard)]">
+                        {presentation !== "chat" &&
+                          (message.authorHref ? (
+                            <Link
+                              variant="entity"
+                              href={message.authorHref}
+                              aria-label={"View profile for " + message.author}
+                            >
+                              <Avatar name={message.author} />
+                            </Link>
+                          ) : (
+                            <Avatar name={message.author} />
+                          ))}
+                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                          <Typography as="p" variant={presentation === "chat" ? "caption" : "subheading"}>
+                            {message.authorHref ? (
+                              <Link variant="entity" href={message.authorHref}>
+                                {message.author}
+                              </Link>
+                            ) : (
+                              message.author
+                            )}
+                          </Typography>
+                          <Typography as="p" variant="caption" tone="muted">
+                            {[message.timeLabel, message.editedLabel].filter(Boolean).join(" · ")}
+                          </Typography>
+                        </div>
+                        {message.actions && <div className="shrink-0">{message.actions}</div>}
+                      </div>
+                      {message.subject && (
+                        <Typography as="h3" variant="subheading">
+                          {message.subject}
+                        </Typography>
+                      )}
+                      {reply && (
+                        <blockquote className="border-s-2 border-border ps-[var(--space-compact)] text-sm text-muted-foreground">
+                          <span className="font-medium">{strings.communication.replyingTo(reply.author)}</span>
+                          <p className="line-clamp-2 [overflow-wrap:anywhere]">{reply.excerpt}</p>
+                        </blockquote>
+                      )}
+                      {message.content ? (
+                        <div
+                          className={cn(
+                            "min-w-0",
+                            presentation === "chat" &&
+                              "rounded-lg px-[var(--space-standard)] py-[var(--space-compact)]",
+                            presentation === "chat" &&
+                              (message.own ? "bg-primary text-primary-foreground" : "bg-muted"),
+                          )}
+                        >
+                          <RichContentViewer
+                            blocks={message.content}
+                            label={strings.communication.messageFrom(message.author)}
+                          />
+                        </div>
+                      ) : (
+                        <Typography
+                          as="p"
+                          tone={presentation === "chat" ? "inherit" : "default"}
+                          className={cn(
+                            "whitespace-pre-wrap [overflow-wrap:anywhere]",
+                            presentation === "chat" &&
+                              "rounded-lg px-[var(--space-standard)] py-[var(--space-compact)]",
+                            presentation === "chat" &&
+                              (message.own ? "bg-primary text-primary-foreground" : "bg-muted"),
+                          )}
+                        >
+                          {message.body}
+                        </Typography>
+                      )}
+                      {!!message.attachments?.length && (
+                        <AttachmentCollection
+                          label={strings.communication.attachmentsFrom(message.author)}
+                          items={message.attachments}
+                          actions={attachmentActions}
+                          readOnly
+                          disabled={disabled}
+                        />
+                      )}
+                      {message.delivery && <DeliveryStatus state={message.delivery} detail={message.deliveryDetail} />}
+                      {message.delivery === "failed" && message.retryAllowed && onRetry && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={disabled}
+                          className="self-start"
+                          aria-label={strings.communication.retryDeliveryOf(message.author, message.timeLabel)}
+                          onClick={() => onRetry(message.id)}
+                        >
+                          {strings.communication.retryDelivery}
+                        </Button>
+                      )}
+                    </Stack>
+                  </Surface>
+                </div>
+              </li>
+            );
+            const separator = message.dateLabel && message.dateLabel !== ordered[index - 1]?.dateLabel && (
+              <li key={message.id + "-date"} className="min-w-0 py-[var(--space-compact)]">
+                <div role="separator" aria-label={message.dateLabel} className="flex items-center gap-3">
+                  <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                  <Typography as="span" variant="caption" tone="muted">
+                    {message.dateLabel}
                   </Typography>
-                  {!!message.attachments?.length && (
-                    <AttachmentCollection
-                      label={strings.communication.attachmentsFrom(message.author)}
-                      items={message.attachments}
-                      actions={attachmentActions}
-                      readOnly
-                      disabled={disabled}
-                    />
-                  )}
-                  {message.delivery && <DeliveryStatus state={message.delivery} detail={message.deliveryDetail} />}
-                  {message.delivery === "failed" && message.retryAllowed && onRetry && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={disabled}
-                      className="self-start"
-                      aria-label={strings.communication.retryDeliveryOf(message.author, message.timeLabel)}
-                      onClick={() => onRetry(message.id)}
-                    >
-                      {strings.communication.retryDelivery}
-                    </Button>
-                  )}
-                </Stack>
-              </Surface>
-            </li>
-          ))}
+                  <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                </div>
+              </li>
+            );
+            return separator ? [separator, item] : [item];
+          })}
         </ol>
       )}
     </section>
@@ -378,7 +500,7 @@ export function NotificationPreferenceFields({
     </section>
   );
 }
-export type AnnouncementDraft = { title: string; body: string; publishAt: string };
+export type AnnouncementDraft = FormattedMessageDraft & { title: string; publishAt: string };
 /** Draft editor only; review, audience authorization, scheduling and publication are caller-owned. */
 export function AnnouncementFields({
   value,
@@ -388,6 +510,9 @@ export function AnnouncementFields({
   disabled = false,
   errors = {},
   idPrefix,
+  composition = "plain",
+  features,
+  mentions = [],
 }: {
   value: AnnouncementDraft;
   onChange: (value: AnnouncementDraft) => void;
@@ -397,6 +522,9 @@ export function AnnouncementFields({
   errors?: Partial<Record<keyof AnnouncementDraft, string>>;
   /** Control ids become `${idPrefix}-title`, `-body` and `-publishAt`, so a summary or check can focus them. */
   idPrefix?: string;
+  composition?: "plain" | "formatted";
+  features?: readonly ("headings" | "quotes")[];
+  mentions?: readonly ContentMention[];
 }) {
   const { strings } = useBrentwood();
   const generatedId = useId();
@@ -413,14 +541,38 @@ export function AnnouncementFields({
           onChange={(event) => onChange({ ...value, title: event.target.value })}
         />
       </Field>
-      <Field label={strings.communication.announcementText} required error={errors.body}>
-        <Textarea
-          id={id + "-body"}
-          rows={5}
-          value={value.body}
-          onChange={(event) => onChange({ ...value, body: event.target.value })}
-        />
-      </Field>
+      {composition === "formatted" ? (
+        <div className="min-w-0">
+          <Typography as="span" id={id + "-body-label"} className="mb-1 block">
+            {strings.communication.announcementText}{" "}
+            <Typography as="span" variant="caption" tone="muted">
+              {strings.forms.required}
+            </Typography>
+          </Typography>
+          <FormattedTextField
+            id={id + "-body"}
+            labelledBy={id + "-body-label"}
+            describedBy={errors.body ? id + "-body-error" : undefined}
+            required
+            invalid={!!errors.body}
+            disabled={disabled}
+            features={features}
+            mentions={mentions}
+            blocks={formattedMessageBlocks(value.body, value.content)}
+            onChange={(content) => onChange(changeFormattedMessage(value, content))}
+          />
+          <FieldError id={id + "-body-error"}>{errors.body}</FieldError>
+        </div>
+      ) : (
+        <Field label={strings.communication.announcementText} required error={errors.body}>
+          <Textarea
+            id={id + "-body"}
+            rows={5}
+            value={value.body}
+            onChange={(event) => onChange({ ...value, body: event.target.value, content: undefined })}
+          />
+        </Field>
+      )}
       {audience}
       <Field
         label={strings.communication.scheduledPublication}

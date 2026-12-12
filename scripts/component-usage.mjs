@@ -325,8 +325,9 @@ export const COMPONENT_USAGE = {
     instead: [["Table", "rows share several comparable columns"]],
   },
   FormattedTextField: {
-    use: "Writing one continuous formatted piece, such as an assignment response.",
-    avoid: "Short or plain text; content assembled from resources and separately ordered blocks.",
+    use: "Writing one continuous formatted response, detailed message or announcement, with optional headings, quotes and authorized inline mentions.",
+    avoid:
+      "Short or plain replies; content assembled from resources and separately ordered blocks; looking up mention recipients.",
     instead: [
       ["Textarea", "formatting adds nothing"],
       ["RichContentEditor", "the author arranges distinct content blocks"],

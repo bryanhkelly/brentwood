@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import ts from "typescript";
+
+const root = new URL("../", import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), "utf8");
+
+function missingCanonicalReuse(source, required) {
+  return required.filter((token) => !source.includes(token));
+}
+
+function serviceBoundaryViolations(sourceText, file = "fixture.tsx") {
+  const source = ts.createSourceFile(file, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const violations = [];
+  const forbiddenGlobals = new Set([
+    "fetch",
+    "WebSocket",
+    "XMLHttpRequest",
+    "EventSource",
+    "sendBeacon",
+    "localStorage",
+    "sessionStorage",
+    "indexedDB",
+    "caches",
+  ]);
+  const forbiddenImport = /(?:^|\/)(?:api|auth|services?|storage|transport)(?:\/|$)/;
+  function visit(node) {
+    if (ts.isIdentifier(node) && forbiddenGlobals.has(node.text)) violations.push(node.text);
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      forbiddenImport.test(node.moduleSpecifier.text)
+    ) {
+      violations.push(node.moduleSpecifier.text);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  return violations;
+}
+
+test("canonical communication surfaces reuse the existing composition owners", () => {
+  const fields = read("src/components/workspace/communication-fields.tsx");
+  const pages = read("src/components/workspace/communications-pages.tsx");
+  const stories = read("src/components/workspace/communication-fields.stories.tsx");
+  assert.deepEqual(
+    missingCanonicalReuse(fields, ["<FormattedTextField", "<RichContentViewer", "AttachmentCollection"]),
+    [],
+  );
+  assert.deepEqual(
+    missingCanonicalReuse(pages, ["<MasterDetailWorkspace", "<ConversationThread", "<MessageComposer"]),
+    [],
+  );
+  assert.deepEqual(missingCanonicalReuse(stories, ["<FileUploader"]), []);
+});
+
+test("canonical reuse checks reject a competing rich renderer or split pane", () => {
+  assert.deepEqual(missingCanonicalReuse("<MessageComposer /><ConversationThread />", ["<MasterDetailWorkspace"]), [
+    "<MasterDetailWorkspace",
+  ]);
+  assert.deepEqual(missingCanonicalReuse("<div>{message.content}</div>", ["<RichContentViewer"]), [
+    "<RichContentViewer",
+  ]);
+});
+
+test("library communication components have no transport, persistence, authorization or service imports", () => {
+  const files = [
+    "src/components/workspace/communication-fields.tsx",
+    "src/components/workspace/communications-pages.tsx",
+    "src/components/workspace/formatted-message.ts",
+    "src/components/workspace/formatted-text-dom.ts",
+    "src/components/workspace/formatted-text-editor.tsx",
+    "src/components/workspace/formatted-text-field.tsx",
+    "src/components/workspace/rich-content-model.ts",
+    "src/components/workspace/rich-content.tsx",
+  ];
+  for (const file of files) assert.deepEqual(serviceBoundaryViolations(read(file), file), [], file);
+});
+
+test("service boundary checks reject network, browser storage and service modules", () => {
+  const violations = serviceBoundaryViolations(`
+    import { send } from "./services/messages";
+    fetch("/messages");
+    localStorage.setItem("draft", "example");
+    new WebSocket("wss://example.invalid");
+  `);
+  assert.deepEqual(violations, ["./services/messages", "fetch", "localStorage", "WebSocket"]);
+});
+
+test("reference composition uses canonical drawers, composers and formatted discussions", () => {
+  const shared = read("apps/reference/shared.tsx");
+  const discussions = read("apps/reference/class-discussion-threads.tsx");
+  assert.ok(shared.includes("<Drawer"));
+  assert.ok(shared.includes('<MessageComposer\n              label="New conversation"'));
+  assert.ok(!shared.includes("<ActionDialog"));
+  assert.ok(!shared.includes("value={newDraft.body}"));
+  assert.ok(discussions.includes("<DiscussionPanel"));
+  assert.match(discussions, /composition[=:]\s*"formatted"/);
+});

@@ -1966,6 +1966,22 @@ test("private threads and class discussion commands preserve author, read state,
   assert.equal(moderated.threads[1]?.posts[1]?.hiddenReason, "Moderation review");
   assert.equal(moderated.threads[1]?.posts[1]?.body, "Compare sources");
   assert.deepEqual(restoreMessageWorkspace(moderated, 1), moderated);
+
+  const body = "@Jordan Lee Compare evidence";
+  const content = JSON.stringify([
+    {
+      id: "block-1",
+      kind: "quote",
+      text: body,
+      marks: [{ start: 0, end: 11, quote: "@Jordan Lee", kind: "mention", mentionId: "jordan" }],
+    },
+  ]);
+  const formattedReply = postThread(discussion, "learner", "thread-2", body, content);
+  assert.equal(formattedReply.threads[1]?.posts[1]?.content, content);
+  assert.deepEqual(restoreMessageWorkspace(formattedReply, 1), formattedReply);
+  const mismatched = postThread(discussion, "learner", "thread-2", "Plain projection retained", content);
+  assert.equal(mismatched.threads[1]?.posts[1]?.body, "Plain projection retained");
+  assert.equal(mismatched.threads[1]?.posts[1]?.content, undefined);
 });
 
 test("operating authorization requires approved qualification and pins readiness evidence", async () => {

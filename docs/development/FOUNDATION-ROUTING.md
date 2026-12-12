@@ -19,7 +19,7 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | ASYNC-STATES         | 12                   | 0                            |
 | CALENDAR             | 26                   | 0                            |
 | CARD-CLOSURE         | 25                   | 0                            |
-| COMMUNICATIONS       | 42                   | 0                            |
+| COMMUNICATIONS       | 49                   | 0                            |
 | DISCOVERY            | 1                    | 0                            |
 | ENFORCEMENT          | 233                  | 0                            |
 | FORMS                | 14                   | 19                           |
@@ -27,7 +27,7 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | HEADERS              | 21                   | 0                            |
 | INTELLIGENCE         | 127                  | 0                            |
 | LISTS-TABLES         | 27                   | 5                            |
-| MEDIA                | 38                   | 0                            |
+| MEDIA                | 40                   | 0                            |
 | NAVIGATION           | 38                   | 1                            |
 | OVERLAYS             | 21                   | 19                           |
 | PAGE-TEMPLATES       | 0                    | 5                            |

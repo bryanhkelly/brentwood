@@ -2,11 +2,12 @@ import { safeLink, type FormattedContentBlock } from "./rich-content-model";
 
 type Mark = NonNullable<FormattedContentBlock["marks"]>[number];
 type MarkKind = Mark["kind"];
-const markTags: Record<MarkKind, "strong" | "em" | "u" | "a"> = {
+const markTags: Record<MarkKind, "strong" | "em" | "u" | "a" | "span"> = {
   strong: "strong",
   italic: "em",
   underline: "u",
   link: "a",
+  mention: "span",
 };
 const tagMarks: Record<string, MarkKind> = { B: "strong", STRONG: "strong", I: "italic", EM: "italic", U: "underline" };
 
@@ -16,7 +17,9 @@ export function contentKey(blocks: readonly FormattedContentBlock[]) {
     blocks.map((block) => [
       block.kind,
       block.text,
-      (block.marks ?? []).map((mark) => [mark.kind, mark.start, mark.end, mark.href ?? ""]).sort(),
+      (block.marks ?? [])
+        .map((mark) => [mark.kind, mark.start, mark.end, mark.href ?? "", mark.mentionId ?? ""])
+        .sort(),
     ]),
   );
 }
@@ -27,7 +30,9 @@ export function writeContent(root: HTMLElement, blocks: readonly FormattedConten
   for (const block of blocks) {
     const list = block.kind === "bulletList" ? "ul" : block.kind === "numberedList" ? "ol" : undefined;
     if (!list) {
-      const element = document.createElement(block.kind === "heading" ? "h3" : "p");
+      const element = document.createElement(
+        block.kind === "heading" ? "h3" : block.kind === "quote" ? "blockquote" : "p",
+      );
       writeText(element, block, 0, block.text.length);
       nodes.push(element);
       continue;
@@ -66,6 +71,10 @@ function writeText(parent: HTMLElement, block: FormattedContentBlock, from: numb
         if (!href) continue;
         element.setAttribute("href", href);
       }
+      if (mark.kind === "mention") {
+        if (!mark.mentionId) continue;
+        element.dataset.mentionId = mark.mentionId;
+      }
       target.append(element);
       target = element;
     }
@@ -94,13 +103,20 @@ export function readContent(root: HTMLElement): FormattedContentBlock[] {
     draft.text += text;
     for (const [kind, value] of Object.entries(active) as [MarkKind, string][]) {
       const last = draft.marks.filter((mark) => mark.kind === kind).at(-1);
-      if (last && last.end === start && (last.href ?? "") === value) last.end = draft.text.length;
+      if (
+        last &&
+        last.end === start &&
+        (last.href ?? "") === (kind === "link" ? value : "") &&
+        (last.mentionId ?? "") === (kind === "mention" ? value : "")
+      )
+        last.end = draft.text.length;
       else
         draft.marks.push({
           kind,
           start,
           end: draft.text.length,
           ...(kind === "link" ? { href: value } : {}),
+          ...(kind === "mention" ? { mentionId: value } : {}),
         });
     }
   }
@@ -132,7 +148,7 @@ export function readContent(root: HTMLElement): FormattedContentBlock[] {
     if (/^(P|DIV|H[1-6]|BLOCKQUOTE|LI)$/.test(node.tagName) && !inItem) {
       // Browsers may leave a list or paragraph inside another one; the wrapper is not content of its own.
       if (node.querySelector("p,div,ul,ol,h1,h2,h3,h4,h5,h6")) current = undefined;
-      else open(/^H/.test(node.tagName) ? "heading" : "paragraph");
+      else open(/^H/.test(node.tagName) ? "heading" : node.tagName === "BLOCKQUOTE" ? "quote" : "paragraph");
       each(active);
       current = undefined;
       return;
@@ -144,6 +160,7 @@ export function readContent(root: HTMLElement): FormattedContentBlock[] {
       const href = safeLink(node.getAttribute("href") ?? undefined);
       if (href) next.link = href;
     }
+    if (node.dataset.mentionId) next.mention = node.dataset.mentionId;
     each(next);
   }
   root.childNodes.forEach((node) => visit(node, {}, false));

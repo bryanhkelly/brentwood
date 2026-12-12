@@ -33,6 +33,7 @@ Do not declare the whole system locked or tag a stable version until technical c
 4. **Interface text in patterns and domain components.** Non-analytics components read their built-in defaults from `BrentwoodProvider`; applications supply translations. Report numeric and currency presentation uses the provider locale and explicit source currency; analytical interface-copy translation remains a separate workstream.
 5. **Whole-library size headroom.** The owner-approved whole-library initial JavaScript limit is 150 kB gzip. The latest design-closure runs still exceed this limit. Owner direction on December 8: prioritize functional and visual closure; defer further size optimization as a separate work item. Preserve the existing budget and report failures transparently; no new threshold or stable release clearance is authorized.
 6. **Consuming-app Pass 1** against a pinned tarball ([application integration](APPLICATION-INTEGRATION.md)). This is application-owned.
+7. **Communications candidate review.** Formatted composition, mentions, shallow replies and per-conversation restoration have an implementation candidate with implementing-agent responsive/rendered evidence. Exact-revision CI, owner visual approval, independent reviewer findings and integration-owner acceptance remain open; the approved package pin and assignment state are unchanged.
 
 ## Open gaps: analytics (intelligence workstream)
 
