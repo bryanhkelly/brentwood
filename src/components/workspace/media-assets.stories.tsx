@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within, waitFor } from "storybook/test";
 import {
+  MediaImage,
   ImageUploader,
   ImageGallery,
   ImageMetadataFields,
@@ -124,6 +125,62 @@ export const AssetInteraction: Story = {
     await expect(canvas.getByText("sample.png")).toBeVisible();
   },
 };
+const portrait =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="400"><rect width="240" height="400" fill="#745b46"/><circle cx="192" cy="64" r="32" fill="#f4d35e"/></svg>',
+  );
+const transparentMark =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><path d="M32 32h176v176H32z" fill="none" stroke="#304665" stroke-width="20"/><path d="m65 160 55-80 55 80" fill="none" stroke="#47705c" stroke-width="20"/></svg>',
+  );
+export const ImageGeometryAndFallbacks: Story = {
+  render: () => (
+    <div className="grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4">
+      <MediaImage
+        src={portrait}
+        alt="Portrait artwork with a yellow focal detail"
+        ratio="wide"
+        focalPoint={{ x: 120, y: -20 }}
+        width={240}
+        height={400}
+        className="w-full"
+      />
+      <MediaImage
+        src={transparentMark}
+        alt="Fictional institutional mark"
+        ratio="square"
+        fit="contain"
+        width={240}
+        height={240}
+        className="w-full"
+      />
+      <MediaImage alt="Missing community artwork" ratio="square" className="w-full" />
+      <MediaImage
+        src="data:image/png;base64,invalid"
+        alt="Failed instructional artwork"
+        ratio="landscape"
+        className="w-full"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const portraitImage = canvas.getByRole("img", { name: "Portrait artwork with a yellow focal detail" });
+    await expect(portraitImage).toHaveStyle({ objectPosition: "100% 0%" });
+    await expect(portraitImage).toHaveAttribute("width", "240");
+    await expect(portraitImage).toHaveAttribute("height", "400");
+    await expect(canvas.getByRole("img", { name: "Fictional institutional mark" })).toHaveAttribute(
+      "data-fit",
+      "contain",
+    );
+    await expect(canvas.getByRole("img", { name: "Missing community artwork" })).toHaveAttribute("data-media-fallback");
+    await waitFor(() =>
+      expect(canvas.getByRole("img", { name: "Failed instructional artwork" })).toHaveAttribute("data-media-fallback"),
+    );
+  },
+};
 export const ImageFailure: Story = {
   render: () => (
     <ImagePreview title="Example image" alt="Example" state={{ kind: "ready", src: "data:image/png;base64,invalid" }} />
@@ -244,6 +301,43 @@ export const AudioSourceRecovery: Story = {
     await userEvent.click(c.getByRole("button", { name: "Open source A" }));
     await waitFor(() => expect(audio()?.readyState ?? 0).toBeGreaterThanOrEqual(1), { timeout: 5000 });
     await expect(c.getByText("Observed errors: 2")).toBeVisible();
+  },
+};
+export const AudioChaptersAndTranscript: Story = {
+  render: () => (
+    <AudioPlayer
+      title="Source evaluation narration"
+      state={{ kind: "ready", src: sourceA }}
+      chapters={[
+        { id: "source", title: "Inspect the source", startTime: 0, timeLabel: "Start" },
+        { id: "evidence", title: "Evaluate evidence", startTime: 0.5, timeLabel: "0.5 seconds" },
+      ]}
+      transcript={[
+        { id: "source", text: "Begin by identifying the publisher.", startTime: 0, timeLabel: "Start" },
+        { id: "evidence", text: "Then compare the supporting evidence.", startTime: 0.5, timeLabel: "0.5 seconds" },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const audio = canvasElement.querySelector("audio")!;
+    await waitFor(() => expect(audio.readyState).toBeGreaterThanOrEqual(1), { timeout: 5000 });
+    await userEvent.click(canvas.getByRole("button", { name: "Seek to 0.5 seconds" }));
+    await expect(audio.currentTime).toBe(0.5);
+    await expect(canvas.getByRole("button", { name: "Evaluate evidence 0.5 seconds" })).toHaveAttribute(
+      "aria-current",
+      "time",
+    );
+    await expect(canvas.getByText("Then compare the supporting evidence.").closest("li")).toHaveAttribute(
+      "aria-current",
+      "time",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Seek to Start" }));
+    await expect(audio.currentTime).toBe(0);
+    await expect(canvas.getByText("Begin by identifying the publisher.").closest("li")).toHaveAttribute(
+      "aria-current",
+      "time",
+    );
   },
 };
 function InteractiveCrop() {

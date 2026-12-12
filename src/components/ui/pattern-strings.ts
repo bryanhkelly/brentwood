@@ -283,6 +283,8 @@ export type PatternStrings = {
     cropPreview: (alt?: string) => string;
     transcript: string;
     noTranscript: string;
+    chapters: string;
+    seekTo: (time: string) => string;
     audioUnsupported: string;
     downloadDocument: string;
     previewUnavailable: string;
@@ -933,6 +935,8 @@ export const defaultPatternStrings: PatternStrings = {
     cropPreview: (alt) => (alt ? "Crop preview: " + alt : "Crop preview"),
     transcript: "Transcript",
     noTranscript: "No transcript available.",
+    chapters: "Media chapters",
+    seekTo: (time) => "Seek to " + time,
     audioUnsupported: "Your browser does not support audio playback.",
     downloadDocument: "Download document",
     previewUnavailable: "Preview unavailable",

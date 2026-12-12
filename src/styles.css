@@ -1148,9 +1148,6 @@ body {
   object-fit: cover;
   background: var(--muted);
 }
-[data-activity-hero-cover][data-fit="contain"] {
-  object-fit: contain;
-}
 @container workspace-rail (min-width: 56rem) {
   .can-rail-grid[data-rail="true"] {
     grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), 26%);

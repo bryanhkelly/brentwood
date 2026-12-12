@@ -7,7 +7,7 @@ const exampleVideo =
 const caption =
   "data:text/vtt;charset=utf-8," +
   encodeURIComponent("WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nSilent blue test frame.\n");
-export const exampleRecording: InstructionalMediaState = {
+export const exampleRecording: Extract<InstructionalMediaState, { kind: "ready" }> = {
   kind: "ready",
   src: exampleVideo,
   captions: [{ src: caption, language: "en", label: "English", default: true }],

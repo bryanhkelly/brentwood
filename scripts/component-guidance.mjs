@@ -72,7 +72,7 @@ const groups = [
     "Expose explicit dates, selected state and labels; provide keyboard access to date controls and nonvisual time context.",
   ],
   [
-    "workspace/file-selection-field workspace/file-uploader workspace/media-assets workspace/rich-content workspace/formatted-text-field workspace/artifact-preview workspace/text-annotations",
+    "workspace/file-selection-field workspace/file-uploader workspace/media-image workspace/media-assets workspace/rich-content workspace/formatted-text-field workspace/artifact-preview workspace/text-annotations",
     "Media and content",
     "Display or edit authorized content and owner-reported file state.",
     "Interpreting arbitrary HTML, fetching protected content, or performing transport and persistence.",
@@ -143,6 +143,14 @@ const groups = [
   ],
 ];
 const specific = {
+  MediaImage: [
+    "Present an authorized raster image with shared proportion, fit, focal-point and failure behavior.",
+    "Avatar, ImagePreview, EntityCard",
+  ],
+  MediaChapterList: [
+    "Navigate timed sections of the same native audio or video element.",
+    "MediaTranscript, InstructionalMedia, AudioPlayer",
+  ],
   ConversationStudio: [
     "Compose a conversational planning workspace with caller-owned drafts and artifacts.",
     "ConversationQuestion, AssistantMessage, DashboardLayout",

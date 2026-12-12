@@ -1,4 +1,4 @@
-import type { VideoHTMLAttributes, Ref } from "react";
+import { useCallback, useRef, useState, type VideoHTMLAttributes, type Ref } from "react";
 import { Button } from "../ui/button";
 import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -6,14 +6,28 @@ import { Play } from "lucide-react";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
 import { useBrentwood } from "../ui/provider";
+import { MediaChapterList, MediaTranscript, type MediaChapter, type MediaTranscriptLine } from "./media-assets";
 
 export type MediaCaption = { src: string; language: string; label: string; default?: boolean };
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) ref.current = value;
+}
+
 export type InstructionalMediaState =
   | { kind: "idle"; description?: string }
   | { kind: "loading" }
   | { kind: "unavailable"; message: string }
   | { kind: "error"; message: string }
-  | { kind: "ready"; src: string; captions?: readonly MediaCaption[]; crossOrigin?: "anonymous" | "use-credentials" };
+  | {
+      kind: "ready";
+      src: string;
+      captions?: readonly MediaCaption[];
+      crossOrigin?: "anonymous" | "use-credentials";
+      /** Caller-observed resume position in seconds; persistence remains application-owned. */
+      startTime?: number;
+    };
 
 /** The caller supplies authorized sources only after activation. Playback is an
  * observation, not evidence of attendance, mastery or completion. */
@@ -26,6 +40,9 @@ export function InstructionalMedia({
   showTitle = true,
   controls = true,
   muted,
+  chapters,
+  chaptersLabel,
+  transcript,
   onPlay,
   onPause,
   onEnded,
@@ -44,11 +61,29 @@ export function InstructionalMedia({
   /** Facilitator-controlled playback can disable independent seeking. */
   controls?: boolean;
   muted?: boolean;
+  chapters?: readonly MediaChapter[];
+  chaptersLabel?: string;
+  transcript?: readonly MediaTranscriptLine[];
 } & Pick<
   VideoHTMLAttributes<HTMLVideoElement>,
   "onPlay" | "onPause" | "onEnded" | "onError" | "onLoadedMetadata" | "onTimeUpdate"
 >) {
   const { strings } = useBrentwood();
+  const internalVideoRef = useRef<HTMLVideoElement>(null);
+  const setVideoRef = useCallback(
+    (node: HTMLVideoElement | null) => {
+      internalVideoRef.current = node;
+      assignRef(videoRef, node);
+    },
+    [videoRef],
+  );
+  const [observed, setObserved] = useState({ src: "", time: 0 });
+  const currentTime = state.kind === "ready" && observed.src === state.src ? observed.time : 0;
+  function seek(seconds: number) {
+    if (!controls || state.kind !== "ready" || !internalVideoRef.current) return;
+    internalVideoRef.current.currentTime = seconds;
+    setObserved({ src: state.src, time: seconds });
+  }
   return (
     <section aria-label={title} className="min-w-0">
       <Stack gap="standard">
@@ -62,7 +97,7 @@ export function InstructionalMedia({
           // eslint-disable-next-line jsx-a11y/media-has-caption
           <video
             key={state.src}
-            ref={videoRef}
+            ref={setVideoRef}
             aria-label={title}
             src={state.src}
             className="can-media-surface aspect-video w-full"
@@ -75,8 +110,18 @@ export function InstructionalMedia({
             onPause={onPause}
             onEnded={onEnded}
             onError={onError}
-            onLoadedMetadata={onLoadedMetadata}
-            onTimeUpdate={onTimeUpdate}
+            onLoadedMetadata={(event) => {
+              const startTime = state.startTime;
+              if (startTime !== undefined && Number.isFinite(startTime) && startTime >= 0) {
+                event.currentTarget.currentTime = Math.min(startTime, event.currentTarget.duration || startTime);
+                setObserved({ src: state.src, time: event.currentTarget.currentTime });
+              }
+              onLoadedMetadata?.(event);
+            }}
+            onTimeUpdate={(event) => {
+              setObserved({ src: state.src, time: event.currentTarget.currentTime });
+              onTimeUpdate?.(event);
+            }}
           >
             {state.captions?.map((track) => (
               <track
@@ -128,6 +173,22 @@ export function InstructionalMedia({
               <EmptyState title={strings.media.recordingUnavailable} description={state.message} />
             )}
           </Surface>
+        )}
+        {chapters && (
+          <MediaChapterList
+            label={chaptersLabel ?? strings.media.chapters}
+            items={chapters}
+            currentTime={currentTime}
+            onSeek={seek}
+            disabled={!controls || state.kind !== "ready"}
+          />
+        )}
+        {transcript && (
+          <MediaTranscript
+            lines={transcript}
+            currentTime={currentTime}
+            onSeek={controls && state.kind === "ready" ? seek : undefined}
+          />
         )}
       </Stack>
     </section>

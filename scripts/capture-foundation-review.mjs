@@ -76,6 +76,7 @@ const cases=[
  {id:"contextual-help",file:"tooltip.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Contextual help"}},
  {id:"file-management",file:"file-uploader.stories.tsx",story:"visual-review",ready:{role:"heading",name:"File management"}},
  {id:"image-assets",file:"media-assets.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Image asset management"}},
+ {id:"media-geometry",file:"media-assets.stories.tsx",story:"image-geometry-and-fallbacks",ready:{role:"img",name:"Fictional institutional mark"}},
  {id:"rich-content",file:"rich-content.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Rich content editor"}},
  {id:"structured-forms",file:"structured-fields.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Structured form"}},
  {id:"entity-relationships",file:"entity-relationships.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Entity and tag selection"}},

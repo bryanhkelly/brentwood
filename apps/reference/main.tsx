@@ -204,7 +204,12 @@ import { WebsiteBrandExample, PublishedWebsiteExample } from "../../src/referenc
 import { LaunchConversation } from "./launch-conversation";
 import { launchSections } from "./launch-conversation-config";
 import { LaunchExample } from "../../src/reference/fixtures/launch-example";
-import { demoPortrait, exampleClassArtwork, exampleDigitalSkillsCover, examplePortrait } from "../../src/reference/fixtures/example-record-images";
+import {
+  demoPortrait,
+  exampleClassArtwork,
+  exampleDigitalSkillsCover,
+  examplePortrait,
+} from "../../src/reference/fixtures/example-record-images";
 import {
   completeActivity,
   initialState,
@@ -397,6 +402,22 @@ function ClassExperience({
                         description: "Sample media player. The original lesson recording is not available.",
                       },
                 onActivate: () => setRecordingLesson(lesson.id),
+                chapters: [
+                  { id: "lesson-source", title: "Inspect the source", startTime: 0 },
+                  { id: "lesson-evidence", title: "Compare the evidence", startTime: 1 },
+                ],
+                transcript: [
+                  {
+                    id: "lesson-source",
+                    text: "Identify the publisher, evidence and publication date.",
+                    startTime: 0,
+                  },
+                  {
+                    id: "lesson-evidence",
+                    text: "Compare independent sources before drawing a conclusion.",
+                    startTime: 1,
+                  },
+                ],
               },
             },
         liveClassroom: virtualSession?.stage,

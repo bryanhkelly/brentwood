@@ -64,9 +64,7 @@ export async function verifyIntelligence(page, origin, verifySurface) {
         );
       }
       if (
-        ["/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(
-          path,
-        )
+        ["/family", "/teaching", "/teaching/practice", "/facilitation", "/registrar", "/site-overview"].includes(path)
       ) {
         await rail.locator("[data-dashboard-tasks]").waitFor();
         assert.ok(

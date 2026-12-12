@@ -1,4 +1,4 @@
-import { Suspense, useId, useState, type ComponentProps, type ReactNode } from "react";
+import { Suspense, useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -12,6 +12,8 @@ import { SelectionCard } from "./selection-card";
 import { useBrentwood } from "../ui/provider";
 import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import type { ImageCropperProps } from "./image-cropper-model";
+import { MediaImage } from "./media-image";
+import { cn } from "../../lib/utils";
 
 export type { ImageCrop, CropAspectRatio } from "./image-cropper-model";
 
@@ -55,7 +57,7 @@ function ResolvedImage({ src, alt, onRetry }: { src: string; alt: string; onRetr
       }
     />
   ) : (
-    <img src={src} alt={alt} onError={() => setFailed(true)} className="block max-h-[60dvh] w-full object-contain" />
+    <MediaImage src={src} alt={alt} fit="contain" onError={() => setFailed(true)} className="max-h-[60dvh] w-full" />
   );
 }
 /** Image preview with honest load-failure and recovery states. */
@@ -125,7 +127,18 @@ export function ImageGallery({
                   name={group}
                   value={item.id}
                   title={item.name}
-                  media={<img src={item.src} alt="" className="aspect-video w-full object-contain" />}
+                  media={
+                    <MediaImage
+                      src={item.src}
+                      alt=""
+                      ratio="wide"
+                      fit="contain"
+                      width={item.width}
+                      height={item.height}
+                      loading="lazy"
+                      className="w-full"
+                    />
+                  }
                   checked={item.id === selectedId}
                   disabled={disabled}
                   compact
@@ -202,13 +215,98 @@ export function ImageCropper(props: ImageCropperProps) {
     </DeferredFeatureBoundary>
   );
 }
-export type MediaTranscriptLine = { id: string; timeLabel?: string; text: string };
+export type MediaTranscriptLine = {
+  id: string;
+  timeLabel?: string;
+  text: string;
+  /** Seconds from the start of the authorized media source. */
+  startTime?: number;
+  endTime?: number;
+};
+export type MediaChapter = {
+  id: string;
+  title: string;
+  startTime: number;
+  endTime?: number;
+  timeLabel?: string;
+};
+
+function mediaTimeLabel(seconds: number) {
+  const whole = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor((whole % 3600) / 60);
+  const remainder = String(whole % 60).padStart(2, "0");
+  return hours
+    ? `${hours}:${String(minutes).padStart(2, "0")}:${remainder}`
+    : `${String(minutes).padStart(2, "0")}:${remainder}`;
+}
+function mediaItemActive(
+  startTime: number | undefined,
+  endTime: number | undefined,
+  nextStart: number | undefined,
+  currentTime?: number,
+) {
+  if (
+    startTime === undefined ||
+    !Number.isFinite(startTime) ||
+    currentTime === undefined ||
+    !Number.isFinite(currentTime)
+  )
+    return false;
+  const end = endTime !== undefined && Number.isFinite(endTime) ? endTime : (nextStart ?? Infinity);
+  return currentTime >= startTime && currentTime < end;
+}
+
+/** Chapter navigation for audio and video. Selection seeks the same native media element. */
+export function MediaChapterList({
+  label,
+  items,
+  currentTime,
+  onSeek,
+  disabled = false,
+}: {
+  label: string;
+  items: readonly MediaChapter[];
+  currentTime?: number;
+  onSeek: (seconds: number) => void;
+  disabled?: boolean;
+}) {
+  if (!items.length) return null;
+  return (
+    <nav aria-label={label} className="min-w-0">
+      <ol className="space-y-[var(--space-compact)]">
+        {items.map((item, index) => {
+          const active = mediaItemActive(item.startTime, item.endTime, items[index + 1]?.startTime, currentTime);
+          const time = item.timeLabel ?? mediaTimeLabel(item.startTime);
+          return (
+            <li key={item.id} className="min-w-0 border-b border-border pb-[var(--space-compact)]">
+              <Button
+                variant={active ? "outline-selected" : "ghost"}
+                size="sm"
+                aria-current={active ? "time" : undefined}
+                disabled={disabled || !Number.isFinite(item.startTime) || item.startTime < 0}
+                onClick={() => onSeek(item.startTime)}
+              >
+                <span>{item.title}</span>
+                <span className="text-muted-foreground">{time}</span>
+              </Button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
 export function MediaTranscript({
   title: titleProp,
   lines,
+  currentTime,
+  onSeek,
 }: {
   title?: string;
   lines: readonly MediaTranscriptLine[];
+  currentTime?: number;
+  onSeek?: (seconds: number) => void;
 }) {
   const { strings } = useBrentwood();
   const title = titleProp ?? strings.media.transcript;
@@ -220,18 +318,43 @@ export function MediaTranscript({
       </Typography>
       {lines.length ? (
         <ol className="space-y-[var(--space-compact)]">
-          {lines.map((line) => (
-            <li key={line.id} className="min-w-0 border-b border-border pb-[var(--space-compact)]">
-              {line.timeLabel && (
-                <Typography as="p" variant="caption" tone="muted">
-                  {line.timeLabel}
+          {lines.map((line, index) => {
+            const active = mediaItemActive(line.startTime, line.endTime, lines[index + 1]?.startTime, currentTime);
+            const seekable =
+              onSeek && line.startTime !== undefined && Number.isFinite(line.startTime) && line.startTime >= 0;
+            const time =
+              line.startTime !== undefined ? (line.timeLabel ?? mediaTimeLabel(line.startTime)) : line.timeLabel;
+            return (
+              <li
+                key={line.id}
+                aria-current={active ? "time" : undefined}
+                data-active={active ? "true" : undefined}
+                className={cn(
+                  "min-w-0 border-b border-s-2 border-b-border border-s-transparent ps-[var(--space-compact)] pb-[var(--space-compact)]",
+                  active && "border-s-primary bg-muted/50",
+                )}
+              >
+                {time &&
+                  (seekable ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={strings.media.seekTo(time)}
+                      onClick={() => onSeek(line.startTime!)}
+                    >
+                      {time}
+                    </Button>
+                  ) : (
+                    <Typography as="p" variant="caption" tone="muted">
+                      {time}
+                    </Typography>
+                  ))}
+                <Typography as="p" variant="body" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  {line.text}
                 </Typography>
-              )}
-              <Typography as="p" variant="body" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-                {line.text}
-              </Typography>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ol>
       ) : (
         <Typography as="p" variant="body" tone="muted">
@@ -241,18 +364,25 @@ export function MediaTranscript({
     </section>
   );
 }
-type AudioObservations = Pick<ComponentProps<"audio">, "onPlay" | "onPause" | "onEnded" | "onError">;
+type AudioObservations = Pick<
+  ComponentProps<"audio">,
+  "onPlay" | "onPause" | "onEnded" | "onError" | "onLoadedMetadata" | "onTimeUpdate"
+>;
 function ResolvedAudio({
   title,
   src,
+  mediaRef,
   onRetry,
   onPlay,
   onPause,
   onEnded,
   onError,
+  onLoadedMetadata,
+  onTimeUpdate,
 }: {
   title: string;
   src: string;
+  mediaRef: Ref<HTMLAudioElement>;
   onRetry?: () => void;
 } & AudioObservations) {
   const { strings } = useBrentwood();
@@ -273,6 +403,7 @@ function ResolvedAudio({
     // Audio has no caption track; AudioPlayer pairs it with a text transcript instead (WCAG 1.2.1).
     // eslint-disable-next-line jsx-a11y/media-has-caption
     <audio
+      ref={mediaRef}
       aria-label={title}
       src={src}
       controls
@@ -281,6 +412,8 @@ function ResolvedAudio({
       onPlay={onPlay}
       onPause={onPause}
       onEnded={onEnded}
+      onLoadedMetadata={onLoadedMetadata}
+      onTimeUpdate={onTimeUpdate}
       onError={(event) => {
         setFailed(true);
         onError?.(event);
@@ -297,16 +430,31 @@ export function AudioPlayer({
   state,
   onRetry,
   transcript,
+  chapters,
+  chaptersLabel,
   onPlay,
   onPause,
   onEnded,
   onError,
+  onLoadedMetadata,
+  onTimeUpdate,
 }: {
   title: string;
   state: MediaSourceState;
   onRetry?: () => void;
   transcript?: readonly MediaTranscriptLine[];
+  chapters?: readonly MediaChapter[];
+  chaptersLabel?: string;
 } & AudioObservations) {
+  const { strings } = useBrentwood();
+  const mediaRef = useRef<HTMLAudioElement>(null);
+  const [observed, setObserved] = useState({ src: "", time: 0 });
+  const currentTime = state.kind === "ready" && observed.src === state.src ? observed.time : 0;
+  function seek(seconds: number) {
+    if (state.kind !== "ready" || !mediaRef.current) return;
+    mediaRef.current.currentTime = seconds;
+    setObserved({ src: state.src, time: seconds });
+  }
   return (
     <section aria-label={title} className="min-w-0 space-y-3">
       <Typography as="h3" variant="subheading">
@@ -315,6 +463,7 @@ export function AudioPlayer({
       {state.kind === "ready" ? (
         <ResolvedAudio
           key={state.src}
+          mediaRef={mediaRef}
           title={title}
           src={state.src}
           onRetry={onRetry}
@@ -322,11 +471,30 @@ export function AudioPlayer({
           onPause={onPause}
           onEnded={onEnded}
           onError={onError}
+          onLoadedMetadata={onLoadedMetadata}
+          onTimeUpdate={(event) => {
+            setObserved({ src: state.src, time: event.currentTarget.currentTime });
+            onTimeUpdate?.(event);
+          }}
         />
       ) : (
         <MediaUnavailable state={state} onRetry={onRetry} />
       )}
-      {transcript && <MediaTranscript lines={transcript} />}
+      {chapters && (
+        <MediaChapterList
+          label={chaptersLabel ?? strings.media.chapters}
+          items={chapters}
+          currentTime={currentTime}
+          onSeek={seek}
+        />
+      )}
+      {transcript && (
+        <MediaTranscript
+          lines={transcript}
+          currentTime={currentTime}
+          onSeek={state.kind === "ready" ? seek : undefined}
+        />
+      )}
     </section>
   );
 }

@@ -8,6 +8,7 @@ import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
 import { CardCollection, RecordAttribution } from "./record-layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { MediaImage } from "./media-image";
 
 export type AchievementKind = "digital_badge" | "completion_certificate";
 export type AchievementMotif = "finance" | "technology" | "community" | "learning";
@@ -62,7 +63,6 @@ export function CredentialArtwork({
         : size === "record"
           ? "size-28"
           : "h-32 w-full max-w-48";
-  if (imageSrc) return <img src={imageSrc} alt="" className={cn("object-contain", sizing)} />;
   const symbol =
     motif === "finance" ? (
       <g fill="none" stroke={palette.ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
@@ -85,7 +85,7 @@ export function CredentialArtwork({
         <path d="M80 54c-11-9-22-11-34-8v36c14-3 25 0 34 8 9-8 20-11 34-8V46c-12-3-23-1-34 8v36M56 59l15 6M104 59l-15 6" />
       </g>
     );
-  return (
+  const artwork = (
     <svg viewBox="0 0 160 144" aria-hidden="true" focusable="false" className={sizing}>
       {kind === "digital_badge" ? (
         <>
@@ -128,6 +128,7 @@ export function CredentialArtwork({
       )}
     </svg>
   );
+  return imageSrc ? <MediaImage src={imageSrc} alt="" fit="contain" fallback={artwork} className={sizing} /> : artwork;
 }
 
 export function CredentialCard({

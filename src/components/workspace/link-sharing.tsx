@@ -7,6 +7,7 @@ import { Typography } from "../ui/typography";
 import { Notice } from "./notice";
 import { QueryState } from "./query-state";
 import { useBrentwood } from "../ui/provider";
+import { MediaImage } from "./media-image";
 /** Presentation safety only; the owner determines whether a destination is shareable. */
 function approvedUrl(value: string | undefined) {
   try {
@@ -161,12 +162,13 @@ function QRImage({
     />
   ) : (
     <Stack align="center">
-      <img
+      <MediaImage
         alt={"QR code for " + title}
         src={src}
         width={240}
         height={240}
-        className="can-code-surface h-auto max-w-full p-[var(--space-compact)]"
+        fit="contain"
+        className="can-code-surface h-auto p-[var(--space-compact)]"
         onError={() => setFailed(true)}
       />
       {downloadName && (

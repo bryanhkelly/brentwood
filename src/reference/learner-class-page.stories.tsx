@@ -49,6 +49,14 @@ function PilotClass({
     state: media,
     onActivate: () => setMedia(exampleRecording),
     onError: () => setMedia({ kind: "error", message: "Recording could not be played." }),
+    chapters: [
+      { id: "orientation", title: "Orientation", startTime: 0 },
+      { id: "practice", title: "Guided practice", startTime: 1 },
+    ],
+    transcript: [
+      { id: "orientation", text: "Review the lesson goal and the source in front of you.", startTime: 0 },
+      { id: "practice", text: "Apply the source-checking questions to a new example.", startTime: 1 },
+    ],
   };
   const delivery: LearnerClassDelivery =
     mode === "recorded"

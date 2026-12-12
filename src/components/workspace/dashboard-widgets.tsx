@@ -9,6 +9,7 @@ import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundatio
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { RecordList, RecordRow } from "./record-list";
+import { MediaImage } from "./media-image";
 
 /** Reusable dashboard progress: server-computed values only. */
 export function DashboardProgress({
@@ -244,7 +245,13 @@ export function DashboardMediaTile({
       )}
     >
       {imageSrc && (
-        <img src={imageSrc} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <MediaImage
+          src={imageSrc}
+          alt=""
+          loading="lazy"
+          fallback={null}
+          className="absolute inset-0 -z-20 h-full w-full"
+        />
       )}
       <div aria-hidden="true" className="can-media-scrim absolute inset-0 -z-10" />
       <span className="font-serif text-2xl leading-tight">{title}</span>
@@ -367,7 +374,7 @@ export function RotatingDashboardBanner({
                   </Inline>
                 )}
               </Stack>
-              {item.imageSrc && <img src={item.imageSrc} alt="" className="aspect-video w-full object-cover" />}
+              {item.imageSrc && <MediaImage src={item.imageSrc} alt="" ratio="wide" className="w-full" />}
             </Grid>
           </Surface>
         ) : presentation === "hero" || !item.href ? (
@@ -385,7 +392,7 @@ export function RotatingDashboardBanner({
               )}
             </div>
             {item.imageSrc && (
-              <img src={item.imageSrc} alt="" className="size-24 shrink-0 border border-border object-cover" />
+              <MediaImage src={item.imageSrc} alt="" ratio="square" className="size-24 shrink-0 border border-border" />
             )}
           </div>
         ) : (

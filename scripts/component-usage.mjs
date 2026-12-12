@@ -16,6 +16,19 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  MediaImage: {
+    use: "Authorized raster artwork, photographs, logos and renditions that need consistent geometry and failure handling.",
+    avoid: "A person's identity beside a visible name; a large preview with a caption and retry state; vector artwork.",
+    instead: [
+      ["Avatar", "the image is a decorative person or entity identity mark"],
+      ["ImagePreview", "the user inspects one image with caption and recovery"],
+    ],
+  },
+  MediaChapterList: {
+    use: "Seeking named time ranges in the same native audio or video source.",
+    avoid: "Navigating lessons, pages or separate media sources; storing playback position.",
+    instead: [["ContentTabs", "the choices switch non-media content"]],
+  },
   // Actions and navigation
   Button: {
     use: "A command that acts on this page: save, submit, open a dialog, apply.",

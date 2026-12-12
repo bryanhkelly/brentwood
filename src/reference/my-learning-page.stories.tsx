@@ -198,7 +198,7 @@ export const FeaturedLearning: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const hero = canvas.getByRole("region", { name: /^AI & Digital Skills$/ });
+    const hero = canvas.getByRole("region", { name: /^Working with AI$/ });
     await expect(hero).toBeVisible();
     await expect(within(hero).getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
     await expect(within(hero).getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");

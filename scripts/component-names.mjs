@@ -56,7 +56,11 @@ export function categoryOf(modulePath, name) {
     )
   )
     return "Education and domain";
-  if (/^workspace\/(media-assets|rich-content|file-uploader|artifact-preview|text-annotations)/.test(modulePath))
+  if (
+    /^workspace\/(media-image|media-assets|rich-content|file-uploader|artifact-preview|text-annotations)/.test(
+      modulePath,
+    )
+  )
     return "Media and content";
   if (
     /^(ui\/(field|structured-fields|number-field|date-range|combobox|multiselect|choice|select|input|textarea|label)|workspace\/(scheduling-fields|communication-fields|file-selection-field|recipient-selection))/.test(

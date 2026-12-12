@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { statusAppearance, compactIconClass, type StatusTone } from "../ui/status-appearance";
 export type { StatusTone } from "../ui/status-appearance";
 import { cn } from "../../lib/utils";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";
+import { MediaImage } from "./media-image";
 
 export function Panel(props: PanelFrameProps) {
   return <PanelFrame {...props} variant="standard" />;
@@ -47,17 +48,6 @@ export function StatusBadge({ children, tone = "neutral" }: { children: ReactNod
   );
 }
 
-function PersonPhoto({ src, fit }: { src: string; fit: "cover" | "contain" }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? null : (
-    <img
-      src={src}
-      alt=""
-      className={cn("absolute inset-0 size-full", fit === "contain" ? "bg-card object-contain" : "object-cover")}
-      onError={() => setFailed(true)}
-    />
-  );
-}
 /** Decorative identity mark next to the caller-provided visible name. */
 export function Avatar({
   name,
@@ -90,7 +80,15 @@ export function Avatar({
       )}
     >
       {fallbackIcon ? <ProductIcon name={fallbackIcon} size={size === "record" ? "display" : "prominent"} /> : initials}
-      {photoSrc && <PersonPhoto key={photoSrc} src={photoSrc} fit={photoFit} />}
+      {photoSrc && (
+        <MediaImage
+          src={photoSrc}
+          alt=""
+          fit={photoFit}
+          fallback={null}
+          className={cn("absolute inset-0 size-full", photoFit === "contain" && "bg-card")}
+        />
+      )}
     </span>
   );
 }

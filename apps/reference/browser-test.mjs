@@ -323,17 +323,24 @@ try {
           assert.equal(await page.getByRole("region", { name: "Community highlights", exact: true }).count(), 0);
           if (persona !== "national-executive") {
             await page.locator("[data-dashboard-primary]").first().waitFor();
-            const calendar = page.locator("[data-dashboard-rail] #home-calendar");
-            await calendar.waitFor();
-            assert.equal(await calendar.count(), 1);
-            assert.equal(await calendar.getByRole("table").count(), 1);
-            const day = calendar.getByRole("button", { name: /^Tuesday, December 8, 2026/ });
-            await day.click();
-            assert.equal(await day.getAttribute("aria-pressed"), "true");
-            assert.match(
-              await calendar.getByRole("link", { name: "View calendar" }).getAttribute("href"),
-              /2026-12-08/,
-            );
+            if (["student", "adult", "older-adult"].includes(persona)) {
+              const agenda = page.getByRole("region", { name: "Your agenda", exact: true });
+              await agenda.waitFor();
+              assert.equal(await agenda.getByRole("link", { name: "View calendar" }).count(), 1);
+              assert.equal(await page.getByRole("region", { name: "Calendar", exact: true }).count(), 0);
+            } else {
+              const calendar = page.locator("[data-dashboard-rail] #home-calendar");
+              await calendar.waitFor();
+              assert.equal(await calendar.count(), 1);
+              assert.equal(await calendar.getByRole("table").count(), 1);
+              const day = calendar.getByRole("button", { name: /^Tuesday, December 8, 2026/ });
+              await day.click();
+              assert.equal(await day.getAttribute("aria-pressed"), "true");
+              assert.match(
+                await calendar.getByRole("link", { name: "View calendar" }).getAttribute("href"),
+                /2026-12-08/,
+              );
+            }
           }
           for (const [width, height, label] of [
             [1440, 900, "desktop"],
@@ -808,7 +815,7 @@ try {
             const main = document.querySelector("main");
             const grid = document.querySelector(".can-dashboard-grid");
             const rail = grid?.querySelector("aside");
-            const primary = grid?.firstElementChild;
+            const primary = grid?.querySelector("[data-dashboard-primary]");
             if (!frame || !main || !grid || !rail || !primary) throw new Error("Dashboard geometry missing");
             const f = frame.getBoundingClientRect();
             const m = main.getBoundingClientRect();

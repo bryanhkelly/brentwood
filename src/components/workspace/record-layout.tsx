@@ -17,12 +17,20 @@ import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/provider";
 import { RailLayout } from "./rail-layout";
+import { MediaImage, type MediaFit, type MediaFocalPoint } from "./media-image";
 
 /** Attribution is an independent navigation target, never an institution switch. */
 export function RecordAttribution({ name, href, imageSrc }: { name: string; href?: string; imageSrc?: string }) {
   const content = imageSrc ? (
     <span className="inline-flex max-w-full items-center gap-[var(--space-compact)] align-middle">
-      <img src={imageSrc} alt="" className="size-6 shrink-0 border border-border bg-card object-contain" />
+      <MediaImage
+        src={imageSrc}
+        alt=""
+        fit="contain"
+        width={24}
+        height={24}
+        className="size-6 shrink-0 border border-border bg-card"
+      />
       <span className="min-w-0 wrap-break-word">{name}</span>
     </span>
   ) : (
@@ -95,9 +103,9 @@ export function RecordHeader({
   presentation?: "compact" | "profile";
   /** Decorative, authorized entity artwork. No image is fabricated when absent. */
   coverImageSrc?: string;
-  coverImageFit?: "cover" | "contain";
+  coverImageFit?: MediaFit;
   /** Image-space percentages supplied by the authorized asset projection. */
-  coverFocalPoint?: { x: number; y: number };
+  coverFocalPoint?: MediaFocalPoint;
   /** Optional editorial copy, distinct from the entity title. */
   coverEditorial?: string;
   /** Optional authorized decorative sRGB accent; never applied to text, actions or statuses. */
@@ -115,8 +123,6 @@ export function RecordHeader({
   const personal = identity?.kind === "person";
   const institutional = identity?.kind === "organization" || identity?.kind === "site";
   const accent = profile && !hasCover && brandAccent && /^#[0-9a-f]{6}$/i.test(brandAccent) ? brandAccent : undefined;
-  const focal = (value: number) => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50);
-  const objectPosition = coverFocalPoint && `${focal(coverFocalPoint.x)}% ${focal(coverFocalPoint.y)}%`;
   React.useEffect(() => {
     if (focusOnMount) titleRef.current?.focus({ preventScroll: true });
   }, [focusOnMount, title]);
@@ -142,20 +148,21 @@ export function RecordHeader({
         )}
         {hasCover && (
           <div data-record-cover="" className="min-w-0 overflow-hidden bg-muted">
-            <img
+            <MediaImage
               key={coverImageSrc}
               src={coverImageSrc}
               alt=""
+              fit={coverImageFit}
+              focalPoint={coverFocalPoint}
+              fallback={null}
               onError={() => setFailedCoverSrc(coverImageSrc)}
-              style={objectPosition ? { objectPosition } : undefined}
               className={cn(
-                "block h-28 w-full",
+                "h-28 w-full",
                 personal
                   ? "@lg/page-header:h-36"
                   : institutional
                     ? "@lg/page-header:h-44 @3xl/page-header:h-52"
                     : "@lg/page-header:h-48 @3xl/page-header:h-60",
-                coverImageFit === "contain" ? "object-contain" : "object-cover",
               )}
             />
           </div>
@@ -388,9 +395,9 @@ type EntityCardBaseProps = {
   headerActions?: React.ReactNode;
   coverImageSrc?: string;
   mediaAspect?: "wide" | "banner";
-  coverImageFit?: "cover" | "contain";
+  coverImageFit?: MediaFit;
   /** Image-space percentages that stay in view when the image is cropped, such as a face. */
-  coverFocalPoint?: { x: number; y: number };
+  coverFocalPoint?: MediaFocalPoint;
   /** A quiet icon that keeps the media area when this card has no image but its neighbors do. */
   coverFallback?: React.ReactNode;
   /** Entity-specific visual artwork, independent of the surrounding card chrome. */
@@ -434,19 +441,14 @@ export function EntityCard(props: EntityCardProps) {
           className={cn("min-w-0 overflow-hidden bg-muted", horizontal ? "v7-card-side-media" : "w-full")}
         >
           {props.coverImageSrc && (
-            <img
+            <MediaImage
               src={props.coverImageSrc}
               alt=""
-              style={
-                props.coverFocalPoint && {
-                  objectPosition: `${props.coverFocalPoint.x}% ${props.coverFocalPoint.y}%`,
-                }
-              }
-              className={cn(
-                "block w-full",
-                props.mediaAspect === "banner" ? "aspect-[3/1]" : "aspect-video",
-                props.coverImageFit === "contain" ? "object-contain" : "object-cover",
-              )}
+              ratio={props.mediaAspect ?? "wide"}
+              fit={props.coverImageFit}
+              focalPoint={props.coverFocalPoint}
+              fallback={props.coverFallback}
+              className="w-full"
             />
           )}
           {props.visual && <div className="flex justify-center p-3">{props.visual}</div>}

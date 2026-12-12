@@ -45,6 +45,7 @@ export function EnrolledClassCard({
     ? item.instructorProfiles
     : (item.instructors ?? []).map((name) => ({ name, photoSrc: undefined, href: undefined }));
   const metadata = [item.delivery, item.scheduledDate ?? item.dates].filter(Boolean).join(" · ");
+  const progress = item.progress;
   return (
     <EntityCard
       orientation="horizontal"
@@ -117,18 +118,25 @@ export function EnrolledClassCard({
             {item.participation}
           </Typography>
         )}
-        {item.progress &&
-          (presentation === "history" ? (
-            <DashboardProgress label={item.title + " progress"} {...item.progress} showLabel={false} />
-          ) : Number.isInteger(item.progress.value) &&
-            Number.isInteger(item.progress.max) &&
-            item.progress.max > 0 &&
-            item.progress.value >= 0 &&
-            item.progress.value <= item.progress.max ? (
-            <Typography as="p" variant="caption" tone="muted">
-              {item.progress.description ?? item.progress.value + " of " + item.progress.max + " activities completed"}
-            </Typography>
-          ) : null)}
+        {presentation !== "history" &&
+        progress &&
+        Number.isInteger(progress.value) &&
+        Number.isInteger(progress.max) &&
+        progress.max > 0 &&
+        progress.value >= 0 &&
+        progress.value <= progress.max ? (
+          <Typography as="p" variant="caption" tone="muted">
+            {progress.description ?? progress.value + " of " + progress.max + " activities completed"}
+          </Typography>
+        ) : null}
+        {progress && (
+          <DashboardProgress
+            label={item.title + " progress"}
+            {...progress}
+            description={presentation === "history" ? progress.description : undefined}
+            showLabel={false}
+          />
+        )}
       </Stack>
     </EntityCard>
   );

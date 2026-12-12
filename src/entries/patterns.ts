@@ -48,6 +48,7 @@ export * from "../components/workspace/action-state";
 export * from "../components/workspace/notification-feed";
 export * from "../components/workspace/assistant-message";
 export * from "../components/workspace/file-uploader";
+export * from "../components/workspace/media-image";
 export * from "../components/workspace/media-assets";
 export * from "../components/workspace/rich-content";
 export * from "../components/workspace/formatted-text-field";
