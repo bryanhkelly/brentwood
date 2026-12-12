@@ -214,7 +214,7 @@ export function RichContentEditor(props: RichContentEditorProps) {
       onRetry={reloadEditor}
       fallback={(retry) => (
         <Stack>
-          <QueryState error={strings.common.loadFailed} onRetry={retry} />
+          <QueryState state={{ kind: "error", message: strings.common.loadFailed }} onRetry={retry} />
           {preview}
         </Stack>
       )}
@@ -222,7 +222,7 @@ export function RichContentEditor(props: RichContentEditorProps) {
       <Suspense
         fallback={
           <Stack>
-            <QueryState loading={strings.loading} />
+            <QueryState state={{ kind: "loading", message: strings.loading }} />
             {preview}
           </Stack>
         }

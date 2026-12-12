@@ -62,9 +62,11 @@ export function DeferredContent<Props extends object>({
   return (
     <DeferredFeatureBoundary
       onRetry={retry}
-      fallback={(reload) => <QueryState error={strings.common.loadFailed} onRetry={reload} />}
+      fallback={(reload) => (
+        <QueryState state={{ kind: "error", message: strings.common.loadFailed }} onRetry={reload} />
+      )}
     >
-      <Suspense fallback={<QueryState loading={strings.loading} />}>
+      <Suspense fallback={<QueryState state={{ kind: "loading", message: strings.loading }} />}>
         <Content {...props} />
       </Suspense>
     </DeferredFeatureBoundary>

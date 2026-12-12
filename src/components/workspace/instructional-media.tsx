@@ -3,8 +3,8 @@ import { Button } from "../ui/button";
 import { Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Play } from "lucide-react";
-import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { useBrentwood } from "../ui/provider";
 import { MediaChapterList, MediaTranscript, type MediaChapter, type MediaTranscriptLine } from "./media-assets";
 
@@ -158,19 +158,30 @@ export function InstructionalMedia({
                     <Play size={24} strokeWidth={1.5} />
                   </span>
                 )}
-                <Typography as="p" tone="inherit" variant={presentation === "learning" ? "reading" : "body"}>
-                  {state.description ?? strings.media.recordingDescription}
-                </Typography>
-                <Button size={presentation === "learning" ? "lg" : "default"} onClick={onActivate}>
-                  {strings.media.openRecording}
-                </Button>
+                <QueryState
+                  state={{
+                    kind: "not-loaded",
+                    message: state.description ?? strings.media.recordingDescription,
+                  }}
+                  actions={
+                    <Button size={presentation === "learning" ? "lg" : "default"} onClick={onActivate}>
+                      {strings.media.openRecording}
+                    </Button>
+                  }
+                />
               </Stack>
-            ) : state.kind === "loading" ? (
-              <QueryState loading={strings.media.openingRecording} />
-            ) : state.kind === "error" ? (
-              <QueryState error={state.message} onRetry={onActivate} />
+            ) : state.kind === "loading" || state.kind === "error" ? (
+              <QueryState
+                {...pageQueryProps(
+                  state.kind === "loading",
+                  state.kind === "error" && state.message,
+                  strings.media.openingRecording,
+                  "media",
+                  onActivate,
+                )}
+              />
             ) : (
-              <EmptyState title={strings.media.recordingUnavailable} description={state.message} />
+              <QueryState state={{ kind: "unavailable", message: state.message }} />
             )}
           </Surface>
         )}

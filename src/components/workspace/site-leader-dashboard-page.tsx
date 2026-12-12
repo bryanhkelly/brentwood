@@ -10,6 +10,7 @@ import { OperationalMetricCard } from "./metric-card-layout";
 import { RecordFacts } from "./record-layout";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type SiteLeaderSnapshot = {
@@ -62,7 +63,7 @@ export function SiteLeaderDashboardPage({
           snapshot?.enrollment && <StatusBadge tone={snapshot.enrollment.tone}>{snapshot.enrollment.label}</StatusBadge>
         }
       />
-      <QueryState loading={loading && "Loading site overview…"} error={error} onRetry={onRetry}>
+      <QueryState {...pageQueryProps(loading, error, "Loading site overview…", "record", onRetry)}>
         {snapshot && (
           <DashboardLayout
             featured={

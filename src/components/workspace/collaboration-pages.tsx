@@ -12,7 +12,6 @@ import { MonthCalendar, WeekCalendar } from "./calendar-views";
 import { ContentTabs } from "./content-tabs";
 import { DirectoryTable, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
-import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { EntityIdentity } from "./record-list";
@@ -97,7 +96,7 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
         actions={ready ? props.actions : undefined}
       />
       <Stack gap="relaxed" className="mt-[var(--space-section)]">
-        <QueryState {...queryProps(props.state, "Loading records…")} onRetry={props.onRetry}>
+        <QueryState {...queryProps(props.state, "Loading records…", false, props.onRetry)}>
           {props.state.kind === "ready" && (
             <>
               {props.summary && (
@@ -111,7 +110,6 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
                 </Field>
                 {props.filters}
               </Inline>
-              {props.state.partial && <Notice tone="attention">{props.state.partial}</Notice>}
               <DirectoryTable
                 label={view.title}
                 caption="Authorized records in the current view"
@@ -164,7 +162,7 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
                 rowActions={props.rowActions}
                 rowActionsPresentation="menu"
                 rowLabel={(row) => row.title}
-                empty={<EmptyState title="No matching records" />}
+                empty={<EmptyState kind="matches" title="No matching records" />}
               />
               {props.supportingContent}
             </>
@@ -278,10 +276,9 @@ export function CalendarPage(props: CalendarPageProps) {
     <PageFrame width="dashboard" id="main-content" aria-labelledby={id}>
       <PageHeader title="Calendar" titleId={id} actions={ready ? props.actions : undefined} />
       <Stack gap="standard" className="mt-[var(--space-standard)]">
-        <QueryState {...queryProps(props.state, "Loading calendar…")} onRetry={props.onRetry}>
+        <QueryState {...queryProps(props.state, "Loading calendar…", false, props.onRetry)}>
           {props.state.kind === "ready" && (
             <>
-              {props.state.partial && <Notice tone="attention">{props.state.partial}</Notice>}
               <ContentTabs
                 label="Calendar view"
                 selected={props.view}

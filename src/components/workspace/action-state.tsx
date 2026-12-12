@@ -39,7 +39,7 @@ export function SaveStatus({
   const { strings } = useBrentwood();
   const view = { ...presentation[state.kind], label: labelProp ?? strings.status.saveState[state.kind] };
   return (
-    <div role="status" aria-live="polite" className="min-w-0 space-y-1">
+    <div role="status" aria-live="polite" className="min-w-0 space-y-[var(--space-compact)]">
       {layout === "inline" && state.kind === "saved" ? (
         <Inline gap="compact">
           <span className="inline-flex items-center gap-[var(--space-compact)] text-status-success-foreground">
@@ -66,7 +66,11 @@ export function SaveStatus({
       ) : (
         <StatusBadge tone={view.tone}>{view.label}</StatusBadge>
       )}
-      {"detail" in state && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{state.detail}</p>}
+      {"detail" in state && (
+        <Typography as="p" tone="muted">
+          {state.detail}
+        </Typography>
+      )}
     </div>
   );
 }
@@ -135,9 +139,9 @@ export function AsyncOperationStatus({
           : "info";
   return (
     <Notice tone={tone}>
-      <p className="font-semibold">
+      <Typography as="p" weight="strong">
         {title}: {strings.status.operation[state.kind]}
-      </p>
+      </Typography>
       {"detail" in state && <p>{state.detail}</p>}
       {recovery && <div className="mt-[var(--space-compact)]">{recovery}</div>}
     </Notice>

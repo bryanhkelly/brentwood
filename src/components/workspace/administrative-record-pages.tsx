@@ -290,7 +290,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
       ) : (
         <>
           <PageHeader title={label} titleId={titleId} breadcrumbs={breadcrumbs} />
-          <QueryState {...queryProps(state, "Loading record…")} onRetry={onRetry} />
+          <QueryState {...queryProps(state, "Loading record…", false, onRetry)} />
         </>
       )}
     </PageFrame>

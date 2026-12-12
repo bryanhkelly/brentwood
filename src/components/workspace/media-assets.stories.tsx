@@ -289,7 +289,7 @@ export const AudioSourceRecovery: Story = {
     current.dispatchEvent(new Event("error"));
     await waitFor(() => expect(c.getByText("Audio could not be played.")).toBeVisible());
     await userEvent.click(c.getByRole("button", { name: "Retry" }));
-    await expect(c.getByText("Opening media…")).toBeVisible();
+    await expect(c.getByRole("status", { name: "Opening media…" })).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Open source A" }));
     await waitFor(() => expect(audio()?.readyState ?? 0).toBeGreaterThanOrEqual(1), { timeout: 5000 });
     const reopened = audio();

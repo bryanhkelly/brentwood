@@ -11,6 +11,7 @@ import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { SelectionCard } from "./selection-card";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
@@ -59,10 +60,7 @@ export function AvailabilityPicker({
         {strings.schedule.timeZoneValue(timezone)}
       </Typography>
       <QueryState
-        loading={loading}
-        error={error}
-        onRetry={onRetry}
-        isEmpty={!days.some((day) => day.slots.length)}
+        {...pageQueryProps(loading, error, loading, "list", onRetry, !days.some((day) => day.slots.length))}
         empty={<EmptyState title={strings.schedule.noTimes} description={strings.schedule.noTimesHint} />}
       >
         <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">

@@ -774,6 +774,79 @@ try {
       },
     },
     {
+      name: "async-state-transitions",
+      signedIn: true,
+      run: async () => {
+        await page.goto(origin + "/#" + routes.notifications.path);
+        await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
+        const lifecycle = page.getByRole("combobox", { name: "Notification example state" });
+        const draft = page.getByRole("textbox", { name: "Unsaved notification draft" });
+        const activity = page.getByRole("tabpanel", { name: "Activity" });
+        await draft.fill("Keep this unsaved draft");
+        await activity.getByText("Instructor message", { exact: true }).waitFor();
+        await verifySurface("notifications-async-ready");
+
+        await lifecycle.selectOption("loading");
+        await page.getByRole("status", { name: "Loading notifications…" }).waitFor();
+        assert.equal(await activity.getByText("Instructor message", { exact: true }).count(), 0);
+        assert.equal(await draft.inputValue(), "Keep this unsaved draft");
+        await lifecycle.selectOption("ready");
+        await activity.getByText("Instructor message", { exact: true }).waitFor();
+
+        for (const [state, label] of [
+          ["refreshing", "Refreshing"],
+          ["stale", "Previously loaded information"],
+          ["offline", "Offline"],
+          ["partial", "Some information unavailable"],
+        ]) {
+          await lifecycle.selectOption(state);
+          await activity.getByText(label, { exact: true }).waitFor();
+          await activity.getByText("Instructor message", { exact: true }).waitFor();
+          assert.equal(await draft.inputValue(), "Keep this unsaved draft");
+        }
+
+        await lifecycle.selectOption("error");
+        await activity.getByRole("alert").waitFor();
+        assert.equal(await activity.getByText("Instructor message", { exact: true }).count(), 0);
+        assert.equal(await draft.inputValue(), "Keep this unsaved draft");
+
+        await lifecycle.selectOption("retained-error");
+        await activity.getByRole("alert").waitFor();
+        await activity.getByText("Instructor message", { exact: true }).waitFor();
+        await page.getByRole("tab", { name: "Delivery history" }).click();
+        await page.getByRole("tabpanel", { name: "Delivery history" }).waitFor();
+        assert.equal(await draft.inputValue(), "Keep this unsaved draft");
+        await page.getByRole("tab", { name: "Activity", exact: true }).click();
+        const retry = activity.getByRole("button", { name: "Retry", exact: true });
+        await retry.focus();
+        await page.keyboard.press("Enter");
+        await activity.getByText("Refreshing", { exact: true }).waitFor();
+        await activity.getByText("Instructor message", { exact: true }).waitFor();
+        await activity.getByText("Refreshing", { exact: true }).waitFor({ state: "hidden" });
+        assert.equal(await activity.getByRole("alert").count(), 0);
+        assert.equal(await draft.inputValue(), "Keep this unsaved draft");
+
+        await lifecycle.selectOption("restricted");
+        await activity.getByText("Restricted", { exact: true }).waitFor();
+        assert.equal(await activity.getByRole("button", { name: "Retry", exact: true }).count(), 0);
+        await lifecycle.selectOption("unavailable");
+        await activity.getByText("Unavailable", { exact: true }).waitFor();
+        assert.equal(await activity.getByRole("button", { name: "Retry", exact: true }).count(), 0);
+        await lifecycle.selectOption("not-loaded");
+        await activity.getByText("Nothing loaded yet", { exact: true }).waitFor();
+        await activity.getByRole("button", { name: "Load notifications" }).click();
+        await page.getByRole("status", { name: "Loading notifications…" }).waitFor();
+        assert.equal(await draft.inputValue(), "Keep this unsaved draft");
+        await lifecycle.selectOption("empty");
+        await activity.getByText("No notifications", { exact: true }).waitFor();
+        assert.equal(await draft.inputValue(), "Keep this unsaved draft");
+        await lifecycle.selectOption("ready");
+        await activity.getByText("Instructor message", { exact: true }).waitFor();
+        await page.setViewportSize({ width: 320, height: 900 });
+        await verifySurface("notifications-async-ready-mobile");
+      },
+    },
+    {
       name: "learner-dashboard-and-workspace-primitives",
       signedIn: true,
       run: async () => {
@@ -826,14 +899,15 @@ try {
             if (!frame || !main || !grid || !rail || !primary) throw new Error("Dashboard geometry missing");
             const f = frame.getBoundingClientRect();
             const m = main.getBoundingClientRect();
-            const r = rail.getBoundingClientRect();
+            const r = rail?.getBoundingClientRect();
             const p = primary.getBoundingClientRect();
             const style = getComputedStyle(main);
             return {
               overflow: document.documentElement.scrollWidth > window.innerWidth,
               frame: f.width,
               available: m.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-              railDocked: Math.abs(r.top - p.top) < 2 && r.left >= p.right,
+              hasRail: !!rail,
+              railDocked: r ? Math.abs(r.top - p.top) < 2 && r.left >= p.right : true,
               rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize),
               start: f.left - m.left,
               end: m.right - f.right,
@@ -847,8 +921,8 @@ try {
           assert.ok(Math.abs(geometry.start - geometry.end) < 2, `Asymmetric dashboard gutters at ${width}px`);
           assert.equal(
             geometry.railDocked,
-            geometry.frame >= 56 * geometry.rootFont,
-            `Dashboard rail placement at ${width}px: ${JSON.stringify(geometry)}`,
+            !geometry.hasRail || geometry.frame >= 56 * geometry.rootFont,
+            `Dashboard rail docking at ${width}px: ${JSON.stringify(geometry)}`,
           );
           if ([1920, 2560, 3440].includes(width)) await verifySurface(`dashboard-${width}`);
         }
@@ -1088,9 +1162,9 @@ try {
         await page.getByRole("button", { name: "Mute microphone", exact: true }).waitFor();
         await page.getByRole("button", { name: "Join meeting", exact: true }).click();
         await page.getByText("Speaker", { exact: true }).click();
-        assert.equal(await page.getByRole("radio", { name: "Speaker" }).isChecked(), true);
+        await page.getByRole("radio", { name: "Speaker", checked: true }).waitFor();
         await page.getByText("Gallery", { exact: true }).click();
-        assert.equal(await page.getByRole("radio", { name: "Gallery" }).isChecked(), true);
+        await page.getByRole("radio", { name: "Gallery", checked: true }).waitFor();
         await page.getByRole("button", { name: "Raise hand", exact: true }).click();
         await page.getByText("Hand raised", { exact: true }).waitFor();
         const classChat = page.getByRole("complementary", { name: "Classroom tools" });

@@ -12,6 +12,8 @@ import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { Notice } from "./notice";
+import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { Panel, StatusBadge, Avatar, type StatusTone } from "./workspace-panel";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
@@ -632,136 +634,151 @@ export type DiscussionPanelProps = {
 export function DiscussionPanel(props: DiscussionPanelProps) {
   const selected = props.topics.find((topic) => topic.id === props.selectedId);
   const detail = selected && props.detail?.topicId === selected.id ? props.detail : undefined;
-  if (props.restricted) return <Notice tone="attention">{props.restricted}</Notice>;
-  if (props.loading) return <p role="status">Loading discussions…</p>;
-  if (props.error)
+  if (props.restricted) return <QueryState state={{ kind: "restricted", message: props.restricted }} />;
+  if (props.loading || props.error)
     return (
-      <Notice tone="danger">
-        {props.error}
-        {props.onRetry && (
-          <Button variant="outline" onClick={props.onRetry}>
-            Retry
-          </Button>
-        )}
-      </Notice>
+      <QueryState {...pageQueryProps(props.loading, props.error, "Loading discussions…", "list", props.onRetry)} />
     );
   return (
-    <Stack gap="relaxed">
-      <Inline justify="between">
-        <Typography as="h2" variant="section">
-          Discussions
-        </Typography>
-        {props.actions}
-      </Inline>
-      {props.partial && <Notice tone="attention">{props.partial}</Notice>}
-      {selected && props.presentation !== "inline" ? (
-        <Stack gap="relaxed">
-          <Button className="self-start" variant="ghost" onClick={props.onBack}>
-            Back to topics
-          </Button>
-          <Panel
-            title={selected.title}
-            description={[selected.context, selected.authorHref ? undefined : selected.author, selected.timeLabel]
-              .filter(Boolean)
-              .join(" · ")}
-          >
-            <Stack>
-              {selected.authorHref && (
-                <Link variant="entity" href={selected.authorHref}>
-                  {selected.author}
-                </Link>
-              )}
-              {detail?.actions}
-              <StatusBadge tone={selected.locked ? "attention" : "success"}>
-                {selected.locked ? "Locked" : "Open"}
-              </StatusBadge>
-              <Typography as="p">{selected.prompt}</Typography>
-              {detail ? (
-                <>
-                  {detail.partial && <Notice tone="attention">{detail.partial}</Notice>}
-                  <ConversationThread label="Discussion responses" presentation="reading" messages={detail.messages} />
-                  {detail.messageControls}
-                  {!selected.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
-                </>
-              ) : (
-                <p role="status">Discussion responses are not available.</p>
-              )}
-            </Stack>
-          </Panel>
-        </Stack>
-      ) : (
-        <>
-          {props.topics.length ? (
-            <ul className="space-y-[var(--space-standard)]">
-              {props.topics.map((topic) => (
-                <li key={topic.id}>
-                  <Surface tone="panel" padding="standard">
-                    <Stack gap="compact">
-                      <Inline justify="between" align="start">
-                        <Inline wrap={false}>
-                          <Avatar name={topic.author} />
-                          <Stack gap="none">
-                            <Button
-                              variant="ghost"
-                              className="self-start text-start"
-                              aria-expanded={props.presentation === "inline" ? selected?.id === topic.id : undefined}
-                              onClick={() =>
-                                props.presentation === "inline" && selected?.id === topic.id
-                                  ? props.onBack()
-                                  : props.onSelect(topic.id)
-                              }
-                            >
-                              {topic.title}
-                            </Button>
-                            <Typography variant="caption" tone="muted">
-                              {topic.context && topic.context + " · "}
-                              {topic.authorHref ? (
-                                <Link variant="entity" href={topic.authorHref}>
-                                  {topic.author}
-                                </Link>
-                              ) : (
-                                topic.author
-                              )}
-                              {" · " + topic.timeLabel}
-                            </Typography>
-                          </Stack>
+    <QueryState
+      state={{
+        kind: "ready",
+        retained: props.partial ? { kind: "partial", detail: props.partial } : undefined,
+      }}
+    >
+      <Stack gap="relaxed">
+        <Inline justify="between">
+          <Typography as="h2" variant="section">
+            Discussions
+          </Typography>
+          {props.actions}
+        </Inline>
+        {selected && props.presentation !== "inline" ? (
+          <Stack gap="relaxed">
+            <Button className="self-start" variant="ghost" onClick={props.onBack}>
+              Back to topics
+            </Button>
+            <Panel
+              title={selected.title}
+              description={[selected.context, selected.authorHref ? undefined : selected.author, selected.timeLabel]
+                .filter(Boolean)
+                .join(" · ")}
+            >
+              <Stack>
+                {selected.authorHref && (
+                  <Link variant="entity" href={selected.authorHref}>
+                    {selected.author}
+                  </Link>
+                )}
+                {detail?.actions}
+                <StatusBadge tone={selected.locked ? "attention" : "success"}>
+                  {selected.locked ? "Locked" : "Open"}
+                </StatusBadge>
+                <Typography as="p">{selected.prompt}</Typography>
+                {detail ? (
+                  <QueryState
+                    state={{
+                      kind: "ready",
+                      retained: detail.partial ? { kind: "partial", detail: detail.partial } : undefined,
+                    }}
+                  >
+                    <ConversationThread
+                      label="Discussion responses"
+                      presentation="reading"
+                      messages={detail.messages}
+                    />
+                    {detail.messageControls}
+                    {!selected.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
+                  </QueryState>
+                ) : (
+                  <QueryState
+                    state={{ kind: "unavailable", message: "Discussion responses are not available.", temporary: true }}
+                    onRetry={props.onRetry}
+                  />
+                )}
+              </Stack>
+            </Panel>
+          </Stack>
+        ) : (
+          <>
+            {props.topics.length ? (
+              <ul className="space-y-[var(--space-standard)]">
+                {props.topics.map((topic) => (
+                  <li key={topic.id}>
+                    <Surface tone="panel" padding="standard">
+                      <Stack gap="compact">
+                        <Inline justify="between" align="start">
+                          <Inline wrap={false}>
+                            <Avatar name={topic.author} />
+                            <Stack gap="none">
+                              <Button
+                                variant="ghost"
+                                className="self-start text-start"
+                                aria-expanded={props.presentation === "inline" ? selected?.id === topic.id : undefined}
+                                onClick={() =>
+                                  props.presentation === "inline" && selected?.id === topic.id
+                                    ? props.onBack()
+                                    : props.onSelect(topic.id)
+                                }
+                              >
+                                {topic.title}
+                              </Button>
+                              <Typography variant="caption" tone="muted">
+                                {topic.context && topic.context + " · "}
+                                {topic.authorHref ? (
+                                  <Link variant="entity" href={topic.authorHref}>
+                                    {topic.author}
+                                  </Link>
+                                ) : (
+                                  topic.author
+                                )}
+                                {" · " + topic.timeLabel}
+                              </Typography>
+                            </Stack>
+                          </Inline>
+                          {topic.locked ? (
+                            <StatusBadge tone="attention">Locked</StatusBadge>
+                          ) : (
+                            topic.unreadLabel && <StatusBadge tone="info">{topic.unreadLabel}</StatusBadge>
+                          )}
                         </Inline>
-                        {topic.locked ? (
-                          <StatusBadge tone="attention">Locked</StatusBadge>
-                        ) : (
-                          topic.unreadLabel && <StatusBadge tone="info">{topic.unreadLabel}</StatusBadge>
+                        <Typography as="p">{topic.prompt}</Typography>
+                        {topic.replyCount !== undefined && (
+                          <Typography variant="caption" tone="muted">
+                            {topic.replyCount} {topic.replyCount === 1 ? "reply" : "replies"}
+                          </Typography>
                         )}
-                      </Inline>
-                      <Typography as="p">{topic.prompt}</Typography>
-                      {topic.replyCount !== undefined && (
-                        <Typography variant="caption" tone="muted">
-                          {topic.replyCount} {topic.replyCount === 1 ? "reply" : "replies"}
-                        </Typography>
-                      )}
-                      {props.presentation === "inline" && selected?.id === topic.id && detail && (
-                        <Stack gap="standard" className="border-s-2 border-border ps-[var(--space-standard)]">
-                          {detail.partial && <Notice tone="attention">{detail.partial}</Notice>}
-                          {detail.actions}
-                          <ConversationThread
-                            label="Discussion responses"
-                            presentation="reading"
-                            messages={detail.messages}
-                          />
-                          {detail.messageControls}
-                          {!topic.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
-                        </Stack>
-                      )}
-                    </Stack>
-                  </Surface>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState title="No discussion topics" />
-          )}
-          {props.pagination}
-        </>
-      )}
-    </Stack>
+                        {props.presentation === "inline" && selected?.id === topic.id && detail && (
+                          <Stack gap="standard" className="border-s-2 border-border ps-[var(--space-standard)]">
+                            <QueryState
+                              state={{
+                                kind: "ready",
+                                retained: detail.partial ? { kind: "partial", detail: detail.partial } : undefined,
+                              }}
+                            >
+                              {detail.actions}
+                              <ConversationThread
+                                label="Discussion responses"
+                                presentation="reading"
+                                messages={detail.messages}
+                              />
+                              {detail.messageControls}
+                              {!topic.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
+                            </QueryState>
+                          </Stack>
+                        )}
+                      </Stack>
+                    </Surface>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState title="No discussion topics" />
+            )}
+            {props.pagination}
+          </>
+        )}
+      </Stack>
+    </QueryState>
   );
 }

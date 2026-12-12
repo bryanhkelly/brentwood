@@ -110,12 +110,14 @@ function RecordWindow<T>({
 }) {
   return (
     <QueryState
-      {...queryProps(state, "Loading records…")}
-      onRetry={onRetry}
-      isEmpty={state.kind === "ready" && !state.rows.length && !state.partial}
+      {...queryProps(
+        state,
+        "Loading records…",
+        state.kind === "ready" && !state.rows.length && !state.partial,
+        onRetry,
+      )}
       empty={<EmptyState title={emptyTitle} />}
     >
-      {state.kind === "ready" && state.partial && <Notice tone="attention">{state.partial}</Notice>}
       {state.kind === "ready" && children}
     </QueryState>
   );

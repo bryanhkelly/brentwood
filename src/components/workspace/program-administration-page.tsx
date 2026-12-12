@@ -10,6 +10,7 @@ import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { EntityIdentity } from "./record-list";
 import { RecordFacts, type RecordFact } from "./record-layout";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
@@ -78,7 +79,7 @@ export function ProgramAdministrationPage({
         subtitle="Manage the program portfolio and its site-specific offerings."
         actions={onCreateProgram && <Button onClick={onCreateProgram}>Create program</Button>}
       />
-      <QueryState loading={loading && "Loading programs…"} error={error} onRetry={onRetry}>
+      <QueryState {...pageQueryProps(loading, error, "Loading programs…", "list", onRetry)}>
         <Stack gap="relaxed">
           <div className="max-w-lg">
             <Field label="Program">

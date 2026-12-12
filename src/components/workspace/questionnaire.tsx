@@ -248,9 +248,9 @@ export function Questionnaire({
         ? availableSections.findIndex((section) => section.id === currentSection?.id) > 0
         : false;
 
-  if (state.kind === "loading") return <QueryState loading={state.label} />;
-  if (state.kind === "error") return <QueryState error={state.message} onRetry={onRetry} />;
-  if (state.kind === "restricted") return <Notice tone="attention">{state.message}</Notice>;
+  if (state.kind === "loading") return <QueryState state={{ kind: "loading", message: state.label }} />;
+  if (state.kind === "error") return <QueryState state={{ kind: "error", message: state.message }} onRetry={onRetry} />;
+  if (state.kind === "restricted") return <QueryState state={{ kind: "restricted", message: state.message }} />;
   if (state.kind === "empty" || !visible.length)
     return (
       <EmptyState

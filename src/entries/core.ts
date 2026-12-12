@@ -13,7 +13,7 @@ export { Combobox, type ComboboxOption } from "../components/ui/combobox";
 export { MultiSelect, Multiselect } from "../components/ui/multiselect";
 export { Pagination, type PaginationProps } from "../components/ui/pagination";
 export { ToastRegion, type ToastMessage } from "../components/ui/toast";
-export { Skeleton } from "../components/ui/skeleton";
+export { Skeleton, type SkeletonKind } from "../components/ui/skeleton";
 export { DateRangeField, type DateRangePreset } from "../components/ui/date-range";
 export { Breadcrumbs, type BreadcrumbItem } from "../components/ui/breadcrumbs";
 export { AnnouncementBanner } from "../components/ui/announcement-banner";

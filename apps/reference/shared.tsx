@@ -1,12 +1,13 @@
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CredentialProfile } from "./credential-profile";
 import {
   Button,
   BackNavigation,
   Inline,
   Field,
+  Grid,
   Input,
   Select,
   Notice,
@@ -28,6 +29,8 @@ import {
   RecordAttribution,
   type ConversationMessage,
   type NotificationItem,
+  type NotificationsPageProps,
+  type QueryViewState,
   useFormValidation,
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
@@ -91,6 +94,118 @@ export type SharedKind =
 function shortDate(value: string) {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
     new Date(value + "T00:00:00Z"),
+  );
+}
+
+type NotificationDemoStage =
+  | "not-loaded"
+  | "loading"
+  | "ready"
+  | "empty"
+  | "refreshing"
+  | "stale"
+  | "offline"
+  | "partial"
+  | "error"
+  | "retained-error"
+  | "restricted"
+  | "unavailable";
+
+function notificationDemoState(stage: NotificationDemoStage): QueryViewState {
+  const retained = (
+    kind: "refreshing" | "stale" | "offline" | "partial" | "error",
+    detail: string,
+  ): QueryViewState => ({
+    kind: "ready",
+    retained: { kind, detail, lastUpdatedLabel: "December 11, 9:00 AM" },
+  });
+  switch (stage) {
+    case "not-loaded":
+      return { kind: "not-loaded", message: "Activate the example to load a fictional notification window." };
+    case "loading":
+      return { kind: "loading", message: "Loading notifications…", skeleton: "list" };
+    case "empty":
+      return { kind: "ready", isEmpty: true };
+    case "refreshing":
+      return retained("refreshing", "Refreshing notifications. The current list remains available.");
+    case "stale":
+      return retained("stale", "This list has not been refreshed since the last confirmed response.");
+    case "offline":
+      return retained("offline", "The device is offline. The last confirmed notifications remain available.");
+    case "partial":
+      return retained("partial", "Some notification metadata is unavailable. Confirmed items remain available.");
+    case "error":
+      return { kind: "error", message: "Notifications could not be loaded. Your local draft is unchanged." };
+    case "retained-error":
+      return retained("error", "The refresh failed. The last confirmed notifications remain available.");
+    case "restricted":
+      return { kind: "restricted", message: "This fictional role cannot access the notification window." };
+    case "unavailable":
+      return { kind: "unavailable", message: "Notifications are not included in this fictional configuration." };
+    default:
+      return { kind: "ready" };
+  }
+}
+
+/** Local, fictional lifecycle controls for the existing notifications experience. */
+function NotificationsStateDemo(props: NotificationsPageProps) {
+  const [stage, setStage] = useState<NotificationDemoStage>("ready");
+  const [draft, setDraft] = useState("");
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(
+    () => () => {
+      if (retryTimer.current) clearTimeout(retryTimer.current);
+    },
+    [],
+  );
+  const chooseStage = (next: NotificationDemoStage) => {
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+    setStage(next);
+  };
+  const retry = () => {
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+    setStage("refreshing");
+    retryTimer.current = setTimeout(() => setStage("ready"), 300);
+  };
+  return (
+    <Stack>
+      <Panel
+        title="Async state demonstration"
+        description="Fictional browser-local transitions. No request, connectivity or authorization is inferred."
+      >
+        <Grid columns={2}>
+          <Field label="Notification example state">
+            <Select value={stage} onChange={(event) => chooseStage(event.target.value as NotificationDemoStage)}>
+              <option value="ready">Ready</option>
+              <option value="not-loaded">Not loaded</option>
+              <option value="loading">Loading</option>
+              <option value="empty">Empty</option>
+              <option value="refreshing">Refreshing with retained content</option>
+              <option value="stale">Stale with retained content</option>
+              <option value="offline">Offline with retained content</option>
+              <option value="partial">Partial with retained content</option>
+              <option value="error">Error with retry</option>
+              <option value="retained-error">Retained error with retry</option>
+              <option value="restricted">Restricted</option>
+              <option value="unavailable">Unavailable</option>
+            </Select>
+          </Field>
+          <Field label="Unsaved notification draft">
+            <Input
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="A local note that survives transitions"
+            />
+          </Field>
+        </Grid>
+      </Panel>
+      <NotificationsPage
+        {...props}
+        state={notificationDemoState(stage)}
+        actions={<Button onClick={() => chooseStage("loading")}>Load notifications</Button>}
+        onRetry={retry}
+      />
+    </Stack>
   );
 }
 
@@ -824,7 +939,7 @@ export function SharedExperience({
   }
   if (kind === "notifications") {
     return (
-      <NotificationsPage
+      <NotificationsStateDemo
         feed={{
           items: notificationItems(persona, state, notificationValues, notificationClock),
           now: notificationClock,

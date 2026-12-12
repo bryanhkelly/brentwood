@@ -722,7 +722,21 @@ export type PatternStrings = {
     >;
     slot: Record<"available" | "unavailable" | "held" | "conflict", string>;
     exception: Record<"cancelled" | "rescheduled" | "unavailable", string>;
-    query: Record<"refreshing" | "stale" | "offline" | "partial", string>;
+    query: Record<
+      | "loading"
+      | "retrying"
+      | "notLoaded"
+      | "restricted"
+      | "unavailable"
+      | "permanentlyUnavailable"
+      | "error"
+      | "refreshing"
+      | "stale"
+      | "offline"
+      | "partial",
+      string
+    >;
+    empty: Record<"records" | "matches" | "first-use" | "unconfigured", string>;
   };
 };
 
@@ -1528,10 +1542,23 @@ export const defaultPatternStrings: PatternStrings = {
     slot: { available: "Available", unavailable: "Unavailable", held: "Held", conflict: "Conflict" },
     exception: { cancelled: "Cancelled", rescheduled: "Rescheduled", unavailable: "Unavailable" },
     query: {
+      loading: "Loading…",
+      retrying: "Retrying…",
+      notLoaded: "Nothing loaded yet",
+      restricted: "Restricted",
+      unavailable: "Temporarily unavailable",
+      permanentlyUnavailable: "Unavailable",
+      error: "Refresh failed",
       refreshing: "Refreshing",
       stale: "Previously loaded information",
       offline: "Offline",
       partial: "Some information unavailable",
+    },
+    empty: {
+      records: "No records yet",
+      matches: "No matching records",
+      "first-use": "Nothing here yet",
+      unconfigured: "Not set up yet",
     },
   },
 };

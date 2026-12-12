@@ -201,7 +201,7 @@ export const LoadingAndError: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Loading the supplied catalog…")).toBeVisible();
+    await expect(canvas.getByRole("status", { name: "Loading the supplied catalog…" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Retry" })).toBeVisible();
     await expect(canvas.getByText("No published opportunities")).toBeVisible();
   },

@@ -4,8 +4,8 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { Notice } from "./notice";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { useBrentwood } from "../ui/provider";
 import { MediaImage } from "./media-image";
 /** Presentation safety only; the owner determines whether a destination is shareable. */
@@ -129,9 +129,11 @@ export function CopyLinkButton({
   );
 }
 export type QRCodeState =
-  | { kind: "idle" | "loading" }
+  | { kind: "idle" }
+  | { kind: "loading" }
   | { kind: "ready"; imageSrc: string }
-  | { kind: "failed" | "unavailable"; detail: string };
+  | { kind: "failed"; detail: string }
+  | { kind: "unavailable"; detail: string };
 function localImage(src: string) {
   return /^(data:image\/png;base64,[A-Za-z0-9+/=]+|blob:)/.test(src) ? src : undefined;
 }
@@ -150,7 +152,7 @@ function QRImage({
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
-      error="QR image unavailable."
+      state={{ kind: "error", message: "QR image unavailable." }}
       onRetry={
         onRetry
           ? () => {
@@ -212,21 +214,34 @@ export function QRCodePanel({
           </Typography>
         </Inline>
         {!allowed ? (
-          <Notice tone="attention">{strings.sharing.qrUnavailable}</Notice>
+          <QueryState state={{ kind: "restricted", message: strings.sharing.qrUnavailable }} />
         ) : state.kind === "idle" ? (
-          <Button variant="outline" className="self-start" disabled={!onGenerate} onClick={onGenerate}>
-            {strings.sharing.showQr}
-          </Button>
-        ) : state.kind === "loading" ? (
-          <QueryState loading={strings.sharing.preparingQr} />
+          <QueryState
+            state={{ kind: "not-loaded", message: strings.sharing.showQr }}
+            actions={
+              <Button variant="outline" className="self-start" disabled={!onGenerate} onClick={onGenerate}>
+                {strings.sharing.showQr}
+              </Button>
+            }
+          />
+        ) : state.kind === "loading" || state.kind === "failed" ? (
+          <QueryState
+            {...pageQueryProps(
+              state.kind === "loading",
+              state.kind === "failed" && state.detail,
+              strings.sharing.preparingQr,
+              "card",
+              onRetry,
+            )}
+          />
         ) : state.kind === "ready" ? (
           src ? (
             <QRImage key={src} src={src} title={title} onRetry={onRetry} downloadName={downloadName} />
           ) : (
-            <Notice tone="attention">{strings.sharing.qrImageUnavailable}</Notice>
+            <QueryState state={{ kind: "unavailable", message: strings.sharing.qrImageUnavailable }} />
           )
         ) : (
-          <QueryState error={"detail" in state ? state.detail : "QR code unavailable."} onRetry={onRetry} />
+          <QueryState state={{ kind: "unavailable", message: state.detail }} />
         )}
         {allowed && alternative}
       </Stack>

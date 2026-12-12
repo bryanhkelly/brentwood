@@ -164,7 +164,15 @@ const specific = {
   Panel: ["Compose a general titled content section.", "DashboardPanel, Surface"],
   DashboardPanel: ["Compose a dashboard-specific titled section with compact spacing.", "Panel, Surface"],
   Notice: ["Present an informational, success, warning or error notice.", "QueryState, StatusBadge"],
-  QueryState: ["Represent loading, empty, error or retained-query states.", "Notice, EmptyState, Spinner"],
+  QueryState: [
+    "Represent the complete caller-observed content lifecycle, including restricted, unavailable and retained states.",
+    "Notice, EmptyState, Skeleton, BackgroundOperationList",
+  ],
+  EmptyState: ["Distinguish successful empty records, no matches, first use and missing configuration.", "QueryState"],
+  Skeleton: [
+    "Match the known loading structure with one accessible, reduced-motion-aware placeholder.",
+    "QueryState, Spinner",
+  ],
   SaveStatus: ["Present the caller-observed save lifecycle.", "SaveButton, AsyncOperationStatus"],
   SaveButton: ["Activate and present a controlled save command.", "Button, SaveStatus"],
   RichContentViewer: [

@@ -8,6 +8,7 @@ import { DashboardProgress } from "./dashboard-widgets";
 import { AgendaList, type ScheduleEntry } from "./schedule-week";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 import { ActivityHeroFrame } from "./activity-hero-frame";
@@ -93,7 +94,7 @@ export function TeachingDashboardPage({
         subtitle={subtitle}
         actions={profileAction}
       />
-      <QueryState loading={loading && "Loading assignments…"} error={error} onRetry={onRetry}>
+      <QueryState {...pageQueryProps(loading, error, "Loading assignments…", "record", onRetry)}>
         <DashboardLayout
           quickActions={quickActions}
           featured={

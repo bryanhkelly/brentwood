@@ -8,6 +8,7 @@ import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundari
 import { checkSectionPractices, SECTION_PRACTICE_GAPS } from "./section-practice-boundaries.mjs";
 import { checkDiscoveryPractices } from "./discovery-boundaries.mjs";
 import { checkQuestionnaireDelegates, checkQuestionnairePractices } from "./questionnaire-boundaries.mjs";
+import { checkAsyncStateProps } from "./async-state-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -180,6 +181,7 @@ for (const base of [root, referenceRoot]) {
     checkSectionPractices(source, file, addViolation, (gap) =>
       sectionGapCounts.set(gap, (sectionGapCounts.get(gap) ?? 0) + 1),
     );
+    checkAsyncStateProps(source, file, addViolation);
   }
 }
 for (const [file, expected] of SECTION_PRACTICE_GAPS) {

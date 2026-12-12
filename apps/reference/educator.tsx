@@ -255,6 +255,7 @@ export function EducatorExperience({
                   </Grid>
                 ) : (
                   <EmptyState
+                    kind="first-use"
                     title="No classes yet"
                     description="Publish curriculum and submit your first class proposal."
                   />

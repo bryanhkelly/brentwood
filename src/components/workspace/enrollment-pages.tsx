@@ -7,7 +7,6 @@ import { Drawer } from "./context-tray";
 import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { OperationalMetricCard } from "./metric-card-layout";
-import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { EntityIdentity } from "./record-list";
@@ -78,14 +77,12 @@ export type EnrollmentOperationsPageProps = {
   };
 };
 function Queue({ view }: { view: EnrollmentQueueView }) {
-  if (view.state.kind === "restricted") return <Notice tone="attention">{view.state.message}</Notice>;
   if (view.state.kind !== "ready")
-    return <QueryState {...queryProps(view.state, "Loading enrollment records…")} onRetry={view.onRetry} />;
+    return <QueryState {...queryProps(view.state, "Loading enrollment records…", false, view.onRetry)} />;
   const capacity = view.id === "capacity";
   const rows = view.state.data;
   return (
     <Stack>
-      {view.state.partial && <Notice tone="attention">{view.state.partial}</Notice>}
       <Inline justify="between" align="end">
         <FilterBar
           label={view.label}
@@ -199,7 +196,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
         rowActionsPresentation="menu"
         rowLabel={(row) => row.name}
         pagination={view.pagination}
-        empty={<EmptyState title={"No matching " + view.label.toLowerCase()} />}
+        empty={<EmptyState kind="matches" title={"No matching " + view.label.toLowerCase()} />}
       />
     </Stack>
   );
@@ -217,10 +214,9 @@ export function EnrollmentOperationsPage(props: EnrollmentOperationsPageProps) {
         subtitle={props.context}
         actions={state.kind === "ready" ? props.actions : undefined}
       />
-      <QueryState {...queryProps(state, "Loading enrollment workspace…")} onRetry={props.onRetry}>
+      <QueryState {...queryProps(state, "Loading enrollment workspace…", false, props.onRetry)}>
         {state.kind === "ready" && (
           <Stack gap="relaxed" className="mt-[var(--space-section)]">
-            {state.partial && <Notice tone="attention">{state.partial}</Notice>}
             {!!state.data.metrics.length && (
               <Grid columns={4}>
                 {state.data.metrics.map((metric) => (
@@ -310,10 +306,9 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
       ) : (
         <PageHeader titleId={id} title="Class registration" />
       )}
-      <QueryState {...queryProps(state, "Loading registration…")} onRetry={props.onRetry}>
+      <QueryState {...queryProps(state, "Loading registration…", false, props.onRetry)}>
         {state.kind === "ready" && (
           <Stack gap="relaxed" className="mt-[var(--space-section)]">
-            {state.partial && <Notice tone="attention">{state.partial}</Notice>}
             {props.notice}
             <RailLayout
               gap="relaxed"

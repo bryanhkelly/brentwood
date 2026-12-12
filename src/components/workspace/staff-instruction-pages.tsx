@@ -99,49 +99,43 @@ export function StaffClassWorkspacePage({
       label: "Submission review",
       content: (
         <Panel title="Submission review" description="Open the exact authorized submission to review or score it.">
-          {state.kind === "restricted" ? (
-            <Notice tone="attention">{state.message}</Notice>
-          ) : (
-            <Stack>
-              {state.kind === "ready" && state.partial && <Notice tone="attention">{state.partial}</Notice>}
-              <DirectoryTable
-                label="Submissions"
-                caption="Authorized submission revisions"
-                rows={state.kind === "ready" ? state.rows : []}
-                rowKey={(row) => row.id}
-                {...queryProps(state, "Loading submissions…")}
-                onRetry={onRetry}
-                columns={[
-                  {
-                    id: "learner",
-                    title: "Learner",
-                    render: (row) => <EntityIdentity name={row.learner} kind="person" imageSrc={row.photoSrc} />,
-                  },
-                  { id: "activity", title: "Assignment", render: (row) => row.activity },
-                  { id: "submitted", title: "Submitted", render: (row) => row.submitted },
-                  {
-                    id: "status",
-                    title: "Review status",
-                    render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-                  },
-                ]}
-                rowActions={
-                  onReview
-                    ? [
-                        {
-                          id: "review",
-                          label: "Review submission",
-                          allowed: (row) => !!row.reviewAllowed,
-                          onClick: (row) => onReview(row.id),
-                        },
-                      ]
-                    : undefined
-                }
-                rowActionsPresentation="menu"
-                rowLabel={(row) => row.learner + ": " + row.activity}
-              />
-            </Stack>
-          )}
+          <Stack>
+            <DirectoryTable
+              label="Submissions"
+              caption="Authorized submission revisions"
+              rows={state.kind === "ready" ? state.rows : []}
+              rowKey={(row) => row.id}
+              {...queryProps(state, "Loading submissions…", false, onRetry)}
+              columns={[
+                {
+                  id: "learner",
+                  title: "Learner",
+                  render: (row) => <EntityIdentity name={row.learner} kind="person" imageSrc={row.photoSrc} />,
+                },
+                { id: "activity", title: "Assignment", render: (row) => row.activity },
+                { id: "submitted", title: "Submitted", render: (row) => row.submitted },
+                {
+                  id: "status",
+                  title: "Review status",
+                  render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+                },
+              ]}
+              rowActions={
+                onReview
+                  ? [
+                      {
+                        id: "review",
+                        label: "Review submission",
+                        allowed: (row) => !!row.reviewAllowed,
+                        onClick: (row) => onReview(row.id),
+                      },
+                    ]
+                  : undefined
+              }
+              rowActionsPresentation="menu"
+              rowLabel={(row) => row.learner + ": " + row.activity}
+            />
+          </Stack>
         </Panel>
       ),
     });
@@ -201,80 +195,78 @@ export function AttendancePage({
         actions={ready ? actions : undefined}
       />
       <Stack gap="relaxed" className="mt-[var(--space-section)]">
-        {state.kind === "restricted" ? (
-          <Notice tone="attention">{state.message}</Notice>
-        ) : (
-          <>
-            {ready && (
-              <>
-                {summary && (
-                  <Panel title="Attendance summary">
-                    <RecordFacts items={summary} />
-                  </Panel>
-                )}
-                <Notice tone="info">
-                  Daily attendance, session presence and activity participation are separate facts.
-                </Notice>
-                {filters}
-                {state.partial && <Notice tone="attention">{state.partial}</Notice>}
-              </>
-            )}
-            <DirectoryTable
-              label="Official daily attendance"
-              caption="Day-level records and correction lineage"
-              rows={ready ? state.rows : []}
-              rowKey={(row) => row.id}
-              {...queryProps(state, "Loading daily attendance…")}
-              onRetry={onRetry}
-              pagination={ready ? pagination : undefined}
-              empty={
-                <EmptyState title="No matching attendance records" description="An unrecorded day is not an absence." />
-              }
-              columns={[
-                {
-                  id: "learner",
-                  title: "Learner",
-                  render: (row) => (
-                    <EntityIdentity name={row.learner} kind="person" imageSrc={row.photoSrc} detail={row.context} />
-                  ),
-                },
-                { id: "date", title: "Date", render: (row) => row.date },
-                {
-                  id: "state",
-                  title: "Attendance",
-                  render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-                },
-                { id: "revision", title: "Record revision", render: (row) => row.revision },
-                { id: "evidence", title: "Evidence", render: (row) => row.evidence ?? "—" },
-              ]}
-              rowActions={[
-                ...(onOpen
-                  ? [
-                      {
-                        id: "open",
-                        label: "View record",
-                        allowed: (row: DailyRow) => !!row.detailAllowed,
-                        onClick: (row: DailyRow) => onOpen(row.id),
-                      },
-                    ]
-                  : []),
-                ...(onCorrect
-                  ? [
-                      {
-                        id: "correct",
-                        label: "Correct attendance",
-                        allowed: (row: DailyRow) => !!row.correctionAllowed,
-                        onClick: (row: DailyRow) => onCorrect(row.id),
-                      },
-                    ]
-                  : []),
-              ]}
-              rowActionsPresentation="menu"
-              rowLabel={(row) => row.learner + " on " + row.date}
-            />
-            {ready && editor}
-          </>
-        )}
+        <>
+          {ready && (
+            <>
+              {summary && (
+                <Panel title="Attendance summary">
+                  <RecordFacts items={summary} />
+                </Panel>
+              )}
+              <Notice tone="info">
+                Daily attendance, session presence and activity participation are separate facts.
+              </Notice>
+              {filters}
+            </>
+          )}
+          <DirectoryTable
+            label="Official daily attendance"
+            caption="Day-level records and correction lineage"
+            rows={ready ? state.rows : []}
+            rowKey={(row) => row.id}
+            {...queryProps(state, "Loading daily attendance…", false, onRetry)}
+            pagination={ready ? pagination : undefined}
+            empty={
+              <EmptyState
+                kind="matches"
+                title="No matching attendance records"
+                description="An unrecorded day is not an absence."
+              />
+            }
+            columns={[
+              {
+                id: "learner",
+                title: "Learner",
+                render: (row) => (
+                  <EntityIdentity name={row.learner} kind="person" imageSrc={row.photoSrc} detail={row.context} />
+                ),
+              },
+              { id: "date", title: "Date", render: (row) => row.date },
+              {
+                id: "state",
+                title: "Attendance",
+                render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+              },
+              { id: "revision", title: "Record revision", render: (row) => row.revision },
+              { id: "evidence", title: "Evidence", render: (row) => row.evidence ?? "—" },
+            ]}
+            rowActions={[
+              ...(onOpen
+                ? [
+                    {
+                      id: "open",
+                      label: "View record",
+                      allowed: (row: DailyRow) => !!row.detailAllowed,
+                      onClick: (row: DailyRow) => onOpen(row.id),
+                    },
+                  ]
+                : []),
+              ...(onCorrect
+                ? [
+                    {
+                      id: "correct",
+                      label: "Correct attendance",
+                      allowed: (row: DailyRow) => !!row.correctionAllowed,
+                      onClick: (row: DailyRow) => onCorrect(row.id),
+                    },
+                  ]
+                : []),
+            ]}
+            rowActionsPresentation="menu"
+            rowLabel={(row) => row.learner + " on " + row.date}
+          />
+          {ready && editor}
+        </>
       </Stack>
     </PageFrame>
   );
@@ -339,14 +331,16 @@ export function AssessmentScoringPage({
       <PageHeader title="Assessment scoring" titleId={titleId} subtitle={context} />
       <Stack gap="relaxed" className="mt-[var(--space-section)]">
         <QueryState
-          {...queryProps(state, "Loading authorized responses…")}
-          onRetry={onRetry}
-          isEmpty={state.kind === "ready" && !rows.length && !state.partial}
+          {...queryProps(
+            state,
+            "Loading authorized responses…",
+            state.kind === "ready" && !rows.length && !state.partial,
+            onRetry,
+          )}
           empty={<EmptyState title="No responses in this scoring assignment" />}
         >
           {state.kind === "ready" && (
             <>
-              {state.partial && <Notice tone="attention">{state.partial}</Notice>}
               {notice}
               <MasterDetailWorkspace
                 title="Response queue"
@@ -429,7 +423,7 @@ export function AssessmentScoringPage({
                       </Stack>
                     </Panel>
                   ) : (
-                    <EmptyState title="Select a response" />
+                    <QueryState state={{ kind: "not-loaded", message: "Select a response" }} />
                   )
                 }
               />

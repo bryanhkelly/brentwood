@@ -17,9 +17,11 @@ type WithOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
  */
 export type BrentwoodStrings = Omit<
   CompleteStrings,
-  "activity" | "collection" | "common" | "content" | "profile" | "questionnaire"
+  "activity" | "collection" | "common" | "communication" | "content" | "media" | "profile" | "questionnaire" | "status"
 > &
   Partial<Pick<CompleteStrings, "activity" | "profile" | "questionnaire">> & {
+    communication: WithOptional<CompleteStrings["communication"], "messageFrom" | "replyingTo">;
+    media: WithOptional<CompleteStrings["media"], "chapters" | "seekTo">;
     collection: WithOptional<
       CompleteStrings["collection"],
       "rowActions" | "scrollArea" | "sortByMultiple" | "sortAdditiveHint"
@@ -27,15 +29,32 @@ export type BrentwoodStrings = Omit<
     common: WithOptional<CompleteStrings["common"], "collapse">;
     content: WithOptional<
       CompleteStrings["content"],
-      "emphasisUnderline" | "textFormatting" | "textStyle" | "linkAddress" | "addLink" | "undo" | "redo"
+      | "emphasisUnderline"
+      | "textFormatting"
+      | "textStyle"
+      | "linkAddress"
+      | "addLink"
+      | "mention"
+      | "chooseMention"
+      | "addMention"
+      | "undo"
+      | "redo"
     >;
+    status: Omit<CompleteStrings["status"], "query" | "empty"> & {
+      query?: Partial<CompleteStrings["status"]["query"]>;
+      empty?: CompleteStrings["status"]["empty"];
+    };
   };
 
 export const defaultStrings: CompleteStrings = { ...defaultCoreStrings, ...defaultPatternStrings };
 
 /** Overrides for any string; pattern namespaces can be overridden one key at a time. */
 export type BrentwoodStringOverrides = Partial<CoreStrings> & {
-  [Namespace in keyof PatternStrings]?: Partial<PatternStrings[Namespace]>;
+  [Namespace in Exclude<keyof PatternStrings, "status">]?: Partial<PatternStrings[Namespace]>;
+} & {
+  status?: Partial<Omit<PatternStrings["status"], "query">> & {
+    query?: Partial<PatternStrings["status"]["query"]>;
+  };
 };
 
 const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, CompleteStrings>();

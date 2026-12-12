@@ -92,7 +92,16 @@ export function TextAnnotationPanel({
         <Typography as="h2" variant="subheading">
           {strings.annotations.title}
         </Typography>
-        <QueryState loading={loading ? strings.annotations.loading : undefined} error={error} onRetry={onRetry}>
+        <QueryState
+          state={
+            loading
+              ? { kind: "loading", message: strings.annotations.loading }
+              : error
+                ? { kind: "error", message: error }
+                : { kind: "ready" }
+          }
+          onRetry={onRetry}
+        >
           {canAnnotate && (
             <form
               onSubmit={(event) => {

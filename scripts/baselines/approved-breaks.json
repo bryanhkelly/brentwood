@@ -50,6 +50,14 @@
       "downstreamMigration": "Replace the component and item type, and set autoAdvance only where rotation is intended."
     },
     {
+      "export": "RotatingDashboardBanner",
+      "finding": "incompatible",
+      "change": "The declaration is unresolved because the export is intentionally absent; the checker reports this separately from the catalog's missing finding.",
+      "replacement": "EditorialFeature; automatic rotation is now opt-in.",
+      "source": "DISCOVERY",
+      "downstreamMigration": "Same intentional removal as the catalog missing finding; replace the component and item type."
+    },
+    {
       "export": "DashboardBannerItem",
       "finding": "missing",
       "change": "The dashboard-specific item type moved to the entity-neutral editorial contract.",
@@ -58,20 +66,20 @@
       "downstreamMigration": "Rename the imported type; existing fields remain supported."
     },
     {
-      "export": "DiscoveryPage",
+      "export": "DashboardBannerItem",
       "finding": "incompatible",
-      "change": "The single-offering list was replaced by composed editorial and focused-search modes.",
-      "replacement": "DiscoveryPage with title, children and optional browse/focused, actions and breadcrumbs; use DiscoveryCollection for embedded sections.",
+      "change": "The declaration is unresolved because the type export is intentionally absent; the checker reports this separately from the catalog's missing finding.",
+      "replacement": "EditorialFeatureItem.",
       "source": "DISCOVERY",
-      "downstreamMigration": "Map offering projections to EntityCard or PersonCard children inside DiscoveryCollection."
+      "downstreamMigration": "Same intentional removal as the catalog missing finding; rename the imported type."
     },
     {
-      "export": "DiscoveryPageProps",
+      "export": "defaultStrings",
       "finding": "incompatible",
-      "change": "The old offering, registration and callback props were removed with the single-offering implementation.",
-      "replacement": "The new DiscoveryPageProps composition contract.",
+      "change": "The dashboard.reducedMotionNote string was removed with RotatingDashboardBanner, so the candidate default string value no longer contains that approved property.",
+      "replacement": "EditorialFeature retains reduced-motion behavior without the removed string.",
       "source": "DISCOVERY",
-      "downstreamMigration": "Supply title and composed children; registration remains in the caller-provided card actions."
+      "downstreamMigration": "Remove reads or overrides of dashboard.reducedMotionNote when promoting the package pin."
     },
     {
       "export": "CalendarMonthGrid",
@@ -184,6 +192,110 @@
       "replacement": "ScheduleEntry with date, timeLabel and recordHref.",
       "source": "10abca67",
       "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "useBrentwood",
+      "finding": "incompatible",
+      "change": "Its complete string result no longer contains dashboard.reducedMotionNote after the editorial consolidation.",
+      "replacement": "Use the remaining dashboard strings; EditorialFeature retains reduced-motion behavior.",
+      "source": "DISCOVERY",
+      "downstreamMigration": "Remove reads of useBrentwood().strings.dashboard.reducedMotionNote when promoting the package pin."
+    },
+    {
+      "export": "AssessmentOption",
+      "finding": "missing",
+      "change": "The assessment-specific option type was removed as part of the canonical questionnaire contract.",
+      "replacement": "QuestionOption within QuestionDefinition.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "When promoting the package pin, replace AssessmentOption with QuestionOption and map the containing question to QuestionDefinition."
+    },
+    {
+      "export": "AssessmentOption",
+      "finding": "incompatible",
+      "change": "The declaration is unresolved because the type export is intentionally absent; the checker reports this separately from the catalog's missing finding.",
+      "replacement": "QuestionOption within QuestionDefinition.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "Same intentional removal as the catalog missing finding; migrate to the canonical question and option contracts."
+    },
+    {
+      "export": "AssessmentQuestion",
+      "finding": "missing",
+      "change": "The assessment-specific question type was replaced by the canonical question definition.",
+      "replacement": "QuestionDefinition; map prompt, description and kind to title, instructions and response.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "When promoting the package pin, migrate question shapes and response-kind values to QuestionDefinition."
+    },
+    {
+      "export": "AssessmentQuestion",
+      "finding": "incompatible",
+      "change": "The declaration is unresolved because the type export is intentionally absent; the checker reports this separately from the catalog's missing finding.",
+      "replacement": "QuestionDefinition.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "Same intentional removal as the catalog missing finding; migrate question shapes to QuestionDefinition."
+    },
+    {
+      "export": "AssessmentResponse",
+      "finding": "missing",
+      "change": "The assessment-specific response value was replaced by the canonical questionnaire response value.",
+      "replacement": "QuestionResponseValue.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "When promoting the package pin, replace AssessmentResponse with QuestionResponseValue and migrate the associated response handlers."
+    },
+    {
+      "export": "AssessmentResponse",
+      "finding": "incompatible",
+      "change": "The declaration is unresolved because the type export is intentionally absent; the checker reports this separately from the catalog's missing finding.",
+      "replacement": "QuestionResponseValue.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "Same intentional removal as the catalog missing finding; migrate response values to QuestionResponseValue."
+    },
+    {
+      "export": "AssessmentResponseField",
+      "finding": "missing",
+      "change": "The assessment-specific response renderer was replaced by canonical questionnaire response components.",
+      "replacement": "QuestionResponseField for one controlled response or Questionnaire for a complete questionnaire.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "When promoting the package pin, replace AssessmentResponseField with QuestionResponseField or Questionnaire and use onValueChange for response updates."
+    },
+    {
+      "export": "AssessmentResponseField",
+      "finding": "incompatible",
+      "change": "The declaration is unresolved because the component export is intentionally absent; the checker reports this separately from the catalog's missing finding.",
+      "replacement": "QuestionResponseField or Questionnaire.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "Same intentional removal as the catalog missing finding; migrate to the canonical controlled response or questionnaire component."
+    },
+    {
+      "export": "ClassroomPromptResponse",
+      "finding": "incompatible",
+      "change": "Its public props now consume QuestionResponseValue and render through QuestionResponseField instead of the removed assessment contracts.",
+      "replacement": "Keep ClassroomPromptResponse with canonical question and response values, or compose QuestionResponseField directly.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "When promoting the package pin, migrate the prompt state, value and onChange handler to QuestionDefinition and QuestionResponseValue."
+    },
+    {
+      "export": "ClassroomPromptState",
+      "finding": "incompatible",
+      "change": "The open member's question changed from the removed AssessmentQuestion to QuestionDefinition.",
+      "replacement": "Use QuestionDefinition for ClassroomPromptState's open question.",
+      "source": "QUESTIONNAIRE",
+      "downstreamMigration": "When promoting the package pin, map open classroom prompt questions to QuestionDefinition."
+    },
+    {
+      "export": "QueryState",
+      "finding": "incompatible",
+      "change": "Removed the loading, error, isEmpty and top-level retained props. A required QueryViewState now distinguishes not-loaded, loading, error, restricted, offline, unavailable and ready; retained state belongs to ready.",
+      "replacement": "Pass state={{ kind: ... }} and put retained content on state={{ kind: \"ready\", retained: ... }}; use actions for not-loaded activation.",
+      "source": "ASYNC-STATES",
+      "downstreamMigration": "Required when the package pin is promoted: migrate each call to QueryViewState and move retained state under the ready member. Do not change the approved production pin as part of this migration."
+    },
+    {
+      "export": "QueryStateProps",
+      "finding": "incompatible",
+      "change": "Same intentional contract replacement as QueryState: the old independent loading, error, isEmpty and retained properties are deleted.",
+      "replacement": "Use the required state discriminated union; QueryViewState and RetainedQueryState are public types.",
+      "source": "ASYNC-STATES",
+      "downstreamMigration": "Required when the package pin is promoted: migrate QueryStateProps consumers to the new state union. The approved production pin remains unchanged."
     }
   ]
 }

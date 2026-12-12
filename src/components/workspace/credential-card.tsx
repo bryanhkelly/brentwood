@@ -252,6 +252,7 @@ export function CredentialCollection({
       <>
         {empty ?? (
           <EmptyState
+            kind="first-use"
             title="No badges or certificates yet"
             description="Issued learning achievements will appear here."
           />

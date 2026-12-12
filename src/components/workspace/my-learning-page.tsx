@@ -4,7 +4,6 @@ import { SegmentedControl } from "../ui/segmented-control";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { PageSection } from "./page-section";
 import { EmptyState } from "./empty-state";
-import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import type { StatusTone } from "./workspace-panel";
@@ -100,15 +99,31 @@ export function MyLearningPage({
         }}
       />
       <QueryState
-        loading={loading && "Loading your classes…"}
-        error={error}
+        state={
+          loading
+            ? { kind: "loading", message: "Loading your classes…", skeleton: "list" }
+            : error
+              ? { kind: "error", message: error }
+              : {
+                  kind: "ready",
+                  isEmpty: visible.length === 0,
+                  retained: partial
+                    ? {
+                        kind: "partial",
+                        detail: "Additional classes are available. Refine your workspace or load more.",
+                      }
+                    : undefined,
+                }
+        }
         onRetry={onRetry}
-        isEmpty={visible.length === 0}
-        empty={<EmptyState title="No matching classes" description="Confirmed enrollments will appear here." />}
+        empty={
+          <EmptyState
+            kind="matches"
+            title="No matching classes"
+            description="Confirmed enrollments will appear here."
+          />
+        }
       >
-        {partial && (
-          <Notice tone="attention">Additional classes are available. Refine your workspace or load more.</Notice>
-        )}
         <CardCollection size="lg">
           {visible.map((item) => (
             <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} presentation="history" headingLevel="h2" />

@@ -1,34 +1,44 @@
 import * as React from "react";
-import { cn } from "../../lib/utils";
-import { Inline } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
+import { useBrentwood } from "../ui/provider";
 import { Typography } from "../ui/typography";
 
 export interface EmptyStateProps {
   title?: React.ReactNode;
   description?: React.ReactNode;
-  kind?: "records" | "matches";
+  /** Successful empty content, not a request failure or unavailable resource. */
+  kind?: "records" | "matches" | "first-use" | "unconfigured";
+  /** One meaningful next action, or a compact group when the workflow requires it. */
   actions?: React.ReactNode;
-  className?: string;
+  /** Full pages may use more vertical space; regions stay compact and unframed. */
+  presentation?: "page" | "region";
 }
-function EmptyState({ title, description, kind = "records", actions, className }: EmptyStateProps) {
+
+function EmptyState({ title, description, kind = "records", actions, presentation = "region" }: EmptyStateProps) {
+  const { strings } = useBrentwood();
+  const page = presentation === "page";
   return (
-    <div
+    <Stack
       data-empty-kind={kind}
-      className={cn(
-        "min-w-0 border border-border border-dashed bg-muted/20 p-[var(--space-relaxed)] [overflow-wrap:anywhere]",
-        className,
-      )}
+      data-empty-presentation={presentation}
+      gap="compact"
+      align={page ? "center" : "start"}
+      className={
+        page
+          ? "@container min-w-0 py-[var(--space-section)] text-center [overflow-wrap:anywhere]"
+          : "@container min-w-0 py-[var(--space-standard)] [overflow-wrap:anywhere]"
+      }
     >
       <Typography as="div" variant="subheading">
-        {title ?? (kind === "matches" ? "No matching records" : "No records yet")}
+        {title ?? strings.status.empty[kind]}
       </Typography>
       {description && (
-        <Typography as="div" variant="body" tone="muted" className="mt-1">
+        <Typography as="div" variant="body" tone="muted">
           {description}
         </Typography>
       )}
-      {actions && <Inline className="mt-[var(--space-standard)]">{actions}</Inline>}
-    </div>
+      {actions && <Inline justify={page ? "center" : "start"}>{actions}</Inline>}
+    </Stack>
   );
 }
 export { EmptyState };

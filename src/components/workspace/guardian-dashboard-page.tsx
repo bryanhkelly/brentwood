@@ -114,7 +114,7 @@ export function GuardianDashboardPage({
           }
         />
       )}
-      <QueryState {...queryProps(state, "Loading family overview…")} onRetry={onRetry}>
+      <QueryState {...queryProps(state, "Loading family overview…", false, onRetry)}>
         {learner && (
           <DashboardLayout
             quickActions={quickActions}

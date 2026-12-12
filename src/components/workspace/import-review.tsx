@@ -8,6 +8,7 @@ import { Typography } from "../ui/typography";
 import { DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
@@ -82,7 +83,7 @@ export function ImportPreview({
         <Typography as="h2" variant="subheading">
           {label}
         </Typography>
-        <QueryState loading={loading} error={error} onRetry={onRetry}>
+        <QueryState {...pageQueryProps(loading, error, loading, "table", onRetry)}>
           {summary && (
             <Typography as="p" variant="caption">
               {summary}

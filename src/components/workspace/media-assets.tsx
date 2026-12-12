@@ -6,6 +6,7 @@ import { Select } from "../ui/select";
 import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { EmptyState } from "./empty-state";
 import { FileUploader } from "./file-uploader";
 import { SelectionCard } from "./selection-card";
@@ -33,12 +34,18 @@ function MediaUnavailable({
   onRetry?: () => void;
 }) {
   const { strings } = useBrentwood();
-  return state.kind === "loading" ? (
-    <QueryState loading={strings.media.opening} />
-  ) : state.kind === "error" ? (
-    <QueryState error={state.message} onRetry={onRetry} />
+  return state.kind === "loading" || state.kind === "error" ? (
+    <QueryState
+      {...pageQueryProps(
+        state.kind === "loading",
+        state.kind === "error" && state.message,
+        strings.media.opening,
+        "media",
+        onRetry,
+      )}
+    />
   ) : (
-    <EmptyState title={strings.media.unavailable} description={state.message} />
+    <QueryState state={{ kind: "unavailable", message: state.message }} />
   );
 }
 function ResolvedImage({ src, alt, onRetry }: { src: string; alt: string; onRetry?: () => void }) {
@@ -46,7 +53,7 @@ function ResolvedImage({ src, alt, onRetry }: { src: string; alt: string; onRetr
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
-      error={strings.media.imageFailed}
+      state={{ kind: "error", message: strings.media.imageFailed }}
       onRetry={
         onRetry
           ? () => {
@@ -115,7 +122,7 @@ export function ImageGallery({
         />
       )}
       {!items.length ? (
-        <EmptyState title={strings.media.noImages} description={strings.media.noImagesHint} />
+        <EmptyState kind="first-use" title={strings.media.noImages} description={strings.media.noImagesHint} />
       ) : (
         <fieldset disabled={disabled} className="min-w-0">
           <legend className="sr-only">{label}</legend>
@@ -191,7 +198,7 @@ export function ImageMetadataFields({
 }
 const loadCropperFields = () => import("./image-cropper-fields");
 // Passed in rather than imported by the lazy module; see the note on RichContentEditor.
-const cropControls = { Field, Input, Select, Stack, Surface, Typography, EmptyState };
+const cropControls = { Field, Input, Select, Stack, Surface, Typography, QueryState };
 
 /** The specialized crop editor loads on demand; the owner retains the controlled selection. */
 export function ImageCropper(props: ImageCropperProps) {
@@ -203,13 +210,20 @@ export function ImageCropper(props: ImageCropperProps) {
     props.sourceWidth < 1 ||
     props.sourceHeight < 1
   )
-    return <EmptyState title={strings.media.dimensionsUnavailable} description={strings.media.dimensionsHint} />;
+    return (
+      <QueryState
+        state={{
+          kind: "unavailable",
+          message: strings.media.dimensionsUnavailable + " " + strings.media.dimensionsHint,
+        }}
+      />
+    );
   return (
     <DeferredFeatureBoundary
       onRetry={reloadCropper}
-      fallback={(retry) => <QueryState error={strings.common.loadFailed} onRetry={retry} />}
+      fallback={(retry) => <QueryState state={{ kind: "error", message: strings.common.loadFailed }} onRetry={retry} />}
     >
-      <Suspense fallback={<QueryState loading={strings.loading} />}>
+      <Suspense fallback={<QueryState state={{ kind: "loading", message: strings.loading }} />}>
         <CropperFields {...props} controls={cropControls} strings={strings} />
       </Suspense>
     </DeferredFeatureBoundary>
@@ -389,7 +403,7 @@ function ResolvedAudio({
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
-      error={strings.media.audioFailed}
+      state={{ kind: "error", message: strings.media.audioFailed }}
       onRetry={
         onRetry
           ? () => {
@@ -535,7 +549,7 @@ export function DocumentPreview({
       {state.kind !== "ready" ? (
         <MediaUnavailable state={state} />
       ) : !page ? (
-        <EmptyState title={strings.media.previewUnavailable} description={strings.media.noPageSelected} />
+        <QueryState state={{ kind: "not-loaded", message: strings.media.noPageSelected }} />
       ) : (
         <>
           <ImagePreview title={page.name} alt={page.alt} state={{ kind: "ready", src: page.src }} />

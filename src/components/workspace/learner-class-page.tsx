@@ -16,6 +16,7 @@ import { Notice } from "./notice";
 import { Avatar, Panel } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { RailLayout } from "./rail-layout";
 
 type MediaProps = Omit<ComponentProps<typeof InstructionalMedia>, "presentation" | "controls" | "showTitle">;
@@ -441,12 +442,18 @@ export function LearnerClassPage({
       ) : (
         <PageHeader titleId={titleId} title="Class" />
       )}
-      {state.kind === "loading" ? (
-        <QueryState loading="Loading class…" />
-      ) : state.kind === "error" ? (
-        <QueryState error={state.message} onRetry={onRetry} />
+      {state.kind === "loading" || state.kind === "error" ? (
+        <QueryState
+          {...pageQueryProps(
+            state.kind === "loading",
+            state.kind === "error" && state.message,
+            "Loading class…",
+            "record",
+            onRetry,
+          )}
+        />
       ) : state.kind === "restricted" ? (
-        <Notice tone="attention">{state.message}</Notice>
+        <QueryState state={{ kind: "restricted", message: state.message }} />
       ) : (
         <Stack gap="relaxed" className="mt-[var(--space-section)]">
           <RailLayout

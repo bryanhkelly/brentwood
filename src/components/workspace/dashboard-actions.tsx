@@ -5,6 +5,7 @@ import { Typography } from "../ui/typography";
 import { DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
 import { QueryState } from "./query-state";
+import { EmptyState } from "./empty-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { useBrentwood } from "../ui/provider";
 import { RecordList, RecordRow } from "./record-list";
@@ -55,15 +56,15 @@ export function DashboardTaskQueue({
   return (
     <DashboardPanel title={title} action={action}>
       <QueryState
-        loading={loading}
-        error={error}
-        onRetry={onRetry}
-        isEmpty={!items.length}
-        empty={
-          <Typography as="p" role="status" variant="caption" tone="muted">
-            {emptyMessage}
-          </Typography>
+        state={
+          loading
+            ? { kind: "loading", message: loading }
+            : error
+              ? { kind: "error", message: error }
+              : { kind: "ready", isEmpty: !items.length }
         }
+        onRetry={onRetry}
+        empty={<EmptyState title={emptyMessage} />}
       >
         {limited && <p className="mb-3 text-sm text-muted-foreground">{strings.dashboard.tasksShown(items.length)}</p>}
         <RecordList presentation="plain">

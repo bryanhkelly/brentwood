@@ -270,14 +270,17 @@ export const COMPONENT_USAGE = {
     instead: [["Notice", "the user must act on or keep seeing the message"]],
   },
   QueryState: {
-    use: "Loading, empty, error and retained-query states of a data region.",
-    avoid: "Command outcomes; the empty state of a whole page.",
-    instead: [["EmptyState", "the page or collection has no content yet"]],
+    use: "Caller-observed not-loaded, loading, ready/empty, error, restricted, unavailable, offline and retained-content states of a data region.",
+    avoid: "Command outcomes, inferred connectivity or authorization, or replacing retained content during a refresh.",
+    instead: [
+      ["EmptyState", "standalone first-use, no-match or unconfigured content needs no query lifecycle"],
+      ["BackgroundOperationList", "independently observed processing operations need progress or per-item recovery"],
+    ],
   },
   EmptyState: {
-    use: "Explaining why a collection or page has no content, with the next action.",
-    avoid: "Loading or failed queries.",
-    instead: [["QueryState", "the content is loading or failed to load"]],
+    use: "Successful empty records, no matching results, first-use or unconfigured content, with a real next action when available.",
+    avoid: "Loading, failed, restricted, offline, unavailable or not-yet-requested content.",
+    instead: [["QueryState", "the content has a request or availability lifecycle"]],
   },
   ProgressBar: {
     use: "Measurable progress of a task; omit `value` when it is indeterminate.",
@@ -293,9 +296,9 @@ export const COMPONENT_USAGE = {
     ],
   },
   Skeleton: {
-    use: "A non-interactive placeholder in the shape of content that is loading.",
-    avoid: "Indefinite waits; failed states.",
-    instead: [["QueryState", "the load failed or has no result"]],
+    use: "One named, non-interactive text, record, list, card, table or media placeholder matching the authorized loading content.",
+    avoid: "Indefinite waits, failed states, consumer styling overrides or separate hand-built pulse placeholders.",
+    instead: [["QueryState", "the load failed, is unavailable or has no result"]],
   },
   Timestamp: {
     use: "Displaying a recorded instant in the reader's or provider's time zone.",

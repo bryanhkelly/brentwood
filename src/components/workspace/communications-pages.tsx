@@ -11,7 +11,6 @@ import { Typography } from "../ui/typography";
 import { ConversationThread, MessageComposer, type ConversationMessage } from "./communication-fields";
 import { EmptyState } from "./empty-state";
 import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-workspace";
-import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { BackNavigation } from "./page-navigation";
 import { QueryState } from "./query-state";
@@ -107,6 +106,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
     }
   }, [props.selected, props.mobileMode, detail]);
   const ready = props.threads.kind === "ready";
+  const detailQuery = queryProps(props.detail, "Loading conversation…");
   const back = (
     <div className="shrink-0 md:hidden">
       <BackNavigation
@@ -141,10 +141,9 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
         }
       />
       <Stack gap="standard" className="mt-[var(--space-compact)] md:mt-6">
-        <QueryState {...queryProps(props.threads, "Loading conversations…")} onRetry={props.onRetryThreads}>
+        <QueryState {...queryProps(props.threads, "Loading conversations…", false, props.onRetryThreads)}>
           {props.threads.kind === "ready" && (
             <>
-              {props.threads.partial && <Notice tone="attention">{props.threads.partial}</Notice>}
               <MasterDetailWorkspace
                 title="Conversations"
                 mobileMode={props.mobileMode}
@@ -237,7 +236,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                         ))}
                       </ul>
                     ) : (
-                      <EmptyState title="No matching conversations" />
+                      <EmptyState kind="matches" title="No matching conversations" />
                     )}
                     {props.pagination}
                   </div>
@@ -247,10 +246,12 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-[var(--space-compact)]">
                       {!detail && back}
                       <QueryState
-                        {...queryProps(props.detail, "Loading conversation…")}
+                        state={
+                          props.detail.kind === "ready" && !detail
+                            ? { kind: "not-loaded", message: "Select a conversation" }
+                            : detailQuery.state
+                        }
                         onRetry={props.onRetryDetail}
-                        isEmpty={!detail}
-                        empty={<EmptyState title="Select a conversation" />}
                       >
                         {detail && (
                           <>
@@ -305,9 +306,6 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                     {!!detail.facts?.length && <RecordFacts items={detail.facts} />}
                                   </Stack>
                                 </details>
-                              )}
-                              {props.detail.kind === "ready" && props.detail.partial && (
-                                <Notice tone="attention">{props.detail.partial}</Notice>
                               )}
                               {props.detailPagination}
                               <ConversationThread

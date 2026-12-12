@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
-import { Notice } from "./notice";
+import { pageQueryProps } from "./window-state";
 import { useBrentwood } from "../ui/provider";
 export type ArtifactPreviewState =
   | { kind: "loading" }
@@ -43,7 +43,7 @@ export function ArtifactPreview({
         {state.kind === "ready" ? (
           <>
             <Surface tone="subtle" padding="standard">
-              {children ?? <Notice tone="attention">{strings.artifacts.unavailable}</Notice>}
+              {children ?? <QueryState state={{ kind: "unavailable", message: strings.artifacts.unavailable }} />}
             </Surface>
             {state.revisionLabel && (
               <Typography as="p" variant="caption">
@@ -56,10 +56,20 @@ export function ArtifactPreview({
               </Button>
             )}
           </>
-        ) : state.kind === "loading" ? (
-          <QueryState loading={strings.artifacts.preparing} />
+        ) : state.kind === "loading" || state.kind === "failed" ? (
+          <QueryState
+            {...pageQueryProps(
+              state.kind === "loading",
+              state.kind === "failed" && state.detail,
+              strings.artifacts.preparing,
+              "record",
+              onRefresh,
+            )}
+          />
+        ) : state.kind === "blocked" ? (
+          <QueryState state={{ kind: "restricted", message: state.detail }} />
         ) : (
-          <Notice tone={state.kind === "failed" ? "danger" : "attention"}>{state.detail}</Notice>
+          <QueryState state={{ kind: "unavailable", message: state.detail }} />
         )}
         <Typography as="p" variant="caption" tone="muted">
           {strings.artifacts.boundary}

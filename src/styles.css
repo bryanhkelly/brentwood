@@ -1041,6 +1041,108 @@ body {
     border-inline-start: 1px solid var(--editorial-border);
   }
 }
+/* Skeleton silhouettes are shared CSS, not per-consumer JSX. One hidden shape carries the visual
+   structure while the parent status owns the single accessible loading announcement. */
+.can-skeleton-shape {
+  display: block;
+  width: 100%;
+  min-height: 4rem;
+  background-repeat: no-repeat;
+}
+[data-skeleton-kind="text"] .can-skeleton-shape {
+  background-image:
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted));
+  background-size:
+    100% 1rem,
+    80% 1rem,
+    66.6667% 1rem;
+  background-position:
+    0 0,
+    0 50%,
+    0 100%;
+}
+[data-skeleton-kind="record"] .can-skeleton-shape {
+  min-height: 11rem;
+  background-image:
+    radial-gradient(circle at 1.25rem 1.25rem, var(--muted) 1.2rem, transparent 1.25rem),
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted));
+  background-size:
+    2.5rem 2.5rem,
+    40% 1rem,
+    60% 1rem,
+    100% 1rem,
+    100% 1rem,
+    80% 1rem;
+  background-position:
+    0 0,
+    3.5rem 0.75rem,
+    3.5rem 2.25rem,
+    0 5rem,
+    0 7.5rem,
+    0 10rem;
+}
+[data-skeleton-kind="list"] .can-skeleton-shape {
+  min-height: 10rem;
+  background-image:
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted));
+  background-size:
+    2rem 2rem,
+    45% 1rem,
+    35% 1rem,
+    2rem 2rem,
+    45% 1rem,
+    35% 1rem,
+    2rem 2rem,
+    45% 1rem,
+    35% 1rem;
+  background-position:
+    0 0,
+    3rem 0,
+    3rem 1.5rem,
+    0 3.5rem,
+    3rem 3.5rem,
+    3rem 5rem,
+    0 7rem,
+    3rem 7rem,
+    3rem 8.5rem;
+}
+[data-skeleton-kind="table"] .can-skeleton-shape {
+  min-height: 10rem;
+  background-image:
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted)), linear-gradient(var(--muted), var(--muted)),
+    linear-gradient(var(--muted), var(--muted));
+  background-size: 30% 1rem;
+  background-position:
+    0 0,
+    50% 0,
+    100% 0,
+    0 3.5rem,
+    50% 3.5rem,
+    100% 3.5rem,
+    0 7rem,
+    50% 7rem,
+    100% 7rem;
+}
+[data-skeleton-kind="card"] .can-skeleton-shape,
+[data-skeleton-kind="media"] .can-skeleton-shape {
+  min-height: 8rem;
+  background-image: linear-gradient(var(--muted), var(--muted));
+  background-size: 100% 100%;
+}
+[data-skeleton-kind="media"] .can-skeleton-shape {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
 /* One compact gutter for major dashboard blocks, independent of card interior spacing. */
 .can-dashboard,
 .can-dashboard-grid,

@@ -90,7 +90,7 @@ test("service boundary checks reject network, browser storage and service module
 });
 
 test("reference composition uses canonical drawers, composers and formatted discussions", () => {
-  const shared = read("apps/reference/shared.tsx");
+  const shared = read("apps/reference/shared.tsx").replaceAll("\r\n", "\n");
   const discussions = read("apps/reference/class-discussion-threads.tsx");
   assert.ok(shared.includes("<Drawer"));
   assert.ok(shared.includes('<MessageComposer\n              label="New conversation"'));

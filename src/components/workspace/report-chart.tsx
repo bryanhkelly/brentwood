@@ -185,14 +185,14 @@ export function ReportChart({spec:inputSpec,presentation="interactive",headingLe
               {categorical&&<ReportSeriesLegend items={categorical.map((item,index)=>({...item,slot:reportSeriesSlot(spec,item.id,index)}))}/>}
               {(hasNonzeroReportChartValues(spec)||references.some(r=>r.value!==0)||spec.kind!=="distribution"&&!(spec.kind==="stacked"&&spec.normalization==="share"))?<>
                 <PlotBoundary key={spec.kind+":"+spec.title}>
-                  <Suspense fallback={<QueryState loading="Loading chart… Exact values are below."/>}>
+                  <Suspense fallback={<QueryState state={{kind:"loading",message:"Loading chart… Exact values are below.",skeleton:"card"}}/>}>
                     <ReportChartPlot spec={spec} focusedId={focused?.id} onSelect={controls ? (id) => {if(rows.some(row=>row.id===id)&&(!controls.selectableIds||controls.selectableIds.includes(id)))controls.onSelectionChange(controls.selectedId===id?null:id);}:undefined} prefix={plotPrefix} services={reportPlotServices(formatting)} tooltipContext={measureContext ? {scope:measureContext.scope,period:measureContext.period} : undefined}/>
                   </Suspense>
                 </PlotBoundary>
                 {!compact&&spec.kind!=="distribution"&&<p data-type="caption" data-tone="muted" className="v7-type">Axis labels may be abbreviated. See full labels and values below.</p>}
               </>:null}
             </div>}
-          </>:<EmptyState title="No reported values available" description="Unavailable evidence is not a measured zero." className="p-4"/>}
+          </>:<EmptyState title="No reported values available" description="Unavailable evidence is not a measured zero."/>}
           {spec.kind==="trend"&&!!spec.milestones?.length&&<ol aria-label="Chart milestones" className="space-y-2 border-t border-border pt-3 text-sm">
             {spec.milestones.map((m,i)=><li key={m.id} className="flex min-w-0 gap-2">
               <span aria-hidden="true" className="shrink-0 font-semibold tabular-nums" style={{color:reportMilestoneStyle.stroke}}>{i+1}.</span>

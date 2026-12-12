@@ -83,7 +83,7 @@ export function PersonProfilePage({
     return (
       <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
         <PageHeader title="Person profile" titleId={titleId} breadcrumbs={breadcrumbs} />
-        <QueryState {...queryProps(state, "Loading profile…")} onRetry={onRetry} />
+        <QueryState {...queryProps(state, "Loading profile…", false, onRetry)} />
       </PageFrame>
     );
   }

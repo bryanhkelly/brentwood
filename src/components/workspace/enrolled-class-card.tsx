@@ -129,13 +129,8 @@ export function EnrolledClassCard({
             {progress.description ?? progress.value + " of " + progress.max + " activities completed"}
           </Typography>
         ) : null}
-        {progress && (
-          <DashboardProgress
-            label={item.title + " progress"}
-            {...progress}
-            description={presentation === "history" ? progress.description : undefined}
-            showLabel={false}
-          />
+        {presentation === "history" && progress && (
+          <DashboardProgress label={item.title + " progress"} {...progress} showLabel={false} />
         )}
       </Stack>
     </EntityCard>

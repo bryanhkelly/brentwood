@@ -199,7 +199,17 @@ export function DiscoveryCollection({
             </Inline>
           </>
         )}
-        <QueryState loading={loading} error={error} isEmpty={itemCount === 0} empty={empty} onRetry={onRetry}>
+        <QueryState
+          state={
+            loading
+              ? { kind: "loading", message: loading === true ? undefined : loading, skeleton: "list" }
+              : error
+                ? { kind: "error", message: error }
+                : { kind: "ready", isEmpty: itemCount === 0 }
+          }
+          empty={empty}
+          onRetry={onRetry}
+        >
           {content}
         </QueryState>
       </Stack>

@@ -15,6 +15,7 @@ import { CardCollection, EntityCard } from "./record-layout";
 import { EnrolledClassCard } from "./enrolled-class-card";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { LearnerResumeHero } from "./learner-resume-hero";
 import { RecordList, RecordRow } from "./record-list";
@@ -260,7 +261,7 @@ export function LearnerDashboardPage({
         title={welcome?.title ?? "Your learning"}
         subtitle="Make progress at your pace. Find your next step and stay connected."
       />
-      <QueryState loading={loading && "Loading your learning…"} error={error} onRetry={onRetry}>
+      <QueryState {...pageQueryProps(loading, error, "Loading your learning…", "record", onRetry)}>
         <DashboardLayout
           quickActions={quickActions}
           featured={featured && <LearnerResumeHero item={featured} onOpen={onOpen} compact />}
@@ -350,7 +351,11 @@ export function LearnerDashboardPage({
                       ))}
                     </CardCollection>
                   ) : (
-                    <EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />
+                    <EmptyState
+                      kind="first-use"
+                      title="No classes yet"
+                      description="Confirmed enrollments will appear here."
+                    />
                   )}
                 </PageSection>
               )}

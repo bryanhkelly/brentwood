@@ -66,7 +66,7 @@ export const QRRecovery: Story = {
     await userEvent.click(c.getByRole("button", { name: "Show QR code" }));
     await expect(c.getByText("Local QR generation failed.")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Retry" }));
-    await expect(c.getByText("Preparing QR code…")).toBeVisible();
+    await expect(c.getByRole("status", { name: "Preparing QR code…" })).toBeVisible();
     await expect(c.getByText("QR code unavailable for this destination.")).toBeVisible();
     await expect(c.queryByRole("img")).not.toBeInTheDocument();
   },
