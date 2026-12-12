@@ -6,7 +6,9 @@ import {
   ActionFooter,
   Button,
   DirectoryTable,
+  DiscoveryCollection,
   EmptyState,
+  EntityCard,
   Field,
   FilterBar,
   Grid,
@@ -73,34 +75,49 @@ function Marketplace() {
       <Stack gap="section">
         {!selected ? (
           <>
-            <FilterBar
-              label="Offerings"
-              query={query}
-              onQueryChange={setQuery}
-              searchLabel="Search offerings"
-              filters={
-                <Field label="Audience">
-                  <Select value={audience} onChange={(e) => setAudience(e.target.value)}>
-                    <option value="all">All audiences</option>
-                    <option>Adult</option>
-                    <option>Youth</option>
-                    <option>Organization</option>
-                  </Select>
-                </Field>
-              }
-            />
-            <Grid columns={3}>
+            <DiscoveryCollection
+              title="Available offerings"
+              search={{
+                query,
+                onQueryChange: setQuery,
+                searchLabel: "Search offerings",
+                filters: [
+                  {
+                    id: "audience",
+                    label: "Audience",
+                    value: audience === "all" ? "" : audience,
+                    allLabel: "All audiences",
+                    options: [
+                      { value: "Adult", label: "Adult" },
+                      { value: "Youth", label: "Youth" },
+                      { value: "Organization", label: "Organization" },
+                    ],
+                  },
+                ],
+                onFilterChange: (_id, value) => setAudience(value || "all"),
+                resultCount: rows.length,
+                resultCountLabel: (count) => `${count} ${count === 1 ? "offering" : "offerings"} found`,
+                clearLabel: "Clear filters",
+                onClear: () => {
+                  setQuery("");
+                  setAudience("all");
+                },
+                filtersLabel: "Filters",
+                filtersDialogLabel: "Offering filters",
+                showResultsLabel: (count) => `Show ${count} results`,
+              }}
+              empty={<EmptyState kind="matches" title="No matching offerings" />}
+            >
               {rows.map((o) => (
-                <Panel key={o.id} title={o.title}>
-                  <Stack>
-                    <RecordFacts
-                      columns={1}
-                      items={[
-                        { label: "Audience", value: o.audience },
-                        { label: "Delivery", value: o.format },
-                        { label: "Price", value: o.price },
-                      ]}
-                    />
+                <EntityCard
+                  key={o.id}
+                  title={o.title}
+                  facts={[
+                    { label: "Audience", value: o.audience },
+                    { label: "Delivery", value: o.format },
+                    { label: "Price", value: o.price },
+                  ]}
+                  actions={
                     <Button
                       variant="outline"
                       onClick={() => {
@@ -110,11 +127,10 @@ function Marketplace() {
                     >
                       View {o.title}
                     </Button>
-                  </Stack>
-                </Panel>
+                  }
+                />
               ))}
-            </Grid>
-            {!rows.length && <EmptyState title="No matching offerings" />}
+            </DiscoveryCollection>
           </>
         ) : (
           <>

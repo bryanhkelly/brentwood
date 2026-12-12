@@ -1,0 +1,248 @@
+import { Children, useId, useState, type ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { Inline, Stack } from "../ui/layout";
+import { Modal } from "../ui/modal";
+import { Select } from "../ui/select";
+import { Typography } from "../ui/typography";
+import { FilterBar } from "./filter-bar";
+import { PageFrame, PageHeader } from "./page-frame";
+import { PageSection } from "./page-section";
+import { QueryState } from "./query-state";
+import { CardCollection } from "./record-layout";
+import { Panel } from "./workspace-panel";
+
+export type DiscoveryFilterOption = {
+  value: string;
+  label: string;
+};
+
+export type DiscoveryFilter = {
+  id: string;
+  label: string;
+  value: string;
+  allLabel: string;
+  options: readonly DiscoveryFilterOption[];
+};
+
+export type DiscoverySort = {
+  label: string;
+  value: string;
+  options: readonly DiscoveryFilterOption[];
+  onValueChange: (value: string) => void;
+};
+
+/** Controlled search inputs. The application owns matching, relevance, ranking and the visible result window. */
+export type DiscoverySearchControls = {
+  query: string;
+  onQueryChange: (query: string) => void;
+  searchLabel: string;
+  searchPlaceholder?: string;
+  filters?: readonly DiscoveryFilter[];
+  onFilterChange: (id: string, value: string) => void;
+  sort?: DiscoverySort;
+  resultCount: number;
+  resultCountLabel: (count: number) => string;
+  clearLabel: string;
+  onClear: () => void;
+  filtersLabel: string;
+  filtersDialogLabel: string;
+  showResultsLabel: (count: number) => string;
+};
+
+export type DiscoveryCollectionProps = {
+  title: string;
+  description?: ReactNode;
+  children: ReactNode;
+  search?: DiscoverySearchControls;
+  /** Editorial content appears only in unfiltered browsing, never above focused results. */
+  feature?: ReactNode;
+  empty?: ReactNode;
+  loading?: ReactNode;
+  error?: ReactNode;
+  onRetry?: () => void;
+  arrangement?: "bounded" | "fill" | "shelf" | "featured" | "list" | "ranked";
+};
+
+function discoverySelect(
+  label: string,
+  value: string,
+  options: readonly DiscoveryFilterOption[],
+  onChange: (value: string) => void,
+  allLabel?: string,
+  key?: string,
+) {
+  return (
+    <Field label={label} key={key}>
+      <Select value={value} onChange={(event) => onChange(event.target.value)}>
+        {allLabel !== undefined && <option value="">{allLabel}</option>}
+        {options.map((option) => (
+          <option value={option.value} key={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+}
+
+/**
+ * Canonical embedded discovery section. Cards come from EntityCard/PersonCard and arrangement from CardCollection.
+ * Search, filters and sorting are controlled; no query execution, recommendation or enrollment rules live here.
+ */
+export function DiscoveryCollection({
+  title,
+  description,
+  children,
+  search,
+  feature,
+  empty,
+  loading,
+  error,
+  onRetry,
+  arrangement,
+}: DiscoveryCollectionProps) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtered = !!search && !!(search.query.trim() || search.filters?.some((filter) => filter.value));
+  const itemCount = Children.count(children);
+  const filterFields = search?.filters?.map((filter) =>
+    discoverySelect(
+      filter.label,
+      filter.value,
+      filter.options,
+      (value) => search.onFilterChange(filter.id, value),
+      filter.allLabel,
+      filter.id,
+    ),
+  );
+  const sort = search?.sort;
+  const sortField = sort && discoverySelect(sort.label, sort.value, sort.options, sort.onValueChange);
+  const appliedFilters = search?.filters?.flatMap((filter) => {
+    if (!filter.value) return [];
+    const option = filter.options.find((item) => item.value === filter.value);
+    return [`${filter.label}: ${option?.label ?? filter.value}`];
+  });
+  const content = (
+    <>
+      {!filtered && !loading && !error && feature}
+      {itemCount > 0 && (
+        <CardCollection arrangement={arrangement} label={arrangement === "shelf" ? `${title} (${itemCount})` : title}>
+          {children}
+        </CardCollection>
+      )}
+    </>
+  );
+  return (
+    <PageSection title={title} description={description}>
+      <Stack>
+        {search && (
+          <>
+            <FilterBar
+              query={search.query}
+              onQueryChange={search.onQueryChange}
+              searchLabel={search.searchLabel}
+              searchPlaceholder={search.searchPlaceholder}
+              label={title}
+              filters={
+                <>
+                  <div className="hidden sm:contents">
+                    {filterFields}
+                    {sortField}
+                  </div>
+                  {(search.filters?.length || search.sort) && (
+                    <Button className="sm:hidden" variant="outline" onClick={() => setFiltersOpen(true)}>
+                      {search.filtersLabel}
+                    </Button>
+                  )}
+                </>
+              }
+            />
+            {(search.filters?.length || search.sort) && (
+              <Modal
+                open={filtersOpen}
+                onClose={() => setFiltersOpen(false)}
+                label={search.filtersDialogLabel}
+                presentation="sheet"
+              >
+                <Panel title={search.filtersDialogLabel}>
+                  <Stack>
+                    {filterFields}
+                    {sortField}
+                    <Inline justify="between">
+                      <Button variant="ghost" onClick={search.onClear}>
+                        {search.clearLabel}
+                      </Button>
+                      <Button onClick={() => setFiltersOpen(false)}>
+                        {search.showResultsLabel(search.resultCount)}
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </Panel>
+              </Modal>
+            )}
+            <Inline justify="between" align="start">
+              <Stack gap="compact" className="min-w-0">
+                <Typography as="p" variant="caption" tone="muted" role="status">
+                  {search.resultCountLabel(search.resultCount)}
+                </Typography>
+                {!!appliedFilters?.length && (
+                  <Typography as="p" variant="caption" tone="muted">
+                    {appliedFilters.join(" · ")}
+                  </Typography>
+                )}
+              </Stack>
+              {filtered && (
+                <Button variant="ghost" size="sm" onClick={search.onClear}>
+                  {search.clearLabel}
+                </Button>
+              )}
+            </Inline>
+          </>
+        )}
+        <QueryState loading={loading} error={error} isEmpty={itemCount === 0} empty={empty} onRetry={onRetry}>
+          {content}
+        </QueryState>
+      </Stack>
+    </PageSection>
+  );
+}
+
+export type DiscoveryPageProps = {
+  title: string;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  breadcrumbs?: ReactNode;
+  /** Editorial browsing is hidden while focused is true, keeping search results free of unrelated promotion. */
+  browse?: ReactNode;
+  focused?: boolean;
+  children: ReactNode;
+};
+
+/** Full discovery page; compose editorial, focused search and contextual sections with DiscoveryCollection. */
+export function DiscoveryPage({
+  title,
+  subtitle,
+  actions,
+  breadcrumbs,
+  browse,
+  focused,
+  children,
+}: DiscoveryPageProps) {
+  const titleId = useId();
+  return (
+    <PageFrame width="wide" aria-labelledby={titleId}>
+      <PageHeader
+        titleId={titleId}
+        title={title}
+        subtitle={subtitle}
+        presentation="collection"
+        actions={actions}
+        breadcrumbs={breadcrumbs}
+      />
+      <Stack gap="section">
+        {!focused && browse}
+        {children}
+      </Stack>
+    </PageFrame>
+  );
+}

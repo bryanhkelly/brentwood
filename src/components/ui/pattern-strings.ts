@@ -115,7 +115,6 @@ export type PatternStrings = {
     position: (index: number, count: number) => string;
     previousHighlight: string;
     nextHighlight: string;
-    reducedMotionNote: string;
     tasks: string;
     noTasks: string;
     tasksShown: (count: number) => string;
@@ -769,8 +768,6 @@ export const defaultPatternStrings: PatternStrings = {
     position: (index, count) => index + " of " + count,
     previousHighlight: "Previous highlight",
     nextHighlight: "Next highlight",
-    reducedMotionNote:
-      "Automatic rotation starts paused because reduced motion is on. Play resumes it only for this visit.",
     tasks: "Tasks requiring attention",
     noTasks: "No tasks to show.",
     tasksShown: (count) => count + " tasks shown; more may be available.",

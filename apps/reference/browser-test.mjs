@@ -538,7 +538,7 @@ try {
           await collections.getByRole("combobox", { name: "Explore a collection" }).selectOption("");
           await collections.getByRole("button", { name: "Explore Financial confidence", exact: true }).waitFor();
           const catalog = page.getByRole("region", { name: "Discover your next class", exact: true });
-          const search = catalog.getByRole("textbox", { name: "Find a class" });
+          const search = catalog.getByRole("searchbox", { name: "Find a class" });
           const initialCount = await catalog.getByRole("article").count();
           assert.ok(initialCount > 0);
           await search.fill("no-matching-class-test");

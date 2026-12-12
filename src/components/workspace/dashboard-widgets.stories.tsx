@@ -1,12 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import {
-  DashboardProgress,
-  DashboardTimeline,
-  DashboardPreviewList,
-  RotatingDashboardBanner,
-} from "./dashboard-widgets";
+import { DashboardProgress, DashboardTimeline, DashboardPreviewList } from "./dashboard-widgets";
+import { EditorialFeature as EditorialFeatureComponent } from "./editorial-feature";
 import { DashboardPanel } from "./dashboard-layout";
 import { StatusBadge } from "./workspace-panel";
 
@@ -48,7 +44,8 @@ export const StudentDashboardWidgets: Story = {
           />
         </DashboardPanel>
         <DashboardPanel title="School life">
-          <RotatingDashboardBanner
+          <EditorialFeatureComponent
+            autoAdvance
             items={[
               {
                 id: "chapel",
@@ -138,7 +135,7 @@ function DynamicHighlights() {
   const [items, setItems] = useState(originalHighlights);
   return (
     <div className="max-w-xl space-y-3 p-4">
-      <RotatingDashboardBanner items={items} />
+      <EditorialFeatureComponent autoAdvance items={items} />
       <button onClick={() => setItems((previous) => [...previous].reverse())}>Reverse highlights</button>
       <button onClick={() => setItems((previous) => previous.filter((item) => item.id === "a"))}>
         Show one highlight
@@ -166,7 +163,7 @@ export const DynamicBanner: Story = {
 
 export const EditorialFeature: Story = {
   render: () => (
-    <RotatingDashboardBanner
+    <EditorialFeatureComponent
       label="Featured learning"
       presentation="feature"
       autoAdvance={false}

@@ -9,7 +9,7 @@ import {
   PageSection,
   RecordFacts,
   RichContentViewer,
-  RotatingDashboardBanner,
+  EditorialFeature,
   SelectionCard,
   Stack,
   StatusBadge,
@@ -52,8 +52,8 @@ const cards = (size: "sm" | "md" = "md") =>
 export const Feature: Story = {
   render: () => (
     <Stack gap="relaxed">
-      <PageSection title="Featured this season" description="A rotating banner with explicit pause.">
-        <RotatingDashboardBanner
+      <PageSection title="Featured this season" description="Editorial browsing with explicit navigation.">
+        <EditorialFeature
           presentation="feature"
           autoAdvance={false}
           items={[

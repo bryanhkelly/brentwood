@@ -31,7 +31,7 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | NAVIGATION           | 38                   | 1                            |
 | OVERLAYS             | 21                   | 19                           |
 | PAGE-TEMPLATES       | 0                    | 5                            |
-| PHYSICAL-LAYOUT      | 42                   | 0                            |
+| PHYSICAL-LAYOUT      | 36                   | 0                            |
 | QUESTIONNAIRE        | 6                    | 0                            |
 | REFERENCE-ACCEPTANCE | 9                    | 7                            |
 | STATUS               | 10                   | 2                            |

@@ -10,7 +10,7 @@
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build",
     "typecheck": "tsc --noEmit",
-    "test:foundations": "node --test tests/foundations.test.mjs tests/published-fonts.test.mjs tests/component-naming.test.mjs tests/level-zero-parity.test.mjs tests/card-prop-boundaries.test.mjs tests/header-prop-boundaries.test.mjs tests/media-architecture.test.mjs tests/form-practice-boundaries.test.mjs tests/section-practice-boundaries.test.mjs tests/communication-boundaries.test.mjs tests/visual-ledger.test.mjs",
+    "test:foundations": "node --test tests/foundations.test.mjs tests/published-fonts.test.mjs tests/component-naming.test.mjs tests/level-zero-parity.test.mjs tests/card-prop-boundaries.test.mjs tests/header-prop-boundaries.test.mjs tests/media-architecture.test.mjs tests/form-practice-boundaries.test.mjs tests/section-practice-boundaries.test.mjs tests/communication-boundaries.test.mjs tests/discovery-boundaries.test.mjs tests/visual-ledger.test.mjs",
     "test:level-zero": "node --test tests/level-zero-parity.test.mjs",
     "level-zero:report": "node scripts/level-zero-parity.mjs",
     "test:storybook": "vitest run --config vitest.storybook.config.ts",

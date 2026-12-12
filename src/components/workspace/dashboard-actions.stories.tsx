@@ -7,7 +7,7 @@ import {
   DashboardLayout,
   DashboardTimeline,
   DashboardPanel,
-  RotatingDashboardBanner,
+  EditorialFeature,
   Stack,
 } from "../../index";
 const meta = { title: "03 Components/Dashboard actions", parameters: { layout: "padded" } } satisfies Meta;
@@ -17,7 +17,7 @@ function Example() {
   const [opened, setOpened] = useState("");
   return (
     <DashboardLayout
-      wallpaper={<RotatingDashboardBanner items={[{ id: "a", title: "Community learning", href: "#community" }]} />}
+      wallpaper={<EditorialFeature items={[{ id: "a", title: "Community learning", href: "#community" }]} />}
       primary={
         <Stack>
           <DashboardResumeActivity

@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import {
   ActionFooter,
@@ -21,7 +21,6 @@ import {
   DashboardPanel,
   ProfileLayout,
   PageSection,
-  Grid,
   PersonProfilePage,
   ProgramProfilePage,
   EmptyState,
@@ -29,7 +28,8 @@ import {
   CardCollection,
   StatusBadge,
   RecordAttribution,
-  RotatingDashboardBanner,
+  DiscoveryCollection,
+  EditorialFeature,
   NotFoundPage,
   Stack,
   Typography,
@@ -410,13 +410,6 @@ export function LearningActions({
   );
 }
 
-const mobileDiscoveryQuery = "(max-width: 639px)";
-function subscribeMobileDiscovery(callback: () => void) {
-  const media = window.matchMedia(mobileDiscoveryQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
-
 export function LearningDiscovery({
   placements,
   saved,
@@ -446,12 +439,6 @@ export function LearningDiscovery({
   const [site, setSite] = useState("");
   const [institution, setInstitution] = useState("");
   const [format, setFormat] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const mobile = useSyncExternalStore(
-    subscribeMobileDiscovery,
-    () => window.matchMedia(mobileDiscoveryQuery).matches,
-    () => false,
-  );
   const filtered = !!(query.trim() || institution || site || format);
   const clearFilters = () => {
     setQuery("");
@@ -486,151 +473,113 @@ export function LearningDiscovery({
       href: "#" + publicLearningPath(offering.id),
       label: "Explore class",
     }));
-  const scopeFilters = (
-    <>
-      <Field label="Providing institution">
-        <Select value={institution} onChange={(event) => setInstitution(event.target.value)}>
-          <option value="">All institutions</option>
-          {institutions.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Learning site">
-        <Select value={site} onChange={(event) => setSite(event.target.value)}>
-          <option value="">All available sites</option>
-          {sites.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Learning format">
-        <Select value={format} onChange={(event) => setFormat(event.target.value)}>
-          <option value="">All formats</option>
-          {formats.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-    </>
-  );
+  const filters = [
+    {
+      id: "institution",
+      label: "Providing institution",
+      value: institution,
+      allLabel: "All institutions",
+      options: institutions.map((item) => ({ value: item.id, label: item.name })),
+    },
+    {
+      id: "site",
+      label: "Learning site",
+      value: site,
+      allLabel: "All available sites",
+      options: sites.map((name) => ({ value: name, label: name })),
+    },
+    {
+      id: "format",
+      label: "Learning format",
+      value: format,
+      allLabel: "All formats",
+      options: formats.map((name) => ({ value: name, label: name })),
+    },
+  ];
+  const onFilterChange = (id: string, value: string) => {
+    if (id === "institution") setInstitution(value);
+    if (id === "site") setSite(value);
+    if (id === "format") setFormat(value);
+  };
   return (
-    <Panel title={title}>
-      <Stack>
-        {searchable && (
-          <Grid columns={4}>
-            <Field label="Find a class">
-              <Input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Class, topic or instructor"
+    <DiscoveryCollection
+      title={title}
+      feature={
+        searchable && featured.length > 0 ? (
+          <EditorialFeature items={featured} label="Featured learning" presentation="feature" headingLevel="h3" />
+        ) : undefined
+      }
+      search={
+        searchable
+          ? {
+              query,
+              onQueryChange: setQuery,
+              searchLabel: "Find a class",
+              searchPlaceholder: "Class, topic or instructor",
+              filters,
+              onFilterChange,
+              resultCount: visible.length,
+              resultCountLabel: (count) => `${count} ${count === 1 ? "class" : "classes"} found`,
+              clearLabel: "Clear filters",
+              onClear: clearFilters,
+              filtersLabel: "Filters",
+              filtersDialogLabel: "Learning filters",
+              showResultsLabel: (count) => `Show ${count} results`,
+            }
+          : undefined
+      }
+      empty={<EmptyState title={empty} kind={filtered ? "matches" : "records"} />}
+    >
+      {visible.map((offering) => {
+        const registered = Object.hasOwn(placements, offering.id);
+        const reason = learningRecommendationReason(offering, placements, goals, preferences);
+        return (
+          <LearningOfferingCard
+            key={offering.id}
+            offering={offering}
+            status={
+              registered ? (
+                <StatusBadge
+                  tone={
+                    offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson)) ? "success" : "info"
+                  }
+                >
+                  {offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
+                    ? "Completed"
+                    : "Registered"}
+                </StatusBadge>
+              ) : undefined
+            }
+            reason={registered ? undefined : reason}
+            headerActions={
+              <LearningActions
+                id={offering.id}
+                saved={saved.includes(offering.id)}
+                onToggle={onToggle}
+                internal={internal}
+                iconOnly
+                showDetails={false}
               />
-            </Field>
-            {!mobile && scopeFilters}
-            {mobile && (
-              <Button variant="outline" onClick={() => setFiltersOpen(true)}>
-                Filters
+            }
+            actions={
+              <Button asChild>
+                <Link variant="standalone" href={"#" + publicLearningPath(offering.id)}>
+                  {registered && registrationAllowed
+                    ? "Open class"
+                    : !registrationAllowed
+                      ? "View class"
+                      : offering.admission === "application"
+                        ? "Apply"
+                        : offering.experienceProfile === "community-workshop" || offering.admission === "guardian"
+                          ? "Register"
+                          : "Enroll"}
+                </Link>
               </Button>
-            )}
-          </Grid>
-        )}
-        {searchable && mobile && (
-          <Modal open={filtersOpen} onClose={() => setFiltersOpen(false)} label="Learning filters" presentation="sheet">
-            <Panel title="Learning filters">
-              <Stack>
-                {scopeFilters}
-                <Inline justify="between">
-                  <Button variant="ghost" onClick={clearFilters}>
-                    Clear filters
-                  </Button>
-                  <Button onClick={() => setFiltersOpen(false)}>Show {visible.length} results</Button>
-                </Inline>
-              </Stack>
-            </Panel>
-          </Modal>
-        )}
-        {searchable && (
-          <Inline justify="between">
-            <Typography as="p" variant="caption" tone="muted" role="status">
-              {visible.length} {visible.length === 1 ? "class" : "classes"} found
-            </Typography>
-            {filtered && (
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
-                Clear filters
-              </Button>
-            )}
-          </Inline>
-        )}
-        {searchable && !filtered && featured.length > 0 && (
-          <RotatingDashboardBanner
-            items={featured}
-            label="Featured learning"
-            presentation="feature"
-            autoAdvance={false}
+            }
           />
-        )}
-        {visible.length === 0 && <EmptyState title={empty} kind={filtered ? "matches" : "records"} />}
-        <CardCollection>
-          {visible.map((offering) => {
-            const registered = Object.hasOwn(placements, offering.id);
-            const reason = learningRecommendationReason(offering, placements, goals, preferences);
-            return (
-              <LearningOfferingCard
-                key={offering.id}
-                offering={offering}
-                status={
-                  registered ? (
-                    <StatusBadge
-                      tone={
-                        offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
-                          ? "success"
-                          : "info"
-                      }
-                    >
-                      {offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
-                        ? "Completed"
-                        : "Registered"}
-                    </StatusBadge>
-                  ) : undefined
-                }
-                reason={registered ? undefined : reason}
-                headerActions={
-                  <LearningActions
-                    id={offering.id}
-                    saved={saved.includes(offering.id)}
-                    onToggle={onToggle}
-                    internal={internal}
-                    iconOnly
-                    showDetails={false}
-                  />
-                }
-                actions={
-                  <Button asChild>
-                    <Link variant="standalone" href={"#" + publicLearningPath(offering.id)}>
-                      {registered && registrationAllowed
-                        ? "Open class"
-                        : !registrationAllowed
-                          ? "View class"
-                          : offering.admission === "application"
-                            ? "Apply"
-                            : offering.experienceProfile === "community-workshop" || offering.admission === "guardian"
-                              ? "Register"
-                              : "Enroll"}
-                    </Link>
-                  </Button>
-                }
-              />
-            );
-          })}
-        </CardCollection>
-      </Stack>
-    </Panel>
+        );
+      })}
+    </DiscoveryCollection>
   );
 }
 

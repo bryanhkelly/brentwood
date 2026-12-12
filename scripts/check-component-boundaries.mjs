@@ -6,6 +6,7 @@ import { checkCardProps } from "./card-prop-boundaries.mjs";
 import { checkHeaderProps } from "./header-prop-boundaries.mjs";
 import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundaries.mjs";
 import { checkSectionPractices, SECTION_PRACTICE_GAPS } from "./section-practice-boundaries.mjs";
+import { checkDiscoveryPractices } from "./discovery-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -247,6 +248,17 @@ for (const base of [root, referenceRoot]) {
       ts.forEachChild(node, inspect);
     }
     inspect(source);
+  }
+}
+// Discovery and editorial presentation have one canonical owner in library and reference consumers.
+for (const base of [root, referenceRoot]) {
+  for (const entry of readdirSync(base, { recursive: true }).map(String)) {
+    if (!/\.tsx?$/.test(entry)) continue;
+    if (entry.split(path.sep).some((part) => ["dist", "node_modules", ".wrangler"].includes(part))) continue;
+    const full = path.join(base, entry);
+    const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+    const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    checkDiscoveryPractices(source, file, addViolation);
   }
 }
 for (const [entryLayer, name] of Object.entries(entryPoints)) {

@@ -40,6 +40,38 @@
       "replacement": "SaveButton.",
       "source": "432525d2",
       "downstreamMigration": "None required: becomuna main a2e56bde does not use SaveAction."
+    },
+    {
+      "export": "RotatingDashboardBanner",
+      "finding": "missing",
+      "change": "The dashboard-named editorial banner was replaced by the entity-neutral editorial contract.",
+      "replacement": "EditorialFeature; automatic rotation is now opt-in.",
+      "source": "DISCOVERY",
+      "downstreamMigration": "Replace the component and item type, and set autoAdvance only where rotation is intended."
+    },
+    {
+      "export": "DashboardBannerItem",
+      "finding": "missing",
+      "change": "The dashboard-specific item type moved to the entity-neutral editorial contract.",
+      "replacement": "EditorialFeatureItem.",
+      "source": "DISCOVERY",
+      "downstreamMigration": "Rename the imported type; existing fields remain supported."
+    },
+    {
+      "export": "DiscoveryPage",
+      "finding": "incompatible",
+      "change": "The single-offering list was replaced by composed editorial and focused-search modes.",
+      "replacement": "DiscoveryPage with title, children and optional browse/focused, actions and breadcrumbs; use DiscoveryCollection for embedded sections.",
+      "source": "DISCOVERY",
+      "downstreamMigration": "Map offering projections to EntityCard or PersonCard children inside DiscoveryCollection."
+    },
+    {
+      "export": "DiscoveryPageProps",
+      "finding": "incompatible",
+      "change": "The old offering, registration and callback props were removed with the single-offering implementation.",
+      "replacement": "The new DiscoveryPageProps composition contract.",
+      "source": "DISCOVERY",
+      "downstreamMigration": "Supply title and composed children; registration remains in the caller-provided card actions."
     }
   ]
 }

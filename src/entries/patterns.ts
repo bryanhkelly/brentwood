@@ -29,6 +29,8 @@ export * from "../components/workspace/master-detail-workspace";
 export * from "../components/workspace/selection-card";
 export * from "../components/workspace/context-tray";
 export * from "../components/workspace/dashboard-widgets";
+export * from "../components/workspace/editorial-feature";
+export * from "../components/workspace/discovery-page";
 export * from "../components/workspace/record-layout";
 export * from "../components/workspace/workspace-link-navigation";
 export * from "../components/workspace/product-shell";

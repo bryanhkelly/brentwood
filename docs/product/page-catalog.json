@@ -1606,7 +1606,7 @@
       "requirements": "Catalog and offering detail; read-only public source where appropriate.",
       "status": "implementation-candidate",
       "productionExport": "DiscoveryPage",
-      "productionSource": "src/components/workspace/shared-reference-pages.tsx",
+      "productionSource": "src/components/workspace/discovery-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
