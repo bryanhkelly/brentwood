@@ -21,7 +21,7 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | CARD-CLOSURE         | 25                   | 0                            |
 | COMMUNICATIONS       | 49                   | 0                            |
 | DISCOVERY            | 1                    | 0                            |
-| ENFORCEMENT          | 235                  | 0                            |
+| ENFORCEMENT          | 234                  | 0                            |
 | FORMS                | 22                   | 19                           |
 | FOUNDATIONS          | 0                    | 4                            |
 | HEADERS              | 21                   | 0                            |

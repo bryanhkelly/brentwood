@@ -2509,12 +2509,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       (entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled,
     );
     const timeline = (entries: typeof calendar) =>
-      entries.slice(0, 4).map((entry) => ({
-        id: entry.id,
-        time: entry.date + " · " + entry.timeLabel,
-        title: entry.title,
-        href: entry.recordHref,
-      }));
+      entries.slice(0, 4).map((entry) => ({ ...entry, timeLabel: entry.date + " · " + entry.timeLabel }));
     const familyLearners = evidence.map((student) => ({
       id: student.id,
       name: student.name,

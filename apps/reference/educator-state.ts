@@ -451,6 +451,7 @@ export function practiceMeetings(start: string) {
     date.setUTCDate(date.getUTCDate() + index * 7);
     return {
       id: "s" + (index + 1),
+      date: date.toISOString().slice(0, 10),
       label: date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
       detail,
     };

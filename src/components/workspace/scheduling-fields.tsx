@@ -371,12 +371,6 @@ export function ScheduleConflictList({ items }: { items: readonly ScheduleConfli
   );
 }
 
-/** @deprecated Use TimeZoneField. Same canonical implementation; retained for V1 migration. */
-export const TimezoneField = TimeZoneField;
-
-/** @deprecated Use TimeZoneOption. Same canonical type; retained for V1 migration. */
-export type TimezoneOption = TimeZoneOption;
-
 /** Owner-provided free/busy matrix; never discloses the contents of another person's calendar. */
 export function SchedulingAssistant({
   participants,

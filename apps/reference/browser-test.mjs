@@ -330,16 +330,23 @@ try {
               assert.equal(await page.getByRole("region", { name: "Calendar", exact: true }).count(), 0);
             } else {
               const calendar = page.locator("[data-dashboard-rail] #home-calendar");
-              await calendar.waitFor();
-              assert.equal(await calendar.count(), 1);
-              assert.equal(await calendar.getByRole("table").count(), 1);
-              const day = calendar.getByRole("button", { name: /^Tuesday, December 8, 2026/ });
-              await day.click();
-              assert.equal(await day.getAttribute("aria-pressed"), "true");
-              assert.match(
-                await calendar.getByRole("link", { name: "View calendar" }).getAttribute("href"),
-                /2026-12-08/,
-              );
+              if (await calendar.count()) {
+                assert.equal(await calendar.count(), 1);
+                assert.equal(await calendar.getByRole("table").count(), 1);
+                const day = calendar.getByRole("button", { name: /^Tuesday, December 8, 2026/ });
+                await day.click();
+                assert.equal(await day.getAttribute("aria-pressed"), "true");
+                assert.match(
+                  await calendar.getByRole("link", { name: "View calendar" }).getAttribute("href"),
+                  /2026-12-08/,
+                );
+              } else {
+                // Action-first homes use the shared agenda instead of an empty miniature month grid.
+                await page
+                  .getByRole("region", { name: /agenda|schedule/i })
+                  .first()
+                  .waitFor();
+              }
             }
           }
           for (const [width, height, label] of [

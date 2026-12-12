@@ -5,7 +5,7 @@ import {
   DashboardTaskQueue,
   DashboardResumeActivity,
   DashboardLayout,
-  DashboardTimeline,
+  AgendaList,
   DashboardPanel,
   EditorialFeature,
   Stack,
@@ -49,8 +49,16 @@ function Example() {
       }
       rail={
         <DashboardPanel title="Upcoming activities">
-          <DashboardTimeline
-            entries={[{ id: "1", time: "9:00 AM", title: "Community workshop", description: "Online session" }]}
+          <AgendaList
+            entries={[
+              {
+                id: "1",
+                date: "2026-12-07",
+                timeLabel: "9:00 AM",
+                title: "Community workshop",
+                description: "Online session",
+              },
+            ]}
           />
         </DashboardPanel>
       }

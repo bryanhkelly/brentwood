@@ -5,12 +5,9 @@ import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { PageSection } from "./page-section";
-import {
-  DashboardPreviewList,
-  DashboardTimeline,
-  type DashboardPreviewItem,
-  type TimelineEntry,
-} from "./dashboard-widgets";
+import { DashboardPreviewList, type DashboardPreviewItem } from "./dashboard-widgets";
+import { AgendaList } from "./schedule-week";
+import type { ScheduleEntry } from "./schedule-week";
 import { DashboardTaskQueue, type DashboardTask } from "./dashboard-actions";
 import { EmptyState } from "./empty-state";
 import { CredentialCard, type CredentialCardRecord } from "./credential-card";
@@ -216,7 +213,7 @@ export type LearnerDashboardPageProps = {
   classes: readonly LearnerDashboardClass[];
   resume?: LearnerDashboardClass;
   overallProgress?: Progress & { status?: { label: string; tone: StatusTone } };
-  upcoming?: readonly TimelineEntry[];
+  upcoming?: readonly ScheduleEntry[];
   announcement?: ReactNode;
   quickActions?: ReactNode;
   overlays?: ReactNode;
@@ -305,7 +302,7 @@ export function LearnerDashboardPage({
             agenda ??
             (upcoming && (
               <DashboardPanel id="schedule" title="Your agenda">
-                <DashboardTimeline entries={upcoming} />
+                <AgendaList entries={upcoming} />
               </DashboardPanel>
             ))
           }

@@ -108,8 +108,7 @@ const CANDIDATE_CORE_MODULES = new Set([
 // Established flagship widgets retain their existing candidate classification.
 const FLAGSHIP_CANDIDATES = new Set([
   "DashboardProgress",
-  "DashboardTimeline",
-  "TimelineEntry",
+  "AgendaList",
   "DashboardPreviewList",
   "DashboardPreviewItem",
   "DashboardMediaTile",

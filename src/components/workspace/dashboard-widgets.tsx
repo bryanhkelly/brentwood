@@ -81,50 +81,6 @@ export function DashboardProgress({
   );
 }
 
-export interface TimelineEntry {
-  id: string;
-  time: string;
-  title: string;
-  description?: string;
-  href?: string;
-  status?: ReactNode;
-}
-export function DashboardTimeline({
-  entries,
-  emptyMessage: emptyMessageProp,
-  className,
-}: {
-  entries: readonly TimelineEntry[];
-  emptyMessage?: string;
-  className?: string;
-}) {
-  const { strings } = useBrentwood();
-  const emptyMessage = emptyMessageProp ?? strings.schedule.nothingScheduled;
-  if (!entries.length)
-    return (
-      <Typography as="p" role="status" variant="caption" tone="muted">
-        {emptyMessage}
-      </Typography>
-    );
-  return (
-    <div className={className}>
-      <RecordList ordered presentation="plain">
-        {entries.map((entry) => (
-          <RecordRow
-            key={entry.id}
-            title={entry.title}
-            href={entry.href}
-            headingLevel="h3"
-            lead={<time>{entry.time}</time>}
-            detail={entry.description}
-            status={entry.status}
-          />
-        ))}
-      </RecordList>
-    </div>
-  );
-}
-
 export interface DashboardPreviewItem {
   id: string;
   /** Decorative entity identity; the enclosing link owns the accessible name. */

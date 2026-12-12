@@ -460,9 +460,10 @@ export function AdminExperience({
               : { label: "Enrollment closed", tone: "attention" },
             schedule: todaySessions.map((meeting) => ({
               id: meeting.id,
+              date: meeting.date,
               title: program + " · " + meeting.detail,
-              time: meeting.label + " · " + meeting.timeLabel,
-              href: "#" + calendarRecordPath(meeting.id, "site"),
+              timeLabel: meeting.label + " · " + meeting.timeLabel,
+              recordHref: "#" + calendarRecordPath(meeting.id, "site"),
             })),
           }}
           tasks={

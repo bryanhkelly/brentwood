@@ -1,12 +1,4 @@
-import {
-  Avatar,
-  Button,
-  DashboardPanel,
-  DashboardPreviewList,
-  DashboardTimeline,
-  Link,
-  Stack,
-} from "@becomuna/brentwood";
+import { AgendaList, Avatar, Button, DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
 import { projectCalendar } from "./calendar";
 import { assignmentStatus } from "./assignment-state";
 import { LearningActions, type InternalLearningShare } from "./learning-discovery";
@@ -73,11 +65,10 @@ export function AdultLearningRail({
   const profile = state.participantIntelligence[persona];
   const saved = state.savedLearning?.[persona] ?? [];
   const scheduled = learnerAgendaEntries(state, persona, asOfDate).map((entry) => ({
-    id: entry.id,
+    ...entry,
     title: entry.title.replace(/ \(Registered\)$/, ""),
-    time: shortDate(entry.date) + " · " + entry.timeLabel,
-    description: entry.sourceLabel,
-    href: "#" + (entry.assignmentId ? assignmentPath(entry.assignmentId) : calendarPath(entry.date, entry.id)),
+    timeLabel: shortDate(entry.date) + " · " + entry.timeLabel,
+    recordHref: "#" + (entry.assignmentId ? assignmentPath(entry.assignmentId) : calendarPath(entry.date, entry.id)),
   }));
   const time = (value: string) => {
     const [hour, minute] = value.split(":").map(Number);
@@ -137,7 +128,7 @@ export function AdultLearningRail({
     }));
   return section === "schedule" ? (
     <DashboardPanel title="Your agenda" action={<Link href={"#" + routes.calendar.path}>View calendar</Link>}>
-      <DashboardTimeline entries={scheduled} emptyMessage="No upcoming commitments." />
+      <AgendaList entries={scheduled} emptyMessage="No upcoming commitments." />
     </DashboardPanel>
   ) : (
     <DashboardPanel

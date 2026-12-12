@@ -3,7 +3,8 @@ import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
-import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
+import { DashboardProgress } from "./dashboard-widgets";
+import { AgendaList, type ScheduleEntry } from "./schedule-week";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { CardCollection, PersonCard, RecordHeader } from "./record-layout";
 import { EmptyState } from "./empty-state";
@@ -23,7 +24,7 @@ export type GuardianDashboardSnapshot = {
   progress?: { value: number; max: number; description?: string };
   attendance?: string;
   currentLearning?: string;
-  upcoming: readonly TimelineEntry[];
+  upcoming: readonly ScheduleEntry[];
 };
 
 type GuardianLearnerCardRecord = GuardianDashboardSnapshot & { id: string; href: string };
@@ -154,7 +155,7 @@ export function GuardianDashboardPage({
                             )}
                             {student.upcoming[0] && (
                               <Typography as="p" variant="caption" tone="muted">
-                                Next: {student.upcoming[0].title} · {student.upcoming[0].time}
+                                Next: {student.upcoming[0].title} · {student.upcoming[0].timeLabel}
                               </Typography>
                             )}
                           </Stack>
@@ -248,7 +249,7 @@ export function GuardianDashboardPage({
                 {contextRail}
                 {!directory && (
                   <DashboardPanel id="schedule" title="Upcoming session">
-                    <DashboardTimeline entries={learner.upcoming} />
+                    <AgendaList entries={learner.upcoming} />
                   </DashboardPanel>
                 )}
               </>

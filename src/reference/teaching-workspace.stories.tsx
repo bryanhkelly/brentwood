@@ -183,7 +183,8 @@ function DeliveryWorkspace({
         schedule={[
           {
             id: "session1",
-            time: "9:00 AM",
+            date: "2026-12-07",
+            timeLabel: "9:00 AM",
             title: "Digital information skills",
             description: "Room A · 60 minutes",
             status: (

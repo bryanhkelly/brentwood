@@ -4,7 +4,8 @@ import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { PageSection } from "./page-section";
-import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
+import { DashboardProgress } from "./dashboard-widgets";
+import { AgendaList, type ScheduleEntry } from "./schedule-week";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { RecordFacts } from "./record-layout";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -23,7 +24,7 @@ export type SiteLeaderSnapshot = {
   programs?: number;
   sessions?: number;
   attendanceCoverage?: { value: number; max: number; description?: string };
-  schedule: readonly TimelineEntry[];
+  schedule: readonly ScheduleEntry[];
 };
 
 export type SiteLeaderDashboardPageProps = {
@@ -173,7 +174,7 @@ export function SiteLeaderDashboardPage({
             }
             rail={
               <DashboardPanel title="Today's schedule">
-                <DashboardTimeline entries={snapshot.schedule} />
+                <AgendaList entries={snapshot.schedule} />
               </DashboardPanel>
             }
           />

@@ -609,9 +609,3 @@ export function LocalDateTimeField({
     </Field>
   );
 }
-
-/** @deprecated Use WeekCalendar. Same canonical implementation; retained for V1 migration. */
-export const CalendarWeekGrid = WeekCalendar;
-
-/** @deprecated Use MonthCalendar. Same canonical implementation; retained for V1 migration. */
-export const CalendarMonthGrid = MonthCalendar;

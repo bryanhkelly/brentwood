@@ -128,11 +128,18 @@ function LearnerHome() {
         upcoming={[
           {
             id: "1",
-            time: "Dec 7",
+            date: "2026-12-07",
+            timeLabel: "Dec 7",
             title: "Creative problem solving",
             description: "10:00 AM · Facilitated session",
           },
-          { id: "2", time: "Dec 9", title: "Reflection activity", description: "Digital information skills" },
+          {
+            id: "2",
+            date: "2026-12-09",
+            timeLabel: "Dec 9",
+            title: "Reflection activity",
+            description: "Digital information skills",
+          },
         ]}
         onOpen={setOpened}
         announcement={

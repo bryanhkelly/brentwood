@@ -98,10 +98,11 @@ export function StaffHome({
       schedule={[
         {
           id: nextSession.id,
-          time: nextSession.label + " · " + nextSession.timeLabel,
+          date: nextSession.date,
+          timeLabel: nextSession.label + " · " + nextSession.timeLabel,
           title: pilotClass.title,
           description: nextSession.room ?? "Community learning center",
-          href: "#" + calendarRecordPath(nextSession.id, "class"),
+          recordHref: "#" + calendarRecordPath(nextSession.id, "class"),
         },
       ]}
       onOpenSession={open}

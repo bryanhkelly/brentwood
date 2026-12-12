@@ -11,7 +11,7 @@ import {
   DashboardLayout,
   DashboardPanel,
   DashboardPreviewList,
-  DashboardTimeline,
+  AgendaList,
   Grid,
   Inline,
   Link,
@@ -292,14 +292,15 @@ export function EducatorExperience({
           rail={
             <Stack>
               <DashboardPanel title="Upcoming classes">
-                <DashboardTimeline
+                <AgendaList
                   entries={published.flatMap((item) =>
                     practiceMeetings(item.start).map((meeting) => ({
                       id: item.id + ":" + meeting.id,
-                      time: meeting.label,
+                      date: meeting.date,
+                      timeLabel: meeting.label,
                       title: item.title + " · " + meeting.detail,
                       description: siteLabel(item.site) + " · Room A",
-                      href: "#" + educatorClassPath(item.id, "delivery"),
+                      recordHref: "#" + educatorClassPath(item.id, "delivery"),
                     })),
                   )}
                   emptyMessage="Sessions appear when a class is published."

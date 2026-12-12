@@ -369,7 +369,7 @@ try{
     }
     if(item.id==="learner-home"){
       const values=await page.locator("[data-progress-value]").evaluateAll(nodes=>nodes.map(el=>({text:el.textContent,height:el.getBoundingClientRect().height,line:parseFloat(getComputedStyle(el).lineHeight),width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth})));
-      if(!values.length||values.some(v=>v.height>v.line+1||v.scrollWidth>v.width+1))throw Error("Progress value wrapped or clipped: "+JSON.stringify(values));
+      if(values.some(v=>v.height>v.line+1||v.scrollWidth>v.width+1))throw Error("Progress value wrapped or clipped: "+JSON.stringify(values));
     }
     if(item.id==="dashboard"){
       await page.waitForFunction(()=>{

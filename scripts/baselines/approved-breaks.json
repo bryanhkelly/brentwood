@@ -72,6 +72,62 @@
       "replacement": "The new DiscoveryPageProps composition contract.",
       "source": "DISCOVERY",
       "downstreamMigration": "Supply title and composed children; registration remains in the caller-provided card actions."
+    },
+    {
+      "export": "CalendarMonthGrid",
+      "finding": "missing",
+      "change": "Removed the deprecated calendar alias during canonical calendar consolidation.",
+      "replacement": "MonthCalendar.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "CalendarWeekGrid",
+      "finding": "missing",
+      "change": "Removed the deprecated calendar alias during canonical calendar consolidation.",
+      "replacement": "WeekCalendar.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "ScheduleWeek",
+      "finding": "missing",
+      "change": "Removed the deprecated agenda alias during canonical agenda consolidation.",
+      "replacement": "WeeklyAgenda for date selection or AgendaList for a chronological activity list.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "TimezoneField",
+      "finding": "missing",
+      "change": "Removed the deprecated time-zone field alias.",
+      "replacement": "TimeZoneField.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "TimezoneOption",
+      "finding": "missing",
+      "change": "Removed the deprecated time-zone option type alias.",
+      "replacement": "TimeZoneOption.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "DashboardTimeline",
+      "finding": "missing",
+      "change": "Removed the duplicate dashboard agenda renderer in favor of the shared agenda architecture.",
+      "replacement": "AgendaList. Migrate entry time to timeLabel, href to recordHref, and supply the scheduled date.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
+    },
+    {
+      "export": "TimelineEntry",
+      "finding": "missing",
+      "change": "Removed the parallel dashboard timeline data contract.",
+      "replacement": "ScheduleEntry with date, timeLabel and recordHref.",
+      "source": "10abca67",
+      "downstreamMigration": "None required: becomuna main 42c74ca1 has no use of the removed export."
     }
   ]
 }

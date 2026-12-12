@@ -76,8 +76,12 @@ assert.equal(Object.values(layerApis).reduce((sum,layer)=>sum+Object.keys(layer)
 const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
 for(const [legacy,canonical] of Object.entries(LEGACY_NAMES)){
  const old=byName.get(legacy),next=byName.get(canonical);
- assert.ok(old?.deprecated&&old.canonicalName===canonical&&!next?.deprecated&&old.kind===next?.kind,"Invalid alias catalog entry: "+legacy);
- if(old.kind==="value")assert.equal(api[legacy],api[canonical],"Alias must reference the same implementation: "+legacy);
+ assert.ok(next&&!next.deprecated,"Invalid canonical catalog target: "+legacy);
+ // Catalog generation requires an approved break when a migration name has no installed alias.
+ if(old){
+  assert.ok(old.deprecated&&old.canonicalName===canonical&&old.kind===next.kind,"Invalid alias catalog entry: "+legacy);
+  if(old.kind==="value")assert.equal(api[legacy],api[canonical],"Alias must reference the same implementation: "+legacy);
+ }
 }
 for(const name of ["ReportDocumentView","ReportDocument","ReportDocumentBlock"]){
  assert.ok(byName.has(name)&&isAnalyticsExport(byName.get(name)),"Missing analytics document export: "+name);
@@ -117,7 +121,7 @@ for(const name of FORBIDDEN_EXPORTS){
  assert.ok(!(name in api),"Internal export escaped: "+name);
  assert.ok(!byName.has(name),"Internal name in public catalog: "+name);
 }
-for(const name of ["DashboardProgress","DashboardTimeline","DashboardPreviewList","DashboardMediaTile"]){
+for(const name of ["DashboardProgress","AgendaList","DashboardPreviewList","DashboardMediaTile"]){
  assert.ok(api[name],"Missing dashboard candidate: "+name);
  assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
 }

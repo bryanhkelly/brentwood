@@ -102,10 +102,19 @@ const exports = checker
   })
   .sort((a, b) => a.name.localeCompare(b.name, "en"));
 const byName = new Map(exports.map((item) => [item.name, item]));
+const approvedBreaks = JSON.parse(
+  readFileSync(path.join(cwd, "scripts/baselines/approved-breaks.json"), "utf8"),
+).breaks;
 for (const [legacy, preferred] of Object.entries(LEGACY_NAMES)) {
   const old = byName.get(legacy);
   const next = byName.get(preferred);
-  if (!old || !next || old.kind !== next.kind || old.source !== next.source || next.deprecated) {
+  const approvedRemoval = approvedBreaks.some(
+    (item) =>
+      item.export === legacy &&
+      item.finding === "missing" &&
+      new RegExp("^" + preferred + "\\b").test(item.replacement),
+  );
+  if (!next || next.deprecated || (old ? old.kind !== next.kind || old.source !== next.source : !approvedRemoval)) {
     throw new Error("Invalid canonical naming contract: " + legacy + " -> " + preferred);
   }
 }

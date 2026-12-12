@@ -170,6 +170,16 @@ export const COMPONENT_USAGE = {
     avoid: "A single date.",
     instead: [["Input", 'one date, with type="date"']],
   },
+  AgendaList: {
+    use: "A chronological list of scheduled classes, deadlines, appointments, events and other supplied activities.",
+    avoid:
+      "Date-grid navigation, availability selection, unscheduled tasks or application-owned recurrence and conflict rules.",
+    instead: [
+      ["MonthCalendar", "people plan within a month grid"],
+      ["WeeklyAgenda", "people choose a date before reading its agenda"],
+      ["RecordList", "records have no scheduled date or time"],
+    ],
+  },
   Checkbox: {
     use: "An independent yes/no choice in a form, or several independent choices in a fieldset.",
     avoid: "Settings that apply immediately; mutually exclusive options.",
@@ -513,7 +523,6 @@ export const FAMILY_GUIDANCE_ONLY = new Set([
   "DashboardResumeActivity",
   "DashboardShortcut",
   "DashboardTaskQueue",
-  "DashboardTimeline",
   "DeliveryStatus",
   "DeploymentDirectoryPage",
   "DeploymentRecordPage",
