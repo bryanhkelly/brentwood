@@ -4,6 +4,7 @@ import ts from "typescript";
 import { layerOf, stabilityOf } from "./catalog-classification.mjs";
 import { canonicalName, categoryOf, LEGACY_NAMES } from "./component-names.mjs";
 import { checkUsageCoverage, guidanceFor } from "./component-guidance.mjs";
+import { INTERNAL_CAPABILITIES } from "./internal-consolidation.mjs";
 
 const cwd = process.cwd();
 const entry = path.join(cwd, "src/index.ts");
@@ -147,12 +148,24 @@ const registryCoverage = {
   componentSpecificGuidance: components.filter((entry) => entry.governance.guidanceLevel === "component").length,
   missingStorySources: components.filter((entry) => !entry.governance.storySources.length).map((entry) => entry.name),
 };
+const publicCapabilities = components.map((item) => ({
+  name: item.canonicalName,
+  layer: item.layer,
+  authoritativeImplementation: item.source,
+  contract: "public",
+  supportedConsumers: item.governance.compositionExamples,
+  responsibilityBoundaries: item.governance.whenNotToUse,
+  relatedComponents: item.governance.relatedComponents,
+  prohibitedCompetingImplementations: item.governance.prohibitedAlternatives,
+  verificationAndEnforcement: item.governance.testEvidence,
+}));
 const catalog = {
   schemaVersion: 2,
   package: pkg.name,
   version: pkg.version,
   status: "candidate",
   registryCoverage,
+  capabilities: [...publicCapabilities, ...INTERNAL_CAPABILITIES].sort((a, b) => a.name.localeCompare(b.name, "en")),
   exports,
 };
 mkdirSync("dist", { recursive: true });

@@ -98,18 +98,23 @@ const defaultControlStrings = { ...defaultCoreStrings, ...sharedCoreStrings };
 type ControlStrings = typeof defaultControlStrings;
 const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, ControlStrings>();
 
+/** Internal: one-level namespace merging shared by core-only and complete localization. */
+export function mergeStringOverrides<T extends object>(defaults: T, overrides: object): T {
+  const merged: Record<string, unknown> = { ...(defaults as Record<string, unknown>) };
+  for (const [key, value] of Object.entries(overrides)) {
+    const base = merged[key];
+    merged[key] =
+      value && typeof value === "object" && base && typeof base === "object" ? { ...base, ...value } : value;
+  }
+  return merged as T;
+}
+
 /** Merged once per overrides object, not once per component. */
 export function mergeCoreStrings(overrides?: BrentwoodStringOverrides): ControlStrings {
   if (!overrides) return defaultControlStrings;
   let merged = mergedByOverrides.get(overrides);
   if (!merged) {
-    merged = {
-      ...defaultControlStrings,
-      ...overrides,
-      forms: { ...sharedCoreStrings.forms, ...overrides.forms },
-      common: { ...sharedCoreStrings.common, ...overrides.common },
-      activity: { ...sharedCoreStrings.activity, ...overrides.activity },
-    };
+    merged = mergeStringOverrides(defaultControlStrings, overrides);
     mergedByOverrides.set(overrides, merged);
   }
   return merged;

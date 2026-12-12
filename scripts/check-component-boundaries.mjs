@@ -10,6 +10,7 @@ import { checkDiscoveryPractices } from "./discovery-boundaries.mjs";
 import { checkQuestionnaireDelegates, checkQuestionnairePractices } from "./questionnaire-boundaries.mjs";
 import { checkAsyncStateProps } from "./async-state-boundaries.mjs";
 import { checkOverlayOwners, checkOverlayPractices } from "./overlay-boundaries.mjs";
+import { analyzeInternalConsolidation, checkInternalConsolidationPractices } from "./internal-consolidation.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -267,6 +268,7 @@ for (const base of [root, referenceRoot]) {
     const file = path.relative(process.cwd(), full).split(path.sep).join("/");
     const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
     checkDiscoveryPractices(source, file, addViolation);
+    checkInternalConsolidationPractices(source, file, addViolation);
   }
 }
 checkOverlayOwners((file) => readFileSync(file, "utf8"), addViolation);
@@ -293,6 +295,10 @@ mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/card-conformance.json", JSON.stringify(cardInventory, null, 2) + "\n");
 writeFileSync("artifacts/card-surface-candidates.json", JSON.stringify(cardCandidates, null, 2) + "\n");
 writeFileSync("artifacts/component-boundaries.json", JSON.stringify({ edges, cycles, violations }, null, 2) + "\n");
+const internalConsolidation = analyzeInternalConsolidation({ sourceRoot: root, edges, options });
+internalConsolidation.totals.circularDependencies = cycles.length;
+internalConsolidation.totals.prohibitedDependencyEdges = violations.length;
+writeFileSync("artifacts/internal-consolidation.json", JSON.stringify(internalConsolidation, null, 2) + "\n");
 console.log(
   "Component dependency edges:",
   edges.length,

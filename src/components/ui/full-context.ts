@@ -1,5 +1,5 @@
 import { useContext, useMemo } from "react";
-import { BrentwoodContext, defaultCoreStrings, type CoreStrings } from "./core-context";
+import { BrentwoodContext, defaultCoreStrings, mergeStringOverrides, type CoreStrings } from "./core-context";
 import { defaultPatternStrings, type PatternStrings } from "./pattern-strings";
 
 /** Every string, with defaults applied. This is what components read. */
@@ -65,14 +65,9 @@ export function mergeStrings(overrides?: BrentwoodStringOverrides): CompleteStri
   if (!overrides) return defaultStrings;
   const cached = mergedByOverrides.get(overrides);
   if (cached) return cached;
-  const merged: Record<string, unknown> = { ...defaultStrings };
-  for (const [key, value] of Object.entries(overrides)) {
-    const base = merged[key];
-    merged[key] =
-      value && typeof value === "object" && base && typeof base === "object" ? { ...base, ...value } : value;
-  }
-  mergedByOverrides.set(overrides, merged as CompleteStrings);
-  return merged as CompleteStrings;
+  const merged = mergeStringOverrides(defaultStrings, overrides);
+  mergedByOverrides.set(overrides, merged);
+  return merged;
 }
 
 export type BrentwoodSettings = {
