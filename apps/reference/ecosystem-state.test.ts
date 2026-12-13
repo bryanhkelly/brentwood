@@ -2,11 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { bestParticipationStreak, participationStreak } from "./participation-streak.ts";
 import {
-  approveAcademicAdmission,
   ecosystemOfferings,
-  approveAfterSchool,
   completeDemoLesson,
-  consentAfterSchool,
   demoCompletionCount,
   demoEnrollmentCount,
   demoOfferings,
@@ -24,11 +21,19 @@ import {
   sendLearningShare,
   receivedLearningShares,
   toggleSavedLearning,
-  enrollDemo,
-  restoreAcademicAdmissions,
   restoreEcosystem,
-  submitAcademicAdmission,
+  type DemoOffering,
+  type EcosystemState,
 } from "./ecosystem-state.ts";
+import { executeCommand } from "./interaction-contract.ts";
+import { enrollmentOperations } from "./enrollment-operations.ts";
+
+// Contract-backed direct registration. Rejected and unchanged results return the original placements.
+const enrollDemo = (
+  placements: EcosystemState,
+  offeringId: string,
+  offerings: readonly DemoOffering[] = demoOfferings,
+) => executeCommand(enrollmentOperations.registerDirect, placements, { offeringId }, { offerings }).state;
 
 test("free registration is replay safe and restores independent offering activity", () => {
   const initial = enrollDemo({}, "demo-leadership");
@@ -48,38 +53,6 @@ test("free registration is replay safe and restores independent offering activit
   assert.deepEqual(restoreEcosystem({ "demo-after-school": [], "demo-leadership": ["invalid"] }), {
     "demo-leadership": [],
   });
-});
-
-test("after-school placement requires guardian consent and preserves approved learning on restore", () => {
-  const seed = {};
-  assert.equal(approveAfterSchool("not-started", seed).ecosystem, seed);
-  const status = consentAfterSchool("not-started");
-  assert.equal(status, "consented");
-  const approved = approveAfterSchool(status, seed);
-  assert.equal(approved.status, "approved");
-  const completed = completeDemoLesson(approved.ecosystem, "demo-after-school", "Orientation");
-  assert.deepEqual(restoreEcosystem(completed), {});
-  assert.deepEqual(restoreEcosystem(completed, true), completed);
-  assert.equal(approveAfterSchool("approved", completed).ecosystem, completed);
-});
-
-test("institutional admission requires submission and approval scoped to its offering", () => {
-  const seed = {};
-  assert.equal(approveAcademicAdmission(seed, seed, "demo-secondary").ecosystem, seed);
-  const submitted = submitAcademicAdmission(seed, "demo-ministry");
-  assert.equal(submitAcademicAdmission(submitted, "demo-ministry"), submitted);
-  const approved = approveAcademicAdmission(submitted, seed, "demo-ministry");
-  assert.equal(approved.admissions["demo-ministry"], "approved");
-  assert.deepEqual(restoreEcosystem(approved.ecosystem, false, submitted), {});
-  assert.deepEqual(restoreEcosystem(approved.ecosystem, false, approved.admissions), approved.ecosystem);
-  assert.deepEqual(
-    restoreAcademicAdmissions({ ...approved.admissions, "demo-finance": "approved" }),
-    approved.admissions,
-  );
-  assert.equal(
-    approveAcademicAdmission(approved.admissions, approved.ecosystem, "demo-secondary").ecosystem,
-    approved.ecosystem,
-  );
 });
 
 test("local class uses only its pinned version and restores its own enrollment and progress", () => {

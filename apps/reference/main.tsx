@@ -190,8 +190,9 @@ import {
   receivedLearningShares,
   publicLearningPath,
   publicInstitutionHref,
-  enrollDemo,
 } from "./ecosystem-state";
+import { executeCommand } from "./interaction-contract";
+import { enrollmentOperations } from "./enrollment-operations";
 import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, nextProfileTrail, type Persona } from "./persona";
@@ -2067,8 +2068,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     function registerPersonal(profile?: ParticipantProfile) {
       if (!offering) return;
       if (!registered) {
-        const placements = enrollDemo(personalPlacements, offering.id, personalOfferings);
-        if (!Object.hasOwn(placements, offering.id)) return;
+        const result = executeCommand(
+          enrollmentOperations.registerDirect,
+          personalPlacements,
+          { offeringId: offering.id },
+          { offerings: personalOfferings },
+        );
+        if (result.status !== "applied") return;
+        const placements = result.state;
         const personalLearning = {
           ...state.personalLearning,
           [activeRole]: placements,

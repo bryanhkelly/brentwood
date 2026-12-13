@@ -62,16 +62,10 @@ import {
   siteTabPath,
   siteTabs,
 } from "./routes";
-import {
-  approveAcademicAdmission,
-  approveAfterSchool,
-  demoOfferings,
-  demoOrganizations,
-  networkDeliveryReady,
-  type NetworkAttendance,
-} from "./ecosystem-state";
+import { demoOfferings, demoOrganizations, networkDeliveryReady, type NetworkAttendance } from "./ecosystem-state";
 import { distributedClassOperations as networkOps } from "./distributed-class-operations";
 import { programClassOperations as programOps } from "./program-class-operations";
+import { enrollmentOperations as enrollmentOps } from "./enrollment-operations";
 import {
   commandAvailability,
   describeCommandResult,
@@ -94,9 +88,6 @@ import {
   launchTeamProjection,
   launchPreparationEvidence,
   siteProjection,
-  registerPilotApplicant,
-  holdPilotSeat,
-  releasePilotSeat,
   type PilotState,
 } from "./state";
 
@@ -405,7 +396,16 @@ export function AdminExperience({
     const result = executeCommand(contract, state, input, undefined);
     report(result, success);
     if (result.status === "applied") update(result.state);
+    return result;
   };
+  const pilotAvailable = <Input,>(contract: CommandContract<PilotState, Input, void>, input: Input) =>
+    commandAvailability(contract, state, input, undefined).available;
+  const enrollmentFeedback =
+    operationFeedback &&
+    /^(pilot-enrollment|academic-admission|after-school)\./.test(operationFeedback.operation) &&
+    operationFeedback.tone !== "success" ? (
+      <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+    ) : null;
   const runEvidence = <Input,>(
     contract: CommandContract<typeof state.networkClassEvidence, Input, typeof evidenceContext>,
     input: Input,
@@ -461,10 +461,23 @@ export function AdminExperience({
     updated: "Current scenario",
     reviewAllowed: state.afterSchoolAdmission === "consented",
   };
-  const register = () => {
-    const next = registerPilotApplicant(state, "public");
-    if (next !== state) update(next);
-  };
+  const register = () =>
+    runPilot(
+      enrollmentOps.registerApplicant,
+      { source: "public" },
+      "Registration confirmed for " + applicant.label + ".",
+    );
+  const seatRequest = () => (projection.available ? enrollmentOps.holdSeat : enrollmentOps.joinWaitlist);
+  const requestSeat = (source: "public" | "registrar") =>
+    runPilot(
+      seatRequest(),
+      { source },
+      projection.available ? "Seat held for " + applicant.label + "." : applicant.label + " joined the waitlist.",
+    );
+  const releaseApplicantSeat = () =>
+    state.applicantSeat === "held"
+      ? runPilot(enrollmentOps.releaseSeat, undefined, "Seat released.")
+      : runPilot(enrollmentOps.leaveWaitlist, undefined, applicant.label + " left the waitlist.");
   const to = (key: keyof typeof routes) => () =>
     go(key === "enrollment" ? enrollmentPath(workspace) : routes[key].path);
   const closeReview = () => {
@@ -1877,19 +1890,22 @@ export function AdminExperience({
                       ...intakeFacts(state.intakeRecords, ("dashboard:registration:" + institutional.id) as IntakeKey),
                     ],
                     actions: (
-                      <Button
-                        onClick={() => {
-                          const next = approveAcademicAdmission(
-                            state.academicAdmissions,
-                            state.ecosystem,
-                            institutional.id,
-                          );
-                          update({ ...state, academicAdmissions: next.admissions, ecosystem: next.ecosystem });
-                          setReview(null);
-                        }}
-                      >
-                        Approve institutional admission
-                      </Button>
+                      <Stack>
+                        {enrollmentFeedback}
+                        <Button
+                          disabled={!pilotAvailable(enrollmentOps.approveAdmission, { offeringId: institutional.id })}
+                          onClick={() => {
+                            const result = runPilot(
+                              enrollmentOps.approveAdmission,
+                              { offeringId: institutional.id },
+                              "Institutional admission approved.",
+                            );
+                            if (result.status !== "rejected") setReview(null);
+                          }}
+                        >
+                          Approve institutional admission
+                        </Button>
+                      </Stack>
                     ),
                     onClose: closeReview,
                   }
@@ -2092,16 +2108,22 @@ export function AdminExperience({
                     ...intakeFacts(state.intakeRecords, "family:registration:demo-after-school"),
                   ],
                   actions: (
-                    <Button
-                      disabled={state.afterSchoolAdmission !== "consented"}
-                      onClick={() => {
-                        const next = approveAfterSchool(state.afterSchoolAdmission, state.ecosystem);
-                        update({ ...state, afterSchoolAdmission: next.status, ecosystem: next.ecosystem });
-                        closeReview();
-                      }}
-                    >
-                      Approve after-school placement
-                    </Button>
+                    <Stack>
+                      {enrollmentFeedback}
+                      <Button
+                        disabled={!pilotAvailable(enrollmentOps.approvePlacement, undefined)}
+                        onClick={() => {
+                          const result = runPilot(
+                            enrollmentOps.approvePlacement,
+                            undefined,
+                            "After-school placement approved.",
+                          );
+                          if (result.status !== "rejected") closeReview();
+                        }}
+                      >
+                        Approve after-school placement
+                      </Button>
+                    </Stack>
                   ),
                   onClose: closeReview,
                 }
@@ -2116,18 +2138,16 @@ export function AdminExperience({
                     ],
                     actions: (
                       <Stack>
+                        {enrollmentFeedback}
                         <Button
-                          disabled={
-                            state.applicantEnrolled ||
-                            state.applicantSeat === "waitlisted" ||
-                            (projection.available === 0 && state.applicantSeat !== "held")
-                          }
+                          disabled={!pilotAvailable(enrollmentOps.registerApplicant, { source: "registrar" })}
                           onClick={() => {
-                            const next = registerPilotApplicant(state, "registrar");
-                            if (next !== state) {
-                              update(next);
-                              closeReview();
-                            }
+                            const result = runPilot(
+                              enrollmentOps.registerApplicant,
+                              { source: "registrar" },
+                              "Placement confirmed for " + applicant.label + ".",
+                            );
+                            if (result.status === "applied") closeReview();
                           }}
                         >
                           Confirm placement
@@ -2135,8 +2155,8 @@ export function AdminExperience({
                         {!state.applicantEnrolled && state.applicantSeat !== "held" && (
                           <Button
                             variant="outline"
-                            disabled={state.applicantSeat === "waitlisted" && !projection.available}
-                            onClick={() => update(holdPilotSeat(state, "registrar"))}
+                            disabled={!pilotAvailable(seatRequest(), { source: "registrar" })}
+                            onClick={() => requestSeat("registrar")}
                           >
                             {projection.available
                               ? state.applicantSeat === "waitlisted"
@@ -2146,7 +2166,7 @@ export function AdminExperience({
                           </Button>
                         )}
                         {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
-                          <Button variant="outline" onClick={() => update(releasePilotSeat(state))}>
+                          <Button variant="outline" onClick={releaseApplicantSeat}>
                             {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
                           </Button>
                         )}
@@ -2202,11 +2222,9 @@ export function AdminExperience({
                 <Notice tone="success">Your registration is confirmed. Your place is recorded for this class.</Notice>
               ) : (
                 <Stack>
+                  {enrollmentFeedback}
                   <Button
-                    disabled={
-                      state.applicantSeat === "waitlisted" ||
-                      (state.applicantSeat !== "held" && (!projection.available || !projection.registrationOpen))
-                    }
+                    disabled={!pilotAvailable(enrollmentOps.registerApplicant, { source: "public" })}
                     onClick={register}
                   >
                     Confirm registration
@@ -2216,14 +2234,14 @@ export function AdminExperience({
                     state.applicantSeat !== "waitlisted" && (
                       <Button
                         variant="outline"
-                        disabled={!projection.registrationOpen}
-                        onClick={() => update(holdPilotSeat(state, "public"))}
+                        disabled={!pilotAvailable(seatRequest(), { source: "public" })}
+                        onClick={() => requestSeat("public")}
                       >
                         {projection.available ? "Hold seat" : "Join waitlist"}
                       </Button>
                     )}
                   {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
-                    <Button variant="outline" onClick={() => update(releasePilotSeat(state))}>
+                    <Button variant="outline" onClick={releaseApplicantSeat}>
                       {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
                     </Button>
                   )}

@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import {
   completeDemoLesson,
   ecosystemOfferings,
-  enrollDemo,
   initialNetworkClassEvidence,
   initialNetworkDistribution,
   networkDeliveryReady,
   networkOffering,
   restoreNetworkClassEvidence,
   restoreNetworkDistribution,
+  demoOfferings,
+  type DemoOffering,
   type EcosystemState,
   type NetworkClassEvidence,
   type NetworkDistribution,
@@ -21,6 +22,14 @@ import {
   executeCommand,
   type CommandResult,
 } from "./interaction-contract.ts";
+import { enrollmentOperations } from "./enrollment-operations.ts";
+
+// Contract-backed direct registration. Rejected and unchanged results return the original placements.
+const enrollDemo = (
+  placements: EcosystemState,
+  offeringId: string,
+  offerings: readonly DemoOffering[] = demoOfferings,
+) => executeCommand(enrollmentOperations.registerDirect, placements, { offeringId }, { offerings }).state;
 
 const versionsFor = (ids: readonly number[]) => ids.map((id) => ({ id, items: [] }));
 const applied = <S>(result: CommandResult<S>) => {

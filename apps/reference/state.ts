@@ -802,39 +802,6 @@ export function leadershipConfirmed(state: PilotState) {
   return completionConfirmed(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state));
 }
 
-export function registerPilotApplicant(state: PilotState, source: "public" | "registrar"): PilotState {
-  const projection = siteProjection(state);
-  if (
-    state.applicantEnrolled ||
-    state.applicantSeat === "waitlisted" ||
-    (state.applicantSeat !== "held" && projection.available === 0) ||
-    (source === "public" && !projection.registrationOpen && state.applicantSeat !== "held")
-  )
-    return state;
-  const next = { ...state, applicantEnrolled: true };
-  delete next.applicantSeat;
-  return next;
-}
-
-export function holdPilotSeat(state: PilotState, source: "public" | "registrar"): PilotState {
-  const projection = siteProjection(state);
-  if (
-    state.applicantEnrolled ||
-    state.applicantSeat === "held" ||
-    (source === "public" && (!projection.registrationOpen || state.applicantSeat === "waitlisted"))
-  )
-    return state;
-  if (!projection.available) {
-    return state.applicantSeat === "waitlisted" ? state : { ...state, applicantSeat: "waitlisted" };
-  }
-  return { ...state, applicantSeat: "held" };
-}
-
-export function releasePilotSeat(state: PilotState): PilotState {
-  if (state.applicantEnrolled || (state.applicantSeat !== "held" && state.applicantSeat !== "waitlisted")) return state;
-  return { ...state, applicantSeat: "released" };
-}
-
 export const reviewedOfferingIds = ["demo-ministry", "network-local"] as const;
 
 export function restoreOfferingCompletions(

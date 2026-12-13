@@ -13,21 +13,15 @@ import {
   Stack,
   Typography,
 } from "@becomuna/brentwood";
-import {
-  completeDemoLesson,
-  consentAfterSchool,
-  demoLessonId,
-  publicLearningSiteHref,
-  demoRegistrationPath,
-  enrollDemo,
-  submitAcademicAdmission,
-} from "./ecosystem-state";
+import { completeDemoLesson, demoLessonId, publicLearningSiteHref, demoRegistrationPath } from "./ecosystem-state";
 import { referenceOfferings } from "./reference-offerings";
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import { publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { classPath, routes } from "./routes";
 import type { PilotState } from "./state";
 import { GuidedDecision } from "./guided-decision";
+import { executeCommand } from "./interaction-contract";
+import { enrollmentOperations } from "./enrollment-operations";
 import { intakeFacts, type IntakeKey } from "./intake-records";
 import { RecordFacts } from "@becomuna/brentwood";
 import { ShareLearning, learningScheduleLabel } from "./learning-discovery";
@@ -92,7 +86,17 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                 (offering.registrationOpen === false ? (
                   <Notice>Registration is closed. Existing registrations are not affected.</Notice>
                 ) : (
-                  <Button onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id, offerings) })}>
+                  <Button
+                    onClick={() => {
+                      const result = executeCommand(
+                        enrollmentOperations.registerDirect,
+                        state.ecosystem,
+                        { offeringId: id },
+                        { offerings },
+                      );
+                      if (result.status === "applied") update({ ...state, ecosystem: result.state });
+                    }}
+                  >
                     Confirm registration
                   </Button>
                 ))}
@@ -110,10 +114,9 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                     { label: "Institution", value: offering.organization },
                   ]}
                   consequence="Submit the application to this institution for review. Submission does not enroll you."
-                  apply={(current) => ({
-                    ...current,
-                    academicAdmissions: submitAcademicAdmission(current.academicAdmissions, id),
-                  })}
+                  apply={(current) =>
+                    executeCommand(enrollmentOperations.submitAdmission, current, { offeringId: id }, undefined).state
+                  }
                 />
               )}
               {offering.admission === "application" && state.academicAdmissions[id] === "submitted" && (
@@ -148,10 +151,9 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                       { label: "Provider", value: offering.organization },
                     ]}
                     consequence="Confirm guardian consent and submit this application for registrar review. Consent does not guarantee placement."
-                    apply={(current) => ({
-                      ...current,
-                      afterSchoolAdmission: consentAfterSchool(current.afterSchoolAdmission),
-                    })}
+                    apply={(current) =>
+                      executeCommand(enrollmentOperations.recordGuardianConsent, current, undefined, undefined).state
+                    }
                   />
                 ) : (
                   <Button variant="outline" onClick={() => go("/family/registration/demo-after-school")}>

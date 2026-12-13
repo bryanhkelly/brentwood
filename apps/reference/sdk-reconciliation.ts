@@ -1,0 +1,114 @@
+/**
+ * Two-way reconciliation of reference simulation adapters with Becomuna's canonical OpenAPI document.
+ *
+ *   Reference → Becomuna: every bound operation must exist with the recorded method and path at the
+ *   pinned revision, and must not have drifted or disappeared on Becomuna's current main.
+ *   Becomuna → Reference: every Becomuna operation is reported as bound by a reference adapter or
+ *   awaiting an explicit disposition, so missing product experiences are visible.
+ *
+ * Becomuna is the authority. This script reads a local Becomuna checkout (BECOMUNA_REPO, default
+ * ../becomuna) read-only through `git show`; it never modifies it. Without a checkout it reports that
+ * reconciliation was not performed and exits non-zero, so a skipped run is never reported as a pass.
+ *
+ * Usage: node --experimental-strip-types apps/reference/sdk-reconciliation.ts [--current <ref>] [--list]
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { sdkReconciliationRevision, type HttpMethod } from "./interaction-contract.ts";
+import { referenceContracts } from "./reference-contracts.ts";
+
+type Operation = { operationId: string; method: HttpMethod; path: string; tags: readonly string[] };
+
+const args = process.argv.slice(2);
+const currentRef = args.includes("--current") ? args[args.indexOf("--current") + 1] : "origin/main";
+const listUndisposed = args.includes("--list");
+const repo = path.resolve(process.env.BECOMUNA_REPO ?? path.join(process.cwd(), "..", "becomuna"));
+
+if (!existsSync(path.join(repo, ".git"))) {
+  console.error("SDK reconciliation not performed: no Becomuna checkout at " + repo + ". Set BECOMUNA_REPO to run it.");
+  process.exit(2);
+}
+
+function operationsAt(ref: string): Map<string, Operation> {
+  const json = execFileSync("git", ["-C", repo, "show", ref + ":packages/contracts/openapi/openapi.json"], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const document = JSON.parse(json) as {
+    paths: Record<string, Record<string, { operationId?: string; tags?: string[] }>>;
+  };
+  const operations = new Map<string, Operation>();
+  for (const [route, methods] of Object.entries(document.paths))
+    for (const [method, operation] of Object.entries(methods))
+      if (operation?.operationId)
+        operations.set(operation.operationId, {
+          operationId: operation.operationId,
+          method: method.toUpperCase() as HttpMethod,
+          path: route,
+          tags: operation.tags ?? [],
+        });
+  return operations;
+}
+
+const pinned = operationsAt(sdkReconciliationRevision);
+const current = operationsAt(currentRef);
+const currentRevision = execFileSync("git", ["-C", repo, "rev-parse", currentRef], { encoding: "utf8" }).trim();
+const failures: string[] = [];
+const bound = new Map<string, string[]>();
+
+for (const contract of referenceContracts) {
+  if (contract.sdk.status === "gap") continue;
+  const { operationId, method, path: route } = contract.sdk;
+  bound.set(operationId, [...(bound.get(operationId) ?? []), contract.id]);
+  const atPin = pinned.get(operationId);
+  if (!atPin) failures.push(contract.id + ": " + operationId + " does not exist at the pinned revision");
+  else if (atPin.method !== method || atPin.path !== route)
+    failures.push(
+      contract.id + ": recorded " + method + " " + route + " but pinned is " + atPin.method + " " + atPin.path,
+    );
+  const now = current.get(operationId);
+  if (!now) failures.push(contract.id + ": " + operationId + " was removed on " + currentRef);
+  else if (now.method !== method || now.path !== route)
+    failures.push(
+      contract.id + ": " + operationId + " drifted on " + currentRef + " to " + now.method + " " + now.path,
+    );
+}
+
+const gaps = referenceContracts.filter((contract) => contract.sdk.status === "gap").length;
+const partial = referenceContracts.filter((contract) => contract.sdk.status === "partial").length;
+const undisposed = [...current.values()].filter((operation) => !bound.has(operation.operationId));
+const byTag = new Map<string, number>();
+for (const operation of undisposed)
+  for (const tag of operation.tags.length ? operation.tags : ["untagged"]) byTag.set(tag, (byTag.get(tag) ?? 0) + 1);
+
+console.log("Becomuna pinned " + sdkReconciliationRevision.slice(0, 12) + ", current " + currentRevision.slice(0, 12));
+console.log(
+  "Reference → Becomuna: " +
+    referenceContracts.length +
+    " simulated commands; " +
+    (referenceContracts.length - gaps - partial) +
+    " mapped, " +
+    partial +
+    " partial, " +
+    gaps +
+    " recorded gaps.",
+);
+console.log(
+  "Becomuna → Reference: " +
+    bound.size +
+    " of " +
+    current.size +
+    " operations bound by a reference adapter; " +
+    undisposed.length +
+    " without a reference binding or disposition.",
+);
+for (const [tag, count] of [...byTag].sort((a, b) => b[1] - a[1])) console.log("  " + tag + ": " + count);
+if (listUndisposed)
+  for (const operation of undisposed)
+    console.log("  " + operation.method + " " + operation.path + " " + operation.operationId);
+if (failures.length) {
+  console.error("Binding failures:\n  " + failures.join("\n  "));
+  process.exit(1);
+}
+console.log("All reference bindings match the pinned and current Becomuna contracts.");

@@ -36,26 +36,33 @@ The existing organization directory/record, Discover, registration, My Learning,
 
 The current implementation candidate connects learner, staff, guardian, registrar, institutional, independent-educator, marketplace, communications, Launch Studio and intelligence experiences through browser-local fictional state. The browser suite exercises the major operational transitions and their downstream projections. This is not yet accepted product completion: every retained capability and page identity still requires explicit disposition, exceptional-state and adaptation review, production API/SDK reconciliation, independent exact-revision review and integration-owner acceptance. No actual API coverage, production persistence integrity or authorization is verified by this simulation. Production contracts must be reconciled with the generated SDK before declaring integration readiness.
 
-## Interaction contracts
+## Interaction contracts (simulation adapters)
 
-Simulated operations are described once in typed command contracts (`interaction-contract.ts`): identity, synthetic roles, the corresponding Becomuna OpenAPI/SDK operation or exact gap, validation, idempotent replay and the downstream workspaces whose projections change. Pages call `executeCommand` and render its observable result (`applied`, `unchanged` or `rejected` with a typed `precondition-failed`, `invalid-input` or `conflict` error) and derive enabled state from `commandAvailability`; they do not restate a transition's rules. A production adapter can replace the simulated `apply` with the mapped SDK call without changing the page contract. Bindings are reconciled against Becomuna `main` at the revision recorded in `sdkReconciliationRevision`. This is reference application architecture, not a published Brentwood export, and it does not claim authorization.
+Becomuna is the sole authority for business contracts: entities, queries, commands, permissions, validation and invariants. The reference operation modules do not define them. Each simulated command (`interaction-contract.ts`) records the Becomuna OpenAPI operation it simulates, or the exact gap, plus simulation-only roles, typed outcomes (`applied`, `unchanged`, `rejected`) and the workspaces whose projections change. Pages execute the adapter and derive availability from it, so a production SDK adapter can replace the simulated `apply` without redesigning pages. Where an adapter disagrees with Becomuna, Becomuna is correct.
 
-The distributed Class lifecycle (`distributed-class-operations.ts`) is the first migrated family. SDK gaps for the API reconciliation owner:
+Migrated families: distributed Class (`distributed-class-operations.ts`), Program Class and pilot curriculum (`program-class-operations.ts`) and enrollment (`enrollment-operations.ts`). `reference-contracts.ts` registers them.
 
-| Contract                               | Binding                           | Gap                                                                                           |
-| -------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------- |
-| `distributed-class.release-to-region`  | partial `deployOffering`          | No operation releases a curriculum version to a regional jurisdiction.                        |
-| `distributed-class.adopt-locally`      | gap                               | No operation records local adoption of a regional release; `adoptCurriculum` is Class-scoped. |
-| `distributed-class.pin-curriculum`     | `adoptCurriculum`                 | —                                                                                             |
-| `distributed-class.assign-facilitator` | `assignClassStaff`                | —                                                                                             |
-| `distributed-class.confirm-site`       | partial `getLaunchReadiness`      | Readiness is readable; no command confirms a Class delivery site.                             |
-| `distributed-class.set-registration`   | `setClassRegistration`            | —                                                                                             |
-| `distributed-class.record-attendance`  | `recordSessionAttendance`         | —                                                                                             |
-| `distributed-class.record-assessment`  | partial `scoreAssessmentResponse` | Scores are per response within an administered attempt; no direct Class assessment total.     |
+### Reconciliation with Becomuna
 
-Program Class publication and registration and the pilot deployment's adoption and Class pin (`program-class-operations.ts`) are the second family: `program-class.publish` → `publishOffering`, `program-class.set-registration` → `setClassRegistration`, `pilot-class.pin-curriculum` → `adoptCurriculum`, and `pilot-deployment.adopt-curriculum` is a gap (no deployment-level adoption operation). `interaction-contract.test.ts` verifies every registered family and that each bound operation identity exists in the reconciled OpenAPI document.
+Run `npm run reference:sdk` with a Becomuna checkout at `../becomuna` or `BECOMUNA_REPO` (fetch it first). It reads `packages/contracts/openapi/openapi.json` read-only at the pinned `sdkReconciliationRevision` and at `origin/main` (or `--current <ref>`):
 
-Remaining state modules still expose direct transition functions and migrate family by family; each migration removes the superseded functions and moves their tests onto the contract.
+- Reference → Becomuna: fails if a bound operation is missing, or its method or path differs at the pin or has drifted on current main.
+- Becomuna → Reference: reports every operation without a reference binding, grouped by tag (`--list` for detail). Each needs a disposition: bound, intentionally not user-facing, or a missing product experience.
+- Without a checkout it exits non-zero and reports that reconciliation was not performed.
+
+Not yet covered: request/response schema conformance (Becomuna's generated `@becomuna/sdk` types are in a private, unpublished package), queries, and behavioral equivalence through shared acceptance scenarios. Those need owner decisions on how the reference app consumes Becomuna contracts.
+
+Recorded gaps for the API reconciliation owner:
+
+| Adapter                               | Binding                           | Gap                                                                          |
+| ------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| `distributed-class.release-to-region` | partial `deployOffering`          | No operation releases a curriculum version to a regional jurisdiction.       |
+| `distributed-class.adopt-locally`     | gap                               | No local adoption of a regional release; `adoptCurriculum` is Class-scoped.  |
+| `distributed-class.confirm-site`      | partial `getLaunchReadiness`      | Readiness is readable; no command confirms a Class delivery site.            |
+| `distributed-class.record-assessment` | partial `scoreAssessmentResponse` | Scores are per response within an attempt; no direct Class assessment total. |
+| `pilot-deployment.adopt-curriculum`   | gap                               | No deployment-level curriculum adoption.                                     |
+| `pilot-enrollment.leave-waitlist`     | gap                               | No operation withdraws a waitlist entry.                                     |
+| `after-school.approve-placement`      | partial `enrollInClass`           | No decision operation approves a guardian-consented placement.               |
 
 ## Acceptance
 

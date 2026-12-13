@@ -1,15 +1,18 @@
 /**
- * Canonical reference interaction contracts.
+ * Reference simulation adapters.
  *
- * Every simulated operation in the reference application is described once: who may perform it, the
- * Becomuna SDK operation it corresponds to (or the exact gap), which validation it enforces, the
- * outcome it reports and the downstream workspaces whose projections it changes. Pages call
- * `executeCommand` and render the observable result; they never re-implement a transition's rules.
+ * Becomuna is the sole authority for business contracts: entities, queries, commands, permissions,
+ * validation and invariants. This module does not define them. It gives the private reference
+ * application one consistent way to simulate a Becomuna operation in the browser and to record which
+ * Becomuna OpenAPI operation it simulates, or the exact gap where none exists. Roles, error codes and
+ * effects here are simulation labels for presentation and acceptance, not authorization or business
+ * rules; where they disagree with Becomuna, Becomuna is correct and the adapter must change.
  *
- * The reference adapter executes transitions against browser-local fictional state. A production
- * adapter can replace `apply` with the mapped SDK call while preserving the same observable contract:
- * applied, unchanged (idempotent replay) or rejected with a typed error. This module is application
- * architecture for the private reference app; it is not part of the published Brentwood package.
+ * Pages call `executeCommand` and render the observable result (applied, unchanged or rejected), and
+ * derive availability from `commandAvailability`, so a production SDK adapter can replace the
+ * simulated `apply` without redesigning pages. Bindings are verified in both directions against
+ * Becomuna by `npm run reference:sdk`. Nothing here is exported by the published Brentwood package;
+ * `interaction-contract.test.ts` enforces that the library entry cannot reach reference code.
  */
 
 /** Workspaces whose derived projections an operation can change. */

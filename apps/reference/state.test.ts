@@ -13,6 +13,8 @@ import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts
 import { executeCommand } from "./interaction-contract.ts";
 import { programClassOperations as programOps } from "./program-class-operations.ts";
 import type { PilotState } from "./state.ts";
+import { enrollmentOperations as enrollmentOps } from "./enrollment-operations.ts";
+import { siteProjection as projectSite } from "./state.ts";
 
 // Contract-backed transitions. Rejected and unchanged results return the original state object.
 const adoptCurriculum = (state: PilotState) =>
@@ -27,6 +29,20 @@ const transitionProgramClass = (
   action === "publish"
     ? executeCommand(programOps.publish, state, { programId }, undefined)
     : executeCommand(programOps.setRegistration, state, { programId, open: action === "open-registration" }, undefined);
+const enrollDemo = (
+  placements: EcosystemState,
+  offeringId: string,
+  offerings: readonly DemoOffering[] = allDemoOfferings,
+) => executeCommand(enrollmentOps.registerDirect, placements, { offeringId }, { offerings }).state;
+const registerPilotApplicant = (state: PilotState, source: "public" | "registrar") =>
+  executeCommand(enrollmentOps.registerApplicant, state, { source }, undefined).state;
+const holdPilotSeat = (state: PilotState, source: "public" | "registrar") =>
+  executeCommand(
+    projectSite(state).available ? enrollmentOps.holdSeat : enrollmentOps.joinWaitlist,
+    state,
+    { source },
+    undefined,
+  ).state;
 import { intakeRecord, intakeSpecifications } from "./intake-records.ts";
 import { restoreSchoolYear, defaultSchoolYear } from "./school-year-state.ts";
 import {
@@ -37,7 +53,9 @@ import {
   sendLearningShare,
   personalLearningOfferings,
   toggleSavedLearning,
-  enrollDemo,
+  demoOfferings as allDemoOfferings,
+  type DemoOffering,
+  type EcosystemState,
 } from "./ecosystem-state.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -1501,22 +1519,11 @@ test("published event rescheduling retains registrations and updates the schedul
   assert.deepEqual(resolveRoute(publicEventPath("site-1")), { kind: "publicEvent", id: "site-1" });
 });
 
-test("pilot public enrollment cannot bypass launch readiness; registrar placement is explicit", async () => {
-  const { registerPilotApplicant } = await import("./state.ts");
-  const seed = initialState();
-  assert.equal(registerPilotApplicant(seed, "public"), seed);
-  const placed = registerPilotApplicant(seed, "registrar");
-  assert.equal(placed.applicantEnrolled, true);
-  assert.equal(registerPilotApplicant(placed, "registrar"), placed);
-  const opened = { ...seed, launch: { ...seed.launch, enrollment: true } };
-  assert.equal(registerPilotApplicant(opened, "public").applicantEnrolled, true);
-});
-
 test("leadership credential requires independent assessment and a reviewed completion", async () => {
   const { credentialProjection, leadershipConfirmed, leadershipEvidence, leadershipRequirements } =
     await import("./state.ts");
   const { confirmCompletion, issueCompletion } = await import("../../src/reference/fixtures/completion-state.ts");
-  const { demoOfferings, enrollDemo, completeDemoLesson } = await import("./ecosystem-state.ts");
+  const { demoOfferings, completeDemoLesson } = await import("./ecosystem-state.ts");
   const offering = demoOfferings.find((item) => item.id === "demo-leadership")!;
   let state = initialState();
   state = { ...state, ecosystem: enrollDemo(state.ecosystem, offering.id) };
@@ -1730,44 +1737,6 @@ test("curriculum review applies to exact saved content and withdrawal preserves 
   assert.equal(restored.classCurriculumVersion, 1);
   const unpinned = { ...withdrawn, classCurriculumVersion: null };
   assert.equal(pinClassCurriculum(unpinned), unpinned);
-});
-
-test("enrollment seat holds and waitlist are distinct from placement", async () => {
-  const { holdPilotSeat, releasePilotSeat, registerPilotApplicant, siteProjection } = await import("./state.ts");
-  const seed = initialState();
-  const held = holdPilotSeat(seed, "registrar");
-  assert.equal(held.applicantSeat, "held");
-  assert.equal(held.applicantEnrolled, false);
-  assert.equal(siteProjection(held).held, 1);
-  assert.equal(siteProjection(held).available, siteProjection(seed).available - 1);
-  assert.equal(holdPilotSeat(held, "registrar"), held);
-  assert.equal(restoreState(JSON.stringify(held)).applicantSeat, "held");
-  const claimed = registerPilotApplicant(held, "registrar");
-  assert.equal(claimed.applicantEnrolled, true);
-  assert.equal(siteProjection(claimed).held, 0);
-  const released = releasePilotSeat(held);
-  assert.equal(released.applicantSeat, "released");
-  assert.equal(siteProjection(released).available, siteProjection(seed).available);
-  const full = {
-    ...seed,
-    deploymentPlan: {
-      delivery: "digital" as const,
-      capacity: siteProjection(seed).enrolled,
-      facultyId: "teacher" as const,
-      notes: "",
-    },
-  };
-  const waiting = holdPilotSeat(full, "registrar");
-  assert.equal(waiting.applicantSeat, "waitlisted");
-  assert.equal(registerPilotApplicant(waiting, "registrar"), waiting);
-  assert.equal(holdPilotSeat(waiting, "registrar"), waiting);
-  const reopened = {
-    ...waiting,
-    deploymentPlan: { ...full.deploymentPlan, capacity: full.deploymentPlan.capacity + 1 },
-  };
-  const promoted = holdPilotSeat(reopened, "registrar");
-  assert.equal(promoted.applicantSeat, "held");
-  assert.equal(registerPilotApplicant(promoted, "registrar").applicantEnrolled, true);
 });
 
 test("assignment draft, submission, finalization and release are separate persisted revisions", async () => {
@@ -3259,7 +3228,7 @@ test("teacher grade release reconciles family evidence and intelligence without 
 });
 
 test("enrollment and attendance reconcile across authorized operational workspaces", async () => {
-  const { pilotSessionCoverage, registerPilotApplicant, holdPilotSeat, siteProjection } = await import("./state.ts");
+  const { pilotSessionCoverage, siteProjection } = await import("./state.ts");
   const { teachingPortfolio, teachingWork } = await import("./teaching-state.ts");
   const { operationalPriorities } = await import("./operational-priorities.ts");
   const { familyStudentEvidence } = await import("./family-state.ts");

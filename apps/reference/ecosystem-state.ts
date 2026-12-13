@@ -224,42 +224,10 @@ export function restoreAcademicAdmissions(raw: unknown): AcademicAdmissions {
   );
 }
 
-export function submitAcademicAdmission(admissions: AcademicAdmissions, id: string): AcademicAdmissions {
-  if (!demoOfferings.some((offering) => offering.id === id && offering.admission === "application") || admissions[id])
-    return admissions;
-  return { ...admissions, [id]: "submitted" };
-}
-
-export function approveAcademicAdmission(admissions: AcademicAdmissions, ecosystem: EcosystemState, id: string) {
-  if (admissions[id] !== "submitted" || !demoOfferings.some((o) => o.id === id && o.admission === "application"))
-    return { admissions, ecosystem };
-  return { admissions: { ...admissions, [id]: "approved" as const }, ecosystem: { ...ecosystem, [id]: [] } };
-}
-
 export type AfterSchoolAdmission = "not-started" | "consented" | "approved";
 
 export function restoreAfterSchoolAdmission(raw: unknown): AfterSchoolAdmission {
   return raw === "consented" || raw === "approved" ? raw : "not-started";
-}
-
-export function consentAfterSchool(status: AfterSchoolAdmission): AfterSchoolAdmission {
-  return status === "not-started" ? "consented" : status;
-}
-
-export function approveAfterSchool(status: AfterSchoolAdmission, ecosystem: EcosystemState) {
-  if (status !== "consented") return { status, ecosystem };
-  return { status: "approved" as const, ecosystem: { ...ecosystem, "demo-after-school": [] } };
-}
-
-export function enrollDemo(
-  state: EcosystemState,
-  id: string,
-  offerings: readonly DemoOffering[] = demoOfferings,
-): EcosystemState {
-  const offering = offerings.find((item) => item.id === id);
-  if (!offering || offering.admission !== "direct" || offering.registrationOpen === false || Object.hasOwn(state, id))
-    return state;
-  return { ...state, [id]: [] };
 }
 
 export function completeDemoLesson(
