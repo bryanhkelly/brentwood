@@ -23,8 +23,12 @@
 
 ## Exact-revision integration verification
 
-Pending verification of the implementation commit in the clean LF checkout. Results and the exact revision will be recorded after that run.
+- Implementation revision `283e31860dec17ede6b11fd13cfdb3dfd54f1df2` was fast-forwarded into the clean LF checkout. `npm run check` passed documentation, lint (two existing analytics React Hook warnings), formatting, naming, 237 foundation tests, 701 unit tests, typecheck, library build, catalog generation for 697 exports and strict publish validation before stopping at `test:size`.
+- Actual size failures were whole library 208.1/150.0 kB gzip, Core 51.3/49.5 kB, Patterns 174.5/160.0 kB and Domain 83.4/68.0 kB. Button 14.6/16.0 kB, core controls 25.5/28.0 kB and Analytics 62.2/63.0 kB passed. No threshold or performance check changed; the failures remain visible blockers.
+- `npm run test:package` passed with 697 public exports, typed consumer compilation, production bundling and browser checks at 320 px and 1280 px. Storybook built with 2,653 modules transformed, and all 171 files / 720 interaction tests passed. Existing deferred-load recovery and asynchronous-test warnings remained non-fatal.
 
 ## Retained failures and acceptance
 
-The existing package-size budgets and prior CI screenshot-comparison failure remain unchanged and are not repaired or suppressed by this slice. This is not reference or Level 0 acceptance. Exact-revision CI, independent reviewer findings and integration-owner acceptance remain required; no production readiness, issue closure or overall initiative completion is claimed.
+Prior CI run `49059870024` also retained `Compare screenshots with the last verified main run`; differing capture names remain unverified because the log endpoint returned HTTP 403. That result belongs to the preceding revision, not this slice. No check was suppressed or weakened, and local capture review does not resolve the CI comparison.
+
+This is not reference or Level 0 acceptance. Exact-revision CI, independent reviewer findings and integration-owner acceptance remain required; no production readiness, issue closure or overall initiative completion is claimed.
