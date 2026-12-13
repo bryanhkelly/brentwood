@@ -1999,6 +1999,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               <DashboardPreviewList
                 items={notifications
                   .filter((item) => item.status !== "dismissed" && !item.snoozedUntil)
+                  // Announcements lead this panel; other notifications follow, newest first.
+                  .sort(
+                    (a, b) =>
+                      Number(b.id.includes("announcement:")) - Number(a.id.includes("announcement:")) ||
+                      b.occurredAt.localeCompare(a.occurredAt),
+                  )
                   .slice(0, 3)
                   .map((item) => ({
                     id: item.id,

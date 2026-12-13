@@ -1127,6 +1127,45 @@ test("engagement and scoped grant history survive refresh with guarded transitio
   assert.deepEqual(restoreState(JSON.stringify(state)), state);
 });
 
+test("scheduled dashboard announcements reach their audience during the display window", async () => {
+  const { newCampaign, changeCampaign } = await import("../../src/reference/fixtures/campaign-state.ts");
+  const base = newCampaign(1, null, "Winter schedule", "Classes resume January 5.");
+  const draft = {
+    ...base,
+    draft: {
+      ...base.draft,
+      placement: "dashboard" as const,
+      audience: "Active learners",
+      date: "2026-12-10",
+      endDate: "2026-12-20",
+    },
+  };
+  const scheduled = changeCampaign(draft, "schedule");
+  assert.equal(scheduled.status, "scheduled");
+  const state = { ...initialState(), campaigns: [scheduled] };
+  const shown = (persona: Parameters<typeof notificationItems>[0], now: string, values = {}) =>
+    notificationItems(persona, state, values, now).find((row) => row.id === "site-announcement:1");
+  assert.equal(shown("dashboard", "2026-12-15T18:00:00Z")?.title, "Winter schedule");
+  assert.equal(shown("dashboard", "2026-12-15T18:00:00Z")?.category, "Community");
+  assert.equal(shown("dashboard", "2026-12-09T18:00:00Z"), undefined);
+  assert.equal(shown("dashboard", "2026-12-21T18:00:00Z"), undefined);
+  assert.equal(shown("teaching", "2026-12-15T18:00:00Z"), undefined);
+  assert.equal(shown("dashboard", "2026-12-15T18:00:00Z", { "Announcements:In-app": "off" }), undefined);
+  const everyone = changeCampaign({ ...draft, draft: { ...draft.draft, audience: "All site members" } }, "schedule");
+  assert.ok(
+    notificationItems("teaching", { ...state, campaigns: [everyone] }, {}, "2026-12-15T18:00:00Z").some(
+      (row) => row.id === "site-announcement:1",
+    ),
+  );
+  const cancelled = { ...state, campaigns: [changeCampaign(scheduled, "cancel")] };
+  assert.equal(
+    notificationItems("dashboard", cancelled, {}, "2026-12-15T18:00:00Z").some(
+      (row) => row.id === "site-announcement:1",
+    ),
+    false,
+  );
+});
+
 test("notification events follow recipient scope, delivery preferences and persistence", () => {
   const seed = initialState();
   const time = "2026-12-07T04:00:00.000Z";

@@ -32,6 +32,10 @@ const item = (
   status: "unread",
 });
 
+// Audiences of in-app site announcement campaigns, mapped to the reference personas they include.
+const activeLearners = new Set<Persona>(["dashboard"]);
+const siteMembers = new Set<Persona>(["dashboard", "teaching", "registrar", "siteHome"]);
+
 /** Synthetic, role-scoped projections. Destinations are existing reference routes, not access grants. */
 export function notificationItems(
   persona: Persona,
@@ -95,6 +99,27 @@ export function notificationItems(
     }
   }
   if (values["Announcements:In-app"] !== "off") {
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles" }).format(new Date(now));
+    for (const campaign of state.campaigns) {
+      const shown = campaign.status === "scheduled" ? campaign.snapshot : null;
+      if (
+        shown?.placement !== "dashboard" ||
+        !(shown.audience === "All site members" ? siteMembers : activeLearners).has(persona) ||
+        shown.date > today ||
+        (shown.endDate ?? "") < today
+      )
+        continue;
+      rows.push({
+        ...item(
+          "site-announcement:" + campaign.id,
+          shown.name,
+          shown.content,
+          routes.notifications.path,
+          shown.date + "T17:00:00Z",
+        ),
+        context: "Site announcement",
+      });
+    }
     for (const announcement of followedAnnouncements(state.institutionFollows?.[persona] ?? [])) {
       const institution = publicInstitution(announcement.institutionId);
       if (institution) {
@@ -404,8 +429,9 @@ function notificationMetadata(
   const communityEvent = kind.startsWith("community-event:");
   const calendarInvite = kind.startsWith("calendar-invite:");
   const editorial = kind.startsWith("editorial:");
+  const siteAnnouncement = kind.startsWith("site-announcement:");
   const category =
-    institutionAnnouncement || editorial
+    institutionAnnouncement || editorial || siteAnnouncement
       ? "Community"
       : communityEvent || calendarInvite
         ? "Schedule"
@@ -426,15 +452,17 @@ function notificationMetadata(
         ? "personal:calendar"
         : editorial
           ? "community:editorial"
-          : learningShare
-            ? "community:learning-shares"
-            : message
-              ? "digital:messages"
-              : category === "Operations"
-                ? "digital:operations"
-                : category === "Learning"
-                  ? "digital:learning"
-                  : "digital:schedule";
+          : siteAnnouncement
+            ? "community:site-announcements"
+            : learningShare
+              ? "community:learning-shares"
+              : message
+                ? "digital:messages"
+                : category === "Operations"
+                  ? "digital:operations"
+                  : category === "Learning"
+                    ? "digital:learning"
+                    : "digital:schedule";
   const until = values["notification:snooze:" + row.id];
   const topicState = values["notification:topic:" + topic];
   return {
