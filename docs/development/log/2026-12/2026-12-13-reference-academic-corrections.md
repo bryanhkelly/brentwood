@@ -32,4 +32,10 @@
 
 ## Integration
 
-- Exact-revision integration checks, independent review, integration-owner acceptance and Actions results remain pending.
+- Implementation revision `e402078349fdd61d7fe6c499a05e1b36a25b844c` was pushed directly to `main` and fast-forwarded into the clean LF checkout.
+- Clean-checkout component boundaries passed: 1,477 dependency edges, 0 runtime cycles and 0 violations.
+- `npm run check` passed documentation (6/6), formatting, naming, foundation checks (237/237), unit/SSR checks (701/701), typecheck, package build and publication lint. ESLint had 0 errors and retained two existing `report-workspace.tsx` hook-dependency warnings. The command stopped at the known `test:size` failure: whole library 208.1/150 kB, Core 51.3/49.5 kB, Patterns 174.5/160 kB and Domain 83.4/68 kB gzip. Button, core controls and Analytics passed; no budget or optimization changed.
+- Separate `npm run test:package` passed: 697 public exports, installed SSR/styles/fonts/catalog checks, typed consumer production build, and browser checks at 320 px and 1280 px. Separate Storybook verification passed its build (2,653 modules) and all 171 files / 720 interaction tests.
+- GitHub Actions run `49105642720` completed against the implementation revision with an overall failure. Reference application, package consumer checks, Storybook build/tests and all five cross-browser jobs passed; the prior formatting failure is fixed. The performance job failed at the existing `test:size` budgets, which were preserved without optimization or threshold changes.
+- Both visual-capture stages and the health measurement succeeded, but screenshot comparison failed: 846 views compared with baseline run `48595057394` (`f9ba4c5`, December 10) reported 700 changed, added or removed views without approval. This correction commit changes no `src` or Storybook fixture files, so the result is retained as accumulated visual-review debt rather than patched or approved here. Dependent visual, consumer and candidate jobs were skipped; `page-review` was also skipped.
+- Independent exact-revision review and integration-owner acceptance remain pending. No Level 0 acceptance, production readiness or initiative completion is claimed.
