@@ -15,7 +15,9 @@ async function assertHeld(button) {
   await button.page().locator("[aria-invalid=true], p[role=alert].text-destructive").first().waitFor({ timeout: 5000 });
 }
 
-const origin = "http://127.0.0.1:4174";
+// BRENTWOOD_REFERENCE_PORT overrides the preview port when 4174 is already in use.
+const port = process.env.BRENTWOOD_REFERENCE_PORT ?? "4174";
+const origin = "http://127.0.0.1:" + port;
 const server = spawn(
   process.execPath,
   [
@@ -26,7 +28,7 @@ const server = spawn(
     "--host",
     "127.0.0.1",
     "--port",
-    "4174",
+    port,
     "--strictPort",
   ],
   { stdio: "inherit" },
@@ -2422,14 +2424,33 @@ try {
           .fill("A fictional community announcement.");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
-        await page.getByLabel("Last display date").fill("2026-12-31");
+        // The announcement displays from today (Pacific) for two weeks so learners can see it now.
+        const pacificDate = (offsetDays) =>
+          new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles" }).format(
+            new Date(Date.now() + offsetDays * 86400000),
+          );
+        await page.getByLabel("First display date").fill(pacificDate(0));
+        await page.getByLabel("Last display date").fill(pacificDate(14));
         await page.reload();
-        assert.equal(await page.getByLabel("Last display date").inputValue(), "2026-12-31");
+        assert.equal(await page.getByLabel("Last display date").inputValue(), pacificDate(14));
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("button", { name: "Create campaign draft" }).click();
         await page.getByRole("heading", { name: "Campaign operations" }).waitFor();
         assert.equal(await page.getByLabel("Campaign name").inputValue(), "Reference dashboard announcement");
-        await page.getByRole("button", { name: "Schedule campaign" }).waitFor();
+        await page.getByRole("button", { name: "Schedule campaign" }).click();
+        const sitePersona = await page.evaluate(() => sessionStorage.getItem("brentwood-reference:persona"));
+        await page.evaluate(() => sessionStorage.setItem("brentwood-reference:persona", "dashboard"));
+        await page.goto(origin + "/#/");
+        await page.reload();
+        await page
+          .getByRole("region", { name: "Recent announcements" })
+          .getByText("Reference dashboard announcement", { exact: true })
+          .waitFor();
+        await page.goto(origin + "/#/notifications");
+        await page.getByText("A fictional community announcement.", { exact: true }).first().waitFor();
+        await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), sitePersona);
+        await page.goto(origin + "/#/organizations/community/campaigns");
+        await page.reload();
         await page.goto(origin + "/#/operations/school-years");
         await page.getByRole("button", { name: "Set up academic year" }).click();
         await page.getByRole("button", { name: "Continue", exact: true }).click();
