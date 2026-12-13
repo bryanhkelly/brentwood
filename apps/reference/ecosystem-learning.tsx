@@ -2,6 +2,8 @@ import { useState } from "react";
 import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import {
   EmptyState,
+  Field,
+  Textarea,
   Button,
   ClassRegistrationPage,
   Inline,
@@ -25,6 +27,7 @@ import { executeCommand } from "./interaction-contract";
 import { enrollmentOperations } from "./enrollment-operations";
 import { GuardianEnrollmentChange } from "./guardian-enrollment-change";
 import { guardianManagedOffering } from "./guardian-change-state";
+import { learnerNoteKey, saveLearnerNote } from "./learner-notes-state";
 import { intakeFacts, type IntakeKey } from "./intake-records";
 import { RecordFacts } from "@becomuna/brentwood";
 import { ShareLearning, learningScheduleLabel } from "./learning-discovery";
@@ -209,7 +212,10 @@ export function DemoOfferingClass({
   learningActions,
   enrollmentActions,
   nextLearning,
+  noteOwner,
 }: Props & {
+  /** Learner workspace whose private notes this page reads and writes. */
+  noteOwner: string;
   lessonId?: string;
   focused?: boolean;
   learningActions?: ReactNode;
@@ -236,6 +242,37 @@ export function DemoOfferingClass({
       />
     );
   }
+  const noteKey = learnerNoteKey(
+    id,
+    offering.experienceProfile === "community-workshop" ? "workshop" : demoLessonId(selected),
+  );
+  const note = state.learnerNotes[noteOwner]?.[noteKey] ?? "";
+  const notesTab = {
+    id: "notes",
+    label: "My notes",
+    content: (
+      <Stack>
+        <Field
+          label={offering.experienceProfile === "community-workshop" ? "Workshop notes" : "Notes for " + selected}
+          description="Private to you. Instructors and staff cannot see these notes."
+        >
+          <Textarea
+            maxLength={4000}
+            value={note}
+            onChange={(event) =>
+              update({
+                ...state,
+                learnerNotes: saveLearnerNote(state.learnerNotes, noteOwner, noteKey, event.target.value),
+              })
+            }
+          />
+        </Field>
+        <Typography as="p" variant="caption" tone="muted" role="status">
+          {note.trim() ? "Notes saved on this device." : "Notes save automatically on this device."}
+        </Typography>
+      </Stack>
+    ),
+  };
   const brand = offeringProfileBrand(offering, state.website);
   const classBrand = {
     imageSrc: brand.imageSrc,
@@ -323,6 +360,7 @@ export function DemoOfferingClass({
                 />
               ),
             },
+            notesTab,
           ],
           actions: (
             <Inline justify="end">
@@ -470,6 +508,7 @@ export function DemoOfferingClass({
               </Stack>
             ),
           },
+          notesTab,
         ],
       }}
       onSelectActivity={(lesson) => go(classPath(id, { lesson, tab: "overview" }))}

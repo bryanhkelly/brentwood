@@ -2,6 +2,7 @@ import { restoreParticipantIntelligence, type ParticipantIntelligenceState } fro
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
 import { restorePersonalEnrollmentHistory, type PersonalEnrollmentHistory } from "./enrollment-change-state.ts";
+import { restoreLearnerNotes, type LearnerNotes } from "./learner-notes-state.ts";
 import {
   guardianManagedOffering,
   restoreGuardianChanges,
@@ -170,6 +171,7 @@ export type PilotState = {
   ecosystem: EcosystemState;
   personalLearning: PersonalLearningState;
   personalEnrollmentHistory: PersonalEnrollmentHistory;
+  learnerNotes: LearnerNotes;
   savedLearning?: SavedLearning;
   institutionFollows?: InstitutionFollows;
   learningShares?: LearningShare[];
@@ -316,6 +318,7 @@ export function initialState(): PilotState {
     ecosystem: {},
     personalLearning: initialPersonalLearning(),
     personalEnrollmentHistory: {},
+    learnerNotes: {},
     savedLearning: {},
     institutionFollows: {},
     learningShares: [],
@@ -485,6 +488,7 @@ export function restoreState(raw: string | null): PilotState {
     return reconcileLaunchReadiness({
       ecosystem,
       personalLearning,
+      learnerNotes: restoreLearnerNotes(value.learnerNotes),
       personalEnrollmentHistory: restorePersonalEnrollmentHistory(value.personalEnrollmentHistory, availableOfferings),
       savedLearning: restoreSavedLearning(value.savedLearning, availableOfferings),
       institutionFollows: restoreInstitutionFollows(value.institutionFollows),

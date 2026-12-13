@@ -692,6 +692,14 @@ try {
         await page.goto(origin + "/#/adult");
         await page.goto(origin + "/#/personal-learning/classes/demo-community");
         await page.getByRole("heading", { name: "Community Health Education", exact: true, level: 1 }).waitFor();
+        // Private activity notes persist for this learner only.
+        await page.getByRole("tab", { name: "My notes", exact: true }).click();
+        const activityNotes = page.getByRole("textbox", { name: /^Notes for / });
+        await activityNotes.fill("Ask about the community clinic schedule");
+        await page.reload();
+        await page.getByRole("tab", { name: "My notes", exact: true }).click();
+        assert.equal(await activityNotes.inputValue(), "Ask about the community clinic schedule");
+        await page.getByText("Notes saved on this device.", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Change enrollment", exact: true }).click();
         const change = page.getByRole("dialog", { name: "Change enrollment" });
         await change.getByText(/1 completed activity stays in your learning history/).waitFor();

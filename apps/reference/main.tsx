@@ -2152,6 +2152,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page =
       offering && Object.hasOwn(personalPlacements, offering.id) ? (
         <DemoOfferingClass
+          noteOwner={activeRole}
           key={activeRole + route.classId + epoch}
           focused={focusMode}
           id={route.classId}
@@ -2224,6 +2225,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             update({
               ...state,
               personalLearning: { ...state.personalLearning, [activeRole]: candidate.ecosystem },
+              learnerNotes: candidate.learnerNotes,
             })
           }
           go={(destination) =>
@@ -2563,6 +2565,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
     page = (
       <DemoOfferingClass
+        noteOwner={activeRole}
         key={route.classId + epoch}
         focused={focusMode}
         id={route.classId}
