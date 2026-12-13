@@ -36,7 +36,7 @@ import {
 import { accountSectionPath, accountSections, classPath, routes, type AccountSection } from "./routes";
 import { type Persona, homeFor } from "./persona";
 import type { PilotState } from "./state";
-import { personalLearningOfferings } from "./ecosystem-state";
+import { personalReferenceOfferings } from "./reference-offerings";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import { LearningPreferenceFields } from "./learning-preference-fields";
@@ -455,7 +455,7 @@ export function AccountExperience({
 
   if (section === "profile") {
     const placements = state.personalLearning[persona] ?? {};
-    const personalClasses = personalLearningOfferings.filter((item) => Object.hasOwn(placements, item.id));
+    const personalClasses = personalReferenceOfferings(state).filter((item) => Object.hasOwn(placements, item.id));
     const student = persona === "dashboard";
     const personalLearner = ["adult", "olderAdult", "teaching"].includes(persona);
     return (

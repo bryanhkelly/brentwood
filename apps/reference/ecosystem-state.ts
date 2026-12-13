@@ -1,4 +1,6 @@
 // Permanent fictional offerings. No real partner, credentials or service calls.
+import type { ProgramCourseSource, ProgramPlan } from "./program-plan-state.ts";
+
 export type DemoExperienceProfile =
   | "community-workshop"
   | "structured-learning"
@@ -19,6 +21,7 @@ export type DemoOffering = {
   description: string;
   lessons: readonly string[];
   national?: boolean;
+  registrationOpen?: boolean;
   curriculumVersion?: number;
   lessonBodies?: Readonly<Record<string, string>>;
   schedule?: { date: string; start: string; end: string };
@@ -254,7 +257,8 @@ export function enrollDemo(
   offerings: readonly DemoOffering[] = demoOfferings,
 ): EcosystemState {
   const offering = offerings.find((item) => item.id === id);
-  if (!offering || offering.admission !== "direct" || Object.hasOwn(state, id)) return state;
+  if (!offering || offering.admission !== "direct" || offering.registrationOpen === false || Object.hasOwn(state, id))
+    return state;
   return { ...state, [id]: [] };
 }
 
@@ -367,12 +371,58 @@ export function networkOffering(
   };
 }
 
+export function programOfferings(
+  plans: readonly ProgramPlan[],
+  sources: readonly ProgramCourseSource[],
+  site: string,
+): readonly DemoOffering[] {
+  const profiles = {
+    workshop: "community-workshop",
+    structured: "structured-learning",
+    certificate: "certificate-program",
+    youth: "youth-enrichment",
+    academic: "academic",
+  } as const;
+  return plans.flatMap((planned) => {
+    const record = planned.classRecord;
+    const course = sources.find((item) => item.id === record?.courseId);
+    const version = course?.curriculum.versions.find((item) => item.id === record?.classCurriculumVersion);
+    if (!record?.published || !record.schedule || !version?.items.length) return [];
+    const used = new Set<string>();
+    const entries = version.items.map((item, index) => {
+      let title = item.title;
+      while (!demoLessonId(title) || used.has(demoLessonId(title))) title += " " + (index + 1);
+      used.add(demoLessonId(title));
+      return { title, body: item.body };
+    });
+    return [
+      {
+        id: planned.id,
+        title: planned.title,
+        organization: "Community Learning Network",
+        site,
+        delivery: planned.delivery,
+        capacity: record.deployment.capacity,
+        admission: "direct",
+        description: planned.description,
+        lessons: entries.map((item) => item.title),
+        lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
+        curriculumVersion: version.id,
+        experienceProfile: profiles[planned.profile],
+        schedule: record.schedule,
+        registrationOpen: record.registrationOpen,
+      },
+    ];
+  });
+}
+
 export function ecosystemOfferings(
   distribution: NetworkDistribution,
   versions: Parameters<typeof networkOffering>[1],
+  programs: readonly DemoOffering[] = [],
 ): readonly DemoOffering[] {
   const local = networkOffering(distribution, versions);
-  return local ? [...demoOfferings, local] : demoOfferings;
+  return [...demoOfferings, ...programs, ...(local ? [local] : [])];
 }
 
 /** Individual demo placements, deliberately separate from Alex's institutional records. */
@@ -406,14 +456,17 @@ export function initialPersonalLearning(): PersonalLearningState {
   };
 }
 
-export function restorePersonalLearning(raw: unknown): PersonalLearningState {
+export function restorePersonalLearning(
+  raw: unknown,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
+): PersonalLearningState {
   const initial = initialPersonalLearning();
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return initial;
   const entries = raw as Record<string, unknown>;
   return Object.fromEntries(
     Object.entries(initial).map(([id, fallback]) => [
       id,
-      entries[id] === undefined ? fallback : restoreEcosystem(entries[id], false, {}, personalLearningOfferings),
+      entries[id] === undefined ? fallback : restoreEcosystem(entries[id], false, {}, offerings),
     ]),
   );
 }
@@ -561,6 +614,7 @@ export function personalLearningRecommendations(
   placements: EcosystemState,
   goals: readonly string[] = [],
   preferences: LearningPreferenceSignals = {},
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ) {
   const rank = (offering: DemoOffering) => {
     const reason = learningRecommendationReason(offering, placements, goals, preferences);
@@ -574,7 +628,7 @@ export function personalLearningRecommendations(
             ? 1
             : 0;
   };
-  return personalLearningOfferings
+  return offerings
     .filter((offering) => !Object.hasOwn(placements, offering.id))
     .sort((a, b) => rank(b) - rank(a) || (a.schedule?.date ?? "9999").localeCompare(b.schedule?.date ?? "9999"));
 }
@@ -618,8 +672,8 @@ export function publicLearningPath(id: string) {
   return "/community/classes/" + encodeURIComponent(id);
 }
 
-export function publicLearningOffering(id: string) {
-  return personalLearningOfferings.find((offering) => offering.id === id && offering.admission === "direct");
+export function publicLearningOffering(id: string, offerings: readonly DemoOffering[] = personalLearningOfferings) {
+  return offerings.find((offering) => offering.id === id && offering.admission === "direct");
 }
 
 /** Public reference directory. The stable IDs are separate from display names.

@@ -18,7 +18,8 @@ import { LearningOfferingCard } from "./community-cards";
 import { LearningActions } from "./learning-discovery";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, routes } from "./routes";
-import { ecosystemOfferings, demoRegistrationPath, toggleSavedLearning, type DemoOffering } from "./ecosystem-state";
+import { demoRegistrationPath, toggleSavedLearning, type DemoOffering } from "./ecosystem-state";
+import { referenceOfferings } from "./reference-offerings";
 import {
   leadershipEvidence,
   leadershipRequirements,
@@ -146,7 +147,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
     admission: "direct",
     lessons: pilotLessons.map((lesson) => lesson.title),
   };
-  const offerings = [pilot, ...ecosystemOfferings(state.networkDistribution, state.curriculum.versions)];
+  const offerings = [pilot, ...referenceOfferings(state)];
   const visible = offerings.filter((offering) =>
     [offering.title, offering.description, offering.organization, offering.site, offering.delivery]
       .join(" ")
@@ -170,7 +171,9 @@ export function LearningOperations({ state, update, go, kind, leadership = false
           {visible.map((offering) => {
             const isPilot = offering.id === pilot.id;
             const registered = !isPilot && Object.hasOwn(state.ecosystem, offering.id);
-            const registrationOpen = isPilot ? state.launch.enrollment : offering.admission === "direct" && !registered;
+            const registrationOpen = isPilot
+              ? state.launch.enrollment
+              : offering.admission === "direct" && offering.registrationOpen !== false && !registered;
             const label = registered
               ? "Enrolled"
               : isPilot

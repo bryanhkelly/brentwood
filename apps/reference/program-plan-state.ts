@@ -2,12 +2,34 @@ import { isCurriculumWithdrawn, type CurriculumSnapshot } from "../../src/refere
 import { restoreLocalDeploymentPlan, type LocalDeploymentPlan } from "./deployment-state.ts";
 
 export type ProgramCourseSource = { id: string; curriculum: CurriculumSnapshot };
+export type ProgramClassSchedule = { date: string; start: string; end: string };
 export type ProgramClassRecord = {
   courseId: string;
   curriculumVersion: number;
   classCurriculumVersion: number;
   deployment: LocalDeploymentPlan;
+  schedule?: ProgramClassSchedule;
+  published: boolean;
+  registrationOpen: boolean;
 };
+
+export function restoreProgramClassSchedule(raw: unknown): ProgramClassSchedule | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const value = raw as Partial<ProgramClassSchedule>;
+  if (
+    typeof value.date !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value.date) ||
+    !Number.isFinite(Date.parse(value.date + "T00:00:00Z")) ||
+    new Date(Date.parse(value.date + "T00:00:00Z")).toISOString().slice(0, 10) !== value.date ||
+    typeof value.start !== "string" ||
+    typeof value.end !== "string" ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.start) ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.end) ||
+    value.start >= value.end
+  )
+    return undefined;
+  return { date: value.date, start: value.start, end: value.end };
+}
 
 function restoreProgramClassRecord(
   raw: unknown,
@@ -16,6 +38,8 @@ function restoreProgramClassRecord(
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const value = raw as Partial<ProgramClassRecord>;
   const deployment = restoreLocalDeploymentPlan(value.deployment, 0);
+  const schedule = restoreProgramClassSchedule(value.schedule);
+  const published = value.published === true && !!schedule;
   if (
     typeof value.courseId !== "string" ||
     !/^(digital|course-[1-9]\d*)$/.test(value.courseId) ||
@@ -40,6 +64,9 @@ function restoreProgramClassRecord(
     curriculumVersion: value.curriculumVersion!,
     classCurriculumVersion: value.classCurriculumVersion!,
     deployment,
+    ...(schedule ? { schedule } : {}),
+    published,
+    registrationOpen: published && value.registrationOpen === true,
   };
 }
 

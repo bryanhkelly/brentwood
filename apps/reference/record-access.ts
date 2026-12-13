@@ -1,9 +1,5 @@
-import {
-  personalCredentialProjection,
-  personalLearningOfferings,
-  personalSkillEvidence,
-  ecosystemOfferings,
-} from "./ecosystem-state.ts";
+import { personalCredentialProjection, personalLearningOfferings, personalSkillEvidence } from "./ecosystem-state.ts";
+import { referenceOfferings } from "./reference-offerings.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import type { Persona } from "./persona.ts";
 import { credentialProjection, offeringCompletion, type PilotState } from "./state.ts";
@@ -37,9 +33,7 @@ export function visibleCredentialDetail(state: PilotState, persona: Persona, id:
   const student = persona === "dashboard" || persona === "family";
   const placements = state.personalLearning[persona] ?? {};
   const source = student
-    ? ecosystemOfferings(state.networkDistribution, state.curriculum.versions).find(
-        (offering) => offering.id === record.offeringId,
-      )
+    ? referenceOfferings(state).find((offering) => offering.id === record.offeringId)
     : personalLearningOfferings.find(
         (offering) => offering.id === record.offeringId && Object.hasOwn(placements, offering.id),
       );

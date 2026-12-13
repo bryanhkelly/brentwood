@@ -44,6 +44,7 @@ const fieldsAllowed = new Set([
   "time",
   "zone",
   "endDate",
+  "end",
   "year",
   "firstDay",
   "lastDay",

@@ -17,12 +17,12 @@ import {
   completeDemoLesson,
   consentAfterSchool,
   demoLessonId,
-  ecosystemOfferings,
   publicLearningSiteHref,
   demoRegistrationPath,
   enrollDemo,
   submitAcademicAdmission,
 } from "./ecosystem-state";
+import { referenceOfferings } from "./reference-offerings";
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import { publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { classPath, routes } from "./routes";
@@ -41,7 +41,7 @@ type Props = {
 };
 
 export function DemoOfferingRegistration({ id, state, update, go, guardian }: Props & { guardian?: boolean }) {
-  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const offerings = referenceOfferings(state);
   const offering = offerings.find((item) => item.id === id);
   if (!offering) return <NotFoundPage message="Offering not found." onReturn={() => go(routes.discovery.path)} />;
   const registered = Object.hasOwn(state.ecosystem, id);
@@ -55,7 +55,9 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
         ? state.academicAdmissions[id] === "submitted"
           ? "Awaiting institutional review"
           : "Admission review required"
-        : "Open";
+        : offering.registrationOpen === false
+          ? "Registration closed"
+          : "Open";
   return (
     <ClassRegistrationPage
       state={{
@@ -86,11 +88,14 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
             </Stack>
           ) : (
             <Stack>
-              {offering.admission === "direct" && (
-                <Button onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id, offerings) })}>
-                  Confirm registration
-                </Button>
-              )}
+              {offering.admission === "direct" &&
+                (offering.registrationOpen === false ? (
+                  <Notice>Registration is closed. Existing registrations are not affected.</Notice>
+                ) : (
+                  <Button onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id, offerings) })}>
+                    Confirm registration
+                  </Button>
+                ))}
               {offering.admission === "application" && !state.academicAdmissions[id] && (
                 <GuidedDecision
                   state={state}
@@ -179,7 +184,7 @@ export function DemoOfferingClass({
   learningActions,
   nextLearning,
 }: Props & { lessonId?: string; focused?: boolean; learningActions?: ReactNode; nextLearning?: ReactNode }) {
-  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const offerings = referenceOfferings(state);
   const offering = offerings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
   const [initialLesson] = useState(

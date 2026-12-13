@@ -1,6 +1,7 @@
 import { shcuParticipation } from "./organization-reporting.ts";
 import { familyStudentEvidence } from "./family-state.ts";
-import { demoOfferings, ecosystemOfferings, personalLearningOfferings } from "./ecosystem-state.ts";
+import { demoOfferings, personalLearningOfferings } from "./ecosystem-state.ts";
+import { referenceOfferings } from "./reference-offerings.ts";
 import type { Persona } from "./persona.ts";
 import { nextRoom, presenceChoices, roomLearners } from "./room-supervision.ts";
 import { routes } from "./routes.ts";
@@ -79,9 +80,7 @@ export function scopedBreakdown(
   if (persona === "adult" || persona === "olderAdult" || persona === "dashboard") {
     const personal = persona === "adult" || persona === "olderAdult";
     const placements = personal ? (state.personalLearning[persona] ?? {}) : state.ecosystem;
-    const offerings = personal
-      ? personalLearningOfferings
-      : ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+    const offerings = personal ? personalLearningOfferings : referenceOfferings(state);
     const pilot = progress(state);
     const rows = personal
       ? []

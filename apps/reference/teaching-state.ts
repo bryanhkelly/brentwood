@@ -1,7 +1,8 @@
 import { academicAssessments, academicReady, validAcademicScore } from "./academic-state.ts";
 import { assessmentTitle } from "./assessment-state.ts";
 import { assignmentSubmission } from "./assignment-state.ts";
-import { demoOfferings } from "./ecosystem-state.ts";
+import { demoOfferings, publicLearningPath } from "./ecosystem-state.ts";
+import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
 import { practiceSiteName } from "./educator-state.ts";
 import {
   educatorClassPath,
@@ -54,6 +55,18 @@ export function teachingPortfolio(state: PilotState, role: TeachingRole): Teachi
       learners: Number(Object.hasOwn(state.ecosystem, secondary.id)),
       status: state.academicRecord.released ? "Results released" : "Assigned",
     },
+    ...referenceOfferings(state)
+      .filter((offering) => offering.id.startsWith("program-"))
+      .map((offering) => ({
+        id: offering.id,
+        title: offering.title,
+        description:
+          offering.site + " · " + offering.delivery + " · Curriculum version " + String(offering.curriculumVersion),
+        path: publicLearningPath(offering.id),
+        learners: programRegistrationCount(state, offering.id),
+        status:
+          offering.registrationOpen === false ? "Published · registration closed" : "Published · registration open",
+      })),
   ];
 }
 

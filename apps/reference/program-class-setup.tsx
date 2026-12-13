@@ -29,6 +29,7 @@ import {
   type PilotState,
 } from "./state";
 import { curriculumPath, routes } from "./routes";
+import { restoreProgramClassSchedule } from "./program-plan-state";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 
 const pilotKey = "siteHome:program-setup:community";
@@ -74,6 +75,10 @@ export function ProgramClassSetup({
   const capacity =
     draft?.capacity ?? String(existingRecord?.deployment.capacity ?? state.deploymentPlan?.capacity ?? 24);
   const notes = draft?.notes ?? existingRecord?.deployment.notes ?? state.deploymentPlan?.notes ?? "";
+  const date = draft?.date ?? existingRecord?.schedule?.date ?? "2026-12-19";
+  const start = draft?.start ?? existingRecord?.schedule?.start ?? "18:00";
+  const end = draft?.end ?? existingRecord?.schedule?.end ?? "19:30";
+  const schedule = restoreProgramClassSchedule({ date, start, end });
   const minimumCapacity = planned ? 1 : enrolledPeople(state).length + siteProjection(state).held;
   const plan = restoreLocalDeploymentPlan(
     { delivery, capacity: Number(capacity), facultyId: "teacher", notes },
@@ -83,7 +88,7 @@ export function ProgramClassSetup({
   const compatible = planned
     ? delivery === preference
     : !preference || preference === "both" || preference === delivery;
-  const ready = curriculumAvailable && !!plan && compatible;
+  const ready = curriculumAvailable && !!plan && compatible && (!planned || !!schedule);
   const reviewedVersion = draft?.version === (planned ? courseId + ":" + String(version) : String(version));
   const deploymentCheck = useFormValidation([
     ...(!delivery
@@ -111,6 +116,15 @@ export function ProgramClassSetup({
             message: "Enter a whole number from " + Math.max(1, minimumCapacity) + " to 24.",
           },
         ]),
+    ...(planned && !schedule
+      ? [
+          {
+            id: "program-schedule",
+            label: "First session schedule",
+            message: "Enter a valid date and an end time after the start time.",
+          },
+        ]
+      : []),
   ]);
   const step =
     !curriculumAvailable || !reviewedVersion
@@ -124,19 +138,29 @@ export function ProgramClassSetup({
   function save(fields: Record<string, string>) {
     update({
       ...state,
-      workDrafts: writeWorkDraft(state.workDrafts, key, { courseId, delivery, capacity, notes, ...fields }),
+      workDrafts: writeWorkDraft(state.workDrafts, key, {
+        courseId,
+        delivery,
+        capacity,
+        notes,
+        date,
+        start,
+        end,
+        ...fields,
+      }),
     });
   }
   function finish() {
-    if (!ready || !plan || !reviewedVersion) return;
+    if (!ready || !plan || !reviewedVersion || (planned && !schedule)) return;
     if (planned) {
-      const next = configureProgramClass(state, planned.id, courseId, plan);
+      const next = configureProgramClass(state, planned.id, courseId, plan, schedule);
       const saved = next.programPlans.find((item) => item.id === planned.id)?.classRecord;
       if (
         !saved ||
         saved.courseId !== courseId ||
         saved.curriculumVersion !== version ||
-        JSON.stringify(saved.deployment) !== JSON.stringify(plan)
+        JSON.stringify(saved.deployment) !== JSON.stringify(plan) ||
+        JSON.stringify(saved.schedule) !== JSON.stringify(schedule)
       )
         return;
       update({ ...next, workDrafts: clearWorkDraft(next.workDrafts, key) });
@@ -257,6 +281,24 @@ export function ProgramClassSetup({
                     />
                   </Field>
                 </Grid>
+                {planned && (
+                  <Grid columns={2}>
+                    <Field label="First session date" required error={deploymentCheck.error("program-schedule")}>
+                      <Input
+                        id="program-schedule"
+                        type="date"
+                        value={date}
+                        onChange={(event) => save({ date: event.target.value })}
+                      />
+                    </Field>
+                    <Field label="First session start" required>
+                      <Input type="time" value={start} onChange={(event) => save({ start: event.target.value })} />
+                    </Field>
+                    <Field label="First session end" required>
+                      <Input type="time" value={end} onChange={(event) => save({ end: event.target.value })} />
+                    </Field>
+                  </Grid>
+                )}
                 <RecordFacts
                   items={[
                     { label: "Assigned lead instructor", value: instructorFor(state).name },
@@ -283,6 +325,7 @@ export function ProgramClassSetup({
                     value: delivery === "physical" ? "In person" : delivery === "digital" ? "Online" : "Hybrid",
                   },
                   { label: "Capacity", value: capacity },
+                  ...(planned ? [{ label: "First session", value: date + " · " + start + "–" + end }] : []),
                   { label: "Lead instructor", value: instructorFor(state).name },
                   { label: "Planning notes", value: notes || "None recorded" },
                 ]}

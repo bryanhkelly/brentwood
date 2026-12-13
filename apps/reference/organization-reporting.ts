@@ -1,6 +1,7 @@
 import { aggregateParticipantEvidence, aggregateLearningDemand } from "./participant-intelligence.ts";
 import { academicInstitutionMeasures } from "./reporting-state.ts";
-import { demoOrganizations, ecosystemOfferings } from "./ecosystem-state.ts";
+import { demoOrganizations } from "./ecosystem-state.ts";
+import { referenceOfferings } from "./reference-offerings.ts";
 import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
 
 const networkIds = ["national-denomination", "regional-jurisdiction", "local-congregation"];
@@ -26,7 +27,7 @@ export function organizationReportLinks(organizationId: string | undefined, exec
 export function organizationReport(state: PilotState, id: string) {
   const organization = demoOrganizations.find((item) => item.id === id);
   if (!organization) return undefined;
-  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const offerings = referenceOfferings(state);
   const local = offerings.find((item) => item.id === "network-local");
   const localRegistrations = Number(!!local && Object.hasOwn(state.ecosystem, local.id));
   const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
@@ -273,9 +274,7 @@ export function organizationReport(state: PilotState, id: string) {
 
 /** Only SHCU-owned offerings; placement owners represent distinct fictional identities. */
 export function shcuParticipation(state: PilotState) {
-  const owned = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
-    (item) => item.organization === "South Hayward Community University",
-  );
+  const owned = referenceOfferings(state).filter((item) => item.organization === "South Hayward Community University");
   const placements = [state.ecosystem, ...Object.values(state.personalLearning)];
   const participants = placements.filter((placement) => owned.some((item) => Object.hasOwn(placement, item.id)));
   const registrations = participants.flatMap((placement) =>

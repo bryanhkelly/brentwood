@@ -61,6 +61,7 @@ import {
   type CalendarScope,
 } from "./routes";
 import { instructorFor, type PilotState } from "./state";
+import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
 import { communityEventPath } from "./routes";
 import { serviceSlots } from "./professional-state";
@@ -68,7 +69,6 @@ import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { conferenceSlots } from "./conference-state";
 import {
-  personalLearningOfferings,
   learningRecommendationReason,
   publicLearningPath,
   toggleSavedLearning,
@@ -244,7 +244,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
   const rows: Entry[] = [];
   if (persona === "adult" || persona === "olderAdult" || persona === "teaching") {
     const placements = state.personalLearning[persona] ?? {};
-    for (const offering of personalLearningOfferings) {
+    for (const offering of personalReferenceOfferings(state)) {
       if (!offering.schedule) continue;
       const registered = Object.hasOwn(placements, offering.id);
       if (!registered && !includeDiscovery) continue;
@@ -320,6 +320,36 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
                   ? routes.classRecord.path
                   : undefined,
       })),
+      ...referenceOfferings(state).flatMap((offering): Entry[] => {
+        if (!offering.id.startsWith("program-") || !offering.schedule) return [];
+        const registered = Object.hasOwn(state.ecosystem, offering.id);
+        if (persona === "dashboard" && !registered) return [];
+        const { date, start, end } = offering.schedule;
+        return [
+          {
+            id: "learning-" + offering.id,
+            date,
+            title: offering.title,
+            timeLabel: start + "–" + end,
+            startMinute: minute(start),
+            endMinute: minute(end),
+            description: registered ? "Registered Program Class" : "Scheduled Program Class",
+            location: offering.site,
+            organizer: instructorFor(state).name,
+            sourceLabel: "Classes",
+            color: "learning",
+            activity: offering.experienceProfile === "community-workshop" ? "workshop" : "class-session",
+            destination:
+              persona === "siteHome"
+                ? routes.programs.path + "?program=" + offering.id
+                : persona === "dashboard" && registered
+                  ? classPath(offering.id)
+                  : publicLearningPath(offering.id),
+            blocksTime: persona !== "dashboard" || registered,
+            learningOfferingId: offering.id,
+          },
+        ];
+      }),
     );
   }
   if (academic) {
@@ -572,7 +602,7 @@ export function ReferenceCalendar({
   const selected = scopedEvents.find((event) => event.id === opened);
   const primaryLink = selected ? calendarDestination(selected, scope) : undefined;
   const previewOffering = selected?.learningOfferingId
-    ? personalLearningOfferings.find((offering) => offering.id === selected.learningOfferingId)
+    ? personalReferenceOfferings(state).find((offering) => offering.id === selected.learningOfferingId)
     : undefined;
   const previewEvent =
     selected?.sourceLabel === "Site events"

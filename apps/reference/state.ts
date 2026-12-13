@@ -1,6 +1,11 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
-import { restoreProgramPlans, type ProgramPlan } from "./program-plan-state.ts";
+import {
+  restoreProgramClassSchedule,
+  restoreProgramPlans,
+  type ProgramClassSchedule,
+  type ProgramPlan,
+} from "./program-plan-state.ts";
 import { restoreLocalDeploymentPlan, type LocalDeploymentPlan } from "./deployment-state.ts";
 export { restoreLocalDeploymentPlan, type LocalDeploymentPlan };
 import { restoreSchoolYear, type SchoolYearPlan } from "./school-year-state.ts";
@@ -20,6 +25,7 @@ import {
   type SavedLearning,
   type PersonalLearningState,
   ecosystemOfferings,
+  programOfferings,
   initialNetworkDistribution,
   restoreAcademicAdmissions,
   restoreAfterSchoolAdmission,
@@ -439,12 +445,20 @@ export function restoreState(raw: string | null): PilotState {
       value.networkDistribution,
       curriculum.versions.map((v) => v.id),
     );
+    const programPlans = restoreProgramPlans(value.programPlans, programCourses);
+    const launch = restoreLaunch(value.launch, website.published !== null);
+    const availableOfferings = ecosystemOfferings(
+      networkDistribution,
+      curriculum.versions,
+      programOfferings(programPlans, programCourses, launch.savedName || "Community Learning Center"),
+    );
     const ecosystem = restoreEcosystem(
       value.ecosystem,
       afterSchoolAdmission === "approved",
       academicAdmissions,
-      ecosystemOfferings(networkDistribution, curriculum.versions),
+      availableOfferings,
     );
+    const personalLearning = restorePersonalLearning(value.personalLearning, availableOfferings);
     for (const [id, status] of Object.entries(academicAdmissions)) {
       if (status === "approved" && !Object.hasOwn(ecosystem, id)) ecosystem[id] = [];
     }
@@ -452,22 +466,15 @@ export function restoreState(raw: string | null): PilotState {
       ecosystem["demo-after-school"] = [];
     return reconcileLaunchReadiness({
       ecosystem,
-      personalLearning: restorePersonalLearning(value.personalLearning),
+      personalLearning,
       savedLearning: restoreSavedLearning(value.savedLearning),
       institutionFollows: restoreInstitutionFollows(value.institutionFollows),
       learningShares: restoreLearningShares(value.learningShares),
-      participantIntelligence: restoreParticipantIntelligence(
-        value.participantIntelligence,
-        restorePersonalLearning(value.personalLearning),
-      ),
+      participantIntelligence: restoreParticipantIntelligence(value.participantIntelligence, personalLearning),
       leadershipAssessmentPassed:
         Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
       leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),
-      offeringCompletions: restoreOfferingCompletions(
-        value.offeringCompletions,
-        ecosystemOfferings(networkDistribution, curriculum.versions),
-        ecosystem,
-      ),
+      offeringCompletions: restoreOfferingCompletions(value.offeringCompletions, availableOfferings, ecosystem),
       afterSchoolAdmission,
       academicAdmissions,
       academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
@@ -499,7 +506,7 @@ export function restoreState(raw: string | null): PilotState {
       classCurriculumVersion,
       authoredCourses,
       campaigns: restoreCampaigns(value.campaigns),
-      programPlans: restoreProgramPlans(value.programPlans, programCourses),
+      programPlans,
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
@@ -536,7 +543,7 @@ export function restoreState(raw: string | null): PilotState {
       enrichmentReviewed: value.enrichmentReviewed === true,
       completed,
       website,
-      launch: restoreLaunch(value.launch, website.published !== null),
+      launch,
       notes,
       workDrafts: restoreWorkDrafts(value.workDrafts),
       intakeRecords: restoreIntakeRecords(value.intakeRecords, (key) => {
@@ -720,14 +727,24 @@ export function websiteProgramProjection(state: PilotState) {
         !offering.registered && (offering.tuition === 0 || canSimulatePayment(state.practice, offering)),
       registered: offering.registered,
     }));
-  const center = demoOfferings
+  const center = [
+    ...demoOfferings,
+    ...programOfferings(
+      state.programPlans,
+      [{ id: "digital", curriculum: state.curriculum }, ...state.authoredCourses],
+      site.site,
+    ),
+  ]
     .filter((offering) => offering.site === "Community Learning Center")
     .map((offering) => ({
       id: offering.id,
       title: offering.title,
       faculty: "Community faculty",
       detail: offering.description,
-      registrationOpen: offering.admission === "direct" && !Object.hasOwn(state.ecosystem, offering.id),
+      registrationOpen:
+        offering.admission === "direct" &&
+        offering.registrationOpen !== false &&
+        !Object.hasOwn(state.ecosystem, offering.id),
       registered: Object.hasOwn(state.ecosystem, offering.id),
     }));
   return [pilot, ...center, ...independent];
@@ -1124,6 +1141,7 @@ export function configureProgramClass(
   programId: string,
   courseId: string,
   draft: LocalDeploymentPlan,
+  schedule?: ProgramClassSchedule,
 ): PilotState {
   const planned = state.programPlans.find((item) => item.id === programId);
   const course =
@@ -1144,17 +1162,47 @@ export function configureProgramClass(
   )
     return state;
   const intendedDelivery = { "In person": "physical", Online: "digital", Hybrid: "both" }[planned.delivery];
-  if (plan.delivery !== intendedDelivery) return state;
+  if (plan.delivery !== intendedDelivery || !restoreProgramClassSchedule(schedule)) return state;
   const classRecord = {
     courseId,
     curriculumVersion: version,
     classCurriculumVersion: existing?.classCurriculumVersion ?? version,
     deployment: plan,
+    schedule: restoreProgramClassSchedule(schedule)!,
+    published: existing?.published ?? false,
+    registrationOpen: existing?.registrationOpen ?? false,
   };
   if (JSON.stringify(existing) === JSON.stringify(classRecord)) return state;
   return {
     ...state,
     programPlans: state.programPlans.map((item) => (item.id === programId ? { ...item, classRecord } : item)),
+  };
+}
+
+export function transitionProgramClass(
+  state: PilotState,
+  programId: string,
+  action: "publish" | "open-registration" | "close-registration",
+): PilotState {
+  const planned = state.programPlans.find((item) => item.id === programId);
+  const record = planned?.classRecord;
+  if (!planned || !record?.schedule) return state;
+  if (planned.admission !== "Direct registration") return state;
+  if (action === "publish" && !record.published) {
+    return {
+      ...state,
+      programPlans: state.programPlans.map((item) =>
+        item.id === programId ? { ...item, classRecord: { ...record, published: true } } : item,
+      ),
+    };
+  }
+  const registrationOpen = action === "open-registration";
+  if (action === "publish" || !record.published || record.registrationOpen === registrationOpen) return state;
+  return {
+    ...state,
+    programPlans: state.programPlans.map((item) =>
+      item.id === programId ? { ...item, classRecord: { ...record, registrationOpen } } : item,
+    ),
   };
 }
 

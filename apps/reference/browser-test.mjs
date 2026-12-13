@@ -1947,12 +1947,18 @@ try {
         await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
         await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("16");
         await page.getByRole("textbox", { name: "Local delivery notes" }).fill("Neighborhood workshop");
+        await page.getByLabel("First session end").fill("17:00");
+        await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
+        await page.getByLabel("First session end").fill("19:30");
         await page.reload();
         assert.equal(await page.getByRole("spinbutton", { name: /Local class capacity/ }).inputValue(), "16");
         assert.equal(
           await page.getByRole("textbox", { name: "Local delivery notes" }).inputValue(),
           "Neighborhood workshop",
         );
+        assert.equal(await page.getByLabel("First session date").inputValue(), "2026-12-19");
+        assert.equal(await page.getByLabel("First session start").inputValue(), "18:00");
+        assert.equal(await page.getByLabel("First session end").inputValue(), "19:30");
         await verifySurface("planned-program-class-setup");
         await page.setViewportSize({ width: 390, height: 844 });
         await verifySurface("planned-program-class-setup-mobile");
@@ -1982,6 +1988,104 @@ try {
         await page.getByText("AI & Digital Skills · Version 2", { exact: true }).waitFor();
         await page.goto(origin + "/#/catalog/setup?program=program-999");
         await page.getByRole("heading", { name: "Program not found", exact: true }).waitFor();
+
+        const switchWorkspace = async (name) => {
+          await page.getByRole("button", { name: /^Switch workspace:/ }).click();
+          await page
+            .getByRole("dialog", { name: "Switch workspace", exact: true })
+            .getByRole("button", { name })
+            .click();
+        };
+        // Configured Classes stay private until publication, even when their schedule is complete.
+        await switchWorkspace(/Danielle Mitchell/);
+        await page.waitForURL("**/#/adult");
+        await page.goto(origin + "/#/learning?section=discover");
+        await page.getByRole("heading", { name: "My Learning", exact: true, level: 1 }).waitFor();
+        assert.equal(await page.getByText("Community digital confidence", { exact: true }).count(), 0);
+
+        await switchWorkspace(/Site leader/);
+        await page.waitForURL("**/#/site-overview");
+        await page.goto(origin + "/#/programs?program=program-1");
+        await page.getByRole("button", { name: "Publish class", exact: true }).click();
+        await page.getByText("Published · registration closed", { exact: true }).waitFor();
+        await verifySurface("planned-program-published");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("planned-program-published-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(origin + "/#/community/classes/program-1");
+        await page.getByRole("heading", { name: "Community digital confidence", exact: true, level: 1 }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Registration closed", exact: true }).count(), 0);
+        await page.goto(origin + "/#/programs?program=program-1");
+        await page.getByRole("button", { name: "Open registration", exact: true }).click();
+        await page.getByText("Published · registration open", { exact: true }).waitFor();
+        await page.reload();
+        await page.getByText("Published · registration open", { exact: true }).waitFor();
+
+        // The same published record is discoverable and enrollable in an independent personal workspace.
+        await switchWorkspace(/Danielle Mitchell/);
+        await page.waitForURL("**/#/adult");
+        await page.goto(origin + "/#/learning?section=discover");
+        await page.getByRole("link", { name: "Community digital confidence", exact: true }).first().click();
+        await page.waitForURL("**/#/community/classes/program-1");
+        await page.getByRole("heading", { name: "Community digital confidence", exact: true, level: 1 }).waitFor();
+        await verifySurface("planned-program-public-details");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("planned-program-public-details-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.getByRole("button", { name: "Continue to registration", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Make learning personal", exact: true })
+          .getByRole("button", { name: "Skip and register", exact: true })
+          .click();
+        await page.waitForURL("**/#/personal-learning/classes/program-1");
+        await page.getByRole("heading", { name: "Community digital confidence", exact: true, level: 1 }).waitFor();
+        await verifySurface("planned-program-registered-class");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("planned-program-registered-class-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.reload();
+        await page.getByRole("heading", { name: "Community digital confidence", exact: true, level: 1 }).waitFor();
+        await page.goto(origin + "/#/calendar?date=2026-12-19&event=learning-program-1");
+        await page
+          .getByRole("dialog")
+          .getByText(/Community digital confidence \(Registered\)/)
+          .waitFor();
+        await page.keyboard.press("Escape");
+
+        await switchWorkspace(/Classroom instructor/);
+        await page.waitForURL("**/#/teaching");
+        await page.getByText("Community digital confidence", { exact: true }).first().waitFor();
+        await page.getByText(/Curriculum version 2/).waitFor();
+        await page.getByText("1 learner", { exact: true }).waitFor();
+        await switchWorkspace(/Site leader/);
+        await page.waitForURL("**/#/site-overview");
+        await page.goto(origin + "/#/programs?program=program-1");
+        await page.getByText("1 / 16", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Close registration", exact: true }).click();
+        await page.getByText("Published · registration closed", { exact: true }).waitFor();
+        await verifySurface("planned-program-registration-closed");
+        await page.goto(origin + "/#/classes");
+        await page
+          .getByRole("row", { name: /Community digital confidence/ })
+          .getByRole("cell", { name: "1 / 16", exact: true })
+          .waitFor();
+        await page.goto(origin + "/#/deployments");
+        await page.getByRole("link", { name: "Community digital confidence deployment", exact: true }).waitFor();
+
+        // Closing new registration does not remove or block an existing personal placement.
+        await switchWorkspace(/Danielle Mitchell/);
+        await page.waitForURL("**/#/adult");
+        await page.goto(origin + "/#/community/classes/program-1");
+        const openRegisteredClass = page.getByRole("button", { name: "Open my class", exact: true });
+        await openRegisteredClass.waitFor();
+        assert.equal(await openRegisteredClass.isDisabled(), false);
+        await openRegisteredClass.click();
+        await page.waitForURL("**/#/personal-learning/classes/program-1");
+        await page.getByRole("heading", { name: "Community digital confidence", exact: true, level: 1 }).waitFor();
+        await page.reload();
+        await page.getByRole("heading", { name: "Community digital confidence", exact: true, level: 1 }).waitFor();
+        await switchWorkspace(/Site leader/);
+        await page.waitForURL("**/#/site-overview");
         await page.goto(origin + "/#/organizations/community/sites/center?tab=operations");
 
         await page.reload();

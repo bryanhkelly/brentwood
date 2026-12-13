@@ -1,0 +1,29 @@
+import { ecosystemOfferings, personalLearningOfferings, programOfferings } from "./ecosystem-state.ts";
+import { siteProjection, type PilotState } from "./state.ts";
+
+/** Shared read projection for fixed, national and explicitly published Program Classes. */
+export function referenceOfferings(state: PilotState) {
+  const programs = programOfferings(
+    state.programPlans,
+    [{ id: "digital", curriculum: state.curriculum }, ...state.authoredCourses],
+    siteProjection(state).site,
+  );
+  return ecosystemOfferings(state.networkDistribution, state.curriculum.versions, programs);
+}
+
+/** Direct-admission Classes available to the independent adult and teacher learning workspaces. */
+export function personalReferenceOfferings(state: PilotState) {
+  const personalIds = new Set(personalLearningOfferings.map((offering) => offering.id));
+  return referenceOfferings(state).filter(
+    (offering) =>
+      offering.admission === "direct" && (personalIds.has(offering.id) || offering.id.startsWith("program-")),
+  );
+}
+
+/** Each personal workspace is a distinct fictional learner; institutional placement is tracked separately. */
+export function programRegistrationCount(state: PilotState, id: string) {
+  return (
+    Number(Object.hasOwn(state.ecosystem, id)) +
+    Object.values(state.personalLearning).filter((placements) => Object.hasOwn(placements, id)).length
+  );
+}

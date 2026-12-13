@@ -853,7 +853,7 @@ export function resolveRoute(path: string) {
   if (educatorDelivery) return { kind: "educatorDelivery", offeringId: educatorDelivery[1]! } as const;
   if (path === "/family/registration/demo-after-school")
     return { kind: "demoRegistration", offeringId: "demo-after-school", guardian: true } as const;
-  const demoRegistration = /^\/register\/(demo-[a-z-]+|network-local)$/.exec(path);
+  const demoRegistration = /^\/register\/(demo-[a-z-]+|network-local|program-[1-9]\d*)$/.exec(path);
   if (demoRegistration) return { kind: "demoRegistration", offeringId: demoRegistration[1]!, guardian: false } as const;
   const educatorRegistration = /^\/register\/(ai-business|offering-[1-9]\d*)$/.exec(path);
   if (educatorRegistration) return { kind: "educatorRegistration", offeringId: educatorRegistration[1]! } as const;
@@ -868,10 +868,10 @@ export function resolveRoute(path: string) {
   if (publicSite) return { kind: "publicLearningSite", id: publicSite[1]! } as const;
   const publicInstitution = /^\/community\/institutions\/([a-z0-9-]+)$/.exec(path);
   if (publicInstitution) return { kind: "publicInstitution", id: publicInstitution[1]! } as const;
-  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+)$/.exec(path);
+  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+|program-[1-9]\d*)$/.exec(path);
   if (publicLearning) return { kind: "publicLearning", offeringId: publicLearning[1]! } as const;
   const personalClass =
-    /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety)(?:\?(.*))?$/.exec(
+    /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety|program-[1-9]\d*)(?:\?(.*))?$/.exec(
       path,
     );
   if (personalClass)

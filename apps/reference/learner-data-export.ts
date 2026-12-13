@@ -1,13 +1,8 @@
 import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
 import { releasedGrade } from "./assignment-state.ts";
 import { practiceCurriculumVersion } from "./educator-state.ts";
-import {
-  ecosystemOfferings,
-  personalCredentialProjection,
-  personalLearningOfferings,
-  personalProgramProjection,
-  personalSkillEvidence,
-} from "./ecosystem-state.ts";
+import { personalCredentialProjection, personalProgramProjection, personalSkillEvidence } from "./ecosystem-state.ts";
+import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings.ts";
 import type { Persona } from "./persona.ts";
 import { credentialProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -24,7 +19,7 @@ export function learnerDataExport(state: PilotState) {
         title: pilotClass.title,
         completed: state.completed,
       },
-      ...ecosystemOfferings(state.networkDistribution, state.curriculum.versions)
+      ...referenceOfferings(state)
         .filter((offering) => Object.hasOwn(state.ecosystem, offering.id))
         .map((offering) => ({
           id: offering.id,
@@ -83,7 +78,7 @@ export function personalLearnerDataExport(state: PilotState, persona: Persona) {
     environment: "Fictional demonstration — not an official academic record",
     learnerId: persona,
     learningPreferences: state.participantIntelligence[persona] ?? null,
-    classes: personalLearningOfferings
+    classes: personalReferenceOfferings(state)
       .filter((offering) => Object.hasOwn(placements, offering.id))
       .map((offering) => ({
         id: offering.id,

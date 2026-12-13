@@ -1,4 +1,4 @@
-import { ecosystemOfferings } from "./ecosystem-state.ts";
+import { referenceOfferings } from "./reference-offerings.ts";
 import { currentAcademicCredit } from "./academic-state.ts";
 import { attendanceFor, enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state.ts";
 
@@ -103,9 +103,7 @@ export function currentIntelligence(
   ];
   if (kind === "funding") return funding;
   // Use only the retained national initiative population, not independent institutions or educator commerce.
-  const network = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
-    (row) => row.national,
-  );
+  const network = referenceOfferings(state).filter((row) => row.national);
   const registrations =
     enrolledPeople(state).length + network.filter((row) => Object.hasOwn(state.ecosystem, row.id)).length;
   const completions =

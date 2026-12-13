@@ -2726,7 +2726,8 @@ test("community demand is opt-in, scoped and suppressed below five topic contrib
 
 test("program planning and class records validate, persist and remain separate from the pilot", async () => {
   const { restoreProgramPlan } = await import("./program-plan-state.ts");
-  const { configureProgramClass } = await import("./state.ts");
+  const { configureProgramClass, transitionProgramClass } = await import("./state.ts");
+  const { referenceOfferings } = await import("./reference-offerings.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
     title: "Workshop",
@@ -2759,38 +2760,106 @@ test("program planning and class records validate, persist and remain separate f
   assert.equal(resolveRoute("/catalog/setup?program=unknown").kind, "catalog");
 
   const deployment = { delivery: "digital", capacity: 12, facultyId: "teacher", notes: "Evening workshop" } as const;
-  assert.equal(configureProgramClass(seed, plan.id, "digital", deployment), seed);
+  const schedule = { date: "2026-12-19", start: "18:00", end: "19:30" } as const;
+  assert.equal(configureProgramClass(seed, plan.id, "digital", deployment, schedule), seed);
   const ready = { ...seed, curriculum: publishCurriculum(seed.curriculum), programPlans: [plan] };
-  const configured = configureProgramClass(ready, plan.id, "digital", deployment);
+  const configured = configureProgramClass(ready, plan.id, "digital", deployment, schedule);
   assert.deepEqual(configured.programPlans[0]?.classRecord, {
     courseId: "digital",
     curriculumVersion: 1,
     classCurriculumVersion: 1,
     deployment,
+    schedule,
+    published: false,
+    registrationOpen: false,
   });
   assert.equal(configured.deploymentCurriculumVersion, null);
   assert.equal(configured.classCurriculumVersion, null);
   assert.equal(configured.deploymentPlan, undefined);
   assert.deepEqual(restoreState(JSON.stringify(configured)), configured);
-  assert.equal(configureProgramClass(configured, plan.id, "digital", { ...deployment, capacity: 0 }), configured);
   assert.equal(
-    configureProgramClass(configured, plan.id, "digital", { ...deployment, delivery: "physical" }),
+    configureProgramClass(configured, plan.id, "digital", { ...deployment, capacity: 0 }, schedule),
     configured,
+  );
+  assert.equal(
+    configureProgramClass(configured, plan.id, "digital", { ...deployment, delivery: "physical" }, schedule),
+    configured,
+  );
+  assert.equal(
+    configureProgramClass(configured, plan.id, "digital", deployment, { ...schedule, end: "17:00" }),
+    configured,
+  );
+  assert.equal(
+    configureProgramClass(configured, plan.id, "digital", deployment, { ...schedule, date: "2026-02-30" }),
+    configured,
+  );
+  assert.deepEqual(resolveRoute("/community/classes/program-1"), {
+    kind: "publicLearning",
+    offeringId: "program-1",
+  });
+  assert.deepEqual(resolveRoute("/register/program-1"), {
+    kind: "demoRegistration",
+    offeringId: "program-1",
+    guardian: false,
+  });
+  assert.deepEqual(resolveRoute("/personal-learning/classes/program-1"), {
+    kind: "personalLearningClass",
+    classId: "program-1",
+    lesson: undefined,
+  });
+  assert.equal(
+    referenceOfferings(configured).some((offering) => offering.id === plan.id),
+    false,
+  );
+  assert.equal(transitionProgramClass(configured, plan.id, "open-registration"), configured);
+
+  const published = transitionProgramClass(configured, plan.id, "publish");
+  assert.equal(published.programPlans[0]?.classRecord?.published, true);
+  assert.equal(published.programPlans[0]?.classRecord?.registrationOpen, false);
+  assert.deepEqual(referenceOfferings(published).find((offering) => offering.id === plan.id)?.schedule, schedule);
+  assert.equal(enrollDemo(published.ecosystem, plan.id, referenceOfferings(published)), published.ecosystem);
+  const opened = transitionProgramClass(published, plan.id, "open-registration");
+  const personalRegistered = {
+    ...opened,
+    personalLearning: {
+      ...opened.personalLearning,
+      adult: enrollDemo(opened.personalLearning.adult, plan.id, referenceOfferings(opened)),
+    },
+  };
+  assert.deepEqual(personalRegistered.personalLearning.adult[plan.id], []);
+  assert.deepEqual(restoreState(JSON.stringify(personalRegistered)).personalLearning.adult[plan.id], []);
+  const registered = {
+    ...opened,
+    ecosystem: enrollDemo(opened.ecosystem, plan.id, referenceOfferings(opened)),
+  };
+  assert.deepEqual(registered.ecosystem[plan.id], []);
+  const closed = transitionProgramClass(registered, plan.id, "close-registration");
+  assert.equal(closed.programPlans[0]?.classRecord?.registrationOpen, false);
+  assert.deepEqual(restoreState(JSON.stringify(closed)), closed);
+  assert.deepEqual(closed.ecosystem[plan.id], []);
+  assert.equal(enrollDemo(closed.ecosystem, plan.id, referenceOfferings(closed)), closed.ecosystem);
+  const closedPersonal = transitionProgramClass(personalRegistered, plan.id, "close-registration");
+  assert.deepEqual(restoreState(JSON.stringify(closedPersonal)).personalLearning.adult[plan.id], []);
+  assert.equal(
+    enrollDemo(closedPersonal.personalLearning.adult, plan.id, referenceOfferings(closedPersonal)),
+    closedPersonal.personalLearning.adult,
   );
 
   const revised = {
-    ...configured,
+    ...closed,
     curriculum: publishCurriculum({
-      ...configured.curriculum,
-      draft: configured.curriculum.draft.map((item, index) =>
+      ...closed.curriculum,
+      draft: closed.curriculum.draft.map((item, index) =>
         index === 0 ? { ...item, title: "Updated introduction" } : item,
       ),
     }),
   };
-  const updated = configureProgramClass(revised, plan.id, "digital", { ...deployment, capacity: 16 });
+  const updated = configureProgramClass(revised, plan.id, "digital", { ...deployment, capacity: 16 }, schedule);
   assert.equal(updated.programPlans[0]?.classRecord?.curriculumVersion, 2);
   assert.equal(updated.programPlans[0]?.classRecord?.classCurriculumVersion, 1);
   assert.equal(updated.programPlans[0]?.classRecord?.deployment.capacity, 16);
+  assert.equal(updated.programPlans[0]?.classRecord?.published, true);
+  assert.equal(updated.programPlans[0]?.classRecord?.registrationOpen, false);
   const missingCourse = restoreState(
     JSON.stringify({
       ...configured,

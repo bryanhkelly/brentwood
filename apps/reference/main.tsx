@@ -176,9 +176,7 @@ import {
 } from "./learning-discovery";
 import {
   demoLessonId,
-  ecosystemOfferings,
   demoRegistrationPath,
-  personalLearningOfferings,
   personalLearningPath,
   personalProgramProjection,
   personalSkillEvidence,
@@ -194,6 +192,7 @@ import {
   publicInstitutionHref,
   enrollDemo,
 } from "./ecosystem-state";
+import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, nextProfileTrail, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -1052,7 +1051,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       )
       .map((entry) => ({ ...routes[activeRole], ...entry })),
   ];
-  const demoOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const demoOfferings = referenceOfferings(state);
+  const personalOfferings = personalReferenceOfferings(state);
   const enrolledPracticeClasses = state.practice.offerings.flatMap((offering) => {
     const pinned = practiceCurriculumVersion(offering, state.educatorCurriculum, state.educatorAuthoredCourses);
     return offering.status === "published" && offering.registered && pinned ? [{ offering, pinned }] : [];
@@ -1310,7 +1310,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const route = resolveRoute(entry.path);
     const base = { id: entry.path, label: entry.label, detail: entry.detail };
     if (route.kind === "publicLearning") {
-      const offering = publicLearningOffering(route.offeringId);
+      const offering = publicLearningOffering(route.offeringId, demoOfferings);
       if (offering)
         return {
           ...base,
@@ -1635,7 +1635,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     followedInstitutionIds: institutionFollows.map((item) => item.id),
   };
   const learningGoals = learningPreferences?.goals ?? [];
-  const recommendations = personalLearningRecommendations(personalPlacements, learningGoals, discoveryPreferences);
+  const recommendations = personalLearningRecommendations(
+    personalPlacements,
+    learningGoals,
+    discoveryPreferences,
+    personalOfferings,
+  );
   const personalizedRecommendations = recommendations.filter((offering) =>
     learningRecommendationReason(offering, personalPlacements, learningGoals, discoveryPreferences),
   );
@@ -1668,10 +1673,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     goals: learningGoals,
     preferences: discoveryPreferences,
   };
-  const upcomingLearning = personalLearningOfferings
+  const upcomingLearning = personalOfferings
     .filter((offering) => offering.schedule && offering.schedule.date >= "2026-12-06")
     .sort((a, b) => a.schedule!.date.localeCompare(b.schedule!.date));
-  const personalClasses = personalLearningOfferings
+  const personalClasses = personalOfferings
     .filter((offering) => Object.hasOwn(personalPlacements, offering.id))
     .map((offering) => {
       const completed = personalPlacements[offering.id] ?? [];
@@ -2051,15 +2056,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "publicLearning") {
-    const offering = publicLearningOffering(route.offeringId);
+    const offering = publicLearningOffering(route.offeringId, demoOfferings);
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
     const registered = personal && Object.hasOwn(personalPlacements, route.offeringId);
     function registerPersonal(profile?: ParticipantProfile) {
       if (!offering) return;
       if (!registered) {
+        const placements = enrollDemo(personalPlacements, offering.id, personalOfferings);
+        if (!Object.hasOwn(placements, offering.id)) return;
         const personalLearning = {
           ...state.personalLearning,
-          [activeRole]: enrollDemo(personalPlacements, offering.id, personalLearningOfferings),
+          [activeRole]: placements,
         };
         update({
           ...state,
@@ -2077,8 +2084,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         website={state.website}
         onReturn={() => returnToVisitedPage(profileTrail.current.at(-1) ?? homeFor(activeRole))}
         registered={registered}
-        registrationUnavailable={!personal && activeRole !== "dashboard"}
-        actionLabel={registered ? "Open my class" : personal ? "Confirm free registration" : "View registration"}
+        registrationUnavailable={
+          (!personal && activeRole !== "dashboard") || (!registered && offering.registrationOpen === false)
+        }
+        actionLabel={
+          offering.registrationOpen === false && !registered
+            ? "Registration closed"
+            : registered
+              ? "Open my class"
+              : personal
+                ? "Confirm free registration"
+                : "View registration"
+        }
         onContinue={() => {
           if (personal) registerPersonal();
           else if (activeRole === "dashboard") navigate(demoRegistrationPath(offering.id));
@@ -2086,6 +2103,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         registrationAction={
           !personal && activeRole !== "dashboard" ? (
             <Notice>Registration is unavailable for this account.</Notice>
+          ) : personal && !registered && offering.registrationOpen === false ? (
+            <Notice>Registration is closed. Existing registrations are not affected.</Notice>
           ) : personal && !registered ? (
             <LearningPreferenceRegistration
               key={activeRole + offering.id}
@@ -2113,7 +2132,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <NotFoundPage message="Public offering unavailable." onReturn={() => navigate(routes.learning.path)} />
     );
   } else if (route.kind === "personalLearningClass") {
-    const offering = personalLearningOfferings.find((entry) => entry.id === route.classId);
+    const offering = personalOfferings.find((entry) => entry.id === route.classId);
     page =
       offering && Object.hasOwn(personalPlacements, offering.id) ? (
         <DemoOfferingClass
@@ -2364,7 +2383,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   {...discoveryProps}
                   offerings={[
                     ...recommendations,
-                    ...personalLearningOfferings.filter((offering) => Object.hasOwn(personalPlacements, offering.id)),
+                    ...personalOfferings.filter((offering) => Object.hasOwn(personalPlacements, offering.id)),
                   ]}
                   searchable
                 />
@@ -2386,7 +2405,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               <LearningDiscovery
                 {...discoveryProps}
                 title="Classes recommended by other learners"
-                offerings={personalLearningOfferings.filter((offering) =>
+                offerings={personalOfferings.filter((offering) =>
                   receivedLearningShares(state.learningShares ?? [], activeRole).some(
                     (share) => share.offeringId === offering.id,
                   ),
@@ -2402,7 +2421,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               <LearningDiscovery
                 {...discoveryProps}
                 title="Saved for later"
-                offerings={personalLearningOfferings.filter((item) => savedLearning.includes(item.id))}
+                offerings={personalOfferings.filter((item) => savedLearning.includes(item.id))}
                 empty="Save a class to return to it later."
               />
             ),
@@ -4134,13 +4153,15 @@ function ReferenceGate() {
       );
     }
     if (publicRoute.kind === "publicLearning" && !showSignIn) {
-      const offering = publicLearningOffering(publicRoute.offeringId);
+      const snapshot = readState();
+      const offering = publicLearningOffering(publicRoute.offeringId, referenceOfferings(snapshot));
       return offering ? (
         <PublicLearningDetails
           offering={offering}
-          website={readState().website}
+          website={snapshot.website}
           onReturn={() => returnToVisitedPage(publicTrail.current.at(-1) ?? "/")}
-          actionLabel="Sign in to register"
+          registrationUnavailable={offering.registrationOpen === false}
+          actionLabel={offering.registrationOpen === false ? "Registration closed" : "Sign in to register"}
           onContinue={() => {
             updateEmail(demoEmail("adult"));
             setShowSignIn(true);

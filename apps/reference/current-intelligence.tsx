@@ -13,7 +13,7 @@ import {
   type ReportWorkspaceVisual,
 } from "@becomuna/brentwood";
 import { currentIntelligence, type IntelligenceKind, type ReportingMeasure } from "./reporting-state";
-import { ecosystemOfferings } from "./ecosystem-state";
+import { referenceOfferings } from "./reference-offerings";
 import { enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state";
 import { routes } from "./routes";
 import { HistoricalIntelligence } from "./historical-intelligence";
@@ -56,9 +56,7 @@ export function CurrentIntelligence({
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const [group, setGroup] = useState<string | null>(null);
   const [investigation, setInvestigation] = useState<{ kind: IntelligenceKind; id: string } | null>(null);
-  const network = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
-    (row) => row.national,
-  );
+  const network = referenceOfferings(state).filter((row) => row.national);
   const cohorts = [
     {
       id: "pilot",

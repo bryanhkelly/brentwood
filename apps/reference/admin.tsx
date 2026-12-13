@@ -70,6 +70,7 @@ import {
   distributeCurriculum,
 } from "./ecosystem-state";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
+import { programRegistrationCount } from "./reference-offerings";
 import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
@@ -86,6 +87,7 @@ import {
   registerPilotApplicant,
   holdPilotSeat,
   releasePilotSeat,
+  transitionProgramClass,
   type PilotState,
 } from "./state";
 
@@ -976,7 +978,13 @@ export function AdminExperience({
                   facts: [
                     {
                       label: "Status",
-                      value: planned.classRecord ? "Configured · registration closed" : "Planning · not configured",
+                      value: planned.classRecord
+                        ? planned.classRecord.published
+                          ? planned.classRecord.registrationOpen
+                            ? "Published · registration open"
+                            : "Published · registration closed"
+                          : "Configured · registration closed"
+                        : "Planning · not configured",
                     },
                     { label: "Experience", value: programProfiles[planned.profile].label },
                     { label: "Admission", value: planned.admission },
@@ -994,6 +1002,16 @@ export function AdminExperience({
                               planned.classRecord.classCurriculumVersion,
                           },
                           { label: "Class capacity", value: String(planned.classRecord.deployment.capacity) },
+                          {
+                            label: "First session",
+                            value: planned.classRecord.schedule
+                              ? planned.classRecord.schedule.date +
+                                " · " +
+                                planned.classRecord.schedule.start +
+                                "–" +
+                                planned.classRecord.schedule.end
+                              : "Not scheduled",
+                          },
                           {
                             label: "Class delivery notes",
                             value: planned.classRecord.deployment.notes || "None recorded",
@@ -1025,9 +1043,10 @@ export function AdminExperience({
                       name: planned.title,
                       site,
                       delivery: planned.delivery,
-                      capacity: "0 / " + planned.classRecord.deployment.capacity,
-                      state: "Configured",
-                      tone: "info",
+                      capacity:
+                        programRegistrationCount(state, planned.id) + " / " + planned.classRecord.deployment.capacity,
+                      state: planned.classRecord.published ? "Published" : "Configured",
+                      tone: planned.classRecord.published ? "success" : "info",
                       editAllowed: false,
                     },
                   ]
@@ -1040,7 +1059,11 @@ export function AdminExperience({
             planned ? (
               <Notice>
                 {planned.classRecord
-                  ? "The Class uses the pinned curriculum and local delivery record below. Registration and operating authorization remain closed."
+                  ? planned.classRecord.published
+                    ? planned.classRecord.registrationOpen
+                      ? "The published Class appears in discovery and accepts direct registrations. Operating authorization remains separate."
+                      : "The published Class appears in discovery. Registration is closed; existing placements are retained."
+                    : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then explicitly open registration."
                   : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
               </Notice>
             ) : undefined
@@ -1049,7 +1072,40 @@ export function AdminExperience({
             <Inline>
               {planned ? (
                 <>
-                  <Button onClick={() => go("/catalog/setup?program=" + planned.id)}>
+                  {planned.classRecord && !planned.classRecord.published && (
+                    <Button
+                      disabled={planned.admission !== "Direct registration"}
+                      onClick={() => update(transitionProgramClass(state, planned.id, "publish"))}
+                    >
+                      Publish class
+                    </Button>
+                  )}
+                  {planned.classRecord?.published && (
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        update(
+                          transitionProgramClass(
+                            state,
+                            planned.id,
+                            planned.classRecord!.registrationOpen ? "close-registration" : "open-registration",
+                          ),
+                        )
+                      }
+                    >
+                      {planned.classRecord.registrationOpen ? "Close registration" : "Open registration"}
+                    </Button>
+                  )}
+                  {planned.classRecord && planned.admission !== "Direct registration" && (
+                    <Notice tone="attention">
+                      This setup publishes direct-registration Classes only. Use the existing guardian or institutional
+                      admission journey for this Program profile.
+                    </Notice>
+                  )}
+                  <Button
+                    variant={planned.classRecord && !planned.classRecord.published ? "outline" : undefined}
+                    onClick={() => go("/catalog/setup?program=" + planned.id)}
+                  >
                     {planned.classRecord ? "Edit class setup" : "Set up program and class"}
                   </Button>
                   <Button
@@ -1177,7 +1233,10 @@ export function AdminExperience({
                 offering: courseTitle + " · Version " + classRecord.curriculumVersion,
                 operation: site,
                 classes: "1",
-                status: { label: "Configured", tone: "info" } as const,
+                status: {
+                  label: classRecord.published ? "Published" : "Configured",
+                  tone: classRecord.published ? "success" : "info",
+                } as const,
                 openAllowed: true,
               })),
             ]),
@@ -1301,9 +1360,12 @@ export function AdminExperience({
                 name: planned.title,
                 delivery: planned.delivery,
                 sessions: String(version.items.length),
-                capacity: "0 / " + classRecord.deployment.capacity,
+                capacity: programRegistrationCount(state, planned.id) + " / " + classRecord.deployment.capacity,
                 deployment: planned.title + " deployment",
-                status: { label: "Configured", tone: "info" } as const,
+                status: {
+                  label: classRecord.published ? "Published" : "Configured",
+                  tone: classRecord.published ? "success" : "info",
+                } as const,
                 href: "#" + routes.programs.path + "?program=" + planned.id,
               })),
               ...centerOfferings.map((offering) => ({

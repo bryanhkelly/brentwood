@@ -34,11 +34,10 @@ import {
   demoOfferings,
   demoEnrollmentCount,
   demoCompletionCount,
-  ecosystemOfferings,
-  personalLearningOfferings,
   personalCredentialProjection,
   personalSkillEvidence,
 } from "./ecosystem-state";
+import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { organizationReport, organizationReportLinks, shcuParticipation } from "./organization-reporting";
 import { scopedBreakdown } from "./scoped-analytics";
 import { familyStudentEvidence } from "./family-state";
@@ -74,7 +73,8 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
   const a = attendanceFor(state, "alex");
   const roster = enrolledPeople(state);
   const site = siteProjection(state);
-  const availableOfferings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const availableOfferings = referenceOfferings(state);
+  const personalOfferings = personalReferenceOfferings(state);
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
   const recorded = pilotSessionCoverage(state, "m3")?.recorded ?? 0;
   const m = (id: string, label: string, value: number | null, definition: string, path?: string): Measure => ({
@@ -126,14 +126,14 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "classes",
             "Classes enrolled",
-            demoEnrollmentCount(placements, personalLearningOfferings),
+            demoEnrollmentCount(placements, personalOfferings),
             "Personal placements.",
             routes.learning.path,
           ),
           m(
             "completed",
             "Classes completed",
-            demoCompletionCount(placements, personalLearningOfferings),
+            demoCompletionCount(placements, personalOfferings),
             "All activities completed.",
             routes.learning.path,
           ),
