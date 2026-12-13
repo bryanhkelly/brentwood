@@ -577,89 +577,91 @@ export function CurriculumPurchase({
   }
   const name = practiceSiteName(site, siteProjection(state).site);
   return (
-    <Stack gap="none">
-      <InstitutionalPurchasingPage
-        organization
-        payer={name}
-        recipient={name}
-        amount={money(listing.price * 100)}
-        offering={listing.title}
-        release={"Version " + listing.version}
-        delivery="Site-specific instructional use; no redistribution"
-        subtitle="Order, seller payment allocation and license fulfillment are independent records. Payment processing and legal license issuance are not enabled."
-        beneficiary={site}
-        beneficiaries={[{ id: site, label: name }]}
-        state={license ? "fulfilled" : order?.status === "fulfilled" ? "fulfilled" : (order?.status ?? "review")}
-        onBeneficiaryChange={() => {}}
-        onSubmitPayment={() => update({ ...state, licensing: submitLicenseOrder(state.licensing, id, site) })}
-        onRefreshPayment={() =>
-          setPaymentCheck(
-            order?.status === "pending"
-              ? "Payment status checked: still awaiting seller allocation. Access is fulfilled after allocation."
-              : "Payment status checked: payment is allocated.",
-          )
-        }
-        onRefreshAccess={() => {
-          if (order) update({ ...state, licensing: fulfillLicenseOrder(state.licensing, order.id, site) });
-        }}
-      />
-      {order && (
-        <Panel title="Purchase and fulfillment record">
-          <Stack>
-            {paymentCheck && <Notice>{paymentCheck}</Notice>}
-            <RecordFacts
-              items={[
-                { label: "Order", value: order.id },
-                { label: "Buyer and beneficiary", value: name },
-                { label: "Pinned curriculum version", value: String(order.version) },
-                { label: "Amount", value: money(order.amountCents) },
-                {
-                  label: "Payment",
-                  value:
-                    order.status === "pending"
-                      ? "Awaiting seller allocation"
-                      : order.amountCents === 0
-                        ? "Not required"
-                        : "Allocated (simulated)",
-                },
-                { label: "License", value: order.licenseId ?? "Not fulfilled" },
-              ]}
-            />
-            {order.status === "pending" && (
-              <>
-                <Notice>
-                  Buyer refresh does not allocate money. The next action simulates the separate seller finance
-                  responsibility.
-                </Notice>
-                <Button
-                  onClick={() =>
-                    update({
-                      ...state,
-                      licensing: allocateLicensePayment(
-                        state.licensing,
-                        order.id,
-                        "seller-finance",
-                        order.amountCents,
-                        "demo-payment-" + order.id,
-                      ),
-                    })
-                  }
-                >
-                  Record simulated seller payment allocation
-                </Button>
-              </>
-            )}
-          </Stack>
-        </Panel>
-      )}
-      <Inline>
-        <Button variant="outline" onClick={() => go(curriculumListingPath(id))}>
-          Return to listing
-        </Button>
-        <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>
-          Licensed curriculum
-        </Button>
-      </Inline>
-    </Stack>
+    <InstitutionalPurchasingPage
+      organization
+      payer={name}
+      recipient={name}
+      amount={money(listing.price * 100)}
+      offering={listing.title}
+      release={"Version " + listing.version}
+      delivery="Site-specific instructional use; no redistribution"
+      subtitle="Order, seller payment allocation and license fulfillment are independent records. Payment processing and legal license issuance are not enabled."
+      beneficiary={site}
+      beneficiaries={[{ id: site, label: name }]}
+      state={license ? "fulfilled" : order?.status === "fulfilled" ? "fulfilled" : (order?.status ?? "review")}
+      onBeneficiaryChange={() => {}}
+      onSubmitPayment={() => update({ ...state, licensing: submitLicenseOrder(state.licensing, id, site) })}
+      onRefreshPayment={() =>
+        setPaymentCheck(
+          order?.status === "pending"
+            ? "Payment status checked: still awaiting seller allocation. Access is fulfilled after allocation."
+            : "Payment status checked: payment is allocated.",
+        )
+      }
+      onRefreshAccess={() => {
+        if (order) update({ ...state, licensing: fulfillLicenseOrder(state.licensing, order.id, site) });
+      }}
+      details={
+        <>
+          {order && (
+            <Panel title="Purchase and fulfillment record">
+              <Stack>
+                {paymentCheck && <Notice>{paymentCheck}</Notice>}
+                <RecordFacts
+                  items={[
+                    { label: "Order", value: order.id },
+                    { label: "Buyer and beneficiary", value: name },
+                    { label: "Pinned curriculum version", value: String(order.version) },
+                    { label: "Amount", value: money(order.amountCents) },
+                    {
+                      label: "Payment",
+                      value:
+                        order.status === "pending"
+                          ? "Awaiting seller allocation"
+                          : order.amountCents === 0
+                            ? "Not required"
+                            : "Allocated (simulated)",
+                    },
+                    { label: "License", value: order.licenseId ?? "Not fulfilled" },
+                  ]}
+                />
+                {order.status === "pending" && (
+                  <>
+                    <Notice>
+                      Buyer refresh does not allocate money. The next action simulates the separate seller finance
+                      responsibility.
+                    </Notice>
+                    <Button
+                      onClick={() =>
+                        update({
+                          ...state,
+                          licensing: allocateLicensePayment(
+                            state.licensing,
+                            order.id,
+                            "seller-finance",
+                            order.amountCents,
+                            "demo-payment-" + order.id,
+                          ),
+                        })
+                      }
+                    >
+                      Record simulated seller payment allocation
+                    </Button>
+                  </>
+                )}
+              </Stack>
+            </Panel>
+          )}
+          <Inline>
+            <Button variant="outline" onClick={() => go(curriculumListingPath(id))}>
+              Return to listing
+            </Button>
+            <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>
+              Licensed curriculum
+            </Button>
+          </Inline>
+        </>
+      }
+    />
   );
 }

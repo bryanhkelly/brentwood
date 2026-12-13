@@ -3436,8 +3436,10 @@
     },
     {
       "path": "src/routes/operations.curriculum-marketplace.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["commerce.purchasing"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["commerce.purchasing"],
+      "journey": "marketplace-licensing-and-services",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-curriculum-purchase.md"
     },
     {
       "path": "src/routes/operations.curriculum-marketplace_.imports.tsx",

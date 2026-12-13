@@ -3763,6 +3763,36 @@ try {
         assert.equal(await page.getByRole("row", { name: /Financial Wellness/ }).count(), 0);
         await page.getByRole("tab", { name: "History", exact: true }).click();
         await page.getByRole("row", { name: /Financial Wellness.*Withdrawn/ }).waitFor();
+
+        // Curriculum marketplace: an independent educator publishes and lists a version; the site buys a
+        // license, the seller allocates payment and the license is fulfilled into the site library.
+        await switchWorkspace(/Marcus Johnson/);
+        // The educator's course was published earlier in this journey for the class proposal.
+        await page.goto(origin + "/#/teaching/curriculum/ai-business-curriculum");
+        await page.getByText(/^Published version \d+$/).waitFor();
+        await page.goto(origin + "/#/teaching/practice/licensing");
+        await page.getByRole("spinbutton", { name: /Site license fee/ }).fill("120");
+        await page.getByRole("textbox", { name: /Listing description/ }).fill("Practical AI workflows for small businesses.");
+        await page.getByRole("button", { name: "Publish marketplace listing", exact: true }).click();
+        await switchWorkspace(/Site leader/);
+        await page.goto(origin + "/#/marketplace/curriculum");
+        await page.getByRole("link", { name: "AI for Small Business", exact: true }).first().click();
+        await page.getByRole("button", { name: "Acquire site license", exact: true }).click();
+        await page.getByRole("button", { name: "Review purchase", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Confirm purchase" })
+          .getByRole("button", { name: "Submit payment", exact: true })
+          .click();
+        await page.getByRole("button", { name: "Refresh payment status", exact: true }).click();
+        await page.getByText(/Payment status checked: still awaiting seller allocation/).waitFor();
+        await page.getByRole("button", { name: "Record simulated seller payment allocation", exact: true }).click();
+        await page.getByRole("button", { name: "Refresh access status", exact: true }).click();
+        await page.getByText("License active. Adoption is a separate action.", { exact: true }).waitFor();
+        await page.reload();
+        await page.getByText("License active. Adoption is a separate action.", { exact: true }).waitFor();
+        await verifySurface("curriculum-license-fulfilled");
+        await page.goto(origin + "/#/operations/curriculum/licenses");
+        await page.getByText("AI for Small Business", { exact: false }).first().waitFor();
       },
     },
     {
