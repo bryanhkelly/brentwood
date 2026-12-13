@@ -13,7 +13,7 @@ import { ReferenceAsk } from "./ask";
 import { returnToVisitedPage, useManualRouteScrollRestoration, usePageArrival } from "./page-arrival";
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
-import { recordTabPath, siteTabPath } from "./routes";
+import { recordTabPath, sitePath, siteTabPath } from "./routes";
 import {
   ReferenceEnvironmentNotice,
   useDemoSystemAnnouncements,
@@ -218,6 +218,7 @@ import {
   instructorFor,
   enrolledPeople,
   launchTeamProjection,
+  invitedStaffProjection,
   launchPreparationEvidence,
   recordLaunchPreparation,
   reconcileLaunchReadiness,
@@ -2843,7 +2844,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     )
   ) {
     const learner = enrolledPeople(state).find((person) => person.id === route.personId);
-    const staff = launchTeamProjection(state).find((person) => person.id === route.personId);
+    const invited = invitedStaffProjection(state).find((person) => person.id === route.personId);
+    const staff = launchTeamProjection(state).find((person) => person.id === route.personId) ?? invited;
     const administrator = activeRole === "siteHome" || activeRole === "registrar";
     const permitted =
       administrator || (Boolean(learner) && (activeRole === "teaching" || activeRole === "facilitation"));
@@ -2887,7 +2889,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   name: learner?.label ?? staff?.name ?? "",
                   subtitle: learner ? "Learner" : (staff?.role ?? ""),
                   headerMetadata: [
-                    { label: "Learning site", value: siteProjection(state).site },
+                    {
+                      label: "Learning site",
+                      value: invited
+                        ? practiceSiteName(invited.site, siteProjection(state).site)
+                        : siteProjection(state).site,
+                    },
+                    ...(invited ? [{ label: "Access", value: invited.status.label }] : []),
                     ...(learner?.detail ? [{ label: "Learning context", value: learner.detail }] : []),
                   ],
                   biography: staff?.responsibility,
@@ -2910,11 +2918,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       label: "Site",
                       value:
                         activeRole === "siteHome" ? (
-                          <Link variant="entity" href={"#" + routes.site.path}>
-                            {siteProjection(state).site}
+                          <Link variant="entity" href={"#" + sitePath(invited?.site ?? "center")}>
+                            {practiceSiteName(invited?.site ?? "center", siteProjection(state).site)}
                           </Link>
                         ) : (
-                          siteProjection(state).site
+                          practiceSiteName(invited?.site ?? "center", siteProjection(state).site)
                         ),
                     },
                     ...(learner

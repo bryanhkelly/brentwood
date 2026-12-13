@@ -14,3 +14,5 @@ Section 07 is organized by actual product audience and function: Learner, Guardi
 ## Current review limits
 
 CAN OS route files and navigation metadata have been inventoried; selected native Class, recorded learning, home, messages and route-navigation source were reviewed. The remaining unresolved legacy rows need semantic disposition and actual contracts before catalog acceptance. The Becomuna integration branch is a candidate, not the release baseline. Keep source evidence and actual acceptance distinct.
+
+A legacy row marked `reference-journey-implemented` names its `journey` and the dated development log that records the browser evidence. It means the retained capability works end to end in the reference application and was compared with the pinned CAN OS route; it is not page acceptance, which stays `not-verified` until independent review.

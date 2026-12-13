@@ -545,6 +545,11 @@ export const onboardingPaths = {
   staffReview: "/operations/onboarding/staff",
 } as const;
 
+/** Organization site records. The Community Learning Center keeps its established path. */
+export function sitePath(id: "center" | "east-bay") {
+  return id === "center" ? routes.site.path : "/organizations/community/sites/east-bay";
+}
+
 export function siteTabPath(tab: (typeof siteTabs)[number] = "operations") {
   return tab === "overview" ? routes.site.path : routes.site.path + "?tab=" + tab;
 }
@@ -911,6 +916,12 @@ export function resolveRoute(path: string) {
     );
   if (demoOrganization) return { kind: "organization", recordId: demoOrganization[1]! } as const;
   if (path === routes.people.path) return { kind: "people" } as const;
+  if (recordPath === sitePath("east-bay"))
+    return {
+      kind: "site",
+      recordId: "east-bay",
+      ...recordTab(recordQuery, ["overview", "programs", "staff"]),
+    } as const;
   if (recordPath === routes.site.path) {
     const tab = new URLSearchParams(recordQuery).get("tab");
     if (tab === null) return { kind: "site" } as const;

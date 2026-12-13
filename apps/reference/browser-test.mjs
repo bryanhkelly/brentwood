@@ -1626,6 +1626,75 @@ try {
             await page.getByRole("main").getByRole("region", { name: "Activity feed" }).waitFor();
           await verifySurface(name);
         }
+        // The organization's site directory lists every shared site record with its status, and the partner
+        // site opens its own record without leaving it when switching tabs.
+        await page.goto(origin + "/#/organizations/community?tab=sites");
+        const sites = page.getByRole("table", { name: "Sites" });
+        await sites.getByRole("row", { name: /Community Learning Center.*Launching/ }).waitFor();
+        await sites.getByRole("link", { name: "East Bay Learning Center", exact: true }).click();
+        await page.getByRole("heading", { name: "East Bay Learning Center", exact: true, level: 1 }).waitFor();
+        await page.getByRole("tab", { name: "Programs", exact: true }).click();
+        await page.getByText("No programs found", { exact: true }).waitFor();
+        assert.match(page.url(), /\/sites\/east-bay\?tab=programs$/);
+        await page.reload();
+        await page.getByText("No programs found", { exact: true }).waitFor();
+        await page.getByRole("tab", { name: "Overview", exact: true }).click();
+        await page.getByText("Independent educator affiliation", { exact: true }).waitFor();
+        await verifySurface("partner-site");
+
+        // Staff recruitment: invite, validate, accept, activate and deactivate a site role. Active staff
+        // appear on the host site's Staff tab and in the person record; inactive access is retained, not shown.
+        await page.goto(origin + "/#/organizations/community/people");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        const invite = page.getByRole("dialog", { name: "Invite staff" });
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        await invite.getByText("Enter the staff member's name.", { exact: true }).waitFor();
+        await invite.getByText("Enter an email address such as name@example.org.", { exact: true }).waitFor();
+        await invite.getByRole("textbox", { name: "Full name" }).fill("Priya Raman");
+        await invite.getByRole("textbox", { name: "Email address" }).fill("priya.raman@example.org");
+        await invite.getByRole("combobox", { name: "Role" }).selectOption("Registrar");
+        await invite.getByRole("combobox", { name: "Site" }).selectOption("east-bay");
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        const people = page.getByRole("table", { name: "People" });
+        await people
+          .getByRole("row", { name: /Priya Raman.*Registrar.*East Bay Learning Center.*Invitation sent/ })
+          .waitFor();
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        await invite.getByRole("textbox", { name: "Full name" }).fill("Priya Raman");
+        await invite.getByRole("textbox", { name: "Email address" }).fill("PRIYA.RAMAN@example.org");
+        await invite.getByRole("combobox", { name: "Site" }).selectOption("east-bay");
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        await invite
+          .getByText("This person already has an invitation or access at this site.", { exact: true })
+          .waitFor();
+        await invite.getByRole("button", { name: "Cancel", exact: true }).click();
+        const staffAction = async (label) => {
+          await page.getByRole("button", { name: "Actions for Priya Raman", exact: true }).click();
+          await page.getByRole("menuitem", { name: label, exact: true }).click();
+        };
+        await staffAction("Record invitation acceptance");
+        await people.getByRole("row", { name: /Priya Raman.*Accepted · awaiting activation/ }).waitFor();
+        await page.goto(origin + "/#/organizations/community/sites/east-bay?tab=staff");
+        assert.equal(await page.getByRole("link", { name: "Priya Raman", exact: true }).count(), 0);
+        await page.goto(origin + "/#/organizations/community/people");
+        await staffAction("Activate site access");
+        await people.getByRole("row", { name: /Priya Raman.*Active/ }).waitFor();
+        await page.reload();
+        await people.getByRole("row", { name: /Priya Raman.*Active/ }).waitFor();
+        await page.goto(origin + "/#/organizations/community/sites/east-bay?tab=staff");
+        await page.getByRole("link", { name: "Priya Raman", exact: true }).click();
+        await page.getByRole("heading", { name: "Priya Raman", exact: true, level: 1 }).waitFor();
+        await page.getByRole("link", { name: "East Bay Learning Center", exact: true }).waitFor();
+        assert.equal(await page.getByText("Community Learning Center", { exact: true }).count(), 0);
+        await verifySurface("invited-staff-profile");
+        await page.goto(origin + "/#/organizations/community/people");
+        await staffAction("Deactivate site access");
+        await people.getByRole("row", { name: /Priya Raman.*Access inactive/ }).waitFor();
+        await page.goto(origin + "/#/organizations/community/sites/east-bay?tab=staff");
+        assert.equal(await page.getByRole("link", { name: "Priya Raman", exact: true }).count(), 0);
+        await page.goto(origin + "/#/organizations/community/people");
+        await staffAction("Reactivate site access");
+        await people.getByRole("row", { name: /Priya Raman.*Active/ }).waitFor();
       },
     },
     {
@@ -2010,7 +2079,9 @@ try {
         await page.getByText("Published · registration closed", { exact: true }).waitFor();
         await page
           .getByRole("status")
-          .filter({ hasText: "Class published. Updated discovery, deployment, calendar, facilitation and intelligence." })
+          .filter({
+            hasText: "Class published. Updated discovery, deployment, calendar, facilitation and intelligence.",
+          })
           .waitFor();
         await verifySurface("planned-program-published");
         await page.setViewportSize({ width: 390, height: 844 });
@@ -2024,6 +2095,12 @@ try {
         await page.getByText("Published · registration open", { exact: true }).waitFor();
         await page.reload();
         await page.getByText("Published · registration open", { exact: true }).waitFor();
+        // The site record lists the configured Program with its live registration state.
+        await page.goto(origin + "/#/organizations/community/sites/center?tab=programs");
+        await page
+          .getByRole("table", { name: "Programs" })
+          .getByRole("row", { name: /Community digital confidence.*Registration open/ })
+          .waitFor();
 
         // The same published record is discoverable and enrollable in an independent personal workspace.
         await switchWorkspace(/Danielle Mitchell/);
@@ -2994,7 +3071,9 @@ try {
         // The interaction contract reports the applied command and the workspaces it changed.
         await page
           .getByRole("status")
-          .filter({ hasText: "Local registration opened. Updated discovery, registration, registrar and intelligence." })
+          .filter({
+            hasText: "Local registration opened. Updated discovery, registration, registrar and intelligence.",
+          })
           .waitFor();
         await page.reload();
         await page.getByRole("button", { name: "Close local registration", exact: true }).waitFor();

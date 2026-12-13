@@ -2874,13 +2874,17 @@
     },
     {
       "path": "src/routes/admin_.invite.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.people"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.people"],
+      "journey": "staff-recruitment-and-onboarding",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-staff-invitations.md"
     },
     {
       "path": "src/routes/admin_.people.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.people"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.people"],
+      "journey": "staff-recruitment-and-onboarding",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-staff-invitations.md"
     },
     {
       "path": "src/routes/admissions.capacity.tsx",
@@ -3656,8 +3660,10 @@
     },
     {
       "path": "src/routes/sites.$siteId.profile.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.organization", "administration.site-profile"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.organization", "administration.site-profile"],
+      "journey": "institution-and-site-launch",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-site-directory.md"
     },
     {
       "path": "src/routes/sites.$siteId.publish.tsx",
@@ -3671,8 +3677,10 @@
     },
     {
       "path": "src/routes/sites.index.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.organizations"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.organizations"],
+      "journey": "institution-and-site-launch",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-site-directory.md"
     },
     {
       "path": "src/routes/staff.attendance.tsx",

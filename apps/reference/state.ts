@@ -1,5 +1,6 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
+import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
 import {
   restoreProgramClassSchedule,
   restoreProgramPlans,
@@ -194,6 +195,7 @@ export type PilotState = {
   classCurriculumVersion: number | null;
   campaigns: CampaignRecord[];
   programPlans: ProgramPlan[];
+  staffInvitations: StaffInvitation[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
   classroom: ClassroomProjection;
@@ -336,6 +338,7 @@ export function initialState(): PilotState {
     classCurriculumVersion: null,
     campaigns: [],
     programPlans: [],
+    staffInvitations: [],
     outreachPlans: [],
     outreachHandoff: null,
     classroom: initialClassroom,
@@ -518,6 +521,7 @@ export function restoreState(raw: string | null): PilotState {
       authoredCourses,
       campaigns: restoreCampaigns(value.campaigns),
       programPlans,
+      staffInvitations: restoreStaffInvitations(value.staffInvitations),
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
@@ -771,6 +775,21 @@ export function launchTeamProjection(state: PilotState) {
       role: role.label,
       responsibility: role.responsibility,
     }));
+}
+
+/** Invited and onboarded site staff, for directories, site records and person records. */
+export function invitedStaffProjection(state: Pick<PilotState, "staffInvitations">) {
+  return state.staffInvitations.map((item) => ({
+    id: item.id,
+    name: item.name,
+    role: item.role,
+    site: item.site,
+    email: item.email,
+    responsibility: item.role + " · " + staffStatusLabel(item.status).label,
+    status: staffStatusLabel(item.status),
+    active: item.status === "active",
+    invitation: item,
+  }));
 }
 
 export function siteProjection(state: PilotState) {

@@ -40,6 +40,8 @@ export function validate(catalog, state, exists = () => true) {
   if (legacy.size !== catalog.legacyRoutes.length) errors.push("Duplicate legacy route");
   for (const row of catalog.legacyRoutes) {
     if (!row.disposition) errors.push("Missing legacy disposition: " + row.path);
+    if (row.disposition === "reference-journey-implemented" && (!row.journey || !row.evidence || !exists(row.evidence)))
+      errors.push("Journey disposition needs a journey and existing evidence: " + row.path);
     for (const id of row.pageIds) {
       const page = catalog.pages.find((item) => item.id === id);
       if (!page || !page.legacySources.includes(row.path))

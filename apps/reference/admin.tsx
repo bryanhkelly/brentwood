@@ -11,6 +11,7 @@ import {
   SavedViewPicker,
   Drawer,
   Field,
+  useFormValidation,
   Select,
   Inline,
   ClassAdministrationPage,
@@ -59,6 +60,7 @@ import {
   personRecordPath,
   recordTabPath,
   routes,
+  sitePath,
   siteTabPath,
   siteTabs,
 } from "./routes";
@@ -79,13 +81,21 @@ import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
-import { practiceSiteName } from "./educator-state";
+import { practiceSiteName, practiceSites } from "./educator-state";
+import {
+  inviteStaff,
+  staffInvitationErrors,
+  staffInvitationRoles,
+  transitionStaff,
+  type StaffInvitationDraft,
+} from "./staff-state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
 import {
   applicant,
   enrolledPeople,
   instructorFor,
   launchTeamProjection,
+  invitedStaffProjection,
   launchPreparationEvidence,
   siteProjection,
   type PilotState,
@@ -142,6 +152,14 @@ export function AdminExperience({
   onPeopleConfigurationChange?: (value: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  const emptyStaffDraft: StaffInvitationDraft = { name: "", email: "", role: "Instructor", site: "center" };
+  const [staffInviteOpen, setStaffInviteOpen] = useState(false);
+  const [staffDraft, setStaffDraft] = useState<StaffInvitationDraft>(emptyStaffDraft);
+  const staffErrors = staffInvitationErrors(state.staffInvitations, staffDraft);
+  const staffCheck = useFormValidation([
+    ...(staffErrors.name ? [{ id: "staff-invite-name", label: "Full name", message: staffErrors.name }] : []),
+    ...(staffErrors.email ? [{ id: "staff-invite-email", label: "Email address", message: staffErrors.email }] : []),
+  ]);
   const [operationFeedback, setOperationFeedback] = useState<{
     operation: string;
     tone: "success" | "danger" | "info";
@@ -497,7 +515,9 @@ export function AdminExperience({
   const tabProps = {
     selectedTab: tab,
     onTabChange: (next: string) => {
-      if (kind === "site") {
+      if (kind === "site" && recordId === "east-bay") {
+        if (recordPath) go(recordTabPath(recordPath, next));
+      } else if (kind === "site") {
         const selected = siteTabs.find((item) => item === next);
         if (selected) go(siteTabPath(selected));
       } else if (recordPath && ["organization", "program", "deployment", "classRecord"].includes(kind)) {
@@ -792,10 +812,20 @@ export function AdminExperience({
                     href: "#" + routes.site.path,
                     kind: "Learning center",
                     timezone: state.settings.timezone,
+                    status: opened ? { label: "Open", tone: "success" } : { label: "Launching", tone: "attention" },
+                    openAllowed: true,
+                  },
+                  {
+                    id: "east-bay",
+                    name: practiceSiteName("east-bay", site),
+                    href: "#" + sitePath("east-bay"),
+                    kind: "Partner learning center",
+                    timezone: state.settings.timezone,
+                    status: active,
                     openAllowed: true,
                   },
                 ],
-                onOpen: to("site"),
+                onOpen: (id) => go(sitePath(id === "east-bay" ? "east-bay" : "center")),
               },
             },
           }}
@@ -824,7 +854,18 @@ export function AdminExperience({
           title="People"
           actions={
             <Inline>
-              <Button onClick={to("faculty")}>Manage faculty</Button>
+              <Button
+                onClick={() => {
+                  setStaffDraft(emptyStaffDraft);
+                  staffCheck.reset();
+                  setStaffInviteOpen(true);
+                }}
+              >
+                Invite staff
+              </Button>
+              <Button variant="outline" onClick={to("faculty")}>
+                Manage faculty
+              </Button>
               <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>
                 Review staff onboarding
               </Button>
@@ -840,6 +881,14 @@ export function AdminExperience({
               [
                 { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
                 ...launchTeamProjection(state).map((person) => ({ ...person, scope: site, status: active })),
+                ...invitedStaffProjection(state).map((person) => ({
+                  id: person.id,
+                  name: person.name,
+                  role: person.role,
+                  scope: practiceSiteName(person.site, site),
+                  scopePath: sitePath(person.site),
+                  status: person.status,
+                })),
                 ...(state.practice.affiliations.center === "none"
                   ? []
                   : [
@@ -863,7 +912,7 @@ export function AdminExperience({
                   ...person,
                   photoSrc: demoPortrait(person.id),
                   profileHref: "#" + personRecordPath(person.id),
-                  scopeHref: "#" + routes.site.path,
+                  scopeHref: "#" + ("scopePath" in person && person.scopePath ? person.scopePath : routes.site.path),
                 }))
                 .filter(
                   (person) =>
@@ -882,12 +931,179 @@ export function AdminExperience({
                 allowed: (row) => Boolean(row.profileHref),
                 onClick: (row) => go(personRecordPath(row.id)),
               },
+              ...(
+                [
+                  ["accept", "Record invitation acceptance", "invited", "accepted"],
+                  ["activate", "Activate site access", "accepted", "active"],
+                  ["deactivate", "Deactivate site access", "active", "inactive"],
+                  ["reactivate", "Reactivate site access", "inactive", "active"],
+                ] as const
+              ).map(([id, label, from, to]) => ({
+                id,
+                label,
+                allowed: (row: { id: string }) =>
+                  state.staffInvitations.some((item) => item.id === row.id && item.status === from),
+                onClick: (row: { id: string }) =>
+                  update({ ...state, staffInvitations: transitionStaff(state.staffInvitations, row.id, to) }),
+              })),
             ],
           }}
-          overlays={directoryOverlays}
+          overlays={
+            <>
+              {directoryOverlays}
+              <ActionDialog
+                open={staffInviteOpen}
+                title="Invite staff"
+                description="Invite a person to a site role. Access stays inactive until they accept and a site leader activates it. No email is sent in this reference environment."
+                confirmLabel="Send invitation"
+                onClose={() => setStaffInviteOpen(false)}
+                onConfirm={() => {
+                  if (!staffCheck.check()) return;
+                  update({ ...state, staffInvitations: inviteStaff(state.staffInvitations, staffDraft) });
+                  setStaffInviteOpen(false);
+                }}
+              >
+                <Stack>
+                  <Field label="Full name" description="Required." error={staffCheck.error("staff-invite-name")}>
+                    <Input
+                      id="staff-invite-name"
+                      value={staffDraft.name}
+                      maxLength={80}
+                      autoComplete="off"
+                      onChange={(event) => setStaffDraft({ ...staffDraft, name: event.target.value })}
+                    />
+                  </Field>
+                  <Field
+                    label="Email address"
+                    description="Required. The invitation is recorded only; no email is sent."
+                    error={staffCheck.error("staff-invite-email")}
+                  >
+                    <Input
+                      id="staff-invite-email"
+                      type="email"
+                      value={staffDraft.email}
+                      autoComplete="off"
+                      onChange={(event) => setStaffDraft({ ...staffDraft, email: event.target.value })}
+                    />
+                  </Field>
+                  <Field label="Role">
+                    <Select
+                      value={staffDraft.role}
+                      onChange={(event) =>
+                        setStaffDraft({
+                          ...staffDraft,
+                          role: staffInvitationRoles.find((role) => role === event.target.value) ?? staffDraft.role,
+                        })
+                      }
+                    >
+                      {staffInvitationRoles.map((role) => (
+                        <option key={role} value={role}>
+                          {role}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="Site">
+                    <Select
+                      value={staffDraft.site}
+                      onChange={(event) =>
+                        setStaffDraft({
+                          ...staffDraft,
+                          site: event.target.value === "east-bay" ? "east-bay" : "center",
+                        })
+                      }
+                    >
+                      {practiceSites.map((id) => (
+                        <option key={id} value={id}>
+                          {practiceSiteName(id, site)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </Stack>
+              </ActionDialog>
+            </>
+          }
         />
       );
     case "site":
+      if (recordId === "east-bay") {
+        const eastBay = practiceSiteName("east-bay", site);
+        const affiliation = state.practice.affiliations["east-bay"];
+        const hosted = state.practice.offerings.filter((item) => item.site === "east-bay");
+        const licenses = state.licensing.licenses.filter((item) => item.site === "east-bay");
+        return (
+          <SiteProfilePage
+            {...tabProps}
+            state={{
+              kind: "ready",
+              record: {
+                name: eastBay,
+                imageSrc: exampleSiteArtwork,
+                subtitle: organization,
+                status: active,
+                facts: [
+                  { label: "Site type", value: "Partner learning center" },
+                  { label: "Time zone", value: state.settings.timezone },
+                  {
+                    label: "Independent educator affiliation",
+                    value: affiliation === "active" ? "Active" : affiliation === "invited" ? "Invited" : "None",
+                  },
+                  { label: "Curriculum licenses", value: String(licenses.length) },
+                ],
+                programs: {
+                  rows: hosted.map((item) => ({
+                    id: item.id,
+                    name: item.title,
+                    audience: "Independent educator class",
+                    enrollment:
+                      Number(item.registered) +
+                      " / " +
+                      item.capacity +
+                      " · " +
+                      (item.status === "published"
+                        ? "Published"
+                        : item.status === "approved"
+                          ? "Approved"
+                          : "Submitted"),
+                  })),
+                },
+                staff: {
+                  rows: [
+                    ...(affiliation === "active"
+                      ? [
+                          {
+                            id: "independent-educator",
+                            name: state.educatorPublicProfile.displayName,
+                            role: "Independent faculty",
+                            href: "#" + personRecordPath("independent-educator"),
+                            openAllowed: true,
+                          },
+                        ]
+                      : []),
+                    ...invitedStaffProjection(state)
+                      .filter((person) => person.site === "east-bay" && person.active)
+                      .map((person) => ({
+                        id: person.id,
+                        name: person.name,
+                        role: person.role,
+                        href: "#" + personRecordPath(person.id),
+                        openAllowed: true,
+                      })),
+                  ],
+                  onOpen: (id) => go(personRecordPath(id)),
+                },
+              },
+            }}
+            breadcrumbs={<Link href={"#" + routes.organization.path}>{organization}</Link>}
+            actions={
+              <Button asChild variant="outline">
+                <Link href={"#" + routes.siteAgreements.path}>Faculty agreements</Link>
+              </Button>
+            }
+          />
+        );
+      }
       return (
         <SiteProfilePage
           {...tabProps}
@@ -977,8 +1193,26 @@ export function AdminExperience({
                     enrollment: capacity,
                     openAllowed: true,
                   },
+                  ...state.programPlans.map((planned) => ({
+                    id: planned.id,
+                    name: planned.title,
+                    href: "#" + routes.programs.path + "?program=" + planned.id,
+                    audience: planned.audience,
+                    enrollment: planned.classRecord
+                      ? programRegistrationCount(state, planned.id) +
+                        " / " +
+                        planned.classRecord.deployment.capacity +
+                        " · " +
+                        (planned.classRecord.published
+                          ? planned.classRecord.registrationOpen
+                            ? "Registration open"
+                            : "Published"
+                          : "Configured")
+                      : "Planning",
+                    openAllowed: true,
+                  })),
                 ],
-                onOpen: to("program"),
+                onOpen: (id) => go(id === "digital" ? routes.program.path : routes.programs.path + "?program=" + id),
               },
               spaces: {
                 rows: launchRooms(state.launch).map((room) => ({
@@ -1002,6 +1236,15 @@ export function AdminExperience({
                     href: "#" + personRecordPath(person.id),
                     openAllowed: true,
                   })),
+                  ...invitedStaffProjection(state)
+                    .filter((person) => person.site === "center" && person.active)
+                    .map((person) => ({
+                      id: person.id,
+                      name: person.name,
+                      role: person.role,
+                      href: "#" + personRecordPath(person.id),
+                      openAllowed: true,
+                    })),
                   ...(state.practice.affiliations.center === "active"
                     ? [
                         {
