@@ -1918,7 +1918,22 @@ try {
         await page.getByRole("heading", { name: "Workplace communication", exact: true }).waitFor();
         await page.reload();
         await page.getByRole("heading", { name: "Workplace communication", exact: true }).waitFor();
+        // A new course cannot be approved or published until each section has learner-facing content.
+        await page
+          .getByText("Add learning content to “Introduction” before approving this draft.", { exact: true })
+          .waitFor();
+        await assertHeld(page.getByRole("button", { name: "Approve saved draft" }));
+        await assertHeld(page.getByRole("button", { name: "Publish saved curriculum" }));
+        await page.getByRole("textbox", { name: "Learning content" }).fill("Practice a clear, respectful request.");
+        await page.getByRole("button", { name: "Save draft" }).click();
+        await page.getByRole("button", { name: "Approve saved draft" }).click();
+        await page.getByRole("button", { name: "Publish saved curriculum" }).click();
+        await page.getByText("Published version 1", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
+        await page
+          .getByRole("table", { name: "Curriculum library" })
+          .getByRole("row", { name: /Workplace communication.*Version 1/ })
+          .waitFor();
         await verifySurface("curriculum-library");
         await page.goto(origin + "/#/account/profile/professional");
         await page.getByRole("button", { name: "Edit profile" }).click();
@@ -2011,6 +2026,11 @@ try {
         await page.waitForURL("**/#/catalog/setup?program=program-1");
         await page.getByRole("combobox", { name: "Curriculum source", exact: true }).waitFor();
         await page.getByText("Published curriculum to adopt", { exact: true }).waitFor();
+        // The newly published course is an available Program curriculum source.
+        const newCourse = page
+          .getByRole("combobox", { name: "Curriculum source", exact: true })
+          .getByRole("option", { name: "Workplace communication", exact: true });
+        assert.equal(await newCourse.isDisabled(), false);
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("0");
         await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));

@@ -1710,6 +1710,28 @@ test("conference replacement, private preparation and actual outcome persist sep
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, conferences: completed })).conferences, completed);
 });
 
+test("a new course cannot be approved or published until every section has learner content", async () => {
+  const { createAuthoredCourse, curriculumApprovalBlocker, publishReviewedCurriculum, reviewCurriculum } =
+    await import("../../src/reference/fixtures/curriculum-state.ts");
+  const course = createAuthoredCourse([], {
+    code: "WORK-101",
+    title: "Workplace communication",
+    subject: "Workforce",
+  })!;
+  const empty = course.curriculum;
+  assert.equal(
+    curriculumApprovalBlocker(empty.draft),
+    "Add learning content to “Introduction” before approving this draft.",
+  );
+  assert.equal(reviewCurriculum(empty, "approved"), empty);
+  assert.equal(reviewCurriculum(empty, "rejected").review?.decision, "rejected");
+  const legacyApproved = { ...empty, review: { decision: "approved" as const, items: empty.draft } };
+  assert.equal(publishReviewedCurriculum(legacyApproved), legacyApproved);
+  const written = { ...empty, draft: empty.draft.map((item) => ({ ...item, body: "Practice a clear request." })) };
+  assert.equal(curriculumApprovalBlocker(written.draft), undefined);
+  assert.equal(publishReviewedCurriculum(reviewCurriculum(written, "approved")).published, 1);
+});
+
 test("curriculum review applies to exact saved content and withdrawal preserves historical versions", async () => {
   const {
     curriculumReviewDecision,

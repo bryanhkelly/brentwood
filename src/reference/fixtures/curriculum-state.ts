@@ -49,8 +49,16 @@ export function validCurriculum(items: readonly CurriculumContent[]) {
   );
 }
 
+/** Saved drafts may be incomplete; approval requires learner-facing content in every section. */
+export function curriculumApprovalBlocker(items: readonly CurriculumContent[]): string | undefined {
+  if (!validCurriculum(items)) return "Complete every section title and assessment before review.";
+  const empty = items.find((item) => !item.body.trim());
+  return empty ? "Add learning content to “" + empty.title.trim() + "” before approving this draft." : undefined;
+}
+
 export function reviewCurriculum(state: CurriculumSnapshot, decision: "approved" | "rejected"): CurriculumSnapshot {
   if (!validCurriculum(state.draft)) return state;
+  if (decision === "approved" && curriculumApprovalBlocker(state.draft)) return state;
   return { ...state, review: { decision, items: state.draft.map((item) => ({ ...item })) } };
 }
 
@@ -86,7 +94,7 @@ export function publishCurriculum(state: CurriculumSnapshot): CurriculumSnapshot
 }
 
 export function publishReviewedCurriculum(state: CurriculumSnapshot): CurriculumSnapshot {
-  if (curriculumReviewDecision(state) !== "approved") return state;
+  if (curriculumReviewDecision(state) !== "approved" || curriculumApprovalBlocker(state.draft)) return state;
   return publishCurriculum(state);
 }
 

@@ -6,12 +6,15 @@ import {
   Field,
   Inline,
   Input,
+  Notice,
+  Stack,
   StatusBadge,
   type CurriculumContent,
 } from "../../index";
 import {
   initialCurriculumSnapshot,
   invalidCurriculumPoints,
+  curriculumApprovalBlocker,
   curriculumReviewDecision,
   publishReviewedCurriculum,
   reviewCurriculum,
@@ -122,71 +125,80 @@ export function Editor({
         setFocusField("title");
       }}
       publication={
-        <Inline>
-          {current.published !== null && (
-            <StatusBadge tone="success">Published version {current.published}</StatusBadge>
+        <Stack>
+          {!alreadyPublished && !dirty && curriculumApprovalBlocker(current.draft) && (
+            <Notice tone="attention">{curriculumApprovalBlocker(current.draft)}</Notice>
           )}
-          {decision && !alreadyPublished && (
-            <StatusBadge tone={decision === "approved" ? "success" : "attention"}>
-              {decision === "approved" ? "Review approved" : "Review rejected"}
-            </StatusBadge>
-          )}
-          {current.published === null && !!current.withdrawals?.length && (
-            <StatusBadge tone="attention">Withdrawn from new adoption</StatusBadge>
-          )}
-          <Button
-            variant="outline"
-            disabled={dirty || alreadyPublished || decision === "approved"}
-            onClick={() => persist(reviewCurriculum(current, "approved"))}
-          >
-            Approve saved draft
-          </Button>
-          <Button
-            variant="outline"
-            disabled={dirty || alreadyPublished || decision === "rejected"}
-            onClick={() => persist(reviewCurriculum(current, "rejected"))}
-          >
-            Reject saved draft
-          </Button>
-          <Button
-            disabled={dirty || alreadyPublished || decision !== "approved"}
-            onClick={() => persist(publishReviewedCurriculum(current))}
-          >
-            Publish saved curriculum
-          </Button>
-          {current.published !== null && (
+          <Inline>
+            {current.published !== null && (
+              <StatusBadge tone="success">Published version {current.published}</StatusBadge>
+            )}
+            {decision && !alreadyPublished && (
+              <StatusBadge tone={decision === "approved" ? "success" : "attention"}>
+                {decision === "approved" ? "Review approved" : "Review rejected"}
+              </StatusBadge>
+            )}
+            {current.published === null && !!current.withdrawals?.length && (
+              <StatusBadge tone="attention">Withdrawn from new adoption</StatusBadge>
+            )}
             <Button
               variant="outline"
-              onClick={() => {
-                setWithdrawalReason("");
-                setWithdrawing(true);
+              disabled={
+                dirty || alreadyPublished || decision === "approved" || !!curriculumApprovalBlocker(current.draft)
+              }
+              onClick={() => persist(reviewCurriculum(current, "approved"))}
+            >
+              Approve saved draft
+            </Button>
+            <Button
+              variant="outline"
+              disabled={dirty || alreadyPublished || decision === "rejected"}
+              onClick={() => persist(reviewCurriculum(current, "rejected"))}
+            >
+              Reject saved draft
+            </Button>
+            <Button
+              disabled={
+                dirty || alreadyPublished || decision !== "approved" || !!curriculumApprovalBlocker(current.draft)
+              }
+              onClick={() => persist(publishReviewedCurriculum(current))}
+            >
+              Publish saved curriculum
+            </Button>
+            {current.published !== null && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setWithdrawalReason("");
+                  setWithdrawing(true);
+                }}
+              >
+                Withdraw version
+              </Button>
+            )}
+            <ActionDialog
+              open={withdrawing}
+              onClose={() => setWithdrawing(false)}
+              title="Withdraw published curriculum?"
+              description="Prevent new adoption of this version. Existing pinned classes retain their published content."
+              confirmLabel="Confirm withdrawal"
+              confirmDisabled={!withdrawalReason.trim()}
+              destructive
+              onConfirm={() => {
+                persist(withdrawCurriculum(current, withdrawalReason));
+                setWithdrawing(false);
               }}
             >
-              Withdraw version
-            </Button>
-          )}
-          <ActionDialog
-            open={withdrawing}
-            onClose={() => setWithdrawing(false)}
-            title="Withdraw published curriculum?"
-            description="Prevent new adoption of this version. Existing pinned classes retain their published content."
-            confirmLabel="Confirm withdrawal"
-            confirmDisabled={!withdrawalReason.trim()}
-            destructive
-            onConfirm={() => {
-              persist(withdrawCurriculum(current, withdrawalReason));
-              setWithdrawing(false);
-            }}
-          >
-            <Field label="Withdrawal reason" required>
-              <Input
-                maxLength={1000}
-                value={withdrawalReason}
-                onChange={(event) => setWithdrawalReason(event.target.value)}
-              />
-            </Field>
-          </ActionDialog>
-        </Inline>
+              <Field label="Withdrawal reason" required>
+                <Input
+                  maxLength={1000}
+                  value={withdrawalReason}
+                  onChange={(event) => setWithdrawalReason(event.target.value)}
+                />
+              </Field>
+            </ActionDialog>
+          </Inline>
+        </Stack>
       }
     />
   );

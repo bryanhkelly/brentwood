@@ -3449,18 +3449,24 @@
     },
     {
       "path": "src/routes/operations.curriculum.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.curriculum"],
+      "journey": "curriculum-creation-and-publication",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-curriculum-approval.md"
     },
     {
       "path": "src/routes/operations.curriculum_.$courseId.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum", "administration.course-profile"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.curriculum", "administration.course-profile"],
+      "journey": "curriculum-creation-and-publication",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-curriculum-approval.md"
     },
     {
       "path": "src/routes/operations.curriculum_.new.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.curriculum"],
+      "journey": "curriculum-creation-and-publication",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-curriculum-approval.md"
     },
     {
       "path": "src/routes/operations.curriculum_.publishing.tsx",
