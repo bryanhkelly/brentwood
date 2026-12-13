@@ -64,7 +64,7 @@ import { instructorFor, type PilotState } from "./state";
 import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
 import { communityEventPath } from "./routes";
-import { serviceSlots } from "./professional-state";
+import { engagementLabels, serviceSlots } from "./professional-state";
 import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { conferenceSlots } from "./conference-state";
@@ -442,7 +442,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
         ...slot,
         id: "professional-" + engagement.id,
         title: service.title,
-        description: "Professional services · " + engagement.status,
+        description: "Professional services · " + engagementLabels[engagement.status],
         timeLabel: clock(slot.startMinute) + "–" + clock(slot.endMinute),
         sourceLabel: "Professional services",
         destination: serviceEngagementPath(engagement.id, persona === "practice"),

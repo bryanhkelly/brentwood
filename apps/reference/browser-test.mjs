@@ -4045,6 +4045,63 @@ try {
         await verifySurface("curriculum-license-fulfilled");
         await page.goto(origin + "/#/operations/curriculum/licenses");
         await page.getByText("AI for Small Business", { exact: false }).first().waitFor();
+
+        // Professional services: a client requests a published service, the educator accepts, the client agrees
+        // an appointment, the educator records delivery, and the client accepts deliverables and settles.
+        const service = "Private AI coaching";
+        const appointment = "January 12, 2027 · 1:00–3:00 PM Pacific";
+        const engagementRow = "Alex Morgan, " + service;
+        await page.goto(origin + "/#/marketplace/educators/services");
+        await page.reload();
+        await page
+          .getByRole("row", { name: new RegExp(service) })
+          .getByRole("button", { name: "Request service" })
+          .click();
+        await page.getByRole("button", { name: "Submit request", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Submit provider request" })
+          .getByRole("button", { name: "Submit request", exact: true })
+          .click();
+        await page.getByText("Engagement status: Awaiting provider acceptance", { exact: false }).waitFor();
+        const engagementUrl = page.url();
+        await page.goto(origin + "/#/teaching/practice/services");
+        await page.reload();
+        await page.getByRole("button", { name: "Actions for " + engagementRow, exact: true }).click();
+        await page.getByRole("menuitem", { name: "Open engagement" }).click();
+        await page.getByRole("button", { name: "Accept engagement", exact: true }).click();
+        await page.goto(engagementUrl);
+        await page.reload();
+        await page.getByRole("combobox", { name: "Agreed session" }).selectOption(appointment);
+        await page.getByRole("button", { name: "Agree schedule", exact: true }).click();
+        await page
+          .getByText("Delivery is recorded separately from scheduling for " + appointment + ".", { exact: true })
+          .waitFor();
+        await page.goto(origin + "/#/teaching/practice/services");
+        await page.reload();
+        await page
+          .getByRole("row", { name: new RegExp("Alex Morgan.*" + service + ".*January 12, 2027.*Scheduled") })
+          .waitFor();
+        await page.getByRole("button", { name: "Actions for " + engagementRow, exact: true }).click();
+        await page.getByRole("menuitem", { name: "Open engagement" }).click();
+        await page.getByRole("button", { name: "Record delivery", exact: true }).click();
+        await page.goto(engagementUrl);
+        await page.reload();
+        await page.getByRole("button", { name: "Accept deliverables", exact: true }).click();
+        await page.getByRole("button", { name: "Record settlement", exact: true }).click();
+        await page.getByText("Engagement status: Settled", { exact: true }).waitFor();
+        await page.getByText("$150.00 simulated settlement", { exact: true }).waitFor();
+        await page.goto(origin + "/#/calendar?date=2027-01-12");
+        await page.getByText("Tuesday, January 12, 2027", { exact: true }).first().waitFor();
+        await page.getByRole("button", { name: "Preview " + service, exact: true }).click();
+        await page
+          .getByRole("dialog")
+          .getByText(/Professional services · Settled \(simulated\)/)
+          .first()
+          .waitFor();
+        await page.goto(origin + "/#/teaching/earnings");
+        await page.reload();
+        const services = page.getByRole("region", { name: "Professional services", exact: true });
+        await services.getByText("$150.00", { exact: true }).waitFor();
       },
     },
     {
