@@ -1874,6 +1874,42 @@ test("daily attendance corrections, notices and excuse approvals preserve indepe
   assert.deepEqual(seed.attendance, initialState().attendance);
 });
 
+test("corrected attendance closes obsolete excuse requests without rewriting either history", async () => {
+  const { closeObsoleteExcuse, currentDailyRecords, recordDaily, requestExcuse, reviewExcuse } =
+    await import("./daily-attendance-state.ts");
+  const seed = initialState();
+  const recorded = recordDaily(seed.dailyAttendance, "alex", "2026-12-07", "absent", "Staff observation");
+  const row = currentDailyRecords(recorded).find((item) => item.person === "alex" && item.date === "2026-12-07")!;
+  const requested = requestExcuse(recorded, row.id, "Medical appointment");
+  const requestId = requested.excuses[0]!.id;
+  assert.equal(closeObsoleteExcuse(requested, requestId, "Cannot close a current request"), requested);
+
+  const corrected = recordDaily(requested, "alex", row.date, "present", "Teacher confirmed arrival", row.id);
+  assert.equal(reviewExcuse(corrected, requestId, "approved", "Too late"), corrected);
+  assert.equal(reviewExcuse(corrected, requestId, "denied", "Too late"), corrected);
+  assert.equal(closeObsoleteExcuse(corrected, requestId, " "), corrected);
+  assert.equal(closeObsoleteExcuse(corrected, "missing", "Unknown request"), corrected);
+
+  const closed = closeObsoleteExcuse(corrected, requestId, "Teacher confirmed the learner arrived");
+  assert.equal(closed.excuses[0]?.decision, "closed");
+  assert.equal(closed.excuses[0]?.reviewReason, "Teacher confirmed the learner arrived");
+  assert.equal(
+    currentDailyRecords(closed).find((item) => item.person === "alex" && item.date === row.date)?.state,
+    "present",
+  );
+  assert.deepEqual(closed.records, corrected.records);
+  assert.equal(closeObsoleteExcuse(closed, requestId, "Duplicate closure"), closed);
+  assert.deepEqual(restoreState(JSON.stringify({ ...seed, dailyAttendance: closed })).dailyAttendance, closed);
+
+  const invalidClosure = restoreState(
+    JSON.stringify({
+      ...seed,
+      dailyAttendance: { ...closed, excuses: [{ ...closed.excuses[0], reviewReason: " " }] },
+    }),
+  );
+  assert.equal(invalidClosure.dailyAttendance.excuses.length, 0);
+});
+
 test("classroom response receipts survive activity closure and device disconnect without implying attendance", async () => {
   const {
     initialClassroomEvidence,

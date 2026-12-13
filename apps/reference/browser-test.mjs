@@ -3620,7 +3620,7 @@ try {
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/learning");
         assert.equal(await broadcasts.getByText("Learner service bulletin").count(), 0);
-        // A family notice, daily record and approved excuse are separate persistent operations.
+        // Family notices, daily records and excuse decisions are separate persistent operations.
         await page.goto(origin + "/#/family/attendance");
         await page.getByLabel("Absence notice reason").fill("Medical appointment");
         await page.getByRole("button", { name: "Report absence for Dec 7" }).click();
@@ -3640,6 +3640,48 @@ try {
         await page.goto(origin + "/#/family/attendance");
         await page.reload();
         await page.getByRole("row", { name: /Dec 7, 2026.*Excused/ }).waitFor();
+
+        // A correction before review strands no request: staff close the obsolete excuse without changing attendance.
+        await page.goto(origin + "/#/teaching/attendance");
+        await page.getByRole("button", { name: "Actions for Alex Morgan on Dec 4, 2026" }).click();
+        await page.getByRole("menuitem", { name: "Correct attendance" }).click();
+        await page.getByLabel("New attendance state").selectOption("absent");
+        await page.getByLabel("Attendance evidence").fill("Family reported a medical appointment");
+        await page.getByRole("button", { name: "Save correction" }).click();
+        await page.goto(origin + "/#/family/attendance");
+        await page.getByRole("button", { name: "Request excuse · Dec 4, 2026" }).click();
+        await page.getByLabel("Excuse reason").fill("Medical appointment");
+        await page.getByRole("button", { name: "Submit excuse request" }).click();
+        await page.goto(origin + "/#/teaching/attendance");
+        await page.getByRole("button", { name: "Actions for Alex Morgan on Dec 4, 2026" }).click();
+        await page.getByRole("menuitem", { name: "Correct attendance" }).click();
+        await page.getByLabel("New attendance state").selectOption("present");
+        await page.getByLabel("Attendance evidence").fill("Teacher confirmed the learner arrived");
+        await page.getByRole("button", { name: "Save correction" }).click();
+        await page.getByText(/This request refers to a superseded attendance record/).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Approve excuse" }).count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Deny excuse" }).count(), 0);
+        await page.getByRole("button", { name: "Close obsolete excuse" }).click();
+        await page.getByText("Explain why the obsolete request is being closed.", { exact: true }).waitFor();
+        await page
+          .getByLabel("Excuse closure reason")
+          .fill("Current attendance already records the learner as present");
+        await verifySurface("daily-attendance-obsolete-excuse");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("daily-attendance-obsolete-excuse-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.getByRole("button", { name: "Close obsolete excuse" }).click();
+        await page.getByText("Closed after attendance correction", { exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Close obsolete excuse" }).count(), 0);
+        await page.goto(origin + "/#/family/attendance");
+        await page.reload();
+        await page.getByRole("row", { name: /Dec 4, 2026.*Present/ }).waitFor();
+        await page.getByText("Closed after attendance correction", { exact: true }).waitFor();
+        await page.getByText(/The original request was closed without approval or denial/).waitFor();
+        await verifySurface("family-attendance-obsolete-excuse");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("family-attendance-obsolete-excuse-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
 
         // Guardian-requested transfer for a minor: validated request, cancellation, registrar completion,
         // retained history and re-registration through a new guardian consent.

@@ -19,7 +19,7 @@ type Excuse = {
   id: string;
   attendanceId: string;
   reason: string;
-  decision: "pending" | "approved" | "denied";
+  decision: "pending" | "approved" | "denied" | "closed";
   reviewReason?: string;
 };
 type Absence = { date: string; reason: string; state: "submitted" | "acknowledged" | "withdrawn" };
@@ -125,6 +125,18 @@ export function reviewExcuse(
   };
 }
 
+export function closeObsoleteExcuse(state: DailyAttendanceState, id: string, reason: string): DailyAttendanceState {
+  const request = state.excuses.find((item) => item.id === id && item.decision === "pending");
+  if (!request || !reason.trim() || !state.records.some((record) => record.id === request.attendanceId)) return state;
+  if (currentDailyRecords(state).some((record) => record.id === request.attendanceId)) return state;
+  return {
+    ...state,
+    excuses: state.excuses.map((item) =>
+      item === request ? { ...item, decision: "closed", reviewReason: reason.trim().slice(0, 2000) } : item,
+    ),
+  };
+}
+
 export function submitAbsenceNotice(state: DailyAttendanceState, date: string, reason: string): DailyAttendanceState {
   if (
     date !== "2026-12-07" ||
@@ -166,7 +178,11 @@ export function restoreDailyAttendance(raw: unknown): DailyAttendanceState {
       item &&
       typeof item.reason === "string" &&
       state.records.some((record) => record.id === item.attendanceId && record.person === "alex") &&
-      ["pending", "approved", "denied"].includes(item.decision) &&
+      ["pending", "approved", "denied", "closed"].includes(item.decision) &&
+      (item.decision !== "closed" ||
+        (!currentDailyRecords(state).some((record) => record.id === item.attendanceId) &&
+          typeof item.reviewReason === "string" &&
+          !!item.reviewReason.trim())) &&
       !state.excuses.some((request) => request.id === item.id || request.attendanceId === item.attendanceId)
     ) {
       state.excuses.push({

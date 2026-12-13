@@ -15,6 +15,7 @@ import {
   useFormValidation,
 } from "@becomuna/brentwood";
 import {
+  closeObsoleteExcuse,
   currentDailyRecords,
   dailyDate,
   dailyLabel,
@@ -54,6 +55,7 @@ export function DailyAttendanceExperience({
   const [evidence, setEvidence] = useState("");
   const [reason, setReason] = useState("");
   const [reviewReason, setReviewReason] = useState("");
+  const [closureReason, setClosureReason] = useState("");
   const evidenceCheck = useFormValidation(
     evidence.trim()
       ? []
@@ -68,6 +70,17 @@ export function DailyAttendanceExperience({
     reviewReason.trim()
       ? []
       : [{ id: "excuse-review-reason", label: "Excuse review reason", message: "Enter the reason for your decision." }],
+  );
+  const closureCheck = useFormValidation(
+    closureReason.trim()
+      ? []
+      : [
+          {
+            id: "obsolete-excuse-closure-reason",
+            label: "Excuse closure reason",
+            message: "Explain why the obsolete request is being closed.",
+          },
+        ],
   );
   const reasonCheck = useFormValidation(
     reason.trim()
@@ -132,10 +145,26 @@ export function DailyAttendanceExperience({
               <RecordFacts
                 items={[
                   { label: "Reason", value: request.reason },
-                  { label: "Decision", value: request.decision },
-                  ...(request.reviewReason ? [{ label: "Review reason", value: request.reviewReason }] : []),
+                  {
+                    label: "Decision",
+                    value: request.decision === "closed" ? "Closed after attendance correction" : request.decision,
+                  },
+                  ...(request.reviewReason
+                    ? [
+                        {
+                          label: request.decision === "closed" ? "Closure reason" : "Review reason",
+                          value: request.reviewReason,
+                        },
+                      ]
+                    : []),
                 ]}
               />
+              {request.decision === "closed" && (
+                <Notice>
+                  The school corrected the attendance record before reviewing this request. The original request was
+                  closed without approval or denial; the current attendance record remains authoritative.
+                </Notice>
+              )}
               {staff && request.decision === "pending" && current.some((item) => item.id === request.attendanceId) && (
                 <>
                   <Field label="Excuse review reason" required error={reviewCheck.error("excuse-review-reason")}>
@@ -162,6 +191,33 @@ export function DailyAttendanceExperience({
                       Deny excuse
                     </Button>
                   </Inline>
+                </>
+              )}
+              {staff && request.decision === "pending" && !current.some((item) => item.id === request.attendanceId) && (
+                <>
+                  <Notice>
+                    This request refers to a superseded attendance record. Approving or denying it cannot change the
+                    current attendance. Close the obsolete request with a rationale.
+                  </Notice>
+                  <Field
+                    label="Excuse closure reason"
+                    required
+                    error={closureCheck.error("obsolete-excuse-closure-reason")}
+                  >
+                    <Textarea
+                      id="obsolete-excuse-closure-reason"
+                      value={closureReason}
+                      onChange={(event) => setClosureReason(event.target.value)}
+                    />
+                  </Field>
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      closureCheck.check() && update(closeObsoleteExcuse(state, request.id, closureReason))
+                    }
+                  >
+                    Close obsolete excuse
+                  </Button>
                 </>
               )}
             </Stack>
