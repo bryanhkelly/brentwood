@@ -3932,6 +3932,8 @@ function demoEmail(persona: Persona) {
   return persona.toLowerCase() + "@example.test";
 }
 
+type AccessView = "sign-in" | "registration" | "verification";
+
 function ReferenceGate() {
   const [signedIn, setSignedIn] = useState(() => {
     try {
@@ -3943,38 +3945,130 @@ function ReferenceGate() {
   const [publicPath, setPublicPath] = useState(currentPath);
   const publicTrail = useRef<string[]>([]);
   const [showSignIn, setShowSignIn] = useState(false);
+  const [accessView, setAccessView] = useState<AccessView>("sign-in");
+  const [email, setEmail] = useState(demoEmail("dashboard"));
+  const [code, setCode] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [verificationAvailable, setVerificationAvailable] = useState(false);
+  const [registered, setRegistered] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    text: string;
+    tone?: "success" | "attention";
+  } | null>(null);
   useManualRouteScrollRestoration();
-  usePageArrival(publicPath, !signedIn, showSignIn ? "sign-in" : "public");
+  usePageArrival(publicPath, !signedIn, showSignIn ? "sign-in-" + accessView : "public");
   useEffect(() => {
     function onHashChange() {
       const next = currentPath();
       publicTrail.current = nextProfileTrail(publicTrail.current, publicPath, next);
       setPublicPath(next);
       setShowSignIn(false);
+      setAccessView("sign-in");
+      setVerificationAvailable(false);
+      setRegistered(false);
+      setFeedback(null);
+      setInvalid(false);
     }
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [publicPath]);
-  const [email, setEmail] = useState(demoEmail("dashboard"));
-  const [code, setCode] = useState("");
-  const [invalid, setInvalid] = useState(false);
-  const identity = personas.find((item) => demoEmail(item) === email.trim().toLowerCase());
-  function signIn() {
-    if (!identity || code !== "000000") {
-      setInvalid(true);
-      return;
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailValid = /^[^@\s]+@example\.test$/.test(normalizedEmail);
+  const identity = personas.find((item) => demoEmail(item) === normalizedEmail);
+  function clearOutcome() {
+    setInvalid(false);
+    setFeedback(null);
+  }
+  function updateEmail(value: string) {
+    setEmail(value);
+    setCode("");
+    setRegistered(false);
+    setVerificationAvailable(false);
+    clearOutcome();
+  }
+  function beginSession() {
+    const nextIdentity = registered ? "dashboard" : (identity ?? "dashboard");
+    if (registered) {
+      try {
+        const preferences = readAccountPreferences();
+        localStorage.setItem(
+          accountStorageKey,
+          JSON.stringify({
+            ...preferences,
+            dashboard: {
+              ...preferences.dashboard,
+              preferredName: firstName.trim() + " " + lastName.trim(),
+              signInEmail: normalizedEmail,
+            },
+          }),
+        );
+      } catch {
+        // The fictional account remains available for this session.
+      }
     }
     const intended = currentPath();
     try {
       sessionStorage.setItem(sessionKey, "active");
-      sessionStorage.setItem("brentwood-reference:persona", identity);
+      sessionStorage.setItem("brentwood-reference:persona", nextIdentity);
     } catch {
       // The fictional session works until refresh.
     }
-    if (intended === "/") navigate(homeFor(identity));
+    if (intended === "/") navigate(homeFor(nextIdentity));
     setCode("");
-    setInvalid(false);
+    setAccessView("sign-in");
+    setRegistered(false);
+    setVerificationAvailable(false);
+    clearOutcome();
     setSignedIn(true);
+  }
+  function submitAccess() {
+    if (accessView === "verification") {
+      if (verificationAvailable) beginSession();
+      return;
+    }
+    if (accessView === "registration") {
+      if (!firstName.trim() || !lastName.trim()) {
+        setFeedback({ text: "Enter both fictional names.", tone: "attention" });
+        return;
+      }
+      if (!emailValid) {
+        setInvalid(true);
+        setFeedback(null);
+        return;
+      }
+      setRegistered(true);
+      setVerificationAvailable(true);
+      setAccessView("verification");
+      setInvalid(false);
+      setFeedback({
+        text: "Fictional registration accepted. Confirm access to enter the demo; no email was sent.",
+        tone: "success",
+      });
+      return;
+    }
+    if (identity) {
+      if (code !== "000000") {
+        setInvalid(true);
+        return;
+      }
+      beginSession();
+      return;
+    }
+    if (!emailValid) {
+      setInvalid(true);
+      setFeedback(null);
+      return;
+    }
+    setRegistered(false);
+    setVerificationAvailable(true);
+    setAccessView("verification");
+    setInvalid(false);
+    setFeedback({
+      text: "If this fictional address is eligible, its access link is ready for this demonstration. No email was sent.",
+    });
   }
   function signOut() {
     try {
@@ -3986,13 +4080,14 @@ function ReferenceGate() {
     navigate("/");
     setEmail(demoEmail("dashboard"));
     setCode("");
-    setInvalid(false);
+    setFirstName("");
+    setLastName("");
+    setAdultConfirmed(false);
+    setAccessView("sign-in");
+    setRegistered(false);
+    setVerificationAvailable(false);
+    clearOutcome();
     setSignedIn(false);
-  }
-  function updateEmail(value: string) {
-    setEmail(value);
-    setCode("");
-    setInvalid(false);
   }
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
   function renderPublicRoute() {
@@ -4054,9 +4149,21 @@ function ReferenceGate() {
     }
     return (
       <AccountAccessPage
-        title="Sign in to Becomuna"
-        subtitle="Choose an account and enter the displayed access code."
-        method="access-code"
+        title={
+          accessView === "registration"
+            ? "Create a personal account"
+            : accessView === "verification"
+              ? "Confirm access"
+              : "Sign in to Becomuna"
+        }
+        subtitle={
+          accessView === "registration"
+            ? "Create a fictional adult learner identity. Joining a school or program is a separate step."
+            : accessView === "verification"
+              ? "Complete the fictional one-time access journey. No credentials or email leave this browser."
+              : "Choose a fictional account or request an access link. Do not enter real credentials."
+        }
+        method={accessView === "sign-in" ? (identity ? "access-code" : "access-link") : accessView}
         email={email}
         onEmailChange={updateEmail}
         credential={code}
@@ -4064,29 +4171,119 @@ function ReferenceGate() {
           setCode(value);
           setInvalid(false);
         }}
-        emailError={invalid && !identity ? "Select an account." : undefined}
-        credentialError={invalid && code !== "000000" ? "Enter access code 000000." : undefined}
-        onSubmit={signIn}
-        feedback={<Notice>Access code: 000000. Do not enter real credentials.</Notice>}
+        registration={{
+          firstName,
+          lastName,
+          adultConfirmed,
+          onFirstNameChange: (value) => {
+            setFirstName(value);
+            setFeedback(null);
+          },
+          onLastNameChange: (value) => {
+            setLastName(value);
+            setFeedback(null);
+          },
+          onAdultConfirmedChange: setAdultConfirmed,
+        }}
+        verificationAvailable={verificationAvailable}
+        emailError={invalid && !emailValid ? "Use a fictional example.test email address." : undefined}
+        credentialError={
+          accessView === "sign-in" && identity && invalid && code !== "000000" ? "Enter access code 000000." : undefined
+        }
+        onSubmit={submitAccess}
+        feedback={
+          <>
+            {accessView === "sign-in" && identity && <Notice>Access code: 000000.</Notice>}
+            {feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}
+          </>
+        }
         secondaryActions={
-          <Field label="Account">
-            <Select
-              value={identity ?? ""}
-              onChange={(event) => {
-                const next = personas.find((item) => item === event.target.value);
-                if (next) updateEmail(demoEmail(next));
+          accessView === "sign-in" ? (
+            <>
+              <Field label="Account">
+                <Select
+                  value={identity ?? ""}
+                  onChange={(event) => {
+                    const next = personas.find((item) => item === event.target.value);
+                    if (next) updateEmail(demoEmail(next));
+                  }}
+                >
+                  <option value="" disabled>
+                    Select an account
+                  </option>
+                  {personas.map((item) => (
+                    <option key={item} value={item}>
+                      {demoLabels[item]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFirstName("");
+                  setLastName("");
+                  setAdultConfirmed(false);
+                  setEmail("");
+                  setRegistered(false);
+                  setVerificationAvailable(false);
+                  setAccessView("registration");
+                  setShowSignIn(true);
+                  clearOutcome();
+                }}
+              >
+                Create a personal account
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  updateEmail(demoEmail("siteHome"));
+                  setAccessView("sign-in");
+                  setShowSignIn(true);
+                  navigate(routes.launch.path);
+                }}
+              >
+                Create a site
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setAccessView("sign-in");
+                  setShowSignIn(false);
+                  navigate("/community/institutions/shcu");
+                }}
+              >
+                Explore programs and locations
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setRegistered(false);
+                  setVerificationAvailable(false);
+                  setAccessView("verification");
+                  setShowSignIn(true);
+                  clearOutcome();
+                }}
+              >
+                Preview missing access link
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setAccessView("sign-in");
+                setRegistered(false);
+                setVerificationAvailable(false);
+                setFirstName("");
+                setLastName("");
+                setAdultConfirmed(false);
+                clearOutcome();
               }}
             >
-              <option value="" disabled>
-                Select an account
-              </option>
-              {personas.map((item) => (
-                <option key={item} value={item}>
-                  {demoLabels[item]}
-                </option>
-              ))}
-            </Select>
-          </Field>
+              {accessView === "verification" ? "Request a new access link" : "Return to sign in"}
+            </Button>
+          )
         }
       />
     );

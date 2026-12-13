@@ -10,7 +10,7 @@ From the repository root with the pinned Node version and installed dependencies
 - npm run reference:test
 - npm run reference:build
 - npm run reference:preview
-- npm run reference:browser (after build; launches its own preview). It runs eight independent journeys, each in a fresh browser context with its own fixture setup; a failure is reported without stopping the rest, with evidence in `artifacts/reference-application/failure-<journey>.png`. `BRENTWOOD_REFERENCE_JOURNEYS=ask-integration,administration-routes` runs a subset.
+- npm run reference:browser (after build; launches its own preview). It runs eleven independent journeys, each in a fresh browser context with its own fixture setup; a failure is reported without stopping the rest, with evidence in `artifacts/reference-application/failure-<journey>.png`. `BRENTWOOD_REFERENCE_JOURNEYS=ask-integration,administration-routes` runs a subset.
 - npm run reference:deploy (requires configured Cloudflare deployment authorization)
 
 The static output is apps/reference/dist. Hash destinations preserve refresh and back/forward on a static host. The separate Wrangler target is not the Storybook worker. No deployed URL is claimed until verified.
@@ -34,7 +34,7 @@ The existing organization directory/record, Discover, registration, My Learning,
 
 ## Status
 
-Initial learner journey: dashboard -> My classes -> Class, activity selection, local completion and notes, shared progress, reload and reset. This is a limited implementation candidate, not the complete product. Existing discussion, profile, enrollment, teacher, reporting and Launch Studio experiences require reconciliation and routing. No actual API coverage, persistence integrity or authorization is verified by this simulation. Production contracts must be reconciled with the generated SDK before declaring integration readiness.
+The current implementation candidate connects learner, staff, guardian, registrar, institutional, independent-educator, marketplace, communications, Launch Studio and intelligence experiences through browser-local fictional state. The browser suite exercises the major operational transitions and their downstream projections. This is not yet accepted product completion: every retained capability and page identity still requires explicit disposition, exceptional-state and adaptation review, production API/SDK reconciliation, independent exact-revision review and integration-owner acceptance. No actual API coverage, production persistence integrity or authorization is verified by this simulation. Production contracts must be reconciled with the generated SDK before declaring integration readiness.
 
 ## Acceptance
 
@@ -62,7 +62,7 @@ The template picker recovers the seven structural layouts from CAN OS `src/domai
 
 ## Level 0 login entry
 
-A fresh tab begins at the canonical account page. Select a fictional persona and use the displayed demo access code. Session storage preserves the simulation on reload; sign-out clears the simulated session. Deep destinations remain behind the entry gate. The persona switcher continues to permit all fictional projections; this is not an authorization mechanism. Browser assertions cover entry, invalid code, mobile layout, sign-out and deep-link reentry. No execution or deployment is claimed until verified.
+A fresh tab begins at the canonical account page. Select a fictional persona and use the displayed demo access code, or use an example.test address to exercise the fictional access-link and verification journey. Personal registration validates an adult acknowledgement and fictional identity, then enters the existing learner workspace with browser-local preferred-name and sign-in-email preferences; it does not enroll the learner or create a production identity. Site creation enters the existing Launch Studio after site-leader sign-in, and public discovery opens the existing institutional profile. Session storage preserves the simulation on reload; sign-out clears the simulated session. Deep destinations remain behind the entry gate. The persona switcher continues to permit all fictional projections; this is not an authorization mechanism. Browser assertions cover entry, invalid input, missing-link recovery, registration and verification, session reload, public discovery, site creation, mobile layout, sign-out and deep-link reentry. Independent review and deployment acceptance remain separate.
 
 ## Independent educator reference journey
 

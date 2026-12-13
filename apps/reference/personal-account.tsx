@@ -90,7 +90,7 @@ export function accountIdentity(persona: Persona, state: PilotState, values: Acc
   return {
     name: values.preferredName?.trim() || professional?.displayName || identity.name,
     role: identity.role,
-    email: persona.toLowerCase() + "@example.test",
+    email: values.signInEmail?.trim() || persona.toLowerCase() + "@example.test",
     professional,
     photoSrc: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(values.photo ?? "")
       ? values.photo

@@ -150,6 +150,11 @@ try {
       name: "public-community-and-sign-in",
       signedIn: false,
       run: async () => {
+        async function signOut() {
+          await page.getByRole("button", { name: "Account menu" }).click();
+          await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
+          await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
+        }
         await page.goto(origin + "/#/community/classes/demo-shcu-digital");
         await page.getByRole("heading", { name: "Digital Skills & AI Foundations", exact: true }).waitFor();
         await verifySurface("public-shcu-class", false);
@@ -275,6 +280,53 @@ try {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
         await page.screenshot({ path: "artifacts/reference-application/login-mobile.png", fullPage: true });
         await page.setViewportSize({ width: 1440, height: 900 });
+        await page.getByRole("button", { name: "Explore programs and locations", exact: true }).click();
+        await page.getByRole("heading", { name: "South Hayward Community University", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Back", exact: true }).click();
+        await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
+        await page.getByRole("button", { name: "Preview missing access link", exact: true }).click();
+        await page.getByRole("heading", { name: "Confirm access", exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Sign in securely", exact: true }).isDisabled(), true);
+        await page.getByRole("button", { name: "Request a new access link", exact: true }).click();
+        await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
+        await page.getByRole("button", { name: "Create a personal account", exact: true }).click();
+        await page.getByRole("heading", { name: "Create a personal account", exact: true }).waitFor();
+        const continueRegistration = page.getByRole("button", { name: "Continue", exact: true });
+        assert.equal(await continueRegistration.isDisabled(), true);
+        await page.getByLabel(/First name/).fill("Riley");
+        await page.getByLabel(/Last name/).fill("Morgan");
+        await page.getByRole("textbox", { name: "Email address" }).fill("riley@example.com");
+        await page.getByRole("checkbox", { name: /I am at least 18/ }).check();
+        assert.equal(await continueRegistration.isDisabled(), false);
+        await continueRegistration.click();
+        await page.getByText("Use a fictional example.test email address.", { exact: true }).waitFor();
+        await page.getByRole("textbox", { name: "Email address" }).fill("riley@example.test");
+        await verifySurface("personal-registration", false);
+        await page.setViewportSize({ width: 390, height: 900 });
+        await verifySurface("personal-registration-mobile", false);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await continueRegistration.click();
+        await page.getByRole("heading", { name: "Confirm access", exact: true }).waitFor();
+        await verifySurface("access-confirmation", false);
+        await page.getByRole("button", { name: "Sign in securely", exact: true }).click();
+        await page.getByRole("heading", { name: "Welcome, Riley.", exact: true }).waitFor();
+        await page.reload();
+        await page.getByRole("heading", { name: "Welcome, Riley.", exact: true }).waitFor();
+        await signOut();
+        await page.getByRole("textbox", { name: "Email address" }).fill("visitor@example.test");
+        await page.getByRole("button", { name: "Email me an access link", exact: true }).click();
+        await page.getByRole("heading", { name: "Confirm access", exact: true }).waitFor();
+        await page.getByText(/If this fictional address is eligible, its access link is ready/).waitFor();
+        await page.getByRole("button", { name: "Sign in securely", exact: true }).click();
+        await page.getByRole("heading", { name: /^Welcome,/, level: 1 }).waitFor();
+        await signOut();
+        await page.getByRole("button", { name: "Create a site", exact: true }).click();
+        await page.getByRole("heading", { name: "Sign in to Becomuna" }).waitFor();
+        assert.equal(await page.getByLabel("Account", { exact: true }).inputValue(), "siteHome");
+        await page.getByLabel("Access code").fill("000000");
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
+        await signOut();
         await page.getByLabel("Access code").fill("111111");
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
         await page.getByText("Enter access code 000000.", { exact: true }).waitFor();
