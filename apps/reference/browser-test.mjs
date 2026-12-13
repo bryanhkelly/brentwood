@@ -2978,6 +2978,75 @@ try {
         await page.goto(origin + "/#/teaching/earnings");
         await page.reload();
         await ledger.getByRole("row", { name: new RegExp(paidClass + ".*Settled \\(simulated\\)") }).waitFor();
+        // Journey 13: a sponsored fellowship published by the network, applied for by the educator, endorsed and
+        // deployed to the published class above by the site, then funded, claimed and reconciled.
+        const fellowship = "Community digital skills fellowship";
+        const fellowshipRow = "Marcus Johnson, " + fellowship;
+        const openApplication = async () => {
+          await page.getByRole("button", { name: "Actions for " + fellowshipRow, exact: true }).click();
+          await page.getByRole("menuitem", { name: "View application" }).click();
+        };
+        await page.goto(origin + "/#/intelligence/opportunities");
+        await page.getByRole("button", { name: fellowship, exact: true }).click();
+        await page.getByRole("button", { name: "Publish opportunity", exact: true }).click();
+        await page.getByRole("button", { name: "Distribute to selected site", exact: true }).click();
+        await page
+          .getByRole("row", { name: new RegExp(fellowship + ".*Published.*Community Learning Center") })
+          .waitFor();
+        await page.goto(origin + "/#/operations/opportunities");
+        await page.getByRole("button", { name: fellowship, exact: true }).click();
+        await page.getByRole("button", { name: "Nominate educator", exact: true }).click();
+        await page.getByRole("button", { name: "Open educator application", exact: true }).click();
+        await page.getByRole("button", { name: "Accept nomination", exact: true }).click();
+        await page
+          .getByRole("textbox", { name: /Experience and proposed community impact/ })
+          .fill("Eight years teaching adult digital literacy; proposing an evening small business cohort.");
+        await page.getByRole("button", { name: "Submit local application", exact: true }).click();
+        await page.getByText("Awaiting review", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Open coordinator workspace", exact: true }).click();
+        await openApplication();
+        await page
+          .getByRole("textbox", { name: /Local assessment and endorsement/ })
+          .fill("Strong local fit; evening space available.");
+        await page.getByRole("button", { name: "Endorse candidate", exact: true }).click();
+        await page.getByRole("button", { name: "Simulate selection", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Record selection outcome" })
+          .getByRole("button", { name: "Confirm simulation", exact: true })
+          .click();
+        await page.getByRole("combobox", { name: "Published class for deployment" }).selectOption({ label: paidClass });
+        await page.getByRole("button", { name: "Record deployment", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Record simulated deployment" })
+          .getByRole("button", { name: "Confirm simulation", exact: true })
+          .click();
+        await page
+          .getByRole("row", { name: new RegExp("Marcus Johnson.*Deployed \\(simulated\\).*" + paidClass) })
+          .waitFor();
+        await page.getByText("No award has been recorded for this deployment.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/intelligence/opportunities");
+        await openApplication();
+        await page.getByRole("textbox", { name: "Award amount (USD)" }).fill("1500");
+        await page
+          .getByRole("textbox", { name: "Award decision evidence" })
+          .fill("Fellowship committee decision (fictional).");
+        await page.getByRole("button", { name: "Record simulated funding award", exact: true }).click();
+        await page.getByText("Award 1 · Community Skills Fund", { exact: true }).waitFor();
+        await page.goto(origin + "/#/operations/opportunities");
+        await openApplication();
+        await page.getByRole("textbox", { name: "Claim amount (USD)" }).fill("600");
+        await page
+          .getByRole("textbox", { name: "Expense evidence" })
+          .fill("Instructor stipend, weeks 1 to 4 (fictional).");
+        await page.getByRole("button", { name: "Submit funding claim", exact: true }).click();
+        await page.getByText("Unreconciled", { exact: true }).waitFor();
+        await page.goto(origin + "/#/intelligence/opportunities");
+        await page.reload();
+        await openApplication();
+        await page.getByRole("button", { name: "Reconcile simulated disbursement for claim 1", exact: true }).click();
+        await page.getByText("Reconciled (simulated)", { exact: true }).waitFor();
+        await page.goto(origin + "/#/intelligence/funding");
+        await page.getByRole("row", { name: /Community Learning Center.*\$1,500.*\$600.*\$600/ }).waitFor();
         await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), priorPersona);
         await page.goto(origin + "/#/website-preview/center");
         await page.reload();

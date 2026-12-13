@@ -150,6 +150,9 @@ export function OpportunityExperience({
       </Select>
     </Field>
   );
+  const statusLabel = { draft: "Draft", published: "Published", closed: "Closed" } as const;
+  const affiliationLabel = { none: "Not affiliated", invited: "Invitation pending", active: "Active" } as const;
+  const recordName = (id: string) => id.replace(/^award-/, "Award ").replace(/^claim-/, "Claim ");
   const stage = (value: CandidateStage) => (
     <StatusBadge
       tone={value === "deployed" || value === "selected" ? "success" : value === "not-selected" ? "neutral" : "info"}
@@ -206,7 +209,7 @@ export function OpportunityExperience({
                   opportunity.method === "external" ? "Local preparation + external application" : "Local application",
               },
               { label: "Potential benefit", value: opportunity.benefit },
-              { label: "Status", value: opportunity.status },
+              { label: "Status", value: statusLabel[opportunity.status] },
             ]}
           />
           <Panel title="Candidate readiness">
@@ -402,6 +405,7 @@ export function OpportunityExperience({
           caption="Opportunity distribution and local application status"
           rows={accessible.filter((row) => (row.title + " " + row.sponsor).toLowerCase().includes(query.toLowerCase()))}
           rowKey={(row) => row.id}
+          rowLabel={(row) => row.title}
           columns={[
             {
               id: "title",
@@ -426,7 +430,9 @@ export function OpportunityExperience({
               title: "Status",
               render: (row) =>
                 network ? (
-                  <StatusBadge tone={row.status === "published" ? "success" : "neutral"}>{row.status}</StatusBadge>
+                  <StatusBadge tone={row.status === "published" ? "success" : "neutral"}>
+                    {statusLabel[row.status]}
+                  </StatusBadge>
                 ) : findCandidate(data, row.id, site) ? (
                   stage(findCandidate(data, row.id, site)!.stage)
                 ) : (
@@ -515,7 +521,7 @@ export function OpportunityExperience({
                   <>
                     <RecordFacts
                       items={[
-                        { label: "Status", value: opportunity.status },
+                        { label: "Status", value: statusLabel[opportunity.status] },
                         { label: "Distributed to", value: opportunity.sites.map(siteLabel).join(", ") || "None" },
                       ]}
                     />
@@ -542,7 +548,7 @@ export function OpportunityExperience({
                       items={[
                         { label: "Candidate", value: state.educatorPublicProfile.displayName },
                         { label: "Host site", value: siteLabel(site) },
-                        { label: "Faculty affiliation", value: state.practice.affiliations[site] },
+                        { label: "Faculty affiliation", value: affiliationLabel[state.practice.affiliations[site]] },
                       ]}
                     />
                     {candidate ? (
@@ -610,6 +616,12 @@ export function OpportunityExperience({
                             ))}
                           </Select>
                         </Field>
+                        {(state.practice.affiliations[site] !== "active" || !publishedClasses.length) && (
+                          <Notice tone="attention">
+                            Deployment needs an active faculty affiliation at {siteLabel(site)} and a published class
+                            taught by the candidate. Invite the educator, then approve and publish their class proposal.
+                          </Notice>
+                        )}
                         <Button
                           disabled={!selectedClass || state.practice.affiliations[site] !== "active"}
                           onClick={() => setConfirm("deployed")}
@@ -663,7 +675,7 @@ export function OpportunityExperience({
                     <>
                       <RecordFacts
                         items={[
-                          { label: "Award", value: award.id },
+                          { label: "Award", value: recordName(award.id) + " · " + opportunity.sponsor },
                           { label: "Committed funding", value: money(balance.awarded) },
                           { label: "Claims submitted", value: money(balance.claimed) },
                           { label: "Reconciled disbursements", value: money(balance.reconciled) },
@@ -676,7 +688,7 @@ export function OpportunityExperience({
                           <Stack key={row.id}>
                             <RecordFacts
                               items={[
-                                { label: "Claim", value: row.id },
+                                { label: "Claim", value: recordName(row.id) },
                                 { label: "Amount", value: money(row.amountCents) },
                                 { label: "Evidence", value: row.evidence },
                                 {
@@ -692,7 +704,7 @@ export function OpportunityExperience({
                                   set(reconcileFundingClaim(data, row.id, "sponsor", "demo-disbursement-" + row.id))
                                 }
                               >
-                                Reconcile simulated disbursement {row.id}
+                                Reconcile simulated disbursement for {recordName(row.id).toLowerCase()}
                               </Button>
                             )}
                           </Stack>
@@ -736,6 +748,11 @@ export function OpportunityExperience({
             caption="Local application, external referral and deployment progress"
             rows={candidates}
             rowKey={(row) => row.id}
+            rowLabel={(row) =>
+              state.educatorPublicProfile.displayName +
+              ", " +
+              (data.opportunities.find((item) => item.id === row.opportunityId)?.title ?? row.opportunityId)
+            }
             columns={[
               { id: "candidate", title: "Candidate", render: () => state.educatorPublicProfile.displayName },
               {
