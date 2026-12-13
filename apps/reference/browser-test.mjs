@@ -1589,6 +1589,28 @@ try {
         await page.getByText("Not granted", { exact: true }).waitFor();
         await asPersona("dashboard", "/learning/study-groups/digital");
         await groupHeader.getByText("Guardian permission required", { exact: true }).waitFor();
+        // Field trip approval opens a guardian decision; the staff record reflects it.
+        await asPersona("family", "/family/field-trips");
+        await page.getByText("No field trip invitations", { exact: true }).waitFor();
+        await asPersona("siteHome", "/operations/field-trips");
+        await page.getByText("Not requested", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Approve proposed trip", exact: true }).click();
+        await page.getByText("Awaiting guardian · Alex Morgan", { exact: true }).waitFor();
+        await asPersona("family", "/family");
+        await page.getByRole("link", { name: /Field trips/ }).click();
+        await page.getByRole("heading", { name: "Field trip permissions", exact: true, level: 1 }).waitFor();
+        await page.getByRole("button", { name: "Sign permission", exact: true }).click();
+        await page.getByText(/^Permission recorded\./).waitFor();
+        await page.reload();
+        await page.getByText("Permission signed", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Withdraw permission before boarding", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Decline field trip participation" })
+          .getByRole("button", { name: "Decline participation", exact: true })
+          .click();
+        await page.getByText(/^Permission declined\./).waitFor();
+        await asPersona("siteHome", "/operations/field-trips");
+        await page.getByText("Declined · Alex Morgan is not authorized to board", { exact: true }).waitFor();
         await asPersona("family", "/family");
         await familyCard.waitFor();
         assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);

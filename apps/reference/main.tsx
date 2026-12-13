@@ -77,6 +77,7 @@ import { assignmentStatus, releasedGrade } from "./assignment-state";
 import { AssessmentExperience } from "./assessment-workflow";
 import { DailyAttendanceExperience } from "./daily-attendance";
 import { familyStudentEvidence } from "./family-state";
+import { GuardianFieldTrips } from "./guardian-field-trips";
 import { dailyDate, dailyLabel } from "./daily-attendance-state";
 import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
 import { disconnectDevice } from "./classroom-evidence";
@@ -960,6 +961,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 { ...routes.reportCards, path: "/family/report-cards" },
                 { ...routes.records, path: "/family/transcripts" },
                 routes.guardianGroups,
+                routes.guardianFieldTrips,
                 routes.conferences,
                 routes.calendar,
                 routes.communityEvents,
@@ -1233,6 +1235,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         routes.connect.path,
         routes.groups.path,
         routes.guardianGroups.path,
+        routes.guardianFieldTrips.path,
         routes.conferences.path,
         routes.events.path,
         routes.communityEvents.path,
@@ -2741,6 +2744,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     href: "#" + routes.guardianGroups.path,
                   },
                   {
+                    id: "field-trips",
+                    title: "Field trips",
+                    description: "Sign or decline trip permissions",
+                    href: "#" + routes.guardianFieldTrips.path,
+                  },
+                  {
                     id: "conferences",
                     title: "Teacher conferences",
                     description: "Meet with educators",
@@ -3329,6 +3338,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "studentServices" || route.kind === "safeguarding" || route.kind === "studentCare") {
     page = <StudentCare key={route.kind + epoch} kind={route.kind} state={state} update={update} />;
+  } else if (route.kind === "guardianFieldTrips") {
+    page = <GuardianFieldTrips key={epoch} state={state} update={update} />;
   } else if (route.kind === "guardianGroups" || route.kind === "surveys" || route.kind === "surveyResponse") {
     page = <Participation key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "settings") {

@@ -1,6 +1,7 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
+import { restoreFieldTripConsent, type FieldTripConsent } from "./field-trip-state.ts";
 import { restorePersonalEnrollmentHistory, type PersonalEnrollmentHistory } from "./enrollment-change-state.ts";
 import { restoreLearnerNotes, type LearnerNotes } from "./learner-notes-state.ts";
 import {
@@ -225,6 +226,7 @@ export type PilotState = {
   offeringCompletions: Record<string, CompletionSnapshot>;
   leadershipAssessmentPassed: boolean;
   tripApproved: boolean;
+  tripConsent: FieldTripConsent;
   schoolYearConfirmed: boolean;
   schoolYearPlan?: SchoolYearPlan;
   goLinkActive: boolean;
@@ -371,6 +373,7 @@ export function initialState(): PilotState {
     offeringCompletions: {},
     leadershipAssessmentPassed: false,
     tripApproved: false,
+    tripConsent: null,
     schoolYearConfirmed: false,
     goLinkActive: false,
     enrichmentReviewed: false,
@@ -570,6 +573,7 @@ export function restoreState(raw: string | null): PilotState {
       completion,
       completionAwarded: completionConfirmed(completion, required, completed),
       tripApproved: value.tripApproved === true,
+      tripConsent: value.tripApproved === true ? restoreFieldTripConsent(value.tripConsent) : null,
       schoolYearConfirmed: value.schoolYearConfirmed === true,
       ...(value.schoolYearConfirmed === true && restoreSchoolYear(value.schoolYearPlan)
         ? { schoolYearPlan: restoreSchoolYear(value.schoolYearPlan)! }

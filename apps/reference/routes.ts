@@ -214,6 +214,12 @@ export const routes = {
     label: "Study group permissions",
     icon: "people",
   },
+  guardianFieldTrips: {
+    path: "/family/field-trips",
+    catalogId: "administration.field-trips",
+    label: "Field trip permissions",
+    icon: "calendar",
+  },
   surveys: {
     path: "/surveys",
     catalogId: "administration.surveys",
@@ -1058,6 +1064,7 @@ export function resolveRoute(path: string) {
   if (path === routes.classification.path) return { kind: "classification" } as const;
   if (path === routes.settings.path) return { kind: "settings" } as const;
   if (path === routes.guardianGroups.path) return { kind: "guardianGroups" } as const;
+  if (path === routes.guardianFieldTrips.path) return { kind: "guardianFieldTrips" } as const;
   if (path === routes.surveys.path) return { kind: "surveys" } as const;
   if (path === routes.surveyResponse.path) return { kind: "surveyResponse" } as const;
   if (path === routes.studentServices.path) return { kind: "studentServices" } as const;

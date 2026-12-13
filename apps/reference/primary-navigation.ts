@@ -95,6 +95,7 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
       "reportCards",
       "credentials",
       "guardianGroups",
+      "guardianFieldTrips",
       "demoRegistration",
     )
   ) {

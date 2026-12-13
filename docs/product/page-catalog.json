@@ -3229,8 +3229,10 @@
     },
     {
       "path": "src/routes/guardian.field-trips.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.field-trips"],
+      "journey": "staff-dashboards-and-records",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-field-trip-consent.md"
     },
     {
       "path": "src/routes/guardian.group-permissions.tsx",
@@ -3498,8 +3500,10 @@
     },
     {
       "path": "src/routes/operations.field-trips.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.field-trips"],
+      "journey": "staff-dashboards-and-records",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-field-trip-consent.md"
     },
     {
       "path": "src/routes/operations.field-trips_.$tripId.tsx",
