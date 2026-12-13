@@ -2929,6 +2929,58 @@ try {
         await page.goto(origin + "/#/website-preview/center");
         await assertHeld(page.getByRole("button", { name: "Registered for AI for Small Business", exact: true }));
         await verifySurface("website-independent-educator-registration");
+        // A second, paid class under accepted revenue-share terms: simulated payment, site settlement and
+        // educator earnings readback, alongside the free class above.
+        const paidClass = "AI for Small Business · Evening cohort";
+        const priorPersona = await page.evaluate(() => sessionStorage.getItem("brentwood-reference:persona"));
+        await page.goto(origin + "/#/organizations/community/sites/center/faculty-agreements");
+        await page.getByRole("button", { name: "Send agreement offer", exact: true }).click();
+        await page.getByText("An offered agreement is awaiting educator acceptance.", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Open educator agreements", exact: true }).click();
+        await page.getByRole("button", { name: "Review and accept", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Accept faculty agreement" })
+          .getByRole("button", { name: "Accept agreement", exact: true })
+          .click();
+        await page.getByRole("row", { name: /30% of collected tuition to the site.*Current/ }).waitFor();
+        await page.goto(origin + "/#/teaching/offerings");
+        await page.getByRole("textbox", { name: /Class title/ }).fill(paidClass);
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("spinbutton", { name: /^Tuition/ }).fill("40");
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("button", { name: "Submit class proposal" }).click();
+        await page.getByRole("button", { name: "Open site review" }).click();
+        await page.getByRole("button", { name: paidClass, exact: true }).click();
+        await page.getByRole("button", { name: "Approve class proposal" }).click();
+        await page.getByRole("button", { name: "Open educator offerings" }).click();
+        await page.getByRole("button", { name: paidClass, exact: true }).click();
+        await page.getByRole("button", { name: "Publish class", exact: true }).click();
+        await page.getByRole("row", { name: new RegExp(paidClass + ".*\\$40.*published") }).waitFor();
+        await page.goto(origin + "/#/website-preview/center");
+        await page.getByRole("button", { name: "Register for " + paidClass, exact: true }).click();
+        await page.getByRole("button", { name: "Review simulated payment", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Confirm simulated tuition payment" })
+          .getByRole("button", { name: "Simulate payment", exact: true })
+          .click();
+        await page.getByRole("heading", { name: "Registration confirmed", exact: true }).waitFor();
+        await page.goto(origin + "/#/teaching/earnings");
+        const ledger = page.getByRole("table", { name: /Simulated payment ledger/ });
+        await ledger
+          .getByRole("row", { name: new RegExp(paidClass + ".*\\$12\\.00.*\\$28\\.00.*Collected") })
+          .waitFor();
+        await page.goto(origin + "/#/organizations/community/sites/center/faculty-agreements");
+        await page.getByRole("button", { name: "Review settlement", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Confirm simulated settlement" })
+          .getByRole("button", { name: "Record simulated settlement", exact: true })
+          .click();
+        await page.goto(origin + "/#/teaching/earnings");
+        await page.reload();
+        await ledger.getByRole("row", { name: new RegExp(paidClass + ".*Settled \\(simulated\\)") }).waitFor();
+        await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), priorPersona);
+        await page.goto(origin + "/#/website-preview/center");
+        await page.reload();
         await page.goto(origin + "/#/people/independent-educator");
         await page.getByRole("heading", { name: "Marcus Johnson", exact: true }).waitFor();
         await page.getByRole("region", { name: "Professional services", exact: true }).waitFor();
