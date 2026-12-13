@@ -3124,8 +3124,11 @@
     },
     {
       "path": "src/routes/class.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.classes"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.classes"],
+      "journey": "program-deployment-and-class",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-class-site.md",
+      "note": "Class activation is consolidated into explicit publication; offering terms are the Program Class registration state."
     },
     {
       "path": "src/routes/class_.$classId.tsx",

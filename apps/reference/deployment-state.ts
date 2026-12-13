@@ -3,6 +3,8 @@ export type LocalDeploymentPlan = {
   capacity: number;
   facultyId: "teacher";
   notes: string;
+  /** Host site for a Program Class. Absent means the Community Learning Center. */
+  site?: "east-bay";
 };
 
 export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): LocalDeploymentPlan | null {
@@ -19,5 +21,11 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
   ) {
     return null;
   }
-  return { delivery: value.delivery, capacity: value.capacity!, facultyId: "teacher", notes: value.notes.trim() };
+  return {
+    delivery: value.delivery,
+    capacity: value.capacity!,
+    facultyId: "teacher",
+    notes: value.notes.trim(),
+    ...(value.site === "east-bay" ? { site: "east-bay" as const } : {}),
+  };
 }

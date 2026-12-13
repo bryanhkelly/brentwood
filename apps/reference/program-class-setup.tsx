@@ -28,6 +28,7 @@ import {
 } from "./state";
 import { curriculumPath, routes } from "./routes";
 import { restoreProgramClassSchedule } from "./program-plan-state";
+import { practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
 import { executeCommand } from "./interaction-contract";
 import { programClassOperations } from "./program-class-operations";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
@@ -75,13 +76,24 @@ export function ProgramClassSetup({
   const capacity =
     draft?.capacity ?? String(existingRecord?.deployment.capacity ?? state.deploymentPlan?.capacity ?? 24);
   const notes = draft?.notes ?? existingRecord?.deployment.notes ?? state.deploymentPlan?.notes ?? "";
+  const classSite: PracticeSite = planned
+    ? draft?.site === "east-bay" || draft?.site === "center"
+      ? draft.site
+      : (existingRecord?.deployment.site ?? "center")
+    : "center";
   const date = draft?.date ?? existingRecord?.schedule?.date ?? "2026-12-19";
   const start = draft?.start ?? existingRecord?.schedule?.start ?? "18:00";
   const end = draft?.end ?? existingRecord?.schedule?.end ?? "19:30";
   const schedule = restoreProgramClassSchedule({ date, start, end });
   const minimumCapacity = planned ? 1 : enrolledPeople(state).length + siteProjection(state).held;
   const plan = restoreLocalDeploymentPlan(
-    { delivery, capacity: Number(capacity), facultyId: "teacher", notes },
+    {
+      delivery,
+      capacity: Number(capacity),
+      facultyId: "teacher",
+      notes,
+      ...(classSite === "east-bay" ? { site: "east-bay" } : {}),
+    },
     minimumCapacity,
   );
   const preference = intendedDelivery ?? state.launch.planning.site.delivery;
@@ -143,6 +155,7 @@ export function ProgramClassSetup({
         delivery,
         capacity,
         notes,
+        site: classSite,
         date,
         start,
         end,
@@ -284,6 +297,28 @@ export function ProgramClassSetup({
                   </Field>
                 </Grid>
                 {planned && (
+                  <Field
+                    label="Class site"
+                    description={
+                      existingRecord?.published
+                        ? "A published Class stays at its site."
+                        : "Every Class runs at an approved site, including online delivery."
+                    }
+                  >
+                    <Select
+                      value={classSite}
+                      disabled={!!existingRecord?.published}
+                      onChange={(event) => save({ site: event.target.value === "east-bay" ? "east-bay" : "center" })}
+                    >
+                      {practiceSites.map((id) => (
+                        <option key={id} value={id}>
+                          {practiceSiteName(id, siteProjection(state).site)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
+                {planned && (
                   <Grid columns={2}>
                     <Field label="First session date" required error={deploymentCheck.error("program-schedule")}>
                       <Input
@@ -326,6 +361,9 @@ export function ProgramClassSetup({
                     label: "Delivery",
                     value: delivery === "physical" ? "In person" : delivery === "digital" ? "Online" : "Hybrid",
                   },
+                  ...(planned
+                    ? [{ label: "Class site", value: practiceSiteName(classSite, siteProjection(state).site) }]
+                    : []),
                   { label: "Capacity", value: capacity },
                   ...(planned ? [{ label: "First session", value: date + " · " + start + "–" + end }] : []),
                   { label: "Lead instructor", value: instructorFor(state).name },

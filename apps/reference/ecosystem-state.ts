@@ -408,7 +408,7 @@ export function programOfferings(
         id: planned.id,
         title: planned.title,
         organization: "Community Learning Network",
-        site,
+        site: record.deployment.site === "east-bay" ? "East Bay Learning Center" : site,
         delivery: planned.delivery,
         capacity: record.deployment.capacity,
         admission: "direct",

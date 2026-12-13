@@ -1052,21 +1052,45 @@ export function AdminExperience({
                   { label: "Curriculum licenses", value: String(licenses.length) },
                 ],
                 programs: {
-                  rows: hosted.map((item) => ({
-                    id: item.id,
-                    name: item.title,
-                    audience: "Independent educator class",
-                    enrollment:
-                      Number(item.registered) +
-                      " / " +
-                      item.capacity +
-                      " · " +
-                      (item.status === "published"
-                        ? "Published"
-                        : item.status === "approved"
-                          ? "Approved"
-                          : "Submitted"),
-                  })),
+                  onOpen: (id) => {
+                    if (id.startsWith("program-")) go(routes.programs.path + "?program=" + id);
+                  },
+                  rows: [
+                    ...state.programPlans
+                      .filter((planned) => planned.classRecord?.deployment.site === "east-bay")
+                      .map((planned) => ({
+                        id: planned.id,
+                        name: planned.title,
+                        href: "#" + routes.programs.path + "?program=" + planned.id,
+                        openAllowed: true,
+                        audience: planned.audience,
+                        enrollment:
+                          programRegistrationCount(state, planned.id) +
+                          " / " +
+                          planned.classRecord!.deployment.capacity +
+                          " · " +
+                          (planned.classRecord!.published
+                            ? planned.classRecord!.registrationOpen
+                              ? "Registration open"
+                              : "Published"
+                            : "Configured"),
+                      })),
+                    ...hosted.map((item) => ({
+                      id: item.id,
+                      name: item.title,
+                      audience: "Independent educator class",
+                      enrollment:
+                        Number(item.registered) +
+                        " / " +
+                        item.capacity +
+                        " · " +
+                        (item.status === "published"
+                          ? "Published"
+                          : item.status === "approved"
+                            ? "Approved"
+                            : "Submitted"),
+                    })),
+                  ],
                 },
                 staff: {
                   rows: [
@@ -1193,24 +1217,26 @@ export function AdminExperience({
                     enrollment: capacity,
                     openAllowed: true,
                   },
-                  ...state.programPlans.map((planned) => ({
-                    id: planned.id,
-                    name: planned.title,
-                    href: "#" + routes.programs.path + "?program=" + planned.id,
-                    audience: planned.audience,
-                    enrollment: planned.classRecord
-                      ? programRegistrationCount(state, planned.id) +
-                        " / " +
-                        planned.classRecord.deployment.capacity +
-                        " · " +
-                        (planned.classRecord.published
-                          ? planned.classRecord.registrationOpen
-                            ? "Registration open"
-                            : "Published"
-                          : "Configured")
-                      : "Planning",
-                    openAllowed: true,
-                  })),
+                  ...state.programPlans
+                    .filter((planned) => planned.classRecord?.deployment.site !== "east-bay")
+                    .map((planned) => ({
+                      id: planned.id,
+                      name: planned.title,
+                      href: "#" + routes.programs.path + "?program=" + planned.id,
+                      audience: planned.audience,
+                      enrollment: planned.classRecord
+                        ? programRegistrationCount(state, planned.id) +
+                          " / " +
+                          planned.classRecord.deployment.capacity +
+                          " · " +
+                          (planned.classRecord.published
+                            ? planned.classRecord.registrationOpen
+                              ? "Registration open"
+                              : "Published"
+                            : "Configured")
+                        : "Planning",
+                      openAllowed: true,
+                    })),
                 ],
                 onOpen: (id) => go(id === "digital" ? routes.program.path : routes.programs.path + "?program=" + id),
               },
@@ -1778,6 +1804,14 @@ export function AdminExperience({
     case "classes":
       return (
         <ClassDirectoryPage
+          subtitle={
+            workspace === "siteHome"
+              ? "Every Class belongs to a Program. Creating a Class starts Program and Class setup."
+              : undefined
+          }
+          actions={
+            workspace === "siteHome" ? <Button onClick={() => go("/programs/create")}>Create class</Button> : undefined
+          }
           query={people.query}
           onQueryChange={(query) => patchPeople({ query })}
           overlays={directoryOverlays}

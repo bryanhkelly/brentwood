@@ -1642,6 +1642,12 @@ try {
         await page.getByText("Independent educator affiliation", { exact: true }).waitFor();
         await verifySurface("partner-site");
 
+        // Class creation starts from the Classes directory and opens the Program and Class setup.
+        await page.goto(origin + "/#/classes");
+        await page.getByRole("button", { name: "Create class", exact: true }).click();
+        await page.waitForURL("**/#/programs/create");
+        await page.getByRole("heading", { name: "Create program", exact: true, level: 1 }).waitFor();
+
         // Staff recruitment: invite, validate, accept, activate and deactivate a site role. Active staff
         // appear on the host site's Staff tab and in the person record; inactive access is retained, not shown.
         await page.goto(origin + "/#/organizations/community/people");
@@ -2036,6 +2042,13 @@ try {
         await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
         await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("16");
         await page.getByRole("textbox", { name: "Local delivery notes" }).fill("Neighborhood workshop");
+        // Every Program Class runs at an approved site; the Center is the default and East Bay is available.
+        const classSite = page.getByRole("combobox", { name: "Class site", exact: true });
+        assert.equal(await classSite.inputValue(), "center");
+        assert.equal(
+          await classSite.getByRole("option", { name: "East Bay Learning Center", exact: true }).isDisabled(),
+          false,
+        );
         await page.getByLabel("First session end").fill("17:00");
         await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
         await page.getByLabel("First session end").fill("19:30");

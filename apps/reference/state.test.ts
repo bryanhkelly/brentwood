@@ -2779,6 +2779,45 @@ test("community demand is opt-in, scoped and suppressed below five topic contrib
   );
 });
 
+test("a Program Class can be hosted at the partner site and projects that site to discovery", async () => {
+  const { restoreProgramPlan } = await import("./program-plan-state.ts");
+  const { configureProgramClass } = await import("./state.ts");
+  const { referenceOfferings } = await import("./reference-offerings.ts");
+  const { restoreLocalDeploymentPlan } = await import("./deployment-state.ts");
+  const plan = restoreProgramPlan({
+    id: "program-1",
+    title: "East Bay workshop",
+    description: "Practice digital skills",
+    audience: "Adults",
+    profile: "workshop",
+    delivery: "Online",
+    notes: "",
+  })!;
+  const deployment = {
+    delivery: "digital",
+    capacity: 12,
+    facultyId: "teacher",
+    notes: "",
+    site: "east-bay",
+  } as const;
+  assert.deepEqual(restoreLocalDeploymentPlan(deployment, 0), deployment);
+  assert.equal(restoreLocalDeploymentPlan({ ...deployment, site: "moon" }, 0)?.site, undefined);
+  const ready = { ...initialState(), curriculum: publishCurriculum(initialState().curriculum), programPlans: [plan] };
+  const configured = configureProgramClass(ready, plan.id, "digital", deployment, {
+    date: "2026-12-19",
+    start: "18:00",
+    end: "19:30",
+  });
+  assert.equal(configured.programPlans[0]?.classRecord?.deployment.site, "east-bay");
+  const record = configured.programPlans[0]!.classRecord!;
+  const published = { ...configured, programPlans: [{ ...plan, classRecord: { ...record, published: true } }] };
+  assert.equal(
+    referenceOfferings(published).find((offering) => offering.id === plan.id)?.site,
+    "East Bay Learning Center",
+  );
+  assert.equal(restoreState(JSON.stringify(published)).programPlans[0]?.classRecord?.deployment.site, "east-bay");
+});
+
 test("program planning and class records validate, persist and remain separate from the pilot", async () => {
   const { restoreProgramPlan } = await import("./program-plan-state.ts");
   const { configureProgramClass } = await import("./state.ts");
