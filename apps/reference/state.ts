@@ -1190,50 +1190,6 @@ export function configureProgramClass(
   };
 }
 
-export function transitionProgramClass(
-  state: PilotState,
-  programId: string,
-  action: "publish" | "open-registration" | "close-registration",
-): PilotState {
-  const planned = state.programPlans.find((item) => item.id === programId);
-  const record = planned?.classRecord;
-  if (!planned || !record?.schedule) return state;
-  if (planned.admission !== "Direct registration") return state;
-  if (action === "publish" && !record.published) {
-    return {
-      ...state,
-      programPlans: state.programPlans.map((item) =>
-        item.id === programId ? { ...item, classRecord: { ...record, published: true } } : item,
-      ),
-    };
-  }
-  const registrationOpen = action === "open-registration";
-  if (action === "publish" || !record.published || record.registrationOpen === registrationOpen) return state;
-  return {
-    ...state,
-    programPlans: state.programPlans.map((item) =>
-      item.id === programId ? { ...item, classRecord: { ...record, registrationOpen } } : item,
-    ),
-  };
-}
-
-export function adoptCurriculum(state: PilotState): PilotState {
-  const version = state.curriculum.published;
-  if (version === null || !state.curriculum.versions.some((item) => item.id === version)) return state;
-  if (state.deploymentCurriculumVersion === version) return state;
-  return { ...state, deploymentCurriculumVersion: version };
-}
-
-export function pinClassCurriculum(state: PilotState): PilotState {
-  if (state.classCurriculumVersion !== null || state.deploymentCurriculumVersion === null) return state;
-  if (
-    !state.curriculum.versions.some((item) => item.id === state.deploymentCurriculumVersion) ||
-    isCurriculumWithdrawn(state.curriculum, state.deploymentCurriculumVersion)
-  )
-    return state;
-  return { ...state, classCurriculumVersion: state.deploymentCurriculumVersion };
-}
-
 function restorePilotMessages(raw: unknown): PilotMessage[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((item): PilotMessage[] => {

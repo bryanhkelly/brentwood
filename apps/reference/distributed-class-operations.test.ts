@@ -14,7 +14,7 @@ import {
   type NetworkClassEvidence,
   type NetworkDistribution,
 } from "./ecosystem-state.ts";
-import { distributedClassContracts, distributedClassOperations as ops } from "./distributed-class-operations.ts";
+import { distributedClassOperations as ops } from "./distributed-class-operations.ts";
 import {
   commandAvailability,
   describeCommandResult,
@@ -169,22 +169,4 @@ test("distributed Class readiness gates registration and evidence follows attend
     ...ready,
     facilitatorId: null,
   });
-});
-
-test("every distributed Class contract declares roles, effects and an exact SDK binding or gap", () => {
-  const ids = distributedClassContracts.map((contract) => contract.id);
-  assert.equal(new Set(ids).size, ids.length);
-  for (const contract of distributedClassContracts) {
-    assert.match(contract.id, /^distributed-class\.[a-z-]+$/);
-    assert.equal(contract.kind, "command");
-    assert.ok(contract.summary.length > 0, contract.id);
-    assert.ok(contract.roles.length > 0, contract.id);
-    assert.ok(contract.effects.length > 0, contract.id);
-    if (contract.sdk.status === "gap") assert.ok(contract.sdk.gap.length > 0, contract.id);
-    else {
-      assert.match(contract.sdk.operationId, /^[a-z][A-Za-z]+$/, contract.id);
-      assert.match(contract.sdk.path, /^\/api\/v1\//, contract.id);
-      if (contract.sdk.status === "partial") assert.ok(contract.sdk.gap.length > 0, contract.id);
-    }
-  }
 });

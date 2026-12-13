@@ -53,6 +53,8 @@ The distributed Class lifecycle (`distributed-class-operations.ts`) is the first
 | `distributed-class.record-attendance`  | `recordSessionAttendance`         | —                                                                                             |
 | `distributed-class.record-assessment`  | partial `scoreAssessmentResponse` | Scores are per response within an administered attempt; no direct Class assessment total.     |
 
+Program Class publication and registration and the pilot deployment's adoption and Class pin (`program-class-operations.ts`) are the second family: `program-class.publish` → `publishOffering`, `program-class.set-registration` → `setClassRegistration`, `pilot-class.pin-curriculum` → `adoptCurriculum`, and `pilot-deployment.adopt-curriculum` is a gap (no deployment-level adoption operation). `interaction-contract.test.ts` verifies every registered family and that each bound operation identity exists in the reconciled OpenAPI document.
+
 Remaining state modules still expose direct transition functions and migrate family by family; each migration removes the superseded functions and moves their tests onto the contract.
 
 ## Acceptance

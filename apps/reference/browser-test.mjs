@@ -2008,6 +2008,10 @@ try {
         await page.goto(origin + "/#/programs?program=program-1");
         await page.getByRole("button", { name: "Publish class", exact: true }).click();
         await page.getByText("Published · registration closed", { exact: true }).waitFor();
+        await page
+          .getByRole("status")
+          .filter({ hasText: "Class published. Updated discovery, deployment, calendar, facilitation and intelligence." })
+          .waitFor();
         await verifySurface("planned-program-published");
         await page.setViewportSize({ width: 390, height: 844 });
         await verifySurface("planned-program-published-mobile");

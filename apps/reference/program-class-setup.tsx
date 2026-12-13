@@ -18,11 +18,9 @@ import {
 } from "@becomuna/brentwood";
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
 import {
-  adoptCurriculum,
   configureProgramClass,
   enrolledPeople,
   instructorFor,
-  pinClassCurriculum,
   restoreLocalDeploymentPlan,
   saveLocalDeploymentPlan,
   siteProjection,
@@ -30,6 +28,8 @@ import {
 } from "./state";
 import { curriculumPath, routes } from "./routes";
 import { restoreProgramClassSchedule } from "./program-plan-state";
+import { executeCommand } from "./interaction-contract";
+import { programClassOperations } from "./program-class-operations";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 
 const pilotKey = "siteHome:program-setup:community";
@@ -168,7 +168,9 @@ export function ProgramClassSetup({
       return;
     }
     // Compose canonical transitions without committing any partial setup.
-    const next = pinClassCurriculum(adoptCurriculum(state));
+    const adopted = executeCommand(programClassOperations.adoptForDeployment, state, undefined, undefined);
+    if (adopted.status === "rejected") return;
+    const next = executeCommand(programClassOperations.pinPilotClass, adopted.state, undefined, undefined).state;
     if (next.deploymentCurriculumVersion !== version || next.classCurriculumVersion === null) return;
     const configured = saveLocalDeploymentPlan(next, plan);
     if (JSON.stringify(configured.deploymentPlan) !== JSON.stringify(plan)) return;

@@ -10,6 +10,23 @@ import { shcuParticipation } from "./organization-reporting.ts";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export.ts";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
+import { executeCommand } from "./interaction-contract.ts";
+import { programClassOperations as programOps } from "./program-class-operations.ts";
+import type { PilotState } from "./state.ts";
+
+// Contract-backed transitions. Rejected and unchanged results return the original state object.
+const adoptCurriculum = (state: PilotState) =>
+  executeCommand(programOps.adoptForDeployment, state, undefined, undefined).state;
+const pinClassCurriculum = (state: PilotState) =>
+  executeCommand(programOps.pinPilotClass, state, undefined, undefined).state;
+const transitionProgramClass = (
+  state: PilotState,
+  programId: string,
+  action: "publish" | "open-registration" | "close-registration",
+) =>
+  action === "publish"
+    ? executeCommand(programOps.publish, state, { programId }, undefined)
+    : executeCommand(programOps.setRegistration, state, { programId, open: action === "open-registration" }, undefined);
 import { intakeRecord, intakeSpecifications } from "./intake-records.ts";
 import { restoreSchoolYear, defaultSchoolYear } from "./school-year-state.ts";
 import {
@@ -583,14 +600,8 @@ test("launch site information and program intent survive reload independently", 
 });
 
 test("launch readiness consumes current site, planning, staffing and safety evidence", async () => {
-  const {
-    adoptCurriculum,
-    pinClassCurriculum,
-    launchPreparationEvidence,
-    recordLaunchPreparation,
-    reconcileLaunchReadiness,
-    saveLocalDeploymentPlan,
-  } = await import("./state.ts");
+  const { launchPreparationEvidence, recordLaunchPreparation, reconcileLaunchReadiness, saveLocalDeploymentPlan } =
+    await import("./state.ts");
   const { publishCurriculum } = await import("../../src/reference/fixtures/curriculum-state.ts");
   const seed = initialState();
   const planning = {
@@ -921,7 +932,6 @@ test("course creation isolates drafts and rejects duplicate course codes", async
 });
 
 test("deployment adoption does not overwrite the existing class curriculum pin", async () => {
-  const { adoptCurriculum, pinClassCurriculum } = await import("./state.ts");
   const { publishCurriculum } = await import("../../src/reference/fixtures/curriculum-state.ts");
   const seed = initialState();
   assert.equal(adoptCurriculum(seed), seed);
@@ -935,6 +945,9 @@ test("deployment adoption does not overwrite the existing class curriculum pin",
   assert.equal(second.deploymentCurriculumVersion, 2);
   assert.equal(second.classCurriculumVersion, 1);
   assert.equal(pinClassCurriculum(second), second);
+  const replay = executeCommand(programOps.pinPilotClass, second, undefined, undefined);
+  assert.equal(replay.status === "unchanged" && replay.reason, "The Class remains pinned to version 1.");
+  assert.equal(executeCommand(programOps.adoptForDeployment, seed, undefined, undefined).status, "rejected");
   assert.deepEqual(restoreState(JSON.stringify(second)), second);
 });
 
@@ -1698,7 +1711,6 @@ test("curriculum review applies to exact saved content and withdrawal preserves 
     reviewCurriculum,
     withdrawCurriculum,
   } = await import("../../src/reference/fixtures/curriculum-state.ts");
-  const { adoptCurriculum, pinClassCurriculum } = await import("./state.ts");
   const draft = initialCurriculumSnapshot;
   assert.equal(publishReviewedCurriculum(draft), draft);
   const rejected = reviewCurriculum(draft, "rejected");
@@ -2778,7 +2790,7 @@ test("community demand is opt-in, scoped and suppressed below five topic contrib
 
 test("program planning and class records validate, persist and remain separate from the pilot", async () => {
   const { restoreProgramPlan } = await import("./program-plan-state.ts");
-  const { configureProgramClass, transitionProgramClass } = await import("./state.ts");
+  const { configureProgramClass } = await import("./state.ts");
   const { referenceOfferings } = await import("./reference-offerings.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
@@ -2863,14 +2875,29 @@ test("program planning and class records validate, persist and remain separate f
     referenceOfferings(configured).some((offering) => offering.id === plan.id),
     false,
   );
-  assert.equal(transitionProgramClass(configured, plan.id, "open-registration"), configured);
+  const earlyOpen = transitionProgramClass(configured, plan.id, "open-registration");
+  assert.equal(earlyOpen.state, configured);
+  assert.equal(
+    earlyOpen.status === "rejected" && earlyOpen.error.message,
+    "Publish the Class before changing registration.",
+  );
 
-  const published = transitionProgramClass(configured, plan.id, "publish");
+  const publishResult = transitionProgramClass(configured, plan.id, "publish");
+  assert.equal(publishResult.status, "applied");
+  assert.deepEqual(publishResult.status === "applied" && publishResult.effects, [
+    "discovery",
+    "deployment",
+    "calendar",
+    "facilitation",
+    "intelligence",
+  ]);
+  const published = publishResult.state;
+  assert.equal(transitionProgramClass(published, plan.id, "publish").status, "unchanged");
   assert.equal(published.programPlans[0]?.classRecord?.published, true);
   assert.equal(published.programPlans[0]?.classRecord?.registrationOpen, false);
   assert.deepEqual(referenceOfferings(published).find((offering) => offering.id === plan.id)?.schedule, schedule);
   assert.equal(enrollDemo(published.ecosystem, plan.id, referenceOfferings(published)), published.ecosystem);
-  const opened = transitionProgramClass(published, plan.id, "open-registration");
+  const opened = transitionProgramClass(published, plan.id, "open-registration").state;
   const personalRegistered = {
     ...opened,
     personalLearning: {
@@ -2961,12 +2988,12 @@ test("program planning and class records validate, persist and remain separate f
     ecosystem: enrollDemo(opened.ecosystem, plan.id, referenceOfferings(opened)),
   };
   assert.deepEqual(registered.ecosystem[plan.id], []);
-  const closed = transitionProgramClass(registered, plan.id, "close-registration");
+  const closed = transitionProgramClass(registered, plan.id, "close-registration").state;
   assert.equal(closed.programPlans[0]?.classRecord?.registrationOpen, false);
   assert.deepEqual(restoreState(JSON.stringify(closed)), closed);
   assert.deepEqual(closed.ecosystem[plan.id], []);
   assert.equal(enrollDemo(closed.ecosystem, plan.id, referenceOfferings(closed)), closed.ecosystem);
-  const closedPersonal = transitionProgramClass(actionState, plan.id, "close-registration");
+  const closedPersonal = transitionProgramClass(actionState, plan.id, "close-registration").state;
   assert.deepEqual(restoreState(JSON.stringify(closedPersonal)).personalLearning.adult[plan.id], []);
   assert.equal(
     enrollDemo(closedPersonal.personalLearning.adult, plan.id, referenceOfferings(closedPersonal)),

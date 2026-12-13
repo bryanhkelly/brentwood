@@ -71,6 +71,7 @@ import {
   type NetworkAttendance,
 } from "./ecosystem-state";
 import { distributedClassOperations as networkOps } from "./distributed-class-operations";
+import { programClassOperations as programOps } from "./program-class-operations";
 import {
   commandAvailability,
   describeCommandResult,
@@ -96,7 +97,6 @@ import {
   registerPilotApplicant,
   holdPilotSeat,
   releasePilotSeat,
-  transitionProgramClass,
   type PilotState,
 } from "./state";
 
@@ -400,6 +400,11 @@ export function AdminExperience({
     const result = executeCommand(contract, distribution, input, distributionContext);
     report(result, success);
     if (result.status === "applied") update({ ...state, networkDistribution: result.state });
+  };
+  const runPilot = <Input,>(contract: CommandContract<PilotState, Input, void>, input: Input, success: string) => {
+    const result = executeCommand(contract, state, input, undefined);
+    report(result, success);
+    if (result.status === "applied") update(result.state);
   };
   const runEvidence = <Input,>(
     contract: CommandContract<typeof state.networkClassEvidence, Input, typeof evidenceContext>,
@@ -1107,15 +1112,20 @@ export function AdminExperience({
           onCreateProgram={() => go("/programs/create")}
           notice={
             planned ? (
-              <Notice>
-                {planned.classRecord
-                  ? planned.classRecord.published
-                    ? planned.classRecord.registrationOpen
-                      ? "The published Class appears in discovery and accepts direct registrations. Operating authorization remains separate."
-                      : "The published Class appears in discovery. Registration is closed; existing placements are retained."
-                    : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then explicitly open registration."
-                  : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
-              </Notice>
+              <Stack>
+                {operationFeedback?.operation.startsWith("program-class.") && (
+                  <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                )}
+                <Notice>
+                  {planned.classRecord
+                    ? planned.classRecord.published
+                      ? planned.classRecord.registrationOpen
+                        ? "The published Class appears in discovery and accepts direct registrations. Operating authorization remains separate."
+                        : "The published Class appears in discovery. Registration is closed; existing placements are retained."
+                      : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then explicitly open registration."
+                    : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
+                </Notice>
+              </Stack>
             ) : undefined
           }
           related={
@@ -1124,8 +1134,10 @@ export function AdminExperience({
                 <>
                   {planned.classRecord && !planned.classRecord.published && (
                     <Button
-                      disabled={planned.admission !== "Direct registration"}
-                      onClick={() => update(transitionProgramClass(state, planned.id, "publish"))}
+                      disabled={
+                        !commandAvailability(programOps.publish, state, { programId: planned.id }, undefined).available
+                      }
+                      onClick={() => runPilot(programOps.publish, { programId: planned.id }, "Class published.")}
                     >
                       Publish class
                     </Button>
@@ -1134,12 +1146,10 @@ export function AdminExperience({
                     <Button
                       variant="outline"
                       onClick={() =>
-                        update(
-                          transitionProgramClass(
-                            state,
-                            planned.id,
-                            planned.classRecord!.registrationOpen ? "close-registration" : "open-registration",
-                          ),
+                        runPilot(
+                          programOps.setRegistration,
+                          { programId: planned.id, open: !planned.classRecord!.registrationOpen },
+                          planned.classRecord!.registrationOpen ? "Registration closed." : "Registration opened.",
                         )
                       }
                     >
@@ -1345,9 +1355,11 @@ export function AdminExperience({
                 description="One fictional facilitated session and one assessment for the represented local learner."
               >
                 <Stack>
-                  {operationFeedback && operationFeedback.operation !== networkOps.releaseToRegion.id && (
-                    <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
-                  )}
+                  {operationFeedback &&
+                    operationFeedback.operation.startsWith("distributed-class.") &&
+                    operationFeedback.operation !== networkOps.releaseToRegion.id && (
+                      <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                    )}
                   {!networkReady && (
                     <Notice>
                       Pin the local curriculum, confirm the delivery site and assign Jordan Williams before opening
