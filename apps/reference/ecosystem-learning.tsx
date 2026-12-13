@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import {
+  EmptyState,
   Button,
   ClassRegistrationPage,
   Inline,
@@ -22,6 +23,8 @@ import type { PilotState } from "./state";
 import { GuidedDecision } from "./guided-decision";
 import { executeCommand } from "./interaction-contract";
 import { enrollmentOperations } from "./enrollment-operations";
+import { GuardianEnrollmentChange } from "./guardian-enrollment-change";
+import { guardianManagedOffering } from "./guardian-change-state";
 import { intakeFacts, type IntakeKey } from "./intake-records";
 import { RecordFacts } from "@becomuna/brentwood";
 import { ShareLearning, learningScheduleLabel } from "./learning-discovery";
@@ -79,9 +82,29 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
               <Button onClick={() => go(guardian ? routes.familyRecords.path : classPath(id))}>
                 {guardian ? "View family learning" : "Open my class"}
               </Button>
+              {guardian && id === guardianManagedOffering && (
+                <GuardianEnrollmentChange
+                  state={state}
+                  update={update}
+                  learner="Alex Morgan"
+                  offeringTitle={offering.title}
+                />
+              )}
             </Stack>
           ) : (
             <Stack>
+              {guardian &&
+                id === guardianManagedOffering &&
+                state.guardianEnrollmentChanges.at(-1)?.status === "completed" && (
+                  <Notice>
+                    {(state.guardianEnrollmentChanges.at(-1)!.kind === "transfer"
+                      ? "Alex Morgan's transfer to " + state.guardianEnrollmentChanges.at(-1)!.destination
+                      : "Alex Morgan's withdrawal") +
+                      " was completed by the registrar (last day " +
+                      state.guardianEnrollmentChanges.at(-1)!.lastDay +
+                      "). Completed learning remains in the family record. A new guardian registration is required to re-enroll."}
+                  </Notice>
+                )}
               {offering.admission === "direct" &&
                 (offering.registrationOpen === false ? (
                   <Notice>Registration is closed. Existing registrations are not affected.</Notice>
@@ -293,7 +316,11 @@ export function DemoOfferingClass({
               id: "resources",
               label: "Materials",
               content: (
-                <Typography as="p">Workshop materials will appear here when the instructor shares them.</Typography>
+                <EmptyState
+                  kind="records"
+                  title="No materials shared"
+                  description="This workshop has no handouts. Session topics are listed under Sessions."
+                />
               ),
             },
           ],

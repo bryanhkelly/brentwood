@@ -565,6 +565,7 @@ export function CurriculumPurchase({
   const listing = state.licensing.listings.find((item) => item.id === id);
   const license = listing && licenseForListing(state.licensing, listing, site);
   const order = licenseOrderFor(state.licensing, id, site);
+  const [paymentCheck, setPaymentCheck] = useState<string | null>(null);
   if (!listing || (listing.status !== "listed" && !license && !order)) {
     return (
       <PageFrame>
@@ -591,7 +592,13 @@ export function CurriculumPurchase({
         state={license ? "fulfilled" : order?.status === "fulfilled" ? "fulfilled" : (order?.status ?? "review")}
         onBeneficiaryChange={() => {}}
         onSubmitPayment={() => update({ ...state, licensing: submitLicenseOrder(state.licensing, id, site) })}
-        onRefreshPayment={() => {}}
+        onRefreshPayment={() =>
+          setPaymentCheck(
+            order?.status === "pending"
+              ? "Payment status checked: still awaiting seller allocation. Access is fulfilled after allocation."
+              : "Payment status checked: payment is allocated.",
+          )
+        }
         onRefreshAccess={() => {
           if (order) update({ ...state, licensing: fulfillLicenseOrder(state.licensing, order.id, site) });
         }}
@@ -599,6 +606,7 @@ export function CurriculumPurchase({
       {order && (
         <Panel title="Purchase and fulfillment record">
           <Stack>
+            {paymentCheck && <Notice>{paymentCheck}</Notice>}
             <RecordFacts
               items={[
                 { label: "Order", value: order.id },

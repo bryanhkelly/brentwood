@@ -68,6 +68,8 @@ import { demoOfferings, demoOrganizations, networkDeliveryReady, type NetworkAtt
 import { distributedClassOperations as networkOps } from "./distributed-class-operations";
 import { programClassOperations as programOps } from "./program-class-operations";
 import { enrollmentOperations as enrollmentOps } from "./enrollment-operations";
+import { completeGuardianChange, guardianManagedOffering, openGuardianChange } from "./guardian-change-state";
+import { withdrawPersonalEnrollment } from "./enrollment-change-state";
 import {
   commandAvailability,
   describeCommandResult,
@@ -155,6 +157,7 @@ export function AdminExperience({
   const emptyStaffDraft: StaffInvitationDraft = { name: "", email: "", role: "Instructor", site: "center" };
   const [staffInviteOpen, setStaffInviteOpen] = useState(false);
   const [withdrawStaffId, setWithdrawStaffId] = useState<string | null>(null);
+  const [withdrawPlacementId, setWithdrawPlacementId] = useState<string | null>(null);
   const [staffDraft, setStaffDraft] = useState<StaffInvitationDraft>(emptyStaffDraft);
   const staffErrors = staffInvitationErrors(state.staffInvitations, staffDraft);
   const staffCheck = useFormValidation([
@@ -2246,19 +2249,32 @@ export function AdminExperience({
                 .map((row) => ({ ...queue, id: row.id, name: row.label, status: enrolled, reviewAllowed: false })),
               ...centerOfferings
                 .filter((offering) => Object.hasOwn(state.ecosystem, offering.id) && matches("Alex Morgan"))
-                .map((offering) => ({
-                  ...queue,
-                  id: offering.id + "-alex",
-                  name: "Alex Morgan",
-                  program: offering.title,
-                  className: offering.title,
-                  status: enrolled,
-                  reviewAllowed: false,
-                })),
+                .map((offering) => {
+                  const change =
+                    offering.id === guardianManagedOffering
+                      ? openGuardianChange(state.guardianEnrollmentChanges)
+                      : undefined;
+                  return {
+                    ...queue,
+                    id: offering.id + "-alex",
+                    name: "Alex Morgan",
+                    program: offering.title,
+                    className: offering.title,
+                    status: change
+                      ? {
+                          label: change.kind === "transfer" ? "Transfer requested" : "Withdrawal requested",
+                          tone: "attention" as const,
+                        }
+                      : enrolled,
+                    // Guardian-managed placements change only through a guardian request.
+                    reviewAllowed: !!change || offering.id !== guardianManagedOffering,
+                  };
+                }),
             ],
           },
           query,
           onQueryChange: setQuery,
+          onReview: setReview,
         },
         {
           id: "waitlist",
@@ -2309,12 +2325,51 @@ export function AdminExperience({
             data: [
               ...(state.applicantEnrolled ? [queue] : []),
               ...(state.afterSchoolAdmission === "approved" ? [afterSchoolQueue] : []),
+              ...(state.personalEnrollmentHistory.institution ?? []).flatMap((change, index) => {
+                const left = centerOfferings.find((offering) => offering.id === change.offeringId);
+                return left
+                  ? [
+                      {
+                        ...queue,
+                        id: "institution-withdrawal-" + index,
+                        name: "Alex Morgan",
+                        program: left.title,
+                        className: left.title,
+                        status: { label: "Withdrawn", tone: "neutral" as const },
+                        reviewAllowed: false,
+                      },
+                    ]
+                  : [];
+              }),
+              ...state.guardianEnrollmentChanges.flatMap((change, index) =>
+                change.status === "completed"
+                  ? [
+                      {
+                        ...afterSchoolQueue,
+                        id: "guardian-change-" + index,
+                        status: {
+                          label: change.kind === "transfer" ? "Transferred" : "Withdrawn",
+                          tone: "neutral" as const,
+                        },
+                        updated: "Last day " + change.lastDay,
+                        reviewAllowed: false,
+                      },
+                    ]
+                  : [],
+              ),
             ],
           },
           query,
           onQueryChange: setQuery,
         },
       ];
+      const pendingGuardianChange = openGuardianChange(state.guardianEnrollmentChanges);
+      const reviewedPlacement = centerOfferings.find(
+        (offering) =>
+          review === offering.id + "-alex" &&
+          offering.id !== guardianManagedOffering &&
+          Object.hasOwn(state.ecosystem, offering.id),
+      );
       return (
         <EnrollmentOperationsPage
           context={site}
@@ -2401,84 +2456,178 @@ export function AdminExperience({
             },
           }}
           review={
-            review === "demo-after-school" && state.afterSchoolAdmission === "consented"
+            review === guardianManagedOffering + "-alex" && pendingGuardianChange
               ? {
-                  title: afterSchoolQueue.name,
+                  title: "Alex Morgan",
                   subtitle: afterSchoolQueue.program,
-                  status: afterSchoolQueue.status,
+                  status: {
+                    label: pendingGuardianChange.kind === "transfer" ? "Transfer requested" : "Withdrawal requested",
+                    tone: "attention",
+                  },
                   facts: [
-                    { label: "Guardian consent", value: "Recorded in the family workspace" },
-                    { label: "Site", value: site },
-                    ...intakeFacts(state.intakeRecords, "family:registration:demo-after-school"),
+                    { label: "Requested by", value: "Guardian (family workspace)" },
+                    {
+                      label: "Change",
+                      value:
+                        pendingGuardianChange.kind === "transfer"
+                          ? "Transfer to " + pendingGuardianChange.destination
+                          : "Withdrawal",
+                    },
+                    { label: "Intended last day", value: pendingGuardianChange.lastDay },
+                    { label: "Reason", value: pendingGuardianChange.reason },
+                    ...(pendingGuardianChange.kind === "transfer"
+                      ? [{ label: "Records release", value: "Authorized by guardian" }]
+                      : []),
+                    {
+                      label: "Completed activities",
+                      value: String(state.ecosystem[guardianManagedOffering]?.length ?? 0) + " retained in history",
+                    },
                   ],
                   actions: (
-                    <Stack>
-                      {enrollmentFeedback}
-                      <Button
-                        disabled={!pilotAvailable(enrollmentOps.approvePlacement, undefined)}
-                        onClick={() => {
-                          const result = runPilot(
-                            enrollmentOps.approvePlacement,
-                            undefined,
-                            "After-school placement approved.",
-                          );
-                          if (result.status !== "rejected") closeReview();
-                        }}
-                      >
-                        Approve after-school placement
-                      </Button>
-                    </Stack>
+                    <Button
+                      onClick={() => {
+                        update(completeGuardianChange(state));
+                        closeReview();
+                      }}
+                    >
+                      {pendingGuardianChange.kind === "transfer"
+                        ? "Complete official transfer"
+                        : "Complete official withdrawal"}
+                    </Button>
                   ),
                   onClose: closeReview,
                 }
-              : review === applicant.id && !state.applicantEnrolled
+              : reviewedPlacement
                 ? {
-                    title: applicant.label,
-                    subtitle: program,
-                    status: queue.status,
+                    title: "Alex Morgan",
+                    subtitle: reviewedPlacement.title,
+                    status: enrolled,
                     facts: [
-                      { label: "Participation", value: "Noncredit" },
-                      { label: "Site", value: site },
+                      { label: "Site", value: reviewedPlacement.site },
+                      {
+                        label: "Completed activities",
+                        value:
+                          String(state.ecosystem[reviewedPlacement.id]?.length ?? 0) +
+                          " of " +
+                          reviewedPlacement.lessons.length,
+                      },
                     ],
                     actions: (
-                      <Stack>
-                        {enrollmentFeedback}
-                        <Button
-                          disabled={!pilotAvailable(enrollmentOps.registerApplicant, { source: "registrar" })}
-                          onClick={() => {
-                            const result = runPilot(
-                              enrollmentOps.registerApplicant,
-                              { source: "registrar" },
-                              "Placement confirmed for " + applicant.label + ".",
-                            );
-                            if (result.status === "applied") closeReview();
-                          }}
-                        >
-                          Confirm placement
+                      <>
+                        <Button variant="outline" onClick={() => setWithdrawPlacementId(reviewedPlacement.id)}>
+                          Withdraw placement
                         </Button>
-                        {!state.applicantEnrolled && state.applicantSeat !== "held" && (
-                          <Button
-                            variant="outline"
-                            disabled={!pilotAvailable(seatRequest(), { source: "registrar" })}
-                            onClick={() => requestSeat("registrar")}
-                          >
-                            {projection.available
-                              ? state.applicantSeat === "waitlisted"
-                                ? "Promote to seat hold"
-                                : "Hold seat"
-                              : "Join waitlist"}
-                          </Button>
-                        )}
-                        {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
-                          <Button variant="outline" onClick={releaseApplicantSeat}>
-                            {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
-                          </Button>
-                        )}
-                      </Stack>
+                        <ActionDialog
+                          open={withdrawPlacementId === reviewedPlacement.id}
+                          destructive
+                          title="Withdraw placement?"
+                          description={
+                            "Alex Morgan leaves " +
+                            reviewedPlacement.title +
+                            ". The seat is released and completed activities stay in enrollment history."
+                          }
+                          confirmLabel="Withdraw placement"
+                          onClose={() => setWithdrawPlacementId(null)}
+                          onConfirm={() => {
+                            const change = withdrawPersonalEnrollment(
+                              state.ecosystem,
+                              state.personalEnrollmentHistory.institution ?? [],
+                              reviewedPlacement.id,
+                            );
+                            update({
+                              ...state,
+                              ecosystem: change.placements,
+                              personalEnrollmentHistory: {
+                                ...state.personalEnrollmentHistory,
+                                institution: change.history,
+                              },
+                            });
+                            setWithdrawPlacementId(null);
+                            closeReview();
+                          }}
+                        />
+                      </>
                     ),
-                    onClose: () => setReview(null),
+                    onClose: closeReview,
                   }
-                : undefined
+                : review === "demo-after-school" && state.afterSchoolAdmission === "consented"
+                  ? {
+                      title: afterSchoolQueue.name,
+                      subtitle: afterSchoolQueue.program,
+                      status: afterSchoolQueue.status,
+                      facts: [
+                        { label: "Guardian consent", value: "Recorded in the family workspace" },
+                        { label: "Site", value: site },
+                        ...intakeFacts(state.intakeRecords, "family:registration:demo-after-school"),
+                      ],
+                      actions: (
+                        <Stack>
+                          {enrollmentFeedback}
+                          <Button
+                            disabled={!pilotAvailable(enrollmentOps.approvePlacement, undefined)}
+                            onClick={() => {
+                              const result = runPilot(
+                                enrollmentOps.approvePlacement,
+                                undefined,
+                                "After-school placement approved.",
+                              );
+                              if (result.status !== "rejected") closeReview();
+                            }}
+                          >
+                            Approve after-school placement
+                          </Button>
+                        </Stack>
+                      ),
+                      onClose: closeReview,
+                    }
+                  : review === applicant.id && !state.applicantEnrolled
+                    ? {
+                        title: applicant.label,
+                        subtitle: program,
+                        status: queue.status,
+                        facts: [
+                          { label: "Participation", value: "Noncredit" },
+                          { label: "Site", value: site },
+                        ],
+                        actions: (
+                          <Stack>
+                            {enrollmentFeedback}
+                            <Button
+                              disabled={!pilotAvailable(enrollmentOps.registerApplicant, { source: "registrar" })}
+                              onClick={() => {
+                                const result = runPilot(
+                                  enrollmentOps.registerApplicant,
+                                  { source: "registrar" },
+                                  "Placement confirmed for " + applicant.label + ".",
+                                );
+                                if (result.status === "applied") closeReview();
+                              }}
+                            >
+                              Confirm placement
+                            </Button>
+                            {!state.applicantEnrolled && state.applicantSeat !== "held" && (
+                              <Button
+                                variant="outline"
+                                disabled={!pilotAvailable(seatRequest(), { source: "registrar" })}
+                                onClick={() => requestSeat("registrar")}
+                              >
+                                {projection.available
+                                  ? state.applicantSeat === "waitlisted"
+                                    ? "Promote to seat hold"
+                                    : "Hold seat"
+                                  : "Join waitlist"}
+                              </Button>
+                            )}
+                            {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
+                              <Button variant="outline" onClick={releaseApplicantSeat}>
+                                {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
+                              </Button>
+                            )}
+                          </Stack>
+                        ),
+                        onClose: () => setReview(null),
+                      }
+                    : undefined
           }
         />
       );

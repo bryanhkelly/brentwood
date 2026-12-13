@@ -3217,8 +3217,10 @@
     },
     {
       "path": "src/routes/guardian.enrollment-changes.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.enrollments"],
+      "journey": "discovery-registration-and-placement",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-guardian-registrar-exits.md"
     },
     {
       "path": "src/routes/guardian.experiences.tsx",

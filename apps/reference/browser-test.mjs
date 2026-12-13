@@ -718,6 +718,9 @@ try {
         await page.goto(origin + "/#/personal-learning/classes/demo-finance");
         await page.getByRole("heading", { name: "Financial Wellness", exact: true, level: 1 }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Change enrollment", exact: true }).count(), 0);
+        // Workshop materials state is honest: nothing promises content that no workflow can share.
+        await page.getByRole("tab", { name: "Materials", exact: true }).click();
+        await page.getByText("No materials shared", { exact: true }).waitFor();
       },
     },
     {
@@ -3572,6 +3575,74 @@ try {
         await page.goto(origin + "/#/family/attendance");
         await page.reload();
         await page.getByRole("row", { name: /Dec 7, 2026.*Excused/ }).waitFor();
+
+        // Guardian-requested transfer for a minor: validated request, cancellation, registrar completion,
+        // retained history and re-registration through a new guardian consent.
+        await page.goto(origin + "/#/family/registration/demo-after-school");
+        await page.getByRole("button", { name: "Request enrollment change", exact: true }).click();
+        const changeRequest = page.getByRole("dialog", { name: "Request enrollment change" });
+        await changeRequest.getByRole("combobox", { name: "Change" }).selectOption("transfer");
+        await changeRequest.getByRole("button", { name: "Submit request", exact: true }).click();
+        for (const message of [
+          "Explain the reason for this change.",
+          "Enter the intended last day.",
+          "Enter the receiving school or program.",
+          "Authorize the records release to request a transfer.",
+        ])
+          await changeRequest.getByText(message, { exact: true }).waitFor();
+        await changeRequest.getByRole("textbox", { name: /Reason/ }).fill("Family is moving across town");
+        await changeRequest.getByLabel(/Intended last day/).fill("2027-01-15");
+        await changeRequest.getByRole("textbox", { name: /Receiving school or program/ }).fill("Northside Youth Center");
+        await changeRequest.getByRole("checkbox", { name: /I authorize release/ }).check();
+        await changeRequest.getByRole("button", { name: "Submit request", exact: true }).click();
+        await page.getByText(/Transfer request submitted\. Alex Morgan keeps access/).waitFor();
+        await page.getByRole("button", { name: "Cancel request", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Cancel enrollment change request?" })
+          .getByRole("button", { name: "Cancel request", exact: true })
+          .click();
+        await page.getByRole("button", { name: "Request enrollment change", exact: true }).click();
+        await changeRequest.getByRole("combobox", { name: "Change" }).selectOption("transfer");
+        await changeRequest.getByRole("textbox", { name: /Reason/ }).fill("Family is moving across town");
+        await changeRequest.getByLabel(/Intended last day/).fill("2027-01-15");
+        await changeRequest.getByRole("textbox", { name: /Receiving school or program/ }).fill("Northside Youth Center");
+        await changeRequest.getByRole("checkbox", { name: /I authorize release/ }).check();
+        await changeRequest.getByRole("button", { name: "Submit request", exact: true }).click();
+        await page.reload();
+        await page.getByText(/Transfer request submitted\. Alex Morgan keeps access/).waitFor();
+        await page.goto(origin + "/#/enrollments");
+        await page.getByRole("tab", { name: "Placements", exact: true }).click();
+        const requestedRow = page.getByRole("row", { name: /After-School Learning.*Transfer requested/ });
+        await requestedRow.getByRole("button", { name: "Alex Morgan", exact: true }).click();
+        await page.getByText("Transfer to Northside Youth Center", { exact: true }).waitFor();
+        await page.getByText("Authorized by guardian", { exact: true }).waitFor();
+        await verifySurface("guardian-transfer-review");
+        await page.getByRole("button", { name: "Complete official transfer", exact: true }).click();
+        await page.getByRole("tab", { name: "History", exact: true }).click();
+        await page.getByRole("row", { name: /After-School Learning.*Transferred/ }).waitFor();
+        await page.goto(origin + "/#/family/registration/demo-after-school");
+        await page
+          .getByText(/Alex Morgan's transfer to Northside Youth Center was completed by the registrar \(last day 2027-01-15\)/)
+          .waitFor();
+        await page.getByRole("button", { name: "Review guardian consent" }).waitFor();
+
+        // A registrar withdraws an institutional placement; the seat is released and history is kept.
+        await page.goto(origin + "/#/enrollments");
+        await page.getByRole("tab", { name: "Placements", exact: true }).click();
+        await page
+          .getByRole("row", { name: /Financial Wellness.*Enrolled/ })
+          .getByRole("button", { name: "Alex Morgan", exact: true })
+          .click();
+        await page.getByRole("button", { name: "Withdraw placement", exact: true }).click();
+        const withdrawPlacement = page.getByRole("dialog", { name: "Withdraw placement?" });
+        await withdrawPlacement.getByText(/Alex Morgan leaves Financial Wellness/).waitFor();
+        await withdrawPlacement.getByRole("button", { name: "Withdraw placement", exact: true }).click();
+        await page.reload();
+        await page.getByRole("tab", { name: "Placements", exact: true }).click();
+        await page.getByRole("row", { name: /Technology for Older Adults/ }).first().waitFor();
+        assert.equal(await page.getByRole("row", { name: /Financial Wellness/ }).count(), 0);
+        await page.getByRole("tab", { name: "History", exact: true }).click();
+        await page.getByRole("row", { name: /Financial Wellness.*Withdrawn/ }).waitFor();
       },
     },
     {

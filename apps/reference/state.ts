@@ -3,6 +3,11 @@ import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
 import { restorePersonalEnrollmentHistory, type PersonalEnrollmentHistory } from "./enrollment-change-state.ts";
 import {
+  guardianManagedOffering,
+  restoreGuardianChanges,
+  type GuardianEnrollmentChange,
+} from "./guardian-change-state.ts";
+import {
   restoreProgramClassSchedule,
   restoreProgramPlans,
   type ProgramClassSchedule,
@@ -170,6 +175,7 @@ export type PilotState = {
   learningShares?: LearningShare[];
   participantIntelligence: ParticipantIntelligenceState;
   afterSchoolAdmission: AfterSchoolAdmission;
+  guardianEnrollmentChanges: GuardianEnrollmentChange[];
   academicAdmissions: AcademicAdmissions;
   academicRecord: AcademicRecord;
   networkDistribution: NetworkDistribution;
@@ -315,6 +321,7 @@ export function initialState(): PilotState {
     learningShares: [],
     participantIntelligence: {},
     afterSchoolAdmission: "not-started",
+    guardianEnrollmentChanges: [],
     academicAdmissions: {},
     academicRecord: initialAcademicRecord,
     networkDistribution: initialNetworkDistribution,
@@ -488,6 +495,11 @@ export function restoreState(raw: string | null): PilotState {
       leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),
       offeringCompletions: restoreOfferingCompletions(value.offeringCompletions, availableOfferings, ecosystem),
       afterSchoolAdmission,
+      guardianEnrollmentChanges: restoreGuardianChanges(
+        value.guardianEnrollmentChanges,
+        afterSchoolAdmission,
+        demoOfferings.find((offering) => offering.id === guardianManagedOffering)?.lessons ?? [],
+      ),
       academicAdmissions,
       academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
       networkDistribution,
