@@ -25,6 +25,13 @@
 - Focused ESLint initially identified four hook declaration-order errors. The state declarations now precede the hash-change effect; the same focused ESLint check passes after correction.
 - Rendered evidence: `artifacts/reference-application/personal-registration.png`, `personal-registration-mobile.png` (390 px), and `access-confirmation.png`. Implementing-agent inspection found one main landmark, no horizontal overflow, readable validation and confirmation states, and unchanged canonical presentation. This is not independent visual approval.
 
+## Repository verification and integration
+
+- Exact source revision `4cfa475e` adds only Prettier formatting to the execution brief. The implementation remains `b296c8d0`.
+- The Windows checkout's `core.autocrlf=true` initially made Prettier report 972 files. A separate clean LF checkout isolated the one genuine source-formatting failure without a mass rewrite; the brief was formatted and committed separately.
+- In the LF checkout, `npm run check` passed documentation, lint, formatting, naming, foundations, unit tests, typecheck, library build and publish validation, then stopped only at the four documented bundle-size failures: whole library 208.1/150 kB, Core 51.3/49.5 kB, Patterns 174.5/160 kB and Domain 83.4/68 kB gzip. No budget or threshold changed.
+- `npm run test:package`, `npm run build-storybook`, and `npm run test:storybook` subsequently passed on the same revision; Storybook reported 171 files and 720 tests passed. Existing React hook warnings in analytics-owned `report-workspace.tsx` remain non-failing and unchanged.
+
 ## Remaining acceptance
 
 This slice does not establish Level 0 or reference-application acceptance. The other retained routes, controls, exceptional states, production API/SDK mappings, full repository checks, exact integrated revision CI, independent reviewer findings, and integration-owner acceptance remain required. No production readiness, deployment, stable release, package promotion, or real account/email behavior is claimed.
