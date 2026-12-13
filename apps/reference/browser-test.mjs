@@ -1505,6 +1505,10 @@ try {
         await page.getByRole("tabpanel", { name: "Attendance" }).getByText("Attendance saved.").waitFor();
         await verifySurface("instructor-attendance");
         await page.getByRole("tab", { name: "Gradebook" }).click();
+        // Unsubmitted work is not recorded (not a draft score); a zero remains a recorded value.
+        const gradebook = page.getByRole("tabpanel", { name: "Gradebook" });
+        assert.equal(await gradebook.getByText("Not recorded", { exact: true }).count(), 4);
+        assert.equal(await gradebook.getByText("Draft", { exact: true }).count(), 0);
         await verifySurface("instructor-gradebook");
         await page.getByRole("tab", { name: "Submission review", exact: true }).click();
         await page.getByRole("table", { name: "Submissions", exact: true }).waitFor();

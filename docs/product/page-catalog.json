@@ -3792,13 +3792,17 @@
     },
     {
       "path": "src/routes/teacher.gradebook.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["instruction.class"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["instruction.class"],
+      "journey": "assignments-assessment-and-feedback",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-missing-work.md"
     },
     {
       "path": "src/routes/teacher.missing-work.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["instruction.dashboard"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["instruction.dashboard"],
+      "journey": "assignments-assessment-and-feedback",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-missing-work.md"
     },
     {
       "path": "src/routes/teacher.notices.tsx",

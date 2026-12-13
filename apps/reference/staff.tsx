@@ -38,7 +38,8 @@ import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
 import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
 import { assessmentTitle } from "./assessment-state";
-import { assignmentSubmission, releasedGrade, submissionAttempt } from "./assignment-state";
+import { assignmentPastDue, assignmentSubmission, releasedGrade, submissionAttempt } from "./assignment-state";
+import { communityToday } from "./community-schedule";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -189,17 +190,31 @@ export function StaffClass({
               activity.id,
               {
                 value: row.id === "alex" ? state.assessment.score : "",
-                state: row.id === "alex" ? (state.assessment.released ? "released" : "recorded") : "draft",
+                state: row.id === "alex" ? (state.assessment.released ? "released" : "recorded") : "not-recorded",
                 editable: false,
               },
             ];
           const record = state.assignments.find((item) => item.id === activity.id);
-          const grade = record && (assignmentSubmission(record, row.id).grades.at(-1) ?? releasedGrade(record, row.id));
+          const submission = record && assignmentSubmission(record, row.id);
+          const grade = record && (submission?.grades.at(-1) ?? releasedGrade(record, row.id));
+          // Missing work, ungraded submissions and recorded scores stay distinct; zero remains a value.
+          const missing = !!record && assignmentPastDue(record, row.id, communityToday());
           return [
             activity.id,
             {
               value: grade?.points ?? "",
-              state: grade?.released ? "released" : grade ? "recorded" : "draft",
+              state: grade?.released
+                ? "released"
+                : grade
+                  ? "recorded"
+                  : submission?.response
+                    ? "draft"
+                    : "not-recorded",
+              ...(missing
+                ? { displayLabel: "Missing" }
+                : !grade && submission?.response
+                  ? { displayLabel: "Submitted" }
+                  : {}),
               editable: false,
             },
           ];
