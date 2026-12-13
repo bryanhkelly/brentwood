@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { bestParticipationStreak, participationStreak } from "./participation-streak.ts";
 import {
   approveAcademicAdmission,
+  assignNetworkFacilitator,
   confirmNetworkReadiness,
   distributeCurriculum,
   initialNetworkClassEvidence,
@@ -121,47 +122,60 @@ test("distributed Class readiness gates registration and evidence follows attend
     },
   ];
   const local = { ...initialNetworkDistribution, regionalVersion: 1, localVersion: 1 };
+  const pinned = { ...local, classVersion: 1 };
   assert.equal(confirmNetworkReadiness(local), local);
-  const pinned = confirmNetworkReadiness({ ...local, classVersion: 1 });
-  assert.equal(networkDeliveryReady(pinned), true);
-  assert.equal(confirmNetworkReadiness(pinned), pinned);
-  assert.equal(networkOffering({ ...local, classVersion: 1 }, versions)?.registrationOpen, false);
-  assert.equal(networkOffering(pinned, versions)?.registrationOpen, true);
+  assert.equal(assignNetworkFacilitator(local), local);
+  const confirmed = confirmNetworkReadiness(pinned);
+  const assigned = assignNetworkFacilitator(pinned);
+  assert.deepEqual(confirmed, { ...pinned, siteReady: true });
+  assert.deepEqual(assigned, { ...pinned, facilitatorId: "jordan" });
+  for (const partial of [pinned, confirmed, assigned]) {
+    assert.equal(networkDeliveryReady(partial), false);
+    assert.equal(networkOffering(partial, versions)?.registrationOpen, false);
+    assert.deepEqual(enrollDemo({}, "network-local", ecosystemOfferings(partial, versions)), {});
+    assert.deepEqual(restoreNetworkDistribution(partial, [1]), partial);
+  }
+  const ready = assignNetworkFacilitator(confirmed);
+  assert.deepEqual(confirmNetworkReadiness(assigned), ready);
+  assert.equal(networkDeliveryReady(ready), true);
+  assert.equal(confirmNetworkReadiness(ready), ready);
+  assert.equal(assignNetworkFacilitator(ready), ready);
+  assert.equal(networkOffering(ready, versions)?.registrationOpen, true);
   assert.equal(
-    recordNetworkClassEvidence(initialNetworkClassEvidence, pinned, versions, {}, "attendance", "present"),
+    recordNetworkClassEvidence(initialNetworkClassEvidence, ready, versions, {}, "attendance", "present"),
     initialNetworkClassEvidence,
   );
-  const enrolled = enrollDemo({}, "network-local", ecosystemOfferings(pinned, versions));
+  const enrolled = enrollDemo({}, "network-local", ecosystemOfferings(ready, versions));
   const attended = recordNetworkClassEvidence(
     initialNetworkClassEvidence,
-    pinned,
+    ready,
     versions,
     enrolled,
     "attendance",
     "present",
   );
   assert.deepEqual(attended, { attendance: "present", assessmentScore: null });
-  assert.equal(recordNetworkClassEvidence(attended, pinned, versions, enrolled, "assessment", 4), attended);
+  assert.equal(recordNetworkClassEvidence(attended, ready, versions, enrolled, "assessment", 4), attended);
   const completed = completeDemoLesson(
-    completeDemoLesson(enrolled, "network-local", "First lesson", ecosystemOfferings(pinned, versions)),
+    completeDemoLesson(enrolled, "network-local", "First lesson", ecosystemOfferings(ready, versions)),
     "network-local",
     "Second lesson",
-    ecosystemOfferings(pinned, versions),
+    ecosystemOfferings(ready, versions),
   );
-  const scored = recordNetworkClassEvidence(attended, pinned, versions, completed, "assessment", 4);
+  const scored = recordNetworkClassEvidence(attended, ready, versions, completed, "assessment", 4);
   assert.deepEqual(scored, { attendance: "present", assessmentScore: 4 });
-  assert.equal(recordNetworkClassEvidence(scored, pinned, versions, completed, "assessment", 6), scored);
-  assert.deepEqual(restoreNetworkClassEvidence(scored, pinned, versions, completed), scored);
-  assert.deepEqual(restoreNetworkClassEvidence(scored, pinned, versions, enrolled), {
+  assert.equal(recordNetworkClassEvidence(scored, ready, versions, completed, "assessment", 6), scored);
+  assert.deepEqual(restoreNetworkClassEvidence(scored, ready, versions, completed), scored);
+  assert.deepEqual(restoreNetworkClassEvidence(scored, ready, versions, enrolled), {
     attendance: "present",
     assessmentScore: null,
   });
-  assert.deepEqual(recordNetworkClassEvidence(scored, pinned, versions, completed, "attendance", null), {
+  assert.deepEqual(recordNetworkClassEvidence(scored, ready, versions, completed, "attendance", null), {
     attendance: null,
     assessmentScore: null,
   });
-  assert.deepEqual(restoreNetworkDistribution({ ...pinned, siteReady: true, facilitatorId: "unknown" }, [1]), {
-    ...pinned,
+  assert.deepEqual(restoreNetworkDistribution({ ...ready, siteReady: true, facilitatorId: "unknown" }, [1]), {
+    ...ready,
     facilitatorId: null,
   });
 });

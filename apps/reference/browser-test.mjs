@@ -2963,9 +2963,17 @@ try {
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
         await page.goto(origin + "/#/deployments/network-local");
         await page.getByRole("button", { name: "Confirm local delivery readiness", exact: true }).click();
-        await page.getByText("Jordan Williams", { exact: true }).first().waitFor();
         await page.getByText("Local Congregation · Confirmed", { exact: true }).first().waitFor();
+        assert.equal(await page.getByText("Jordan Williams", { exact: true }).count(), 0);
         await page.reload();
+        await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
+        await page.goto(origin + "/#/register/network-local");
+        assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByRole("button", { name: "Assign Jordan Williams as facilitator", exact: true }).click();
+        await page.getByText("Jordan Williams", { exact: true }).first().waitFor();
+        await page.reload();
+        await assertHeld(page.getByRole("button", { name: "Assign Jordan Williams as facilitator" }));
         await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
         await verifySurface("distributed-class-ready");
         await page.setViewportSize({ width: 390, height: 844 });

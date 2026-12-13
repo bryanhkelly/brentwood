@@ -348,8 +348,13 @@ export function networkDeliveryReady(distribution: NetworkDistribution) {
 }
 
 export function confirmNetworkReadiness(state: NetworkDistribution): NetworkDistribution {
-  if (state.classVersion === null || networkDeliveryReady(state)) return state;
-  return { ...state, siteReady: true, facilitatorId: "jordan" };
+  if (state.classVersion === null || state.siteReady) return state;
+  return { ...state, siteReady: true };
+}
+
+export function assignNetworkFacilitator(state: NetworkDistribution): NetworkDistribution {
+  if (state.classVersion === null || state.facilitatorId !== null) return state;
+  return { ...state, facilitatorId: "jordan" };
 }
 
 export function distributeCurriculum(

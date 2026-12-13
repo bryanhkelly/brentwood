@@ -68,6 +68,7 @@ import {
   demoOfferings,
   demoOrganizations,
   distributeCurriculum,
+  assignNetworkFacilitator,
   confirmNetworkReadiness,
   networkDeliveryReady,
   recordNetworkClassEvidence,
@@ -387,6 +388,10 @@ export function AdminExperience({
   };
   const confirmReadiness = () => {
     const next = confirmNetworkReadiness(distribution);
+    if (next !== distribution) update({ ...state, networkDistribution: next });
+  };
+  const assignFacilitator = () => {
+    const next = assignNetworkFacilitator(distribution);
     if (next !== distribution) update({ ...state, networkDistribution: next });
   };
   const recordNetworkEvidence = (action: "attendance" | "assessment", value: unknown) => {
@@ -1324,7 +1329,8 @@ export function AdminExperience({
                 <Stack>
                   {!networkReady && (
                     <Notice>
-                      Confirm the delivery site and facilitator before opening registration or recording evidence.
+                      Pin the local curriculum, confirm the delivery site and assign Jordan Williams before opening
+                      registration or recording evidence.
                     </Notice>
                   )}
                   {networkReady && !networkRegistered && (
@@ -1399,7 +1405,14 @@ export function AdminExperience({
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={distribution.classVersion === null || networkReady}
+                  disabled={distribution.classVersion === null || distribution.facilitatorId !== null}
+                  onClick={assignFacilitator}
+                >
+                  Assign Jordan Williams as facilitator
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={distribution.classVersion === null || distribution.siteReady}
                   onClick={confirmReadiness}
                 >
                   Confirm local delivery readiness
@@ -1573,7 +1586,9 @@ export function AdminExperience({
                 <Stack>
                   <Link href="#/deployments/network-local">Open deployment</Link>
                   {version && networkReady && <Link href="#/register/network-local">Open registration</Link>}
-                  {!networkReady && <Notice>Registration opens after local delivery readiness is confirmed.</Notice>}
+                  {!networkReady && (
+                    <Notice>Registration opens after the delivery site and facilitator are confirmed.</Notice>
+                  )}
                 </Stack>
               </Panel>
             }
