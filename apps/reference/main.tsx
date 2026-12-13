@@ -3204,7 +3204,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "catalog") {
     page = route.setup ? (
-      <ProgramClassSetup key={epoch} state={state} update={update} go={navigate} />
+      <ProgramClassSetup
+        key={epoch}
+        programId={"programId" in route ? route.programId : undefined}
+        state={state}
+        update={update}
+        go={navigate}
+      />
     ) : (
       <CatalogExperience key={epoch} state={state} update={update} go={navigate} />
     );

@@ -52,6 +52,7 @@ import {
 } from "../../src/reference/fixtures/example-record-images";
 import {
   calendarRecordPath,
+  curriculumPath,
   educatorClassPath,
   enrollmentPath,
   onboardingPaths,
@@ -352,6 +353,16 @@ export function AdminExperience({
     openAllowed: true,
     href: "#" + routes.classRecord.path,
   };
+  const configuredPrograms = state.programPlans.flatMap((planned) => {
+    const classRecord = planned.classRecord;
+    const course =
+      classRecord?.courseId === "digital"
+        ? { title: program, curriculum: state.curriculum }
+        : state.authoredCourses.find((item) => item.id === classRecord?.courseId);
+    const version = course?.curriculum.versions.find((item) => item.id === classRecord?.classCurriculumVersion);
+    if (!classRecord || !course || !version) return [];
+    return [{ planned, classRecord, courseTitle: course.title, version }];
+  });
   const distribution = state.networkDistribution;
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
   const distribute = (action: "release" | "adopt" | "pin") => {
@@ -963,12 +974,32 @@ export function AdminExperience({
                   name: planned.title,
                   description: planned.description,
                   facts: [
-                    { label: "Status", value: "Planning · not published" },
+                    {
+                      label: "Status",
+                      value: planned.classRecord ? "Configured · registration closed" : "Planning · not configured",
+                    },
                     { label: "Experience", value: programProfiles[planned.profile].label },
                     { label: "Admission", value: planned.admission },
                     { label: "Delivery", value: planned.delivery },
                     { label: "Intended audience", value: planned.audience },
                     { label: "Planning notes", value: planned.notes || "None recorded" },
+                    ...(planned.classRecord
+                      ? [
+                          {
+                            label: "Class curriculum",
+                            value:
+                              (configuredPrograms.find((item) => item.planned.id === planned.id)?.courseTitle ??
+                                planned.classRecord.courseId) +
+                              " · Version " +
+                              planned.classRecord.classCurriculumVersion,
+                          },
+                          { label: "Class capacity", value: String(planned.classRecord.deployment.capacity) },
+                          {
+                            label: "Class delivery notes",
+                            value: planned.classRecord.deployment.notes || "None recorded",
+                          },
+                        ]
+                      : []),
                   ],
                 }
               : { name: program, description: pilotClass.description, facts: record.facts }
@@ -987,7 +1018,20 @@ export function AdminExperience({
                     editAllowed: false,
                   },
                 ]
-              : []
+              : planned?.classRecord
+                ? [
+                    {
+                      id: planned.id,
+                      name: planned.title,
+                      site,
+                      delivery: planned.delivery,
+                      capacity: "0 / " + planned.classRecord.deployment.capacity,
+                      state: "Configured",
+                      tone: "info",
+                      editAllowed: false,
+                    },
+                  ]
+                : []
           }
           query={query}
           onQueryChange={setQuery}
@@ -995,17 +1039,26 @@ export function AdminExperience({
           notice={
             planned ? (
               <Notice>
-                This program is a planning record. Curriculum adoption, delivery authorization and class creation are
-                not yet configured.
+                {planned.classRecord
+                  ? "The Class uses the pinned curriculum and local delivery record below. Registration and operating authorization remain closed."
+                  : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
               </Notice>
             ) : undefined
           }
           related={
             <Inline>
               {planned ? (
-                <Button variant="outline" onClick={() => go(routes.catalog.path)}>
-                  Explore curriculum
-                </Button>
+                <>
+                  <Button onClick={() => go("/catalog/setup?program=" + planned.id)}>
+                    {planned.classRecord ? "Edit class setup" : "Set up program and class"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => go(curriculumPath(planned.classRecord?.courseId ?? "digital"))}
+                  >
+                    Open curriculum
+                  </Button>
+                </>
               ) : (
                 <>
                   <Button onClick={to("program")}>Open program profile</Button>
@@ -1118,10 +1171,34 @@ export function AdminExperience({
                 status: active,
                 openAllowed: true,
               },
+              ...configuredPrograms.map(({ planned, classRecord, courseTitle }) => ({
+                id: planned.id,
+                name: planned.title + " deployment",
+                offering: courseTitle + " · Version " + classRecord.curriculumVersion,
+                operation: site,
+                classes: "1",
+                status: { label: "Configured", tone: "info" } as const,
+                openAllowed: true,
+              })),
             ]),
           }}
-          recordHref={(id) => "#" + (id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
-          onOpen={(id) => go(id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
+          recordHref={(id) =>
+            "#" +
+            (id === "network-local"
+              ? "/deployments/network-local"
+              : id.startsWith("program-")
+                ? routes.programs.path + "?program=" + id
+                : routes.deployment.path)
+          }
+          onOpen={(id) =>
+            go(
+              id === "network-local"
+                ? "/deployments/network-local"
+                : id.startsWith("program-")
+                  ? routes.programs.path + "?program=" + id
+                  : routes.deployment.path,
+            )
+          }
         />
       );
     case "deployment":
@@ -1218,6 +1295,17 @@ export function AdminExperience({
             rows: directoryRows([
               classRow,
               ...(distribution.classVersion === null ? [] : [networkClass]),
+              ...configuredPrograms.map(({ planned, classRecord, version }) => ({
+                ...classRow,
+                id: planned.id,
+                name: planned.title,
+                delivery: planned.delivery,
+                sessions: String(version.items.length),
+                capacity: "0 / " + classRecord.deployment.capacity,
+                deployment: planned.title + " deployment",
+                status: { label: "Configured", tone: "info" } as const,
+                href: "#" + routes.programs.path + "?program=" + planned.id,
+              })),
               ...centerOfferings.map((offering) => ({
                 ...classRow,
                 id: offering.id,
@@ -1244,17 +1332,21 @@ export function AdminExperience({
             "#" +
             (id === pilotClass.id
               ? routes.classRecord.path
-              : id.startsWith("demo-") || id === "network-local"
-                ? "/classes/" + id
-                : educatorClassPath(id, "record"))
+              : id.startsWith("program-")
+                ? routes.programs.path + "?program=" + id
+                : id.startsWith("demo-") || id === "network-local"
+                  ? "/classes/" + id
+                  : educatorClassPath(id, "record"))
           }
           onOpen={(id) =>
             go(
               id === pilotClass.id
                 ? routes.classRecord.path
-                : id.startsWith("demo-") || id === "network-local"
-                  ? "/classes/" + id
-                  : educatorClassPath(id, "record"),
+                : id.startsWith("program-")
+                  ? routes.programs.path + "?program=" + id
+                  : id.startsWith("demo-") || id === "network-local"
+                    ? "/classes/" + id
+                    : educatorClassPath(id, "record"),
             )
           }
         />

@@ -1,6 +1,8 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreProgramPlans, type ProgramPlan } from "./program-plan-state.ts";
+import { restoreLocalDeploymentPlan, type LocalDeploymentPlan } from "./deployment-state.ts";
+export { restoreLocalDeploymentPlan, type LocalDeploymentPlan };
 import { restoreSchoolYear, type SchoolYearPlan } from "./school-year-state.ts";
 import { restoreIntakeRecords, type IntakeRecords } from "./intake-records.ts";
 import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
@@ -147,30 +149,6 @@ const independentCurriculumSeed: CurriculumSnapshot = {
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotMessage = { sender: "learner" | "instructor"; body: string };
-
-export type LocalDeploymentPlan = {
-  delivery: "physical" | "digital" | "both";
-  capacity: number;
-  facultyId: "teacher";
-  notes: string;
-};
-
-export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): LocalDeploymentPlan | null {
-  if (!raw || typeof raw !== "object") return null;
-  const value = raw as Partial<LocalDeploymentPlan>;
-  if (
-    (value.delivery !== "physical" && value.delivery !== "digital" && value.delivery !== "both") ||
-    !Number.isSafeInteger(value.capacity) ||
-    value.capacity! < Math.max(1, enrolled) ||
-    value.capacity! > 24 ||
-    value.facultyId !== "teacher" ||
-    typeof value.notes !== "string" ||
-    value.notes.length > 1000
-  ) {
-    return null;
-  }
-  return { delivery: value.delivery, capacity: value.capacity!, facultyId: "teacher", notes: value.notes.trim() };
-}
 
 export type PilotState = {
   ecosystem: EcosystemState;
@@ -430,6 +408,8 @@ export function restoreState(raw: string | null): PilotState {
       (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
     );
     const curriculum = restoreCurriculum(value.curriculum);
+    const authoredCourses = restoreAuthoredCourses(value.authoredCourses);
+    const programCourses = [{ id: "digital", curriculum }, ...authoredCourses];
     const validVersion = (id: unknown) => curriculum.versions.some((version) => version.id === id);
     const deploymentCurriculumVersion = validVersion(value.deploymentCurriculumVersion)
       ? Number(value.deploymentCurriculumVersion)
@@ -517,9 +497,9 @@ export function restoreState(raw: string | null): PilotState {
         ? { deploymentPlan }
         : {}),
       classCurriculumVersion,
-      authoredCourses: restoreAuthoredCourses(value.authoredCourses),
+      authoredCourses,
       campaigns: restoreCampaigns(value.campaigns),
-      programPlans: restoreProgramPlans(value.programPlans),
+      programPlans: restoreProgramPlans(value.programPlans, programCourses),
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
@@ -1137,6 +1117,45 @@ export function saveLocalDeploymentPlan(state: PilotState, draft: LocalDeploymen
   }
   if (JSON.stringify(state.deploymentPlan) === JSON.stringify(plan)) return state;
   return { ...state, deploymentPlan: plan };
+}
+
+export function configureProgramClass(
+  state: PilotState,
+  programId: string,
+  courseId: string,
+  draft: LocalDeploymentPlan,
+): PilotState {
+  const planned = state.programPlans.find((item) => item.id === programId);
+  const course =
+    courseId === "digital"
+      ? { id: "digital", curriculum: state.curriculum }
+      : state.authoredCourses.find((item) => item.id === courseId);
+  const plan = restoreLocalDeploymentPlan(draft, 0);
+  const version = course?.curriculum.published;
+  const existing = planned?.classRecord;
+  if (!planned || !course || !plan || version === null || version === undefined) return state;
+  if (existing?.courseId && existing.courseId !== courseId) return state;
+  if (
+    !course.curriculum.versions.some((item) => item.id === version) ||
+    isCurriculumWithdrawn(course.curriculum, version) ||
+    (existing &&
+      (!course.curriculum.versions.some((item) => item.id === existing.classCurriculumVersion) ||
+        isCurriculumWithdrawn(course.curriculum, existing.classCurriculumVersion)))
+  )
+    return state;
+  const intendedDelivery = { "In person": "physical", Online: "digital", Hybrid: "both" }[planned.delivery];
+  if (plan.delivery !== intendedDelivery) return state;
+  const classRecord = {
+    courseId,
+    curriculumVersion: version,
+    classCurriculumVersion: existing?.classCurriculumVersion ?? version,
+    deployment: plan,
+  };
+  if (JSON.stringify(existing) === JSON.stringify(classRecord)) return state;
+  return {
+    ...state,
+    programPlans: state.programPlans.map((item) => (item.id === programId ? { ...item, classRecord } : item)),
+  };
 }
 
 export function adoptCurriculum(state: PilotState): PilotState {

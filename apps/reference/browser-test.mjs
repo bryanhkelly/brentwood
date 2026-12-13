@@ -1935,9 +1935,53 @@ try {
         assert.equal(await page.getByLabel("Learning experience").inputValue(), "workshop");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("button", { name: "Create program", exact: true }).click();
-        await page.getByText("Planning · not published", { exact: true }).waitFor();
+        await page.getByText("Planning · not configured", { exact: true }).waitFor();
         await page.reload();
-        await page.getByText("Planning · not published", { exact: true }).waitFor();
+        await page.getByText("Planning · not configured", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Set up program and class", exact: true }).click();
+        await page.waitForURL("**/#/catalog/setup?program=program-1");
+        await page.getByRole("combobox", { name: "Curriculum source", exact: true }).waitFor();
+        await page.getByText("Published curriculum to adopt", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("0");
+        await assertHeld(page.getByRole("button", { name: "Continue", exact: true }));
+        await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("16");
+        await page.getByRole("textbox", { name: "Local delivery notes" }).fill("Neighborhood workshop");
+        await page.reload();
+        assert.equal(await page.getByRole("spinbutton", { name: /Local class capacity/ }).inputValue(), "16");
+        assert.equal(
+          await page.getByRole("textbox", { name: "Local delivery notes" }).inputValue(),
+          "Neighborhood workshop",
+        );
+        await verifySurface("planned-program-class-setup");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("planned-program-class-setup-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("button", { name: "Create class and save deployment", exact: true }).click();
+        await page.waitForURL("**/#/programs?program=program-1");
+        await page.getByText("Configured · registration closed", { exact: true }).waitFor();
+        await page.getByText("AI & Digital Skills · Version 2", { exact: true }).waitFor();
+        await verifySurface("planned-program-configured");
+        await page.reload();
+        await page.getByText("Neighborhood workshop", { exact: true }).waitFor();
+        await page.goto(origin + "/#/classes");
+        await page.getByRole("table", { name: "Classes", exact: true }).waitFor();
+        await page.getByRole("link", { name: "Community digital confidence", exact: true }).click();
+        await page.waitForURL("**/#/programs?program=program-1");
+        await page.getByText("Configured · registration closed", { exact: true }).waitFor();
+        await page.goto(origin + "/#/classes");
+        await page
+          .getByRole("row", { name: /Community digital confidence/ })
+          .getByRole("cell", { name: "0 / 16", exact: true })
+          .waitFor();
+        await page.goto(origin + "/#/deployments");
+        await page.getByRole("table", { name: "Deployments", exact: true }).waitFor();
+        await page.getByRole("link", { name: "Community digital confidence deployment", exact: true }).click();
+        await page.waitForURL("**/#/programs?program=program-1");
+        await page.getByText("AI & Digital Skills · Version 2", { exact: true }).waitFor();
+        await page.goto(origin + "/#/catalog/setup?program=program-999");
+        await page.getByRole("heading", { name: "Program not found", exact: true }).waitFor();
         await page.goto(origin + "/#/organizations/community/sites/center?tab=operations");
 
         await page.reload();

@@ -2724,8 +2724,9 @@ test("community demand is opt-in, scoped and suppressed below five topic contrib
   );
 });
 
-test("program planning records validate, retain profile defaults and restore without creating classes", async () => {
+test("program planning and class records validate, persist and remain separate from the pilot", async () => {
   const { restoreProgramPlan } = await import("./program-plan-state.ts");
+  const { configureProgramClass } = await import("./state.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
     title: "Workshop",
@@ -2742,6 +2743,61 @@ test("program planning records validate, retain profile defaults and restore wit
   const restored = restoreState(JSON.stringify({ ...seed, programPlans: [plan, plan] }));
   assert.deepEqual(restored.programPlans, [plan]);
   assert.deepEqual(restored.ecosystem, seed.ecosystem);
+  const setupDraft = writeWorkDraft({}, "siteHome:program-setup:program-1", {
+    step: "1",
+    version: "digital:1",
+    courseId: "digital",
+  });
+  assert.deepEqual(setupDraft, {
+    "siteHome:program-setup:program-1": { step: "1", version: "digital:1", courseId: "digital" },
+  });
+  assert.deepEqual(resolveRoute("/catalog/setup?program=program-1"), {
+    kind: "catalog",
+    setup: true,
+    programId: "program-1",
+  });
+  assert.equal(resolveRoute("/catalog/setup?program=unknown").kind, "catalog");
+
+  const deployment = { delivery: "digital", capacity: 12, facultyId: "teacher", notes: "Evening workshop" } as const;
+  assert.equal(configureProgramClass(seed, plan.id, "digital", deployment), seed);
+  const ready = { ...seed, curriculum: publishCurriculum(seed.curriculum), programPlans: [plan] };
+  const configured = configureProgramClass(ready, plan.id, "digital", deployment);
+  assert.deepEqual(configured.programPlans[0]?.classRecord, {
+    courseId: "digital",
+    curriculumVersion: 1,
+    classCurriculumVersion: 1,
+    deployment,
+  });
+  assert.equal(configured.deploymentCurriculumVersion, null);
+  assert.equal(configured.classCurriculumVersion, null);
+  assert.equal(configured.deploymentPlan, undefined);
+  assert.deepEqual(restoreState(JSON.stringify(configured)), configured);
+  assert.equal(configureProgramClass(configured, plan.id, "digital", { ...deployment, capacity: 0 }), configured);
+  assert.equal(
+    configureProgramClass(configured, plan.id, "digital", { ...deployment, delivery: "physical" }),
+    configured,
+  );
+
+  const revised = {
+    ...configured,
+    curriculum: publishCurriculum({
+      ...configured.curriculum,
+      draft: configured.curriculum.draft.map((item, index) =>
+        index === 0 ? { ...item, title: "Updated introduction" } : item,
+      ),
+    }),
+  };
+  const updated = configureProgramClass(revised, plan.id, "digital", { ...deployment, capacity: 16 });
+  assert.equal(updated.programPlans[0]?.classRecord?.curriculumVersion, 2);
+  assert.equal(updated.programPlans[0]?.classRecord?.classCurriculumVersion, 1);
+  assert.equal(updated.programPlans[0]?.classRecord?.deployment.capacity, 16);
+  const missingCourse = restoreState(
+    JSON.stringify({
+      ...configured,
+      programPlans: [{ ...plan, classRecord: { ...configured.programPlans[0]!.classRecord!, courseId: "course-9" } }],
+    }),
+  );
+  assert.equal(missingCourse.programPlans[0]?.classRecord, undefined);
 });
 
 test("profile branding reads only the published revision for the explicitly scoped site", async () => {

@@ -1,3 +1,48 @@
+import { isCurriculumWithdrawn, type CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state.ts";
+import { restoreLocalDeploymentPlan, type LocalDeploymentPlan } from "./deployment-state.ts";
+
+export type ProgramCourseSource = { id: string; curriculum: CurriculumSnapshot };
+export type ProgramClassRecord = {
+  courseId: string;
+  curriculumVersion: number;
+  classCurriculumVersion: number;
+  deployment: LocalDeploymentPlan;
+};
+
+function restoreProgramClassRecord(
+  raw: unknown,
+  sources?: readonly ProgramCourseSource[],
+): ProgramClassRecord | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const value = raw as Partial<ProgramClassRecord>;
+  const deployment = restoreLocalDeploymentPlan(value.deployment, 0);
+  if (
+    typeof value.courseId !== "string" ||
+    !/^(digital|course-[1-9]\d*)$/.test(value.courseId) ||
+    !Number.isSafeInteger(value.curriculumVersion) ||
+    value.curriculumVersion! < 1 ||
+    !Number.isSafeInteger(value.classCurriculumVersion) ||
+    value.classCurriculumVersion! < 1 ||
+    !deployment
+  )
+    return undefined;
+  const course = sources?.find((item) => item.id === value.courseId);
+  if (
+    sources &&
+    (!course ||
+      !course.curriculum.versions.some((item) => item.id === value.curriculumVersion) ||
+      !course.curriculum.versions.some((item) => item.id === value.classCurriculumVersion) ||
+      isCurriculumWithdrawn(course.curriculum, value.classCurriculumVersion!))
+  )
+    return undefined;
+  return {
+    courseId: value.courseId,
+    curriculumVersion: value.curriculumVersion!,
+    classCurriculumVersion: value.classCurriculumVersion!,
+    deployment,
+  };
+}
+
 export const programProfiles = {
   workshop: {
     label: "Community workshop",
@@ -35,8 +80,9 @@ export type ProgramPlan = {
   audience: string;
   delivery: "In person" | "Online" | "Hybrid";
   notes: string;
+  classRecord?: ProgramClassRecord;
 };
-export function restoreProgramPlan(raw: unknown): ProgramPlan | undefined {
+export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCourseSource[]): ProgramPlan | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const p = raw as Partial<ProgramPlan>;
   if (
@@ -58,6 +104,7 @@ export function restoreProgramPlan(raw: unknown): ProgramPlan | undefined {
     p.notes.length > 2000
   )
     return undefined;
+  const classRecord = restoreProgramClassRecord(p.classRecord, sources);
   return {
     id: p.id,
     title: p.title.trim(),
@@ -67,13 +114,14 @@ export function restoreProgramPlan(raw: unknown): ProgramPlan | undefined {
     audience: p.audience.trim(),
     delivery: p.delivery,
     notes: p.notes.trim(),
+    ...(classRecord ? { classRecord } : {}),
   };
 }
-export function restoreProgramPlans(raw: unknown): ProgramPlan[] {
+export function restoreProgramPlans(raw: unknown, sources?: readonly ProgramCourseSource[]): ProgramPlan[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   return raw.flatMap((item) => {
-    const p = restoreProgramPlan(item);
+    const p = restoreProgramPlan(item, sources);
     if (!p || seen.has(p.id)) return [];
     seen.add(p.id);
     return [p];
