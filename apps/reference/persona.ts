@@ -31,6 +31,7 @@ const adminRouteKinds = new Set<string>([
 ]);
 
 export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | undefined {
+  if (route.kind === "communityEducation" || route.kind === "communityEducationPublic") return undefined;
   if (route.kind === "shcuExecutive") return "shcuExecutive";
   if (route.kind === "scopedReporting" && "organizationId" in route && route.organizationId === "shcu")
     return "shcuExecutive";

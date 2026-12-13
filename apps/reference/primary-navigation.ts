@@ -13,7 +13,7 @@ export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
       return [home, routes.learning, routes.assignments, routes.calendar, routes.messages, routes.discovery];
     case "adult":
     case "olderAdult":
-      return [home, routes.learning, routes.calendar, routes.messages];
+      return [home, routes.learning, routes.communityPublic, routes.calendar, routes.messages];
     case "family":
       return [home, routes.familyMembers, routes.calendar, routes.messages];
     case "teaching":
@@ -23,12 +23,13 @@ export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
     case "facilitation":
       return [home, named(routes.liveRoom, "My Sessions"), routes.calendar, routes.messages];
     case "registrar":
-      return [home, routes.enrollment, routes.calendar];
+      return [home, routes.enrollment, routes.communityParticipation, routes.calendar];
     case "siteHome":
       return [
         home,
         routes.people,
         routes.programs,
+        routes.communityDemand,
         { ...named(routes.site, "Operations"), path: siteTabPath() },
         routes.calendar,
         named(routes.campaigns, "Communications"),

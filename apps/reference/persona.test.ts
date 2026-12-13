@@ -139,7 +139,7 @@ test("teaching portfolio, queue and assignment links select their intended works
 test("primary navigation is bounded, stable, and resolves for every demo persona", () => {
   for (const persona of personas) {
     const entries = primaryNavigation(persona);
-    assert.ok(entries.length >= (persona === "shcuExecutive" ? 2 : 3) && entries.length <= 6, persona);
+    assert.ok(entries.length >= (persona === "shcuExecutive" ? 2 : 3) && entries.length <= 7, persona);
     assert.equal(entries[0]?.label, "Home");
     assert.equal(entries[0]?.path, homeFor(persona));
     assert.equal(new Set(entries.map((entry) => entry.path)).size, entries.length);

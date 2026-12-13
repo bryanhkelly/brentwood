@@ -61,6 +61,7 @@ import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { restoreNotificationEvents, type DemoNotificationEvent } from "./notification-state.ts";
+import { initialCommunityState, restoreCommunityState, type CommunityState } from "./community-education-state.ts";
 
 import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
 
@@ -186,6 +187,7 @@ export type PilotState = {
   calendarEvents?: PersonalCalendarEvent[];
   conferences: ConferenceState;
   communityEvents: CommunityEvent[];
+  communityEducation: CommunityState;
   commerce: CommerceSnapshot;
   engagement: EngagementRecord;
   grantRegistry: GrantRegistry;
@@ -334,6 +336,7 @@ export function initialState(): PilotState {
     calendarEvents: [],
     conferences: initialConferences(),
     communityEvents: initialEvents(),
+    communityEducation: initialCommunityState(),
     commerce: initialCommerce(),
     engagement: initialEngagement(),
     grantRegistry: initialRegistry(),
@@ -519,6 +522,7 @@ export function restoreState(raw: string | null): PilotState {
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       conferences: restoreConferences(value.conferences),
       communityEvents: restoreEvents(value.communityEvents),
+      communityEducation: restoreCommunityState(value.communityEducation),
       commerce: restoreCommerce(value.commerce),
       engagement: restoreEngagement(value.engagement),
       grantRegistry: restoreRegistry(value.grantRegistry),

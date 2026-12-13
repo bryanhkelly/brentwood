@@ -4125,6 +4125,281 @@ try {
         }
       },
     },
+    {
+      name: "community-education-public-demand",
+      signedIn: false,
+      run: async () => {
+        await page.goto(origin + "/#/community/education/ai");
+        await page.getByRole("heading", { name: "O02 · Artificial Intelligence (AI)", exact: true }).waitFor();
+        await verifySurface("shcu-community-coming-soon-desktop", false);
+        await page.getByRole("button", { name: "Get updates", exact: true }).click();
+        await page
+          .getByText("Updates requested. No seat is reserved and you are not registered.", { exact: true })
+          .last()
+          .waitFor();
+        await page.getByRole("button", { name: "Get updates", exact: true }).click();
+        await page.getByText("Update request already exists; no duplicate was created.", { exact: true }).waitFor();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P04");
+        await page.getByRole("button", { name: "Get updates", exact: true }).click();
+        await page.getByRole("button", { name: "Withdraw updates", exact: true }).click();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P05");
+        await page.getByRole("button", { name: "Ask a question or request practical help", exact: true }).click();
+        await page.getByLabel("What would help?", { exact: true }).selectOption("language");
+        await page.getByLabel("Optional practical detail", { exact: true }).fill("Large-type printed handout");
+        await page.getByRole("button", { name: "Send private request", exact: true }).click();
+        await page.getByText("Your request · S01", { exact: true }).waitFor();
+        await page.getByText("No arrangement confirmed yet", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Cancel my request", exact: true }).click();
+        await page.getByText("Cancelled", { exact: true }).waitFor();
+        await page.setViewportSize({ width: 320, height: 900 });
+        await verifySurface("shcu-community-coming-soon-mobile", false);
+        await page.setViewportSize({ width: 768, height: 900 });
+        await verifySurface("shcu-community-coming-soon-tablet", false);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.keyboard.press("Home");
+        await page.keyboard.press("Tab");
+        assert.ok(await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body));
+        const focus = await page.evaluate(() => {
+          const style = getComputedStyle(document.activeElement);
+          return { outline: style.outlineStyle, width: parseFloat(style.outlineWidth), shadow: style.boxShadow };
+        });
+        assert.ok(
+          (focus.outline !== "none" && focus.width > 0) || focus.shadow !== "none",
+          "Keyboard focus must be visible",
+        );
+        const controls = await page
+          .locator("main button, main input, main select, main textarea")
+          .evaluateAll((items) =>
+            items
+              .filter((item) => {
+                const rect = item.getBoundingClientRect();
+                const style = getComputedStyle(item);
+                const labelled =
+                  item.tagName === "BUTTON" ||
+                  item.getAttribute("aria-label") ||
+                  item.getAttribute("aria-labelledby") ||
+                  (item.id && document.querySelector('label[for="' + item.id + '"]')) ||
+                  item.closest("label");
+                return (
+                  style.display !== "none" &&
+                  style.visibility !== "hidden" &&
+                  (!labelled || rect.width < 24 || rect.height < 24)
+                );
+              })
+              .map((item) => ({
+                label: item.getAttribute("aria-label"),
+                id: item.id,
+                rect: item.getBoundingClientRect().toJSON(),
+              })),
+          );
+        assert.deepEqual(controls, [], "Community controls need accessible names and at least 24×24 CSS-pixel targets");
+        await page.evaluate(() => {
+          document.documentElement.style.zoom = "200%";
+        });
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await verifySurface("shcu-community-coming-soon-zoom-200", false);
+        await page.evaluate(() => {
+          document.documentElement.style.zoom = "";
+        });
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(origin + "/#/community/education/flourishing-intro");
+        await page
+          .getByRole("heading", { name: "O07 · From Fragmentation to Flourishing — Introduction", exact: true })
+          .waitFor();
+        await page
+          .getByText("Nonclinical community education, not therapy, diagnosis or treatment.", { exact: true })
+          .waitFor();
+        assert.equal(await page.getByText(/proprietary workbook content/i).count(), 1);
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P02");
+        await page.getByRole("button", { name: "Pass on private reflection", exact: true }).click();
+        await page.getByRole("button", { name: "Passed · no reflection stored", exact: true }).waitFor();
+        await page.reload();
+        await page.getByRole("button", { name: "Passed · no reflection stored", exact: true }).waitFor();
+        assert.equal(await page.getByLabel(/reflection narrative/i).count(), 0);
+        await page.getByRole("button", { name: "Print synthetic handout", exact: true }).click();
+        await page.emulateMedia({ media: "print" });
+        await page.pdf({ path: "artifacts/reference-application/shcu-ttm-learner-print.pdf", printBackground: true });
+        await page.emulateMedia({ media: "screen" });
+        await page.goto(origin + "/#/community/education/not-a-real-offering");
+        await page.getByText(/This offering does not exist or is no longer public/).waitFor();
+        await page.goto(origin + "/#/community/education/%2e%2e");
+        await page.getByRole("heading", { name: "Sign in to Becomuna", exact: true }).waitFor();
+        assert.equal(await page.getByText(/Browse the connected demonstration ecosystem/).count(), 0);
+      },
+    },
+    {
+      name: "community-education-connected-operations",
+      signedIn: true,
+      run: async () => {
+        async function as(persona, view) {
+          await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), persona);
+          await page.goto(origin + "/#/operations/community-education/" + view);
+          await page.reload();
+          await page.getByRole("main").waitFor();
+        }
+        // Seed the same public interest/support records used by the independent anonymous journey.
+        await page.goto(origin + "/#/community/education/ai");
+        await page.getByRole("button", { name: "Get updates", exact: true }).click();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P04");
+        await page.getByRole("button", { name: "Get updates", exact: true }).click();
+        await page.getByRole("button", { name: "Withdraw updates", exact: true }).click();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P05");
+        await page.getByRole("button", { name: "Ask a question or request practical help", exact: true }).click();
+        await page.getByRole("button", { name: "Send private request", exact: true }).click();
+        await as("siteHome", "demand");
+        await expectMetric(page, "Active update interests", 1);
+        await page.getByRole("button", { name: "Publish schedule only", exact: true }).click();
+        await page
+          .getByText("Schedule published. Registration remains closed; nobody was enrolled.", { exact: true })
+          .waitFor();
+        await page.getByRole("button", { name: "Open registration & preview notices", exact: true }).click();
+        await expectMetric(page, "Eligible simulated notices", 1);
+        await page.getByRole("button", { name: "Add demand signal", exact: true }).click();
+        await page.getByText("Accessible smartphone photography", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Start existing offering setup", exact: true }).click();
+        await page.getByText("draft-community-offering-1", { exact: true }).waitFor();
+        assert.equal(await page.getByText("Accessible smartphone photography", { exact: true }).count(), 1);
+        await verifySurface("shcu-community-demand-desktop");
+        await page.goto(origin + "/#/community/education/ai");
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P03");
+        await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
+        await page.reload();
+        await page.getByText(/Confirmed for 1 registration/).waitFor();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P04");
+        await page.getByLabel("Session", { exact: true }).selectOption("ai-01");
+        await page.getByRole("button", { name: "Join occurrence waitlist", exact: true }).click();
+        await page.getByText("Waitlisted for ai-01 · no seat held", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Withdraw waitlist entry", exact: true }).click();
+        assert.equal(await page.getByText("Waitlisted for ai-01 · no seat held", { exact: true }).count(), 0);
+        for (const personId of ["P04", "P05", "P06"]) {
+          await page.getByLabel("Fictional participant", { exact: true }).selectOption(personId);
+          await page.getByLabel("Session", { exact: true }).selectOption("ai-02");
+          await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
+        }
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P02");
+        await page.getByRole("button", { name: "Join occurrence waitlist", exact: true }).click();
+        await page.getByText("Waitlisted for ai-02 · no seat held", { exact: true }).waitFor();
+        await as("registrar", "participation");
+        await page.getByRole("button", { name: "Confirm assisted registration", exact: true }).click();
+        await page.getByRole("button", { name: "Check in selected participant", exact: true }).click();
+        await page.getByRole("button", { name: "Check in selected participant", exact: true }).click();
+        await page.getByText("Already checked in; duplicate attempt changed nothing.", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Request history claim review", exact: true }).click();
+        await page.getByRole("button", { name: "Simulate verified binding", exact: true }).click();
+        await page.getByText(/1 records visible after binding/).waitFor();
+        await verifySurface("shcu-assisted-participation-desktop");
+        await page.getByRole("button", { name: "Print confirmation & directions", exact: true }).click();
+        await page.emulateMedia({ media: "print" });
+        await page.pdf({
+          path: "artifacts/reference-application/shcu-assisted-participation-print.pdf",
+          printBackground: true,
+        });
+        await page.emulateMedia({ media: "screen" });
+        await as("siteHome", "support");
+        await page.getByRole("button", { name: "Confirm arrangement", exact: true }).click();
+        await page
+          .getByText(/Large-type handout confirmed/)
+          .first()
+          .waitFor();
+        await page.getByRole("button", { name: "Cancel request", exact: true }).click();
+        await page.getByText("Cancelled", { exact: true }).waitFor();
+        await as("shcuExecutive", "support");
+        await page.getByRole("button", { name: "Revoke G01 delegation", exact: true }).click();
+        await page
+          .getByText(/G01 delegation revoked/)
+          .first()
+          .waitFor();
+        await as("teaching", "support");
+        await page.getByText(/Ordinary faculty see no request details/).waitFor();
+        assert.equal(await page.getByText("Large-type printed handout", { exact: true }).count(), 0);
+        await as("registrar", "support");
+        await page.getByText(/Only the participant, assigned support staff/).waitFor();
+        assert.equal(await page.getByText("Large-type printed handout", { exact: true }).count(), 0);
+        await as("adult", "schedule");
+        await page.getByText("Your fictional identity", { exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Save policy draft", exact: true }).count(), 0);
+        await as("adult", "outcomes");
+        await page.getByText("Your fictional identity", { exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Void P01 paired response", exact: true }).count(), 0);
+        assert.equal(await page.getByLabel("Fictional participant", { exact: true }).count(), 0);
+        await as("dashboard", "participation");
+        await page.getByText(/Access denied for this unrelated actor/).waitFor();
+        assert.equal(await page.getByText("Evelyn Brooks · P01", { exact: true }).count(), 0);
+        await as("siteHome", "schedule");
+        await page.getByRole("button", { name: "Save policy draft", exact: true }).click();
+        await page.getByRole("button", { name: "Record permitted makeup", exact: true }).click();
+        await page.getByText(/Eligible for configured review/).waitFor();
+        await page.getByRole("button", { name: "Move room & time", exact: true }).click();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P03");
+        await page.getByLabel("Occurrence", { exact: true }).selectOption("ai-02");
+        await page.getByRole("button", { name: "Cancel selected registration", exact: true }).click();
+        await page.getByRole("button", { name: "Promote next eligible entry", exact: true }).click();
+        await page.getByText("Active queue", { exact: true }).waitFor();
+        await page.getByText("No active entries", { exact: true }).waitFor();
+        await page.getByText("0 seats", { exact: true }).waitFor();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P07");
+        await page.getByLabel("Occurrence", { exact: true }).selectOption("ai-lab-01");
+        await page.getByRole("button", { name: "Confirm selected occurrence", exact: true }).click();
+        await page.getByRole("button", { name: "Check in selected occurrence", exact: true }).click();
+        await page
+          .getByText("Not applicable · returning does not create a course enrollment", { exact: true })
+          .waitFor();
+        await verifySurface("shcu-flexible-recovery-desktop");
+        await as("teaching", "delivery");
+        await page.getByText(/Not ready: resolve both co-facilitator/).waitFor();
+        await page.getByRole("button", { name: "Resolve assignment & preparation checklist", exact: true }).click();
+        assert.equal(await page.getByRole("button", { name: "Approve corrected version", exact: true }).count(), 0);
+        await as("siteHome", "delivery");
+        assert.equal(
+          await page.getByRole("button", { name: "Resolve assignment & preparation checklist", exact: true }).count(),
+          0,
+        );
+        await page.getByRole("button", { name: "Approve corrected version", exact: true }).click();
+        await page.getByText(/R01 current version: 2/).waitFor();
+        await verifySurface("shcu-facilitator-delivery-desktop");
+        await as("siteHome", "outcomes");
+        await expectMetric(page, "Matched pairs", 2);
+        await page.getByText(/mean \+1.5/).waitFor();
+        await page.getByRole("button", { name: "Void P01 paired response", exact: true }).click();
+        await expectMetric(page, "Matched pairs", 1);
+        await page.getByText(/P02 3→4 · n=1 · mean \+1.0/).waitFor();
+        assert.equal(await page.getByText(/P01 2→4 and P02 3→4/).count(), 0);
+        await verifySurface("shcu-community-outcomes-desktop");
+        await as("shcuExecutive", "outcomes");
+        await page.getByText(/Individual responses and sensitive-topic participation are unavailable/).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Save optional post response", exact: true }).count(), 0);
+        await as("siteHome", "contribution");
+        await page.getByRole("button", { name: "Express volunteer interest", exact: true }).click();
+        await page.getByRole("button", { name: "Approve scoped assignment", exact: true }).click();
+        await page.getByRole("button", { name: "Accept assignment", exact: true }).click();
+        await page.getByRole("button", { name: "Review competence", exact: true }).click();
+        await page.getByRole("button", { name: "Authorize scoped delivery", exact: true }).click();
+        await page.getByRole("button", { name: "Create downstream workshop", exact: true }).click();
+        await page.getByText("WORKSHOP-P07-V1", { exact: true }).waitFor();
+        await page.getByText(/Direct verified 1 · downstream verified 6/).waitFor();
+        await page.getByRole("button", { name: "Submit service evidence", exact: true }).click();
+        await page.getByRole("button", { name: "Return for correction", exact: true }).click();
+        await page.getByLabel("Hours", { exact: true }).fill("1.5");
+        await page.getByLabel("Reported residents", { exact: true }).fill("8");
+        await page.getByRole("button", { name: "Submit corrected evidence", exact: true }).click();
+        await page.getByRole("button", { name: "Verify supported measure", exact: true }).click();
+        await page.getByText(/1.5 hours · 6 evidence-supported residents/).waitFor();
+        await page.getByRole("button", { name: "Revoke trainer authorization", exact: true }).click();
+        await page.getByRole("button", { name: "Revoke future access", exact: true }).click();
+        await page.reload();
+        await page.getByText("Revoked", { exact: true }).first().waitFor();
+        await page.getByText(/Direct verified 1 · downstream verified 6/).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Create downstream workshop", exact: true }).count(), 0);
+        await verifySurface("shcu-community-contribution-desktop");
+        for (const [width, name] of [
+          [768, "tablet"],
+          [390, "mobile"],
+        ]) {
+          await page.setViewportSize({ width, height: 900 });
+          await verifySurface("shcu-community-contribution-" + name);
+        }
+      },
+    },
   ];
   const unknown = (requestedJourneys ?? []).filter((name) => !journeys.some((journey) => journey.name === name));
   assert.deepEqual(unknown, [], "Unknown reference journeys");

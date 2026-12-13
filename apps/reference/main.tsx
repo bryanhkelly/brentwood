@@ -194,6 +194,7 @@ import {
   publicInstitutionHref,
 } from "./ecosystem-state";
 import { executeCommand } from "./interaction-contract";
+import { CommunityEducationOperations, PublicCommunityEducation } from "./community-education";
 import { PersonalEnrollmentChange } from "./personal-enrollment-change";
 import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enrollment-change-state";
 import { enrollmentOperations } from "./enrollment-operations";
@@ -1780,7 +1781,20 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   }
   let page: ReactNode;
-  if (route.kind === "virtualMeeting") {
+  if (route.kind === "communityEducation") {
+    page = (
+      <CommunityEducationOperations
+        state={state}
+        update={update}
+        view={
+          route.view as "demand" | "participation" | "support" | "schedule" | "delivery" | "outcomes" | "contribution"
+        }
+        persona={activeRole}
+      />
+    );
+  } else if (route.kind === "communityEducationPublic") {
+    page = <PublicCommunityEducation state={state} update={update} offeringId={route.offeringId} />;
+  } else if (route.kind === "virtualMeeting") {
     const host = activeRole === "teaching";
     page =
       host || activeRole === "dashboard" ? (
@@ -4232,6 +4246,22 @@ function ReferenceGate() {
   if (signedIn) return <ReferenceApp onSignOut={signOut} />;
   function renderPublicRoute() {
     const publicRoute = resolveRoute(publicPath);
+    if (publicRoute.kind === "communityEducationPublic" && !showSignIn) {
+      const snapshot = readState();
+      return (
+        <PublicCommunityEducation
+          state={snapshot}
+          update={(next) => {
+            try {
+              localStorage.setItem(storageKey, JSON.stringify(next));
+            } catch {
+              /* In-memory public actions remain available. */
+            }
+          }}
+          offeringId={publicRoute.offeringId}
+        />
+      );
+    }
     if ((publicRoute.kind === "publicInstitution" || publicRoute.kind === "publicLearningSite") && !showSignIn) {
       return (
         <PublicInstitutionProfile

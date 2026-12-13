@@ -422,6 +422,24 @@ export const routes = {
     label: "Community events",
     icon: "calendar",
   },
+  communityDemand: {
+    path: "/operations/community-education/demand",
+    catalogId: "administration.workflow",
+    label: "Community education",
+    icon: "program",
+  },
+  communityParticipation: {
+    path: "/operations/community-education/participation",
+    catalogId: "administration.registrar",
+    label: "Assisted participation",
+    icon: "people",
+  },
+  communityPublic: {
+    path: "/community/education/ai",
+    catalogId: "shared.registration",
+    label: "Community learning",
+    icon: "program",
+  },
   registrar: { path: "/registrar", catalogId: "administration.registrar", label: "Registrar", icon: "home" },
   siteHome: {
     path: "/site-overview",
@@ -703,6 +721,13 @@ export function enrollmentPath(
 }
 
 export function resolveRoute(path: string) {
+  const communityOperation =
+    /^\/operations\/community-education\/(demand|participation|support|schedule|delivery|outcomes|contribution)$/.exec(
+      path,
+    );
+  if (communityOperation) return { kind: "communityEducation", view: communityOperation[1] } as const;
+  const communityOffering = /^\/community\/education\/([a-z0-9-]{1,80})$/.exec(path);
+  if (communityOffering) return { kind: "communityEducationPublic", offeringId: communityOffering[1] } as const;
   if (path === routes.myTeaching.path || path === routes.teachingQueue.path)
     return { kind: "teachingWorkspace", role: "teaching", queue: path === routes.teachingQueue.path } as const;
   if (path === routes.practiceTeaching.path || path === routes.practiceQueue.path)
