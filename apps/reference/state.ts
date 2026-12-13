@@ -1,6 +1,12 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
+import { sitePath } from "./routes.ts";
+import {
+  initialRegistry as initialInstitutions,
+  restoreInstitutions,
+  type InstitutionRegistry,
+} from "./institution-state.ts";
 import { restoreFieldTripConsent, type FieldTripConsent } from "./field-trip-state.ts";
 import { restorePersonalEnrollmentHistory, type PersonalEnrollmentHistory } from "./enrollment-change-state.ts";
 import { restoreLearnerNotes, type LearnerNotes } from "./learner-notes-state.ts";
@@ -206,6 +212,7 @@ export type PilotState = {
   classCurriculumVersion: number | null;
   campaigns: CampaignRecord[];
   programPlans: ProgramPlan[];
+  institutions: InstitutionRegistry;
   staffInvitations: StaffInvitation[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
@@ -353,6 +360,7 @@ export function initialState(): PilotState {
     classCurriculumVersion: null,
     campaigns: [],
     programPlans: [],
+    institutions: initialInstitutions(),
     staffInvitations: [],
     outreachPlans: [],
     outreachHandoff: null,
@@ -418,6 +426,7 @@ export function restoreState(raw: string | null): PilotState {
     if (!value || !Array.isArray(value.completed) || !value.notes || typeof value.notes !== "object") {
       return initialState();
     }
+    const institutions = restoreInstitutions(value.institutions);
     const ids = new Set(pilotLessons.map((item) => item.id));
     const completed = [
       ...new Set<string>(value.completed.filter((id: unknown) => typeof id === "string" && ids.has(id))),
@@ -544,7 +553,11 @@ export function restoreState(raw: string | null): PilotState {
       authoredCourses,
       campaigns: restoreCampaigns(value.campaigns),
       programPlans,
-      staffInvitations: restoreStaffInvitations(value.staffInvitations),
+      institutions,
+      staffInvitations: restoreStaffInvitations(
+        value.staffInvitations,
+        institutions.sites.map((site) => site.id),
+      ),
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
@@ -814,6 +827,16 @@ export function invitedStaffProjection(state: Pick<PilotState, "staffInvitations
     active: item.status === "active",
     invitation: item,
   }));
+}
+
+/** Display name of a registry site. The Community Learning Center name follows its launch settings. */
+export function siteLabel(state: Pick<PilotState, "institutions" | "launch">, id: string) {
+  if (id === "center") return state.launch.savedName || "Community Learning Center";
+  return state.institutions.sites.find((row) => row.id === id)?.name ?? "Unknown site";
+}
+
+export function siteRecordPath(state: Pick<PilotState, "institutions">, id: string) {
+  return sitePath(id, state.institutions.sites.find((row) => row.id === id)?.organizationId);
 }
 
 export function siteProjection(state: PilotState) {

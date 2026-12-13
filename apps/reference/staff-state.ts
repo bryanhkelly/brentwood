@@ -1,5 +1,5 @@
 // Fictional site staff invitations. No email is sent, no account is created and no access is granted.
-import { practiceSites, type PracticeSite } from "./educator-state.ts";
+import { practiceSites } from "./educator-state.ts";
 
 /** Site-bound roles retained from CAN OS local staff onboarding. */
 export const staffInvitationRoles = [
@@ -26,7 +26,8 @@ export type StaffInvitation = {
   name: string;
   email: string;
   role: StaffInvitationRole;
-  site: PracticeSite;
+  /** A site id from the institution registry. */
+  site: string;
   status: StaffInvitationStatus;
 };
 
@@ -35,8 +36,12 @@ export type StaffInvitationDraft = Pick<StaffInvitation, "name" | "email" | "rol
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const statuses: readonly StaffInvitationStatus[] = ["invited", "accepted", "active", "inactive", "withdrawn"];
 
-/** Field errors for a staff invitation, keyed by field. Empty when the draft is valid. */
-export function staffInvitationErrors(invitations: readonly StaffInvitation[], draft: StaffInvitationDraft) {
+/** Field errors for a staff invitation, keyed by field. Empty when the draft is valid. `sites` are the active site ids. */
+export function staffInvitationErrors(
+  invitations: readonly StaffInvitation[],
+  draft: StaffInvitationDraft,
+  sites: readonly string[] = practiceSites,
+) {
   const errors: Partial<Record<keyof StaffInvitationDraft, string>> = {};
   if (!draft.name.trim()) errors.name = "Enter the staff member's name.";
   else if (draft.name.trim().length > 80) errors.name = "Use 80 characters or fewer.";
@@ -49,12 +54,16 @@ export function staffInvitationErrors(invitations: readonly StaffInvitation[], d
   )
     errors.email = "This person already has an invitation or access at this site.";
   if (!staffInvitationRoles.includes(draft.role)) errors.role = "Choose a role.";
-  if (!practiceSites.includes(draft.site)) errors.site = "Choose a site.";
+  if (!sites.includes(draft.site)) errors.site = "Choose a site.";
   return errors;
 }
 
-export function inviteStaff(invitations: StaffInvitation[], draft: StaffInvitationDraft): StaffInvitation[] {
-  if (Object.keys(staffInvitationErrors(invitations, draft)).length) return invitations;
+export function inviteStaff(
+  invitations: StaffInvitation[],
+  draft: StaffInvitationDraft,
+  sites: readonly string[] = practiceSites,
+): StaffInvitation[] {
+  if (Object.keys(staffInvitationErrors(invitations, draft, sites)).length) return invitations;
   const next = Math.max(0, ...invitations.map((item) => Number(item.id.slice("staff-".length)) || 0)) + 1;
   return [
     ...invitations,
@@ -88,7 +97,7 @@ export function transitionStaff(
   return invitations.map((item) => (item.id === id ? { ...item, status } : item));
 }
 
-export function restoreStaffInvitations(raw: unknown): StaffInvitation[] {
+export function restoreStaffInvitations(raw: unknown, sites: readonly string[] = practiceSites): StaffInvitation[] {
   if (!Array.isArray(raw)) return [];
   const restored: StaffInvitation[] = [];
   for (const item of raw.slice(0, 200)) {
@@ -105,11 +114,12 @@ export function restoreStaffInvitations(raw: unknown): StaffInvitation[] {
       name: String(value.name ?? ""),
       email: String(value.email ?? ""),
       role: value.role as StaffInvitationRole,
-      site: value.site as PracticeSite,
+      site: String(value.site ?? ""),
     };
     const status = value.status as StaffInvitationStatus;
     // Closed records are history; only open records must be unique for an email at a site.
-    if (Object.keys(staffInvitationErrors(closedStatuses.includes(status) ? [] : restored, draft)).length) continue;
+    if (Object.keys(staffInvitationErrors(closedStatuses.includes(status) ? [] : restored, draft, sites)).length)
+      continue;
     restored.push({ ...draft, id: value.id, email: draft.email.trim().toLowerCase(), status });
   }
   return restored;

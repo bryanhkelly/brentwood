@@ -149,6 +149,119 @@ try {
   }
   const journeys = [
     {
+      // Owner gate: establish and staff an institution from a blank slate through the UI only, with
+      // validation, independent records, organization scope, lifecycle exceptions and reload persistence.
+      name: "blank-slate-institution",
+      signedIn: false,
+      run: async () => {
+        await page.goto(origin + "/#/");
+        await page.getByRole("button", { name: "Create a site", exact: true }).click();
+        await page.getByLabel("Access code").fill("000000");
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        const createOrganization = page.getByRole("dialog", { name: "Create organization" });
+        await createOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
+        await createOrganization.getByText("Enter the organization name.", { exact: true }).waitFor();
+        await createOrganization.getByLabel("Organization name").fill("Community Learning Network");
+        await createOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
+        await createOrganization.getByText("An organization with this name already exists.", { exact: true }).waitFor();
+        await createOrganization.getByLabel("Organization name").fill("Harbor Learning Collective");
+        await createOrganization.getByLabel("Organization type").selectOption("Nonprofit learning organization");
+        await createOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1");
+        await page.getByRole("heading", { name: "Harbor Learning Collective", level: 1 }).waitFor();
+        const addSite = async (name, zone) => {
+          await page.goto(origin + "/#/organizations/org-1?tab=sites");
+          await page.getByRole("button", { name: "Add site", exact: true }).click();
+          const dialog = page.getByRole("dialog", { name: "Add site" });
+          await dialog.getByLabel("Site name").fill(name);
+          await dialog.getByLabel("Time zone").selectOption(zone);
+          await dialog.getByRole("button", { name: "Add site", exact: true }).click();
+          await page.getByRole("heading", { name, level: 1 }).waitFor();
+        };
+        await addSite("Harbor Main Campus", "America/Chicago");
+        await addSite("Harbor Annex", "America/New_York");
+        await page.goto(origin + "/#/organizations/org-1?tab=sites");
+        await page.getByRole("button", { name: "Add site", exact: true }).click();
+        const duplicate = page.getByRole("dialog", { name: "Add site" });
+        await duplicate.getByLabel("Site name").fill("harbor annex");
+        await duplicate.getByRole("button", { name: "Add site", exact: true }).click();
+        await duplicate.getByText("This organization already has a site with this name.", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Close Add site" }).click();
+        await page.reload();
+        const sites = page.getByRole("table", { name: "Sites" });
+        await sites.getByRole("row", { name: /Harbor Main Campus.*America\/Chicago.*Active/ }).waitFor();
+        await sites.getByRole("row", { name: /Harbor Annex.*America\/New_York.*Active/ }).waitFor();
+        assert.equal(await sites.getByRole("row").count(), 3);
+
+        // Staff the main campus from its site record; access stays inside the organization.
+        await sites.getByRole("link", { name: "Harbor Main Campus", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/sites/site-1");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        const invite = page.getByRole("dialog", { name: "Invite staff" });
+        assert.deepEqual(await invite.getByLabel("Site").locator("option").allTextContents(), [
+          "Harbor Main Campus · Harbor Learning Collective",
+          "Harbor Annex · Harbor Learning Collective",
+        ]);
+        await invite.getByRole("textbox", { name: "Full name" }).fill("Priya Natarajan");
+        await invite.getByRole("textbox", { name: "Email address" }).fill("priya@harbor.example.org");
+        await invite.getByRole("combobox", { name: "Role" }).selectOption("Instructor");
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        await page.goto(origin + "/#/organizations/org-1");
+        await page.getByRole("link", { name: "People directory", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/people");
+        const people = page.getByRole("table", { name: "People" });
+        const priya = people.getByRole("row", {
+          name: /Priya Natarajan.*Instructor.*Harbor Main Campus.*Invitation sent/,
+        });
+        await priya.waitFor();
+        assert.equal(
+          await people.getByText("Jordan Williams").count(),
+          0,
+          "community people stay in their organization",
+        );
+        for (const action of ["Record invitation acceptance", "Activate site access"]) {
+          await people.getByRole("button", { name: "Actions for Priya Natarajan", exact: true }).click();
+          await page.getByRole("menuitem", { name: action, exact: true }).click();
+        }
+        await people.getByRole("row", { name: /Priya Natarajan.*Instructor.*Harbor Main Campus.*Active/ }).waitFor();
+        await page.reload();
+        await people.getByRole("row", { name: /Priya Natarajan.*Active/ }).waitFor();
+        await page.goto(origin + "/#/organizations/community/people");
+        await page.getByRole("table", { name: "People" }).waitFor();
+        assert.equal(await page.getByText("Priya Natarajan").count(), 0, "Harbor staff are not community people");
+
+        // A site with active staff keeps operating; once access ends it can be archived, then reopened.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1?tab=staff");
+        await page.getByRole("link", { name: "Priya Natarajan" }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Archive site", exact: true }).isDisabled(), true);
+        await page.goto(origin + "/#/organizations/org-1/people");
+        await people.getByRole("button", { name: "Actions for Priya Natarajan", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Deactivate site access", exact: true }).click();
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("button", { name: "Archive site", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Archive site" })
+          .getByRole("button", { name: "Archive site", exact: true })
+          .click();
+        await page.reload();
+        await page.getByRole("button", { name: "Reopen site", exact: true }).waitFor();
+        await page.getByText("Staff and new learning are closed. History is kept.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-1/people");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        assert.deepEqual(await invite.getByLabel("Site").locator("option").allTextContents(), [
+          "Harbor Annex · Harbor Learning Collective",
+        ]);
+        await page.getByRole("button", { name: "Close Invite staff" }).click();
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("button", { name: "Reopen site", exact: true }).click();
+        await page.reload();
+        await page.getByRole("button", { name: "Archive site", exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations");
+        await page.getByRole("link", { name: "Harbor Learning Collective", exact: true }).waitFor();
+        await page.getByRole("link", { name: "Community Learning Network", exact: true }).waitFor();
+      },
+    },
+    {
       name: "public-community-and-sign-in",
       signedIn: false,
       run: async () => {
@@ -327,7 +440,9 @@ try {
         assert.equal(await page.getByLabel("Account", { exact: true }).inputValue(), "siteHome");
         await page.getByLabel("Access code").fill("000000");
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
-        await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
+        // Creating a site starts by establishing its organization (journey blank-slate-institution continues it).
+        await page.getByRole("dialog", { name: "Create organization" }).getByLabel("Organization name").waitFor();
+        await page.getByRole("button", { name: "Close Create organization" }).click();
         await signOut();
         await page.getByLabel("Access code").fill("111111");
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -4152,7 +4267,7 @@ try {
             "/organizations/shcu",
             "organization",
             "South Hayward Community University",
-            { cover: true },
+            { cover: true, tabs: true },
           ],
           ["siteHome", "/organizations/community/sites/center", "site", "Community Learning Center", { tabs: true }],
           ["siteHome", "/programs/digital", "program", "AI & Digital Skills", { tabs: true }],
