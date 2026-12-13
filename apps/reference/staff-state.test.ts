@@ -60,3 +60,25 @@ test("staff records persist, reject malformed entries and project only active st
   assert.equal(projected?.status.label, "Active");
   assert.equal(invitedStaffProjection({ staffInvitations: accepted })[0]?.active, false);
 });
+
+test("a pending invitation can be withdrawn, kept as history and corrected with a new invitation", () => {
+  const invited = inviteStaff([], draft);
+  const withdrawn = transitionStaff(invited, "staff-1", "withdrawn");
+  assert.equal(withdrawn[0]?.status, "withdrawn");
+  for (const status of ["accepted", "active", "inactive", "invited"] as const)
+    assert.equal(transitionStaff(withdrawn, "staff-1", status), withdrawn);
+  const accepted = transitionStaff(invited, "staff-1", "accepted");
+  assert.equal(transitionStaff(accepted, "staff-1", "withdrawn"), accepted);
+  assert.equal(staffInvitationErrors(withdrawn, draft).email, undefined);
+  const corrected = inviteStaff(withdrawn, { ...draft, role: "Instructor" });
+  assert.deepEqual(
+    corrected.map((item) => [item.id, item.role, item.status]),
+    [
+      ["staff-1", "Registrar", "withdrawn"],
+      ["staff-2", "Instructor", "invited"],
+    ],
+  );
+  assert.deepEqual(restoreStaffInvitations(corrected), corrected);
+  assert.deepEqual(restoreStaffInvitations([...corrected].reverse()), [...corrected].reverse());
+  assert.equal(invitedStaffProjection({ staffInvitations: corrected })[0]?.status.label, "Invitation withdrawn");
+});

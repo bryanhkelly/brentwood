@@ -1701,6 +1701,38 @@ try {
         await page.goto(origin + "/#/organizations/community/people");
         await staffAction("Reactivate site access");
         await people.getByRole("row", { name: /Priya Raman.*Active/ }).waitFor();
+
+        // A mistaken pending invitation is withdrawn with confirmation, kept as history and corrected.
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        await invite.getByRole("textbox", { name: "Full name" }).fill("Sam Ortiz");
+        await invite.getByRole("textbox", { name: "Email address" }).fill("sam.ortiz@example.org");
+        await invite.getByRole("combobox", { name: "Role" }).selectOption("Specialist");
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        const pendingSam = people.getByRole("row", { name: /Sam Ortiz.*Specialist.*Invitation sent/ });
+        await pendingSam.getByRole("button", { name: "Actions for Sam Ortiz", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Withdraw invitation", exact: true }).click();
+        const withdraw = page.getByRole("dialog", { name: "Withdraw invitation?" });
+        await withdraw.getByText(/Sam Ortiz will not be able to accept it/).waitFor();
+        await withdraw.getByRole("button", { name: "Cancel", exact: true }).click();
+        await pendingSam.waitFor();
+        await pendingSam.getByRole("button", { name: "Actions for Sam Ortiz", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Withdraw invitation", exact: true }).click();
+        await withdraw.getByRole("button", { name: "Withdraw invitation", exact: true }).click();
+        const withdrawnSam = people.getByRole("row", { name: /Sam Ortiz.*Specialist.*Invitation withdrawn/ });
+        await withdrawnSam.waitFor();
+        await withdrawnSam.getByRole("button", { name: "Actions for Sam Ortiz", exact: true }).click();
+        assert.equal(await page.getByRole("menuitem", { name: "Withdraw invitation", exact: true }).count(), 0);
+        assert.equal(await page.getByRole("menuitem", { name: "Record invitation acceptance", exact: true }).count(), 0);
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        await invite.getByRole("textbox", { name: "Full name" }).fill("Sam Ortiz");
+        await invite.getByRole("textbox", { name: "Email address" }).fill("sam.ortiz@example.org");
+        await invite.getByRole("combobox", { name: "Role" }).selectOption("Room facilitator");
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        await people.getByRole("row", { name: /Sam Ortiz.*Room facilitator.*Invitation sent/ }).waitFor();
+        await page.reload();
+        await withdrawnSam.waitFor();
+        await people.getByRole("row", { name: /Sam Ortiz.*Room facilitator.*Invitation sent/ }).waitFor();
       },
     },
     {

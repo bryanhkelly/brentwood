@@ -16,7 +16,10 @@ export const staffInvitationRoles = [
   "Website editor",
 ] as const;
 export type StaffInvitationRole = (typeof staffInvitationRoles)[number];
-export type StaffInvitationStatus = "invited" | "accepted" | "active" | "inactive";
+export type StaffInvitationStatus = "invited" | "accepted" | "active" | "inactive" | "withdrawn";
+
+/** Closed records keep their history but no longer hold the person's place at the site. */
+const closedStatuses: readonly StaffInvitationStatus[] = ["inactive", "withdrawn"];
 
 export type StaffInvitation = {
   id: string;
@@ -30,7 +33,7 @@ export type StaffInvitation = {
 export type StaffInvitationDraft = Pick<StaffInvitation, "name" | "email" | "role" | "site">;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const statuses: readonly StaffInvitationStatus[] = ["invited", "accepted", "active", "inactive"];
+const statuses: readonly StaffInvitationStatus[] = ["invited", "accepted", "active", "inactive", "withdrawn"];
 
 /** Field errors for a staff invitation, keyed by field. Empty when the draft is valid. */
 export function staffInvitationErrors(invitations: readonly StaffInvitation[], draft: StaffInvitationDraft) {
@@ -39,7 +42,11 @@ export function staffInvitationErrors(invitations: readonly StaffInvitation[], d
   else if (draft.name.trim().length > 80) errors.name = "Use 80 characters or fewer.";
   const email = draft.email.trim().toLowerCase();
   if (!emailPattern.test(email)) errors.email = "Enter an email address such as name@example.org.";
-  else if (invitations.some((item) => item.email === email && item.site === draft.site && item.status !== "inactive"))
+  else if (
+    invitations.some(
+      (item) => item.email === email && item.site === draft.site && !closedStatuses.includes(item.status),
+    )
+  )
     errors.email = "This person already has an invitation or access at this site.";
   if (!staffInvitationRoles.includes(draft.role)) errors.role = "Choose a role.";
   if (!practiceSites.includes(draft.site)) errors.site = "Choose a site.";
@@ -63,10 +70,11 @@ export function inviteStaff(invitations: StaffInvitation[], draft: StaffInvitati
 }
 
 const transitions: Record<StaffInvitationStatus, readonly StaffInvitationStatus[]> = {
-  invited: ["accepted"],
+  invited: ["accepted", "withdrawn"],
   accepted: ["active"],
   active: ["inactive"],
   inactive: ["active"],
+  withdrawn: [],
 };
 
 /** Moves an invitation along its lifecycle; invalid transitions leave the records unchanged. */
@@ -99,8 +107,10 @@ export function restoreStaffInvitations(raw: unknown): StaffInvitation[] {
       role: value.role as StaffInvitationRole,
       site: value.site as PracticeSite,
     };
-    if (Object.keys(staffInvitationErrors(restored, draft)).length) continue;
-    restored.push({ ...draft, id: value.id, email: draft.email.trim().toLowerCase(), status: value.status! });
+    const status = value.status as StaffInvitationStatus;
+    // Closed records are history; only open records must be unique for an email at a site.
+    if (Object.keys(staffInvitationErrors(closedStatuses.includes(status) ? [] : restored, draft)).length) continue;
+    restored.push({ ...draft, id: value.id, email: draft.email.trim().toLowerCase(), status });
   }
   return restored;
 }
@@ -111,5 +121,6 @@ export function staffStatusLabel(status: StaffInvitationStatus) {
     accepted: { label: "Accepted · awaiting activation", tone: "info" as const },
     active: { label: "Active", tone: "success" as const },
     inactive: { label: "Access inactive", tone: "neutral" as const },
+    withdrawn: { label: "Invitation withdrawn", tone: "neutral" as const },
   }[status];
 }

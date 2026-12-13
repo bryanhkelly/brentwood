@@ -154,6 +154,7 @@ export function AdminExperience({
   const [query, setQuery] = useState("");
   const emptyStaffDraft: StaffInvitationDraft = { name: "", email: "", role: "Instructor", site: "center" };
   const [staffInviteOpen, setStaffInviteOpen] = useState(false);
+  const [withdrawStaffId, setWithdrawStaffId] = useState<string | null>(null);
   const [staffDraft, setStaffDraft] = useState<StaffInvitationDraft>(emptyStaffDraft);
   const staffErrors = staffInvitationErrors(state.staffInvitations, staffDraft);
   const staffCheck = useFormValidation([
@@ -946,11 +947,37 @@ export function AdminExperience({
                 onClick: (row: { id: string }) =>
                   update({ ...state, staffInvitations: transitionStaff(state.staffInvitations, row.id, to) }),
               })),
+              {
+                id: "withdraw",
+                label: "Withdraw invitation",
+                allowed: (row: { id: string }) =>
+                  state.staffInvitations.some((item) => item.id === row.id && item.status === "invited"),
+                onClick: (row: { id: string }) => setWithdrawStaffId(row.id),
+              },
             ],
           }}
           overlays={
             <>
               {directoryOverlays}
+              <ActionDialog
+                open={withdrawStaffId !== null}
+                destructive
+                title="Withdraw invitation?"
+                description={
+                  (state.staffInvitations.find((item) => item.id === withdrawStaffId)?.name ?? "This person") +
+                  " will not be able to accept it. The record stays in the directory, and you can send a new invitation with corrected details."
+                }
+                confirmLabel="Withdraw invitation"
+                onClose={() => setWithdrawStaffId(null)}
+                onConfirm={() => {
+                  if (withdrawStaffId)
+                    update({
+                      ...state,
+                      staffInvitations: transitionStaff(state.staffInvitations, withdrawStaffId, "withdrawn"),
+                    });
+                  setWithdrawStaffId(null);
+                }}
+              />
               <ActionDialog
                 open={staffInviteOpen}
                 title="Invite staff"

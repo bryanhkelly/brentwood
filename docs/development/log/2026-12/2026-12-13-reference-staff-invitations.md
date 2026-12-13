@@ -24,3 +24,9 @@
 - Invitation acceptance is recorded by the site leader, standing in for the invitee's secure link. The invitee cannot yet sign in as a new persona.
 - Assigning newly invited staff as Class instructors or facilitators is not yet connected; existing assignments still use the represented personas.
 - Becomuna findings: the OpenAPI document includes `acceptAccessInvitation` and organization staff-assignment operations. Request and response conformance is for the Becomuna workstream.
+
+## Addendum: invitation withdrawal
+
+- Gap found in review: a pending invitation could not be cancelled, and the duplicate rule then blocked a corrected invitation for the same email and site, so a mistaken role, person or site was a dead end. Pinned CAN OS offers no action on pending grants, and Becomuna's OpenAPI document has `createStaffInvitation` but no revoke or withdraw operation, which is recorded here as a Becomuna finding.
+- Added a terminal `withdrawn` status, reachable only from "Invitation sent". People offers **Withdraw invitation** behind a destructive `ActionDialog` confirmation. The record stays in the directory as "Invitation withdrawn" with no further lifecycle actions. Withdrawn and inactive records no longer block a new invitation, and restoration keeps closed history alongside the new open record in either order.
+- Verification: `reference:test` 175/175, including withdrawal, no withdrawal after acceptance, terminal status, re-invitation with a corrected role and order-independent restoration. `administration-routes` invites with the wrong role, cancels and then confirms withdrawal, verifies no further actions, re-invites as Room facilitator, and reloads with both records retained. Full `reference:browser` passed all 11 journeys.
