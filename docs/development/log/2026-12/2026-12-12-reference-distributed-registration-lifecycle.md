@@ -24,10 +24,15 @@
 
 ## Exact-revision integration verification
 
-Pending verification of the implementation commit in the clean LF checkout. Results and the exact revision will be recorded after that run.
+Verified implementation revision `1c4244e2e36db6e7a4be5d4cc5e72060e98152d6` in the clean LF checkout.
+
+- `check` passed documentation structure and all six documentation tests, lint with only the two existing analytics Hook warnings, formatting, naming, all 237 foundation tests, all 701 unit tests, typecheck, library build, generation of 697 public exports and strict publish validation. It then stopped at the retained `test:size` failures.
+- Bundle measurements remain whole library 208.1/150.0 kB gzip, core 51.3/49.5 kB, patterns 174.5/160.0 kB and domain 83.4/68.0 kB. Button-only, core-controls and analytics budgets passed; no threshold or dependency was changed.
+- `test:package` passed all 697 public API checks, SSR and stylesheet/font/catalog checks, typed-consumer production bundling, and installed-consumer browser checks at 320 and 1280 px.
+- Storybook built successfully with 2,653 modules transformed. All 171 Storybook test files and 720 interaction/accessibility tests passed.
 
 ## Retained failures and acceptance
 
-The preceding facilitator-assignment revision’s CI run `49071381937` completed as cancelled after its documentation follow-up push; this is retained as an exact-revision CI result, not represented as a pass. The earlier package-size failures and CI screenshot-comparison limitation remain unchanged and are not repaired or suppressed by this slice.
+Exact-revision CI run `49082595701` completed as failed. The reference-application job and all four cross-browser Storybook jobs passed. The `verify` job stopped at `check-component-boundaries.mjs`, and the `performance` job stopped at `test:size`; dependent consumer, visual and candidate jobs were skipped, so this run supplies no new screenshot-comparison result. These failures are retained without suppression or unrelated repair. The preceding facilitator-assignment revision’s CI run `49071381937` completed as cancelled after its documentation follow-up push and is not represented as a pass.
 
-This is not reference or Level 0 acceptance. Exact-revision CI for this slice, independent reviewer findings and integration-owner acceptance remain required; no production readiness, issue closure or overall initiative completion is claimed.
+This is not reference or Level 0 acceptance. Independent review of the exact integrated revision and integration-owner acceptance remain required; no production readiness, issue closure or overall initiative completion is claimed.
