@@ -781,7 +781,10 @@ export function updateInstitutionFollow(
 }
 export type SavedLearning = Record<string, string[]>;
 
-export function restoreSavedLearning(raw: unknown): SavedLearning {
+export function restoreSavedLearning(
+  raw: unknown,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
+): SavedLearning {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const entries = raw as Record<string, unknown>;
   return Object.fromEntries(
@@ -791,7 +794,9 @@ export function restoreSavedLearning(raw: unknown): SavedLearning {
         ? [
             [
               owner,
-              personalLearningOfferings.filter((offering) => ids.includes(offering.id)).map((offering) => offering.id),
+              offerings
+                .filter((offering) => offering.admission === "direct" && ids.includes(offering.id))
+                .map((offering) => offering.id),
             ],
           ]
         : [];
@@ -799,8 +804,14 @@ export function restoreSavedLearning(raw: unknown): SavedLearning {
   );
 }
 
-export function toggleSavedLearning(saved: SavedLearning, owner: string, id: string): SavedLearning {
-  if (!["adult", "olderAdult", "teaching", "dashboard"].includes(owner) || !publicLearningOffering(id)) return saved;
+export function toggleSavedLearning(
+  saved: SavedLearning,
+  owner: string,
+  id: string,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
+): SavedLearning {
+  if (!["adult", "olderAdult", "teaching", "dashboard"].includes(owner) || !publicLearningOffering(id, offerings))
+    return saved;
   const ids = saved[owner] ?? [];
   return { ...saved, [owner]: ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id] };
 }
@@ -823,7 +834,10 @@ function isLearningSharePerson(value: unknown): value is LearningSharePerson {
   return learningSharePeople.some((person) => person.id === value);
 }
 
-export function restoreLearningShares(raw: unknown): LearningShare[] {
+export function restoreLearningShares(
+  raw: unknown,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
+): LearningShare[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   return raw.flatMap((value): LearningShare[] => {
@@ -836,7 +850,7 @@ export function restoreLearningShares(raw: unknown): LearningShare[] {
       !isLearningSharePerson(value.recipient) ||
       value.sender === value.recipient ||
       typeof value.offeringId !== "string" ||
-      !publicLearningOffering(value.offeringId) ||
+      !publicLearningOffering(value.offeringId, offerings) ||
       typeof value.occurredAt !== "string" ||
       !Number.isFinite(Date.parse(value.occurredAt))
     )
@@ -861,8 +875,9 @@ export function sendLearningShare(
   offeringId: string,
   id: string,
   occurredAt: string,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): LearningShare[] {
-  const next = restoreLearningShares([{ id, sender, recipient, offeringId, occurredAt }])[0];
+  const next = restoreLearningShares([{ id, sender, recipient, offeringId, occurredAt }], offerings)[0];
   if (!next || shares.some((share) => share.id === id)) return [...shares];
   return [...shares, next];
 }

@@ -19,6 +19,7 @@ import {
   personalLearningRecommendations,
   sendLearningShare,
   personalLearningOfferings,
+  toggleSavedLearning,
   enrollDemo,
 } from "./ecosystem-state.ts";
 import assert from "node:assert/strict";
@@ -2828,6 +2829,82 @@ test("program planning and class records validate, persist and remain separate f
   };
   assert.deepEqual(personalRegistered.personalLearning.adult[plan.id], []);
   assert.deepEqual(restoreState(JSON.stringify(personalRegistered)).personalLearning.adult[plan.id], []);
+
+  const openedOfferings = referenceOfferings(opened);
+  const savedLearning = toggleSavedLearning({}, "adult", plan.id, openedOfferings);
+  assert.deepEqual(savedLearning, { adult: [plan.id] });
+  assert.equal(toggleSavedLearning(savedLearning, "adult", "demo-secondary", openedOfferings), savedLearning);
+  assert.equal(toggleSavedLearning(savedLearning, "adult", "program-unknown", openedOfferings), savedLearning);
+  const learningShares = sendLearningShare(
+    [],
+    "adult",
+    "olderAdult",
+    plan.id,
+    "learning-share-program-1",
+    "2026-12-12T18:00:00Z",
+    openedOfferings,
+  );
+  assert.equal(learningShares.length, 1);
+  assert.deepEqual(
+    sendLearningShare(
+      learningShares,
+      "adult",
+      "olderAdult",
+      "demo-secondary",
+      "learning-share-program-restricted",
+      "2026-12-12T18:00:00Z",
+      openedOfferings,
+    ),
+    learningShares,
+  );
+  assert.deepEqual(
+    sendLearningShare(
+      learningShares,
+      "adult",
+      "olderAdult",
+      "program-unknown",
+      "learning-share-program-unknown",
+      "2026-12-12T18:00:00Z",
+      openedOfferings,
+    ),
+    learningShares,
+  );
+  const actionState = restoreState(JSON.stringify({ ...personalRegistered, savedLearning, learningShares }));
+  assert.deepEqual(actionState.savedLearning, savedLearning);
+  assert.deepEqual(actionState.learningShares, learningShares);
+  const restoredOfferings = referenceOfferings(actionState);
+  const recommendation = notificationItems(
+    "olderAdult",
+    actionState,
+    {},
+    "2026-12-12T19:00:00Z",
+    restoredOfferings,
+  ).find((item) => item.id === "learning-share-program-1");
+  assert.equal(recommendation?.title, "Class recommended to you");
+  assert.equal(recommendation?.href, "#/community/classes/program-1");
+  assert.equal(
+    recommendation?.body,
+    "Adult learner · " + openedOfferings.find((offering) => offering.id === plan.id)!.title,
+  );
+  assert.ok(
+    !notificationItems("adult", actionState, {}, "2026-12-12T19:00:00Z", restoredOfferings).some(
+      (item) => item.id === "learning-share-program-1",
+    ),
+  );
+  assert.ok(
+    !notificationItems("teaching", actionState, {}, "2026-12-12T19:00:00Z", restoredOfferings).some(
+      (item) => item.id === "learning-share-program-1",
+    ),
+  );
+  const readRecommendation = changeNotificationStatus(
+    actionState,
+    "olderAdult",
+    "learning-share-program-1",
+    "read",
+    restoredOfferings,
+  );
+  assert.equal(readRecommendation.notificationStatuses["olderAdult:learning-share-program-1"], "read");
+
   const registered = {
     ...opened,
     ecosystem: enrollDemo(opened.ecosystem, plan.id, referenceOfferings(opened)),
@@ -2838,7 +2915,7 @@ test("program planning and class records validate, persist and remain separate f
   assert.deepEqual(restoreState(JSON.stringify(closed)), closed);
   assert.deepEqual(closed.ecosystem[plan.id], []);
   assert.equal(enrollDemo(closed.ecosystem, plan.id, referenceOfferings(closed)), closed.ecosystem);
-  const closedPersonal = transitionProgramClass(personalRegistered, plan.id, "close-registration");
+  const closedPersonal = transitionProgramClass(actionState, plan.id, "close-registration");
   assert.deepEqual(restoreState(JSON.stringify(closedPersonal)).personalLearning.adult[plan.id], []);
   assert.equal(
     enrollDemo(closedPersonal.personalLearning.adult, plan.id, referenceOfferings(closedPersonal)),

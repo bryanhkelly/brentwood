@@ -113,6 +113,7 @@ export function AdultLearningRail({
       actions: (
         <LearningActions
           id={offering.id}
+          offering={offering}
           saved={saved.includes(offering.id)}
           onToggle={onToggle}
           internal={internal}

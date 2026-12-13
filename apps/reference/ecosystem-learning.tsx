@@ -164,7 +164,7 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
       }}
       actions={
         <Stack>
-          <ShareLearning id={id} />
+          <ShareLearning id={id} offering={offering} />
           <Link href={"#" + (guardian ? routes.familyRecords.path : routes.discovery.path)}>
             {guardian ? "Return to family" : "Discover programs"}
           </Link>
@@ -292,7 +292,7 @@ export function DemoOfferingClass({
               <Button variant="outline" onClick={() => go(routes.discovery.path)}>
                 Discover more learning
               </Button>
-              {learningActions ?? <ShareLearning id={id} />}
+              {learningActions ?? <ShareLearning id={id} offering={offering} />}
             </Inline>
           ),
         }}
@@ -323,7 +323,7 @@ export function DemoOfferingClass({
             ? []
             : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),
         ],
-        actions: learningActions ?? <ShareLearning id={id} />,
+        actions: learningActions ?? <ShareLearning id={id} offering={offering} />,
         session: { title: selected, detail: offering.organization, description: offering.lessonBodies?.[selected] },
         delivery: {
           kind: "independent",

@@ -913,7 +913,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const timer = setInterval(() => setNotificationClock(new Date().toISOString()), 60000);
     return () => clearInterval(timer);
   }, []);
-  const notifications = notificationItems(activeRole, state, accountValues, notificationClock);
+  const demoOfferings = referenceOfferings(state);
+  const notifications = notificationItems(activeRole, state, accountValues, notificationClock, demoOfferings);
   const navEntries =
     activeRole === "shcuExecutive"
       ? [routes.shcuExecutive]
@@ -1051,7 +1052,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       )
       .map((entry) => ({ ...routes[activeRole], ...entry })),
   ];
-  const demoOfferings = referenceOfferings(state);
   const personalOfferings = personalReferenceOfferings(state);
   const enrolledPracticeClasses = state.practice.offerings.flatMap((offering) => {
     const pinned = practiceCurriculumVersion(offering, state.educatorCurriculum, state.educatorAuthoredCourses);
@@ -1646,7 +1646,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   );
   const savedLearning = state.savedLearning?.[activeRole] ?? [];
   const toggleSaved = (id: string) =>
-    update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, activeRole, id) });
+    update({
+      ...state,
+      savedLearning: toggleSavedLearning(state.savedLearning ?? {}, activeRole, id, personalOfferings),
+    });
   const internalShare = {
     sender: activeRole,
     onSend: (id: string, recipient: string) => {
@@ -1658,6 +1661,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         id,
         "learning-share-" + crypto.randomUUID(),
         new Date().toISOString(),
+        personalOfferings,
       );
       if (next.length === previous.length) return false;
       update({ ...state, learningShares: next });
@@ -1718,6 +1722,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         relatedActions: (
           <LearningActions
             id={offering.id}
+            offering={offering}
             saved={savedLearning.includes(offering.id)}
             onToggle={toggleSaved}
             internal={internalShare}
@@ -2118,6 +2123,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           personal || activeRole === "dashboard" ? (
             <LearningActions
               id={offering.id}
+              offering={offering}
               saved={savedLearning.includes(offering.id)}
               onToggle={toggleSaved}
               internal={internalShare}
@@ -2143,6 +2149,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           learningActions={
             <LearningActions
               id={offering.id}
+              offering={offering}
               saved={savedLearning.includes(offering.id)}
               onToggle={toggleSaved}
               internal={internalShare}
@@ -3829,8 +3836,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 now: notificationClock,
                 onManage: (item, action) =>
                   saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString())),
-                onStatusChange: (id, status) => update(changeNotificationStatus(state, activeRole, id, status)),
-                onReadAll: () => update(markNotificationsRead(state, activeRole, accountValues, notificationClock)),
+                onStatusChange: (id, status) =>
+                  update(changeNotificationStatus(state, activeRole, id, status, demoOfferings)),
+                onReadAll: () =>
+                  update(markNotificationsRead(state, activeRole, accountValues, notificationClock, demoOfferings)),
               }}
             />
           </Inline>

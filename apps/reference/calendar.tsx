@@ -578,6 +578,7 @@ export function ReferenceCalendar({
   const [error, setError] = useState("");
   const [showAvailability, setShowAvailability] = useState(false);
   const events = projectCalendar(state, persona, adult && !scope);
+  const learningOfferings = personalReferenceOfferings(state);
   const scopedEvents = scope ? events.filter((entry) => entry.scopes?.includes(scope)) : events;
   const availableScopes = calendarScopes.filter(
     (item) => item === scope || events.some((entry) => entry.scopes?.includes(item)),
@@ -602,7 +603,7 @@ export function ReferenceCalendar({
   const selected = scopedEvents.find((event) => event.id === opened);
   const primaryLink = selected ? calendarDestination(selected, scope) : undefined;
   const previewOffering = selected?.learningOfferingId
-    ? personalReferenceOfferings(state).find((offering) => offering.id === selected.learningOfferingId)
+    ? learningOfferings.find((offering) => offering.id === selected.learningOfferingId)
     : undefined;
   const previewEvent =
     selected?.sourceLabel === "Site events"
@@ -769,9 +770,13 @@ export function ReferenceCalendar({
               {entry.learningOfferingId && (
                 <LearningActions
                   id={entry.learningOfferingId}
+                  offering={learningOfferings.find((offering) => offering.id === entry.learningOfferingId)}
                   saved={(state.savedLearning?.[persona] ?? []).includes(entry.learningOfferingId)}
                   onToggle={(id) =>
-                    update({ ...state, savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id) })
+                    update({
+                      ...state,
+                      savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id, learningOfferings),
+                    })
                   }
                   internal={{
                     sender: persona,
@@ -784,6 +789,7 @@ export function ReferenceCalendar({
                         id,
                         "learning-share-" + crypto.randomUUID(),
                         new Date().toISOString(),
+                        learningOfferings,
                       );
                       if (next.length === previous.length) return false;
                       update({ ...state, learningShares: next });
@@ -1085,13 +1091,19 @@ export function ReferenceCalendar({
                     headerActions={
                       <LearningActions
                         id={previewOffering.id}
+                        offering={previewOffering}
                         iconOnly
                         showDetails={false}
                         saved={(state.savedLearning?.[persona] ?? []).includes(previewOffering.id)}
                         onToggle={(id) =>
                           update({
                             ...state,
-                            savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id),
+                            savedLearning: toggleSavedLearning(
+                              state.savedLearning ?? {},
+                              persona,
+                              id,
+                              learningOfferings,
+                            ),
                           })
                         }
                         internal={{
@@ -1105,6 +1117,7 @@ export function ReferenceCalendar({
                               id,
                               "learning-share-" + crypto.randomUUID(),
                               new Date().toISOString(),
+                              learningOfferings,
                             );
                             if (next.length === previous.length) return false;
                             update({ ...state, learningShares: next });

@@ -9,10 +9,12 @@ import { followedAnnouncements } from "./public-community.ts";
 import { institutionAttribution, siteAttribution } from "./profile-brand.ts";
 import {
   learningSharePeople,
+  personalLearningOfferings,
   publicInstitution,
   publicLearningOffering,
   publicLearningPath,
   receivedLearningShares,
+  type DemoOffering,
 } from "./ecosystem-state.ts";
 
 const item = (
@@ -36,6 +38,7 @@ export function notificationItems(
   state: PilotState,
   values: Record<string, string> = {},
   now = new Date().toISOString(),
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): NotificationItem[] {
   const rows =
     persona === "dashboard"
@@ -165,7 +168,7 @@ export function notificationItems(
   }
   if (values["Direct messages:In-app"] !== "off") {
     for (const share of receivedLearningShares(state.learningShares ?? [], persona)) {
-      const offering = publicLearningOffering(share.offeringId);
+      const offering = publicLearningOffering(share.offeringId, offerings);
       const sender = learningSharePeople.find((person) => person.id === share.sender);
       if (offering && sender) {
         const provider = institutionAttribution(offering.organization);
@@ -203,8 +206,13 @@ export function changeNotificationStatus(
   persona: Persona,
   id: string,
   status: NotificationItem["status"],
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): PilotState {
-  if (!notificationItems(persona, state, { homeEditorialNotifications: "on" }).some((row) => row.id === id))
+  if (
+    !notificationItems(persona, state, { homeEditorialNotifications: "on" }, undefined, offerings).some(
+      (row) => row.id === id,
+    )
+  )
     return state;
   return {
     ...state,
@@ -218,10 +226,13 @@ export function markNotificationsRead(
   persona: Persona,
   values: Record<string, string> = {},
   now?: string,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): PilotState {
-  return notificationItems(persona, state, values, now).reduce(
+  return notificationItems(persona, state, values, now, offerings).reduce(
     (next, row) =>
-      row.status === "unread" && !row.snoozedUntil ? changeNotificationStatus(next, persona, row.id, "read") : next,
+      row.status === "unread" && !row.snoozedUntil
+        ? changeNotificationStatus(next, persona, row.id, "read", offerings)
+        : next,
     state,
   );
 }
@@ -478,6 +489,7 @@ export function changeNotificationStatuses(
   persona: Persona,
   ids: readonly string[],
   status: NotificationItem["status"],
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): PilotState {
-  return ids.reduce((next, id) => changeNotificationStatus(next, persona, id, status), state);
+  return ids.reduce((next, id) => changeNotificationStatus(next, persona, id, status, offerings), state);
 }

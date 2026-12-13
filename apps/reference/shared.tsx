@@ -67,6 +67,7 @@ import { enrolledPeople, instructorFor, sendPilotMessage, type PilotState } from
 import { pilotWelcomeMessages } from "./instructor-message-panel";
 import { academicRecordRows, academicGradeRows, academicAssessments } from "./academic-state";
 import { demoLessonId } from "./ecosystem-state";
+import { referenceOfferings } from "./reference-offerings";
 import {
   createThread,
   postThread,
@@ -254,6 +255,7 @@ export function SharedExperience({
   onQueueSizeChange?: (size: "compact" | "standard" | "wide") => void;
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
+  const demoOfferings = referenceOfferings(state);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(threadId ?? "");
   const [newThread, setNewThread] = useState(false);
@@ -941,15 +943,17 @@ export function SharedExperience({
     return (
       <NotificationsStateDemo
         feed={{
-          items: notificationItems(persona, state, notificationValues, notificationClock),
+          items: notificationItems(persona, state, notificationValues, notificationClock, demoOfferings),
           now: notificationClock,
           onManage: onManageNotification,
           filter,
           onFilterChange: setFilter,
           includeDismissed: true,
-          onStatusChange: (id, status) => update(changeNotificationStatus(state, persona, id, status)),
-          onBulkStatusChange: (ids, status) => update(changeNotificationStatuses(state, persona, ids, status)),
-          onReadAll: () => update(markNotificationsRead(state, persona, notificationValues, notificationClock)),
+          onStatusChange: (id, status) => update(changeNotificationStatus(state, persona, id, status, demoOfferings)),
+          onBulkStatusChange: (ids, status) =>
+            update(changeNotificationStatuses(state, persona, ids, status, demoOfferings)),
+          onReadAll: () =>
+            update(markNotificationsRead(state, persona, notificationValues, notificationClock, demoOfferings)),
         }}
         preferences={
           <Button asChild variant="outline">

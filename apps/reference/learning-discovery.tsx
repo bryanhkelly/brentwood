@@ -260,11 +260,13 @@ export function SharePublicProfile({
 
 export function ShareLearning({
   id,
+  offering: suppliedOffering,
   internal,
   iconOnly = false,
   outlined = false,
 }: {
   id: string;
+  offering?: DemoOffering;
   internal?: InternalLearningShare;
   iconOnly?: boolean;
   /** Page headers outline their icons; cards keep them quiet. */
@@ -277,7 +279,10 @@ export function ShareLearning({
     internal && learningSharePeople.some((person) => person.id === internal.sender)
       ? learningSharePeople.filter((person) => person.id !== internal.sender)
       : [];
-  const offering = publicLearningOffering(id);
+  const offering =
+    suppliedOffering?.id === id && suppliedOffering.admission === "direct"
+      ? suppliedOffering
+      : publicLearningOffering(id);
   if (!offering) return null;
   return (
     <>
@@ -351,6 +356,7 @@ export function ShareLearning({
 
 export function LearningActions({
   id,
+  offering,
   saved,
   onToggle,
   internal,
@@ -359,6 +365,7 @@ export function LearningActions({
   outlined = false,
 }: {
   id: string;
+  offering?: DemoOffering;
   saved: boolean;
   showDetails?: boolean;
   iconOnly?: boolean;
@@ -366,7 +373,9 @@ export function LearningActions({
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
 }) {
-  if (!publicLearningOffering(id)) return null;
+  const resolvedOffering =
+    offering?.id === id && offering.admission === "direct" ? offering : publicLearningOffering(id);
+  if (!resolvedOffering) return null;
   if (iconOnly)
     return (
       <Inline gap={outlined ? "compact" : "none"} wrap={false}>
@@ -381,7 +390,7 @@ export function LearningActions({
             <ProductIcon name={saved ? "favorited" : "favorite"} />
           </Button>
         </Tooltip>
-        <ShareLearning id={id} internal={internal} iconOnly outlined={outlined} />
+        <ShareLearning id={id} offering={resolvedOffering} internal={internal} iconOnly outlined={outlined} />
       </Inline>
     );
   return (
@@ -390,7 +399,7 @@ export function LearningActions({
         <ProductIcon name={saved ? "favorited" : "favorite"} />
         {saved ? "Saved" : "Save for later"}
       </Button>
-      <ShareLearning id={id} internal={internal} />
+      <ShareLearning id={id} offering={resolvedOffering} internal={internal} />
       {showDetails && <Link href={"#" + publicLearningPath(id)}>View class details</Link>}
     </Inline>
   );
@@ -540,6 +549,7 @@ export function LearningDiscovery({
             headerActions={
               <LearningActions
                 id={offering.id}
+                offering={offering}
                 saved={saved.includes(offering.id)}
                 onToggle={onToggle}
                 internal={internal}
@@ -628,7 +638,7 @@ export function PublicLearningDetails({
                       {registered ? "Open class" : "Register"}
                     </Button>
                   )}
-                  {actions ?? <ShareLearning id={offering.id} iconOnly outlined />}
+                  {actions ?? <ShareLearning id={offering.id} offering={offering} iconOnly outlined />}
                 </Inline>
               }
               subtitle={editorial?.headline ?? offering.description}

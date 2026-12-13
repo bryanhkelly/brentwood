@@ -2032,6 +2032,23 @@ try {
         await page.setViewportSize({ width: 390, height: 844 });
         await verifySurface("planned-program-public-details-mobile");
         await page.setViewportSize({ width: 1440, height: 900 });
+        await page.getByRole("button", { name: "Save for later", exact: true }).click();
+        const savedProgram = page.getByRole("button", { name: "Remove saved class", exact: true });
+        await savedProgram.waitFor();
+        assert.equal(await savedProgram.getAttribute("aria-pressed"), "true");
+        await page.getByRole("button", { name: "Share class", exact: true }).click();
+        const shareProgram = page.getByRole("dialog", { name: "Share class", exact: true });
+        await shareProgram.waitFor();
+        assert.equal(
+          await shareProgram.getByRole("textbox", { name: "Public class link" }).inputValue(),
+          origin + "/#/community/classes/program-1",
+        );
+        await shareProgram.getByRole("combobox", { name: "Recommend to another learner" }).selectOption("olderAdult");
+        await shareProgram.getByRole("button", { name: "Send recommendation", exact: true }).click();
+        await shareProgram
+          .getByText("Recommendation added to the recipient’s notifications.", { exact: true })
+          .waitFor();
+        await page.getByRole("button", { name: "Close Share class", exact: true }).click();
         await page.getByRole("button", { name: "Continue to registration", exact: true }).click();
         await page
           .getByRole("dialog", { name: "Make learning personal", exact: true })
@@ -2045,12 +2062,31 @@ try {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.reload();
         await page.getByRole("heading", { name: "Community digital confidence", exact: true, level: 1 }).waitFor();
+        const persistedSavedProgram = page.getByRole("button", { name: "Remove saved class", exact: true });
+        await persistedSavedProgram.waitFor();
+        assert.equal(await persistedSavedProgram.getAttribute("aria-pressed"), "true");
         await page.goto(origin + "/#/calendar?date=2026-12-19&event=learning-program-1");
         await page
           .getByRole("dialog")
           .getByText(/Community digital confidence \(Registered\)/)
           .waitFor();
         await page.keyboard.press("Escape");
+
+        await switchWorkspace(/Evelyn Brooks/);
+        await page.waitForURL("**/#/older-adult");
+        await page.goto(origin + "/#/notifications");
+        await page.getByRole("heading", { name: "Notifications", exact: true, level: 1 }).waitFor();
+        const recommendationActivity = page.getByRole("tabpanel", { name: "Activity" });
+        await recommendationActivity.getByText("Class recommended to you", { exact: true }).waitFor();
+        await recommendationActivity
+          .getByText("Adult learner · Community digital confidence", { exact: true })
+          .waitFor();
+        await recommendationActivity.getByRole("button", { name: "Actions: Class recommended to you" }).click();
+        await page.getByRole("menuitem", { name: "Mark as read", exact: true }).click();
+        await page.getByRole("button", { name: "Notification inbox", exact: true }).waitFor();
+        await page.reload();
+        await recommendationActivity.getByText("Class recommended to you", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Notification inbox", exact: true }).waitFor();
 
         await switchWorkspace(/Classroom instructor/);
         await page.waitForURL("**/#/teaching");

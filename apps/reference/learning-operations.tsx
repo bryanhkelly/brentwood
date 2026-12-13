@@ -203,11 +203,12 @@ export function LearningOperations({ state, update, go, kind, leadership = false
                 headerActions={
                   <LearningActions
                     id={offering.id}
+                    offering={offering}
                     saved={saved.includes(offering.id)}
                     onToggle={(id) =>
                       update({
                         ...state,
-                        savedLearning: toggleSavedLearning(state.savedLearning ?? {}, "dashboard", id),
+                        savedLearning: toggleSavedLearning(state.savedLearning ?? {}, "dashboard", id, offerings),
                       })
                     }
                     iconOnly

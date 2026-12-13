@@ -467,9 +467,9 @@ export function restoreState(raw: string | null): PilotState {
     return reconcileLaunchReadiness({
       ecosystem,
       personalLearning,
-      savedLearning: restoreSavedLearning(value.savedLearning),
+      savedLearning: restoreSavedLearning(value.savedLearning, availableOfferings),
       institutionFollows: restoreInstitutionFollows(value.institutionFollows),
-      learningShares: restoreLearningShares(value.learningShares),
+      learningShares: restoreLearningShares(value.learningShares, availableOfferings),
       participantIntelligence: restoreParticipantIntelligence(value.participantIntelligence, personalLearning),
       leadershipAssessmentPassed:
         Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
