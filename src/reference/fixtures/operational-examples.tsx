@@ -113,6 +113,8 @@ export function ProfessionalServices({
   );
 }
 
+const accountStatusLabels = { pending: "Pending", active: "Active", disabled: "Disabled" } as const;
+
 export function PlatformAdministration({
   registry,
   onChange,
@@ -256,7 +258,7 @@ export function PlatformAdministration({
             <RecordFacts
               items={[
                 { label: "Selected person", value: person?.label ?? "Not selected" },
-                { label: "Global account status", value: status },
+                { label: "Global account status", value: accountStatusLabels[status] },
                 {
                   label: "Effective workspaces",
                   value:

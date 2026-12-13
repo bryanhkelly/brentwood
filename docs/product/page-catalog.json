@@ -3582,8 +3582,10 @@
     },
     {
       "path": "src/routes/platform.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.accounts"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.accounts"],
+      "journey": "platform-administration",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-platform-role-grants.md"
     },
     {
       "path": "src/routes/profiles.tsx",

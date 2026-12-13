@@ -1839,6 +1839,49 @@ try {
         await page.reload();
         await withdrawnSam.waitFor();
         await people.getByRole("row", { name: /Sam Ortiz.*Room facilitator.*Invitation sent/ }).waitFor();
+
+        // Journey 17: the organization administrator invites a scoped role, the person accepts it, and the
+        // organization revokes it; the platform administrator disables and re-enables the global account.
+        await page.goto(origin + "/#/platform/accounts");
+        await page.reload();
+        const authority = page.getByRole("region", { name: "Identity and scoped authority" });
+        const acting = authority.getByLabel("Acting responsibility");
+        const effective = (value) => authority.getByText(value, { exact: true }).first().waitFor();
+        await page.getByRole("button", { name: "Create role invitation", exact: true }).click();
+        await page.getByText("Registrar invitation created for Alex Morgan · North site.", { exact: true }).waitFor();
+        await authority.getByText("Global account status", { exact: true }).waitFor();
+        await effective("Active");
+        await effective("Instructor · North site");
+        await acting.selectOption("person");
+        await authority.getByRole("button", { name: "Accept Registrar invitation", exact: true }).click();
+        await effective("Instructor · North site, Registrar · North site");
+        await page.reload();
+        await page
+          .getByRole("region", { name: "Identity and scoped authority" })
+          .getByLabel("Acting responsibility")
+          .selectOption("platform");
+        await effective("Instructor · North site, Registrar · North site");
+        await authority.getByRole("button", { name: "Disable global account", exact: true }).click();
+        await effective("Disabled");
+        await effective("None");
+        await authority.getByRole("button", { name: "Enable global account", exact: true }).click();
+        await effective("Instructor · North site, Registrar · North site");
+        await acting.selectOption("organization");
+        await authority.getByRole("button", { name: "Revoke Registrar · North site", exact: true }).click();
+        await effective("Instructor · North site");
+        await page.reload();
+        await page
+          .getByRole("region", { name: "Identity and scoped authority" })
+          .getByText("Instructor · North site", { exact: true })
+          .first()
+          .waitFor();
+        assert.equal(
+          (await page
+            .getByRole("region", { name: "Identity and scoped authority" })
+            .getByText("Revoked", { exact: true })
+            .count()) > 0,
+          true,
+        );
       },
     },
     {
