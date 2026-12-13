@@ -22,10 +22,16 @@
 - `docs:check`, all six `docs:test` tests, `naming:check`, all three `test:level-zero` tests and `git diff --check` passed. `level-zero:report` still reports 196/196 mapped routes, 196 unresolved route dispositions and 0/69 accepted pages; this is coverage reporting, not parity or acceptance.
 - Reviewed `distributed-class-ready.png`, `distributed-class-ready-mobile.png`, `distributed-class-national-evidence.png` and `distributed-class-national-evidence-mobile.png`. The Class card shows facilitated delivery and two sessions. At 390 px the report retains five readable measure rows without misleading comparison visuals, mid-word action wrapping or horizontal overflow.
 
+## Exact-revision integration verification
+
+- Implementation revision `04cf81d594275eb38e6385e3a4893fd23590e8b3` was fast-forwarded into the clean LF checkout. `npm run check` passed documentation, lint (two existing analytics React Hook warnings), formatting, naming, 237 foundation tests, 701 unit tests, typecheck, library build, catalog generation for 697 exports and strict publish validation before stopping at `test:size`.
+- Actual size failures were whole library 208,080/150,000 B gzip, Core 51,342/49,500 B, Patterns 174,512/160,000 B and Domain 83,445/68,000 B. Button 14,624/16,000 B, core controls 25,523/28,000 B and Analytics 62,170/63,000 B passed. No threshold or performance check was changed; performance optimization remains deferred and the failures remain visible blockers.
+- Package smoke passed with 697 public exports, typed consumer compilation, production bundling and browser checks at 320 px and 1280 px. Storybook built successfully with 2653 modules transformed, and all 171 files / 720 interaction tests passed. Existing deferred-load recovery and asynchronous-test warnings remained non-fatal.
+
 ## Retained CI failures
 
 Previous exact-revision CI run `49059870024` failed only at `test:size` and `Compare screenshots with the last verified main run`; the reference application and all five cross-browser jobs passed. The exact differing capture names remain unverified because the log endpoint returned HTTP 403. Those results belong to the preceding revision, not this slice. No check was suppressed or weakened, and local capture review does not resolve the CI comparison.
 
 ## Remaining acceptance
 
-This is not reference or Level 0 acceptance. Exact-revision integration verification and CI, independent reviewer findings and integration-owner acceptance remain required. No production readiness, issue closure or overall initiative completion is claimed.
+This is not reference or Level 0 acceptance. Exact-revision CI, independent reviewer findings and integration-owner acceptance remain required. No production readiness, issue closure or overall initiative completion is claimed.
