@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Button,
+  Field,
   Inline,
   Notice,
   PageFrame,
@@ -9,6 +10,8 @@ import {
   RecordFacts,
   ScoreRecordField,
   Stack,
+  Textarea,
+  useFormValidation,
 } from "@becomuna/brentwood";
 import {
   academicAssessments,
@@ -35,11 +38,28 @@ export function AcademicRecordExperience({
   const record = state.academicRecord;
   const completed = state.ecosystem["demo-secondary"];
   const [scores, setScores] = useState(record.scores);
+  const [correctionReason, setCorrectionReason] = useState("");
+  const correctionCheck = useFormValidation(
+    correctionReason.trim()
+      ? []
+      : [
+          {
+            id: "academic-correction-reason",
+            label: "Grade correction reason",
+            message: "Explain why the released grade needs correction.",
+          },
+        ],
+  );
   const releasable = academicReady(record, completed);
   const result = academicResult(record);
-  const apply = (action: "save" | "release" | "reopen" | "adopt" | "credit" | "report" | "transcript") => {
-    const next = changeAcademicRecord(record, completed, action, scores);
-    if (next !== record) update({ ...state, academicRecord: next });
+  const latestCorrection = record.history.filter((event) => event.action === "reopen").at(-1);
+  const apply = (action: "save" | "release" | "reopen" | "cancel" | "adopt" | "credit" | "report" | "transcript") => {
+    const next = changeAcademicRecord(record, completed, action, scores, correctionReason);
+    if (next !== record) {
+      update({ ...state, academicRecord: next });
+      if (action === "reopen") setCorrectionReason("");
+      if (action === "cancel" && record.releasedGrade) setScores(record.releasedGrade.scores);
+    }
   };
   return (
     <PageFrame width="wide">
@@ -57,6 +77,12 @@ export function AcademicRecordExperience({
           A result of 60% or above is eligible for an explicit 0.5 credit award. Released learning results, official
           grades, credit awards and record issuance are separate decisions.
         </Notice>
+        {!record.released && record.releasedGrade && (
+          <Notice tone="attention">
+            A grade correction is in progress. Existing report cards and transcripts remain available until corrected
+            versions are issued.
+          </Notice>
+        )}
         {!completed ? (
           <Notice tone="attention">Approved admission is required before creating academic records.</Notice>
         ) : (
@@ -84,23 +110,46 @@ export function AcademicRecordExperience({
                   />
                 ))}
                 {mode === "teacher" && (
-                  <Inline>
-                    <Button
-                      disabled={
-                        record.released ||
-                        academicAssessments.some((item) => scores[item.id] && !validAcademicScore(scores[item.id]))
-                      }
-                      onClick={() => apply("save")}
-                    >
-                      Save academic scores
-                    </Button>
-                    <Button disabled={!record.released} variant="outline" onClick={() => apply("reopen")}>
-                      Start grade correction
-                    </Button>
-                    <Button variant="outline" onClick={() => go("/academic-records/demo-secondary")}>
-                      Open registrar review
-                    </Button>
-                  </Inline>
+                  <Stack>
+                    {record.released && (
+                      <Field
+                        label="Grade correction reason"
+                        required
+                        error={correctionCheck.error("academic-correction-reason")}
+                      >
+                        <Textarea
+                          id="academic-correction-reason"
+                          value={correctionReason}
+                          onChange={(event) => setCorrectionReason(event.target.value)}
+                        />
+                      </Field>
+                    )}
+                    <Inline>
+                      <Button
+                        disabled={
+                          record.released ||
+                          academicAssessments.some((item) => scores[item.id] && !validAcademicScore(scores[item.id]))
+                        }
+                        onClick={() => apply("save")}
+                      >
+                        Save academic scores
+                      </Button>
+                      {record.released ? (
+                        <Button variant="outline" onClick={() => correctionCheck.check() && apply("reopen")}>
+                          Start grade correction
+                        </Button>
+                      ) : (
+                        record.releasedGrade && (
+                          <Button variant="outline" onClick={() => apply("cancel")}>
+                            Cancel grade correction
+                          </Button>
+                        )
+                      )}
+                      <Button variant="outline" onClick={() => go("/academic-records/demo-secondary")}>
+                        Open registrar review
+                      </Button>
+                    </Inline>
+                  </Stack>
                 )}
               </Stack>
             </Panel>
@@ -153,6 +202,10 @@ export function AcademicRecordExperience({
                     items={[
                       { label: "Report card revisions", value: String(record.reports.length) },
                       { label: "Transcript issuances", value: String(record.transcripts.length) },
+                      {
+                        label: "Latest correction rationale",
+                        value: latestCorrection?.reason ?? "No correction recorded",
+                      },
                     ]}
                   />
                   <Button variant="outline" onClick={() => go(routes.learning.path)}>

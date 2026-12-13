@@ -1591,16 +1591,37 @@ test("academic records require independent adoption, credit and immutable issuan
   assert.equal(academicRecordRows(corrected, "records")[1]?.result, "85% · 0.5 example credits earned");
   assert.equal(apply(corrected, "transcript"), corrected);
   const report = apply(corrected, "report");
-  const draft = apply(report, "reopen");
-  const rescored = changeAcademicRecord(draft, lessons, "save", { orientation: "30", planning: "40" });
+  assert.equal(apply(report, "reopen"), report);
+  const draft = changeAcademicRecord(report, lessons, "reopen", {}, "Moderated scoring correction");
+  assert.equal(draft.history.at(-1)?.reason, "Moderated scoring correction");
+  const cancelled = apply(draft, "cancel");
+  assert.equal(cancelled.released, true);
+  assert.deepEqual(cancelled.scores, report.scores);
+  assert.deepEqual(cancelled.reports, report.reports);
+  assert.equal(apply(cancelled, "cancel"), cancelled);
+  const reopened = changeAcademicRecord(cancelled, lessons, "reopen", {}, "Moderated scoring correction");
+  const rescored = changeAcademicRecord(reopened, lessons, "save", { orientation: "30", planning: "40" });
   assert.equal(rescored.officialGrade?.result, 85);
   const revised = apply(apply(rescored, "release"), "adopt");
   assert.equal(apply(revised, "credit"), revised);
   const reissued = apply(revised, "transcript");
   assert.equal(academicRecordRows(reissued, "records")[2]?.result, "35% · 0 example credits earned");
-  assert.deepEqual(restoreAcademicRecord(reissued, lessons), reissued);
-  assert.deepEqual(restoreAcademicRecord(reissued), seed);
-  assert.equal(changeAcademicRecord(reissued, lessons, "save", { orientation: "0" }), reissued);
+  const correctedReport = apply(reissued, "report");
+  assert.equal(academicRecordRows(correctedReport, "reportCards")[0]?.status.label, "Superseded");
+  assert.equal(academicRecordRows(correctedReport, "reportCards")[1]?.result, "35% · 0 example credits earned");
+  assert.deepEqual(restoreAcademicRecord(correctedReport, lessons), correctedReport);
+  const legacy = {
+    ...correctedReport,
+    history: correctedReport.history.map((event) => (event.action === "reopen" ? { action: event.action } : event)),
+  };
+  const restoredLegacy = restoreAcademicRecord(legacy, lessons);
+  assert.equal(academicRecordRows(restoredLegacy, "records")[2]?.result, "35% · 0 example credits earned");
+  assert.equal(
+    restoredLegacy.history.find((event) => event.action === "reopen")?.reason,
+    "Recorded before correction rationale was captured",
+  );
+  assert.deepEqual(restoreAcademicRecord(correctedReport), seed);
+  assert.equal(changeAcademicRecord(correctedReport, lessons, "save", { orientation: "0" }), correctedReport);
 });
 
 test("organization reporting reconciles local evidence without including independent institutions", () => {

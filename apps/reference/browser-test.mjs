@@ -1764,7 +1764,10 @@ try {
         await withdrawnSam.waitFor();
         await withdrawnSam.getByRole("button", { name: "Actions for Sam Ortiz", exact: true }).click();
         assert.equal(await page.getByRole("menuitem", { name: "Withdraw invitation", exact: true }).count(), 0);
-        assert.equal(await page.getByRole("menuitem", { name: "Record invitation acceptance", exact: true }).count(), 0);
+        assert.equal(
+          await page.getByRole("menuitem", { name: "Record invitation acceptance", exact: true }).count(),
+          0,
+        );
         await page.keyboard.press("Escape");
         await page.getByRole("button", { name: "Invite staff", exact: true }).click();
         await invite.getByRole("textbox", { name: "Full name" }).fill("Sam Ortiz");
@@ -3294,6 +3297,60 @@ try {
         await page.getByRole("heading", { name: "Secondary Academy transcript", exact: true }).waitFor();
         await page.reload();
         await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
+
+        // Academic correction requires a rationale, supports cancellation without damaging issued records,
+        // and creates new guardian-visible report-card and transcript revisions instead of rewriting history.
+        await page.goto(origin + "/#/assessment-scoring/demo-secondary");
+        await page.getByRole("button", { name: "Start grade correction", exact: true }).click();
+        await page.getByText("Explain why the released grade needs correction.", { exact: true }).waitFor();
+        await page.getByLabel("Grade correction reason").fill("Review moderated scoring evidence");
+        await page.getByRole("button", { name: "Start grade correction", exact: true }).click();
+        await page.getByRole("button", { name: "Cancel grade correction", exact: true }).waitFor();
+        await page.getByRole("spinbutton", { name: "Orientation reflection" }).fill("70");
+        await page.getByRole("button", { name: "Save academic scores" }).click();
+        await page.getByRole("button", { name: "Cancel grade correction", exact: true }).click();
+        await page.getByRole("button", { name: "Start grade correction", exact: true }).waitFor();
+        await page.getByText("80", { exact: true }).waitFor();
+        assert.equal(await page.getByText("70", { exact: true }).count(), 0);
+        await page.reload();
+        await page.getByText("80", { exact: true }).waitFor();
+        assert.equal(await page.getByText("70", { exact: true }).count(), 0);
+        await page.getByLabel("Grade correction reason").fill("Moderated review corrected both assessment scores");
+        await page.getByRole("button", { name: "Start grade correction", exact: true }).click();
+        await page.getByRole("spinbutton", { name: "Orientation reflection" }).fill("90");
+        await page.getByRole("spinbutton", { name: "Academic planning portfolio" }).fill("100");
+        await page.getByRole("button", { name: "Save academic scores" }).click();
+        await verifySurface("academic-grade-correction");
+        await page.getByRole("button", { name: "Open registrar review" }).click();
+        await page.getByText("Moderated review corrected both assessment scores", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Release academic grades" }).click();
+        await page.getByRole("button", { name: "Adopt official academic grade" }).click();
+        await page.getByRole("button", { name: "Award academic credit" }).click();
+        await page.getByRole("button", { name: "Correct report card", exact: true }).click();
+        await page.getByRole("button", { name: "Issue corrected transcript", exact: true }).click();
+        await page.goto(origin + "/#/family/report-cards");
+        const reportCards = page.getByRole("link", { name: "Secondary Academy report card", exact: true });
+        assert.equal(await reportCards.count(), 2);
+        await reportCards.first().click();
+        await page.getByText("Superseded", { exact: true }).waitFor();
+        await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
+        await page.goto(origin + "/#/family/report-cards");
+        await reportCards.last().click();
+        await page.getByText("Released", { exact: true }).waitFor();
+        await page.getByText("95% · 0.5 example credits earned", { exact: true }).waitFor();
+        await page.reload();
+        await page.getByText("95% · 0.5 example credits earned", { exact: true }).waitFor();
+        await verifySurface("academic-report-card-corrected");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("academic-report-card-corrected-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(origin + "/#/family/transcripts");
+        const transcripts = page.getByRole("link", { name: "Secondary Academy transcript", exact: true });
+        assert.equal(await transcripts.count(), 2);
+        await transcripts.last().click();
+        await page.getByText("95% · 0.5 example credits earned", { exact: true }).waitFor();
+        await page.reload();
+        await page.getByText("95% · 0.5 example credits earned", { exact: true }).waitFor();
         await page.goto(origin + "/#/organizations/secondary-academy");
         await page.getByRole("link", { name: "Organization reporting", exact: true }).click();
         await page.getByText("Grades 6–12 Academy · Current reference snapshot", { exact: true }).waitFor();
@@ -3600,7 +3657,9 @@ try {
           await changeRequest.getByText(message, { exact: true }).waitFor();
         await changeRequest.getByRole("textbox", { name: /Reason/ }).fill("Family is moving across town");
         await changeRequest.getByLabel(/Intended last day/).fill("2027-01-15");
-        await changeRequest.getByRole("textbox", { name: /Receiving school or program/ }).fill("Northside Youth Center");
+        await changeRequest
+          .getByRole("textbox", { name: /Receiving school or program/ })
+          .fill("Northside Youth Center");
         await changeRequest.getByRole("checkbox", { name: /I authorize release/ }).check();
         await changeRequest.getByRole("button", { name: "Submit request", exact: true }).click();
         await page.getByText(/Transfer request submitted\. Alex Morgan keeps access/).waitFor();
@@ -3613,7 +3672,9 @@ try {
         await changeRequest.getByRole("combobox", { name: "Change" }).selectOption("transfer");
         await changeRequest.getByRole("textbox", { name: /Reason/ }).fill("Family is moving across town");
         await changeRequest.getByLabel(/Intended last day/).fill("2027-01-15");
-        await changeRequest.getByRole("textbox", { name: /Receiving school or program/ }).fill("Northside Youth Center");
+        await changeRequest
+          .getByRole("textbox", { name: /Receiving school or program/ })
+          .fill("Northside Youth Center");
         await changeRequest.getByRole("checkbox", { name: /I authorize release/ }).check();
         await changeRequest.getByRole("button", { name: "Submit request", exact: true }).click();
         await page.reload();
@@ -3630,7 +3691,9 @@ try {
         await page.getByRole("row", { name: /After-School Learning.*Transferred/ }).waitFor();
         await page.goto(origin + "/#/family/registration/demo-after-school");
         await page
-          .getByText(/Alex Morgan's transfer to Northside Youth Center was completed by the registrar \(last day 2027-01-15\)/)
+          .getByText(
+            /Alex Morgan's transfer to Northside Youth Center was completed by the registrar \(last day 2027-01-15\)/,
+          )
           .waitFor();
         await page.getByRole("button", { name: "Review guardian consent" }).waitFor();
 
@@ -3647,7 +3710,10 @@ try {
         await withdrawPlacement.getByRole("button", { name: "Withdraw placement", exact: true }).click();
         await page.reload();
         await page.getByRole("tab", { name: "Placements", exact: true }).click();
-        await page.getByRole("row", { name: /Technology for Older Adults/ }).first().waitFor();
+        await page
+          .getByRole("row", { name: /Technology for Older Adults/ })
+          .first()
+          .waitFor();
         assert.equal(await page.getByRole("row", { name: /Financial Wellness/ }).count(), 0);
         await page.getByRole("tab", { name: "History", exact: true }).click();
         await page.getByRole("row", { name: /Financial Wellness.*Withdrawn/ }).waitFor();
