@@ -687,6 +687,37 @@ try {
             await assertPageArrival();
           }
         }
+
+        // Enrollment changes: an active personal Class can be transferred or withdrawn; history is retained.
+        await page.goto(origin + "/#/adult");
+        await page.goto(origin + "/#/personal-learning/classes/demo-community");
+        await page.getByRole("heading", { name: "Community Health Education", exact: true, level: 1 }).waitFor();
+        await page.getByRole("button", { name: "Change enrollment", exact: true }).click();
+        const change = page.getByRole("dialog", { name: "Change enrollment" });
+        await change.getByText(/1 completed activity stays in your learning history/).waitFor();
+        await change.getByRole("combobox", { name: "Change" }).selectOption("transfer");
+        await change.getByRole("button", { name: "Transfer class", exact: true }).click();
+        await change.getByText("Choose a destination class.", { exact: true }).waitFor();
+        await change.getByRole("combobox", { name: /Destination class/ }).selectOption("demo-ira-rollovers");
+        await change.getByRole("button", { name: "Transfer class", exact: true }).click();
+        await page.waitForURL("**/#/personal-learning/classes/demo-ira-rollovers");
+        await page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true, level: 1 }).waitFor();
+        await page.reload();
+        await page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true, level: 1 }).waitFor();
+        await page.goto(origin + "/#/personal-learning/classes/demo-community");
+        await page.getByText("No personal enrollment in this class.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/personal-learning/classes/demo-ira-rollovers");
+        await page.getByRole("button", { name: "Change enrollment", exact: true }).click();
+        await change.getByRole("button", { name: "Withdraw from class", exact: true }).click();
+        await page.waitForURL("**/#/learning?section=history");
+        await page
+          .getByText(/Transferred to Understanding IRA Rollovers · 1 of \d+ activities completed before the change/)
+          .waitFor();
+        await page.getByText(/^Withdrawn · 0 of \d+ activities completed before the change$/).waitFor();
+        await verifySurface("enrollment-history");
+        await page.goto(origin + "/#/personal-learning/classes/demo-finance");
+        await page.getByRole("heading", { name: "Financial Wellness", exact: true, level: 1 }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Change enrollment", exact: true }).count(), 0);
       },
     },
     {

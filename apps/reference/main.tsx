@@ -192,6 +192,8 @@ import {
   publicInstitutionHref,
 } from "./ecosystem-state";
 import { executeCommand } from "./interaction-contract";
+import { PersonalEnrollmentChange } from "./personal-enrollment-change";
+import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enrollment-change-state";
 import { enrollmentOperations } from "./enrollment-operations";
 import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { SiteOperations } from "./site-operations";
@@ -2154,6 +2156,45 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           focused={focusMode}
           id={route.classId}
           lessonId={route.lesson}
+          enrollmentActions={
+            // Completed Classes are final; only active enrollments can be withdrawn or transferred.
+            offering.lessons.every((lesson) => personalPlacements[offering.id]?.includes(lesson)) ? undefined : (
+              <PersonalEnrollmentChange
+                offering={offering}
+                placements={personalPlacements}
+                offerings={personalOfferings}
+                onWithdraw={() => {
+                  const change = withdrawPersonalEnrollment(
+                    personalPlacements,
+                    state.personalEnrollmentHistory[activeRole] ?? [],
+                    offering.id,
+                  );
+                  update({
+                    ...state,
+                    personalLearning: { ...state.personalLearning, [activeRole]: change.placements },
+                    personalEnrollmentHistory: { ...state.personalEnrollmentHistory, [activeRole]: change.history },
+                  });
+                  navigate(myLearningSectionPath("history"));
+                }}
+                onTransfer={(toOfferingId) => {
+                  const change = transferPersonalEnrollment(
+                    personalPlacements,
+                    state.personalEnrollmentHistory[activeRole] ?? [],
+                    offering.id,
+                    toOfferingId,
+                    personalOfferings,
+                  );
+                  if (!Object.hasOwn(change.placements, toOfferingId)) return;
+                  update({
+                    ...state,
+                    personalLearning: { ...state.personalLearning, [activeRole]: change.placements },
+                    personalEnrollmentHistory: { ...state.personalEnrollmentHistory, [activeRole]: change.history },
+                  });
+                  navigate(personalLearningPath(toOfferingId));
+                }}
+              />
+            )
+          }
           learningActions={
             <LearningActions
               id={offering.id}
@@ -2384,6 +2425,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       </Typography>
                     </Stack>
                   ))}
+                  {(state.personalEnrollmentHistory[activeRole] ?? []).map((change, index) => {
+                    const left = personalOfferings.find((item) => item.id === change.offeringId);
+                    const to = personalOfferings.find((item) => item.id === change.toOfferingId);
+                    return (
+                      <Stack key={change.offeringId + ":" + index}>
+                        <Typography as="p">{left?.title ?? change.offeringId}</Typography>
+                        <Typography as="p">
+                          {change.kind === "withdrawn"
+                            ? "Withdrawn"
+                            : "Transferred to " + (to?.title ?? "another class")}{" "}
+                          · {change.completed.length} of {left?.lessons.length ?? change.completed.length} activities
+                          completed before the change
+                        </Typography>
+                      </Stack>
+                    );
+                  })}
                 </Stack>
               </Panel>
             ),

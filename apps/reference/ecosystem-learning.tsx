@@ -184,8 +184,16 @@ export function DemoOfferingClass({
   lessonId,
   focused = false,
   learningActions,
+  enrollmentActions,
   nextLearning,
-}: Props & { lessonId?: string; focused?: boolean; learningActions?: ReactNode; nextLearning?: ReactNode }) {
+}: Props & {
+  lessonId?: string;
+  focused?: boolean;
+  learningActions?: ReactNode;
+  /** Caller-owned enrollment commands such as withdrawal or transfer. */
+  enrollmentActions?: ReactNode;
+  nextLearning?: ReactNode;
+}) {
   const offerings = referenceOfferings(state);
   const offering = offerings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
@@ -294,6 +302,7 @@ export function DemoOfferingClass({
               <Button variant="outline" onClick={() => go(routes.discovery.path)}>
                 Discover more learning
               </Button>
+              {enrollmentActions}
               {learningActions ?? <ShareLearning id={id} offering={offering} />}
             </Inline>
           ),
@@ -325,7 +334,14 @@ export function DemoOfferingClass({
             ? []
             : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),
         ],
-        actions: learningActions ?? <ShareLearning id={id} offering={offering} />,
+        actions: enrollmentActions ? (
+          <Inline justify="end">
+            {enrollmentActions}
+            {learningActions ?? <ShareLearning id={id} offering={offering} />}
+          </Inline>
+        ) : (
+          (learningActions ?? <ShareLearning id={id} offering={offering} />)
+        ),
         session: { title: selected, detail: offering.organization, description: offering.lessonBodies?.[selected] },
         delivery: {
           kind: "independent",

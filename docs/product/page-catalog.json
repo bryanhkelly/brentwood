@@ -3367,8 +3367,10 @@
     },
     {
       "path": "src/routes/learn.my-courses.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["learner.my-learning"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["learner.my-learning"],
+      "journey": "discovery-registration-and-placement",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-enrollment-changes.md"
     },
     {
       "path": "src/routes/learn.my-programs.tsx",
