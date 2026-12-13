@@ -1610,6 +1610,7 @@ test("distributed Class readiness and evidence reconcile across national, region
     classVersion: 1,
     siteReady: true,
     facilitatorId: "jordan" as const,
+    registrationOpen: true,
   };
   const curriculum = publishCurriculum(seed.curriculum);
   const lessons = curriculum.versions.find((version) => version.id === 1)!.items.map((item) => item.title);

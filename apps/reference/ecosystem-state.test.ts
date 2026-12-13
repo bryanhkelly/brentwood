@@ -14,6 +14,7 @@ import {
   recordNetworkClassEvidence,
   restoreNetworkClassEvidence,
   restoreNetworkDistribution,
+  setNetworkRegistration,
   approveAfterSchool,
   completeDemoLesson,
   consentAfterSchool,
@@ -106,6 +107,7 @@ test("regional distribution preserves the local class curriculum pin after a lat
     classVersion: 1,
     siteReady: false,
     facilitatorId: null,
+    registrationOpen: false,
   });
   assert.equal(distributeCurriculum(adopted, "pin", 2, [1, 2]), adopted);
   assert.deepEqual(restoreNetworkDistribution(adopted, [1, 2]), adopted);
@@ -134,47 +136,59 @@ test("distributed Class readiness gates registration and evidence follows attend
     assert.equal(networkOffering(partial, versions)?.registrationOpen, false);
     assert.deepEqual(enrollDemo({}, "network-local", ecosystemOfferings(partial, versions)), {});
     assert.deepEqual(restoreNetworkDistribution(partial, [1]), partial);
+    assert.deepEqual(restoreNetworkDistribution({ ...partial, registrationOpen: true }, [1]), partial);
   }
   const ready = assignNetworkFacilitator(confirmed);
   assert.deepEqual(confirmNetworkReadiness(assigned), ready);
   assert.equal(networkDeliveryReady(ready), true);
   assert.equal(confirmNetworkReadiness(ready), ready);
   assert.equal(assignNetworkFacilitator(ready), ready);
-  assert.equal(networkOffering(ready, versions)?.registrationOpen, true);
+  assert.equal(networkOffering(ready, versions)?.registrationOpen, false);
+  assert.equal(setNetworkRegistration(pinned, true), pinned);
+  assert.equal(setNetworkRegistration(ready, false), ready);
+  const opened = setNetworkRegistration(ready, true);
+  assert.deepEqual(opened, { ...ready, registrationOpen: true });
+  assert.equal(setNetworkRegistration(opened, true), opened);
+  assert.equal(networkOffering(opened, versions)?.registrationOpen, true);
+  assert.deepEqual(enrollDemo({}, "network-local", ecosystemOfferings(ready, versions)), {});
   assert.equal(
-    recordNetworkClassEvidence(initialNetworkClassEvidence, ready, versions, {}, "attendance", "present"),
+    recordNetworkClassEvidence(initialNetworkClassEvidence, opened, versions, {}, "attendance", "present"),
     initialNetworkClassEvidence,
   );
-  const enrolled = enrollDemo({}, "network-local", ecosystemOfferings(ready, versions));
+  const enrolled = enrollDemo({}, "network-local", ecosystemOfferings(opened, versions));
+  const closed = setNetworkRegistration(opened, false);
+  assert.deepEqual(closed, ready);
+  assert.equal(setNetworkRegistration(closed, false), closed);
+  assert.deepEqual(enrollDemo({}, "network-local", ecosystemOfferings(closed, versions)), {});
   const attended = recordNetworkClassEvidence(
     initialNetworkClassEvidence,
-    ready,
+    closed,
     versions,
     enrolled,
     "attendance",
     "present",
   );
   assert.deepEqual(attended, { attendance: "present", assessmentScore: null });
-  assert.equal(recordNetworkClassEvidence(attended, ready, versions, enrolled, "assessment", 4), attended);
+  assert.equal(recordNetworkClassEvidence(attended, closed, versions, enrolled, "assessment", 4), attended);
   const completed = completeDemoLesson(
-    completeDemoLesson(enrolled, "network-local", "First lesson", ecosystemOfferings(ready, versions)),
+    completeDemoLesson(enrolled, "network-local", "First lesson", ecosystemOfferings(closed, versions)),
     "network-local",
     "Second lesson",
-    ecosystemOfferings(ready, versions),
+    ecosystemOfferings(closed, versions),
   );
-  const scored = recordNetworkClassEvidence(attended, ready, versions, completed, "assessment", 4);
+  const scored = recordNetworkClassEvidence(attended, closed, versions, completed, "assessment", 4);
   assert.deepEqual(scored, { attendance: "present", assessmentScore: 4 });
-  assert.equal(recordNetworkClassEvidence(scored, ready, versions, completed, "assessment", 6), scored);
-  assert.deepEqual(restoreNetworkClassEvidence(scored, ready, versions, completed), scored);
-  assert.deepEqual(restoreNetworkClassEvidence(scored, ready, versions, enrolled), {
+  assert.equal(recordNetworkClassEvidence(scored, closed, versions, completed, "assessment", 6), scored);
+  assert.deepEqual(restoreNetworkClassEvidence(scored, closed, versions, completed), scored);
+  assert.deepEqual(restoreNetworkClassEvidence(scored, closed, versions, enrolled), {
     attendance: "present",
     assessmentScore: null,
   });
-  assert.deepEqual(recordNetworkClassEvidence(scored, ready, versions, completed, "attendance", null), {
+  assert.deepEqual(recordNetworkClassEvidence(scored, closed, versions, completed, "attendance", null), {
     attendance: null,
     assessmentScore: null,
   });
-  assert.deepEqual(restoreNetworkDistribution({ ...ready, siteReady: true, facilitatorId: "unknown" }, [1]), {
+  assert.deepEqual(restoreNetworkDistribution({ ...opened, facilitatorId: "unknown" }, [1]), {
     ...ready,
     facilitatorId: null,
   });
@@ -191,6 +205,7 @@ test("local class uses only its pinned version and restores its own enrollment a
     classVersion: 1,
     siteReady: true,
     facilitatorId: "jordan" as const,
+    registrationOpen: true,
   };
   const offerings = ecosystemOfferings(pinned, versions);
   const enrolled = enrollDemo({}, "network-local", offerings);

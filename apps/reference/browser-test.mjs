@@ -2951,6 +2951,10 @@ try {
         await page.getByRole("button", { name: "Pin local version to class" }).click();
         await page.reload();
         await assertHeld(page.getByRole("button", { name: "Pin local version to class" }));
+        assert.equal(
+          await page.getByRole("button", { name: "Open local registration", exact: true }).isDisabled(),
+          true,
+        );
         assert.equal(await page.getByLabel("Local session attendance").isDisabled(), true);
         assert.equal(await page.getByLabel("Local assessment points").isDisabled(), true);
         await page.goto(origin + "/#/classes/network-local");
@@ -2975,12 +2979,18 @@ try {
         await page.reload();
         await assertHeld(page.getByRole("button", { name: "Assign Jordan Williams as facilitator" }));
         await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
+        await page.goto(origin + "/#/register/network-local");
+        assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
+        await page.goto(origin + "/#/deployments/network-local");
         await verifySurface("distributed-class-ready");
         await page.setViewportSize({ width: 390, height: 844 });
         await verifySurface("distributed-class-ready-mobile");
         await page.setViewportSize({ width: 1440, height: 900 });
+        await page.getByRole("button", { name: "Open local registration", exact: true }).click();
+        await page.reload();
+        await page.getByRole("button", { name: "Close local registration", exact: true }).waitFor();
         await page.goto(origin + "/#/classes/network-local");
-        await page.getByRole("link", { name: "Open registration", exact: true }).click();
+        await page.getByRole("link", { name: "View registration", exact: true }).click();
         await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
         await page.getByRole("button", { name: "Open my class" }).click();
         await page.getByRole("heading", { name: "Revised introduction", exact: true, level: 2 }).waitFor();
@@ -2990,6 +3000,18 @@ try {
           await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"),
           "1",
         );
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByRole("button", { name: "Close local registration", exact: true }).click();
+        await page
+          .getByText("Registration is closed. Alex Morgan retains Class access and existing evidence.", {
+            exact: true,
+          })
+          .waitFor();
+        await page.reload();
+        await page.getByRole("button", { name: "Open local registration", exact: true }).waitFor();
+        await page.goto(origin + "/#/register/network-local");
+        await page.getByRole("button", { name: "Open my class", exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
         await page.goto(origin + "/#/deployments/network-local");
         await page.getByLabel("Local session attendance").selectOption("present");
         assert.equal(await page.getByLabel("Local assessment points").isDisabled(), true);

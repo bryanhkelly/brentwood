@@ -71,6 +71,7 @@ import {
   assignNetworkFacilitator,
   confirmNetworkReadiness,
   networkDeliveryReady,
+  setNetworkRegistration,
   recordNetworkClassEvidence,
 } from "./ecosystem-state";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
@@ -392,6 +393,10 @@ export function AdminExperience({
   };
   const assignFacilitator = () => {
     const next = assignNetworkFacilitator(distribution);
+    if (next !== distribution) update({ ...state, networkDistribution: next });
+  };
+  const changeNetworkRegistration = () => {
+    const next = setNetworkRegistration(distribution, !distribution.registrationOpen);
     if (next !== distribution) update({ ...state, networkDistribution: next });
   };
   const recordNetworkEvidence = (action: "attendance" | "assessment", value: unknown) => {
@@ -1333,8 +1338,14 @@ export function AdminExperience({
                       registration or recording evidence.
                     </Notice>
                   )}
-                  {networkReady && !networkRegistered && (
+                  {networkReady && !distribution.registrationOpen && !networkRegistered && (
+                    <Notice>Open registration before registering Alex Morgan or recording Class evidence.</Notice>
+                  )}
+                  {networkReady && distribution.registrationOpen && !networkRegistered && (
                     <Notice>Register Alex Morgan before recording Class evidence.</Notice>
+                  )}
+                  {networkReady && !distribution.registrationOpen && networkRegistered && (
+                    <Notice>Registration is closed. Alex Morgan retains Class access and existing evidence.</Notice>
                   )}
                   <Field label="Local session attendance">
                     <Select
@@ -1416,6 +1427,13 @@ export function AdminExperience({
                   onClick={confirmReadiness}
                 >
                   Confirm local delivery readiness
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={!networkReady && !distribution.registrationOpen}
+                  onClick={changeNetworkRegistration}
+                >
+                  {distribution.registrationOpen ? "Close local registration" : "Open local registration"}
                 </Button>
               </Inline>
             }
@@ -1585,9 +1603,14 @@ export function AdminExperience({
               <Panel title="Related operations">
                 <Stack>
                   <Link href="#/deployments/network-local">Open deployment</Link>
-                  {version && networkReady && <Link href="#/register/network-local">Open registration</Link>}
+                  {version && (distribution.registrationOpen || networkRegistered) && (
+                    <Link href="#/register/network-local">View registration</Link>
+                  )}
                   {!networkReady && (
-                    <Notice>Registration opens after the delivery site and facilitator are confirmed.</Notice>
+                    <Notice>Registration can open after the delivery site and facilitator are confirmed.</Notice>
+                  )}
+                  {networkReady && !distribution.registrationOpen && !networkRegistered && (
+                    <Notice>Registration is closed. Open it from the deployment.</Notice>
                   )}
                 </Stack>
               </Panel>

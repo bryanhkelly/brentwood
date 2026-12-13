@@ -300,6 +300,7 @@ export type NetworkDistribution = {
   classVersion: number | null;
   siteReady: boolean;
   facilitatorId: "jordan" | null;
+  registrationOpen: boolean;
 };
 
 export type NetworkAttendance = "present" | "late" | "absent" | "excused";
@@ -319,6 +320,7 @@ export const initialNetworkDistribution: NetworkDistribution = {
   classVersion: null,
   siteReady: false,
   facilitatorId: null,
+  registrationOpen: false,
 };
 
 export function restoreNetworkDistribution(raw: unknown, versions: readonly number[]): NetworkDistribution {
@@ -334,12 +336,15 @@ export function restoreNetworkDistribution(raw: unknown, versions: readonly numb
     localVersion !== null && valid(value.classVersion) && value.classVersion <= localVersion
       ? value.classVersion
       : null;
+  const siteReady = classVersion !== null && value.siteReady === true;
+  const facilitatorId = classVersion !== null && value.facilitatorId === "jordan" ? "jordan" : null;
   return {
     regionalVersion,
     localVersion,
     classVersion,
-    siteReady: classVersion !== null && value.siteReady === true,
-    facilitatorId: classVersion !== null && value.facilitatorId === "jordan" ? "jordan" : null,
+    siteReady,
+    facilitatorId,
+    registrationOpen: siteReady && facilitatorId === "jordan" && value.registrationOpen === true,
   };
 }
 
@@ -355,6 +360,11 @@ export function confirmNetworkReadiness(state: NetworkDistribution): NetworkDist
 export function assignNetworkFacilitator(state: NetworkDistribution): NetworkDistribution {
   if (state.classVersion === null || state.facilitatorId !== null) return state;
   return { ...state, facilitatorId: "jordan" };
+}
+
+export function setNetworkRegistration(state: NetworkDistribution, open: boolean): NetworkDistribution {
+  if (state.registrationOpen === open || (open && !networkDeliveryReady(state))) return state;
+  return { ...state, registrationOpen: open };
 }
 
 export function distributeCurriculum(
@@ -403,7 +413,7 @@ export function networkOffering(
     lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
     curriculumVersion: version.id,
     national: true,
-    registrationOpen: networkDeliveryReady(distribution),
+    registrationOpen: networkDeliveryReady(distribution) && distribution.registrationOpen,
   };
 }
 
