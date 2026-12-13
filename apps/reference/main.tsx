@@ -78,6 +78,7 @@ import { AssessmentExperience } from "./assessment-workflow";
 import { DailyAttendanceExperience } from "./daily-attendance";
 import { familyStudentEvidence } from "./family-state";
 import { GuardianFieldTrips } from "./guardian-field-trips";
+import { guardianRegistrationStatus } from "./guardian-change-state";
 import { dailyDate, dailyLabel } from "./daily-attendance-state";
 import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
 import { disconnectDevice } from "./classroom-evidence";
@@ -2710,54 +2711,68 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         metricsAction={!selected && <Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
         tasks={
           selected && selected !== "alex" ? undefined : (
-            <DashboardPanel title="Supporting your learner">
-              <DashboardPreviewList
-                items={[
-                  {
-                    id: "attendance",
-                    title: "Attendance",
-                    description: "Review attendance or report an absence",
-                    href: "#" + routes.familyRecords.path,
-                  },
-                  {
-                    id: "onboarding",
-                    title: "Family onboarding",
-                    description: "Prepare application and participation requirements",
-                    href: "#" + onboardingPaths.family,
-                  },
-                  {
-                    id: "records",
-                    title: "Report cards",
-                    description: "Review released academic results",
-                    href: "#/family/report-cards",
-                  },
-                  {
-                    id: "transcripts",
-                    title: "Transcripts",
-                    description: "View issued records",
-                    href: "#/family/transcripts",
-                  },
-                  {
-                    id: "groups",
-                    title: "Study groups",
-                    description: "Manage participation permissions",
-                    href: "#" + routes.guardianGroups.path,
-                  },
-                  {
-                    id: "field-trips",
-                    title: "Field trips",
-                    description: "Sign or decline trip permissions",
-                    href: "#" + routes.guardianFieldTrips.path,
-                  },
-                  {
-                    id: "conferences",
-                    title: "Teacher conferences",
-                    description: "Meet with educators",
-                    href: "#" + routes.conferences.path,
-                  },
-                ]}
-              />
-            </DashboardPanel>
+            <Stack gap="relaxed">
+              <DashboardPanel title="Enrollment applications">
+                <DashboardPreviewList
+                  items={[
+                    {
+                      id: "after-school",
+                      title: "After-School Learning",
+                      description: "Alex Morgan · " + guardianRegistrationStatus(state),
+                      href: "#/family/registration/demo-after-school",
+                    },
+                  ]}
+                />
+              </DashboardPanel>
+              <DashboardPanel title="Supporting your learner">
+                <DashboardPreviewList
+                  items={[
+                    {
+                      id: "attendance",
+                      title: "Attendance",
+                      description: "Review attendance or report an absence",
+                      href: "#" + routes.familyRecords.path,
+                    },
+                    {
+                      id: "onboarding",
+                      title: "Family onboarding",
+                      description: "Prepare application and participation requirements",
+                      href: "#" + onboardingPaths.family,
+                    },
+                    {
+                      id: "records",
+                      title: "Report cards",
+                      description: "Review released academic results",
+                      href: "#/family/report-cards",
+                    },
+                    {
+                      id: "transcripts",
+                      title: "Transcripts",
+                      description: "View issued records",
+                      href: "#/family/transcripts",
+                    },
+                    {
+                      id: "groups",
+                      title: "Study groups",
+                      description: "Manage participation permissions",
+                      href: "#" + routes.guardianGroups.path,
+                    },
+                    {
+                      id: "field-trips",
+                      title: "Field trips",
+                      description: "Sign or decline trip permissions",
+                      href: "#" + routes.guardianFieldTrips.path,
+                    },
+                    {
+                      id: "conferences",
+                      title: "Teacher conferences",
+                      description: "Meet with educators",
+                      href: "#" + routes.conferences.path,
+                    },
+                  ]}
+                />
+              </DashboardPanel>
+            </Stack>
           )
         }
         state={{

@@ -193,7 +193,7 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
       actions={
         <Stack>
           <ShareLearning id={id} offering={offering} />
-          <Link href={"#" + (guardian ? routes.familyRecords.path : routes.discovery.path)}>
+          <Link href={"#" + (guardian ? routes.family.path : routes.discovery.path)}>
             {guardian ? "Return to family" : "Discover programs"}
           </Link>
         </Stack>

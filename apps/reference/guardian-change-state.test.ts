@@ -4,6 +4,7 @@ import {
   cancelGuardianChange,
   completeGuardianChange,
   guardianChangeErrors,
+  guardianRegistrationStatus,
   openGuardianChange,
   requestGuardianChange,
   restoreGuardianChanges,
@@ -94,5 +95,19 @@ test("guardian change history restores defensively and persists", () => {
       ["Orientation"],
     ),
     [{ ...withdrawal, status: "completed", completed: ["Orientation"] }],
+  );
+});
+
+test("guardian registration status follows consent, review, enrollment, change requests and completed exits", () => {
+  const label = (state: Parameters<typeof guardianRegistrationStatus>[0]) => guardianRegistrationStatus(state);
+  assert.equal(label(initialState()), "Guardian consent needed");
+  assert.equal(label({ ...initialState(), afterSchoolAdmission: "consented" }), "Awaiting registrar review");
+  assert.equal(label(approved()), "Enrolled");
+  const requested = requestGuardianChange(approved(), transfer);
+  assert.equal(label(requested), "Transfer requested");
+  assert.equal(label(completeGuardianChange(requested)), "Transferred · new registration required");
+  assert.equal(
+    label(completeGuardianChange(requestGuardianChange(approved(), withdrawal))),
+    "Withdrawn · new registration required",
   );
 });

@@ -3744,7 +3744,11 @@ try {
 
         // Guardian-requested transfer for a minor: validated request, cancellation, registrar completion,
         // retained history and re-registration through a new guardian consent.
-        await page.goto(origin + "/#/family/registration/demo-after-school");
+        await page.goto(origin + "/#/family");
+        const applications = page.getByRole("region", { name: "Enrollment applications" });
+        await applications.getByText("Alex Morgan · Enrolled", { exact: true }).waitFor();
+        await applications.getByRole("link", { name: /After-School Learning/ }).click();
+        await page.waitForURL("**/#/family/registration/demo-after-school");
         await page.getByRole("button", { name: "Request enrollment change", exact: true }).click();
         const changeRequest = page.getByRole("dialog", { name: "Request enrollment change" });
         await changeRequest.getByRole("combobox", { name: "Change" }).selectOption("transfer");
@@ -3780,6 +3784,8 @@ try {
         await changeRequest.getByRole("button", { name: "Submit request", exact: true }).click();
         await page.reload();
         await page.getByText(/Transfer request submitted\. Alex Morgan keeps access/).waitFor();
+        await page.getByRole("link", { name: "Return to family", exact: true }).click();
+        await applications.getByText("Alex Morgan · Transfer requested", { exact: true }).waitFor();
         await page.goto(origin + "/#/enrollments");
         await page.getByRole("tab", { name: "Placements", exact: true }).click();
         const requestedRow = page.getByRole("row", { name: /After-School Learning.*Transfer requested/ });
@@ -3790,6 +3796,10 @@ try {
         await page.getByRole("button", { name: "Complete official transfer", exact: true }).click();
         await page.getByRole("tab", { name: "History", exact: true }).click();
         await page.getByRole("row", { name: /After-School Learning.*Transferred/ }).waitFor();
+        await page.goto(origin + "/#/family");
+        await applications
+          .getByText("Alex Morgan · Transferred · new registration required", { exact: true })
+          .waitFor();
         await page.goto(origin + "/#/family/registration/demo-after-school");
         await page
           .getByText(

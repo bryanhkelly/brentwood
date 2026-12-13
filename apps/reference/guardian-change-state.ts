@@ -129,3 +129,16 @@ export function restoreGuardianChanges(
       change.status === "completed" || (index === restored.length - 1 && afterSchoolAdmission === "approved"),
   );
 }
+
+/** Guardian-facing status of the guardian-managed placement, from consent through any completed exit. */
+export function guardianRegistrationStatus(state: Placement) {
+  const latest = state.guardianEnrollmentChanges.at(-1);
+  if (state.afterSchoolAdmission === "approved" && Object.hasOwn(state.ecosystem, guardianManagedOffering)) {
+    if (latest?.status === "submitted") return (latest.kind === "transfer" ? "Transfer" : "Withdrawal") + " requested";
+    return "Enrolled";
+  }
+  if (state.afterSchoolAdmission === "consented") return "Awaiting registrar review";
+  if (latest?.status === "completed")
+    return (latest.kind === "transfer" ? "Transferred" : "Withdrawn") + " · new registration required";
+  return "Guardian consent needed";
+}
