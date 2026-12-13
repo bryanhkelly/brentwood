@@ -206,6 +206,18 @@ export function assignmentStatus(record: AssignmentRecord, staff = false, learne
   return submission.response ? "Submitted" : "Assigned";
 }
 
+/** Published work whose due date has passed without a submission from this learner. Status is unchanged. */
+export function assignmentPastDue(record: AssignmentRecord, learnerId: string, today: string) {
+  const submission = assignmentSubmission(record, learnerId);
+  return (
+    record.state === "published" &&
+    !!record.dueDate &&
+    record.dueDate < today &&
+    !submission.response &&
+    !submission.grades.some((grade) => grade.released)
+  );
+}
+
 export function validPoints(value: string, max: number) {
   return /^(?:0|[1-9]\d{0,11})(?:\.\d{1,6})?$/.test(value) && Number(value) <= max;
 }

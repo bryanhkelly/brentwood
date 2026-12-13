@@ -32,6 +32,7 @@ import {
 } from "@becomuna/brentwood";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import {
+  assignmentPastDue,
   assignmentRubric,
   assignmentStatus,
   assignmentSubmission,
@@ -52,6 +53,7 @@ import {
   type AssignmentRecord,
 } from "./assignment-state";
 import type { Persona } from "./persona";
+import { communityMonthDayLabel, communityToday } from "./community-schedule";
 
 export function AssignmentAuthor({
   records,
@@ -282,6 +284,9 @@ export function AssignmentDetail({
   const canRespond =
     persona === "dashboard" && record.state === "published" && (!submission.response || !!submission.revisionRequest);
   const status = assignmentStatus(record, staff, learnerId);
+  const today = communityToday();
+  const dueLabel = record.dueDate ? communityMonthDayLabel(record.dueDate) : "";
+  const missingLearners = learners.filter((learner) => assignmentPastDue(record, learner.id, today));
   const task = (
     <PageSection title="Task">
       <RichContentViewer blocks={[{ id: "instructions", kind: "paragraph", text: record.instructions }]} />
@@ -396,6 +401,16 @@ export function AssignmentDetail({
   if (staff) {
     return (
       <Stack>
+        {missingLearners.length > 0 && (
+          <Notice tone="attention">
+            {"Missing work due " +
+              dueLabel +
+              ": " +
+              missingLearners.map((learner) => learner.label).join(", ") +
+              (missingLearners.length === 1 ? " has" : " have") +
+              " not submitted."}
+          </Notice>
+        )}
         <Surface tone="panel" padding="standard">
           <Stack gap="compact">
             <Inline justify="between" align="end">
@@ -403,7 +418,10 @@ export function AssignmentDetail({
                 <Select value={learnerId} onChange={(event) => setSelectedLearner(event.target.value)}>
                   {learners.map((learner) => (
                     <option key={learner.id} value={learner.id}>
-                      {learner.label + " · " + assignmentStatus(record, true, learner.id)}
+                      {learner.label +
+                        " · " +
+                        assignmentStatus(record, true, learner.id) +
+                        (assignmentPastDue(record, learner.id, today) ? " · Missing" : "")}
                     </option>
                   ))}
                 </Select>
@@ -662,6 +680,13 @@ export function AssignmentDetail({
         header={null}
         main={
           <>
+            {canRespond && assignmentPastDue(record, learnerId, today) && (
+              <Notice tone="attention">
+                {"This assignment was due " +
+                  dueLabel +
+                  ". You can still submit it; your instructor will see it was late."}
+              </Notice>
+            )}
             {released}
             <DisclosureSection
               title="Assignment overview"

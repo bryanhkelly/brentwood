@@ -3394,3 +3394,13 @@ test("formatted responses keep only known structure that matches the submitted t
     ["First", "Second"],
   );
 });
+
+test("past-due work is flagged without changing its lifecycle status", async () => {
+  const { assignmentPastDue, assignmentStatus, initialAssignments } = await import("./assignment-state.ts");
+  const [, a2, a3] = initialAssignments();
+  assert.equal(assignmentPastDue(a3!, "alex", "2026-12-14"), false);
+  assert.equal(assignmentPastDue(a3!, "alex", "2026-12-15"), true);
+  assert.equal(assignmentStatus(a3!), "Assigned");
+  assert.equal(assignmentPastDue(a2!, "alex", "2027-01-01"), false);
+  assert.equal(assignmentPastDue({ ...a3!, state: "draft" }, "alex", "2027-01-01"), false);
+});
