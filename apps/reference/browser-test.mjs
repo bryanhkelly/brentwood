@@ -2987,6 +2987,11 @@ try {
         await verifySurface("distributed-class-ready-mobile");
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.getByRole("button", { name: "Open local registration", exact: true }).click();
+        // The interaction contract reports the applied command and the workspaces it changed.
+        await page
+          .getByRole("status")
+          .filter({ hasText: "Local registration opened. Updated discovery, registration, registrar and intelligence." })
+          .waitFor();
         await page.reload();
         await page.getByRole("button", { name: "Close local registration", exact: true }).waitFor();
         await page.goto(origin + "/#/classes/network-local");

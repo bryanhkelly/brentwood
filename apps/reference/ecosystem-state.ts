@@ -352,41 +352,6 @@ export function networkDeliveryReady(distribution: NetworkDistribution) {
   return distribution.classVersion !== null && distribution.siteReady && distribution.facilitatorId === "jordan";
 }
 
-export function confirmNetworkReadiness(state: NetworkDistribution): NetworkDistribution {
-  if (state.classVersion === null || state.siteReady) return state;
-  return { ...state, siteReady: true };
-}
-
-export function assignNetworkFacilitator(state: NetworkDistribution): NetworkDistribution {
-  if (state.classVersion === null || state.facilitatorId !== null) return state;
-  return { ...state, facilitatorId: "jordan" };
-}
-
-export function setNetworkRegistration(state: NetworkDistribution, open: boolean): NetworkDistribution {
-  if (state.registrationOpen === open || (open && !networkDeliveryReady(state))) return state;
-  return { ...state, registrationOpen: open };
-}
-
-export function distributeCurriculum(
-  state: NetworkDistribution,
-  action: "release" | "adopt" | "pin",
-  published: number | null,
-  versions: readonly number[],
-): NetworkDistribution {
-  if (
-    action === "release" &&
-    published !== null &&
-    versions.includes(published) &&
-    published > (state.regionalVersion ?? 0)
-  )
-    return { ...state, regionalVersion: published };
-  if (action === "adopt" && state.regionalVersion !== null && state.regionalVersion !== state.localVersion)
-    return { ...state, localVersion: state.regionalVersion };
-  if (action === "pin" && state.localVersion !== null && state.classVersion === null)
-    return { ...state, classVersion: state.localVersion };
-  return state;
-}
-
 export function networkOffering(
   distribution: NetworkDistribution,
   versions: readonly { id: number; items: readonly { id: string; title: string; body: string }[] }[],
@@ -444,38 +409,6 @@ export function restoreNetworkClassEvidence(
       ? Number(value.assessmentScore)
       : null;
   return { attendance, assessmentScore };
-}
-
-export function recordNetworkClassEvidence(
-  evidence: NetworkClassEvidence,
-  distribution: NetworkDistribution,
-  versions: Parameters<typeof networkOffering>[1],
-  ecosystem: EcosystemState,
-  action: "attendance" | "assessment",
-  value: unknown,
-): NetworkClassEvidence {
-  const current = restoreNetworkClassEvidence(evidence, distribution, versions, ecosystem);
-  const offering = networkOffering(distribution, versions);
-  const completed = ecosystem["network-local"];
-  if (!networkDeliveryReady(distribution) || !offering || !completed) return evidence;
-  if (action === "attendance") {
-    if (value !== null && !["present", "late", "absent", "excused"].includes(String(value))) return evidence;
-    return {
-      attendance: value as NetworkAttendance | null,
-      assessmentScore: value === null ? null : current.assessmentScore,
-    };
-  }
-  if (value === null) return { ...current, assessmentScore: null };
-  if (
-    current.attendance === null ||
-    !offering.lessons.length ||
-    !offering.lessons.every((lesson) => completed.includes(lesson)) ||
-    !Number.isInteger(value) ||
-    Number(value) < 0 ||
-    Number(value) > 5
-  )
-    return evidence;
-  return { ...current, assessmentScore: Number(value) };
 }
 
 export function programOfferings(

@@ -36,6 +36,25 @@ The existing organization directory/record, Discover, registration, My Learning,
 
 The current implementation candidate connects learner, staff, guardian, registrar, institutional, independent-educator, marketplace, communications, Launch Studio and intelligence experiences through browser-local fictional state. The browser suite exercises the major operational transitions and their downstream projections. This is not yet accepted product completion: every retained capability and page identity still requires explicit disposition, exceptional-state and adaptation review, production API/SDK reconciliation, independent exact-revision review and integration-owner acceptance. No actual API coverage, production persistence integrity or authorization is verified by this simulation. Production contracts must be reconciled with the generated SDK before declaring integration readiness.
 
+## Interaction contracts
+
+Simulated operations are described once in typed command contracts (`interaction-contract.ts`): identity, synthetic roles, the corresponding Becomuna OpenAPI/SDK operation or exact gap, validation, idempotent replay and the downstream workspaces whose projections change. Pages call `executeCommand` and render its observable result (`applied`, `unchanged` or `rejected` with a typed `precondition-failed`, `invalid-input` or `conflict` error) and derive enabled state from `commandAvailability`; they do not restate a transition's rules. A production adapter can replace the simulated `apply` with the mapped SDK call without changing the page contract. Bindings are reconciled against Becomuna `main` at the revision recorded in `sdkReconciliationRevision`. This is reference application architecture, not a published Brentwood export, and it does not claim authorization.
+
+The distributed Class lifecycle (`distributed-class-operations.ts`) is the first migrated family. SDK gaps for the API reconciliation owner:
+
+| Contract                               | Binding                           | Gap                                                                                           |
+| -------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------- |
+| `distributed-class.release-to-region`  | partial `deployOffering`          | No operation releases a curriculum version to a regional jurisdiction.                        |
+| `distributed-class.adopt-locally`      | gap                               | No operation records local adoption of a regional release; `adoptCurriculum` is Class-scoped. |
+| `distributed-class.pin-curriculum`     | `adoptCurriculum`                 | —                                                                                             |
+| `distributed-class.assign-facilitator` | `assignClassStaff`                | —                                                                                             |
+| `distributed-class.confirm-site`       | partial `getLaunchReadiness`      | Readiness is readable; no command confirms a Class delivery site.                             |
+| `distributed-class.set-registration`   | `setClassRegistration`            | —                                                                                             |
+| `distributed-class.record-attendance`  | `recordSessionAttendance`         | —                                                                                             |
+| `distributed-class.record-assessment`  | partial `scoreAssessmentResponse` | Scores are per response within an administered attempt; no direct Class assessment total.     |
+
+Remaining state modules still expose direct transition functions and migrate family by family; each migration removes the superseded functions and moves their tests onto the contract.
+
 ## Acceptance
 
 Run existing Brentwood checks without relaxing gates, then reference build and tests. The browser journey test checks single shell/main, navigation, completion, dashboard progress, persisted notes, reload, reset and external-network isolation; it captures full application PNGs. A passing test run is required before claiming acceptance. Compare each new route with actual source and the canonical catalog before adding it. Preserve Storybook sections and product-page ownership. Changes to tokens, components and page exports must appear in both consumers without copies.

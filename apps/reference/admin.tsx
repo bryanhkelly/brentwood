@@ -67,13 +67,17 @@ import {
   approveAfterSchool,
   demoOfferings,
   demoOrganizations,
-  distributeCurriculum,
-  assignNetworkFacilitator,
-  confirmNetworkReadiness,
   networkDeliveryReady,
-  setNetworkRegistration,
-  recordNetworkClassEvidence,
+  type NetworkAttendance,
 } from "./ecosystem-state";
+import { distributedClassOperations as networkOps } from "./distributed-class-operations";
+import {
+  commandAvailability,
+  describeCommandResult,
+  executeCommand,
+  type CommandContract,
+  type CommandResult,
+} from "./interaction-contract";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
 import { programRegistrationCount } from "./reference-offerings";
 import { aggregateLearningDemand } from "./participant-intelligence";
@@ -147,6 +151,11 @@ export function AdminExperience({
   onPeopleConfigurationChange?: (value: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [operationFeedback, setOperationFeedback] = useState<{
+    operation: string;
+    tone: "success" | "danger" | "info";
+    text: string;
+  } | null>(null);
   const [selectedProgram, setSelectedProgram] = useState(recordId ?? "digital");
   const [tab, setTab] = useState(siteTab ?? "overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
@@ -374,42 +383,41 @@ export function AdminExperience({
   const networkReady = networkDeliveryReady(distribution);
   const networkRegistered = Object.hasOwn(state.ecosystem, "network-local");
   const networkVersion = state.curriculum.versions.find((version) => version.id === distribution.classVersion);
-  const networkActivitiesComplete =
-    !!networkVersion?.items.length &&
-    networkVersion.items.every((item) => state.ecosystem["network-local"]?.includes(item.title));
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
-  const distribute = (action: "release" | "adopt" | "pin") => {
-    const next = distributeCurriculum(
-      distribution,
-      action,
-      state.curriculum.published,
-      state.curriculum.versions.map((v) => v.id),
-    );
-    if (next !== distribution) update({ ...state, networkDistribution: next });
+  const distributionContext = { publishedVersion: state.curriculum.published, versions: state.curriculum.versions };
+  const evidenceContext = { distribution, versions: state.curriculum.versions, ecosystem: state.ecosystem };
+  const report = (result: CommandResult<unknown>, success: string) =>
+    setOperationFeedback({
+      operation: result.operation,
+      tone: result.status === "applied" ? "success" : result.status === "rejected" ? "danger" : "info",
+      text: describeCommandResult(result, success),
+    });
+  const runDistribution = <Input,>(
+    contract: CommandContract<typeof distribution, Input, typeof distributionContext>,
+    input: Input,
+    success: string,
+  ) => {
+    const result = executeCommand(contract, distribution, input, distributionContext);
+    report(result, success);
+    if (result.status === "applied") update({ ...state, networkDistribution: result.state });
   };
-  const confirmReadiness = () => {
-    const next = confirmNetworkReadiness(distribution);
-    if (next !== distribution) update({ ...state, networkDistribution: next });
+  const runEvidence = <Input,>(
+    contract: CommandContract<typeof state.networkClassEvidence, Input, typeof evidenceContext>,
+    input: Input,
+    success: string,
+  ) => {
+    const result = executeCommand(contract, state.networkClassEvidence, input, evidenceContext);
+    report(result, success);
+    if (result.status === "applied") update({ ...state, networkClassEvidence: result.state });
   };
-  const assignFacilitator = () => {
-    const next = assignNetworkFacilitator(distribution);
-    if (next !== distribution) update({ ...state, networkDistribution: next });
-  };
-  const changeNetworkRegistration = () => {
-    const next = setNetworkRegistration(distribution, !distribution.registrationOpen);
-    if (next !== distribution) update({ ...state, networkDistribution: next });
-  };
-  const recordNetworkEvidence = (action: "attendance" | "assessment", value: unknown) => {
-    const next = recordNetworkClassEvidence(
-      state.networkClassEvidence,
-      distribution,
-      state.curriculum.versions,
-      state.ecosystem,
-      action,
-      value,
-    );
-    if (next !== state.networkClassEvidence) update({ ...state, networkClassEvidence: next });
-  };
+  const distributionAvailable = <Input,>(
+    contract: CommandContract<typeof distribution, Input, typeof distributionContext>,
+    input: Input,
+  ) => commandAvailability(contract, distribution, input, distributionContext).available;
+  const evidenceAvailable = <Input,>(
+    contract: CommandContract<typeof state.networkClassEvidence, Input, typeof evidenceContext>,
+    input: Input,
+  ) => commandAvailability(contract, state.networkClassEvidence, input, evidenceContext).available;
   const networkClass = {
     ...classRow,
     id: "network-local",
@@ -678,9 +686,14 @@ export function AdminExperience({
             breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
             actions={
               selectedOrganization.id === "regional-jurisdiction" &&
-              state.curriculum.published !== null &&
-              state.curriculum.published > (distribution.regionalVersion ?? 0) ? (
-                <Button onClick={() => distribute("release")}>Release published curriculum to region</Button>
+              distributionAvailable(networkOps.releaseToRegion, undefined) ? (
+                <Button
+                  onClick={() =>
+                    runDistribution(networkOps.releaseToRegion, undefined, "Curriculum released to the region.")
+                  }
+                >
+                  Release published curriculum to region
+                </Button>
               ) : (
                 <Button asChild variant="outline">
                   <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
@@ -1332,6 +1345,9 @@ export function AdminExperience({
                 description="One fictional facilitated session and one assessment for the represented local learner."
               >
                 <Stack>
+                  {operationFeedback && operationFeedback.operation !== networkOps.releaseToRegion.id && (
+                    <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                  )}
                   {!networkReady && (
                     <Notice>
                       Pin the local curriculum, confirm the delivery site and assign Jordan Williams before opening
@@ -1350,9 +1366,13 @@ export function AdminExperience({
                   <Field label="Local session attendance">
                     <Select
                       value={state.networkClassEvidence.attendance ?? ""}
-                      disabled={!networkReady || !networkRegistered}
+                      disabled={!evidenceAvailable(networkOps.recordAttendance, null)}
                       onChange={(event) =>
-                        recordNetworkEvidence("attendance", event.target.value === "" ? null : event.target.value)
+                        runEvidence(
+                          networkOps.recordAttendance,
+                          event.target.value === "" ? null : (event.target.value as NetworkAttendance),
+                          "Attendance recorded.",
+                        )
                       }
                     >
                       <option value="">Not recorded</option>
@@ -1372,16 +1392,12 @@ export function AdminExperience({
                           ? ""
                           : String(state.networkClassEvidence.assessmentScore)
                       }
-                      disabled={
-                        !networkReady ||
-                        !networkRegistered ||
-                        state.networkClassEvidence.attendance === null ||
-                        !networkActivitiesComplete
-                      }
+                      disabled={!evidenceAvailable(networkOps.recordAssessment, 0)}
                       onChange={(event) =>
-                        recordNetworkEvidence(
-                          "assessment",
+                        runEvidence(
+                          networkOps.recordAssessment,
                           event.target.value === "" ? null : Number(event.target.value),
+                          "Assessment score recorded.",
                         )
                       }
                     >
@@ -1400,38 +1416,52 @@ export function AdminExperience({
             actions={
               <Inline>
                 <Button
-                  disabled={
-                    distribution.regionalVersion === null || distribution.regionalVersion === distribution.localVersion
+                  disabled={!distributionAvailable(networkOps.adoptLocally, undefined)}
+                  onClick={() =>
+                    runDistribution(networkOps.adoptLocally, undefined, "Regional curriculum adopted locally.")
                   }
-                  onClick={() => distribute("adopt")}
                 >
                   Adopt regional curriculum
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={distribution.localVersion === null || distribution.classVersion !== null}
-                  onClick={() => distribute("pin")}
+                  disabled={!distributionAvailable(networkOps.pinClassCurriculum, undefined)}
+                  onClick={() =>
+                    runDistribution(networkOps.pinClassCurriculum, undefined, "Local version pinned to the Class.")
+                  }
                 >
                   Pin local version to class
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={distribution.classVersion === null || distribution.facilitatorId !== null}
-                  onClick={assignFacilitator}
+                  disabled={!distributionAvailable(networkOps.assignFacilitator, undefined)}
+                  onClick={() =>
+                    runDistribution(networkOps.assignFacilitator, undefined, "Jordan Williams assigned as facilitator.")
+                  }
                 >
                   Assign Jordan Williams as facilitator
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={distribution.classVersion === null || distribution.siteReady}
-                  onClick={confirmReadiness}
+                  disabled={!distributionAvailable(networkOps.confirmSiteReadiness, undefined)}
+                  onClick={() =>
+                    runDistribution(networkOps.confirmSiteReadiness, undefined, "Local delivery site confirmed.")
+                  }
                 >
                   Confirm local delivery readiness
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={!networkReady && !distribution.registrationOpen}
-                  onClick={changeNetworkRegistration}
+                  disabled={
+                    !distributionAvailable(networkOps.setRegistration, { open: !distribution.registrationOpen })
+                  }
+                  onClick={() =>
+                    runDistribution(
+                      networkOps.setRegistration,
+                      { open: !distribution.registrationOpen },
+                      distribution.registrationOpen ? "Local registration closed." : "Local registration opened.",
+                    )
+                  }
                 >
                   {distribution.registrationOpen ? "Close local registration" : "Open local registration"}
                 </Button>
