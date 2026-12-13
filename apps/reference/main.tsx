@@ -3486,7 +3486,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (isExtended) {
     const Experience = extendedPages[route.kind as keyof typeof extendedPages];
-    page = <Experience key={route.kind + epoch} />;
+    page = (
+      <Experience
+        key={route.kind + epoch + ":" + state.groupPermission}
+        awaitingGuardianPermission={activeRole === "dashboard" && !state.groupPermission}
+      />
+    );
   } else if (route.kind === "enrollmentPolicy") {
     page =
       activeRole === "registrar" || activeRole === "siteHome" ? (

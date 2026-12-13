@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Link, Panel, Stack, StudyGroupProfilePage } from "../../index";
+import { Button, Link, Notice, Panel, Stack, StudyGroupProfilePage } from "../../index";
 import { DiscussionExample } from "./discussion-example";
 import { exampleClassArtwork, examplePortrait } from "./example-record-images";
 
@@ -8,16 +8,19 @@ export function StudyGroupExample({
   initialTab = "overview",
   instructorHref,
   sessionHref,
+  awaitingGuardianPermission = false,
 }: {
   variant?: "member" | "visitor" | "facilitator";
   initialTab?: string;
   instructorHref?: string;
   sessionHref?: string;
+  /** A minor member whose guardian has not allowed participation cannot use member capabilities. */
+  awaitingGuardianPermission?: boolean;
 }) {
   const [tab, setTab] = useState(initialTab);
   const [requested, setRequested] = useState(false);
   const [session, setSession] = useState(false);
-  const approved = variant !== "visitor";
+  const approved = variant !== "visitor" && !awaitingGuardianPermission;
   return (
     <StudyGroupProfilePage
       state={{
@@ -28,8 +31,14 @@ export function StudyGroupExample({
           subtitle: "Peer learning · AI & Digital Skills",
           description: "Practice together, share questions, and review the weekly exercises with your facilitator.",
           status: {
-            label: approved ? "Active member" : requested ? "Request pending" : "Not joined",
-            tone: approved ? "success" : "neutral",
+            label: approved
+              ? "Active member"
+              : awaitingGuardianPermission
+                ? "Guardian permission required"
+                : requested
+                  ? "Request pending"
+                  : "Not joined",
+            tone: approved ? "success" : awaitingGuardianPermission ? "attention" : "neutral",
           },
           headerMetadata: [
             {
@@ -117,22 +126,30 @@ export function StudyGroupExample({
       selectedTab={tab}
       onTabChange={setTab}
       actions={
-        !approved && (
+        !approved &&
+        !awaitingGuardianPermission && (
           <Button disabled={requested} onClick={() => setRequested(true)}>
             {requested ? "Request pending" : "Request to join"}
           </Button>
         )
       }
       overviewContent={
-        approved && (
-          <Panel title="Next study session">
-            <Stack>
-              <p>Weekly practice · Dec 9 · Room 2</p>
-              <Button variant="outline" onClick={() => setTab("sessions")}>
-                View sessions
-              </Button>
-            </Stack>
-          </Panel>
+        awaitingGuardianPermission ? (
+          <Notice tone="attention">
+            A guardian must allow participation before you can join sessions, discussion and resources in this study
+            circle.
+          </Notice>
+        ) : (
+          approved && (
+            <Panel title="Next study session">
+              <Stack>
+                <p>Weekly practice · Dec 9 · Room 2</p>
+                <Button variant="outline" onClick={() => setTab("sessions")}>
+                  View sessions
+                </Button>
+              </Stack>
+            </Panel>
+          )
         )
       }
       rail={

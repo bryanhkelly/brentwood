@@ -3234,8 +3234,10 @@
     },
     {
       "path": "src/routes/guardian.group-permissions.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["guardian.study-groups"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["guardian.study-groups"],
+      "journey": "staff-dashboards-and-records",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-guardian-group-permission.md"
     },
     {
       "path": "src/routes/guardian.health.tsx",
@@ -3259,8 +3261,10 @@
     },
     {
       "path": "src/routes/guardian.study-group-consent.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["guardian.study-groups"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["guardian.study-groups"],
+      "journey": "staff-dashboards-and-records",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-guardian-group-permission.md"
     },
     {
       "path": "src/routes/guardian.watching.tsx",

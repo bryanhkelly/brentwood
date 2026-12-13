@@ -1556,7 +1556,40 @@ try {
         await page.getByRole("heading", { name: "Jordan Lee", exact: true, level: 1 }).waitFor();
         await page.goto(origin + "/#/family/learners?learner=unauthorized");
         await page.getByText("This student is not available in your family workspace.").waitFor();
-        await page.goto(origin + "/#/family");
+        // Guardian participation permission gates the minor learner's study group membership.
+        const asPersona = async (persona, path) => {
+          await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), persona);
+          await page.goto(origin + "/#" + path);
+          await page.reload();
+        };
+        const groupHeader = page.locator("[data-record-presentation=profile]").first();
+        await asPersona("dashboard", "/learning/study-groups/digital");
+        await groupHeader.getByText("Guardian permission required", { exact: true }).waitFor();
+        await page.getByText(/A guardian must allow participation/).waitFor();
+        assert.equal(await groupHeader.getByRole("tab").count(), 0);
+        await page.goto(origin + "/#/study-groups");
+        await page
+          .getByRole("row", { name: /Digital skills study circle/ })
+          .getByText("Guardian permission required", { exact: true })
+          .waitFor();
+        await asPersona("family", "/family/study-groups");
+        await page.getByRole("button", { name: "Grant permission", exact: true }).click();
+        await page.getByText("Allowed", { exact: true }).waitFor();
+        await asPersona("dashboard", "/learning/study-groups/digital");
+        await groupHeader.getByText("Active member", { exact: true }).waitFor();
+        await groupHeader.getByRole("tab", { name: "Sessions" }).waitFor();
+        assert.equal(await page.getByText(/A guardian must allow participation/).count(), 0);
+        await page.goto(origin + "/#/study-groups");
+        await page
+          .getByRole("row", { name: /Digital skills study circle/ })
+          .getByText("Member", { exact: true })
+          .waitFor();
+        await asPersona("family", "/family/study-groups");
+        await page.getByRole("button", { name: "Withdraw permission", exact: true }).click();
+        await page.getByText("Not granted", { exact: true }).waitFor();
+        await asPersona("dashboard", "/learning/study-groups/digital");
+        await groupHeader.getByText("Guardian permission required", { exact: true }).waitFor();
+        await asPersona("family", "/family");
         await familyCard.waitFor();
         assert.equal(await page.locator(".can-dashboard-shortcuts").count(), 0);
         await verifySurface("guardian-dashboard");
@@ -3772,7 +3805,9 @@ try {
         await page.getByText(/^Published version \d+$/).waitFor();
         await page.goto(origin + "/#/teaching/practice/licensing");
         await page.getByRole("spinbutton", { name: /Site license fee/ }).fill("120");
-        await page.getByRole("textbox", { name: /Listing description/ }).fill("Practical AI workflows for small businesses.");
+        await page
+          .getByRole("textbox", { name: /Listing description/ })
+          .fill("Practical AI workflows for small businesses.");
         await page.getByRole("button", { name: "Publish marketplace listing", exact: true }).click();
         await switchWorkspace(/Site leader/);
         await page.goto(origin + "/#/marketplace/curriculum");
@@ -3851,7 +3886,8 @@ try {
           ["siteHome", "/classes/digital", "class", "AI & Digital Skills", { tabs: true }],
           ["siteHome", "/deployments/pilot", "deployment", "AI & Digital Skills deployment", { tabs: true }],
           ["teaching", "/teaching/classes/digital?mode=instructor", "class", "AI & Digital Skills", { tabs: true }],
-          ["dashboard", "/learning/study-groups/digital", "study-group", "Digital skills study circle", { tabs: true }],
+          ["dashboard", "/learning/study-groups/digital", "study-group", "Digital skills study circle"],
+          ["teaching", "/learning/study-groups/digital", "study-group", "Digital skills study circle", { tabs: true }],
           ["dashboard", "/calendar/session/m3", "event", undefined, { tabs: true, date: true }],
           ["adult", "/events/site-1", "event", "Community learning open house", { tabs: true, date: true }],
           [
