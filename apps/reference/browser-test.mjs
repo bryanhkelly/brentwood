@@ -4421,6 +4421,181 @@ try {
         }
       },
     },
+    {
+      name: "community-education-exceptional-states",
+      signedIn: true,
+      run: async () => {
+        async function as(persona, view) {
+          await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), persona);
+          await page.goto(origin + "/#/operations/community-education/" + view);
+          await page.reload();
+          await page.getByRole("main").waitFor();
+        }
+        async function fact(label) {
+          return page.locator("dt").filter({ hasText: label }).locator("..").locator("dd").textContent();
+        }
+
+        // A-05: invalid and duplicate demand, an empty filter/reset, and direct-route denial.
+        await as("siteHome", "demand");
+        await page.getByLabel("Topic", { exact: true }).fill("");
+        await page.getByRole("button", { name: "Add demand signal", exact: true }).click();
+        await page.getByText("Describe the topic you want to learn.", { exact: true }).waitFor();
+        await page.getByLabel("Topic", { exact: true }).fill("Accessible smartphone photography");
+        await page.getByRole("button", { name: "Add demand signal", exact: true }).click();
+        await page.getByText("Accessible smartphone photography", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Add demand signal", exact: true }).click();
+        await page
+          .getByText("This topic is already in private demand planning; no duplicate was created.", { exact: true })
+          .waitFor();
+        assert.equal(await page.getByText("Accessible smartphone photography", { exact: true }).count(), 1);
+        await page.getByRole("button", { name: "Start existing offering setup", exact: true }).click();
+        await page.getByLabel("Filter requests", { exact: true }).selectOption("unlinked");
+        await page
+          .getByText("No requests match this filter. Reset the filter or add a new topic.", { exact: true })
+          .waitFor();
+        await verifySurface("shcu-community-demand-empty-desktop");
+        await page.getByLabel("Filter requests", { exact: true }).selectOption("all");
+        await page.getByText("Accessible smartphone photography", { exact: true }).waitFor();
+        await as("teaching", "demand");
+        await page.getByText(/Demand details are restricted to the program coordinator/).waitFor();
+        assert.equal(await page.getByText("Accessible smartphone photography", { exact: true }).count(), 0);
+        await as("dashboard", "demand");
+        await page.getByText(/Access denied for this unrelated actor/).waitFor();
+        assert.equal(await page.getByText("Accessible smartphone photography", { exact: true }).count(), 0);
+
+        // Open AI and leave exactly one seat in session 2 for the companion capacity check.
+        await as("siteHome", "demand");
+        await page.getByRole("button", { name: "Publish schedule only", exact: true }).click();
+        await page.getByRole("button", { name: "Open registration & preview notices", exact: true }).click();
+        await page.goto(origin + "/#/community/education/ai");
+        for (const personId of ["P03", "P04", "P05"]) {
+          await page.getByLabel("Fictional participant", { exact: true }).selectOption(personId);
+          await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
+          await page.getByText(/Confirmed for 1 registration/).waitFor();
+        }
+
+        // B-03: a successful companion reservation consumes two seats; one remaining seat rejects two.
+        await as("registrar", "participation");
+        await page.getByLabel("Companion needs their own seat", { exact: true }).check();
+        await page.getByRole("button", { name: "Confirm assisted registration", exact: true }).click();
+        await page.getByText("Evelyn Brooks + separate companion seat", { exact: true }).waitFor();
+        await page.goto(origin + "/#/community/education/diabetes");
+        await page.getByText("10 of 12 seats available", { exact: true }).first().waitFor();
+        await as("registrar", "participation");
+        await page.getByLabel("Offering", { exact: true }).selectOption("ai");
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P07");
+        await page.getByLabel("Companion needs their own seat", { exact: true }).check();
+        await page.getByRole("button", { name: "Confirm assisted registration", exact: true }).click();
+        await page
+          .getByText("Two seats are needed but only 1 remains. No seats were booked.", { exact: true })
+          .waitFor();
+        await verifySurface("shcu-companion-capacity-desktop");
+        await page.goto(origin + "/#/community/education/ai");
+        const availableSession = await page
+          .getByLabel("Session", { exact: true })
+          .locator('option[value="ai-02"]')
+          .textContent();
+        assert.match(availableSession ?? "", /1 of 4 seats available/);
+
+        // H-04: P01 needs no account, email, device, medical detail, or optional narrative.
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P01");
+        await page.getByRole("button", { name: "Ask a question or request practical help", exact: true }).click();
+        await page.getByLabel("What would help?", { exact: true }).selectOption("digital access");
+        await page.getByRole("button", { name: "Send private request", exact: true }).click();
+        await page.getByText("Your request · S-1", { exact: true }).waitFor();
+        await page.getByText("phone", { exact: true }).waitFor();
+        assert.equal(await page.getByText(/p01@/i).count(), 0);
+        await as("siteHome", "support");
+        await page.getByText("S-1 · digital access", { exact: true }).waitFor();
+        await page.getByText("phone · non-digital response", { exact: true }).waitFor();
+        await page.getByText("No optional explanation provided", { exact: true }).waitFor();
+
+        // C-05: only affected registrations receive the change; attendance and other sessions stay intact.
+        const attendanceBefore = await page.evaluate(
+          () => JSON.parse(localStorage.getItem("brentwood-reference:pilot:v1")).communityEducation.attendance.length,
+        );
+        await as("siteHome", "schedule");
+        await page.getByRole("button", { name: "Move room & time", exact: true }).click();
+        for (const name of ["Jordan Lee", "Casey Rivera", "Sam Patel"]) {
+          await page.getByText(new RegExp(name + " · Session moved to Accessible Room 4")).waitFor();
+        }
+        assert.equal(await page.getByText(/ · Session moved to Accessible Room 4 at 6:30 PM\./).count(), 3);
+        assert.equal(await page.getByText(/Riley Thompson · Session moved/).count(), 0);
+        const attendanceAfter = await page.evaluate(
+          () => JSON.parse(localStorage.getItem("brentwood-reference:pilot:v1")).communityEducation.attendance.length,
+        );
+        assert.equal(attendanceAfter, attendanceBefore);
+        await page.goto(origin + "/#/community/education/ai");
+        await page.getByText(/January 19, 2027 · 6:30–8:00 PM/).waitFor();
+        await page.getByText("Hayward Community Learning Center · Accessible Room 4", { exact: true }).waitFor();
+
+        // C-06: both lab occurrences survive reload as two participations, never completion or an award.
+        await as("siteHome", "schedule");
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P07");
+        for (const occurrenceId of ["ai-lab-01", "ai-lab-02"]) {
+          await page.getByLabel("Occurrence", { exact: true }).selectOption(occurrenceId);
+          await page.getByRole("button", { name: "Confirm selected occurrence", exact: true }).click();
+          await page.getByRole("button", { name: "Check in selected occurrence", exact: true }).click();
+        }
+        assert.equal(await fact("Lab participation count"), "2");
+        await page.reload();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P07");
+        assert.equal(await fact("Lab participation count"), "2");
+        assert.equal(
+          await fact("Completion / award"),
+          "Not applicable · returning does not create a course enrollment",
+        );
+        await verifySurface("shcu-drop-in-return-desktop");
+
+        // E-03: an ordinary learner has no supervisor mutation, and the public aggregate has no identity.
+        await as("siteHome", "contribution");
+        await page.getByRole("button", { name: "Submit service evidence", exact: true }).click();
+        await page.getByText(/2 hours · 10 residents/).waitFor();
+        await as("adult", "contribution");
+        await page
+          .getByText("Only the assigned supervisor can return or verify this evidence.", { exact: true })
+          .waitFor();
+        assert.equal(await page.getByRole("button", { name: "Return for correction", exact: true }).count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Verify supported measure", exact: true }).count(), 0);
+        assert.equal(await fact("Public display"), "Small-cell and identity suppression applied");
+
+        // F-03: the next-step link works without feedback, completion, a grade, or an award prerequisite.
+        await as("siteHome", "outcomes");
+        await page.getByRole("link", { name: "Explore a practical business workshop", exact: true }).click();
+        await page.waitForURL("**/#/community/education/small-business");
+        await page.getByRole("heading", { name: "O06 · Small Business Classes", exact: true }).waitFor();
+        await page
+          .getByText("Attendance stands on its own; feedback is optional and no completion or award is inferred.", {
+            exact: true,
+          })
+          .waitFor();
+        assert.equal(await fact("Completion"), "None");
+        await page.getByRole("link", { name: "Explore AI learning", exact: true }).click();
+        await page.waitForURL("**/#/community/education/ai");
+
+        // I-01: R01 is learner-ready; direct denied R02/delivery links reveal no facilitator kit content.
+        await page.goto(origin + "/#/community/education/flourishing-intro");
+        await page.getByText("Approved learner resource", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Print synthetic handout", exact: true }).waitFor();
+        await as("adult", "delivery");
+        await page.getByText(/Restricted delivery kit/).waitFor();
+        assert.equal(
+          await fact("R02 · Synthetic facilitator delivery guide"),
+          "Restricted · assigned facilitator required",
+        );
+        assert.equal(await page.getByText(/75-minute proposed introduction/).count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Resolve assignment & preparation checklist" }).count(), 0);
+        await verifySurface("shcu-denied-delivery-deep-link-desktop");
+        await as("dashboard", "delivery");
+        await page.getByText(/Access denied for this unrelated actor/).waitFor();
+        assert.equal(await page.getByText("Content stewardship", { exact: true }).count(), 0);
+        await page.evaluate(() => sessionStorage.removeItem("brentwood-reference:active-session"));
+        await page.goto(origin + "/#/operations/community-education/delivery");
+        await page.reload();
+        await page.getByRole("heading", { name: "Sign in to Becomuna", exact: true }).waitFor();
+        assert.equal(await page.getByText(/75-minute proposed introduction/).count(), 0);
+      },
+    },
   ];
   const unknown = (requestedJourneys ?? []).filter((name) => !journeys.some((journey) => journey.name === name));
   assert.deepEqual(unknown, [], "Unknown reference journeys");

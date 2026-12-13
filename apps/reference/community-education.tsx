@@ -130,9 +130,9 @@ function OfferingSelect({
   );
 }
 
-function Feedback({ children }: { children: ReactNode }) {
+function Feedback({ children, tone = "success" }: { children: ReactNode; tone?: "success" | "attention" | "info" }) {
   return children ? (
-    <Notice tone="success">
+    <Notice tone={tone}>
       <Typography as="p" role="status">
         {children}
       </Typography>
@@ -153,6 +153,7 @@ function PublicOffering({
   const [occurrenceId, setOccurrenceId] = useState(offering.id === "ai" ? "ai-02" : offering.id + "-01");
   const [companion, setCompanion] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [feedbackTone, setFeedbackTone] = useState<"success" | "attention" | "info">("success");
   const [supportOpen, setSupportOpen] = useState(false);
   const [category, setCategory] = useState("language");
   const [detail, setDetail] = useState("");
@@ -177,6 +178,7 @@ function PublicOffering({
           ? "Update request already exists; no duplicate was created."
           : "The action could not be applied. Review the prerequisites and try again.",
     );
+    setFeedbackTone(result ? "success" : command === "interest" && current ? "info" : "attention");
     return result;
   };
   return (
@@ -426,7 +428,7 @@ function PublicOffering({
                   </Stack>
                 </Panel>
               ))}
-            <Feedback>{feedback}</Feedback>
+            <Feedback tone={feedbackTone}>{feedback}</Feedback>
           </Stack>
         </Panel>
       </Grid>
@@ -2100,6 +2102,7 @@ export function CommunityEducationOperations({
   persona: Persona;
 }) {
   const [feedback, setFeedback] = useState("");
+  const [feedbackTone, setFeedbackTone] = useState<"success" | "attention" | "info">("success");
   const community = state.communityEducation;
   const coordinator = persona === "siteHome";
   const registrar = persona === "registrar";
@@ -2118,12 +2121,14 @@ export function CommunityEducationOperations({
         (partner && (view === "support" || view === "outcomes")));
     if (!allowed) {
       setFeedback("This fictional role and scope cannot perform that action. No private record was changed.");
+      setFeedbackTone("attention");
       return;
     }
     const result = runCommunityCommand(community, command, input);
     setFeedback(
       result.status === "applied" ? success : result.status === "unchanged" ? result.reason : result.error.message,
     );
+    setFeedbackTone(result.status === "applied" ? "success" : result.status === "unchanged" ? "info" : "attention");
     if (result.status === "applied") update({ ...state, communityEducation: result.state });
   }
   return (
@@ -2223,7 +2228,7 @@ export function CommunityEducationOperations({
             <Notice>Contributor and service evidence are limited to the same learner and assigned reviewer.</Notice>
           ))}
         {feedback && (
-          <Notice tone={feedback.includes("cannot") || feedback.includes("could not") ? "attention" : "success"}>
+          <Notice tone={feedbackTone}>
             <Typography as="p" role="status">
               {feedback}
             </Typography>

@@ -620,6 +620,10 @@ export const communityContracts = {
         },
       ],
     }),
+    (state, input) =>
+      state.topics.some((item) => item.topic.trim().toLowerCase() === input.topic?.trim().toLowerCase())
+        ? "This topic is already in private demand planning; no duplicate was created."
+        : null,
   ),
   schedule: contract(
     "community.offering.schedule",

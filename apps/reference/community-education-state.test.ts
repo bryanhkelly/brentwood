@@ -46,6 +46,9 @@ test("A-04 topic demand is not a published offering", () => {
   assert.equal(state.topics.length, 1);
   assert.equal(state.topics[0]?.draftOfferingId, undefined);
   assert.equal(runCommunityCommand(state, "topic", { topic: " " }).status, "rejected");
+  const duplicate = runCommunityCommand(state, "topic", { topic: " neighborhood repair " });
+  assert.equal(duplicate.status, "unchanged");
+  assert.equal(state.topics.length, 1);
 });
 
 test("B-01/B-02 phone registration, print-ready roster and replay-safe check-in", () => {
