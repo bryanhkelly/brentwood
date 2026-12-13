@@ -26,6 +26,8 @@
 - All 11 `reference:browser` journeys passed, including the complete existing pilot journey after program-specific setup.
 - Reviewed `planned-program-class-setup.png`, `planned-program-class-setup-mobile.png` and `planned-program-configured.png` under `artifacts/reference-application/`. The desktop and 390 px captures retain the canonical shell, stacked mobile form and explicit registration/authorization boundaries; no application presentation overrides were introduced.
 - `docs:check`, `docs:test`, `naming:check`, `test:level-zero`, focused ESLint and `git diff --check` passed for the integrated change set.
+- In the clean LF checkout at implementation revision `bcd678a0`, `npm run check` passed documentation, lint (two pre-existing analytics warnings), formatting, naming, 237 foundation tests, 701 unit tests, typecheck, build and publish validation. It stopped at the unchanged performance-only budgets: whole library 208.1/150 kB gzip, Core 51.3/49.5 kB, Patterns 174.5/160 kB and Domain 83.4/68 kB. No threshold or check was changed.
+- Package smoke passed with 697 public exports. Storybook built successfully and all 171 files / 720 interaction tests passed.
 
 ## Remaining acceptance
 
