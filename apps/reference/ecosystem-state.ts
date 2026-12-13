@@ -298,12 +298,27 @@ export type NetworkDistribution = {
   regionalVersion: number | null;
   localVersion: number | null;
   classVersion: number | null;
+  siteReady: boolean;
+  facilitatorId: "jordan" | null;
+};
+
+export type NetworkAttendance = "present" | "late" | "absent" | "excused";
+export type NetworkClassEvidence = {
+  attendance: NetworkAttendance | null;
+  assessmentScore: number | null;
+};
+
+export const initialNetworkClassEvidence: NetworkClassEvidence = {
+  attendance: null,
+  assessmentScore: null,
 };
 
 export const initialNetworkDistribution: NetworkDistribution = {
   regionalVersion: null,
   localVersion: null,
   classVersion: null,
+  siteReady: false,
+  facilitatorId: null,
 };
 
 export function restoreNetworkDistribution(raw: unknown, versions: readonly number[]): NetworkDistribution {
@@ -319,7 +334,22 @@ export function restoreNetworkDistribution(raw: unknown, versions: readonly numb
     localVersion !== null && valid(value.classVersion) && value.classVersion <= localVersion
       ? value.classVersion
       : null;
-  return { regionalVersion, localVersion, classVersion };
+  return {
+    regionalVersion,
+    localVersion,
+    classVersion,
+    siteReady: classVersion !== null && value.siteReady === true,
+    facilitatorId: classVersion !== null && value.facilitatorId === "jordan" ? "jordan" : null,
+  };
+}
+
+export function networkDeliveryReady(distribution: NetworkDistribution) {
+  return distribution.classVersion !== null && distribution.siteReady && distribution.facilitatorId === "jordan";
+}
+
+export function confirmNetworkReadiness(state: NetworkDistribution): NetworkDistribution {
+  if (state.classVersion === null || networkDeliveryReady(state)) return state;
+  return { ...state, siteReady: true, facilitatorId: "jordan" };
 }
 
 export function distributeCurriculum(
@@ -368,7 +398,69 @@ export function networkOffering(
     lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
     curriculumVersion: version.id,
     national: true,
+    registrationOpen: networkDeliveryReady(distribution),
   };
+}
+
+/** Evidence for the single represented local learner, session and assessment.
+ * It is deliberately unavailable until the pinned Class is ready and registered. */
+export function restoreNetworkClassEvidence(
+  raw: unknown,
+  distribution: NetworkDistribution,
+  versions: Parameters<typeof networkOffering>[1],
+  ecosystem: EcosystemState,
+): NetworkClassEvidence {
+  const offering = networkOffering(distribution, versions);
+  const completed = ecosystem["network-local"];
+  if (!raw || typeof raw !== "object" || !networkDeliveryReady(distribution) || !offering || !completed)
+    return initialNetworkClassEvidence;
+  const value = raw as Partial<NetworkClassEvidence>;
+  const attendance = ["present", "late", "absent", "excused"].includes(String(value.attendance))
+    ? (value.attendance as NetworkAttendance)
+    : null;
+  const activitiesComplete =
+    offering.lessons.length > 0 && offering.lessons.every((lesson) => completed.includes(lesson));
+  const assessmentScore =
+    attendance !== null &&
+    activitiesComplete &&
+    Number.isInteger(value.assessmentScore) &&
+    Number(value.assessmentScore) >= 0 &&
+    Number(value.assessmentScore) <= 5
+      ? Number(value.assessmentScore)
+      : null;
+  return { attendance, assessmentScore };
+}
+
+export function recordNetworkClassEvidence(
+  evidence: NetworkClassEvidence,
+  distribution: NetworkDistribution,
+  versions: Parameters<typeof networkOffering>[1],
+  ecosystem: EcosystemState,
+  action: "attendance" | "assessment",
+  value: unknown,
+): NetworkClassEvidence {
+  const current = restoreNetworkClassEvidence(evidence, distribution, versions, ecosystem);
+  const offering = networkOffering(distribution, versions);
+  const completed = ecosystem["network-local"];
+  if (!networkDeliveryReady(distribution) || !offering || !completed) return evidence;
+  if (action === "attendance") {
+    if (value !== null && !["present", "late", "absent", "excused"].includes(String(value))) return evidence;
+    return {
+      attendance: value as NetworkAttendance | null,
+      assessmentScore: value === null ? null : current.assessmentScore,
+    };
+  }
+  if (value === null) return { ...current, assessmentScore: null };
+  if (
+    current.attendance === null ||
+    !offering.lessons.length ||
+    !offering.lessons.every((lesson) => completed.includes(lesson)) ||
+    !Number.isInteger(value) ||
+    Number(value) < 0 ||
+    Number(value) > 5
+  )
+    return evidence;
+  return { ...current, assessmentScore: Number(value) };
 }
 
 export function programOfferings(

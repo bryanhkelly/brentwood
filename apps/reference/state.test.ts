@@ -1602,6 +1602,56 @@ test("organization reporting reconciles local evidence without including indepen
   );
 });
 
+test("distributed Class readiness and evidence reconcile across national, regional and local reports", () => {
+  const seed = initialState();
+  const distribution = {
+    regionalVersion: 1,
+    localVersion: 1,
+    classVersion: 1,
+    siteReady: true,
+    facilitatorId: "jordan" as const,
+  };
+  const curriculum = publishCurriculum(seed.curriculum);
+  const lessons = curriculum.versions.find((version) => version.id === 1)!.items.map((item) => item.title);
+  const state = {
+    ...seed,
+    curriculum,
+    networkDistribution: distribution,
+    ecosystem: { "network-local": lessons },
+    networkClassEvidence: { attendance: "late" as const, assessmentScore: 4 },
+  };
+  const restored = restoreState(JSON.stringify(state));
+  assert.deepEqual(restored.networkClassEvidence, state.networkClassEvidence);
+  const rows = ["national-denomination", "regional-jurisdiction", "local-congregation"].map(
+    (id) => scopedBreakdown("intelligence", restored, id)?.rows,
+  );
+  for (const row of rows) {
+    assert.deepEqual(
+      row?.map((item) => item.values.value),
+      [1, 1, 1, 4, 0],
+    );
+  }
+  const national = Object.fromEntries(
+    organizationReport(restored, "national-denomination")!.measures.map((measure) => [measure.id, measure.value]),
+  );
+  assert.equal(national.operational, 1);
+  assert.equal(national["local-attendance"], 1);
+  assert.equal(national["local-assessments"], 1);
+  const malformed = restoreState(
+    JSON.stringify({
+      ...state,
+      networkDistribution: { ...distribution, siteReady: false, facilitatorId: "unknown" },
+      networkClassEvidence: { attendance: "invalid", assessmentScore: 99 },
+    }),
+  );
+  assert.deepEqual(malformed.networkClassEvidence, { attendance: null, assessmentScore: null });
+  const empty = scopedBreakdown("intelligence", initialState(), "national-denomination")!;
+  assert.deepEqual(
+    empty.rows.map((row) => row.values.value),
+    [null, null, null, null, null],
+  );
+});
+
 test("survey lifecycle gates campaign opening, invitation and immutable response", () => {
   const seed = initialState();
   assert.equal(advanceSurvey(seed, "published"), seed);

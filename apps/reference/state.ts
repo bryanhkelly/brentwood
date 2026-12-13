@@ -26,12 +26,15 @@ import {
   type PersonalLearningState,
   ecosystemOfferings,
   programOfferings,
+  initialNetworkClassEvidence,
   initialNetworkDistribution,
+  restoreNetworkClassEvidence,
   restoreAcademicAdmissions,
   restoreAfterSchoolAdmission,
   restoreEcosystem,
   restoreNetworkDistribution,
   type AcademicAdmissions,
+  type NetworkClassEvidence,
   type NetworkDistribution,
   type AfterSchoolAdmission,
   type EcosystemState,
@@ -167,6 +170,7 @@ export type PilotState = {
   academicAdmissions: AcademicAdmissions;
   academicRecord: AcademicRecord;
   networkDistribution: NetworkDistribution;
+  networkClassEvidence: NetworkClassEvidence;
   calendarEvents?: PersonalCalendarEvent[];
   conferences: ConferenceState;
   communityEvents: CommunityEvent[];
@@ -309,6 +313,7 @@ export function initialState(): PilotState {
     academicAdmissions: {},
     academicRecord: initialAcademicRecord,
     networkDistribution: initialNetworkDistribution,
+    networkClassEvidence: initialNetworkClassEvidence,
     calendarEvents: [],
     conferences: initialConferences(),
     communityEvents: initialEvents(),
@@ -479,6 +484,12 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
       networkDistribution,
+      networkClassEvidence: restoreNetworkClassEvidence(
+        value.networkClassEvidence,
+        networkDistribution,
+        curriculum.versions,
+        ecosystem,
+      ),
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       conferences: restoreConferences(value.conferences),
       communityEvents: restoreEvents(value.communityEvents),

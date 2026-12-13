@@ -3,9 +3,15 @@ import assert from "node:assert/strict";
 import { bestParticipationStreak, participationStreak } from "./participation-streak.ts";
 import {
   approveAcademicAdmission,
+  confirmNetworkReadiness,
   distributeCurriculum,
+  initialNetworkClassEvidence,
   initialNetworkDistribution,
   ecosystemOfferings,
+  networkDeliveryReady,
+  networkOffering,
+  recordNetworkClassEvidence,
+  restoreNetworkClassEvidence,
   restoreNetworkDistribution,
   approveAfterSchool,
   completeDemoLesson,
@@ -93,9 +99,71 @@ test("regional distribution preserves the local class curriculum pin after a lat
   const pinned = distributeCurriculum(local, "pin", 1, [1]);
   const newer = distributeCurriculum(pinned, "release", 2, [1, 2]);
   const adopted = distributeCurriculum(newer, "adopt", 2, [1, 2]);
-  assert.deepEqual(adopted, { regionalVersion: 2, localVersion: 2, classVersion: 1 });
+  assert.deepEqual(adopted, {
+    regionalVersion: 2,
+    localVersion: 2,
+    classVersion: 1,
+    siteReady: false,
+    facilitatorId: null,
+  });
   assert.equal(distributeCurriculum(adopted, "pin", 2, [1, 2]), adopted);
   assert.deepEqual(restoreNetworkDistribution(adopted, [1, 2]), adopted);
+});
+
+test("distributed Class readiness gates registration and evidence follows attendance and activity prerequisites", () => {
+  const versions = [
+    {
+      id: 1,
+      items: [
+        { id: "a", title: "First lesson", body: "Original content" },
+        { id: "b", title: "Second lesson", body: "Practice content" },
+      ],
+    },
+  ];
+  const local = { ...initialNetworkDistribution, regionalVersion: 1, localVersion: 1 };
+  assert.equal(confirmNetworkReadiness(local), local);
+  const pinned = confirmNetworkReadiness({ ...local, classVersion: 1 });
+  assert.equal(networkDeliveryReady(pinned), true);
+  assert.equal(confirmNetworkReadiness(pinned), pinned);
+  assert.equal(networkOffering({ ...local, classVersion: 1 }, versions)?.registrationOpen, false);
+  assert.equal(networkOffering(pinned, versions)?.registrationOpen, true);
+  assert.equal(
+    recordNetworkClassEvidence(initialNetworkClassEvidence, pinned, versions, {}, "attendance", "present"),
+    initialNetworkClassEvidence,
+  );
+  const enrolled = enrollDemo({}, "network-local", ecosystemOfferings(pinned, versions));
+  const attended = recordNetworkClassEvidence(
+    initialNetworkClassEvidence,
+    pinned,
+    versions,
+    enrolled,
+    "attendance",
+    "present",
+  );
+  assert.deepEqual(attended, { attendance: "present", assessmentScore: null });
+  assert.equal(recordNetworkClassEvidence(attended, pinned, versions, enrolled, "assessment", 4), attended);
+  const completed = completeDemoLesson(
+    completeDemoLesson(enrolled, "network-local", "First lesson", ecosystemOfferings(pinned, versions)),
+    "network-local",
+    "Second lesson",
+    ecosystemOfferings(pinned, versions),
+  );
+  const scored = recordNetworkClassEvidence(attended, pinned, versions, completed, "assessment", 4);
+  assert.deepEqual(scored, { attendance: "present", assessmentScore: 4 });
+  assert.equal(recordNetworkClassEvidence(scored, pinned, versions, completed, "assessment", 6), scored);
+  assert.deepEqual(restoreNetworkClassEvidence(scored, pinned, versions, completed), scored);
+  assert.deepEqual(restoreNetworkClassEvidence(scored, pinned, versions, enrolled), {
+    attendance: "present",
+    assessmentScore: null,
+  });
+  assert.deepEqual(recordNetworkClassEvidence(scored, pinned, versions, completed, "attendance", null), {
+    attendance: null,
+    assessmentScore: null,
+  });
+  assert.deepEqual(restoreNetworkDistribution({ ...pinned, siteReady: true, facilitatorId: "unknown" }, [1]), {
+    ...pinned,
+    facilitatorId: null,
+  });
 });
 
 test("local class uses only its pinned version and restores its own enrollment and progress", () => {
@@ -103,7 +171,13 @@ test("local class uses only its pinned version and restores its own enrollment a
     { id: 1, items: [{ id: "a", title: "First lesson", body: "Original content" }] },
     { id: 2, items: [{ id: "a", title: "Revised lesson", body: "Updated content" }] },
   ];
-  const pinned = { regionalVersion: 2, localVersion: 2, classVersion: 1 };
+  const pinned = {
+    regionalVersion: 2,
+    localVersion: 2,
+    classVersion: 1,
+    siteReady: true,
+    facilitatorId: "jordan" as const,
+  };
   const offerings = ecosystemOfferings(pinned, versions);
   const enrolled = enrollDemo({}, "network-local", offerings);
   const completed = completeDemoLesson(enrolled, "network-local", "First lesson", offerings);

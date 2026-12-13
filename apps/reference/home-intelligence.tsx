@@ -510,6 +510,9 @@ export function ScopedReporting({
 }) {
   const effectiveOrganization = persona === "shcuExecutive" ? "shcu" : organizationId;
   const isShcu = effectiveOrganization === "shcu";
+  const isNetworkReport = ["national-denomination", "regional-jurisdiction", "local-congregation"].includes(
+    effectiveOrganization ?? "",
+  );
   const scoped = effectiveOrganization ? organizationReport(state, effectiveOrganization) : undefined;
   const scope = scoped ?? scopeMeasures(persona, state);
   const drilldowns = organizationReportLinks(effectiveOrganization, persona === "intelligence");
@@ -543,7 +546,7 @@ export function ScopedReporting({
     };
   }
   const visuals: ReportWorkspaceVisual[] =
-    breakdown && breakdown.rows.length > 1
+    breakdown && !isNetworkReport && breakdown.rows.length > 1
       ? breakdown.columns.slice(0, 2).map((column) => ({
           id: column.id,
           spec: {
@@ -866,9 +869,12 @@ export function ScopedReporting({
               <ReportMatrix
                 title={breakdown.title}
                 columns={breakdown.columns}
-                rows={breakdown.rows.map((row) => ({ ...row, onOpen: () => setInvestigation(row.id) }))}
-                selectedId={focused?.id ?? null}
-                onSelectionChange={focusGroup}
+                rows={breakdown.rows.map((row) => ({
+                  ...row,
+                  onOpen: isNetworkReport ? undefined : () => setInvestigation(row.id),
+                }))}
+                selectedId={isNetworkReport ? null : (focused?.id ?? null)}
+                onSelectionChange={isNetworkReport ? undefined : focusGroup}
               />
             )
           )

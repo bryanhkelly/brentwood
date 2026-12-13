@@ -1,6 +1,6 @@
 import { aggregateParticipantEvidence, aggregateLearningDemand } from "./participant-intelligence.ts";
 import { academicInstitutionMeasures } from "./reporting-state.ts";
-import { demoOrganizations } from "./ecosystem-state.ts";
+import { demoOrganizations, networkDeliveryReady } from "./ecosystem-state.ts";
 import { referenceOfferings } from "./reference-offerings.ts";
 import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
 
@@ -31,6 +31,12 @@ export function organizationReport(state: PilotState, id: string) {
   const local = offerings.find((item) => item.id === "network-local");
   const localRegistrations = Number(!!local && Object.hasOwn(state.ecosystem, local.id));
   const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
+  const localAttendance =
+    state.networkClassEvidence.attendance === null
+      ? null
+      : Number(["present", "late"].includes(state.networkClassEvidence.attendance));
+  const localAssessments = state.networkClassEvidence.assessmentScore === null ? null : 1;
+  const operational = Number(!!local && networkDeliveryReady(state.networkDistribution));
   const m = (id: string, label: string, value: number | null, definition: string, path?: string) => ({
     id,
     label,
@@ -165,6 +171,27 @@ export function organizationReport(state: PilotState, id: string) {
           "/completion/demo-leadership",
         ),
         m("deliveries", "Distributed local classes", Number(!!local), "Classes with a pinned distributed curriculum."),
+        m(
+          "operational",
+          "Operational distributed local classes",
+          operational,
+          "Pinned classes with a confirmed site and assigned facilitator.",
+          "/deployments/network-local",
+        ),
+        m(
+          "local-attendance",
+          "Local attended session records",
+          localAttendance,
+          "Present or late outcomes for the represented local learner; missing evidence is unavailable.",
+          "/deployments/network-local",
+        ),
+        m(
+          "local-assessments",
+          "Local recorded assessment results",
+          localAssessments,
+          "Recorded 0–5 point assessment results for the represented local learner.",
+          "/deployments/network-local",
+        ),
       ],
     };
   }
@@ -194,10 +221,31 @@ export function organizationReport(state: PilotState, id: string) {
           "/deployments/network-local",
         ),
         m(
+          "operational",
+          "Operational distributed local classes",
+          operational,
+          "Pinned classes with a confirmed site and assigned facilitator.",
+          "/deployments/network-local",
+        ),
+        m(
+          "attendance",
+          "Local attended session records",
+          localAttendance,
+          "Present or late outcomes for the represented local learner; missing evidence is unavailable.",
+          "/deployments/network-local",
+        ),
+        m(
+          "assessments",
+          "Local recorded assessment results",
+          localAssessments,
+          "Recorded 0–5 point assessment results for the represented local learner.",
+          "/deployments/network-local",
+        ),
+        m(
           "capacity",
           "Available local places",
-          local ? local.capacity - localRegistrations : 0,
-          "Unoccupied local class places.",
+          local ? local.capacity - localRegistrations : null,
+          "Unoccupied local class places; unavailable before a local Class is pinned.",
         ),
       ],
     };

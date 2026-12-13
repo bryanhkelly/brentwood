@@ -1,11 +1,11 @@
 import { shcuParticipation } from "./organization-reporting.ts";
 import { familyStudentEvidence } from "./family-state.ts";
-import { demoOfferings, personalLearningOfferings } from "./ecosystem-state.ts";
+import { demoOfferings, networkDeliveryReady, personalLearningOfferings } from "./ecosystem-state.ts";
 import { referenceOfferings } from "./reference-offerings.ts";
 import type { Persona } from "./persona.ts";
 import { nextRoom, presenceChoices, roomLearners } from "./room-supervision.ts";
 import { routes } from "./routes.ts";
-import { pilotSessionCoverage, progress, siteProjection, type PilotState } from "./state.ts";
+import { offeringCompletion, pilotSessionCoverage, progress, siteProjection, type PilotState } from "./state.ts";
 import { teachingPortfolio, teachingWork } from "./teaching-state.ts";
 
 export type ScopedBreakdown = {
@@ -47,6 +47,49 @@ export function scopedBreakdown(
       })),
       definition: "SHCU-specific class placements and activity stages. Reviewed outcomes require separate evidence.",
       source: "SHCU catalog and placement records",
+    };
+  }
+  if (["national-denomination", "regional-jurisdiction", "local-congregation"].includes(organizationId ?? "")) {
+    const local = referenceOfferings(state).find((offering) => offering.id === "network-local");
+    const attendance = state.networkClassEvidence.attendance;
+    return {
+      title: "Distributed Class evidence",
+      columns: [count("value", "Recorded value")],
+      rows: [
+        {
+          id: "network-local-ready",
+          label: "Operational classes",
+          values: { value: local ? Number(networkDeliveryReady(state.networkDistribution)) : null },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-registrations",
+          label: "Class registrations",
+          values: { value: local ? Number(Object.hasOwn(state.ecosystem, local.id)) : null },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-attendance",
+          label: "Attended session records",
+          values: { value: attendance === null ? null : Number(attendance === "present" || attendance === "late") },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-assessment",
+          label: "Assessment points (0–5)",
+          values: { value: state.networkClassEvidence.assessmentScore },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-completions",
+          label: "Reviewed completions",
+          values: { value: local ? Number(offeringCompletion(state, "network-local").confirmed) : null },
+          path: "/deployments/network-local",
+        },
+      ],
+      definition:
+        "Current local readiness, registration, attendance, assessment and reviewed completion evidence. Missing evidence is unavailable, not zero.",
+      source: "Distributed curriculum, local placement, Class evidence and completion records",
     };
   }
   if (organizationId) return undefined;

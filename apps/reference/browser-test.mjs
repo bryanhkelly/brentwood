@@ -2951,11 +2951,27 @@ try {
         await page.getByRole("button", { name: "Pin local version to class" }).click();
         await page.reload();
         await assertHeld(page.getByRole("button", { name: "Pin local version to class" }));
+        assert.equal(await page.getByLabel("Local session attendance").isDisabled(), true);
+        assert.equal(await page.getByLabel("Local assessment points").isDisabled(), true);
         await page.goto(origin + "/#/classes/network-local");
         await page
           .getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 })
           .waitFor();
         await page.getByText("Version 2", { exact: true }).first().waitFor();
+        assert.equal(await page.getByRole("link", { name: "Open registration", exact: true }).count(), 0);
+        await page.goto(origin + "/#/register/network-local");
+        assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByRole("button", { name: "Confirm local delivery readiness", exact: true }).click();
+        await page.getByText("Jordan Williams", { exact: true }).first().waitFor();
+        await page.getByText("Local Congregation · Confirmed", { exact: true }).first().waitFor();
+        await page.reload();
+        await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
+        await verifySurface("distributed-class-ready");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("distributed-class-ready-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(origin + "/#/classes/network-local");
         await page.getByRole("link", { name: "Open registration", exact: true }).click();
         await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
         await page.getByRole("button", { name: "Open my class" }).click();
@@ -2966,6 +2982,13 @@ try {
           await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"),
           "1",
         );
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Local session attendance").selectOption("present");
+        assert.equal(await page.getByLabel("Local assessment points").isDisabled(), true);
+        await page.reload();
+        assert.equal(await page.getByLabel("Local session attendance").inputValue(), "present");
+        await switchWorkspace(/^Alex Morgan Learner$/);
+        await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/learning");
         await page.getByRole("button", { name: "Open class AI & Digital Skills · Local Congregation" }).waitFor();
         await page.goto(origin + "/#/classes/network-local");
@@ -3002,6 +3025,12 @@ try {
         await page.getByRole("heading", { name: "Practice activity", exact: true, level: 2 }).waitFor();
         await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
         await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Local assessment points").selectOption("4");
+        await page.reload();
+        assert.equal(await page.getByLabel("Local assessment points").inputValue(), "4");
+        await switchWorkspace(/^Alex Morgan Learner$/);
+        await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/completion/network-local");
         await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
         await page.getByRole("button", { name: "Issue completion achievement" }).click();
@@ -3046,9 +3075,32 @@ try {
         await page.reload();
         await page.getByRole("link", { name: "Organization profile", exact: true }).waitFor();
         await page.goto(origin + "/#/workspace/reporting/national-denomination");
+        const assertDistributedEvidence = async () => {
+          const table = page.getByRole("table", { name: "Distributed Class evidence", exact: true });
+          await table.waitFor();
+          for (const [label, value] of [
+            ["Operational classes", "1"],
+            ["Class registrations", "1"],
+            ["Attended session records", "1"],
+            ["Assessment points (0–5)", "4"],
+            ["Reviewed completions", "1"],
+          ]) {
+            const row = table
+              .getByRole("row")
+              .filter({ has: page.getByRole("rowheader", { name: label, exact: true }) });
+            await row.getByRole("cell", { name: value, exact: true }).waitFor();
+          }
+        };
+        await assertDistributedEvidence();
+        await verifySurface("distributed-class-national-evidence");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("distributed-class-national-evidence-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
         await page.getByRole("link", { name: "Regional Jurisdiction", exact: true }).click();
+        await assertDistributedEvidence();
         await page.getByRole("link", { name: "Local Congregation", exact: true }).click();
         await page.getByText("Local Congregation · Current reference snapshot", { exact: true }).waitFor();
+        await assertDistributedEvidence();
         // Conference actions are shared across guardian and teacher workspaces.
         await page.goto(origin + "/#/family");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");

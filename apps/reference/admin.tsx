@@ -68,6 +68,9 @@ import {
   demoOfferings,
   demoOrganizations,
   distributeCurriculum,
+  confirmNetworkReadiness,
+  networkDeliveryReady,
+  recordNetworkClassEvidence,
 } from "./ecosystem-state";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
 import { programRegistrationCount } from "./reference-offerings";
@@ -366,6 +369,12 @@ export function AdminExperience({
     return [{ planned, classRecord, courseTitle: course.title, version }];
   });
   const distribution = state.networkDistribution;
+  const networkReady = networkDeliveryReady(distribution);
+  const networkRegistered = Object.hasOwn(state.ecosystem, "network-local");
+  const networkVersion = state.curriculum.versions.find((version) => version.id === distribution.classVersion);
+  const networkActivitiesComplete =
+    !!networkVersion?.items.length &&
+    networkVersion.items.every((item) => state.ecosystem["network-local"]?.includes(item.title));
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
   const distribute = (action: "release" | "adopt" | "pin") => {
     const next = distributeCurriculum(
@@ -376,13 +385,31 @@ export function AdminExperience({
     );
     if (next !== distribution) update({ ...state, networkDistribution: next });
   };
+  const confirmReadiness = () => {
+    const next = confirmNetworkReadiness(distribution);
+    if (next !== distribution) update({ ...state, networkDistribution: next });
+  };
+  const recordNetworkEvidence = (action: "attendance" | "assessment", value: unknown) => {
+    const next = recordNetworkClassEvidence(
+      state.networkClassEvidence,
+      distribution,
+      state.curriculum.versions,
+      state.ecosystem,
+      action,
+      value,
+    );
+    if (next !== state.networkClassEvidence) update({ ...state, networkClassEvidence: next });
+  };
   const networkClass = {
     ...classRow,
     id: "network-local",
     href: "#/classes/network-local",
     name: "AI & Digital Skills · Local Congregation",
     deployment: "Local Congregation",
-    capacity: Number(Object.hasOwn(state.ecosystem, "network-local")) + " / 24",
+    delivery: "Facilitated",
+    sessions: String(networkVersion?.items.length ?? 0),
+    capacity: Number(networkRegistered) + " / 24",
+    status: networkReady ? active : { label: "Preparation required", tone: "attention" as const },
   };
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
   const queue: EnrollmentQueueRow = {
@@ -1214,7 +1241,7 @@ export function AdminExperience({
                       offering: versionLabel(distribution.localVersion),
                       operation: "Local Congregation",
                       classes: distribution.classVersion === null ? "0" : "1",
-                      status: active,
+                      status: networkReady ? active : { label: "Preparation required", tone: "attention" as const },
                       openAllowed: true,
                     },
                   ]),
@@ -1269,11 +1296,19 @@ export function AdminExperience({
               kind: "ready",
               record: {
                 name: "Local Congregation deployment",
-                status: active,
+                status: networkReady ? active : { label: "Preparation required", tone: "attention" },
                 facts: [
                   { label: "Regional release", value: versionLabel(distribution.regionalVersion) },
                   { label: "Local adoption", value: versionLabel(distribution.localVersion) },
                   { label: "Class curriculum pin", value: versionLabel(distribution.classVersion) },
+                  {
+                    label: "Delivery site",
+                    value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed",
+                  },
+                  {
+                    label: "Facilitator",
+                    value: distribution.facilitatorId === "jordan" ? "Jordan Williams" : "Not assigned",
+                  },
                 ],
                 classes: {
                   rows: distribution.classVersion === null ? [] : [networkClass],
@@ -1281,6 +1316,69 @@ export function AdminExperience({
                 },
               },
             }}
+            overviewContent={
+              <Panel
+                title="Local Class evidence"
+                description="One fictional facilitated session and one assessment for the represented local learner."
+              >
+                <Stack>
+                  {!networkReady && (
+                    <Notice>
+                      Confirm the delivery site and facilitator before opening registration or recording evidence.
+                    </Notice>
+                  )}
+                  {networkReady && !networkRegistered && (
+                    <Notice>Register Alex Morgan before recording Class evidence.</Notice>
+                  )}
+                  <Field label="Local session attendance">
+                    <Select
+                      value={state.networkClassEvidence.attendance ?? ""}
+                      disabled={!networkReady || !networkRegistered}
+                      onChange={(event) =>
+                        recordNetworkEvidence("attendance", event.target.value === "" ? null : event.target.value)
+                      }
+                    >
+                      <option value="">Not recorded</option>
+                      <option value="present">Present</option>
+                      <option value="late">Late</option>
+                      <option value="absent">Absent</option>
+                      <option value="excused">Excused</option>
+                    </Select>
+                  </Field>
+                  <Field
+                    label="Local assessment points"
+                    description="Record 0–5 points after attendance and all pinned learning activities are complete."
+                  >
+                    <Select
+                      value={
+                        state.networkClassEvidence.assessmentScore === null
+                          ? ""
+                          : String(state.networkClassEvidence.assessmentScore)
+                      }
+                      disabled={
+                        !networkReady ||
+                        !networkRegistered ||
+                        state.networkClassEvidence.attendance === null ||
+                        !networkActivitiesComplete
+                      }
+                      onChange={(event) =>
+                        recordNetworkEvidence(
+                          "assessment",
+                          event.target.value === "" ? null : Number(event.target.value),
+                        )
+                      }
+                    >
+                      <option value="">Not recorded</option>
+                      {[0, 1, 2, 3, 4, 5].map((score) => (
+                        <option key={score} value={score}>
+                          {score} of 5
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </Stack>
+              </Panel>
+            }
             breadcrumbs={<Link href={"#" + routes.deployments.path}>Deployments</Link>}
             actions={
               <Inline>
@@ -1298,6 +1396,13 @@ export function AdminExperience({
                   onClick={() => distribute("pin")}
                 >
                   Pin local version to class
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={distribution.classVersion === null || networkReady}
+                  onClick={confirmReadiness}
+                >
+                  Confirm local delivery readiness
                 </Button>
               </Inline>
             }
@@ -1423,9 +1528,13 @@ export function AdminExperience({
               kind: "ready",
               record: {
                 name: networkClass.name,
-                status: active,
+                status: networkClass.status,
                 facts: [
-                  { label: "Site", value: "Local Congregation" },
+                  { label: "Site", value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed" },
+                  {
+                    label: "Facilitator",
+                    value: distribution.facilitatorId === "jordan" ? "Jordan Williams" : "Not assigned",
+                  },
                   { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
                   { label: "Capacity", value: "24" },
                 ],
@@ -1453,7 +1562,7 @@ export function AdminExperience({
             }}
             breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
             actions={
-              version ? (
+              version && networkReady ? (
                 <Button onClick={() => go("/completion/network-local")}>Review local completion</Button>
               ) : (
                 <Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>
@@ -1463,7 +1572,8 @@ export function AdminExperience({
               <Panel title="Related operations">
                 <Stack>
                   <Link href="#/deployments/network-local">Open deployment</Link>
-                  {version && <Link href="#/register/network-local">Open registration</Link>}
+                  {version && networkReady && <Link href="#/register/network-local">Open registration</Link>}
+                  {!networkReady && <Notice>Registration opens after local delivery readiness is confirmed.</Notice>}
                 </Stack>
               </Panel>
             }
