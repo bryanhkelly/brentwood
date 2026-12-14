@@ -20,7 +20,7 @@ Intelligence and reporting remain a separately authorized, **active** workstream
 | Program administration | Program administration                            | Program scope and offerings; draft and availability distinct                             |
 | Content creator        | Editor studio                                     | Ordered content, optional scored assessments, preview, validation and draft confirmation |
 
-These are synthetic reference experiences, not application feature parity or authorization/persistence evidence.
+These are synthetic reference experiences, not application feature parity or authorization/persistence evidence. The December 12–14 operational reference initiative has additional browser-local journey evidence in OPEN-GAPS.md and the page catalog; it does not replace the exact-artifact release gates.
 
 ## Acceptance gates
 

@@ -2,12 +2,13 @@
 
 This is the authoritative design-system capability map for Brentwood V1. It records what is represented and verified here; it does not claim database, API or application execution parity.
 
-**Current reconciled revisions**
+## Reconciled source boundary — December 14, 2026
 
-| Repository                      | Revision                                   | Verification level                                                                                                          |
-| ------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Brentwood implementation source | Commit after substantive pass              | Account lifecycle, professional services, platform administration, campaign operations and operational reporting references |
-| Becomuna database               | `ca29d6aa910d0d4276d6af3e840a8da66192b0c1` | Latest `new-db` main; V0.4.7 candidate schema and CI, not production lock                                                   |
+- Brentwood reference source: [ff4ad929](https://github.com/bryanhkelly/brentwood/commit/ff4ad929ad0bd53f20a3e872cadc1b940e0e6abc). The [page catalog](product/page-catalog.json) contains 69 canonical page records (68 implementation candidates and one contextual consolidation), 196 legacy routes and 18 `reference-journey-implemented` dispositions. All 69 page acceptance fields remain `not-verified`. These are source-derived counts, not an acceptance percentage.
+- Becomuna canonical runtime source: [609178d3](https://github.com/bryanhkelly/becomuna/commit/609178d3d9531f463d339bb3cc1560df0548b08d), with [canonical CI](https://github.com/bryanhkelly/becomuna/actions/runs/49276237784) passing and primary ledger verified through 0070. The historical new-db revision `ca29d6aa910d0d4276d6af3e840a8da66192b0c1` is model-development evidence, not the runtime authority. Marketplace 0071 is in [PR #139](https://github.com/bryanhkelly/becomuna/pull/139); both CI jobs passed on `5935ff322716d7892cd2103dfe16e03516177c87`, but it is not merged or applied to primary at this checkpoint. Staff invitation 0072 is draft [PR #138](https://github.com/bryanhkelly/becomuna/pull/138).
+- The approved Brentwood application pin is unchanged; see [OPEN-GAPS](OPEN-GAPS.md) and [application integration](APPLICATION-INTEGRATION.md). Neither reference journey behavior nor backend CI proves production UI parity. Becomuna owns persistence, authorization and SDK; Brentwood owns presentation and browser-local reference interaction contracts. Reconcile the corresponding source and test evidence before integrating each journey.
+
+The scenario rows below preserve the design capability inventory and its historical prospective API labels. Do not interpret those labels as a current missing-endpoint list: consult the canonical Becomuna capability/scenario registers and generated SDK at the exact integration revision. Current reference journey dispositions and remaining work are in the page catalog, [OPEN-GAPS](OPEN-GAPS.md), and [reference acceptance](development/intake/reference-acceptance/README.md).
 
 ## Stable scenarios
 
