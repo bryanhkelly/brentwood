@@ -10,7 +10,11 @@ export function referenceOfferings(state: PilotState) {
     siteLocator(state.institutions, siteProjection(state).site),
     (id) => facultyName(state, id),
     state.staffInvitations,
-  );
+  ).map((offering) => ({
+    ...offering,
+    registrationOpen:
+      offering.registrationOpen && programRegistrationCount(state, offering.id) < (offering.capacity ?? Infinity),
+  }));
   return ecosystemOfferings(state.networkDistribution, state.curriculum.versions, programs);
 }
 

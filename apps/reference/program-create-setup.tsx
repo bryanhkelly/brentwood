@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ActionFooter,
   Button,
@@ -25,17 +26,19 @@ export function ProgramCreateSetup({
   state,
   update,
   go,
-  organizationId = "community",
+  organizationId,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
   organizationId?: string;
 }) {
+  const [selectedOrganizationId, setSelectedOrganizationId] = useState(organizationId ?? "community");
+  const owningOrganizationId = organizationId ?? selectedOrganizationId;
   const organization = state.institutions.organizations.find(
-    (item) => item.id === organizationId && item.status === "active",
+    (item) => item.id === owningOrganizationId && item.status === "active",
   );
-  const key = "siteHome:program-create:" + organizationId;
+  const key = "siteHome:program-create:" + owningOrganizationId;
   const draft = state.workDrafts[key];
   const title = draft?.title ?? "";
   const description = draft?.description ?? "";
@@ -82,7 +85,7 @@ export function ProgramCreateSetup({
   ]);
   const plan = restoreProgramPlan({
     id: nextProgramId(state.programPlans),
-    organizationId,
+    organizationId: owningOrganizationId,
     title,
     description,
     audience,
@@ -134,6 +137,25 @@ export function ProgramCreateSetup({
           <PageSection title={labels[step]} gap="relaxed">
             {step === 0 && (
               <Stack>
+                <Field
+                  label="Organization"
+                  description="The organization owns this Program, its curriculum choices, staff and Classes."
+                  required
+                >
+                  <Select
+                    value={owningOrganizationId}
+                    disabled={Boolean(organizationId)}
+                    onChange={(event) => setSelectedOrganizationId(event.target.value)}
+                  >
+                    {state.institutions.organizations
+                      .filter((item) => item.status === "active")
+                      .map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                  </Select>
+                </Field>
                 <Field label="Program name" required error={programCheck.error("program-title")}>
                   <Input
                     id="program-title"

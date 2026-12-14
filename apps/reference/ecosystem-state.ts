@@ -490,12 +490,17 @@ export function initialPersonalLearning(): PersonalLearningState {
 export function restorePersonalLearning(
   raw: unknown,
   offerings: readonly DemoOffering[] = personalLearningOfferings,
+  additionalLearnerIds: readonly string[] = [],
 ): PersonalLearningState {
   const initial = initialPersonalLearning();
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return initial;
   const entries = raw as Record<string, unknown>;
+  const owners = [
+    ...Object.entries(initial),
+    ...additionalLearnerIds.filter((id) => !Object.hasOwn(initial, id)).map((id) => [id, {}] as const),
+  ];
   return Object.fromEntries(
-    Object.entries(initial).map(([id, fallback]) => [
+    owners.map(([id, fallback]) => [
       id,
       entries[id] === undefined ? fallback : restoreEcosystem(entries[id], false, {}, offerings),
     ]),

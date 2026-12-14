@@ -100,7 +100,14 @@ import {
   type OrganizationDraft,
   type SiteDraft,
 } from "./institution-state";
-import { classEvidenceFacts, programClass, substituteInstructor } from "./class-instruction-state";
+import {
+  classEvidenceFacts,
+  classLearners,
+  classRoster,
+  programClass,
+  substituteInstructor,
+} from "./class-instruction-state";
+import { createLearnerRecord, emptyLearnerDraft, learnerErrors, type LearnerDraft } from "./learner-state";
 import {
   inviteStaff,
   staffInvitationErrors,
@@ -111,6 +118,7 @@ import {
 import { licensedMaterials, licensingCourses } from "./licensing-state";
 import {
   applicant,
+  eligibleFaculty,
   enrolledPeople,
   instructorFor,
   launchTeamProjection,
@@ -120,7 +128,6 @@ import {
   siteLabel,
   siteRecordPath,
   facultyName,
-  eligibleFaculty,
   type PilotState,
 } from "./state";
 
@@ -128,6 +135,14 @@ const program = pilotClass.title;
 const active = { label: "Active", tone: "success" } as const;
 const enrolled = { label: "Enrolled", tone: "success" } as const;
 const pending = { label: "Awaiting review", tone: "attention" } as const;
+
+function registrableLearners(state: PilotState, organizationId: string, classId: string) {
+  const roster = new Set(classRoster(state, classId).map((learner) => learner.id));
+  return [
+    ...classLearners,
+    ...state.learnerDirectory.filter((learner) => learner.organizationId === organizationId),
+  ].filter((learner) => !roster.has(learner.id));
+}
 
 export type AdminKind =
   | "registrar"
@@ -187,7 +202,7 @@ export function AdminExperience({
   const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
   const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
   const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
-  /** Other active Instructors at the Class site who can take over a published Class. */
+  /** Other active Instructors at the selected Class site who can take over a published Class. */
   const substituteChoices = (classId: string) => {
     const record = programClass(state, classId)?.record;
     return record
@@ -393,6 +408,24 @@ export function AdminExperience({
     ...(staffErrors.name ? [{ id: "staff-invite-name", label: "Full name", message: staffErrors.name }] : []),
     ...(staffErrors.email ? [{ id: "staff-invite-email", label: "Email address", message: staffErrors.email }] : []),
   ]);
+  const [learnerDraft, setLearnerDraft] = useState<LearnerDraft | null>(null);
+  const activeLearnerDraft = learnerDraft ?? emptyLearnerDraft;
+  const learnerFieldErrors = learnerErrors(activeLearnerDraft);
+  const learnerCheck = useFormValidation([
+    ...(learnerFieldErrors.name
+      ? [{ id: "learner-create-name", label: "Full name", message: learnerFieldErrors.name }]
+      : []),
+    ...(learnerFieldErrors.email
+      ? [{ id: "learner-create-email", label: "Email address", message: learnerFieldErrors.email }]
+      : []),
+  ]);
+  const [registrationClassId, setRegistrationClassId] = useState<string | null>(null);
+  const [registrationLearnerId, setRegistrationLearnerId] = useState("");
+  const registrationTarget = programClass(state, registrationClassId ?? "");
+  const registrationOptions = registrationTarget
+    ? registrableLearners(state, registrationTarget.planned.organizationId, registrationTarget.record.id)
+    : [];
+  const selectedRegistrationLearner = registrationLearnerId || registrationOptions[0]?.id || "";
   const [operationFeedback, setOperationFeedback] = useState<{
     operation: string;
     tone: "success" | "danger" | "info";
@@ -884,6 +917,105 @@ export function AdminExperience({
       </ActionDialog>
     </>
   );
+  const learnerDialogs = (
+    <>
+      <ActionDialog
+        open={learnerDraft !== null}
+        title="Add learner"
+        description="Create a person for assisted or digital participation. Email is optional; no account or invitation is created."
+        confirmLabel="Add learner"
+        onClose={() => setLearnerDraft(null)}
+        onConfirm={() => {
+          if (!learnerCheck.check()) return;
+          const result = runPilot(
+            createLearnerRecord,
+            { organizationId: staffOrganizationId, draft: activeLearnerDraft },
+            "Learner added to the organization.",
+          );
+          if (result.status === "applied") setLearnerDraft(null);
+        }}
+      >
+        <Stack>
+          {operationFeedback?.operation === "organization-learner.create" && (
+            <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+          )}
+          <Field label="Full name" description="Required." error={learnerCheck.error("learner-create-name")}>
+            <Input
+              id="learner-create-name"
+              value={activeLearnerDraft.name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(event) => setLearnerDraft({ ...activeLearnerDraft, name: event.target.value })}
+            />
+          </Field>
+          <Field
+            label="Email address"
+            description="Optional. Leave blank for assisted or non-digital participation."
+            error={learnerCheck.error("learner-create-email")}
+          >
+            <Input
+              id="learner-create-email"
+              type="email"
+              value={activeLearnerDraft.email}
+              autoComplete="off"
+              onChange={(event) => setLearnerDraft({ ...activeLearnerDraft, email: event.target.value })}
+            />
+          </Field>
+        </Stack>
+      </ActionDialog>
+      <ActionDialog
+        open={registrationTarget !== undefined}
+        title="Register learner"
+        description={
+          registrationTarget
+            ? "Confirm a seat in " +
+              registrationTarget.record.title +
+              ". Current enrollment: " +
+              programRegistrationCount(state, registrationTarget.record.id) +
+              " / " +
+              registrationTarget.record.deployment.capacity +
+              "."
+            : undefined
+        }
+        confirmLabel="Confirm registration"
+        confirmDisabled={!selectedRegistrationLearner}
+        onClose={() => {
+          setRegistrationClassId(null);
+          setRegistrationLearnerId("");
+        }}
+        onConfirm={() => {
+          if (!registrationTarget || !selectedRegistrationLearner) return;
+          const result = runPilot(
+            enrollmentOps.registerLearner,
+            { classId: registrationTarget.record.id, learnerId: selectedRegistrationLearner },
+            "Registration confirmed.",
+          );
+          if (result.status === "applied") {
+            setRegistrationClassId(null);
+            setRegistrationLearnerId("");
+          }
+        }}
+      >
+        <Stack>
+          {operationFeedback?.operation === "program-class.register-learner" && (
+            <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+          )}
+          <Field label="Learner" description="Only people not already registered in this Class are listed.">
+            <Select
+              value={selectedRegistrationLearner}
+              onChange={(event) => setRegistrationLearnerId(event.target.value)}
+            >
+              {registrationOptions.map((learner) => (
+                <option key={learner.id} value={learner.id}>
+                  {learner.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </Stack>
+      </ActionDialog>
+    </>
+  );
   switch (kind) {
     case "siteHome":
       return (
@@ -1257,7 +1389,10 @@ export function AdminExperience({
           title="People"
           actions={
             <Inline>
-              <Button onClick={() => openStaffInvite()}>Invite staff</Button>
+              <Button onClick={() => setLearnerDraft(emptyLearnerDraft)}>Add learner</Button>
+              <Button variant="outline" onClick={() => openStaffInvite()}>
+                Invite staff
+              </Button>
               {staffOrganizationId === "community" && (
                 <>
                   <Button variant="outline" onClick={to("faculty")}>
@@ -1300,6 +1435,16 @@ export function AdminExperience({
                     scopePath: siteRecordPath(state, person.site),
                     status: person.status,
                   })),
+                ...state.learnerDirectory
+                  .filter((person) => person.organizationId === staffOrganizationId)
+                  .map((person) => ({
+                    id: person.id,
+                    name: person.name,
+                    role: "Learner",
+                    scope: findOrganization(registry, person.organizationId)?.name ?? person.organizationId,
+                    scopePath: organizationPath(person.organizationId),
+                    status: Object.keys(state.personalLearning[person.id] ?? {}).length ? enrolled : active,
+                  })),
                 ...(staffOrganizationId !== "community" || state.practice.affiliations.center === "none"
                   ? []
                   : [
@@ -1322,7 +1467,7 @@ export function AdminExperience({
                 .map((person) => ({
                   ...person,
                   photoSrc: demoPortrait(person.id),
-                  profileHref: "#" + personRecordPath(person.id),
+                  profileHref: person.id.startsWith("learner-") ? undefined : "#" + personRecordPath(person.id),
                   scopeHref: "#" + ("scopePath" in person && person.scopePath ? person.scopePath : routes.site.path),
                 }))
                 .filter(
@@ -1349,6 +1494,7 @@ export function AdminExperience({
             <>
               {directoryOverlays}
               {staffDialogs}
+              {learnerDialogs}
             </>
           }
         />
@@ -1692,280 +1838,310 @@ export function AdminExperience({
       const requestedClassId = new URLSearchParams(recordPath?.split("?")[1]).get("class");
       const classRecord =
         planned?.classRecords.find((item) => item.id === requestedClassId) ?? planned?.classRecords[0];
+      const classFull = classRecord
+        ? programRegistrationCount(state, classRecord.id) >= classRecord.deployment.capacity
+        : false;
       return (
-        <ProgramAdministrationPage
-          programs={[
-            { id: "digital", name: program },
-            ...state.programPlans.map((item) => ({ id: item.id, name: item.title })),
-          ]}
-          selectedProgramId={planned?.id ?? "digital"}
-          onProgramChange={(programId) => go(routes.programs.path + "?program=" + programId)}
-          program={
-            planned
-              ? {
-                  name: planned.title,
-                  description: planned.description,
-                  facts: [
+        <>
+          <ProgramAdministrationPage
+            programs={[
+              { id: "digital", name: program },
+              ...state.programPlans.map((item) => ({ id: item.id, name: item.title })),
+            ]}
+            selectedProgramId={planned?.id ?? "digital"}
+            onProgramChange={(programId) => go(routes.programs.path + "?program=" + programId)}
+            program={
+              planned
+                ? {
+                    name: planned.title,
+                    description: planned.description,
+                    facts: [
+                      {
+                        label: "Status",
+                        value: classRecord
+                          ? classRecord.published
+                            ? classRecord.registrationOpen
+                              ? classFull
+                                ? "Published · Class full"
+                                : "Published · registration open"
+                              : "Published · registration closed"
+                            : "Configured · registration closed"
+                          : "Planning · not configured",
+                      },
+                      { label: "Experience", value: programProfiles[planned.profile].label },
+                      { label: "Admission", value: planned.admission },
+                      { label: "Delivery", value: planned.delivery },
+                      { label: "Intended audience", value: planned.audience },
+                      { label: "Planning notes", value: planned.notes || "None recorded" },
+                      ...(classRecord
+                        ? [
+                            {
+                              label: "Class curriculum",
+                              value:
+                                (configuredPrograms.find((item) => item.classRecord.id === classRecord.id)
+                                  ?.courseTitle ?? classRecord.courseId) +
+                                " · Version " +
+                                classRecord.classCurriculumVersion,
+                            },
+                            { label: "Class capacity", value: String(classRecord.deployment.capacity) },
+                            {
+                              label: "Class site",
+                              value: siteLabel(state, classRecord.deployment.site ?? "center"),
+                            },
+                            {
+                              label: "Lead instructor",
+                              value: facultyName(state, classRecord.deployment.facultyId),
+                            },
+                            ...((state.classInstruction[classRecord.id]?.instructorChanges ?? []).length
+                              ? [
+                                  {
+                                    label: "Instructor changes",
+                                    value: state.classInstruction[classRecord.id]!.instructorChanges!.map(
+                                      (row) => facultyName(state, row.from) + " → " + facultyName(state, row.to),
+                                    ).join("; "),
+                                  },
+                                ]
+                              : []),
+                            {
+                              label: "First session",
+                              value: classRecord.schedules[0]
+                                ? classRecord.schedules[0].date +
+                                  " · " +
+                                  classRecord.schedules[0].start +
+                                  "–" +
+                                  classRecord.schedules[0].end
+                                : "Not scheduled",
+                            },
+                            {
+                              label: "Class delivery notes",
+                              value: classRecord.deployment.notes || "None recorded",
+                            },
+                          ]
+                        : []),
+                    ],
+                  }
+                : { name: program, description: pilotClass.description, facts: record.facts }
+            }
+            offerings={
+              !planned && matches(program)
+                ? [
                     {
-                      label: "Status",
-                      value: classRecord
-                        ? classRecord.published
-                          ? classRecord.registrationOpen
-                            ? "Published · registration open"
-                            : "Published · registration closed"
-                          : "Configured · registration closed"
-                        : "Planning · not configured",
+                      id: "pilot",
+                      name: program,
+                      site,
+                      delivery: pilotClass.delivery,
+                      capacity,
+                      state: "Active",
+                      tone: "success",
+                      editAllowed: false,
                     },
-                    { label: "Experience", value: programProfiles[planned.profile].label },
-                    { label: "Admission", value: planned.admission },
-                    { label: "Delivery", value: planned.delivery },
-                    { label: "Intended audience", value: planned.audience },
-                    { label: "Planning notes", value: planned.notes || "None recorded" },
-                    ...(classRecord
-                      ? [
-                          {
-                            label: "Class curriculum",
-                            value:
-                              (configuredPrograms.find((item) => item.classRecord.id === classRecord.id)?.courseTitle ??
-                                classRecord.courseId) +
-                              " · Version " +
-                              classRecord.classCurriculumVersion,
-                          },
-                          { label: "Class capacity", value: String(classRecord.deployment.capacity) },
-                          {
-                            label: "Class site",
-                            value: siteLabel(state, classRecord.deployment.site ?? "center"),
-                          },
-                          {
-                            label: "Lead instructor",
-                            value: facultyName(state, classRecord.deployment.facultyId),
-                          },
-                          ...((state.classInstruction[planned.id]?.instructorChanges ?? []).length
-                            ? [
-                                {
-                                  label: "Instructor changes",
-                                  value: state.classInstruction[planned.id]!.instructorChanges!.map(
-                                    (row) => facultyName(state, row.from) + " → " + facultyName(state, row.to),
-                                  ).join("; "),
-                                },
-                              ]
-                            : []),
-                          {
-                            label: "First session",
-                            value: classRecord.schedules[0]
-                              ? classRecord.schedules[0].date +
-                                " · " +
-                                classRecord.schedules[0].start +
-                                "–" +
-                                classRecord.schedules[0].end
-                              : "Not scheduled",
-                          },
-                          {
-                            label: "Class delivery notes",
-                            value: classRecord.deployment.notes || "None recorded",
-                          },
-                        ]
-                      : []),
-                  ],
-                }
-              : { name: program, description: pilotClass.description, facts: record.facts }
-          }
-          offerings={
-            !planned && matches(program)
-              ? [
-                  {
-                    id: "pilot",
-                    name: program,
-                    site,
-                    delivery: pilotClass.delivery,
-                    capacity,
-                    state: "Active",
-                    tone: "success",
-                    editAllowed: false,
-                  },
-                ]
-              : planned
-                ? planned.classRecords.map((offeringClass) => ({
-                    id: offeringClass.id,
-                    name: offeringClass.title,
-                    site: siteLabel(state, offeringClass.deployment.site ?? "center"),
-                    delivery: planned.delivery,
-                    capacity:
-                      programRegistrationCount(state, offeringClass.id) + " / " + offeringClass.deployment.capacity,
-                    state: offeringClass.published ? "Published" : "Configured",
-                    tone: offeringClass.published ? ("success" as const) : ("info" as const),
-                    editAllowed: false,
-                  }))
-                : []
-          }
-          query={query}
-          onQueryChange={setQuery}
-          onCreateProgram={() => go("/programs/create")}
-          notice={
-            planned ? (
-              <Stack>
-                {operationFeedback?.operation.startsWith("program-class.") && (
-                  <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
-                )}
-                <Notice>
-                  {classRecord
-                    ? classRecord.published
-                      ? classRecord.registrationOpen
-                        ? "The published Class appears in discovery and accepts direct registrations. Operating authorization remains separate."
-                        : "The published Class appears in discovery. Registration is closed; existing placements are retained."
-                      : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then explicitly open registration."
-                    : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
-                </Notice>
-              </Stack>
-            ) : undefined
-          }
-          related={
-            <Inline>
-              {planned ? (
-                <>
-                  {planned.classRecords.length > 0 && (
-                    <Select
-                      aria-label="Class"
-                      value={classRecord?.id}
-                      onChange={(event) =>
-                        go(routes.programs.path + "?program=" + planned.id + "&class=" + event.target.value)
-                      }
-                    >
-                      {planned.classRecords.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.title}
-                        </option>
-                      ))}
-                    </Select>
+                  ]
+                : planned
+                  ? planned.classRecords.map((offeringClass) => ({
+                      id: offeringClass.id,
+                      name: offeringClass.title,
+                      site: siteLabel(state, offeringClass.deployment.site ?? "center"),
+                      delivery: planned.delivery,
+                      capacity:
+                        programRegistrationCount(state, offeringClass.id) + " / " + offeringClass.deployment.capacity,
+                      state: offeringClass.published ? "Published" : "Configured",
+                      tone: offeringClass.published ? ("success" as const) : ("info" as const),
+                      editAllowed: false,
+                    }))
+                  : []
+            }
+            query={query}
+            onQueryChange={setQuery}
+            onCreateProgram={() => go("/programs/create")}
+            notice={
+              planned ? (
+                <Stack>
+                  {operationFeedback?.operation.startsWith("program-class.") && (
+                    <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
                   )}
-                  {classRecord && !classRecord.published && (
-                    <Button
-                      disabled={
-                        !commandAvailability(
-                          programOps.publish,
-                          state,
-                          { programId: planned.id, classId: classRecord.id },
-                          undefined,
-                        ).available
-                      }
-                      onClick={() =>
-                        runPilot(
-                          programOps.publish,
-                          { programId: planned.id, classId: classRecord.id },
-                          "Class published.",
-                        )
-                      }
-                    >
-                      Publish class
-                    </Button>
-                  )}
-                  {classRecord?.published && (
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        runPilot(
-                          programOps.setRegistration,
-                          { programId: planned.id, classId: classRecord.id, open: !classRecord.registrationOpen },
-                          classRecord!.registrationOpen ? "Registration closed." : "Registration opened.",
-                        )
-                      }
-                    >
-                      {classRecord.registrationOpen ? "Close registration" : "Open registration"}
-                    </Button>
-                  )}
-                  {classRecord?.published && (
-                    <Button
-                      variant="outline"
-                      disabled={!substituteChoices(classRecord.id).length}
-                      onClick={() =>
-                        setSubstitute({
-                          classId: classRecord.id,
-                          facultyId: substituteChoices(classRecord.id)[0]!.id,
-                        })
-                      }
-                    >
-                      Substitute instructor
-                    </Button>
-                  )}
-                  <ActionDialog
-                    open={substitute?.classId === classRecord?.id}
-                    title="Substitute instructor"
-                    description="The new lead instructor takes over teaching. Recorded attendance, completions and the change history are kept."
-                    confirmLabel="Substitute instructor"
-                    onClose={() => setSubstitute(null)}
-                    onConfirm={() => {
-                      if (substitute) update(substituteInstructor(state, substitute.classId, substitute.facultyId));
-                      setSubstitute(null);
-                    }}
-                  >
-                    <Field label="New lead instructor">
+                  <Notice>
+                    {classRecord
+                      ? classRecord.published
+                        ? classRecord.registrationOpen
+                          ? classFull
+                            ? "The published Class is full. Existing placements and instruction continue, but new registration is unavailable."
+                            : "The published Class appears in discovery and accepts direct registrations. Operating authorization remains separate."
+                          : "The published Class appears in discovery. Registration is closed; existing placements are retained."
+                        : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then explicitly open registration."
+                      : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
+                  </Notice>
+                </Stack>
+              ) : undefined
+            }
+            related={
+              <Inline>
+                {planned ? (
+                  <>
+                    {planned.classRecords.length > 0 && (
                       <Select
-                        value={substitute?.facultyId ?? ""}
-                        onChange={(event) => setSubstitute({ classId: classRecord!.id, facultyId: event.target.value })}
+                        aria-label="Class"
+                        value={classRecord?.id}
+                        onChange={(event) =>
+                          go(routes.programs.path + "?program=" + planned.id + "&class=" + event.target.value)
+                        }
                       >
-                        {classRecord &&
-                          substituteChoices(classRecord.id).map((row) => (
-                            <option key={row.id} value={row.id}>
-                              {row.name}
-                            </option>
-                          ))}
+                        {planned.classRecords.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.title}
+                          </option>
+                        ))}
                       </Select>
-                    </Field>
-                  </ActionDialog>
-                  {classRecord && planned.admission !== "Direct registration" && (
-                    <Notice tone="attention">
-                      This setup publishes direct-registration Classes only. Use the existing guardian or institutional
-                      admission journey for this Program profile.
-                    </Notice>
-                  )}
-                  <Button
-                    variant={classRecord && !classRecord.published ? "outline" : undefined}
-                    onClick={() =>
-                      go(
-                        "/catalog/setup?program=" +
-                          planned.id +
-                          (classRecord && classRecord.id !== planned.id ? "&class=" + classRecord.id : ""),
-                      )
-                    }
-                  >
-                    {classRecord ? "Edit class setup" : "Set up program and class"}
-                  </Button>
-                  {planned.classRecords.length > 0 && (
+                    )}
+                    {classRecord && !classRecord.published && (
+                      <Button
+                        disabled={
+                          !commandAvailability(
+                            programOps.publish,
+                            state,
+                            { programId: planned.id, classId: classRecord.id },
+                            undefined,
+                          ).available
+                        }
+                        onClick={() =>
+                          runPilot(
+                            programOps.publish,
+                            { programId: planned.id, classId: classRecord.id },
+                            "Class published.",
+                          )
+                        }
+                      >
+                        Publish class
+                      </Button>
+                    )}
+                    {classRecord?.published && (
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          runPilot(
+                            programOps.setRegistration,
+                            { programId: planned.id, classId: classRecord.id, open: !classRecord.registrationOpen },
+                            classRecord!.registrationOpen ? "Registration closed." : "Registration opened.",
+                          )
+                        }
+                      >
+                        {classRecord.registrationOpen ? "Close registration" : "Open registration"}
+                      </Button>
+                    )}
+                    {classRecord?.published && (
+                      <Button
+                        variant="outline"
+                        disabled={!substituteChoices(classRecord.id).length}
+                        onClick={() =>
+                          setSubstitute({
+                            classId: classRecord.id,
+                            facultyId: substituteChoices(classRecord.id)[0]!.id,
+                          })
+                        }
+                      >
+                        Substitute instructor
+                      </Button>
+                    )}
+                    <ActionDialog
+                      open={Boolean(classRecord && substitute?.classId === classRecord.id)}
+                      title="Substitute instructor"
+                      description="The new lead instructor takes over teaching. Recorded attendance, completions and the change history are kept."
+                      confirmLabel="Substitute instructor"
+                      onClose={() => setSubstitute(null)}
+                      onConfirm={() => {
+                        if (substitute) update(substituteInstructor(state, substitute.classId, substitute.facultyId));
+                        setSubstitute(null);
+                      }}
+                    >
+                      <Field label="New lead instructor">
+                        <Select
+                          value={substitute?.facultyId ?? ""}
+                          onChange={(event) =>
+                            setSubstitute({ classId: classRecord!.id, facultyId: event.target.value })
+                          }
+                        >
+                          {classRecord &&
+                            substituteChoices(classRecord.id).map((row) => (
+                              <option key={row.id} value={row.id}>
+                                {row.name}
+                              </option>
+                            ))}
+                        </Select>
+                      </Field>
+                    </ActionDialog>
+                    {classRecord && planned.admission !== "Direct registration" && (
+                      <Notice tone="attention">
+                        This setup publishes direct-registration Classes only. Use the existing guardian or
+                        institutional admission journey for this Program profile.
+                      </Notice>
+                    )}
+                    {classRecord?.published && planned.admission === "Direct registration" && (
+                      <Button
+                        variant="outline"
+                        disabled={
+                          !classRecord.registrationOpen ||
+                          classFull ||
+                          registrableLearners(state, planned.organizationId, classRecord.id).length === 0
+                        }
+                        onClick={() => {
+                          setRegistrationLearnerId("");
+                          setRegistrationClassId(classRecord.id);
+                        }}
+                      >
+                        Register learner
+                      </Button>
+                    )}
+                    <Button
+                      variant={classRecord && !classRecord.published ? "outline" : undefined}
+                      onClick={() =>
+                        go(
+                          "/catalog/setup?program=" +
+                            planned.id +
+                            (classRecord && classRecord.id !== planned.id ? "&class=" + classRecord.id : ""),
+                        )
+                      }
+                    >
+                      {classRecord ? "Edit class setup" : "Set up program and class"}
+                    </Button>
+                    {planned.classRecords.length > 0 && (
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          go(
+                            "/catalog/setup?program=" + planned.id + "&class=" + nextProgramClassId(state.programPlans),
+                          )
+                        }
+                      >
+                        Add cohort
+                      </Button>
+                    )}
                     <Button
                       variant="outline"
                       onClick={() =>
-                        go("/catalog/setup?program=" + planned.id + "&class=" + nextProgramClassId(state.programPlans))
+                        go(
+                          curriculumPath(classRecord?.courseId ?? "digital") +
+                            (planned.organizationId !== "community" ? "?organization=" + planned.organizationId : ""),
+                        )
                       }
                     >
-                      Add cohort
+                      Open curriculum
                     </Button>
-                  )}
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      go(
-                        curriculumPath(classRecord?.courseId ?? "digital") +
-                          (planned.organizationId !== "community" ? "?organization=" + planned.organizationId : ""),
-                      )
-                    }
-                  >
-                    Open curriculum
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button onClick={to("program")}>Open program profile</Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}
-                  >
-                    {state.deploymentPlan ? "Program delivery settings" : "Set up local program"}
-                  </Button>
-                </>
-              )}
-            </Inline>
-          }
-        />
+                  </>
+                ) : (
+                  <>
+                    <Button onClick={to("program")}>Open program profile</Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}
+                    >
+                      {state.deploymentPlan ? "Program delivery settings" : "Set up local program"}
+                    </Button>
+                  </>
+                )}
+              </Inline>
+            }
+          />
+          {learnerDialogs}
+        </>
       );
     }
     case "program":

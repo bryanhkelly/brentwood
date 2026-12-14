@@ -4,25 +4,25 @@ import {
   assessmentChangeBlocked,
   defineClassAssessment,
   recordClassScore,
-  classFull,
-  classWaitlist,
-  joinClassWaitlist,
-  leaveClassWaitlist,
-  promoteFromWaitlist,
-  substituteInstructor,
-  canInstruct,
   addClassSession,
   cancelClassSession,
   classSessions,
   scheduleChangeBlocked,
   classCompletionCredentials,
   classEvidenceFacts,
+  classFull,
   classRoster,
+  classWaitlist,
+  canInstruct,
   completionEligible,
+  joinClassWaitlist,
   learnerCompletion,
+  leaveClassWaitlist,
+  promoteFromWaitlist,
   recordClassAttendance,
   restoreClassInstruction,
   setClassCompletion,
+  substituteInstructor,
 } from "./class-instruction-state.ts";
 import { createOrganization, createSite } from "./institution-state.ts";
 import { restoreProgramPlan } from "./program-plan-state.ts";
@@ -30,6 +30,10 @@ import { inviteStaff, transitionStaff } from "./staff-state.ts";
 import { initialState, restoreState, type PilotState } from "./state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
 import { visibleCredentialRecords } from "./record-access.ts";
+import { executeCommand } from "./interaction-contract.ts";
+import { enrollmentOperations as enrollmentOps } from "./enrollment-operations.ts";
+import { createLearnerRecord } from "./learner-state.ts";
+import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
 
 function harborClass(
   id: string,
@@ -233,12 +237,109 @@ test("instructors add and cancel sessions; completion requires every remaining s
   assert.deepEqual(restoreState(JSON.stringify(cancelled)).classInstruction, cancelled.classInstruction);
 });
 
-test("full Classes reject registration, keep an ordered waitlist and promote on withdrawal", async () => {
-  const { executeCommand } = await import("./interaction-contract.ts");
-  const { enrollmentOperations } = await import("./enrollment-operations.ts");
-  const { referenceOfferings, programRegistrationCount } = await import("./reference-offerings.ts");
+test("UI-created learners use the same enrollment, instruction, recognition and persistence lifecycle", () => {
+  let state = setup();
+  const invalid = executeCommand(
+    createLearnerRecord,
+    state,
+    { organizationId: "org-1", draft: { name: "Amara Ellis", email: "invalid" } },
+    undefined,
+  );
+  assert.equal(invalid.status, "rejected");
+  for (const draft of [
+    { name: "Amara Ellis", email: "" },
+    { name: "Noah Bennett", email: "noah@example.org" },
+  ]) {
+    const result = executeCommand(createLearnerRecord, state, { organizationId: "org-1", draft }, undefined);
+    assert.equal(result.status, "applied");
+    state = result.state;
+  }
+  assert.deepEqual(
+    state.learnerDirectory.map((learner) => learner.id),
+    ["learner-1", "learner-2"],
+  );
+  assert.equal(
+    executeCommand(
+      createLearnerRecord,
+      state,
+      { organizationId: "org-1", draft: { name: "Amara Ellis", email: "" } },
+      undefined,
+    ).status,
+    "unchanged",
+  );
+  const communityLearner = executeCommand(
+    createLearnerRecord,
+    state,
+    { organizationId: "community", draft: { name: "Community Learner", email: "" } },
+    undefined,
+  ).state;
+  assert.equal(
+    executeCommand(
+      enrollmentOps.registerLearner,
+      communityLearner,
+      { classId: "program-1", learnerId: "learner-3" },
+      undefined,
+    ).status,
+    "rejected",
+    "organization-owned people cannot be injected into another organization's roster",
+  );
+  for (const learnerId of ["learner-1", "learner-2"]) {
+    const result = executeCommand(enrollmentOps.registerLearner, state, { classId: "program-1", learnerId }, undefined);
+    assert.equal(result.status, "applied");
+    state = result.state;
+  }
+  assert.equal(
+    executeCommand(enrollmentOps.registerLearner, state, { classId: "program-1", learnerId: "learner-1" }, undefined)
+      .status,
+    "unchanged",
+  );
+  assert.equal(programRegistrationCount(state, "program-1"), 4);
+  assert.equal(programRegistrationCount(state, "program-2"), 1);
+  assert.deepEqual(
+    classRoster(state, "program-1")
+      .filter((learner) => learner.id.startsWith("learner-"))
+      .map((learner) => learner.name),
+    ["Amara Ellis", "Noah Bennett"],
+  );
+  state = recordClassAttendance(state, "program-1", "session-1", "learner-1", "present", "staff-1");
+  state = recordClassAttendance(state, "program-1", "session-1", "learner-2", "absent", "staff-1");
+  assert.equal(completionEligible(state, "program-1", "learner-2"), false);
+  state = setClassCompletion(state, "program-1", "learner-1", true, "staff-1");
+  assert.equal(learnerCompletion(state, "program-1", "learner-1"), true);
+  assert.equal(learnerCompletion(state, "program-1", "learner-2"), false);
+  assert.equal(classCompletionCredentials(state, "learner-1")[0]?.title, "Money matters · Certificate of completion");
+  assert.equal(classCompletionCredentials(state, "learner-2").length, 0);
+
+  const restored = restoreState(JSON.stringify(state));
+  assert.deepEqual(restored.learnerDirectory, state.learnerDirectory);
+  assert.deepEqual(restored.personalLearning["learner-1"], { "program-1": [] });
+  assert.deepEqual(restored.classInstruction["program-1"], state.classInstruction["program-1"]);
+  assert.equal(classCompletionCredentials(restored, "learner-1").length, 1);
+
+  const full = {
+    ...state,
+    programPlans: state.programPlans.map((plan) =>
+      plan.id === "program-1"
+        ? {
+            ...plan,
+            classRecords: plan.classRecords.map((record) => ({
+              ...record,
+              deployment: { ...record.deployment, capacity: 4 },
+            })),
+          }
+        : plan,
+    ),
+  };
+  assert.equal(referenceOfferings(full).find((offering) => offering.id === "program-1")?.registrationOpen, false);
+  assert.equal(
+    executeCommand(enrollmentOps.registerLearner, full, { classId: "program-1", learnerId: "teaching" }, undefined)
+      .status,
+    "rejected",
+  );
+});
+
+test("full Classes reject registration, keep an ordered waitlist and promote on withdrawal", () => {
   const base = setup();
-  // program-2 seats one learner; Evelyn already holds it.
   const state = {
     ...base,
     programPlans: base.programPlans.map((plan) =>
@@ -255,7 +356,7 @@ test("full Classes reject registration, keep an ordered waitlist and promote on 
   };
   assert.equal(classFull(state, "program-2"), true);
   const rejected = executeCommand(
-    enrollmentOperations.registerDirect,
+    enrollmentOps.registerDirect,
     state.personalLearning.adult ?? {},
     { offeringId: "program-2" },
     { offerings: referenceOfferings(state), registeredCount: (id) => programRegistrationCount(state, id) },

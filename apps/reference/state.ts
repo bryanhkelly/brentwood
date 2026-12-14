@@ -1,6 +1,7 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
+import { restoreLearnerDirectory, type LearnerRecord } from "./learner-state.ts";
 import { sitePath } from "./routes.ts";
 import { restoreClassInstruction, type ClassInstructionState } from "./class-instruction-state.ts";
 import {
@@ -219,6 +220,7 @@ export type PilotState = {
   institutions: InstitutionRegistry;
   classInstruction: ClassInstructionState;
   staffInvitations: StaffInvitation[];
+  learnerDirectory: LearnerRecord[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
   classroom: ClassroomProjection;
@@ -369,6 +371,7 @@ export function initialState(): PilotState {
     institutions: initialInstitutions(),
     classInstruction: {},
     staffInvitations: [],
+    learnerDirectory: [],
     outreachPlans: [],
     outreachHandoff: null,
     classroom: initialClassroom,
@@ -489,6 +492,7 @@ export function restoreState(raw: string | null): PilotState {
       value.staffInvitations,
       institutions.sites.map((site) => site.id),
     );
+    const learnerDirectory = restoreLearnerDirectory(value.learnerDirectory, institutions);
     const programPlans = restoreProgramPlans(value.programPlans, programCourses).flatMap((planned) => {
       const organization = institutions.organizations.find(
         (item) => item.id === planned.organizationId && item.status === "active",
@@ -533,7 +537,11 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       availableOfferings,
     );
-    const personalLearning = restorePersonalLearning(value.personalLearning, availableOfferings);
+    const personalLearning = restorePersonalLearning(
+      value.personalLearning,
+      availableOfferings,
+      learnerDirectory.map((learner) => learner.id),
+    );
     for (const [id, status] of Object.entries(academicAdmissions)) {
       if (status === "approved" && !Object.hasOwn(ecosystem, id)) ecosystem[id] = [];
     }
@@ -599,6 +607,7 @@ export function restoreState(raw: string | null): PilotState {
       programPlans,
       institutions,
       staffInvitations,
+      learnerDirectory,
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),

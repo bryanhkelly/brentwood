@@ -20,6 +20,7 @@ import {
   classWaitlist,
   joinClassWaitlist,
   leaveClassWaitlist,
+  programClass,
   promoteFromWaitlist,
 } from "./class-instruction-state";
 import {
@@ -2132,23 +2133,33 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     function registerPersonal(profile?: ParticipantProfile) {
       if (!offering) return;
       if (!registered) {
-        const result = executeCommand(
-          enrollmentOperations.registerDirect,
-          personalPlacements,
-          { offeringId: offering.id },
-          { offerings: personalOfferings, registeredCount: (id) => programRegistrationCount(state, id) },
-        );
-        if (result.status !== "applied") return;
-        const placements = result.state;
-        const personalLearning = {
-          ...state.personalLearning,
-          [activeRole]: placements,
-        };
+        let nextState = state;
+        if (/^(program|class)-[1-9]\d*$/.test(offering.id)) {
+          const result = executeCommand(
+            enrollmentOperations.registerLearner,
+            state,
+            { classId: offering.id, learnerId: activeRole },
+            undefined,
+          );
+          if (result.status !== "applied") return;
+          nextState = result.state;
+        } else {
+          const result = executeCommand(
+            enrollmentOperations.registerDirect,
+            personalPlacements,
+            { offeringId: offering.id },
+            { offerings: personalOfferings, registeredCount: (id) => programRegistrationCount(state, id) },
+          );
+          if (result.status !== "applied") return;
+          nextState = {
+            ...state,
+            personalLearning: { ...state.personalLearning, [activeRole]: result.state },
+          };
+        }
         update({
-          ...state,
-          personalLearning,
+          ...nextState,
           participantIntelligence: profile
-            ? saveParticipantProfile(state.participantIntelligence, personalLearning, activeRole, profile)
+            ? saveParticipantProfile(state.participantIntelligence, nextState.personalLearning, activeRole, profile)
             : state.participantIntelligence,
         });
       }
@@ -2179,9 +2190,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         registrationAction={
           !personal && activeRole !== "dashboard" ? (
             <Notice>Registration is unavailable for this account.</Notice>
-          ) : personal && !registered && offering.registrationOpen === false ? (
-            <Notice>Registration is closed. Existing registrations are not affected.</Notice>
-          ) : personal && !registered && classFull(state, offering.id) ? (
+          ) : personal &&
+            !registered &&
+            classFull(state, offering.id) &&
+            programClass(state, offering.id)?.record.registrationOpen ? (
             classWaitlist(state, offering.id).includes(activeRole) ? (
               <Stack>
                 <Notice>
@@ -2199,6 +2211,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 <Button onClick={() => update(joinClassWaitlist(state, offering.id, activeRole))}>Join waitlist</Button>
               </Stack>
             )
+          ) : personal && !registered && offering.registrationOpen === false ? (
+            <Notice>Registration is closed. Existing registrations are not affected.</Notice>
           ) : personal && !registered ? (
             <LearningPreferenceRegistration
               key={activeRole + offering.id}

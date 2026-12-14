@@ -141,7 +141,7 @@ export function cancelClassSession(state: PilotState, classId: string, sessionId
 }
 
 export function classRoster(state: PilotState, classId: string) {
-  return classLearners.filter((learner) =>
+  return [...classLearners, ...state.learnerDirectory].filter((learner) =>
     learner.id === "dashboard"
       ? Object.hasOwn(state.ecosystem, classId)
       : Object.hasOwn(state.personalLearning[learner.id] ?? {}, classId),

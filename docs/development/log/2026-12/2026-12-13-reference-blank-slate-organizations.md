@@ -88,3 +88,31 @@ New `blank-slate-institution` browser journey, using the UI only:
 ### Remaining foundation work
 
 This slice does not generalize the seeded pilot's per-person attendance, assessment, completion, recognition or reporting records. Those operations, scoped permissions and their fresh-record browser lifecycles remain mandatory later slices. Independent acceptance and production authorization are not claimed.
+
+## Slice 3: UI-created learner lifecycles
+
+### Implemented and corrected
+
+- Organization People directories now create organization-owned learners through a shared **Add learner** workflow. Email is optional for assisted and non-digital participation; no account, invitation or invented contact address is created. Restoration validates identifiers, organization ownership and record shape.
+- Program administration registers any eligible learner in the owning organization into a selected Class. The operation validates organization ownership, publication, registration readiness, admission, capacity and replay safety. Seeded ecosystem learners and UI-created learners use the same placement, roster, attendance, completion, credential and persistence operations.
+- Discovery derives availability from current placements and closes registration at capacity. Program administration distinguishes **Published · Class full** from an operator-closed Class; existing placements and instruction continue. Public registration for created Classes uses the same capacity-checked operation.
+- SDK reconciliation records a genuine contract gap: no canonical operation creates an organization-scoped learner independently of staff invitation or enrollment, while `enrollInClass` requires an existing learner. The new contracts remain in the browser-local simulation layer and do not add an API client or service.
+
+### Actual browser proof
+
+The `blank-slate-institution` journey now adds Rosa Delgado without an email address and Sam Rivera with an email address through Cedar's People directory. Both persist after reload and Harbor staff remain absent. Staff register both into Cedar practical arts, whose capacity is `3 / 3` after Danielle's existing public registration. Registration then disables in administration; public discovery explains that the Class is full and offers Evelyn Brooks a waitlist instead of registration.
+
+Amina Okafor teaches her own Cedar Class, records Rosa present and Sam absent, and can confirm only Rosa's completion. The outcome survives reload. Cedar site reporting derives one published Class, three enrolled learners, `1 of 2 recorded attended`, and one completion from those operations. Harbor's independent capacities and subsequent multi-cohort lifecycle remain unchanged.
+
+Desktop and mobile evidence was inspected at `artifacts/reference-application/blank-slate-learners-desktop.png` and `blank-slate-learners-mobile.png`. Both use the canonical People composition without consumer styling overrides or horizontal overflow.
+
+### Integrated verification for this slice
+
+Upstream Class waitlists, instructor substitution and instructor-scored assessment were integrated before this evidence run. Full Classes offer a waitlist only while operator-controlled registration remains open; withdrawals promote the first eligible learner. Substitution addresses the selected Class across every cohort and preserves attendance, completions and visible instructor-change history. Assessment definitions and scores remain Class-scoped and contribute to completion and recognition. General Program creation now requires an explicit owning organization instead of silently assigning records to the seeded community organization.
+
+- `npm run reference:test`: 230/230 passed.
+- `npm run reference:build`: passed, 2,459 modules transformed. The existing bundle-size warning remains within the authorized performance deferral.
+- `npm run reference:design`: 0 direct violations; 0 inherited fixture findings.
+- `BRENTWOOD_REFERENCE_JOURNEYS=blank-slate-institution,administration-routes,community-education-connected-operations,community-education-fresh-records,community-education-exceptional-states node apps/reference/browser-test.mjs`: all five passed against the integrated production build.
+
+The seeded pilot's remaining singleton and fixture-specific records, scoped permissions, broader regression and exact-revision documentation remain open. Independent acceptance and production authorization are not claimed.

@@ -1,6 +1,8 @@
 import { precondition, type CommandContract, type RegisteredContract } from "./interaction-contract.ts";
 import { demoOfferings, type DemoOffering, type EcosystemState } from "./ecosystem-state.ts";
 import { siteProjection, type PilotState } from "./state.ts";
+import { classLearners, programClass } from "./class-instruction-state.ts";
+import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
 
 /**
  * Enrollment: direct registration, the pilot applicant's seat hold, waitlist and placement,
@@ -235,6 +237,52 @@ const registerDirect: CommandContract<
   apply: (placements, { offeringId }) => ({ ...placements, [offeringId]: [] }),
 };
 
+type RegisterLearnerInput = { classId: string; learnerId: string };
+
+/** One capacity-checked registration command for seeded and UI-created people in configured Program Classes. */
+const registerLearner: PilotCommand<RegisterLearnerInput> = {
+  id: "program-class.register-learner",
+  kind: "command",
+  summary: "Register a known learner in an open direct-registration Program Class with an available seat.",
+  roles: ["learner", "registrar", "site-administrator"],
+  sdk: { status: "mapped", operationId: "enrollInClass", method: "POST", path: "/api/v1/class-enrollments" },
+  effects: ["registration", "registrar", "learner", "facilitation", "calendar", "intelligence"],
+  satisfied: (state, { classId, learnerId }) =>
+    learnerId === "dashboard"
+      ? Object.hasOwn(state.ecosystem, classId)
+        ? "Registration is already confirmed for this Class."
+        : null
+      : Object.hasOwn(state.personalLearning[learnerId] ?? {}, classId)
+        ? "Registration is already confirmed for this Class."
+        : null,
+  validate: (state, { classId, learnerId }) => {
+    const found = programClass(state, classId);
+    const learner = [...classLearners, ...state.learnerDirectory].find((record) => record.id === learnerId);
+    if (!found || !learner) return precondition("This Class or learner is not available.");
+    if ("organizationId" in learner && learner.organizationId !== found.planned.organizationId)
+      return precondition(
+        "This learner belongs to a different organization. Use the learner's public registration journey.",
+      );
+    if (found.planned.admission !== "Direct registration")
+      return precondition("This Class uses an admission or guardian journey.");
+    if (programRegistrationCount(state, classId) >= found.record.deployment.capacity)
+      return precondition("The Class is full. Registration is closed until a seat becomes available.");
+    const offering = referenceOfferings(state).find((record) => record.id === classId);
+    if (!offering?.registrationOpen) return precondition("Registration is closed for this Class.");
+    return null;
+  },
+  apply: (state, { classId, learnerId }) =>
+    learnerId === "dashboard"
+      ? { ...state, ecosystem: { ...state.ecosystem, [classId]: [] } }
+      : {
+          ...state,
+          personalLearning: {
+            ...state.personalLearning,
+            [learnerId]: { ...state.personalLearning[learnerId], [classId]: [] },
+          },
+        },
+};
+
 export const enrollmentOperations = {
   registerApplicant,
   holdSeat,
@@ -246,6 +294,7 @@ export const enrollmentOperations = {
   recordGuardianConsent,
   approvePlacement,
   registerDirect,
+  registerLearner,
 } as const;
 
 export const enrollmentContracts: readonly RegisteredContract[] = Object.values(
