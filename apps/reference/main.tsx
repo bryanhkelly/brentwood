@@ -200,6 +200,7 @@ import {
   toggleSavedLearning,
   updateInstitutionFollow,
   sendLearningShare,
+  learningSharePeople,
   receivedLearningShares,
   publicLearningPath,
   publicInstitutionHref,
@@ -917,15 +918,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const activeRole = routePersona(route) ?? persona;
-  /** Routes whose records are still keyed to seeded workspaces rather than to a created learner. */
-  const learnerUnavailable = new Set<string>([
-    "calendar",
-    "event",
-    "messages",
-    "events",
-    "communityEvents",
-    "communityEvent",
-  ]);
   /** The staff member acting in the instructor workspace; the seeded instructor when none is selected. */
   const actingInstructor =
     activeRole === "teaching" && actingStaff && state.staffInvitations.some((item) => item.id === actingStaff)
@@ -1133,9 +1125,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   // An acting staff member works only in their own teaching home and Classes.
   const primary = actingInstructor
     ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }]
-    : learnerRecord
-      ? primaryNavigation(activeRole).filter((entry) => !learnerUnavailable.has(resolveRoute(entry.path).kind))
-      : primaryNavigation(activeRole);
+    : primaryNavigation(activeRole);
   const destinations = [
     navEntries[0]!,
     routes.scopedReporting,
@@ -1751,27 +1741,30 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       ...state,
       savedLearning: toggleSavedLearning(state.savedLearning ?? {}, activeRole, id, personalOfferings),
     });
-  // In-app recommendations address seeded learner workspaces; created learners share by public link only.
-  const internalShare = learnerRecord
-    ? undefined
-    : {
-        sender: activeRole,
-        onSend: (id: string, recipient: string) => {
-          const previous = state.learningShares ?? [];
-          const next = sendLearningShare(
-            previous,
-            activeRole,
-            recipient,
-            id,
-            "learning-share-" + crypto.randomUUID(),
-            new Date().toISOString(),
-            personalOfferings,
-          );
-          if (next.length === previous.length) return false;
-          update({ ...state, learningShares: next });
-          return true;
-        },
-      };
+  /** In-app recommendations are sent as this workspace to seeded learners or created learners. */
+  const shareRecipients = [
+    ...learningSharePeople,
+    ...state.learnerAccounts.map((row) => ({ id: row.id, label: row.name })),
+  ];
+  const internalShare = {
+    sender: dataKey,
+    recipients: shareRecipients,
+    onSend: (id: string, recipient: string) => {
+      const previous = state.learningShares ?? [];
+      const next = sendLearningShare(
+        previous,
+        dataKey,
+        recipient,
+        id,
+        "learning-share-" + crypto.randomUUID(),
+        new Date().toISOString(),
+        personalOfferings,
+      );
+      if (next.length === previous.length) return false;
+      update({ ...state, learningShares: next });
+      return true;
+    },
+  };
   const discoveryProps = {
     registrationAllowed: ["adult", "olderAdult", "teaching", "dashboard"].includes(activeRole),
     placements: personalPlacements,
@@ -1876,18 +1869,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   }
   let page: ReactNode;
-  if (learnerRecord && learnerUnavailable.has(route.kind)) {
-    // These features are still keyed to seeded workspaces; a created learner must not see another learner's data.
-    page = (
-      <PageFrame width="reading">
-        <PageHeader title="Not available yet" />
-        <Notice>
-          This part of the workspace is not yet available for your account. Your classes, discovery, credentials and
-          settings are available from Home.
-        </Notice>
-      </PageFrame>
-    );
-  } else if (route.kind === "virtualMeeting") {
+  if (route.kind === "virtualMeeting") {
     const host = activeRole === "teaching";
     page =
       host || activeRole === "dashboard" ? (
@@ -2607,9 +2589,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 />
                 {["adult", "olderAdult", "teaching"].includes(activeRole) && (
                   <CommunityDiscovery
-                    // Community event registration is keyed to seeded workspaces; created learners see none yet.
-                    events={learnerRecord ? [] : state.communityEvents}
-                    persona={activeRole}
+                    events={state.communityEvents}
+                    persona={dataKey}
                     profile={learningPreferences}
                     date="2026-12-06"
                   />
@@ -3653,7 +3634,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         publicOnly={route.kind === "publicEvent"}
         scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined}
         state={state}
-        persona={activeRole}
+        persona={dataKey}
         update={update}
         go={navigate}
       />

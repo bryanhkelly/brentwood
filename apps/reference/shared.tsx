@@ -278,8 +278,8 @@ export function SharedExperience({
     write: (id, fields) => update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, id, fields) }),
     retry: () => update(state),
   };
-  const replyKey = persona + ":message-reply:" + selected;
-  const composeKey = persona + ":message-compose:" + threadKind;
+  const replyKey = workspace + ":message-reply:" + selected;
+  const composeKey = workspace + ":message-compose:" + threadKind;
   const draft = { subject: "", body: drafts.values[replyKey]?.body ?? "" };
   const newDraft = {
     subject: drafts.values[composeKey]?.subject ?? "",
@@ -994,7 +994,7 @@ export function SharedExperience({
     return (
       <ReferenceCalendar
         key={persona}
-        persona={persona}
+        persona={workspace}
         state={state}
         update={update}
         go={go}
@@ -1008,7 +1008,7 @@ export function SharedExperience({
     <CalendarRecordExperience
       key={eventId ?? "m3"}
       id={eventId ?? "m3"}
-      persona={persona}
+      persona={workspace}
       state={state}
       scope={calendarScope}
     />

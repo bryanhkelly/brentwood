@@ -1,23 +1,24 @@
-import { personas, type Persona } from "./persona.ts";
+import { personas, type Workspace } from "./persona.ts";
 
 export type CalendarResponse = "accepted" | "tentative" | "declined";
 
 export type PersonalCalendarEvent = {
   id: string;
-  owner: Persona;
+  /** A persona workspace or a created learner. */
+  owner: Workspace;
   title: string;
   description: string;
   date: string;
   start: string;
   end: string;
-  invitees: Persona[];
+  invitees: Workspace[];
   cancelled: boolean;
   allDay?: boolean;
   through?: string;
   repeat?: "daily" | "weekly";
   count?: number;
   excludedDates?: string[];
-  responses?: Partial<Record<Persona, CalendarResponse>>;
+  responses?: Partial<Record<Workspace, CalendarResponse>>;
 };
 
 export function validCalendarDate(value: string) {
@@ -26,15 +27,17 @@ export function validCalendarDate(value: string) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function restoreCalendarEvents(raw: unknown): PersonalCalendarEvent[] {
+/** `learnerIds` are the created learners that exist; their events and invitations are kept. */
+export function restoreCalendarEvents(raw: unknown, learnerIds: readonly string[] = []): PersonalCalendarEvent[] {
   if (!Array.isArray(raw)) return [];
+  const owners: readonly Workspace[] = [...personas, ...(learnerIds as Workspace[])];
   const result: PersonalCalendarEvent[] = [];
   for (const item of raw) {
     if (!item || typeof item !== "object") continue;
     if (
       typeof item.id !== "string" ||
       result.some((event) => event.id === item.id) ||
-      !personas.includes(item.owner) ||
+      !owners.includes(item.owner) ||
       typeof item.title !== "string" ||
       !item.title.trim() ||
       typeof item.date !== "string" ||
@@ -57,10 +60,10 @@ export function restoreCalendarEvents(raw: unknown): PersonalCalendarEvent[] {
       dayDistance(item.date, item.through) <= 30
         ? item.through
         : undefined;
-    const invitees = personas.filter(
+    const invitees = owners.filter(
       (persona) => Array.isArray(item.invitees) && item.invitees.includes(persona) && persona !== item.owner,
     );
-    const responses: Partial<Record<Persona, CalendarResponse>> = {};
+    const responses: Partial<Record<Workspace, CalendarResponse>> = {};
     for (const persona of invitees) {
       const response = item.responses?.[persona];
       if (response === "accepted" || response === "tentative" || response === "declined") responses[persona] = response;
@@ -93,7 +96,7 @@ export function restoreCalendarEvents(raw: unknown): PersonalCalendarEvent[] {
   return result;
 }
 
-export function visiblePersonalEvents(events: readonly PersonalCalendarEvent[], persona: Persona) {
+export function visiblePersonalEvents(events: readonly PersonalCalendarEvent[], persona: Workspace) {
   return events.filter((event) => event.owner === persona || event.invitees.includes(persona));
 }
 
@@ -121,7 +124,7 @@ export function calendarOccurrences(event: PersonalCalendarEvent) {
   }).flat();
 }
 
-export function respondToCalendarEvent(event: PersonalCalendarEvent, persona: Persona, response: CalendarResponse) {
+export function respondToCalendarEvent(event: PersonalCalendarEvent, persona: Workspace, response: CalendarResponse) {
   if (event.cancelled || !event.invitees.includes(persona)) return event;
   return { ...event, responses: { ...event.responses, [persona]: response } };
 }

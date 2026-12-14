@@ -1,6 +1,6 @@
 import { attendanceCells } from "./class-instruction-state.ts";
 import type { NotificationItem } from "@becomuna/brentwood";
-import { isLearnerRecordId, workspacePersona, type Persona, type Workspace } from "./persona.ts";
+import { workspacePersona, type Persona, type Workspace } from "./persona.ts";
 import { instructorFor, type PilotState } from "./state.ts";
 import { calendarPath, communityEventPath, personRecordPath, routes } from "./routes.ts";
 import { canViewEvent } from "./event-state.ts";
@@ -190,14 +190,7 @@ export function notificationItems(
         });
     }
     for (const event of state.calendarEvents ?? []) {
-      // Personal calendar invitations address seeded workspaces; created learners have none yet.
-      if (
-        isLearnerRecordId(persona) ||
-        !event.invitees.includes(persona) ||
-        event.cancelled ||
-        event.responses?.[persona]
-      )
-        continue;
+      if (!event.invitees.includes(persona) || event.cancelled || event.responses?.[persona]) continue;
       rows.push({
         ...item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)),
         context: "Personal calendar",
@@ -208,7 +201,11 @@ export function notificationItems(
   if (values["Direct messages:In-app"] !== "off") {
     for (const share of receivedLearningShares(state.learningShares ?? [], persona)) {
       const offering = publicLearningOffering(share.offeringId, offerings);
-      const sender = learningSharePeople.find((person) => person.id === share.sender);
+      const sender =
+        learningSharePeople.find((person) => person.id === share.sender) ??
+        state.learnerAccounts
+          .filter((row) => row.id === share.sender)
+          .map((row) => ({ id: row.id, label: row.name }))[0];
       if (offering && sender) {
         const provider = institutionAttribution(offering.organization);
         rows.push({

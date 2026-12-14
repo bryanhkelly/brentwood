@@ -550,9 +550,15 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
       networkDistribution,
-      calendarEvents: restoreCalendarEvents(value.calendarEvents),
+      calendarEvents: restoreCalendarEvents(
+        value.calendarEvents,
+        learnerAccounts.map((row) => row.id),
+      ),
       conferences: restoreConferences(value.conferences),
-      communityEvents: restoreEvents(value.communityEvents),
+      communityEvents: restoreEvents(
+        value.communityEvents,
+        learnerAccounts.map((row) => row.id),
+      ),
       commerce: restoreCommerce(value.commerce),
       engagement: restoreEngagement(value.engagement),
       grantRegistry: restoreRegistry(value.grantRegistry),

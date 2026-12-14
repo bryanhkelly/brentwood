@@ -2,6 +2,15 @@
 // Each has its own placements and Class records keyed by its id; no email is sent and no credential is issued.
 
 export type LearnerAccount = { id: string; name: string; email: string };
+
+/** Display name for a workspace: a created learner's own name, otherwise the persona's label. */
+export function workspaceName<Labels extends Record<string, string>>(
+  accounts: readonly LearnerAccount[],
+  workspace: string,
+  labels: Labels,
+) {
+  return accounts.find((row) => row.id === workspace)?.name ?? labels[workspace] ?? "Learner";
+}
 export type LearnerAccountDraft = { firstName: string; lastName: string; email: string };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

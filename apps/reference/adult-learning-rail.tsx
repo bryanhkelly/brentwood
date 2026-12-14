@@ -5,7 +5,7 @@ import { assignmentStatus } from "./assignment-state";
 import { LearningActions, type InternalLearningShare } from "./learning-discovery";
 import { discoverCommunityEvents } from "./community-discovery";
 import { learningRecommendationReason, personalLearningRecommendations, publicLearningPath } from "./ecosystem-state";
-import { isLearnerRecordId, type Workspace } from "./persona";
+import type { Workspace } from "./persona";
 import { offeringProfileBrand } from "./profile-brand";
 import {
   accountSectionPath,
@@ -129,10 +129,7 @@ export function AdultLearningRail({
         />
       ),
     }));
-  // Community event registrations are keyed to seeded workspaces; created learners see none yet.
-  const events = (
-    isLearnerRecordId(persona) ? [] : discoverCommunityEvents(state.communityEvents, persona, referenceDate, profile)
-  )
+  const events = discoverCommunityEvents(state.communityEvents, persona, referenceDate, profile)
     .slice(0, 1)
     .map(({ event, reason }) => ({
       id: event.id,

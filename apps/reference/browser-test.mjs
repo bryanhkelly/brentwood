@@ -946,8 +946,7 @@ try {
         await page.getByRole("heading", { name: /, Riley\.$/, level: 1 }).waitFor();
         await page.reload();
         await page.getByRole("heading", { name: /, Riley\.$/, level: 1 }).waitFor();
-        // The new account is its own learner record: none of the seeded adult learner's records appear, and
-        // features still keyed to seeded workspaces are unavailable rather than shared.
+        // The new account is its own learner record: none of the seeded adult learner's records appear.
         await page
           .getByRole("button", { name: /^Switch workspace:/ })
           .getByText("Riley Morgan")
@@ -967,7 +966,7 @@ try {
         assert.equal(await page.getByText("Community Wellness Pathway").count(), 0, "another learner's program");
         assert.equal(await page.getByText("Budgeting and saving").count(), 0, "another learner's badge");
         await page.goto(origin + "/#/calendar");
-        await page.getByRole("heading", { name: "Not available yet", level: 1 }).waitFor();
+        await page.getByRole("heading", { name: "Calendar", level: 1 }).waitFor();
         // The new learner registers for a Class themselves; it is theirs alone.
         await page.goto(origin + "/#/community/classes/demo-ira-rollovers");
         await page.getByRole("button", { name: "Continue to registration", exact: true }).click();
@@ -985,6 +984,56 @@ try {
         await page.getByLabel("Access code").fill("000000");
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
         await page.getByRole("heading", { name: /, Riley\.$/, level: 1 }).waitFor();
+        await signOut();
+
+        // Two created learners: their own calendar, invitations, community event registrations and
+        // recommendations, addressed to each other and isolated from the seeded learners.
+        await page.getByRole("button", { name: "Create a personal account", exact: true }).click();
+        await page.getByLabel(/First name/).fill("Avery");
+        await page.getByLabel(/Last name/).fill("Lee");
+        await page.getByRole("textbox", { name: "Email address" }).fill("avery@example.test");
+        await page.getByRole("checkbox", { name: /I am at least 18/ }).check();
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("button", { name: "Sign in securely", exact: true }).click();
+        await page.getByRole("heading", { name: /, Avery\.$/, level: 1 }).waitFor();
+        await signOut();
+        const signInLearner = async (email, name) => {
+          await page.getByRole("textbox", { name: "Email address" }).fill(email);
+          await page.getByLabel("Access code").fill("000000");
+          await page.getByRole("button", { name: "Sign in", exact: true }).click();
+          await page.getByRole("heading", { name: new RegExp(", " + name + "\\.$"), level: 1 }).waitFor();
+        };
+        await signInLearner("riley@example.test", "Riley");
+        await page.goto(origin + "/#/calendar");
+        await page.getByRole("button", { name: "Create event", exact: true }).click();
+        const createEvent = page.getByRole("dialog", { name: "Create event" });
+        await createEvent.getByLabel(/^Title/).fill("Budget study session");
+        await createEvent.getByRole("button", { name: "Avery Lee", exact: true }).click();
+        await createEvent.getByRole("button", { name: "Save event", exact: true }).click();
+        await page.reload();
+        await page.getByText("Budget study session").first().waitFor();
+        await page.goto(origin + "/#/events/site-1");
+        await page.getByRole("button", { name: "Register", exact: true }).click();
+        await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/community/classes/demo-social-security");
+        await page.getByRole("button", { name: "Share class", exact: true }).click();
+        const shareToAvery = page.getByRole("dialog", { name: "Share class", exact: true });
+        await shareToAvery
+          .getByRole("combobox", { name: "Recommend to another learner" })
+          .selectOption({ label: "Avery Lee" });
+        await shareToAvery.getByRole("button", { name: "Send recommendation", exact: true }).click();
+        await shareToAvery
+          .getByText("Recommendation added to the recipient’s notifications.", { exact: true })
+          .waitFor();
+        await page.getByRole("button", { name: "Close Share class", exact: true }).click();
+        await signOut();
+        await signInLearner("avery@example.test", "Avery");
+        await page.goto(origin + "/#/notifications");
+        await page.getByText("Riley Morgan · Making Sense of Social Security", { exact: true }).first().waitFor();
+        await page.getByText("Budget study session", { exact: true }).first().waitFor();
+        // Riley's event registration is Riley's: Avery can still register.
+        await page.goto(origin + "/#/events/site-1");
+        await page.getByRole("button", { name: "Register", exact: true }).waitFor();
         await signOut();
         await page.getByRole("textbox", { name: "Email address" }).fill("visitor@example.test");
         await page.getByRole("button", { name: "Email me an access link", exact: true }).click();

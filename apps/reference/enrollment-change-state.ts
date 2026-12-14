@@ -69,7 +69,7 @@ export function restorePersonalEnrollmentHistory(
   const known = new Map(offerings.map((offering) => [offering.id, offering]));
   const restored: PersonalEnrollmentHistory = {};
   for (const [owner, entries] of Object.entries(raw)) {
-    if (!/^[a-zA-Z]{1,40}$/.test(owner) || !Array.isArray(entries)) continue;
+    if (!/^([a-zA-Z]{1,40}|learner-[1-9]\d*)$/.test(owner) || !Array.isArray(entries)) continue;
     const valid = entries.slice(0, 100).flatMap((entry): PersonalEnrollmentChange[] => {
       if (!entry || typeof entry !== "object") return [];
       const value = entry as Partial<PersonalEnrollmentChange>;
