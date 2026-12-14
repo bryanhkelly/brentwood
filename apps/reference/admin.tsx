@@ -93,14 +93,20 @@ import {
   createSite,
   findOrganization,
   findSite,
+  organizationEditable,
   organizationErrors,
   organizationKinds,
+  setOrganizationStatus,
   setSiteStatus,
+  siteEditable,
   siteErrors,
   siteKinds,
   siteTimezones,
+  updateOrganization,
+  updateSite,
   type OrganizationDraft,
   type SiteDraft,
+  type SiteEdit,
 } from "./institution-state";
 import {
   classRoster,
@@ -201,6 +207,9 @@ export function AdminExperience({
   );
   const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
   const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
+  const [organizationEdit, setOrganizationEdit] = useState<{ id: string; draft: OrganizationDraft } | null>(null);
+  const [archiveOrganizationId, setArchiveOrganizationId] = useState<string | null>(null);
+  const [siteEdit, setSiteEdit] = useState<{ id: string; draft: SiteEdit } | null>(null);
   const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
   const [facilitatorChoice, setFacilitatorChoice] = useState<string | null>(null);
   const [assist, setAssist] = useState<{
@@ -250,6 +259,20 @@ export function AdminExperience({
   const siteFieldErrors = siteDraft ? siteErrors(registry, siteDraft) : {};
   const siteCheck = useFormValidation(
     siteFieldErrors.name ? [{ id: "site-name", label: "Site name", message: siteFieldErrors.name }] : [],
+  );
+  const organizationEditErrors = organizationEdit
+    ? organizationErrors(registry, organizationEdit.draft, organizationEdit.id)
+    : {};
+  const organizationEditCheck = useFormValidation(
+    organizationEditErrors.name
+      ? [{ id: "organization-edit-name", label: "Organization name", message: organizationEditErrors.name }]
+      : [],
+  );
+  const editedSite = siteEdit ? findSite(registry, siteEdit.id) : undefined;
+  const siteEditErrors =
+    siteEdit && editedSite ? siteErrors(registry, { ...editedSite, ...siteEdit.draft }, siteEdit.id) : {};
+  const siteEditCheck = useFormValidation(
+    siteEditErrors.name ? [{ id: "site-edit-name", label: "Site name", message: siteEditErrors.name }] : [],
   );
   /** A site with open staff access or a published Class keeps operating; it cannot be archived. */
   const siteInUse = (id: string) =>
@@ -384,6 +407,112 @@ export function AdminExperience({
               >
                 {siteTimezones.map((zone) => (
                   <option key={zone}>{zone}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={organizationEdit !== null}
+        title="Edit organization"
+        description="Correct this organization's name and type. Its sites, staff, Classes and history are unchanged."
+        confirmLabel="Save organization"
+        onClose={() => setOrganizationEdit(null)}
+        onConfirm={() => {
+          if (!organizationEdit || !organizationEditCheck.check()) return;
+          update({ ...state, institutions: updateOrganization(registry, organizationEdit.id, organizationEdit.draft) });
+          setOrganizationEdit(null);
+        }}
+      >
+        {organizationEdit && (
+          <Stack>
+            <Field
+              label="Organization name"
+              description="Required."
+              error={organizationEditCheck.error("organization-edit-name")}
+            >
+              <Input
+                id="organization-edit-name"
+                value={organizationEdit.draft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) =>
+                  setOrganizationEdit({
+                    ...organizationEdit,
+                    draft: { ...organizationEdit.draft, name: event.target.value },
+                  })
+                }
+              />
+            </Field>
+            <Field label="Organization type">
+              <Select
+                value={organizationEdit.draft.kind}
+                onChange={(event) =>
+                  setOrganizationEdit({
+                    ...organizationEdit,
+                    draft: { ...organizationEdit.draft, kind: event.target.value },
+                  })
+                }
+              >
+                {organizationKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={archiveOrganizationId !== null}
+        destructive
+        title="Archive organization"
+        description={
+          (findOrganization(registry, archiveOrganizationId ?? "")?.name ?? "This organization") +
+          " will no longer add sites or reopen them. Its records and history are kept, and it can be reopened."
+        }
+        confirmLabel="Archive organization"
+        onClose={() => setArchiveOrganizationId(null)}
+        onConfirm={() => {
+          if (archiveOrganizationId)
+            update({ ...state, institutions: setOrganizationStatus(registry, archiveOrganizationId, "archived") });
+          setArchiveOrganizationId(null);
+        }}
+      />
+      <ActionDialog
+        open={siteEdit !== null}
+        title="Edit site"
+        description="Correct this site's name and type. Its time zone, staff, Classes and history are unchanged."
+        confirmLabel="Save site"
+        onClose={() => setSiteEdit(null)}
+        onConfirm={() => {
+          if (!siteEdit || !siteEditCheck.check()) return;
+          update({ ...state, institutions: updateSite(registry, siteEdit.id, siteEdit.draft) });
+          setSiteEdit(null);
+        }}
+      >
+        {siteEdit && (
+          <Stack>
+            <Field label="Site name" description="Required." error={siteEditCheck.error("site-edit-name")}>
+              <Input
+                id="site-edit-name"
+                value={siteEdit.draft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) =>
+                  setSiteEdit({ ...siteEdit, draft: { ...siteEdit.draft, name: event.target.value } })
+                }
+              />
+            </Field>
+            <Field label="Site type">
+              <Select
+                value={siteEdit.draft.kind}
+                onChange={(event) =>
+                  setSiteEdit({ ...siteEdit, draft: { ...siteEdit.draft, kind: event.target.value } })
+                }
+              >
+                {siteKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
                 ))}
               </Select>
             </Field>
@@ -1184,7 +1313,7 @@ export function AdminExperience({
                 name: item.id === "community" ? organization : item.name,
                 legalName: item.id === "community" ? organization : item.name,
                 imageSrc: institutionProfileBrand(item.id).imageSrc ?? exampleOrganizationMark,
-                status: active,
+                status: item.status === "archived" ? { label: "Archived", tone: "neutral" as const } : active,
                 openAllowed: true,
               })),
             ),
@@ -1209,10 +1338,20 @@ export function AdminExperience({
                         name: created.name,
                         imageSrc: exampleOrganizationMark,
                         subtitle: created.kind,
-                        status: active,
+                        status: created.status === "archived" ? { label: "Archived", tone: "neutral" } : active,
                         facts: [
                           { label: "Organization type", value: created.kind },
                           { label: "Active sites", value: String(activeSites(registry, created.id).length) },
+                          ...(created.status === "archived"
+                            ? [{ label: "Archive", value: "New sites and reopening are closed. History is kept." }]
+                            : activeSites(registry, created.id).length
+                              ? [
+                                  {
+                                    label: "Archive",
+                                    value: "Archive each active site before archiving the organization.",
+                                  },
+                                ]
+                              : []),
                           ...classEvidenceFacts(
                             state,
                             new Set(
@@ -1228,9 +1367,41 @@ export function AdminExperience({
               breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
               actions={
                 created && (
-                  <Button asChild variant="outline">
-                    <Link href={"#" + organizationPath(created.id) + "/people"}>People directory</Link>
-                  </Button>
+                  <Inline>
+                    {organizationEditable(created.id) && created.status === "active" && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          organizationEditCheck.reset();
+                          setOrganizationEdit({ id: created.id, draft: { name: created.name, kind: created.kind } });
+                        }}
+                      >
+                        Edit organization
+                      </Button>
+                    )}
+                    {organizationEditable(created.id) &&
+                      (created.status === "archived" ? (
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            update({ ...state, institutions: setOrganizationStatus(registry, created.id, "active") })
+                          }
+                        >
+                          Reopen organization
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          disabled={activeSites(registry, created.id).length > 0}
+                          onClick={() => setArchiveOrganizationId(created.id)}
+                        >
+                          Archive organization
+                        </Button>
+                      ))}
+                    <Button asChild variant="outline">
+                      <Link href={"#" + organizationPath(created.id) + "/people"}>People directory</Link>
+                    </Button>
+                  </Inline>
                 )
               }
             />
@@ -1610,6 +1781,17 @@ export function AdminExperience({
                   ) : (
                     <Button variant="outline" disabled={inUse} onClick={() => setArchiveSiteId(recordId)}>
                       Archive site
+                    </Button>
+                  )}
+                  {!archived && siteEditable(recordId) && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        siteEditCheck.reset();
+                        setSiteEdit({ id: recordId, draft: { name: siteRecord.name, kind: siteRecord.kind } });
+                      }}
+                    >
+                      Edit site
                     </Button>
                   )}
                   {!archived && (

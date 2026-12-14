@@ -7,8 +7,11 @@ import {
   initialRegistry,
   organizationErrors,
   restoreInstitutions,
+  setOrganizationStatus,
   setSiteStatus,
   siteErrors,
+  updateOrganization,
+  updateSite,
 } from "./institution-state.ts";
 
 const org = { name: "Harbor Learning Collective", kind: "Nonprofit learning organization" };
@@ -91,4 +94,79 @@ test("restore drops malformed, orphaned and out-of-sequence records", () => {
     ["center", "east-bay", "site-1"],
   );
   assert.deepEqual(restoreInstitutions(null), initialRegistry());
+});
+
+test("organizations are corrected and archived only when their sites are closed", () => {
+  const seed = initialRegistry();
+  const two = createOrganization(createOrganization(seed, org), { name: "Ridge Academy", kind: "School or academy" });
+  const withSite = createSite(two, site("org-1", "Harbor Main"));
+  assert.equal(
+    organizationErrors(withSite, { ...org, name: "ridge academy" }, "org-1").name,
+    "An organization with this name already exists.",
+  );
+  assert.deepEqual(organizationErrors(withSite, org, "org-1"), {}, "an organization keeps its own name");
+  assert.equal(updateOrganization(withSite, "org-1", { ...org, name: "Ridge Academy" }), withSite);
+  assert.equal(updateOrganization(withSite, "org-1", { ...org, name: "" }), withSite);
+  assert.equal(updateOrganization(withSite, "community", { ...org, name: "Renamed" }), withSite, "seeded stays");
+  const renamed = updateOrganization(withSite, "org-1", {
+    name: " Harbor Learning Cooperative ",
+    kind: "School or academy",
+  });
+  assert.deepEqual(
+    renamed.organizations.find((row) => row.id === "org-1"),
+    {
+      id: "org-1",
+      name: "Harbor Learning Cooperative",
+      kind: "School or academy",
+      status: "active",
+    },
+  );
+  assert.equal(renamed.organizations.find((row) => row.id === "org-2")?.name, "Ridge Academy", "others unchanged");
+
+  assert.equal(setOrganizationStatus(renamed, "org-1", "archived"), renamed, "an active site blocks archive");
+  const closed = setSiteStatus(renamed, "site-1", "archived");
+  const archived = setOrganizationStatus(closed, "org-1", "archived");
+  assert.equal(archived.organizations.find((row) => row.id === "org-1")?.status, "archived");
+  assert.equal(setSiteStatus(archived, "site-1", "active"), archived, "sites stay closed in an archived organization");
+  assert.equal(createSite(archived, site("org-1", "Harbor Annex")), archived);
+  assert.equal(updateOrganization(archived, "org-1", org), archived, "archived records are not corrected");
+  assert.deepEqual(restoreInstitutions(JSON.parse(JSON.stringify(archived))), archived);
+  const reopened = setOrganizationStatus(archived, "org-1", "active");
+  assert.equal(reopened.organizations.find((row) => row.id === "org-1")?.status, "active");
+  assert.equal(reopened.sites.find((row) => row.id === "site-1")?.status, "archived", "sites reopen separately");
+});
+
+test("sites are renamed within their organization and survive restore", () => {
+  const base = createSite(
+    createSite(createOrganization(initialRegistry(), org), site("org-1", "Harbor Main")),
+    site("org-1", "Harbor Annex"),
+  );
+  assert.equal(
+    siteErrors(base, { ...site("org-1", "harbor annex") }, "site-1").name,
+    "This organization already has a site with this name.",
+  );
+  assert.equal(updateSite(base, "site-1", { name: "Harbor Annex", kind: "Campus" }), base);
+  assert.equal(updateSite(base, "center", { name: "Renamed", kind: "Campus" }), base, "the center is named by launch");
+  const renamed = updateSite(base, "site-1", { name: "Harbor Waterfront Campus", kind: "Campus" });
+  assert.deepEqual(
+    renamed.sites.filter((row) => row.organizationId === "org-1").map((row) => [row.name, row.kind, row.timezone]),
+    [
+      ["Harbor Waterfront Campus", "Campus", "America/Chicago"],
+      ["Harbor Annex", "Community venue", "America/Chicago"],
+    ],
+  );
+  // A seeded site renamed and archived, whose former name a created site then took, restores intact.
+  const seeded = setSiteStatus(
+    updateSite(renamed, "east-bay", { name: "Bayside Partner Center", kind: "Campus" }),
+    "east-bay",
+    "archived",
+  );
+  const reused = createSite(seeded, { ...site("community", "East Bay Learning Center") });
+  assert.equal(reused.sites.at(-1)?.id, "site-3");
+  assert.deepEqual(restoreInstitutions(JSON.parse(JSON.stringify(reused))), reused);
+  assert.equal(
+    updateSite(seeded, "east-bay", { name: "Again", kind: "Campus" }),
+    seeded,
+    "archived sites are not renamed",
+  );
 });

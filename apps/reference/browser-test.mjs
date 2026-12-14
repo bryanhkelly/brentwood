@@ -316,6 +316,82 @@ try {
         await page.getByRole("link", { name: "Harbor Learning Collective", exact: true }).waitFor();
         await page.getByRole("link", { name: "Community Learning Network", exact: true }).waitFor();
 
+        // Sites are renamed within their organization; the rename reaches staffing choices after reload.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-2");
+        await page.getByRole("button", { name: "Edit site", exact: true }).click();
+        const editSite = page.getByRole("dialog", { name: "Edit site" });
+        await editSite.getByLabel("Site name").fill("harbor main campus");
+        await editSite.getByRole("button", { name: "Save site", exact: true }).click();
+        await editSite.getByText("This organization already has a site with this name.", { exact: true }).waitFor();
+        await editSite.getByLabel("Site name").fill("Harbor Waterfront Annex");
+        await editSite.getByLabel("Site type").selectOption("Community venue");
+        await editSite.getByRole("button", { name: "Save site", exact: true }).click();
+        await page.reload();
+        await page.getByRole("heading", { name: "Harbor Waterfront Annex", level: 1 }).waitFor();
+        await page.getByText("Community venue", { exact: true }).first().waitFor();
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        assert.deepEqual(await invite.getByLabel("Site").locator("option").allTextContents(), [
+          "Harbor Main Campus · Harbor Learning Collective",
+          "Harbor Waterfront Annex · Harbor Learning Collective",
+        ]);
+        await page.getByRole("button", { name: "Close Invite staff" }).click();
+
+        // A second organization is corrected, closed once its sites are archived, then reopened; Harbor is unaffected.
+        await page.goto(origin + "/#/organizations");
+        await page.getByRole("button", { name: "Create organization", exact: true }).click();
+        await createOrganization.getByLabel("Organization name").fill("Tidewater Learning Studio");
+        await createOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-2");
+        await page.getByRole("button", { name: "Edit organization", exact: true }).click();
+        const editOrganization = page.getByRole("dialog", { name: "Edit organization" });
+        await editOrganization.getByLabel("Organization name").fill("harbor learning collective");
+        await editOrganization.getByRole("button", { name: "Save organization", exact: true }).click();
+        await editOrganization.getByText("An organization with this name already exists.", { exact: true }).waitFor();
+        await editOrganization.getByLabel("Organization name").fill("Tidewater Learning Cooperative");
+        await editOrganization.getByLabel("Organization type").selectOption("School or academy");
+        await editOrganization.getByRole("button", { name: "Save organization", exact: true }).click();
+        await page.getByRole("heading", { name: "Tidewater Learning Cooperative", level: 1 }).waitFor();
+        await page.goto(origin + "/#/organizations/org-2?tab=sites");
+        await page.getByRole("button", { name: "Add site", exact: true }).click();
+        await page.getByRole("dialog", { name: "Add site" }).getByLabel("Site name").fill("Tidewater Studio");
+        await page
+          .getByRole("dialog", { name: "Add site" })
+          .getByRole("button", { name: "Add site", exact: true })
+          .click();
+        await page.waitForURL("**/#/organizations/org-2/sites/site-3");
+        await page.goto(origin + "/#/organizations/org-2");
+        assert.equal(await page.getByRole("button", { name: "Archive organization", exact: true }).isDisabled(), true);
+        await page.getByText("Archive each active site before archiving the organization.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-2/sites/site-3");
+        await page.getByRole("button", { name: "Archive site", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Archive site" })
+          .getByRole("button", { name: "Archive site", exact: true })
+          .click();
+        await page.goto(origin + "/#/organizations/org-2");
+        await page.getByRole("button", { name: "Archive organization", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Archive organization" })
+          .getByRole("button", { name: "Archive organization", exact: true })
+          .click();
+        await page.reload();
+        await page.getByRole("button", { name: "Reopen organization", exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Edit organization" }).count(), 0);
+        await page.goto(origin + "/#/organizations/org-2/sites/site-3");
+        assert.equal(await page.getByRole("button", { name: "Reopen site", exact: true }).isDisabled(), true);
+        await page.goto(origin + "/#/organizations/org-2?tab=sites");
+        await page.getByRole("table", { name: "Sites" }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Add site", exact: true }).count(), 0);
+        await page.goto(origin + "/#/organizations");
+        await page.getByRole("row", { name: /Tidewater Learning Cooperative.*Archived/ }).waitFor();
+        await page.getByRole("row", { name: /Harbor Learning Collective.*Active/ }).waitFor();
+        await page.goto(origin + "/#/organizations/org-2");
+        await page.getByRole("button", { name: "Reopen organization", exact: true }).click();
+        await page.reload();
+        await page.getByRole("button", { name: "Edit organization", exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-2/sites/site-3");
+        await page.getByRole("button", { name: "Reopen site", exact: true }).waitFor();
+
         // Curriculum, Program and Class at the new site, led by the organization's own instructor.
         await page.goto(origin + "/#/curriculum/digital");
         await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
