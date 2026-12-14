@@ -535,3 +535,64 @@ test("site staff register a created learner who then attends, completes and is r
   );
   assert.deepEqual(classCompletionCredentials(complete, "adult"), [], "other learners are not credited");
 });
+
+test("a duplicate learner record merges into the kept record with its Class records", async () => {
+  const { createLearnerAccount } = await import("./learner-account-state.ts");
+  const { learnerMergeBlocker, mergeLearnerRecords } = await import("./state.ts");
+  const base = setup();
+  const accounts = createLearnerAccount(
+    createLearnerAccount([], { firstName: "Rosa", lastName: "Alvarez", email: "rosa@example.org" }),
+    { firstName: "Rosa", lastName: "Alvarez", email: "r.alvarez@example.org" },
+  );
+  const state = { ...base, learnerAccounts: accounts };
+  // The duplicate attended and completed program-1; the kept record is registered in program-2.
+  const kept = registerLearnerForClass(state, "program-2", "learner-1").state;
+  const registered = registerLearnerForClass(kept, "program-1", "learner-2").state;
+  const attended = recordClassAttendance(registered, "program-1", "session-1", "learner-2", "present", "staff-1");
+  const complete = setClassCompletion(attended, "program-1", "learner-2", true, "staff-1", { at });
+  assert.equal(learnerMergeBlocker(complete, "learner-1", "learner-1"), "Choose another learner record to merge.");
+  assert.equal(mergeLearnerRecords(complete, "learner-1", "learner-9"), complete);
+  const conflict = registerLearnerForClass(complete, "program-1", "learner-1").state;
+  assert.equal(
+    learnerMergeBlocker(conflict, "learner-1", "learner-2"),
+    "Both records hold a place in the same Class. Withdraw one of the places before merging.",
+  );
+  assert.equal(mergeLearnerRecords(conflict, "learner-1", "learner-2"), conflict);
+
+  const merged = mergeLearnerRecords(complete, "learner-1", "learner-2");
+  assert.deepEqual(
+    merged.learnerAccounts.map((row) => [row.id, row.mergedFrom?.map((item) => item.email)]),
+    [["learner-1", ["r.alvarez@example.org"]]],
+  );
+  assert.deepEqual(Object.keys(merged.personalLearning["learner-1"] ?? {}).sort(), ["program-1", "program-2"]);
+  assert.equal(merged.personalLearning["learner-2"], undefined);
+  assert.equal(merged.classInstruction["program-1"]?.attendance["session-1"]?.["learner-1"], "present");
+  assert.equal(learnerCompletion(merged, "program-1", "learner-1"), true);
+  assert.deepEqual(
+    merged.classInstruction["program-1"]?.completionHistory?.map((row) => row.learnerId),
+    ["learner-1"],
+  );
+  assert.equal(
+    classCompletionCredentials(merged, "learner-1")[0]?.title,
+    "Money matters · Certificate of completion",
+    "the certificate follows the kept record",
+  );
+  assert.deepEqual(classCompletionCredentials(merged, "learner-2"), []);
+  assert.deepEqual(
+    classRoster(merged, "program-1")
+      .map((row) => row.id)
+      .filter((id) => id.startsWith("learner-")),
+    ["learner-1"],
+  );
+  // The merge persists, and the retired id is not issued again.
+  const restored = restoreState(JSON.stringify(merged));
+  assert.deepEqual(restored.learnerAccounts, merged.learnerAccounts);
+  assert.deepEqual(restored.personalLearning["learner-1"], merged.personalLearning["learner-1"]);
+  assert.equal(learnerCompletion(restored, "program-1", "learner-1"), true);
+  assert.equal(
+    createLearnerAccount(merged.learnerAccounts, { firstName: "Ana", lastName: "Silva", email: "ana@example.org" }).at(
+      -1,
+    )?.id,
+    "learner-3",
+  );
+});

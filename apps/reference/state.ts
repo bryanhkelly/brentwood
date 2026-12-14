@@ -2,7 +2,7 @@ import { restoreParticipantIntelligence, type ParticipantIntelligenceState } fro
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
 import { sitePath } from "./routes.ts";
-import { restoreLearnerAccounts, type LearnerAccount } from "./learner-account-state.ts";
+import { mergeLearnerAccounts, restoreLearnerAccounts, type LearnerAccount } from "./learner-account-state.ts";
 import {
   attendanceCells,
   attendanceCodes,
@@ -952,6 +952,108 @@ export function revokeSiteOpening(state: PilotState, siteId: string, reason: str
         ? { ...plan, classRecord: { ...plan.classRecord, registrationOpen: false } }
         : plan,
     ),
+  };
+}
+
+/** Why two learner records cannot be merged, or null. Both must exist and hold no records in the same Class. */
+export function learnerMergeBlocker(state: PilotState, keepId: string, duplicateId: string) {
+  const ids = state.learnerAccounts.map((row) => row.id);
+  if (keepId === duplicateId || !ids.includes(keepId) || !ids.includes(duplicateId))
+    return "Choose another learner record to merge.";
+  const keep = state.personalLearning[keepId] ?? {};
+  const duplicate = state.personalLearning[duplicateId] ?? {};
+  const held = (learnerId: string, placements: Record<string, unknown>) =>
+    new Set([
+      ...Object.keys(placements),
+      ...Object.entries(state.classInstruction).flatMap(([classId, record]) =>
+        [...(record.waitlist ?? []), ...(record.seatOffers ?? [])].includes(learnerId) ? [classId] : [],
+      ),
+    ]);
+  const keepClasses = held(keepId, keep);
+  if ([...held(duplicateId, duplicate)].some((classId) => keepClasses.has(classId)))
+    return "Both records hold a place in the same Class. Withdraw one of the places before merging.";
+  return null;
+}
+
+/**
+ * Merges a duplicate learner record into the record kept. The duplicate's placements, Class attendance,
+ * completions and their history, scores, waitlist places and seat offers, enrollment history, notes, saved
+ * learning, follows, shares, calendar and community event registrations, profile and completion reviews move to
+ * the kept record; its identity is kept in the record's merge history and its id is retired. Blocked merges
+ * change nothing.
+ */
+export function mergeLearnerRecords(state: PilotState, keepId: string, duplicateId: string): PilotState {
+  if (learnerMergeBlocker(state, keepId, duplicateId)) return state;
+  const swap = (id: string) => (id === duplicateId ? keepId : id);
+  const moveKey = <Value>(
+    record: Record<string, Value> | undefined,
+    combine: (keep: Value, duplicate: Value) => Value,
+  ) => {
+    if (!record || !Object.hasOwn(record, duplicateId)) return record;
+    const { [duplicateId]: moved, ...rest } = record;
+    return { ...rest, [keepId]: Object.hasOwn(rest, keepId) ? combine(rest[keepId]!, moved!) : moved! };
+  };
+  const classInstruction = Object.fromEntries(
+    Object.entries(state.classInstruction).map(([classId, record]) => [
+      classId,
+      {
+        ...record,
+        attendance: Object.fromEntries(
+          Object.entries(record.attendance).map(([sessionId, rows]) => [
+            sessionId,
+            Object.fromEntries(Object.entries(rows).map(([learnerId, code]) => [swap(learnerId), code])),
+          ]),
+        ),
+        completions: Object.fromEntries(Object.entries(record.completions).map(([id, value]) => [swap(id), value])),
+        ...(record.scores
+          ? { scores: Object.fromEntries(Object.entries(record.scores).map(([id, value]) => [swap(id), value])) }
+          : {}),
+        ...(record.waitlist ? { waitlist: record.waitlist.map(swap) } : {}),
+        ...(record.seatOffers ? { seatOffers: record.seatOffers.map(swap) } : {}),
+        ...(record.completionHistory
+          ? { completionHistory: record.completionHistory.map((row) => ({ ...row, learnerId: swap(row.learnerId) })) }
+          : {}),
+      },
+    ]),
+  );
+  const unique = (values: readonly string[]) => [...new Set(values)];
+  return {
+    ...state,
+    learnerAccounts: mergeLearnerAccounts(state.learnerAccounts, keepId, duplicateId),
+    personalLearning: moveKey(state.personalLearning, (keep, duplicate) => ({ ...keep, ...duplicate }))!,
+    personalEnrollmentHistory: moveKey(state.personalEnrollmentHistory, (keep, duplicate) => [...keep, ...duplicate])!,
+    learnerNotes: moveKey(state.learnerNotes, (keep, duplicate) => ({ ...duplicate, ...keep }))!,
+    savedLearning: moveKey(state.savedLearning, (keep, duplicate) => unique([...keep, ...duplicate])),
+    institutionFollows: moveKey(state.institutionFollows, (keep, duplicate) => [
+      ...keep,
+      ...duplicate.filter((row) => !keep.some((item) => item.id === row.id)),
+    ]),
+    participantIntelligence: moveKey(state.participantIntelligence, (keep) => keep)!,
+    // A share between the two records becomes a share with oneself and is dropped.
+    learningShares: state.learningShares
+      ?.map((row) => ({
+        ...row,
+        sender: swap(row.sender) as typeof row.sender,
+        recipient: swap(row.recipient) as typeof row.recipient,
+      }))
+      .filter((row) => row.sender !== row.recipient),
+    calendarEvents: state.calendarEvents?.map((row) => ({ ...row, owner: swap(row.owner) as typeof row.owner })),
+    communityEvents: state.communityEvents.map((event) => {
+      const keepRegistered = event.registrations.some((row) => row.person === keepId);
+      return {
+        ...event,
+        registrations: event.registrations.flatMap((row) =>
+          row.person !== duplicateId ? [row] : keepRegistered ? [] : [{ ...row, person: keepId as typeof row.person }],
+        ),
+      };
+    }),
+    offeringCompletions: Object.fromEntries(
+      Object.entries(state.offeringCompletions).map(([key, value]) => [
+        key.endsWith(":" + duplicateId) ? key.slice(0, -duplicateId.length) + keepId : key,
+        value,
+      ]),
+    ),
+    classInstruction,
   };
 }
 

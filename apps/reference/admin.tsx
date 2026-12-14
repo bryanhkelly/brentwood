@@ -2249,9 +2249,9 @@ export function AdminExperience({
                   {planned.classRecord
                     ? planned.classRecord.published
                       ? planned.classRecord.registrationOpen
-                        ? "The published Class appears in discovery and accepts direct registrations. Operating authorization remains separate."
+                        ? "The published Class appears in discovery and accepts direct registrations under its site's current operating authorization."
                         : "The published Class appears in discovery. Registration is closed; existing placements are retained."
-                      : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then explicitly open registration."
+                      : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then open registration once its site is authorized to operate."
                     : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
                 </Notice>
               </Stack>

@@ -1139,6 +1139,39 @@ try {
           .getByRole("button", { name: "Authorize opening", exact: true })
           .click();
         await page.getByText("Authorized: Inspection passed.", { exact: true }).waitFor();
+
+        // A duplicate learner record, created through assisted registration, merges into Rosa's record.
+        await page.goto(origin + "/#/programs?program=" + programId);
+        await page.getByRole("button", { name: "Open registration", exact: true }).click();
+        await page.getByText("Published · registration open", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+        await assist.getByLabel("Learner", { exact: true }).selectOption({ label: "New learner" });
+        await assist.getByLabel("First name").fill("Rosa");
+        await assist.getByLabel("Last name").fill("Alvarez");
+        await assist.getByLabel("Learner email").fill("r.alvarez@harbor.example.org");
+        await assist.getByRole("button", { name: "Register learner", exact: true }).click();
+        await assist.waitFor({ state: "detached" });
+        await page.goto(rosaRecord);
+        await page.getByRole("heading", { name: "Rosa Alvarez-Reyes", level: 1 }).waitFor();
+        await page.getByRole("button", { name: "Merge duplicate record", exact: true }).click();
+        const merge = page.getByRole("dialog", { name: "Merge duplicate record" });
+        await merge
+          .getByLabel("Duplicate record", { exact: true })
+          .selectOption({ label: "Rosa Alvarez · r.alvarez@harbor.example.org" });
+        await merge.getByRole("button", { name: "Merge records", exact: true }).click();
+        await page.reload();
+        await page.getByText("Rosa Alvarez · r.alvarez@harbor.example.org", { exact: true }).waitFor();
+        await page.getByText("Harbor money matters", { exact: true }).first().waitFor();
+        await page.getByText("Harbor money matters · Spring", { exact: true }).first().waitFor();
+        await page.goto(origin + "/#/programs?program=" + programId);
+        await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+        const learnerChoices = await assist.getByLabel("Learner", { exact: true }).locator("option").allTextContents();
+        assert.equal(
+          learnerChoices.some((label) => label.includes("r.alvarez@harbor.example.org")),
+          false,
+          "the duplicate record is gone",
+        );
+        await page.getByRole("button", { name: "Close Register a learner" }).click();
       },
     },
     {

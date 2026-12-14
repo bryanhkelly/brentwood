@@ -5,7 +5,9 @@ import {
   Field,
   Input,
   Link,
+  Inline,
   PersonProfilePage,
+  Select,
   Stack,
   useFormValidation,
 } from "@becomuna/brentwood";
@@ -19,7 +21,7 @@ import {
   type LearnerAccountDraft,
 } from "./learner-account-state";
 import { credentialInForce, visibleCredentialRecords } from "./record-access";
-import { siteLabel, type PilotState } from "./state";
+import { learnerMergeBlocker, mergeLearnerRecords, siteLabel, type PilotState } from "./state";
 
 /** A learner record created in the application: its Classes and certificates, correctable by site staff. */
 export function LearnerRecord({
@@ -43,6 +45,13 @@ export function LearnerRecord({
     ...(errors.lastName ? [{ id: "edit-learner-last-name", label: "Last name", message: errors.lastName }] : []),
     ...(errors.email ? [{ id: "edit-learner-email", label: "Learner email", message: errors.email }] : []),
   ]);
+  // Merging a duplicate: the duplicate's records move to this record, which keeps its id.
+  const duplicates = state.learnerAccounts.filter((row) => row.id !== account.id);
+  const [duplicateId, setDuplicateId] = useState<string | null>(null);
+  const mergeBlocker = duplicateId === null ? null : learnerMergeBlocker(state, account.id, duplicateId);
+  const mergeCheck = useFormValidation(
+    mergeBlocker ? [{ id: "merge-learner-duplicate", label: "Duplicate record", message: mergeBlocker }] : [],
+  );
   const classes = state.programPlans.filter((plan) => Object.hasOwn(state.personalLearning[account.id] ?? {}, plan.id));
   const certificates = visibleCredentialRecords(state, account.id);
   return (
@@ -51,9 +60,22 @@ export function LearnerRecord({
         breadcrumbs={<Link href={homeHref}>Workspace home</Link>}
         actions={
           permitted.edit ? (
-            <Button variant="outline" onClick={() => setDraft(learnerAccountDraft(account))}>
-              Edit learner record
-            </Button>
+            <Inline>
+              <Button variant="outline" onClick={() => setDraft(learnerAccountDraft(account))}>
+                Edit learner record
+              </Button>
+              {duplicates.length > 0 && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    mergeCheck.reset();
+                    setDuplicateId(duplicates[0]!.id);
+                  }}
+                >
+                  Merge duplicate record
+                </Button>
+              )}
+            </Inline>
           ) : undefined
         }
         state={
@@ -79,6 +101,14 @@ export function LearnerRecord({
                   })),
                   facts: [
                     { label: "Classes", value: String(classes.length) },
+                    ...(account.mergedFrom?.length
+                      ? [
+                          {
+                            label: "Merged records",
+                            value: account.mergedFrom.map((row) => row.name + " · " + row.email).join("; "),
+                          },
+                        ]
+                      : []),
                     {
                       label: "Certificates",
                       // Revoked certificates stay on the record with their reason.
@@ -93,6 +123,42 @@ export function LearnerRecord({
             : { kind: "restricted", message: "This person profile is unavailable in your workspace." }
         }
       />
+      <ActionDialog
+        open={duplicateId !== null}
+        destructive
+        title="Merge duplicate record"
+        description={
+          "The duplicate's Classes, attendance, completions, certificates, notes and history move to " +
+          account.name +
+          ". The duplicate record is removed and listed under Merged records. This cannot be undone."
+        }
+        confirmLabel="Merge records"
+        onClose={() => setDuplicateId(null)}
+        onConfirm={() => {
+          if (duplicateId === null || !mergeCheck.check()) return;
+          update(mergeLearnerRecords(state, account.id, duplicateId));
+          setDuplicateId(null);
+        }}
+      >
+        {duplicateId !== null && (
+          <Field label="Duplicate record" description="Required." error={mergeCheck.error("merge-learner-duplicate")}>
+            <Select
+              id="merge-learner-duplicate"
+              value={duplicateId}
+              onChange={(event) => {
+                mergeCheck.reset();
+                setDuplicateId(event.target.value);
+              }}
+            >
+              {duplicates.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.name + " · " + row.email}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+      </ActionDialog>
       <ActionDialog
         open={draft !== null}
         title="Edit learner record"
