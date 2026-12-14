@@ -223,6 +223,7 @@ import { LearnerRecord } from "./learner-record";
 import {
   homeFor,
   isLearnerRecordId,
+  staffWorkspace,
   personas,
   readPersona,
   routePersona,
@@ -951,18 +952,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     activeRole === "adult" && actingLearner && isLearnerRecordId(actingLearner)
       ? state.learnerAccounts.find((row) => row.id === actingLearner)
       : undefined;
-  /** Key for per-learner data: the created learner when one is signed in, otherwise the persona. */
-  const dataKey: Workspace = learnerRecord ? (learnerRecord.id as LearnerRecordId) : activeRole;
+  /**
+   * Key for per-person data: the created learner or staff member when one is acting, otherwise the persona.
+   * Created people never see the seeded persona's account settings, messages or notifications.
+   */
+  const dataKey: Workspace = learnerRecord
+    ? (learnerRecord.id as LearnerRecordId)
+    : actingInstructor
+      ? staffWorkspace("teaching", actingInstructor)
+      : actingLeader
+        ? staffWorkspace("siteHome", actingLeader.id)
+        : activeRole;
   usePageArrival(path, true, activeRole);
   const systemAnnouncements = useDemoSystemAnnouncements(activeRole);
   const accountValues = accountPreferences[dataKey] ?? {};
   const paneSize = (value: string | undefined) => (value === "compact" || value === "wide" ? value : "standard");
-  const identity = learnerRecord
+  /** A created learner or staff member acting in a workspace: their own record, not the seeded persona's. */
+  const actingPerson = learnerRecord ?? (actingInstructor || actingLeader ? actingRecord : undefined);
+  const identity = actingPerson
     ? {
         ...accountIdentity(activeRole, state, accountValues),
-        name: learnerRecord.name,
-        email: learnerRecord.email,
-        // Their own uploaded photo, or initials; never the seeded learner's portrait.
+        name: accountValues.preferredName?.trim() || actingPerson.name,
+        email: actingPerson.email,
+        role: actingRecord && actingPerson === actingRecord ? actingRecord.role : "Learner",
+        // Never the seeded persona's professional profile.
+        professional: undefined,
+        // Their own uploaded photo, or initials; never the seeded persona's portrait.
         photoSrc: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(accountValues.photo ?? "")
           ? accountValues.photo
           : undefined,
@@ -1242,7 +1257,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           {
             id: "message-records",
             label: "Messages",
-            items: conversationRecords(state, activeRole),
+            items: conversationRecords(state, dataKey),
           },
         ]
       : activeRole === "teaching" || activeRole === "practice"
@@ -4136,7 +4151,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               },
               {
                 id: "teaching",
-                label: activeRole === "teaching" ? identity.name : instructorFor(state).name,
+                // The seeded instructor's own name, even while a created staff member is acting.
+                label:
+                  activeRole === "teaching" && !actingInstructor
+                    ? identity.name
+                    : accountIdentity("teaching", state, accountPreferences.teaching ?? {}).name,
                 detail: "Classroom instructor",
               },
               {

@@ -8,7 +8,7 @@ import {
   personalLearningPath,
   publicLearningPath,
 } from "./ecosystem-state.ts";
-import { workspacePersona, type Persona, type Workspace } from "./persona.ts";
+import { workspacePersona, type Workspace } from "./persona.ts";
 import { lessonResources } from "./resource-state.ts";
 import {
   classPath,
@@ -25,7 +25,7 @@ export type WorkspaceRecord = { path: string; label: string; detail: string; key
 export type WorkspaceRecordGroup = { id: string; label: string; items: WorkspaceRecord[] };
 
 /** Reuse the same fictional visibility boundaries as the destination pages. */
-export function conversationRecords(state: PilotState, persona: Persona): WorkspaceRecord[] {
+export function conversationRecords(state: PilotState, persona: Workspace): WorkspaceRecord[] {
   if (!pilotMessageActor(persona)) return [];
   const counterpart = persona === "dashboard" ? instructorFor(state).name : "Alex Morgan";
   return [

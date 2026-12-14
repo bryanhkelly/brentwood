@@ -277,6 +277,11 @@ test("workspace search indexes visible resources and conversations, not hidden p
     },
   };
   assert.deepEqual(conversationRecords(state, "family"), []);
+  assert.deepEqual(
+    conversationRecords(state, "teaching:staff-1"),
+    [],
+    "an acting staff member has their own conversations",
+  );
   for (const persona of ["dashboard", "teaching"] as const) {
     const thread = conversationRecords(state, persona).find((item) => item.path === messageThreadPath("thread-1"));
     assert.ok(thread?.keywords?.includes("Visible explanation"));
@@ -3505,6 +3510,12 @@ test("credential list, direct detail and search share the owner-scoped projectio
   assert.equal(pilotMessageActor("adult"), undefined);
   assert.equal(pilotMessageActor("dashboard"), "learner");
   assert.equal(pilotMessageActor("teaching"), "instructor");
+  assert.equal(
+    pilotMessageActor("teaching:staff-1"),
+    undefined,
+    "created staff never hold the seeded instructor's threads",
+  );
+  assert.equal(pilotMessageActor("learner-1"), undefined);
 });
 
 test("instructional evidence reconciles attendance and stays in the assigned portfolio", () => {

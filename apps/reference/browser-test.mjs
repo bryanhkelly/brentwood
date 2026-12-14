@@ -524,6 +524,19 @@ try {
         await switchTo(/Priya Natarajan/);
         await page.waitForURL("**/#/teaching/staff/staff-1");
         await page.getByRole("heading", { name: "Teaching · Priya Natarajan", level: 1 }).waitFor();
+        // Priya acts as herself: her own name, initials and conversations, never the seeded instructor's.
+        const account = page.getByRole("button", { name: "PN — Account menu for Priya Natarajan" });
+        await account.waitFor();
+        assert.equal(await account.locator("img").count(), 0, "no seeded portrait");
+        await page.goto(origin + "/#/messages");
+        await page.getByRole("heading", { name: "Messages", level: 1 }).first().waitFor();
+        assert.equal(await page.getByText("Welcome to AI & Digital Skills").count(), 0, "no seeded instructor threads");
+        await switchTo(/Classroom instructor/);
+        await page.getByRole("button", { name: /Account menu for Jordan Williams/ }).waitFor();
+        await page.goto(origin + "/#/messages");
+        await page.getByText("Welcome to AI & Digital Skills").first().waitFor();
+        await switchTo(/Priya Natarajan/);
+        await page.waitForURL("**/#/teaching/staff/staff-1");
         const assertPattern = async (key) =>
           assert.equal(
             await page.locator("[data-width]").first().getAttribute("data-width"),
@@ -1017,6 +1030,7 @@ try {
         await people.getByRole("row", { name: /Lena Ortiz.*Site leader.*Harbor Main Campus.*Active/ }).waitFor();
         await switchTo(/Lena Ortiz/);
         await page.waitForURL("**/#/organizations/org-1");
+        await page.getByRole("button", { name: "LO — Account menu for Lena Ortiz" }).waitFor();
         await page.reload();
         await page.getByRole("heading", { name: "Harbor Learning Collective", level: 1 }).waitFor();
         await page.getByRole("button", { name: "Edit organization", exact: true }).waitFor();

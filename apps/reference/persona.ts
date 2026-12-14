@@ -154,18 +154,44 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
 
 /** A learner record created in the application. */
 export type LearnerRecordId = `learner-${number}`;
+/** Workspaces a created staff member can act in, by their role grant. */
+export const staffWorkspacePersonas = ["teaching", "siteHome"] as const;
 /**
- * Whose workspace is open: a persona, or a created learner using the adult learner workspace. Per-learner data
- * is keyed by this value; workspace behavior follows `workspacePersona`.
+ * A created staff member acting in their workspace: the workspace persona and their staff record id, for
+ * example `teaching:staff-1`.
  */
-export type Workspace = Persona | LearnerRecordId;
+export type StaffWorkspace = `${(typeof staffWorkspacePersonas)[number]}:staff-${number}`;
+/**
+ * Whose workspace is open: a persona, a created learner using the adult learner workspace, or a created staff
+ * member. Per-person data (account settings, messages, notifications) is keyed by this value; workspace
+ * behavior follows `workspacePersona`.
+ */
+export type Workspace = Persona | LearnerRecordId | StaffWorkspace;
 
 export function isLearnerRecordId(value: string): value is LearnerRecordId {
   return /^learner-[1-9]\d*$/.test(value);
 }
 
+export function isStaffWorkspace(value: string): value is StaffWorkspace {
+  return /^(?:teaching|siteHome):staff-[1-9]\d*$/.test(value);
+}
+
+export function staffWorkspace(persona: (typeof staffWorkspacePersonas)[number], staffId: string): StaffWorkspace {
+  return (persona + ":" + staffId) as StaffWorkspace;
+}
+
+/** The staff record id of a staff workspace. */
+export function workspaceStaffId(workspace: StaffWorkspace) {
+  return workspace.slice(workspace.indexOf(":") + 1);
+}
+
+/** The persona whose workspace behavior applies; a created staff member's is the workspace they act in. */
 export function workspacePersona(workspace: Workspace): Persona {
-  return isLearnerRecordId(workspace) ? "adult" : workspace;
+  return isLearnerRecordId(workspace)
+    ? "adult"
+    : isStaffWorkspace(workspace)
+      ? (workspace.slice(0, workspace.indexOf(":")) as Persona)
+      : workspace;
 }
 
 export function homeFor(persona: Persona) {

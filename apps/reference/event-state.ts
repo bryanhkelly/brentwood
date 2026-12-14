@@ -1,5 +1,12 @@
 import { validCalendarDate } from "./calendar-state.ts";
-import { isLearnerRecordId, personas, workspacePersona, type Persona, type Workspace } from "./persona.ts";
+import {
+  isLearnerRecordId,
+  isStaffWorkspace,
+  personas,
+  workspacePersona,
+  type Persona,
+  type Workspace,
+} from "./persona.ts";
 
 export const eventTypes = [
   "Open house",
@@ -219,7 +226,9 @@ export function changeEvent(
 ): { rows: CommunityEvent[]; error?: string } {
   const fail = (error: string) => ({ rows: [...rows], error });
   if (command.kind === "create") {
-    // Created learners attend events; organizing them stays with staff workspaces.
+    // Created learners attend events. Created staff do not yet own community events: events record a
+    // persona owner, so organizing them stays with the site's persona workspaces.
+    if (isStaffWorkspace(actor)) return fail("Community events are organized from the site's event workspace.");
     if (
       isLearnerRecordId(actor) ||
       !canManageEvents(actor) ||

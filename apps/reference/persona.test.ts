@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation.ts";
-import { homeFor, isLearnerRecordId, personas, readPersona, routePersona, workspacePersona } from "./persona.ts";
+import {
+  homeFor,
+  isLearnerRecordId,
+  isStaffWorkspace,
+  personas,
+  readPersona,
+  routePersona,
+  staffWorkspace,
+  workspacePersona,
+  workspaceStaffId,
+} from "./persona.ts";
 import { pageArrivalKey } from "./page-arrival-key.ts";
 import {
   enrollmentPath,
@@ -351,4 +361,17 @@ test("a created learner uses the adult learner workspace while keeping its own d
   assert.equal(workspacePersona("learner-12"), "adult");
   assert.equal(workspacePersona("olderAdult"), "olderAdult");
   assert.equal(readPersona("learner-1"), "dashboard", "a learner id is not a persona");
+});
+
+test("a created staff member acts in their role's workspace under their own data key", () => {
+  assert.equal(staffWorkspace("teaching", "staff-3"), "teaching:staff-3");
+  assert.equal(isStaffWorkspace("siteHome:staff-12"), true);
+  assert.equal(isStaffWorkspace("teaching:staff-0"), false);
+  assert.equal(isStaffWorkspace("registrar:staff-1"), false, "only roles that can be acted in");
+  assert.equal(isStaffWorkspace("staff-1"), false);
+  assert.equal(isStaffWorkspace("teaching"), false);
+  assert.equal(workspacePersona("teaching:staff-3"), "teaching");
+  assert.equal(workspacePersona("siteHome:staff-4"), "siteHome");
+  assert.equal(workspaceStaffId("siteHome:staff-4"), "staff-4");
+  assert.equal(readPersona("teaching:staff-1"), "dashboard", "a staff workspace is not a persona");
 });

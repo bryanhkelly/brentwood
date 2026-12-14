@@ -258,6 +258,8 @@ export function SharedExperience({
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
   const persona = workspacePersona(workspace);
+  /** Whose conversations these are: the raw workspace key, so created people never resolve to a seeded persona. */
+  const messageOwner = workspace;
   const demoOfferings = referenceOfferings(state);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(threadId ?? "");
@@ -671,7 +673,7 @@ export function SharedExperience({
   }
   if (kind === "messages") {
     const subject = "Welcome to AI & Digital Skills";
-    const actor = pilotMessageActor(persona);
+    const actor = pilotMessageActor(messageOwner);
     const authorized = actor !== undefined;
     const sender = actor ?? "learner";
     const counterpart = sender === "instructor" ? "Alex Morgan" : instructorFor(state).name;

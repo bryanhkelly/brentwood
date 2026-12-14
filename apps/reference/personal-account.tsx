@@ -34,7 +34,15 @@ import {
   PageSection,
 } from "@becomuna/brentwood";
 import { accountSectionPath, accountSections, classPath, routes, type AccountSection } from "./routes";
-import { isLearnerRecordId, personas, workspacePersona, type Persona, type Workspace, homeFor } from "./persona";
+import {
+  isLearnerRecordId,
+  isStaffWorkspace,
+  personas,
+  workspacePersona,
+  type Persona,
+  type Workspace,
+  homeFor,
+} from "./persona";
 import type { PilotState } from "./state";
 import { personalReferenceOfferings } from "./reference-offerings";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
@@ -55,11 +63,11 @@ export function readAccountPreferences(): AccountPreferences {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(accountStorageKey) ?? "{}");
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-    // Preferences belong to a persona workspace or a created learner; other keys are ignored.
+    // Preferences belong to a persona workspace, a created learner or a created staff member; others are ignored.
     const preferences: AccountPreferences = {};
     for (const [key, value] of Object.entries(raw)) {
       if (!value || typeof value !== "object" || Array.isArray(value)) continue;
-      if (!personas.some((persona) => persona === key) && !isLearnerRecordId(key)) continue;
+      if (!personas.some((persona) => persona === key) && !isLearnerRecordId(key) && !isStaffWorkspace(key)) continue;
       preferences[key as Workspace] = Object.fromEntries(
         Object.entries(value).filter(([, field]) => typeof field === "string"),
       ) as AccountValues;
