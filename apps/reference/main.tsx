@@ -98,6 +98,7 @@ import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
 import { disconnectDevice } from "./classroom-evidence";
 import { assessmentTitle } from "./assessment-state";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
+import { findSite, institutionAuthority } from "./institution-state";
 import {
   accountSectionPath,
   assignmentPath,
@@ -109,6 +110,7 @@ import {
   learnerRecordPath,
   myLearningSectionPath,
   onboardingPaths,
+  organizationPath,
   resolveRoute,
   routes,
   siteLaunchPath,
@@ -929,13 +931,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const activeRole = routePersona(route) ?? persona;
   /** The staff member acting in the instructor workspace; the seeded instructor when none is selected. */
-  const actingInstructor =
-    activeRole === "teaching" && actingStaff && state.staffInvitations.some((item) => item.id === actingStaff)
-      ? actingStaff
-      : null;
-  const instructorStaff = state.staffInvitations.filter(
-    (item) => item.role === "Instructor" && item.status === "active",
+  const actingRecord = state.staffInvitations.find((item) => item.id === actingStaff && item.status === "active");
+  const actingInstructor = activeRole === "teaching" && actingRecord?.role === "Instructor" ? actingRecord.id : null;
+  /** A created Site leader acting in site administration; their authority comes from their grants. */
+  const actingLeader = activeRole === "siteHome" && actingRecord?.role === "Site leader" ? actingRecord : undefined;
+  const actingLeaderOrganization = actingLeader
+    ? (findSite(state.institutions, actingLeader.site)?.organizationId ?? "")
+    : "";
+  /** Created staff who can act in a workspace: active Instructors and Site leaders. */
+  const workspaceStaff = state.staffInvitations.filter(
+    (item) => (item.role === "Instructor" || item.role === "Site leader") && item.status === "active",
   );
+  const authority = institutionAuthority(state.institutions, state.staffInvitations, {
+    persona: activeRole,
+    staffId: actingInstructor ?? actingLeader?.id,
+  });
   const learnerRecord =
     activeRole === "adult" && actingLearner && isLearnerRecordId(actingLearner)
       ? state.learnerAccounts.find((row) => row.id === actingLearner)
@@ -1135,7 +1145,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   // An acting staff member works only in their own teaching home and Classes.
   const primary = actingInstructor
     ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }]
-    : primaryNavigation(activeRole);
+    : actingLeader
+      ? [
+          { ...routes.organization, path: organizationPath(actingLeaderOrganization) },
+          { ...routes.people, path: organizationPath(actingLeaderOrganization) + "/people" },
+          routes.organizations,
+        ]
+      : primaryNavigation(activeRole);
   const destinations = [
     navEntries[0]!,
     routes.scopedReporting,
@@ -1879,7 +1895,38 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   }
   let page: ReactNode;
-  if (route.kind === "virtualMeeting") {
+  /**
+   * A created Site leader works only in organization administration, within their grants: organization and
+   * site records, People directories, Launch Studio and faculty for sites they administer, and shared
+   * communications. Community pilot workspaces belong to the seeded site leader.
+   */
+  const leaderRouteAllowed =
+    !actingLeader ||
+    [
+      "organizations",
+      "organization",
+      "people",
+      "messages",
+      "notifications",
+      "calendar",
+      "personalAccount",
+      "faculty",
+    ].includes(route.kind) ||
+    (route.kind === "site" && "recordId" in route && !!route.recordId && authority.managesSite(route.recordId)) ||
+    (route.kind === "launch" && !!launchSite && authority.managesSite(launchSite.siteId)) ||
+    (route.kind === "personRecord" &&
+      state.staffInvitations.some((item) => item.id === route.personId && authority.managesSite(item.site)));
+  if (!leaderRouteAllowed) {
+    page = (
+      <PageFrame width="dashboard">
+        <PageHeader title="Not available" />
+        <Notice tone="attention">
+          {actingLeader!.name}&apos;s active role grants do not include this workspace.{" "}
+          <Link href={"#" + organizationPath(actingLeaderOrganization)}>Open your organization</Link>
+        </Notice>
+      </PageFrame>
+    );
+  } else if (route.kind === "virtualMeeting") {
     const host = activeRole === "teaching";
     page =
       host || activeRole === "dashboard" ? (
@@ -3078,6 +3125,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={path + epoch}
         kind={route.kind}
         id={route.kind === "entrepreneurClass" ? route.offeringId : undefined}
+        managesSite={authority.managesSite}
         state={state}
         update={update}
         go={navigate}
@@ -3380,6 +3428,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <AdminExperience
         key={path + epoch}
+        authority={authority}
         kind={route.kind as AdminKind}
         recordId={"recordId" in route ? route.recordId : undefined}
         initialCreate={"create" in route && route.create}
@@ -4045,8 +4094,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <ProductContextSwitcher
             label="Switch workspace"
             value={
-              actingInstructor
-                ? "staff:" + actingInstructor
+              actingInstructor || actingLeader
+                ? "staff:" + (actingInstructor ?? actingLeader?.id)
                 : learnerRecord
                   ? "learner:" + learnerRecord.id
                   : activeRole
@@ -4076,10 +4125,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "shcuExecutive", label: "Bishop Macklin", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },
-              ...instructorStaff.map((item) => ({
+              ...workspaceStaff.map((item) => ({
                 id: "staff:" + item.id,
                 label: item.name,
-                detail: "Instructor · " + siteLabel(state, item.site),
+                detail: item.role + " · " + siteLabel(state, item.site),
               })),
               ...state.learnerAccounts.map((row) => ({ id: "learner:" + row.id, label: row.name, detail: "Learner" })),
             ]}
@@ -4100,16 +4149,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               }
               setActingLearner(null);
               const staffId = id.startsWith("staff:") ? id.slice("staff:".length) : null;
-              if (staffId && instructorStaff.some((item) => item.id === staffId)) {
+              const staffRecord = workspaceStaff.find((item) => item.id === staffId);
+              if (staffRecord) {
                 guardAccountAction(() => {
                   setAskOpen(false);
                   setInstructorMessageOpen(false);
                   setAskExpanded(false);
                   askScroll.current = null;
-                  setActingStaff(staffId);
+                  setActingStaff(staffRecord.id);
                   setActingLearner(null);
-                  setPersona("teaching");
-                  navigate(staffTeachingPath(staffId));
+                  if (staffRecord.role === "Site leader") {
+                    setPersona("siteHome");
+                    navigate(
+                      organizationPath(findSite(state.institutions, staffRecord.site)?.organizationId ?? "community"),
+                    );
+                  } else {
+                    setPersona("teaching");
+                    navigate(staffTeachingPath(staffRecord.id));
+                  }
                 });
                 return;
               }

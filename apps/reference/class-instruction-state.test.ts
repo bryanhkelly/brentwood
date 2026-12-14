@@ -62,7 +62,11 @@ function harborClass(id: string, title: string): PilotState["programPlans"][numb
 
 function setup(): PilotState {
   const institutions = createSite(
-    createOrganization(initialState().institutions, { name: "Harbor", kind: "Nonprofit learning organization" }),
+    createOrganization(
+      initialState().institutions,
+      { name: "Harbor", kind: "Nonprofit learning organization" },
+      "siteHome",
+    ),
     { organizationId: "org-1", name: "Harbor Main", kind: "Campus", timezone: "America/Chicago" },
   );
   const sites = institutions.sites.map((row) => row.id);

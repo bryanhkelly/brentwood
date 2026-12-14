@@ -60,16 +60,22 @@ export function EducatorExperience({
   state,
   update,
   go,
+  managesSite,
 }: {
   kind: Kind;
   id?: string;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  /** Site administration (faculty pages) is limited to sites the acting identity administers. */
+  managesSite: (siteId: string) => boolean;
 }) {
+  const operatorSites = practiceSitesIn(state.institutions).filter(managesSite);
   const [tab, setTab] = useState("overview");
   const [query, setQuery] = useState("");
-  const [siteId, setSiteId] = useState<PracticeSite>("center");
+  const [siteId, setSiteId] = useState<PracticeSite>(
+    kind === "faculty" || kind === "facultyReview" ? (operatorSites[0] ?? "") : "center",
+  );
   const [selectedId, setSelectedId] = useState("");
   const [facultyEvidenceOpen, setFacultyEvidenceOpen] = useState(false);
   const practice = state.practice;
@@ -81,7 +87,7 @@ export function EducatorExperience({
   const siteSelect = (
     <Field label="Host site">
       <Select value={siteId} onChange={(event) => setSiteId(event.target.value)}>
-        {practiceSitesIn(state.institutions).map((key) => (
+        {operatorSites.map((key) => (
           <option key={key} value={key}>
             {practiceSiteLabel(key)}
           </option>

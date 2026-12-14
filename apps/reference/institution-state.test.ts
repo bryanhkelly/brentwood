@@ -6,6 +6,7 @@ import {
   createSite,
   initialRegistry,
   organizationErrors,
+  institutionAuthority,
   restoreInstitutions,
   setOrganizationStatus,
   setSiteStatus,
@@ -32,8 +33,8 @@ test("organizations and sites are created independently with validation", () => 
     organizationErrors(seed, { ...org, name: "community learning network" }).name,
     "An organization with this name already exists.",
   );
-  const one = createOrganization(seed, org);
-  const two = createOrganization(one, { ...org, name: "Ridge Academy", kind: "School or academy" });
+  const one = createOrganization(seed, org, "siteHome");
+  const two = createOrganization(one, { ...org, name: "Ridge Academy", kind: "School or academy" }, "siteHome");
   assert.deepEqual(
     two.organizations.slice(-2).map((row) => [row.id, row.name]),
     [
@@ -41,7 +42,7 @@ test("organizations and sites are created independently with validation", () => 
       ["org-2", "Ridge Academy"],
     ],
   );
-  assert.equal(createOrganization(two, org), two, "duplicate organization is rejected");
+  assert.equal(createOrganization(two, org, "siteHome"), two, "duplicate organization is rejected");
 
   const first = createSite(two, site("org-1", "Harbor Main"));
   const second = createSite(first, site("org-1", "Harbor Annex"));
@@ -61,7 +62,7 @@ test("organizations and sites are created independently with validation", () => 
 });
 
 test("sites archive only when not in use, reopen, and persist", () => {
-  const created = createSite(createOrganization(initialRegistry(), org), site("org-1", "Harbor Main"));
+  const created = createSite(createOrganization(initialRegistry(), org, "siteHome"), site("org-1", "Harbor Main"));
   assert.equal(setSiteStatus(created, "site-1", "archived", true), created);
   const archived = setSiteStatus(created, "site-1", "archived");
   assert.equal(archived.sites.at(-1)?.status, "archived");
@@ -76,7 +77,12 @@ test("sites archive only when not in use, reopen, and persist", () => {
 test("restore drops malformed, orphaned and out-of-sequence records", () => {
   const restored = restoreInstitutions({
     organizations: [
-      { id: "org-1", name: "Harbor Learning Collective", kind: "Nonprofit learning organization" },
+      {
+        id: "org-1",
+        name: "Harbor Learning Collective",
+        kind: "Nonprofit learning organization",
+        administrator: "siteHome",
+      },
       { id: "org-9", name: "Skipped", kind: "School or academy" },
       { id: "evil", name: "Injected", kind: "School or academy" },
     ],
@@ -98,7 +104,11 @@ test("restore drops malformed, orphaned and out-of-sequence records", () => {
 
 test("organizations are corrected and archived only when their sites are closed", () => {
   const seed = initialRegistry();
-  const two = createOrganization(createOrganization(seed, org), { name: "Ridge Academy", kind: "School or academy" });
+  const two = createOrganization(
+    createOrganization(seed, org, "siteHome"),
+    { name: "Ridge Academy", kind: "School or academy" },
+    "siteHome",
+  );
   const withSite = createSite(two, site("org-1", "Harbor Main"));
   assert.equal(
     organizationErrors(withSite, { ...org, name: "ridge academy" }, "org-1").name,
@@ -119,6 +129,7 @@ test("organizations are corrected and archived only when their sites are closed"
       name: "Harbor Learning Cooperative",
       kind: "School or academy",
       status: "active",
+      administrator: "siteHome",
     },
   );
   assert.equal(renamed.organizations.find((row) => row.id === "org-2")?.name, "Ridge Academy", "others unchanged");
@@ -138,7 +149,7 @@ test("organizations are corrected and archived only when their sites are closed"
 
 test("sites are renamed within their organization and survive restore", () => {
   const base = createSite(
-    createSite(createOrganization(initialRegistry(), org), site("org-1", "Harbor Main")),
+    createSite(createOrganization(initialRegistry(), org, "siteHome"), site("org-1", "Harbor Main")),
     site("org-1", "Harbor Annex"),
   );
   assert.equal(
@@ -169,4 +180,65 @@ test("sites are renamed within their organization and survive restore", () => {
     seeded,
     "archived sites are not renamed",
   );
+});
+
+test("authority derives from establishing actors and active Site leader grants", () => {
+  const harbor = createSite(createOrganization(initialRegistry(), org, "siteHome"), site("org-1", "Harbor Main"));
+  const registry = createSite(
+    createOrganization(harbor, { ...org, name: "Ridge Academy" }, "platform"),
+    site("org-2", "Ridge Hall"),
+  );
+  const grants = [
+    { id: "staff-1", email: "lena@harbor.example.org", role: "Site leader", site: "site-1", status: "active" },
+    { id: "staff-2", email: "lena@harbor.example.org", role: "Instructor", site: "site-2", status: "active" },
+    { id: "staff-3", email: "omar@harbor.example.org", role: "Instructor", site: "site-1", status: "active" },
+    { id: "staff-4", email: "ines@harbor.example.org", role: "Site leader", site: "site-1", status: "inactive" },
+  ];
+  const scope = (actor: Parameters<typeof institutionAuthority>[2]) => {
+    const authority = institutionAuthority(registry, grants, actor);
+    return registry.organizations.filter((row) => authority.manages(row.id)).map((row) => row.id);
+  };
+  assert.deepEqual(
+    scope({ persona: "siteHome" }),
+    ["community", "org-1"],
+    "the seeded leader keeps what it established",
+  );
+  assert.deepEqual(scope({ persona: "registrar" }), []);
+  assert.equal(scope({ persona: "platform" }).length, registry.organizations.length);
+  assert.deepEqual(scope({ persona: "siteHome", staffId: "staff-1" }), ["org-1"], "a Site leader grant");
+  assert.deepEqual(scope({ persona: "siteHome", staffId: "staff-2" }), ["org-1"], "the same person's other record");
+  assert.deepEqual(scope({ persona: "siteHome", staffId: "staff-3" }), [], "an Instructor grant manages nothing");
+  assert.deepEqual(scope({ persona: "siteHome", staffId: "staff-4" }), [], "inactive access holds no grants");
+  assert.equal(
+    institutionAuthority(registry, grants, { persona: "siteHome", staffId: "staff-1" }).managesSite("site-3"),
+    false,
+  );
+  assert.equal(
+    institutionAuthority(registry, grants, { persona: "siteHome", staffId: "staff-1" }).canCreateOrganization,
+    true,
+  );
+  assert.equal(
+    institutionAuthority(registry, grants, { persona: "siteHome", staffId: "staff-3" }).canCreateOrganization,
+    false,
+  );
+  assert.equal(institutionAuthority(registry, grants, { persona: "registrar" }).canCreateOrganization, false);
+
+  const founded = createOrganization(registry, { ...org, name: "Lena Studio" }, "staff-1");
+  assert.equal(founded.organizations.at(-1)?.administrator, "staff-1");
+  assert.equal(institutionAuthority(founded, grants, { persona: "siteHome" }).manages("org-3"), false);
+  assert.equal(
+    institutionAuthority(founded, grants, { persona: "siteHome", staffId: "staff-1" }).manages("org-3"),
+    true,
+  );
+  const revoked = grants.map((row) => (row.id === "staff-1" ? { ...row, status: "inactive" } : row));
+  assert.equal(
+    institutionAuthority(founded, revoked, { persona: "siteHome", staffId: "staff-1" }).manages("org-3"),
+    false,
+  );
+  assert.equal(
+    createOrganization(registry, { ...org, name: "Bad" }, "<script>"),
+    registry,
+    "unknown actor keys are refused",
+  );
+  assert.deepEqual(restoreInstitutions(JSON.parse(JSON.stringify(founded))), founded);
 });

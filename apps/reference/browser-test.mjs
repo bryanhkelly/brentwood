@@ -945,6 +945,68 @@ try {
         await page.reload();
         await page.getByRole("heading", { name: "Rosa Alvarez-Reyes", level: 1 }).waitFor();
         await page.getByText("Harbor money matters · Spring · Certificate of completion", { exact: false }).waitFor();
+
+        // Authority derives from grants: a created Site leader administers only the organization of their grant.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        await invite.getByRole("textbox", { name: "Full name" }).fill("Lena Ortiz");
+        await invite.getByRole("textbox", { name: "Email address" }).fill("lena@harbor.example.org");
+        await invite.getByRole("combobox", { name: "Role" }).selectOption("Site leader");
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        await page.goto(origin + "/#/organizations/org-1/people");
+        for (const action of ["Record invitation acceptance", "Activate site access"]) {
+          await people.getByRole("button", { name: "Actions for Lena Ortiz", exact: true }).click();
+          await page.getByRole("menuitem", { name: action, exact: true }).click();
+        }
+        await people.getByRole("row", { name: /Lena Ortiz.*Site leader.*Harbor Main Campus.*Active/ }).waitFor();
+        await switchTo(/Lena Ortiz/);
+        await page.waitForURL("**/#/organizations/org-1");
+        await page.reload();
+        await page.getByRole("heading", { name: "Harbor Learning Collective", level: 1 }).waitFor();
+        await page.getByRole("button", { name: "Edit organization", exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-1/sites/site-2");
+        await page.getByRole("button", { name: "Edit site", exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/community/sites/center/faculty");
+        assert.deepEqual(await page.getByLabel("Host site").locator("option").allTextContents(), [
+          "Harbor Main Campus",
+          "Harbor Waterfront Annex",
+        ]);
+        // Records outside the grant are read-only or withheld.
+        await page.goto(origin + "/#/organizations/org-2");
+        await page.getByRole("heading", { name: "Tidewater Learning Cooperative", level: 1 }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Edit organization" }).count(), 0);
+        await page.goto(origin + "/#/organizations/org-2/people");
+        await page.getByText(/do not include administration of this organization/).waitFor();
+        await page.goto(origin + "/#/organizations/community");
+        await page.getByRole("heading", { name: "Community Learning Network", level: 1 }).waitFor();
+        assert.equal(await page.getByRole("link", { name: "People directory" }).count(), 0);
+        await page.goto(origin + "/#/site-overview");
+        await page
+          .getByText("Lena Ortiz's active role grants do not include this workspace.", { exact: false })
+          .waitFor();
+        // An organization Lena establishes is hers to administer, not the seeded site leader's.
+        await page.goto(origin + "/#/organizations");
+        await page.getByRole("button", { name: "Create organization", exact: true }).click();
+        await createOrganization.getByLabel("Organization name").fill("Ortiz Learning Lab");
+        await createOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-3");
+        await page.getByRole("button", { name: "Edit organization", exact: true }).waitFor();
+        await switchTo(/^Site leader/);
+        await page.goto(origin + "/#/organizations/org-3");
+        await page.getByRole("heading", { name: "Ortiz Learning Lab", level: 1 }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Edit organization" }).count(), 0);
+        await page.goto(origin + "/#/organizations/org-1/people");
+        await people.getByRole("button", { name: "Actions for Lena Ortiz", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Deactivate site access", exact: true }).click();
+        await page.getByRole("button", { name: /^Switch workspace:/ }).click();
+        const switcher = page.getByRole("dialog", { name: "Switch workspace", exact: true });
+        await switcher.getByRole("button", { name: /Priya Natarajan/ }).waitFor();
+        assert.equal(
+          await switcher.getByRole("button", { name: /Lena Ortiz/ }).count(),
+          0,
+          "inactive access ends acting",
+        );
+        await page.keyboard.press("Escape");
       },
     },
     {

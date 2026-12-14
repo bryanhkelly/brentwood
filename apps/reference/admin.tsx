@@ -34,6 +34,8 @@ import {
   RecordFacts,
   Typography,
   Notice,
+  PageFrame,
+  PageHeader,
   SiteProfilePage,
   type DirectorySort,
   type EnrollmentQueueRow,
@@ -106,6 +108,7 @@ import {
   updateSite,
   type OrganizationDraft,
   type SiteDraft,
+  type InstitutionAuthority,
   type SiteEdit,
 } from "./institution-state";
 import {
@@ -181,6 +184,7 @@ export function AdminExperience({
   onDismissGuidance,
   peopleConfiguration,
   onPeopleConfigurationChange,
+  authority,
 }: {
   kind: AdminKind;
   recordId?: string;
@@ -197,13 +201,15 @@ export function AdminExperience({
   onDismissGuidance?: () => void;
   peopleConfiguration?: string;
   onPeopleConfigurationChange?: (value: string) => void;
+  /** Simulated effective authority of the acting identity, derived from grants (`institutionAuthority`). */
+  authority: InstitutionAuthority;
 }) {
   const [query, setQuery] = useState("");
   const emptyStaffDraft: StaffInvitationDraft = { name: "", email: "", role: "Instructor", site: "center" };
   const [staffInviteOpen, setStaffInviteOpen] = useState(false);
   const registry = state.institutions;
   const [organizationDraft, setOrganizationDraft] = useState<OrganizationDraft | null>(
-    initialCreate ? { name: "", kind: organizationKinds[0] } : null,
+    initialCreate && authority.canCreateOrganization ? { name: "", kind: organizationKinds[0] } : null,
   );
   const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
   const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
@@ -304,7 +310,7 @@ export function AdminExperience({
   const sitesCollection = (organizationId: string) => ({
     rows: organizationRows(organizationId),
     onOpen: (id: string) => go(sitePath(id, organizationId)),
-    actions: findOrganization(registry, organizationId)?.status === "active" && (
+    actions: findOrganization(registry, organizationId)?.status === "active" && authority.manages(organizationId) && (
       <Button
         onClick={() => {
           siteCheck.reset();
@@ -325,7 +331,7 @@ export function AdminExperience({
         onClose={() => setOrganizationDraft(null)}
         onConfirm={() => {
           if (!organizationDraft || !organizationCheck.check()) return;
-          const next = createOrganization(registry, organizationDraft);
+          const next = createOrganization(registry, organizationDraft, authority.actorKey);
           if (next === registry) return;
           update({ ...state, institutions: next });
           setOrganizationDraft(null);
@@ -1286,14 +1292,16 @@ export function AdminExperience({
       return (
         <OrganizationDirectoryPage
           actions={
-            <Button
-              onClick={() => {
-                organizationCheck.reset();
-                setOrganizationDraft({ name: "", kind: organizationKinds[0] });
-              }}
-            >
-              Create organization
-            </Button>
+            authority.canCreateOrganization && (
+              <Button
+                onClick={() => {
+                  organizationCheck.reset();
+                  setOrganizationDraft({ name: "", kind: organizationKinds[0] });
+                }}
+              >
+                Create organization
+              </Button>
+            )
           }
           query={people.query}
           onQueryChange={(query) => patchPeople({ query })}
@@ -1366,7 +1374,8 @@ export function AdminExperience({
               }
               breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
               actions={
-                created && (
+                created &&
+                authority.manages(created.id) && (
                   <Inline>
                     {organizationEditable(created.id) && created.status === "active" && (
                       <Button
@@ -1525,9 +1534,11 @@ export function AdminExperience({
             }}
             breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
             actions={
-              <Button asChild variant="outline">
-                <Link href={"#" + routes.people.path}>People directory</Link>
-              </Button>
+              authority.manages("community") && (
+                <Button asChild variant="outline">
+                  <Link href={"#" + routes.people.path}>People directory</Link>
+                </Button>
+              )
             }
             overviewContent={
               <Panel title="Organization management">
@@ -1544,6 +1555,19 @@ export function AdminExperience({
       );
     }
     case "people":
+      // A People directory is private to those who administer its organization.
+      if (!authority.manages(staffOrganizationId))
+        return (
+          <PageFrame width="dashboard">
+            <PageHeader
+              title="People"
+              breadcrumbs={<Link href={"#" + organizationPath(staffOrganizationId)}>Organization</Link>}
+            />
+            <Notice tone="attention">
+              Your active role grants do not include administration of this organization, so its people are not shown.
+            </Notice>
+          </PageFrame>
+        );
       return (
         <PeopleDirectoryPage
           enableCardView
@@ -1769,45 +1793,47 @@ export function AdminExperience({
                 </Link>
               }
               actions={
-                <Inline>
-                  {archived ? (
-                    <Button
-                      variant="outline"
-                      disabled={owner.status !== "active"}
-                      onClick={() => update({ ...state, institutions: setSiteStatus(registry, recordId, "active") })}
-                    >
-                      Reopen site
-                    </Button>
-                  ) : (
-                    <Button variant="outline" disabled={inUse} onClick={() => setArchiveSiteId(recordId)}>
-                      Archive site
-                    </Button>
-                  )}
-                  {!archived && siteEditable(recordId) && (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        siteEditCheck.reset();
-                        setSiteEdit({ id: recordId, draft: { name: siteRecord.name, kind: siteRecord.kind } });
-                      }}
-                    >
-                      Edit site
-                    </Button>
-                  )}
-                  {!archived && (
-                    <Button variant="outline" onClick={() => openStaffInvite(recordId)}>
-                      Invite staff
-                    </Button>
-                  )}
-                  {!archived && (
+                authority.manages(owner.id) && (
+                  <Inline>
+                    {archived ? (
+                      <Button
+                        variant="outline"
+                        disabled={owner.status !== "active"}
+                        onClick={() => update({ ...state, institutions: setSiteStatus(registry, recordId, "active") })}
+                      >
+                        Reopen site
+                      </Button>
+                    ) : (
+                      <Button variant="outline" disabled={inUse} onClick={() => setArchiveSiteId(recordId)}>
+                        Archive site
+                      </Button>
+                    )}
+                    {!archived && siteEditable(recordId) && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          siteEditCheck.reset();
+                          setSiteEdit({ id: recordId, draft: { name: siteRecord.name, kind: siteRecord.kind } });
+                        }}
+                      >
+                        Edit site
+                      </Button>
+                    )}
+                    {!archived && (
+                      <Button variant="outline" onClick={() => openStaffInvite(recordId)}>
+                        Invite staff
+                      </Button>
+                    )}
+                    {!archived && (
+                      <Button asChild variant="outline">
+                        <Link href={"#" + siteLaunchPath(recordId, owner.id)}>Launch Studio</Link>
+                      </Button>
+                    )}
                     <Button asChild variant="outline">
-                      <Link href={"#" + siteLaunchPath(recordId, owner.id)}>Launch Studio</Link>
+                      <Link href={"#" + routes.siteAgreements.path}>Faculty agreements</Link>
                     </Button>
-                  )}
-                  <Button asChild variant="outline">
-                    <Link href={"#" + routes.siteAgreements.path}>Faculty agreements</Link>
-                  </Button>
-                </Inline>
+                  </Inline>
+                )
               }
             />
             {institutionDialogs}

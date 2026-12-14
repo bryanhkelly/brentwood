@@ -13,7 +13,17 @@ export const siteKinds = ["Learning center", "Partner learning center", "Campus"
 export const siteTimezones = ["America/Los_Angeles", "America/Denver", "America/Chicago", "America/New_York"] as const;
 
 export type RecordStatus = "active" | "archived";
-export type OrganizationRecord = { id: string; name: string; kind: string; status: RecordStatus };
+export type OrganizationRecord = {
+  id: string;
+  name: string;
+  kind: string;
+  status: RecordStatus;
+  /**
+   * The actor granted organization administration when the record was established: a workspace persona or a
+   * created staff id. Seeded network organizations have none and are administered by the platform.
+   */
+  administrator?: string;
+};
 export type SiteRecord = {
   id: string;
   organizationId: string;
@@ -34,7 +44,13 @@ export const seededOrganizationId = "community";
 export function initialRegistry(): InstitutionRegistry {
   return {
     organizations: [
-      { id: seededOrganizationId, name: "Community Learning Network", kind: organizationKinds[0], status: "active" },
+      {
+        id: seededOrganizationId,
+        name: "Community Learning Network",
+        kind: organizationKinds[0],
+        status: "active",
+        administrator: "siteHome",
+      },
       ...demoOrganizations.map((item) => ({
         id: item.id,
         name: item.name,
@@ -99,17 +115,70 @@ export function siteErrors(registry: InstitutionRegistry, draft: SiteDraft, edit
   return errors;
 }
 
-/** Creates an organization; invalid or duplicate drafts leave the registry unchanged. */
-export function createOrganization(registry: InstitutionRegistry, draft: OrganizationDraft): InstitutionRegistry {
-  if (Object.keys(organizationErrors(registry, draft)).length) return registry;
+/**
+ * Creates an organization and grants its administration to the establishing actor (`actorKey`); invalid or
+ * duplicate drafts leave the registry unchanged.
+ */
+export function createOrganization(
+  registry: InstitutionRegistry,
+  draft: OrganizationDraft,
+  actorKey: string,
+): InstitutionRegistry {
+  if (Object.keys(organizationErrors(registry, draft)).length || !actorKeyPattern.test(actorKey)) return registry;
   return {
     ...registry,
     organizations: [
       ...registry.organizations,
-      { id: nextId("org-", registry.organizations), name: draft.name.trim(), kind: draft.kind, status: "active" },
+      {
+        id: nextId("org-", registry.organizations),
+        name: draft.name.trim(),
+        kind: draft.kind,
+        status: "active",
+        administrator: actorKey,
+      },
     ],
   };
 }
+
+/** A workspace persona name or a created staff id. */
+const actorKeyPattern = /^(?:[a-zA-Z]+|staff-[1-9]\d*)$/;
+
+/** Who is acting: the selected workspace persona and, when one is selected, the created staff member. */
+export type Actor = { persona: string; staffId?: string };
+/** The site-scoped role grants that simulated authority derives from (staff invitations). */
+export type SiteGrant = { id: string; email: string; role: string; site: string; status: string };
+
+/**
+ * Simulated effective authority over organizations, derived from records rather than personas: the platform
+ * administrator manages every organization; otherwise an actor manages an organization it established, or one
+ * where the person holds an active Site leader grant. A staff actor whose own access is not active holds no
+ * grants. This is reference simulation, not production authorization.
+ */
+export function institutionAuthority(registry: InstitutionRegistry, grants: readonly SiteGrant[], actor: Actor) {
+  const own = actor.staffId ? grants.find((row) => row.id === actor.staffId) : undefined;
+  const active =
+    own?.status === "active" ? grants.filter((row) => row.email === own.email && row.status === "active") : [];
+  const led = new Set(
+    active.filter((row) => row.role === "Site leader").map((row) => findSite(registry, row.site)?.organizationId),
+  );
+  const key = actor.staffId ?? actor.persona;
+  const platform = !actor.staffId && actor.persona === "platform";
+  // A staff actor without active access of their own holds no authority, including as an establishing actor.
+  const suspended = !!actor.staffId && own?.status !== "active";
+  const manages = (organizationId: string) =>
+    !suspended &&
+    registry.organizations.some(
+      (row) => row.id === organizationId && (platform || led.has(row.id) || row.administrator === key),
+    );
+  return {
+    actorKey: key,
+    manages,
+    managesSite: (siteId: string) => manages(findSite(registry, siteId)?.organizationId ?? ""),
+    /** Site leaders and platform administrators may establish organizations. */
+    canCreateOrganization: actor.staffId ? led.size > 0 : actor.persona === "siteHome" || platform,
+  };
+}
+export type InstitutionAuthority = ReturnType<typeof institutionAuthority>;
 
 /** Adds a site to an active organization; invalid or duplicate drafts leave the registry unchanged. */
 export function createSite(registry: InstitutionRegistry, draft: SiteDraft): InstitutionRegistry {
@@ -241,7 +310,11 @@ export function restoreInstitutions(raw: unknown): InstitutionRegistry {
   }
   for (const row of Array.isArray(value.organizations) ? value.organizations : []) {
     if (!row || typeof row.id !== "string" || !/^org-[1-9]\d*$/.test(row.id)) continue;
-    const next = createOrganization(registry, { name: String(row.name ?? ""), kind: String(row.kind ?? "") });
+    const next = createOrganization(
+      registry,
+      { name: String(row.name ?? ""), kind: String(row.kind ?? "") },
+      String(row.administrator ?? ""),
+    );
     if (next === registry || next.organizations.at(-1)?.id !== row.id) continue;
     registry = next;
   }
