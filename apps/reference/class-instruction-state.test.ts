@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  registerLearnerForClass,
   attendanceCells,
   classEvidence,
   assessmentChangeBlocked,
@@ -386,4 +387,49 @@ test("the pilot Class keeps session attendance in its Class records and migrates
   assert.equal(attendanceCells(migrated)["alex:m3"], "absent");
   assert.equal(attendanceCells(migrated)["alex:m1"], "present", "seed cells are kept beneath the saved ones");
   assert.equal(attendanceCells(migrated)["ghost:m3"], undefined, "unknown learners are dropped");
+});
+
+test("site staff register a created learner who then attends, completes and is recognized", async () => {
+  const { createLearnerAccount } = await import("./learner-account-state.ts");
+  const base = setup();
+  const state = {
+    ...base,
+    learnerAccounts: createLearnerAccount([], { firstName: "Rosa", lastName: "Alvarez", email: "rosa@example.org" }),
+  };
+  const registered = registerLearnerForClass(state, "program-1", "learner-1");
+  assert.equal(registered.message, "Registered.");
+  assert.ok(classRoster(registered.state, "program-1").some((row) => row.name === "Rosa Alvarez"));
+  assert.equal(registerLearnerForClass(registered.state, "program-1", "learner-1").state, registered.state);
+  assert.deepEqual(
+    restoreState(JSON.stringify(registered.state)).personalLearning["learner-1"],
+    registered.state.personalLearning["learner-1"],
+    "a created learner's placements persist",
+  );
+  assert.equal(
+    registerLearnerForClass(state, "program-1", "learner-9").message,
+    "Choose a learner and a Program Class.",
+  );
+  const full = {
+    ...state,
+    programPlans: state.programPlans.map((plan) =>
+      plan.id === "program-2"
+        ? {
+            ...plan,
+            classRecord: { ...plan.classRecord!, deployment: { ...plan.classRecord!.deployment, capacity: 1 } },
+          }
+        : plan,
+    ),
+  };
+  assert.equal(
+    registerLearnerForClass(full, "program-2", "learner-1").message,
+    "This Class is full. Join the waitlist to be offered a seat.",
+  );
+  const attended = recordClassAttendance(registered.state, "program-1", "session-1", "learner-1", "present", "staff-1");
+  const complete = setClassCompletion(attended, "program-1", "learner-1", true, "staff-1");
+  assert.equal(learnerCompletion(complete, "program-1", "learner-1"), true);
+  assert.equal(
+    classCompletionCredentials(complete, "learner-1")[0]?.title,
+    "Money matters · Certificate of completion",
+  );
+  assert.deepEqual(classCompletionCredentials(complete, "adult"), [], "other learners are not credited");
 });

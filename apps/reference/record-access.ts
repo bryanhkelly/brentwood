@@ -13,7 +13,8 @@ type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "m
 };
 
 /** The wallet, record detail and search must use exactly the same owner-scoped projection. */
-export function visibleCredentialRecords(state: PilotState, persona: Persona): CredentialRecord[] {
+/** `persona` is a learner workspace or a learner record id created in the application. */
+export function visibleCredentialRecords(state: PilotState, persona: Persona | string): CredentialRecord[] {
   const rows = [
     ...(persona === "dashboard" || persona === "family"
       ? credentialProjection(state)

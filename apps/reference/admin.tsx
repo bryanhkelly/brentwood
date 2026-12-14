@@ -100,7 +100,13 @@ import {
   type OrganizationDraft,
   type SiteDraft,
 } from "./institution-state";
-import { classEvidence, classEvidenceFacts, substituteInstructor } from "./class-instruction-state";
+import {
+  classEvidence,
+  classEvidenceFacts,
+  registerLearnerForClass,
+  substituteInstructor,
+} from "./class-instruction-state";
+import { createLearnerAccount, learnerAccountErrors, type LearnerAccountDraft } from "./learner-account-state";
 import {
   inviteStaff,
   staffInvitationErrors,
@@ -187,6 +193,20 @@ export function AdminExperience({
   const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
   const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
   const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
+  const [assist, setAssist] = useState<{
+    classId: string;
+    learnerId: string;
+    draft: LearnerAccountDraft;
+    message: string;
+  } | null>(null);
+  const assistErrors = assist && !assist.learnerId ? learnerAccountErrors(state.learnerAccounts, assist.draft) : {};
+  const assistCheck = useFormValidation([
+    ...(assistErrors.firstName
+      ? [{ id: "learner-first-name", label: "First name", message: assistErrors.firstName }]
+      : []),
+    ...(assistErrors.lastName ? [{ id: "learner-last-name", label: "Last name", message: assistErrors.lastName }] : []),
+    ...(assistErrors.email ? [{ id: "learner-email", label: "Learner email", message: assistErrors.email }] : []),
+  ]);
   /** Other active Instructors at the Class site who can take over a published Class. */
   const substituteChoices = (classId: string) => {
     const record = state.programPlans.find((plan) => plan.id === classId)?.classRecord;
@@ -1832,6 +1852,112 @@ export function AdminExperience({
                       {planned.classRecord.registrationOpen ? "Close registration" : "Open registration"}
                     </Button>
                   )}
+                  {planned.classRecord?.published && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        assistCheck.reset();
+                        setAssist({
+                          classId: planned.id,
+                          learnerId: state.learnerAccounts[0]?.id ?? "",
+                          draft: { firstName: "", lastName: "", email: "" },
+                          message: "",
+                        });
+                      }}
+                    >
+                      Register a learner
+                    </Button>
+                  )}
+                  <ActionDialog
+                    open={assist?.classId === planned.id}
+                    title="Register a learner"
+                    description="Register an existing learner or create a learner record. Capacity and registration rules apply. No email is sent."
+                    confirmLabel="Register learner"
+                    onClose={() => setAssist(null)}
+                    onConfirm={() => {
+                      if (!assist) return;
+                      let next = state;
+                      let learnerId = assist.learnerId;
+                      if (!learnerId) {
+                        if (!assistCheck.check()) return;
+                        const accounts = createLearnerAccount(state.learnerAccounts, assist.draft);
+                        learnerId = accounts.at(-1)!.id;
+                        next = { ...state, learnerAccounts: accounts };
+                      }
+                      const result = registerLearnerForClass(next, assist.classId, learnerId);
+                      if (result.state === next) {
+                        setAssist({ ...assist, message: result.message });
+                        return;
+                      }
+                      update(result.state);
+                      setAssist(null);
+                    }}
+                  >
+                    {assist && (
+                      <Stack>
+                        {assist.message && <Notice tone="attention">{assist.message}</Notice>}
+                        <Field label="Learner">
+                          <Select
+                            value={assist.learnerId}
+                            onChange={(event) => setAssist({ ...assist, learnerId: event.target.value, message: "" })}
+                          >
+                            {state.learnerAccounts.map((row) => (
+                              <option key={row.id} value={row.id}>
+                                {row.name + " · " + row.email}
+                              </option>
+                            ))}
+                            <option value="">New learner</option>
+                          </Select>
+                        </Field>
+                        {!assist.learnerId && (
+                          <>
+                            <Field
+                              label="First name"
+                              description="Required."
+                              error={assistCheck.error("learner-first-name")}
+                            >
+                              <Input
+                                id="learner-first-name"
+                                value={assist.draft.firstName}
+                                maxLength={60}
+                                onChange={(event) =>
+                                  setAssist({ ...assist, draft: { ...assist.draft, firstName: event.target.value } })
+                                }
+                              />
+                            </Field>
+                            <Field
+                              label="Last name"
+                              description="Required."
+                              error={assistCheck.error("learner-last-name")}
+                            >
+                              <Input
+                                id="learner-last-name"
+                                value={assist.draft.lastName}
+                                maxLength={60}
+                                onChange={(event) =>
+                                  setAssist({ ...assist, draft: { ...assist.draft, lastName: event.target.value } })
+                                }
+                              />
+                            </Field>
+                            <Field
+                              label="Learner email"
+                              description="Required."
+                              error={assistCheck.error("learner-email")}
+                            >
+                              <Input
+                                id="learner-email"
+                                type="email"
+                                value={assist.draft.email}
+                                onChange={(event) =>
+                                  setAssist({ ...assist, draft: { ...assist.draft, email: event.target.value } })
+                                }
+                              />
+                            </Field>
+                          </>
+                        )}
+                      </Stack>
+                    )}
+                  </ActionDialog>
                   {planned.classRecord?.published && (
                     <Button
                       variant="outline"

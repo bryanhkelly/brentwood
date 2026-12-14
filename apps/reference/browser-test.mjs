@@ -732,6 +732,52 @@ try {
           .getByText("Harbor money matters · Summer · Certificate of completion", { exact: true })
           .first()
           .waitFor();
+
+        // Assisted registration: site staff create a new learner record and register it; the learner is
+        // taught, completes and is recognized like any other.
+        await switchTo(/Site leader/);
+        await page.goto(origin + "/#/programs?program=" + springId);
+        await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+        const assist = page.getByRole("dialog", { name: "Register a learner" });
+        assert.equal(
+          await assist.getByLabel("Learner", { exact: true }).inputValue(),
+          "",
+          "no learner records exist yet",
+        );
+        await assist.getByRole("button", { name: "Register learner", exact: true }).click();
+        await assist.getByText("Enter a first name.", { exact: true }).first().waitFor();
+        await assist.getByLabel("First name").fill("Rosa");
+        await assist.getByLabel("Last name").fill("Alvarez");
+        await assist.getByLabel("Learner email").fill("rosa@harbor.example.org");
+        await assist.getByRole("button", { name: "Register learner", exact: true }).click();
+        await page.getByText("Published · registration open", { exact: true }).waitFor();
+        await page.goto(origin + "/#/programs?program=" + summerId);
+        await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+        await assist
+          .getByLabel("Learner", { exact: true })
+          .selectOption({ label: "Rosa Alvarez · rosa@harbor.example.org" });
+        await assist.getByRole("button", { name: "Register learner", exact: true }).click();
+        await assist
+          .getByText("This Class is full. Join the waitlist to be offered a seat.", { exact: true })
+          .waitFor();
+        await page.getByRole("button", { name: "Close Register a learner" }).click();
+        await switchTo(/Priya Natarajan/);
+        await page.goto(origin + "/#/teaching/program-classes/" + springId);
+        await page.getByRole("tab", { name: "Attendance", exact: true }).click();
+        const rosa = page.getByRole("group", { name: /^Rosa Alvarez/ });
+        assert.equal(await rosa.count(), 2);
+        await rosa.nth(0).getByRole("radio", { name: "Present" }).check();
+        await rosa.nth(1).getByRole("radio", { name: "Present" }).check();
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        const springRoster = page.getByRole("table", { name: "Roster" });
+        await springRoster.getByRole("button", { name: "Actions for Rosa Alvarez", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Confirm completion" }).click();
+        await springRoster.getByRole("row", { name: /Rosa Alvarez.*Completed/ }).waitFor();
+        await springRoster.getByRole("link", { name: "Rosa Alvarez", exact: true }).click();
+        await page.getByRole("heading", { name: "Rosa Alvarez", level: 1 }).waitFor();
+        await page.reload();
+        await page.getByText("Harbor money matters · Spring", { exact: true }).first().waitFor();
+        await page.getByText("Harbor money matters · Spring · Certificate of completion", { exact: false }).waitFor();
       },
     },
     {

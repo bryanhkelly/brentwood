@@ -2,6 +2,7 @@ import { restoreParticipantIntelligence, type ParticipantIntelligenceState } fro
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
 import { sitePath } from "./routes.ts";
+import { restoreLearnerAccounts, type LearnerAccount } from "./learner-account-state.ts";
 import {
   attendanceCells,
   attendanceCodes,
@@ -222,6 +223,7 @@ export type PilotState = {
   programPlans: ProgramPlan[];
   institutions: InstitutionRegistry;
   classInstruction: ClassInstructionState;
+  learnerAccounts: LearnerAccount[];
   staffInvitations: StaffInvitation[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
@@ -379,6 +381,7 @@ export function initialState(): PilotState {
         completions: {},
       },
     },
+    learnerAccounts: [],
     staffInvitations: [],
     outreachPlans: [],
     outreachHandoff: null,
@@ -515,7 +518,12 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       availableOfferings,
     );
-    const personalLearning = restorePersonalLearning(value.personalLearning, availableOfferings);
+    const learnerAccounts = restoreLearnerAccounts(value.learnerAccounts);
+    const personalLearning = restorePersonalLearning(
+      value.personalLearning,
+      availableOfferings,
+      learnerAccounts.map((row) => row.id),
+    );
     for (const [id, status] of Object.entries(academicAdmissions)) {
       if (status === "approved" && !Object.hasOwn(ecosystem, id)) ecosystem[id] = [];
     }
@@ -579,6 +587,7 @@ export function restoreState(raw: string | null): PilotState {
       campaigns: restoreCampaigns(value.campaigns),
       programPlans,
       institutions,
+      learnerAccounts,
       staffInvitations: restoreStaffInvitations(
         value.staffInvitations,
         institutions.sites.map((site) => site.id),

@@ -474,16 +474,21 @@ export function initialPersonalLearning(): PersonalLearningState {
 export function restorePersonalLearning(
   raw: unknown,
   offerings: readonly DemoOffering[] = personalLearningOfferings,
+  learnerIds: readonly string[] = [],
 ): PersonalLearningState {
   const initial = initialPersonalLearning();
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return initial;
   const entries = raw as Record<string, unknown>;
-  return Object.fromEntries(
-    Object.entries(initial).map(([id, fallback]) => [
+  return Object.fromEntries([
+    ...Object.entries(initial).map(([id, fallback]) => [
       id,
       entries[id] === undefined ? fallback : restoreEcosystem(entries[id], false, {}, offerings),
     ]),
-  );
+    // Learner records created in the application keep their own placements.
+    ...learnerIds
+      .filter((id) => entries[id] !== undefined)
+      .map((id) => [id, restoreEcosystem(entries[id], false, {}, offerings)]),
+  ]);
 }
 
 export function personalLearningPath(id: string) {

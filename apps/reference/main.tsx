@@ -17,6 +17,7 @@ import { recordTabPath, siteTabPath, staffTeachingPath } from "./routes";
 import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teaching";
 import {
   attendanceCells,
+  learnerCompletion,
   classFull,
   classWaitlist,
   joinClassWaitlist,
@@ -3008,6 +3009,51 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         update={update}
         go={navigate}
+      />
+    );
+  } else if (route.kind === "personRecord" && state.learnerAccounts.some((row) => row.id === route.personId)) {
+    // A learner record created in the application: its own Classes and certificates.
+    const account = state.learnerAccounts.find((row) => row.id === route.personId)!;
+    const classes = state.programPlans.filter((plan) =>
+      Object.hasOwn(state.personalLearning[account.id] ?? {}, plan.id),
+    );
+    const certificates = visibleCredentialRecords(state, account.id);
+    const permitted = ["siteHome", "registrar", "teaching"].includes(activeRole);
+    page = (
+      <PersonProfilePage
+        breadcrumbs={<Link href={"#" + homeFor(activeRole)}>Workspace home</Link>}
+        state={
+          permitted
+            ? {
+                kind: "ready",
+                profile: {
+                  name: account.name,
+                  subtitle: "Learner",
+                  headerMetadata: [{ label: "Email", value: account.email }],
+                  portfolio: classes.map((plan) => ({
+                    id: plan.id,
+                    title: plan.title,
+                    detail: siteLabel(state, plan.classRecord!.deployment.site ?? "center"),
+                    description: plan.description,
+                    imageSrc: exampleClassArtwork,
+                    facts: [
+                      {
+                        label: "Completion",
+                        value: learnerCompletion(state, plan.id, account.id) ? "Completed" : "In progress",
+                      },
+                    ],
+                  })),
+                  facts: [
+                    { label: "Classes", value: String(classes.length) },
+                    {
+                      label: "Certificates",
+                      value: certificates.map((row) => row.title).join("; ") || "None yet",
+                    },
+                  ],
+                },
+              }
+            : { kind: "restricted", message: "This person profile is unavailable in your workspace." }
+        }
       />
     );
   } else if (

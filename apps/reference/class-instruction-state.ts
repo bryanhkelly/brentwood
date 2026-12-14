@@ -4,6 +4,9 @@ import { credentialProjection, eligibleFaculty, enrolledPeople, type PilotState 
 import { meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { siteLocator } from "./institution-state.ts";
+import { executeCommand } from "./interaction-contract.ts";
+import { enrollmentOperations } from "./enrollment-operations.ts";
+import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
 import { restoreProgramClassSchedule } from "./program-plan-state.ts";
 
 export const attendanceCodes = ["present", "late", "absent", "excused"] as const;
@@ -144,14 +147,17 @@ export function cancelClassSession(state: PilotState, classId: string, sessionId
 /** Learners on a Class roster. The pilot Class roster is its enrolled people. */
 export function classRoster(state: PilotState, classId: string): readonly { id: string; name: string }[] {
   if (classId === pilotClass.id) return enrolledPeople(state).map((person) => ({ id: person.id, name: person.label }));
-  return classLearners.filter((learner) =>
+  return [...classLearners, ...state.learnerAccounts].filter((learner) =>
     learner.id === "dashboard"
       ? Object.hasOwn(state.ecosystem, classId)
       : Object.hasOwn(state.personalLearning[learner.id] ?? {}, classId),
   );
 }
 
-const learnerIds = new Set<string>(classLearners.map((learner) => learner.id));
+/** Seeded learner workspaces and learner records created in the application. */
+function isLearner(state: PilotState, id: string) {
+  return classLearners.some((learner) => learner.id === id) || state.learnerAccounts.some((row) => row.id === id);
+}
 
 export function classWaitlist(state: PilotState, classId: string) {
   return instructionFor(state, classId).waitlist ?? [];
@@ -177,7 +183,7 @@ export function joinClassWaitlist(state: PilotState, classId: string, learnerId:
   if (
     !record?.published ||
     !record.registrationOpen ||
-    !learnerIds.has(learnerId) ||
+    !isLearner(state, learnerId) ||
     !classFull(state, classId) ||
     classRoster(state, classId).some((learner) => learner.id === learnerId) ||
     waitlist.includes(learnerId)
@@ -233,6 +239,32 @@ export function substituteInstructor(state: PilotState, classId: string, faculty
         ? { ...plan, classRecord: { ...plan.classRecord, deployment: { ...plan.classRecord.deployment, facultyId } } }
         : plan,
     ),
+  };
+}
+
+/**
+ * Assisted registration: site staff register a learner record into a Program Class through the same
+ * direct-registration command learners use, so capacity, admission and closed registration apply.
+ */
+export function registerLearnerForClass(
+  state: PilotState,
+  classId: string,
+  learnerId: string,
+): { state: PilotState; message: string } {
+  if (!programClass(state, classId) || !isLearner(state, learnerId) || learnerId === "dashboard")
+    return { state, message: "Choose a learner and a Program Class." };
+  const placements = state.personalLearning[learnerId] ?? {};
+  const result = executeCommand(
+    enrollmentOperations.registerDirect,
+    placements,
+    { offeringId: classId },
+    { offerings: referenceOfferings(state), registeredCount: (id) => programRegistrationCount(state, id) },
+  );
+  if (result.status === "rejected") return { state, message: result.error.message };
+  if (result.status === "unchanged") return { state, message: result.reason };
+  return {
+    state: { ...state, personalLearning: { ...state.personalLearning, [learnerId]: result.state } },
+    message: "Registered.",
   };
 }
 
@@ -530,7 +562,7 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
     const waitlist = [
       ...new Set(
         (Array.isArray(value.waitlist) ? value.waitlist : []).filter(
-          (id): id is string => typeof id === "string" && learnerIds.has(id) && !roster.has(id),
+          (id): id is string => typeof id === "string" && isLearner(state, id) && !roster.has(id),
         ),
       ),
     ];
