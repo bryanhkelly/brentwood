@@ -136,7 +136,7 @@ export function AdultLearningRail({
       title: event.title,
       leading: <Avatar name={event.title} shape="square" fallbackIcon="calendar" />,
       subtitle: "Community event",
-      description: shortDate(event.date) + " · " + time(event.start) + " Pacific",
+      description: shortDate(event.date) + " · " + time(event.start) + " " + communityZoneName(),
       meta: reason,
       href: "#" + communityEventPath(event.id),
     }));

@@ -15,13 +15,19 @@ export type LearnerAccountDraft = { firstName: string; lastName: string; email: 
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function learnerAccountErrors(accounts: readonly LearnerAccount[], draft: LearnerAccountDraft) {
+/** Validates a learner record draft; `exceptId` is the record being edited, whose own email may stay. */
+export function learnerAccountErrors(
+  accounts: readonly LearnerAccount[],
+  draft: LearnerAccountDraft,
+  exceptId?: string,
+) {
   const errors: Partial<Record<keyof LearnerAccountDraft, string>> = {};
   if (!draft.firstName.trim() || draft.firstName.trim().length > 60) errors.firstName = "Enter a first name.";
   if (!draft.lastName.trim() || draft.lastName.trim().length > 60) errors.lastName = "Enter a last name.";
   const email = draft.email.trim().toLowerCase();
   if (!emailPattern.test(email)) errors.email = "Enter an email address such as name@example.org.";
-  else if (accounts.some((row) => row.email === email)) errors.email = "A learner with this email already exists.";
+  else if (accounts.some((row) => row.id !== exceptId && row.email === email))
+    errors.email = "A learner with this email already exists.";
   return errors;
 }
 
@@ -37,6 +43,27 @@ export function createLearnerAccount(accounts: LearnerAccount[], draft: LearnerA
       email: draft.email.trim().toLowerCase(),
     },
   ];
+}
+
+/** The editable draft for an existing learner record. */
+export function learnerAccountDraft(account: LearnerAccount): LearnerAccountDraft {
+  const [firstName = "", ...rest] = account.name.split(" ");
+  return { firstName, lastName: rest.join(" "), email: account.email };
+}
+
+/** Corrects a learner record's name or email; its id, placements and Class records are unchanged. */
+export function updateLearnerAccount(
+  accounts: LearnerAccount[],
+  id: string,
+  draft: LearnerAccountDraft,
+): LearnerAccount[] {
+  if (!accounts.some((row) => row.id === id) || Object.keys(learnerAccountErrors(accounts, draft, id)).length)
+    return accounts;
+  return accounts.map((row) =>
+    row.id === id
+      ? { id, name: draft.firstName.trim() + " " + draft.lastName.trim(), email: draft.email.trim().toLowerCase() }
+      : row,
+  );
 }
 
 export function restoreLearnerAccounts(raw: unknown): LearnerAccount[] {

@@ -49,7 +49,7 @@ import {
   type CalendarResponse,
   type PersonalCalendarEvent,
 } from "./calendar-state";
-import { communityDateTile } from "./community-schedule";
+import { communityDateTile, communityZoneName } from "./community-schedule";
 import {
   assignmentPath,
   calendarPath,
@@ -735,7 +735,7 @@ export function ReferenceCalendar({
       context={scope ? scopeLabels[scope] : ""}
       state={{ kind: "ready", rows }}
       period={period}
-      timezone="Pacific time"
+      timezone={communityZoneName() + " time"}
       weekdays={weekdays}
       cells={cells}
       weekDays={week}
@@ -1324,7 +1324,11 @@ export function ReferenceCalendar({
                 {!draft.allDay && (
                   <Panel
                     title="Scheduling assistant"
-                    description="Check fictional participants' recorded availability from 8 AM–6 PM Pacific. No room reservation is made."
+                    description={
+                      "Check fictional participants' recorded availability from 8 AM–6 PM " +
+                      communityZoneName() +
+                      ". No room reservation is made."
+                    }
                   >
                     <Stack>
                       <Button
@@ -1346,7 +1350,7 @@ export function ReferenceCalendar({
                             label: clock(start) + "–" + clock(start + duration),
                           }))}
                           selected={minute(draft.start)}
-                          timezone="Pacific time"
+                          timezone={communityZoneName() + " time"}
                           onSelect={(start) =>
                             setDraft({ ...draft, start: clock(start), end: clock(start + duration) })
                           }
@@ -1479,7 +1483,7 @@ export function CalendarRecordExperience({
                 description: entry.description,
                 facts: [
                   { label: "Date", value: label(entry.date) },
-                  { label: "Time", value: entry.timeLabel + " · Pacific time" },
+                  { label: "Time", value: entry.timeLabel + " · " + communityZoneName() + " time" },
                   { label: "Calendar", value: entry.sourceLabel },
                   ...(entry.organizer
                     ? [

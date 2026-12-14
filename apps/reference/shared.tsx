@@ -1,3 +1,4 @@
+import { communityZoneName } from "./community-schedule";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import { useEffect, useRef, useState } from "react";
@@ -381,7 +382,7 @@ export function SharedExperience({
           title: record.title,
           className: pilotClass.title,
           detail: String(record.max) + " points",
-          due: record.dueDate ? record.dueDate + " · 5:00 PM Pacific" : undefined,
+          due: record.dueDate ? record.dueDate + " · 5:00 PM " + communityZoneName() : undefined,
           openAllowed: !assignmentId,
           status: { label: assignmentStatus(record, staff), tone: "info" as const },
           releasedResult: result ? result.points + " / " + record.max : undefined,

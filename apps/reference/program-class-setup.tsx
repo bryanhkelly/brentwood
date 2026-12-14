@@ -1,3 +1,4 @@
+import { programSeatsTaken } from "./reference-offerings";
 import {
   ActionFooter,
   Button,
@@ -94,7 +95,10 @@ export function ProgramClassSetup({
   const start = draft?.start ?? existingRecord?.schedule?.start ?? "18:00";
   const end = draft?.end ?? existingRecord?.schedule?.end ?? "19:30";
   const schedule = restoreProgramClassSchedule({ date, start, end });
-  const minimumCapacity = planned ? 1 : enrolledPeople(state).length + siteProjection(state).held;
+  // Capacity never drops below the seats already taken: registrations plus seats held for the waitlist.
+  const minimumCapacity = planned
+    ? Math.max(1, programSeatsTaken(state, planned.id))
+    : enrolledPeople(state).length + siteProjection(state).held;
   const plan = restoreLocalDeploymentPlan(
     {
       delivery,

@@ -74,7 +74,7 @@ import { initialClassroomEvidence, restoreClassroomEvidence, type ClassroomEvide
 import { defaultSurveyQuestion, restoreSurveyStage, surveyQuestionValue, type SurveyStage } from "./survey-state.ts";
 import { initialEvents, restoreEvents, type CommunityEvent } from "./event-state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
-import { activities, learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
+import { learners, meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { restoreNotificationEvents, type DemoNotificationEvent } from "./notification-state.ts";
 
 import { initialProfessionalProfile, type ProfileVersion } from "../../src/reference/fixtures/pilot-profile.ts";
@@ -260,7 +260,6 @@ export type PilotState = {
   intakeRecords: IntakeRecords;
   roomOperations: RoomOperationsState; // Historical session-linked records.
   roomSupervision: RoomSupervision;
-  scores: Record<string, string>;
   assignments: AssignmentRecord[];
   assessment: AssessmentState;
   dailyAttendance: DailyAttendanceState;
@@ -430,12 +429,6 @@ export function initialState(): PilotState {
     assignments: initialAssignments(),
     assessment: initialAssessment(),
     dailyAttendance: initialDailyAttendance(),
-    scores: Object.fromEntries(
-      learners.flatMap((row, index) => [
-        [row.id + ":a1", String(18 - index)],
-        [row.id + ":a2", index === 2 ? "0" : String(9 - index)],
-      ]),
-    ),
   };
 }
 
@@ -466,13 +459,6 @@ export function restoreState(raw: string | null): PilotState {
             (v) => v === "" || attendanceCodes.some((code) => code === v),
           )
         : null;
-    const scores = restoreCells(
-      value.scores,
-      baseline.scores,
-      people,
-      activities,
-      (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
-    );
     const curriculum = restoreCurriculum(value.curriculum);
     const authoredCourses = restoreAuthoredCourses(value.authoredCourses);
     const programCourses = [{ id: "digital", curriculum }, ...authoredCourses];
@@ -658,7 +644,6 @@ export function restoreState(raw: string | null): PilotState {
       }),
       roomOperations: restoreRoomOperations(value.roomOperations),
       roomSupervision: restoreRoomSupervision(value.roomSupervision),
-      scores,
       assignments: restoreAssignments(
         value.assignments,
         people.map((person) => person.id),

@@ -11,7 +11,10 @@ import {
   classWaitlist,
   joinClassWaitlist,
   leaveClassWaitlist,
-  promoteFromWaitlist,
+  acceptSeatOffer,
+  classSeatOffers,
+  declineSeatOffer,
+  offerWaitlistSeats,
   substituteInstructor,
   canInstruct,
   addClassSession,
@@ -218,7 +221,8 @@ test("instructors add and cancel sessions; completion requires every remaining s
 test("full Classes reject registration, keep an ordered waitlist and promote on withdrawal", async () => {
   const { executeCommand } = await import("./interaction-contract.ts");
   const { enrollmentOperations } = await import("./enrollment-operations.ts");
-  const { referenceOfferings, programRegistrationCount } = await import("./reference-offerings.ts");
+  const { referenceOfferings, programRegistrationCount, programSeatsTaken } = await import("./reference-offerings.ts");
+  const { notificationItems } = await import("./notification-state.ts");
   const base = setup();
   // program-2 seats one learner; Evelyn already holds it.
   const state = {
@@ -248,16 +252,41 @@ test("full Classes reject registration, keep an ordered waitlist and promote on 
     "adult",
     "dashboard",
   ]);
-  assert.equal(promoteFromWaitlist(waiting, "program-2"), waiting, "no seat yet");
+  assert.equal(offerWaitlistSeats(waiting, "program-2"), waiting, "no seat yet");
   const { "program-2": _left, ...evelyn } = waiting.personalLearning.olderAdult!;
-  const promoted = promoteFromWaitlist(
+  const offered = offerWaitlistSeats(
     { ...waiting, personalLearning: { ...waiting.personalLearning, olderAdult: evelyn } },
     "program-2",
   );
-  assert.ok(Object.hasOwn(promoted.personalLearning.adult!, "program-2"), "first in line is registered");
-  assert.deepEqual(classWaitlist(promoted, "program-2"), ["dashboard"]);
-  assert.equal(Object.hasOwn(promoted.ecosystem, "program-2"), false, "second in line keeps waiting");
-  assert.deepEqual(classWaitlist(leaveClassWaitlist(promoted, "program-2", "dashboard"), "program-2"), []);
+  // The freed seat is held for the first in line, not registered for them.
+  assert.deepEqual(classSeatOffers(offered, "program-2"), ["adult"]);
+  assert.equal(Object.hasOwn(offered.personalLearning.adult ?? {}, "program-2"), false);
+  assert.deepEqual(classWaitlist(offered, "program-2"), ["dashboard"]);
+  assert.equal(classFull(offered, "program-2"), true, "a held seat counts against capacity");
+  assert.equal(
+    executeCommand(
+      enrollmentOperations.registerDirect,
+      offered.personalLearning.olderAdult ?? {},
+      { offeringId: "program-2" },
+      { offerings: referenceOfferings(offered), registeredCount: (id) => programSeatsTaken(offered, id) },
+    ).status,
+    "rejected",
+    "nobody else can take the held seat",
+  );
+  assert.deepEqual(restoreState(JSON.stringify(offered)).classInstruction["program-2"]?.seatOffers, ["adult"]);
+  assert.ok(
+    notificationItems("adult", offered).some((row) => row.id === "seat-offer:program-2"),
+    "the learner is notified",
+  );
+  const accepted = acceptSeatOffer(offered, "program-2", "adult");
+  assert.ok(Object.hasOwn(accepted.personalLearning.adult!, "program-2"), "accepting registers");
+  assert.deepEqual(classSeatOffers(accepted, "program-2"), []);
+  // Declining passes the held seat to the next learner.
+  const declined = declineSeatOffer(offered, "program-2", "adult");
+  assert.equal(Object.hasOwn(declined.personalLearning.adult ?? {}, "program-2"), false);
+  assert.deepEqual(classSeatOffers(declined, "program-2"), ["dashboard"]);
+  assert.deepEqual(classWaitlist(declined, "program-2"), []);
+  assert.deepEqual(classWaitlist(leaveClassWaitlist(offered, "program-2", "dashboard"), "program-2"), []);
 });
 
 test("substitution hands a published Class to another active Instructor and keeps history", () => {

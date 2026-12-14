@@ -7,7 +7,7 @@ import { siteLocator } from "./institution-state.ts";
 import { networkDeliveryReady, networkOffering } from "./ecosystem-state.ts";
 import { executeCommand } from "./interaction-contract.ts";
 import { enrollmentOperations } from "./enrollment-operations.ts";
-import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
+import { programSeatsTaken, referenceOfferings } from "./reference-offerings.ts";
 import { restoreProgramClassSchedule } from "./program-plan-state.ts";
 
 export const attendanceCodes = ["present", "late", "absent", "excused"] as const;
@@ -21,6 +21,8 @@ export type ClassInstruction = {
   sessions?: ScheduledSession[];
   /** Learners waiting for a seat, in order. */
   waitlist?: string[];
+  /** Waitlisted learners offered a freed seat; an offer holds the seat until accepted or declined. */
+  seatOffers?: string[];
   /** Lead instructor changes after publication, oldest first. */
   instructorChanges?: { from: string; to: string }[];
   /** One instructor-defined assessment; when present, completion also requires a passing score. */
@@ -170,10 +172,17 @@ export function classWaitlist(state: PilotState, classId: string) {
   return instructionFor(state, classId).waitlist ?? [];
 }
 
-/** Seats are full when the roster reaches the Class capacity. */
+export function classSeatOffers(state: PilotState, classId: string) {
+  return instructionFor(state, classId).seatOffers ?? [];
+}
+
+/** Seats are full when registrations and open seat offers reach the Class capacity. */
 export function classFull(state: PilotState, classId: string) {
   const record = programClass(state, classId)?.record;
-  return !!record && classRoster(state, classId).length >= record.deployment.capacity;
+  return (
+    !!record &&
+    classRoster(state, classId).length + classSeatOffers(state, classId).length >= record.deployment.capacity
+  );
 }
 
 function withInstruction(state: PilotState, classId: string, change: Partial<ClassInstruction>): PilotState {
@@ -193,7 +202,8 @@ export function joinClassWaitlist(state: PilotState, classId: string, learnerId:
     !isLearner(state, learnerId) ||
     !classFull(state, classId) ||
     classRoster(state, classId).some((learner) => learner.id === learnerId) ||
-    waitlist.includes(learnerId)
+    waitlist.includes(learnerId) ||
+    classSeatOffers(state, classId).includes(learnerId)
   )
     return state;
   return withInstruction(state, classId, { waitlist: [...waitlist, learnerId] });
@@ -205,25 +215,44 @@ export function leaveClassWaitlist(state: PilotState, classId: string, learnerId
   return withInstruction(state, classId, { waitlist: waitlist.filter((id) => id !== learnerId) });
 }
 
-/** Fills freed seats from the waitlist in order, registering each promoted learner. */
-export function promoteFromWaitlist(state: PilotState, classId: string): PilotState {
+/** Offers freed seats to the waitlist in order; each offer holds its seat until the learner answers. */
+export function offerWaitlistSeats(state: PilotState, classId: string): PilotState {
   let next = state;
   while (programClass(next, classId)?.record.published && !classFull(next, classId)) {
     const [learnerId, ...rest] = classWaitlist(next, classId);
     if (!learnerId) break;
-    next = withInstruction(next, classId, { waitlist: rest });
-    next =
-      learnerId === "dashboard"
-        ? { ...next, ecosystem: { ...next.ecosystem, [classId]: [] } }
-        : {
-            ...next,
-            personalLearning: {
-              ...next.personalLearning,
-              [learnerId]: { ...next.personalLearning[learnerId], [classId]: [] },
-            },
-          };
+    next = withInstruction(next, classId, {
+      waitlist: rest,
+      seatOffers: [...classSeatOffers(next, classId), learnerId],
+    });
   }
   return next;
+}
+
+/** The offered learner takes the held seat and is registered. */
+export function acceptSeatOffer(state: PilotState, classId: string, learnerId: string): PilotState {
+  const offers = classSeatOffers(state, classId);
+  if (!offers.includes(learnerId) || !programClass(state, classId)?.record.published) return state;
+  const next = withInstruction(state, classId, { seatOffers: offers.filter((id) => id !== learnerId) });
+  return learnerId === "dashboard"
+    ? { ...next, ecosystem: { ...next.ecosystem, [classId]: [] } }
+    : {
+        ...next,
+        personalLearning: {
+          ...next.personalLearning,
+          [learnerId]: { ...next.personalLearning[learnerId], [classId]: [] },
+        },
+      };
+}
+
+/** Declining releases the held seat to the next learner on the waitlist. */
+export function declineSeatOffer(state: PilotState, classId: string, learnerId: string): PilotState {
+  const offers = classSeatOffers(state, classId);
+  if (!offers.includes(learnerId)) return state;
+  return offerWaitlistSeats(
+    withInstruction(state, classId, { seatOffers: offers.filter((id) => id !== learnerId) }),
+    classId,
+  );
 }
 
 /** A site administrator replaces the lead instructor of a published Class with another active Instructor at its site. */
@@ -269,7 +298,7 @@ export function registerLearnerForClass(
     enrollmentOperations.registerDirect,
     placements,
     { offeringId: classId },
-    { offerings: referenceOfferings(state), registeredCount: (id) => programRegistrationCount(state, id) },
+    { offerings: referenceOfferings(state), registeredCount: (id) => programSeatsTaken(state, id) },
   );
   if (result.status === "rejected") return { state, message: result.error.message };
   if (result.status === "unchanged") return { state, message: result.reason };
@@ -614,6 +643,14 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
         ),
       ),
     ];
+    const seatOffers = [
+      ...new Set(
+        (Array.isArray(value.seatOffers) ? value.seatOffers : []).filter(
+          (id): id is string =>
+            typeof id === "string" && isLearner(state, id) && !roster.has(id) && !waitlist.includes(id),
+        ),
+      ),
+    ];
     const instructorChanges = (Array.isArray(value.instructorChanges) ? value.instructorChanges : []).filter(
       (row) =>
         row && /^(teacher|staff-[1-9]\d*)$/.test(String(row.from)) && /^(teacher|staff-[1-9]\d*)$/.test(String(row.to)),
@@ -623,6 +660,7 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       completions: {},
       ...(addedSessions.length ? { sessions: addedSessions } : {}),
       ...(waitlist.length ? { waitlist } : {}),
+      ...(seatOffers.length ? { seatOffers } : {}),
       ...(instructorChanges.length ? { instructorChanges } : {}),
     };
     const assessment = validAssessment(value.assessment);
@@ -676,6 +714,7 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       Object.keys(next.completions).length ||
       addedSessions.length ||
       waitlist.length ||
+      seatOffers.length ||
       instructorChanges.length ||
       next.assessment
     )

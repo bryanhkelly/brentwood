@@ -23,6 +23,11 @@ export function personalReferenceOfferings(state: PilotState) {
 }
 
 /** Each personal workspace is a distinct fictional learner; institutional placement is tracked separately. */
+/** Seats counted against capacity: registrations plus seats held for waitlisted learners. */
+export function programSeatsTaken(state: PilotState, id: string) {
+  return programRegistrationCount(state, id) + (state.classInstruction[id]?.seatOffers?.length ?? 0);
+}
+
 export function programRegistrationCount(state: PilotState, id: string) {
   return (
     Number(Object.hasOwn(state.ecosystem, id)) +

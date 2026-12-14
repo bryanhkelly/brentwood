@@ -664,7 +664,7 @@ try {
         await page.getByText("This Class is full.", { exact: true }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Confirm free registration", exact: true }).count(), 0);
         await page.getByRole("button", { name: "Join waitlist", exact: true }).click();
-        const waiting = "You are number 1 on the waitlist. You are registered automatically when a seat opens.";
+        const waiting = "You are number 1 on the waitlist. When a seat opens, it is held for you to accept.";
         await page.getByText(waiting, { exact: true }).waitFor();
         await page.reload();
         await page.getByText(waiting, { exact: true }).waitFor();
@@ -676,13 +676,33 @@ try {
           .getByRole("button", { name: "Withdraw from class", exact: true })
           .click();
         await page.waitForURL("**/#/learning?section=history");
+        // The freed seat is held for Evelyn, who is notified and accepts it; it is not taken for her.
         await switchTo(/Evelyn Brooks/);
+        await page.goto(origin + "/#/notifications");
+        await page.getByText("A seat is available", { exact: true }).first().waitFor();
+        await page.goto(origin + "/#/community/classes/" + summerId);
+        await page
+          .getByText("A seat is held for you. Accept it to register, or decline it for the next learner.", {
+            exact: true,
+          })
+          .waitFor();
+        await page.reload();
+        await page.getByRole("button", { name: "Accept seat", exact: true }).click();
         await page.goto(origin + "/#/personal-learning/classes/" + summerId);
         await page.getByRole("heading", { name: "Harbor money matters · Summer", exact: true, level: 1 }).waitFor();
         await page.getByText("Not recorded yet", { exact: true }).waitFor();
 
         // Substitution: a second instructor takes over the Fall cohort; its records and history stay.
         await switchTo(/Site leader/);
+        // Capacity cannot drop below the Fall cohort's two registrations.
+        await page.goto(origin + "/#/catalog/setup?program=" + programId);
+        const capacityField = page.getByRole("spinbutton", { name: /Local class capacity/ });
+        if (!(await capacityField.isVisible()))
+          await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await capacityField.fill("1");
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByText("Enter a whole number from 2 to 24.", { exact: true }).first().waitFor();
+        await capacityField.fill("12");
         await page.goto(origin + "/#/organizations/org-1/sites/site-1");
         await page.getByRole("button", { name: "Invite staff", exact: true }).click();
         await invite.getByRole("textbox", { name: "Full name" }).fill("Marco Diaz");
@@ -833,6 +853,21 @@ try {
         await page.getByRole("heading", { name: "Rosa Alvarez", level: 1 }).waitFor();
         await page.reload();
         await page.getByText("Harbor money matters · Spring", { exact: true }).first().waitFor();
+        await page.getByText("Harbor money matters · Spring · Certificate of completion", { exact: false }).waitFor();
+        // Instructors view the record; site staff correct it, and its Classes and certificate stay with it.
+        assert.equal(await page.getByRole("button", { name: "Edit learner record" }).count(), 0);
+        const rosaRecord = page.url();
+        await switchTo(/Site leader/);
+        await page.goto(rosaRecord);
+        await page.getByRole("button", { name: "Edit learner record", exact: true }).click();
+        const editLearner = page.getByRole("dialog", { name: "Edit learner record" });
+        await editLearner.getByLabel("Last name").fill("");
+        await editLearner.getByRole("button", { name: "Save learner record", exact: true }).click();
+        await editLearner.getByText("Enter a last name.", { exact: true }).first().waitFor();
+        await editLearner.getByLabel("Last name").fill("Alvarez-Reyes");
+        await editLearner.getByRole("button", { name: "Save learner record", exact: true }).click();
+        await page.reload();
+        await page.getByRole("heading", { name: "Rosa Alvarez-Reyes", level: 1 }).waitFor();
         await page.getByText("Harbor money matters · Spring · Certificate of completion", { exact: false }).waitFor();
       },
     },

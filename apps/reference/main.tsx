@@ -1,3 +1,4 @@
+import { communityZoneName } from "./community-schedule";
 import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
 import { publicCommunitySearch, publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
@@ -18,12 +19,14 @@ import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teachin
 import { createLearnerAccount } from "./learner-account-state";
 import {
   attendanceCells,
-  learnerCompletion,
   classFull,
   classWaitlist,
+  acceptSeatOffer,
+  classSeatOffers,
+  declineSeatOffer,
   joinClassWaitlist,
   leaveClassWaitlist,
-  promoteFromWaitlist,
+  offerWaitlistSeats,
 } from "./class-instruction-state";
 import {
   ReferenceEnvironmentNotice,
@@ -211,8 +214,9 @@ import { executeCommand } from "./interaction-contract";
 import { PersonalEnrollmentChange } from "./personal-enrollment-change";
 import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enrollment-change-state";
 import { enrollmentOperations } from "./enrollment-operations";
-import { personalReferenceOfferings, programRegistrationCount, referenceOfferings } from "./reference-offerings";
+import { personalReferenceOfferings, programSeatsTaken, referenceOfferings } from "./reference-offerings";
 import { SiteOperations } from "./site-operations";
+import { LearnerRecord } from "./learner-record";
 import {
   homeFor,
   isLearnerRecordId,
@@ -2180,7 +2184,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           enrollmentOperations.registerDirect,
           personalPlacements,
           { offeringId: offering.id },
-          { offerings: personalOfferings, registeredCount: (id) => programRegistrationCount(state, id) },
+          { offerings: personalOfferings, registeredCount: (id) => programSeatsTaken(state, id) },
         );
         if (result.status !== "applied") return;
         const placements = result.state;
@@ -2225,13 +2229,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <Notice>Registration is unavailable for this account.</Notice>
           ) : personal && !registered && offering.registrationOpen === false ? (
             <Notice>Registration is closed. Existing registrations are not affected.</Notice>
+          ) : personal && !registered && classSeatOffers(state, offering.id).includes(dataKey) ? (
+            <Stack>
+              <Notice tone="success">
+                A seat is held for you. Accept it to register, or decline it for the next learner.
+              </Notice>
+              <Inline>
+                <Button onClick={() => update(acceptSeatOffer(state, offering.id, dataKey))}>Accept seat</Button>
+                <Button variant="outline" onClick={() => update(declineSeatOffer(state, offering.id, dataKey))}>
+                  Decline seat
+                </Button>
+              </Inline>
+            </Stack>
           ) : personal && !registered && classFull(state, offering.id) ? (
             classWaitlist(state, offering.id).includes(dataKey) ? (
               <Stack>
                 <Notice>
                   {"You are number " +
                     (classWaitlist(state, offering.id).indexOf(dataKey) + 1) +
-                    " on the waitlist. You are registered automatically when a seat opens."}
+                    " on the waitlist. When a seat opens, it is held for you to accept."}
                 </Notice>
                 <Button variant="outline" onClick={() => update(leaveClassWaitlist(state, offering.id, dataKey))}>
                   Leave waitlist
@@ -2293,9 +2309,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     state.personalEnrollmentHistory[dataKey] ?? [],
                     offering.id,
                   );
-                  // A freed seat goes to the first learner on the Class waitlist.
+                  // A freed seat is offered to the first learner on the Class waitlist.
                   update(
-                    promoteFromWaitlist(
+                    offerWaitlistSeats(
                       {
                         ...state,
                         personalLearning: { ...state.personalLearning, [dataKey]: change.placements },
@@ -3069,47 +3085,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "personRecord" && state.learnerAccounts.some((row) => row.id === route.personId)) {
     // A learner record created in the application: its own Classes and certificates.
-    const account = state.learnerAccounts.find((row) => row.id === route.personId)!;
-    const classes = state.programPlans.filter((plan) =>
-      Object.hasOwn(state.personalLearning[account.id] ?? {}, plan.id),
-    );
-    const certificates = visibleCredentialRecords(state, account.id);
-    const permitted = ["siteHome", "registrar", "teaching"].includes(activeRole);
     page = (
-      <PersonProfilePage
-        breadcrumbs={<Link href={"#" + homeFor(activeRole)}>Workspace home</Link>}
-        state={
-          permitted
-            ? {
-                kind: "ready",
-                profile: {
-                  name: account.name,
-                  subtitle: "Learner",
-                  headerMetadata: [{ label: "Email", value: account.email }],
-                  portfolio: classes.map((plan) => ({
-                    id: plan.id,
-                    title: plan.title,
-                    detail: siteLabel(state, plan.classRecord!.deployment.site ?? "center"),
-                    description: plan.description,
-                    imageSrc: exampleClassArtwork,
-                    facts: [
-                      {
-                        label: "Completion",
-                        value: learnerCompletion(state, plan.id, account.id) ? "Completed" : "In progress",
-                      },
-                    ],
-                  })),
-                  facts: [
-                    { label: "Classes", value: String(classes.length) },
-                    {
-                      label: "Certificates",
-                      value: certificates.map((row) => row.title).join("; ") || "None yet",
-                    },
-                  ],
-                },
-              }
-            : { kind: "restricted", message: "This person profile is unavailable in your workspace." }
-        }
+      <LearnerRecord
+        key={route.personId + epoch}
+        state={state}
+        update={update}
+        account={state.learnerAccounts.find((row) => row.id === route.personId)!}
+        permitted={{
+          view: ["siteHome", "registrar", "teaching"].includes(activeRole),
+          edit: ["siteHome", "registrar"].includes(activeRole),
+        }}
+        homeHref={"#" + homeFor(activeRole)}
       />
     );
   } else if (
@@ -3909,7 +3895,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           id: event.id,
           title: event.title,
           detail: event.description,
-          schedule: event.date + " · " + event.start + "–" + event.end + " Pacific",
+          schedule: event.date + " · " + event.start + "–" + event.end + " " + communityZoneName(),
           location: event.location,
           registrationLabel: eventCounts(event).available ? "Registration available" : "Waitlist available",
         }))}
@@ -3926,7 +3912,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           id: event.id,
           title: event.title,
           detail: event.description,
-          schedule: event.date + " · " + event.start + "–" + event.end + " Pacific",
+          schedule: event.date + " · " + event.start + "–" + event.end + " " + communityZoneName(),
           location: event.location,
           registrationLabel: eventCounts(event).available
             ? "Preview registration as learner"
