@@ -14,7 +14,10 @@ import {
 } from "./class-instruction-state.ts";
 import {
   initialRegistry as initialInstitutions,
+  authorizeSite,
+  currentSiteAuthorization,
   restoreInstitutions,
+  revokeSiteAuthorization,
   seededOrganizationId,
   siteLocator,
   type InstitutionRegistry,
@@ -500,9 +503,15 @@ export function restoreState(raw: string | null): PilotState {
       value.networkDistribution,
       curriculum.versions.map((v) => v.id),
     );
-    const programPlans = restoreProgramPlans(value.programPlans, programCourses).filter((plan) =>
-      programOwnershipValid(institutions, authoredCourses, plan),
-    );
+    const programPlans = restoreProgramPlans(value.programPlans, programCourses)
+      .filter((plan) => programOwnershipValid(institutions, authoredCourses, plan))
+      // Registration stays open only at a site that may currently open registration.
+      .map((plan) =>
+        plan.classRecord?.registrationOpen &&
+        siteRegistrationBlocker(institutions, plan.classRecord.deployment.site ?? "center")
+          ? { ...plan, classRecord: { ...plan.classRecord, registrationOpen: false } }
+          : plan,
+      );
     const launch = restoreLaunch(value.launch, website.published !== null);
     const availableOfferings = ecosystemOfferings(
       networkDistribution,
@@ -903,6 +912,49 @@ export function facultyName(state: Pick<PilotState, "staffInvitations" | "launch
 }
 
 /** Instructors who can lead a Class at a site: active Instructor staff there, plus the seeded instructor at community sites. */
+/** Why a site cannot be authorized to open yet, or null when it is ready. */
+export function siteOpeningBlocker(state: PilotState, siteId: string) {
+  if (state.institutions.sites.find((row) => row.id === siteId)?.status !== "active")
+    return "Reopen the site before authorizing it to open.";
+  if (!eligibleFaculty(state, siteId).length)
+    return "Activate an Instructor at this site before authorizing it to open.";
+  return null;
+}
+
+/**
+ * Why Classes at a site cannot open registration, or null. The Community Learning Center follows its Launch
+ * Studio operating authorization; every other site needs its own current authorization.
+ */
+export function siteRegistrationBlocker(registry: InstitutionRegistry, siteId: string) {
+  return siteId === "center" || currentSiteAuthorization(registry, siteId)
+    ? null
+    : "Authorize this site to open before opening registration.";
+}
+
+/** Authorizes a ready site to open, recording who authorized it and why. */
+export function authorizeSiteOpening(state: PilotState, siteId: string, reason: string, actorKey: string): PilotState {
+  const institutions = authorizeSite(state.institutions, siteId, reason, actorKey, siteOpeningBlocker(state, siteId));
+  return institutions === state.institutions ? state : { ...state, institutions };
+}
+
+/**
+ * Revokes a site's operating authorization with a reason. Registration closes for its Classes; existing
+ * placements, attendance and completions are kept.
+ */
+export function revokeSiteOpening(state: PilotState, siteId: string, reason: string, actorKey: string): PilotState {
+  const institutions = revokeSiteAuthorization(state.institutions, siteId, reason, actorKey);
+  if (institutions === state.institutions) return state;
+  return {
+    ...state,
+    institutions,
+    programPlans: state.programPlans.map((plan) =>
+      plan.classRecord && (plan.classRecord.deployment.site ?? "center") === siteId
+        ? { ...plan, classRecord: { ...plan.classRecord, registrationOpen: false } }
+        : plan,
+    ),
+  };
+}
+
 export function eligibleFaculty(state: PilotState, siteId = "center") {
   const site = state.institutions.sites.find((row) => row.id === siteId);
   return [

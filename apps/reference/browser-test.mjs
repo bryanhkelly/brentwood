@@ -471,6 +471,32 @@ try {
         await page.getByText("Priya Natarajan", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Publish class", exact: true }).click();
         await page.getByText("Published · registration closed", { exact: true }).waitFor();
+        // Registration needs the site's own operating authorization, recorded with a reason.
+        await page.getByRole("button", { name: "Open registration", exact: true }).click();
+        await page.getByText("Authorize this site to open before opening registration.", { exact: true }).waitFor();
+        await page.getByText("Published · registration closed", { exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByText("Not yet authorized. Classes cannot open registration.", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Authorize opening", exact: true }).click();
+        const opening = page.getByRole("dialog", { name: "Authorize opening" });
+        await opening.getByRole("button", { name: "Authorize opening", exact: true }).click();
+        await opening.getByText("Enter the reason for this decision.", { exact: true }).first().waitFor();
+        await opening.getByLabel("Reason").fill("Instructor active; rooms and safety checks confirmed.");
+        await opening.getByRole("button", { name: "Authorize opening", exact: true }).click();
+        await page.reload();
+        await page
+          .getByText("Authorized: Instructor active; rooms and safety checks confirmed.", { exact: true })
+          .waitFor();
+        await page.goto(origin + "/#/organizations/org-1/sites/site-2");
+        assert.equal(
+          await page.getByRole("button", { name: "Authorize opening", exact: true }).isDisabled(),
+          true,
+          "a site without an active Instructor is not ready",
+        );
+        await page
+          .getByText("Activate an Instructor at this site before authorizing it to open.", { exact: true })
+          .waitFor();
+        await page.goto(origin + "/#/programs?program=" + programId);
         await page.getByRole("button", { name: "Open registration", exact: true }).click();
         await page.getByText("Published · registration open", { exact: true }).waitFor();
         await page.reload();
@@ -1095,6 +1121,24 @@ try {
           "inactive access ends acting",
         );
         await page.keyboard.press("Escape");
+        // Revoking the authorization closes registration and keeps learners' places; it can be granted again.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("button", { name: "Revoke authorization", exact: true }).click();
+        const revoke = page.getByRole("dialog", { name: "Revoke operating authorization" });
+        await revoke.getByLabel("Reason").fill("Fire inspection pending.");
+        await revoke.getByRole("button", { name: "Revoke authorization", exact: true }).click();
+        await page.reload();
+        await page.getByText("Revoked: Fire inspection pending.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/programs?program=" + programId);
+        await page.getByText("Published · registration closed", { exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("button", { name: "Authorize opening", exact: true }).click();
+        await page.getByRole("dialog", { name: "Authorize opening" }).getByLabel("Reason").fill("Inspection passed.");
+        await page
+          .getByRole("dialog", { name: "Authorize opening" })
+          .getByRole("button", { name: "Authorize opening", exact: true })
+          .click();
+        await page.getByText("Authorized: Inspection passed.", { exact: true }).waitFor();
       },
     },
     {

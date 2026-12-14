@@ -96,6 +96,8 @@ import {
   createSite,
   findOrganization,
   findSite,
+  currentSiteAuthorization,
+  openingReasonError,
   organizationEditable,
   organizationErrors,
   organizationKinds,
@@ -144,7 +146,10 @@ import {
   siteLabel,
   siteRecordPath,
   facultyName,
+  authorizeSiteOpening,
   eligibleFaculty,
+  revokeSiteOpening,
+  siteOpeningBlocker,
   offeringCompletion,
   type PilotState,
 } from "./state";
@@ -217,6 +222,15 @@ export function AdminExperience({
   const [organizationEdit, setOrganizationEdit] = useState<{ id: string; draft: OrganizationDraft } | null>(null);
   const [archiveOrganizationId, setArchiveOrganizationId] = useState<string | null>(null);
   const [siteEdit, setSiteEdit] = useState<{ id: string; draft: SiteEdit } | null>(null);
+  const [openingDecision, setOpeningDecision] = useState<{
+    siteId: string;
+    action: "authorize" | "revoke";
+    reason: string;
+  } | null>(null);
+  const openingError = openingDecision ? openingReasonError(openingDecision.reason) : "";
+  const openingCheck = useFormValidation(
+    openingError ? [{ id: "site-opening-reason", label: "Reason", message: openingError }] : [],
+  );
   const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
   const [facilitatorChoice, setFacilitatorChoice] = useState<string | null>(null);
   const [assist, setAssist] = useState<{
@@ -524,6 +538,39 @@ export function AdminExperience({
               </Select>
             </Field>
           </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={openingDecision !== null}
+        destructive={openingDecision?.action === "revoke"}
+        title={openingDecision?.action === "revoke" ? "Revoke operating authorization" : "Authorize opening"}
+        description={
+          openingDecision?.action === "revoke"
+            ? "Registration closes for this site's Classes. Learners keep their places, attendance and completions, and the decision stays in the site's history."
+            : "Authorize this site to operate so its Classes can open registration. The decision and its reason are recorded."
+        }
+        confirmLabel={openingDecision?.action === "revoke" ? "Revoke authorization" : "Authorize opening"}
+        onClose={() => setOpeningDecision(null)}
+        onConfirm={() => {
+          if (!openingDecision || !openingCheck.check()) return;
+          update(
+            openingDecision.action === "revoke"
+              ? revokeSiteOpening(state, openingDecision.siteId, openingDecision.reason, authority.actorKey)
+              : authorizeSiteOpening(state, openingDecision.siteId, openingDecision.reason, authority.actorKey),
+          );
+          setOpeningDecision(null);
+        }}
+      >
+        {openingDecision && (
+          <Field label="Reason" description="Required." error={openingCheck.error("site-opening-reason")}>
+            <Input
+              id="site-opening-reason"
+              value={openingDecision.reason}
+              maxLength={500}
+              autoComplete="off"
+              onChange={(event) => setOpeningDecision({ ...openingDecision, reason: event.target.value })}
+            />
+          </Field>
         )}
       </ActionDialog>
       <ActionDialog
@@ -1695,6 +1742,9 @@ export function AdminExperience({
         const licenses = state.licensing.licenses.filter((item) => item.site === recordId);
         const archived = siteRecord.status === "archived";
         const inUse = siteInUse(recordId);
+        const authorization = currentSiteAuthorization(registry, recordId);
+        const lastAuthorization = siteRecord.authorizations?.at(-1);
+        const openingBlocker = siteOpeningBlocker(state, recordId);
         return (
           <>
             <SiteProfilePage
@@ -1714,6 +1764,14 @@ export function AdminExperience({
                       value: affiliation === "active" ? "Active" : affiliation === "invited" ? "Invited" : "None",
                     },
                     { label: "Curriculum licenses", value: String(licenses.length) },
+                    {
+                      label: "Operating authorization",
+                      value: authorization
+                        ? "Authorized: " + authorization.reason
+                        : lastAuthorization?.revoked
+                          ? "Revoked: " + lastAuthorization.revoked.reason
+                          : (openingBlocker ?? "Not yet authorized. Classes cannot open registration."),
+                    },
                     ...classEvidenceFacts(state, new Set([recordId])),
                     ...(archived
                       ? [{ label: "Archive", value: "Staff and new learning are closed. History is kept." }]
@@ -1815,6 +1873,29 @@ export function AdminExperience({
                         Archive site
                       </Button>
                     )}
+                    {!archived &&
+                      (authorization ? (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            openingCheck.reset();
+                            setOpeningDecision({ siteId: recordId, action: "revoke", reason: "" });
+                          }}
+                        >
+                          Revoke authorization
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          disabled={!!openingBlocker}
+                          onClick={() => {
+                            openingCheck.reset();
+                            setOpeningDecision({ siteId: recordId, action: "authorize", reason: "" });
+                          }}
+                        >
+                          Authorize opening
+                        </Button>
+                      ))}
                     {!archived && siteEditable(recordId) && (
                       <Button
                         variant="outline"

@@ -1,6 +1,6 @@
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state.ts";
 import { precondition, type CommandContract, type RegisteredContract } from "./interaction-contract.ts";
-import { eligibleFaculty, type PilotState } from "./state.ts";
+import { eligibleFaculty, siteRegistrationBlocker, type PilotState } from "./state.ts";
 
 /**
  * Program Class publication and registration, and the pilot deployment's curriculum adoption and
@@ -82,11 +82,16 @@ const setRegistration: PilotCommand<ProgramInput & { open: boolean }> = {
       ? "Registration is already " + (open ? "open." : "closed.")
       : null;
   },
-  validate: (state, { programId }) =>
-    programPrerequisite(state, programId) ??
-    (programClass(state, programId).record?.published
-      ? null
-      : precondition("Publish the Class before changing registration.")),
+  validate: (state, { programId, open }) => {
+    const record = programClass(state, programId).record;
+    const siteBlocker =
+      open && record ? siteRegistrationBlocker(state.institutions, record.deployment.site ?? "center") : null;
+    return (
+      programPrerequisite(state, programId) ??
+      (record?.published ? null : precondition("Publish the Class before changing registration.")) ??
+      (siteBlocker ? precondition(siteBlocker) : null)
+    );
+  },
   apply: (state, { programId, open }) => updateProgramClass(state, programId, { registrationOpen: open }),
 };
 

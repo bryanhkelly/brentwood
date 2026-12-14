@@ -3110,6 +3110,37 @@ test("Program Classes run at any active registry site with an active Instructor 
   );
   const archived = { ...configured, institutions: setSiteStatus(configured.institutions, "site-1", "archived") };
   assert.equal(executeCommand(programOps.publish, archived, { programId: plan.id }, undefined).status, "rejected");
+  // Registration opens only while the site holds a current operating authorization.
+  const { authorizeSiteOpening, revokeSiteOpening, siteOpeningBlocker } = await import("./state.ts");
+  const openAttempt = executeCommand(
+    programOps.setRegistration,
+    published,
+    { programId: plan.id, open: true },
+    undefined,
+  );
+  assert.equal(openAttempt.status, "rejected");
+  assert.equal(
+    siteOpeningBlocker(lost, "site-1"),
+    "Activate an Instructor at this site before authorizing it to open.",
+  );
+  assert.equal(authorizeSiteOpening(lost, "site-1", "Ready", "siteHome"), lost, "not ready without an Instructor");
+  assert.equal(siteOpeningBlocker(published, "site-1"), null);
+  const authorized = authorizeSiteOpening(published, "site-1", "Instructor active", "siteHome");
+  const registering = executeCommand(
+    programOps.setRegistration,
+    authorized,
+    { programId: plan.id, open: true },
+    undefined,
+  );
+  assert.equal(registering.status, "applied");
+  assert.equal(registering.state.programPlans[0]?.classRecord?.registrationOpen, true);
+  const closed = revokeSiteOpening(registering.state, "site-1", "Inspection pending", "siteHome");
+  assert.equal(closed.programPlans[0]?.classRecord?.registrationOpen, false, "revocation closes registration");
+  assert.equal(closed.programPlans[0]?.classRecord?.published, true, "and keeps the Class published");
+  // Restore closes registration at a site without a current authorization.
+  const tampered = { ...closed, programPlans: registering.state.programPlans };
+  assert.equal(restoreState(JSON.stringify(tampered)).programPlans[0]?.classRecord?.registrationOpen, false);
+  assert.equal(restoreState(JSON.stringify(registering.state)).programPlans[0]?.classRecord?.registrationOpen, true);
 });
 
 test("program planning and class records validate, persist and remain separate from the pilot", async () => {

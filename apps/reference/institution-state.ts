@@ -31,6 +31,19 @@ export type SiteRecord = {
   kind: string;
   timezone: string;
   status: RecordStatus;
+  /**
+   * Operating authorizations, oldest first; only the last can be current. A site other than the Community
+   * Learning Center (whose opening follows its Launch Studio authorization) opens registration only while
+   * one is current.
+   */
+  authorizations?: SiteAuthorization[];
+};
+export type SiteAuthorization = {
+  id: number;
+  /** The actor who authorized the opening. */
+  actorKey: string;
+  reason: string;
+  revoked?: { actorKey: string; reason: string };
 };
 export type InstitutionRegistry = { organizations: OrganizationRecord[]; sites: SiteRecord[] };
 export type OrganizationDraft = { name: string; kind: string };
@@ -74,6 +87,8 @@ export function initialRegistry(): InstitutionRegistry {
         kind: "Partner learning center",
         timezone: "America/Los_Angeles",
         status: "active",
+        // Starting condition: the seeded partner site is already authorized to operate.
+        authorizations: [{ id: 1, actorKey: "siteHome", reason: "Partner site operating review completed." }],
       },
     ],
   };
@@ -267,6 +282,93 @@ export function setSiteStatus(
   return { ...registry, sites: registry.sites.map((row) => (row.id === id ? { ...row, status } : row)) };
 }
 
+/** Field error for an opening authorization or revocation reason; empty when valid. */
+export function openingReasonError(reason: string) {
+  const text = reason.trim();
+  return !text ? "Enter the reason for this decision." : text.length > 500 ? "Use 500 characters or fewer." : "";
+}
+
+/** The site's current operating authorization, if any. The Community Learning Center has none here. */
+export function currentSiteAuthorization(registry: InstitutionRegistry, siteId: string) {
+  const last = findSite(registry, siteId)?.authorizations?.at(-1);
+  return last && !last.revoked ? last : undefined;
+}
+
+/**
+ * Authorizes an active site other than the Community Learning Center to open. `blocker` is the caller's
+ * readiness check (for example, no active Instructor); a blocked, already authorized or unexplained
+ * authorization leaves the registry unchanged.
+ */
+export function authorizeSite(
+  registry: InstitutionRegistry,
+  siteId: string,
+  reason: string,
+  actorKey: string,
+  blocker: string | null,
+): InstitutionRegistry {
+  const site = findSite(registry, siteId);
+  if (!site || site.id === "center" || site.status !== "active" || blocker) return registry;
+  if (currentSiteAuthorization(registry, siteId) || openingReasonError(reason) || !actorKeyPattern.test(actorKey))
+    return registry;
+  const history = site.authorizations ?? [];
+  const authorization = { id: history.length + 1, actorKey, reason: reason.trim() };
+  return {
+    ...registry,
+    sites: registry.sites.map((row) =>
+      row.id === siteId ? { ...row, authorizations: [...history, authorization] } : row,
+    ),
+  };
+}
+
+/** Revokes a site's current operating authorization with a reason; its history is kept. */
+export function revokeSiteAuthorization(
+  registry: InstitutionRegistry,
+  siteId: string,
+  reason: string,
+  actorKey: string,
+): InstitutionRegistry {
+  const current = currentSiteAuthorization(registry, siteId);
+  if (!current || openingReasonError(reason) || !actorKeyPattern.test(actorKey)) return registry;
+  return {
+    ...registry,
+    sites: registry.sites.map((row) =>
+      row.id === siteId
+        ? {
+            ...row,
+            authorizations: row.authorizations!.map((item) =>
+              item.id === current.id ? { ...item, revoked: { actorKey, reason: reason.trim() } } : item,
+            ),
+          }
+        : row,
+    ),
+  };
+}
+
+/** Restores an authorization history: sequential ids, valid actors and reasons, every entry but the last revoked. */
+function restoreAuthorizations(raw: unknown): SiteAuthorization[] | undefined {
+  if (!Array.isArray(raw) || !raw.length) return undefined;
+  const rows: SiteAuthorization[] = [];
+  for (const [index, row] of raw.entries()) {
+    if (!row || row.id !== index + 1 || !actorKeyPattern.test(String(row.actorKey))) return undefined;
+    if (typeof row.reason !== "string" || openingReasonError(row.reason)) return undefined;
+    const revoked =
+      row.revoked && actorKeyPattern.test(String(row.revoked.actorKey)) && typeof row.revoked.reason === "string"
+        ? openingReasonError(row.revoked.reason)
+          ? undefined
+          : { actorKey: String(row.revoked.actorKey), reason: row.revoked.reason.trim() }
+        : undefined;
+    if (row.revoked && !revoked) return undefined;
+    if (!revoked && index < raw.length - 1) return undefined;
+    rows.push({
+      id: row.id,
+      actorKey: String(row.actorKey),
+      reason: row.reason.trim(),
+      ...(revoked ? { revoked } : {}),
+    });
+  }
+  return rows;
+}
+
 /** Resolves a Class host site id (absent means the Community Learning Center) to its display names. */
 export function siteLocator(registry: InstitutionRegistry, centerName: string) {
   return (siteId = "center") => {
@@ -306,6 +408,13 @@ export function restoreInstitutions(raw: unknown): InstitutionRegistry {
     const saved = savedSites.find((item) => item && item.id === row.id);
     if (saved)
       registry = updateSite(registry, row.id, { name: String(saved.name ?? ""), kind: String(saved.kind ?? "") });
+    // A saved authorization history replaces the seeded one; an invalid one keeps the seed.
+    const authorizations = row.id === "center" ? undefined : restoreAuthorizations(saved?.authorizations);
+    if (authorizations)
+      registry = {
+        ...registry,
+        sites: registry.sites.map((item) => (item.id === row.id ? { ...item, authorizations } : item)),
+      };
     if (saved?.status === "archived") registry = setSiteStatus(registry, row.id, "archived");
   }
   for (const row of Array.isArray(value.organizations) ? value.organizations : []) {
@@ -330,7 +439,11 @@ export function restoreInstitutions(raw: unknown): InstitutionRegistry {
       timezone: String(row.timezone ?? ""),
     });
     if (next === registry || next.sites.at(-1)?.id !== row.id) continue;
-    registry = row.status === "archived" ? setSiteStatus(next, row.id, "archived") : next;
+    const authorizations = restoreAuthorizations(row.authorizations);
+    const withHistory = authorizations
+      ? { ...next, sites: next.sites.map((item) => (item.id === row.id ? { ...item, authorizations } : item)) }
+      : next;
+    registry = row.status === "archived" ? setSiteStatus(withHistory, row.id, "archived") : withHistory;
   }
   for (const id of archivedOrganizations) registry = setOrganizationStatus(registry, id, "archived");
   return registry;

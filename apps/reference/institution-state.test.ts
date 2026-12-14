@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   activeSites,
+  authorizeSite,
   createOrganization,
+  currentSiteAuthorization,
   createSite,
   initialRegistry,
   organizationErrors,
   institutionAuthority,
   restoreInstitutions,
+  revokeSiteAuthorization,
   setOrganizationStatus,
   setSiteStatus,
   siteErrors,
@@ -241,4 +244,43 @@ test("authority derives from establishing actors and active Site leader grants",
     "unknown actor keys are refused",
   );
   assert.deepEqual(restoreInstitutions(JSON.parse(JSON.stringify(founded))), founded);
+});
+
+test("sites open under a recorded authorization that can be revoked and granted again", () => {
+  const base = createSite(createOrganization(initialRegistry(), org, "siteHome"), site("org-1", "Harbor Main"));
+  assert.equal(currentSiteAuthorization(base, "site-1"), undefined);
+  assert.equal(currentSiteAuthorization(base, "east-bay")?.reason, "Partner site operating review completed.");
+  assert.equal(authorizeSite(base, "site-1", "Ready", "siteHome", "No instructor"), base, "readiness blocks");
+  assert.equal(authorizeSite(base, "site-1", "  ", "siteHome", null), base, "a reason is required");
+  assert.equal(authorizeSite(base, "center", "Ready", "siteHome", null), base, "the center opens through its launch");
+  assert.equal(authorizeSite(base, "site-1", "Ready", "<x>", null), base);
+  const open = authorizeSite(base, "site-1", " Instructor active and rooms confirmed ", "siteHome", null);
+  assert.deepEqual(currentSiteAuthorization(open, "site-1"), {
+    id: 1,
+    actorKey: "siteHome",
+    reason: "Instructor active and rooms confirmed",
+  });
+  assert.equal(authorizeSite(open, "site-1", "Again", "siteHome", null), open, "already authorized");
+  assert.equal(revokeSiteAuthorization(open, "site-1", "", "staff-2"), open);
+  const revoked = revokeSiteAuthorization(open, "site-1", "Fire inspection pending", "staff-2");
+  assert.equal(currentSiteAuthorization(revoked, "site-1"), undefined);
+  assert.deepEqual(revoked.sites.at(-1)?.authorizations?.[0]?.revoked, {
+    actorKey: "staff-2",
+    reason: "Fire inspection pending",
+  });
+  const again = authorizeSite(revoked, "site-1", "Inspection passed", "siteHome", null);
+  assert.deepEqual(
+    again.sites.at(-1)?.authorizations?.map((row) => [row.id, Boolean(row.revoked)]),
+    [
+      [1, true],
+      [2, false],
+    ],
+  );
+  assert.deepEqual(restoreInstitutions(JSON.parse(JSON.stringify(again))), again);
+  const seededRevoked = revokeSiteAuthorization(again, "east-bay", "Partnership paused", "siteHome");
+  assert.deepEqual(restoreInstitutions(JSON.parse(JSON.stringify(seededRevoked))), seededRevoked);
+  // A history whose earlier entry is not revoked, or with a gap in ids, is not restored.
+  const broken = JSON.parse(JSON.stringify(again));
+  broken.sites.at(-1).authorizations[0].revoked = undefined;
+  assert.equal(restoreInstitutions(broken).sites.at(-1)?.authorizations, undefined);
 });
