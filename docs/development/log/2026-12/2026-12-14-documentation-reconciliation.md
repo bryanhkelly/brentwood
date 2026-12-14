@@ -12,6 +12,17 @@ Source inspection of the 24 registered intake/spec pairs, development logs and p
 
 Confirm actual owners/reviewers for queued candidate records. Retire only independently accepted assignments; maintain current dependencies until then. Preserve SHCU V2 as an undispatched supplement, and reference functional performance deferral as distinct from release budgets. Reconcile individual scenario rows with exact Becomuna SDK bindings during the existing joint acceptance work, not in a parallel register.
 
+## Follow-up: specification corrections
+
+A second reconciliation pass at `ff4ad929` corrected stale instructions in individual specifications and briefs without changing the register above:
+
+- Former PRs 41, 44 and 46 are described as integrated on main (`f7812a2b`, `a1249863`, `8225c63f`; PR 41 reconciled 2026-12-07) instead of as open reconciliation work, in the CALENDAR, COPY, INTELLIGENCE and CARD-CLOSURE specifications and the calendar, copy and intelligence briefs.
+- The COMPONENT-CLOSURE "same PR until merge" instruction now follows the main-first rule.
+- The ACTIONS checkpoint describes FOUNDATIONS as queued at its baseline rather than at present.
+- FORMS, HEADERS, QUESTIONNAIRE, ASYNC-STATES and COMMUNICATIONS cite their candidate commits and remaining review. They stay queued in STATE pending coordinator confirmation of ownership.
+
+Not resolved here: `docs/development/README.md` requires an accepted predecessor before dependent work starts, while AGENTS.md requires the predecessor on main with an exact-revision CI run. The owner should decide which governs. Documentation only; no independent acceptance is claimed.
+
 ## References
 
 [STATE](../../STATE.json), [open gaps](../../../OPEN-GAPS.md), [integration capability matrix](../../../BRENTWOOD-V1-INTEGRATION-CAPABILITY-MATRIX.md), [reference acceptance](../../intake/reference-acceptance/README.md).
