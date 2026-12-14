@@ -49,6 +49,11 @@ const personName = (state: CommunityState, id: string) =>
 const offeringName = (state: CommunityState, id: string) =>
   state.offerings.find((item) => item.id === id)?.title ?? "Unknown offering";
 const statusLabel = (value: string) => value.replaceAll("-", " ").replace(/^./, (letter) => letter.toUpperCase());
+const nextIdForView = (prefix: string, ids: string[]) => {
+  let index = ids.length + 1;
+  while (ids.includes(prefix + index)) index += 1;
+  return prefix + index;
+};
 
 function CommunityNavigation({ active, public: isPublic = false }: { active?: CommunityView; public?: boolean }) {
   return (
@@ -97,7 +102,7 @@ function PeopleSelect({
     <Field label={label} description="Demonstration identities only; never enter real personal information.">
       <Select value={value} onChange={(event) => onChange(event.target.value)}>
         {state.people
-          .filter((item) => item.id !== "P08")
+          .filter((item) => !item.unrelated)
           .map((item) => (
             <option key={item.id} value={item.id}>
               {item.name} · {item.id}
@@ -152,6 +157,7 @@ function PublicOffering({
   const [personId, setPersonId] = useState("P03");
   const [occurrenceId, setOccurrenceId] = useState(offering.id === "ai" ? "ai-02" : offering.id + "-01");
   const [companion, setCompanion] = useState(false);
+  const [companionId, setCompanionId] = useState("P06");
   const [feedback, setFeedback] = useState("");
   const [feedbackTone, setFeedbackTone] = useState<"success" | "attention" | "info">("success");
   const [supportOpen, setSupportOpen] = useState(false);
@@ -166,6 +172,9 @@ function PublicOffering({
   );
   const activeInterest = interests.find((item) => item.personId === personId);
   const resource = state.resources.find((item) => item.id === "R01")!;
+  const reflectionPassed = state.reflectionPasses.some(
+    (item) => item.personId === personId && item.offeringId === offering.id,
+  );
   const submit = (command: CommunityCommand, input: CommunityInput, success: string) => {
     const result = run(command, input, success);
     const current = state.interests.some(
@@ -296,6 +305,22 @@ function PublicOffering({
                   label="Reserve a separate companion seat"
                   description="The companion has their own identity and receives their own instructions; no private learner details are shared."
                 />
+                {companion && (
+                  <Field
+                    label="Companion identity"
+                    description="A distinct fictional person is required for the second seat."
+                  >
+                    <Select value={companionId} onChange={(event) => setCompanionId(event.target.value)}>
+                      {state.people
+                        .filter((item) => !item.unrelated && item.id !== personId)
+                        .map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name} · {item.id}
+                          </option>
+                        ))}
+                    </Select>
+                  </Field>
+                )}
                 <Button
                   onClick={() =>
                     submit(
@@ -308,6 +333,7 @@ function PublicOffering({
                             ? occurrenceId
                             : undefined,
                         companion,
+                        companionId: companion ? companionId : undefined,
                       },
                       selectedFull
                         ? "Joined the occurrence waitlist. No seat was consumed; you can withdraw before any promotion."
@@ -417,7 +443,7 @@ function PublicOffering({
                         onClick={() =>
                           submit(
                             "supportStatus",
-                            { occurrenceId: item.id, status: "cancelled" },
+                            { supportId: item.id, status: "cancelled" },
                             "Request cancelled. Your registration, if any, was not changed.",
                           )
                         }
@@ -489,16 +515,16 @@ function PublicOffering({
               />
               <Button
                 variant="outline"
-                disabled={state.reflectionPassed}
+                disabled={reflectionPassed}
                 onClick={() =>
                   submit(
                     "reflection",
-                    {},
+                    { personId, offeringId: offering.id },
                     "Your choice to pass is recorded without any narrative. You can continue participating fully.",
                   )
                 }
               >
-                {state.reflectionPassed ? "Passed · no reflection stored" : "Pass on private reflection"}
+                {reflectionPassed ? "Passed · no reflection stored" : "Pass on private reflection"}
               </Button>
             </Stack>
           </Panel>
@@ -614,9 +640,10 @@ function DemandWorkspace({
 }) {
   const [topic, setTopic] = useState("Accessible smartphone photography");
   const [filter, setFilter] = useState("all");
-  const ai = state.offerings.find((item) => item.id === "ai")!;
-  const interests = state.interests.filter((item) => item.offeringId === "ai" && item.consent);
-  const notices = state.notices.filter((item) => item.offeringId === "ai");
+  const [offeringId, setOfferingId] = useState("ai");
+  const ai = state.offerings.find((item) => item.id === offeringId)!;
+  const interests = state.interests.filter((item) => item.offeringId === offeringId && item.consent);
+  const notices = state.notices.filter((item) => item.offeringId === offeringId);
   const topics = state.topics.filter(
     (item) => filter === "all" || (filter === "unlinked" ? !item.draftOfferingId : item.draftOfferingId),
   );
@@ -626,12 +653,12 @@ function DemandWorkspace({
         <MetricCard
           label="Active update interests"
           value={String(interests.length)}
-          hint="Consented AI requests · not registrations"
+          hint="Consented requests for selected offering · not registrations"
         />
         <MetricCard
           label="Confirmed registrations"
           value={String(
-            state.registrations.filter((item) => item.offeringId === "ai" && item.status === "confirmed").length,
+            state.registrations.filter((item) => item.offeringId === offeringId && item.status === "confirmed").length,
           )}
           hint="Actual shared registrations"
         />
@@ -648,10 +675,11 @@ function DemandWorkspace({
       </Grid>
       <Grid columns={2}>
         <Panel
-          title="AI opening handoff"
+          title="Offering opening handoff"
           description="Schedule publication and registration opening are deliberate separate steps."
         >
           <Stack>
+            <OfferingSelect state={state} value={offeringId} onChange={setOfferingId} />
             <RecordFacts
               items={[
                 { label: "Current state", value: statusLabel(ai.status) },
@@ -660,7 +688,7 @@ function DemandWorkspace({
                   label: "Audience preview",
                   value:
                     state.interests
-                      .filter((item) => item.offeringId === "ai")
+                      .filter((item) => item.offeringId === offeringId)
                       .map(
                         (item) =>
                           personName(state, item.personId) + ": " + (item.consent ? "eligible" : "consent withdrawn"),
@@ -675,7 +703,7 @@ function DemandWorkspace({
                 onClick={() =>
                   run(
                     "schedule",
-                    { offeringId: "ai" },
+                    { offeringId },
                     "Schedule published. Registration remains closed; nobody was enrolled.",
                   )
                 }
@@ -685,16 +713,12 @@ function DemandWorkspace({
               <Button
                 disabled={ai.status !== "closed"}
                 onClick={() =>
-                  run(
-                    "open",
-                    { offeringId: "ai" },
-                    "Registration opened and only consented simulated notices were recorded.",
-                  )
+                  run("open", { offeringId }, "Registration opened and only consented simulated notices were recorded.")
                 }
               >
                 Open registration & preview notices
               </Button>
-              <Link href={"#" + communityOfferingPath("ai")}>Open public detail</Link>
+              <Link href={"#" + communityOfferingPath(offeringId)}>Open public detail</Link>
             </Inline>
             {notices.map((item) => (
               <Notice key={item.id}>
@@ -735,28 +759,29 @@ function DemandWorkspace({
         {topics.length ? (
           <Stack>
             {topics.map((item) => (
-              <RecordFacts
-                key={item.id}
-                items={[
-                  { label: "Topic", value: item.topic },
-                  { label: "Practical goal", value: item.goal },
-                  { label: "Origin", value: item.draftOfferingId ?? "Unlinked demand" },
-                ]}
-              />
+              <Stack key={item.id}>
+                <RecordFacts
+                  items={[
+                    { label: "Topic", value: item.topic },
+                    { label: "Practical goal", value: item.goal },
+                    { label: "Origin", value: item.draftOfferingId ?? "Unlinked demand" },
+                  ]}
+                />
+                <Button
+                  variant="outline"
+                  disabled={!!item.draftOfferingId}
+                  onClick={() =>
+                    run(
+                      "draftTopic",
+                      { topicId: item.id },
+                      "Existing program setup opened with a private draft origin; publication remains separate.",
+                    )
+                  }
+                >
+                  Start existing offering setup
+                </Button>
+              </Stack>
             ))}
-            <Button
-              variant="outline"
-              disabled={!topics.length}
-              onClick={() =>
-                run(
-                  "draftTopic",
-                  {},
-                  "Existing program setup opened with a private draft origin; publication remains separate.",
-                )
-              }
-            >
-              Start existing offering setup
-            </Button>
           </Stack>
         ) : (
           <Notice>No requests match this filter. Reset the filter or add a new topic.</Notice>
@@ -775,16 +800,22 @@ function ParticipationWorkspace({
 }) {
   const [personId, setPersonId] = useState("P01");
   const [offeringId, setOfferingId] = useState("diabetes");
+  const [occurrenceId, setOccurrenceId] = useState("diabetes-01");
   const [query, setQuery] = useState("");
   const [companion, setCompanion] = useState(false);
+  const [companionId, setCompanionId] = useState("P06");
+  const [newName, setNewName] = useState("");
+  const [newContact, setNewContact] = useState("");
+  const [newContactChannel, setNewContactChannel] = useState<"email" | "phone" | "none">("none");
   const matches = state.people.filter(
-    (item) => item.name.toLowerCase().includes(query.toLowerCase()) && item.id !== "P08",
+    (item) => item.name.toLowerCase().includes(query.toLowerCase()) && !item.unrelated,
   );
-  const occurrenceId = offeringId + "-01";
   const registrations = state.registrations.filter(
     (item) => item.offeringId === offeringId && item.status === "confirmed",
   );
   const person = state.people.find((item) => item.id === personId)!;
+  const selectedOffering = state.offerings.find((item) => item.id === offeringId)!;
+  const missed = state.attendance.find((item) => item.personId === personId && item.status === "absent");
   return (
     <Stack>
       <Notice>
@@ -811,6 +842,36 @@ function ParticipationWorkspace({
               </Inline>
             )}
             <PeopleSelect state={state} value={personId} onChange={setPersonId} />
+            <Field label="New fictional participant name" description="Use only synthetic demonstration information.">
+              <Input value={newName} onChange={(event) => setNewName(event.target.value)} />
+            </Field>
+            <Grid columns={2}>
+              <Field label="Contact channel">
+                <Select
+                  value={newContactChannel}
+                  onChange={(event) => setNewContactChannel(event.target.value as "email" | "phone" | "none")}
+                >
+                  <option value="none">No digital contact</option>
+                  <option value="phone">Authorized phone</option>
+                  <option value="email">Authorized email</option>
+                </Select>
+              </Field>
+              <Field label="Optional contact detail">
+                <Input value={newContact} onChange={(event) => setNewContact(event.target.value)} />
+              </Field>
+            </Grid>
+            <Button
+              variant="outline"
+              onClick={() =>
+                run(
+                  "participant",
+                  { name: newName, contact: newContact, contactChannel: newContactChannel },
+                  "Distinct minimal participant created with permission. No account, email or duplicate identity was invented.",
+                )
+              }
+            >
+              Create minimal participant
+            </Button>
             <RecordFacts
               items={[
                 { label: "Contact", value: person.contact },
@@ -828,13 +889,47 @@ function ParticipationWorkspace({
           description="Permission, channel and capacity are explicit. A companion consumes a real separate seat."
         >
           <Stack>
-            <OfferingSelect state={state} value={offeringId} onChange={setOfferingId} />
+            <OfferingSelect
+              state={state}
+              value={offeringId}
+              onChange={(id) => {
+                setOfferingId(id);
+                const next = state.occurrences.find(
+                  (item) => item.offeringId === id && !item.cancelled && item.reserved < item.capacity,
+                );
+                setOccurrenceId(next?.id ?? state.occurrences.find((item) => item.offeringId === id)?.id ?? "");
+              }}
+            />
+            <Field label="Occurrence" description="Registration and check-in use the same selected occurrence.">
+              <Select value={occurrenceId} onChange={(event) => setOccurrenceId(event.target.value)}>
+                {state.occurrences
+                  .filter((item) => item.offeringId === offeringId)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.id} · {Math.max(0, item.capacity - item.reserved)} seats available
+                    </option>
+                  ))}
+              </Select>
+            </Field>
             <CheckboxField
               checked={companion}
               onChange={(event) => setCompanion(event.target.checked)}
               label="Companion needs their own seat"
               description="Exactly two seats are required; no overbooking."
             />
+            {companion && (
+              <Field label="Companion identity">
+                <Select value={companionId} onChange={(event) => setCompanionId(event.target.value)}>
+                  {state.people
+                    .filter((item) => !item.unrelated && item.id !== personId)
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} · {item.id}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+            )}
             <Inline>
               <Button
                 onClick={() =>
@@ -843,9 +938,12 @@ function ParticipationWorkspace({
                     {
                       personId,
                       offeringId,
-                      occurrenceId: offeringId === "ai" || offeringId === "ai-lab" ? offeringId + "-02" : undefined,
+                      occurrenceId: ["series", "drop-in"].includes(selectedOffering.participation)
+                        ? occurrenceId
+                        : undefined,
                       companion,
-                      channel: personId === "P01" ? "phone" : "in-person",
+                      companionId: companion ? companionId : undefined,
+                      channel: person.channel === "phone" ? "phone" : "in-person",
                     },
                     "Assisted registration confirmed on the shared roster. Print the confirmation; no external message was sent.",
                   )
@@ -879,7 +977,10 @@ function ParticipationWorkspace({
         <Stack>
           {registrations.map((item) => {
             const attendance = state.attendance.find(
-              (entry) => entry.personId === item.personId && entry.occurrenceId === item.occurrenceIds[0],
+              (entry) =>
+                entry.personId === item.personId &&
+                entry.occurrenceId === occurrenceId &&
+                item.occurrenceIds.includes(occurrenceId),
             );
             return (
               <RecordFacts
@@ -914,15 +1015,16 @@ function ParticipationWorkspace({
             </Button>
             <Button
               variant="outline"
+              disabled={!missed}
               onClick={() =>
                 run(
                   "checkIn",
-                  { personId, occurrenceId: "diabetes-06" },
+                  { personId, occurrenceId: missed!.occurrenceId },
                   "Attendance corrected with evidence; enrollment and original occurrence history remain intact.",
                 )
               }
             >
-              Correct missed occurrence
+              Correct selected participant’s missed occurrence
             </Button>
           </Inline>
         </Stack>
@@ -1032,7 +1134,7 @@ function SupportWorkspace({
                       onClick={() =>
                         run(
                           "supportStatus",
-                          { occurrenceId: item.id, status: "acknowledged" },
+                          { supportId: item.id, status: "acknowledged" },
                           "Request acknowledged without promising an arrangement.",
                         )
                       }
@@ -1043,7 +1145,7 @@ function SupportWorkspace({
                       onClick={() =>
                         run(
                           "supportStatus",
-                          { occurrenceId: item.id, status: "arranged", detail },
+                          { supportId: item.id, status: "arranged", detail },
                           "Practical arrangement confirmed privately. Registration was not changed.",
                         )
                       }
@@ -1055,7 +1157,7 @@ function SupportWorkspace({
                       onClick={() =>
                         run(
                           "supportStatus",
-                          { occurrenceId: item.id, status: "cancelled" },
+                          { supportId: item.id, status: "cancelled" },
                           "Request cancelled at the participant’s request; registration remains unchanged.",
                         )
                       }
@@ -1109,11 +1211,22 @@ function ScheduleWorkspace({
   const [occurrenceId, setOccurrenceId] = useState("ai-02");
   const [participation, setParticipation] = useState("cohort");
   const [registration, setRegistration] = useState("whole-class");
+  const [completion, setCompletion] = useState("attendance");
+  const [recognition, setRecognition] = useState("noncredit-certificate");
+  const [minimum, setMinimum] = useState("6");
+  const [originalOccurrenceId, setOriginalOccurrenceId] = useState("diabetes-06");
+  const [replacementOccurrenceId, setReplacementOccurrenceId] = useState("diabetes-07");
+  const [newTime, setNewTime] = useState("6:30–8:00 PM");
+  const [newLocation, setNewLocation] = useState("Hayward Community Learning Center · Accessible Room 4");
   const item = state.offerings.find((entry) => entry.id === offeringId)!;
   const selectedOccurrence = state.occurrences.find((entry) => entry.id === occurrenceId);
-  const attendance = state.attendance.filter(
-    (entry) => entry.personId === personId && entry.occurrenceId === "diabetes-06",
-  )[0];
+  const attendance = state.attendance.find(
+    (entry) => entry.personId === personId && entry.occurrenceId === originalOccurrenceId,
+  );
+  const missedOccurrenceIds = state.attendance
+    .filter((entry) => entry.personId === personId && entry.status === "absent")
+    .map((entry) => entry.occurrenceId);
+  const sourceOccurrence = state.occurrences.find((entry) => entry.id === originalOccurrenceId);
   return (
     <Stack>
       <Grid columns={role === "coordinator" ? 2 : 1}>
@@ -1131,6 +1244,9 @@ function ScheduleWorkspace({
                   const next = state.offerings.find((entry) => entry.id === id)!;
                   setParticipation(next.participation);
                   setRegistration(next.registration);
+                  setCompletion(next.completion);
+                  setRecognition(next.recognition);
+                  setMinimum(String(next.minimum));
                 }}
               />
               <Grid columns={2}>
@@ -1152,6 +1268,35 @@ function ScheduleWorkspace({
                   </Select>
                 </Field>
               </Grid>
+              <Grid columns={2}>
+                <Field label="Completion">
+                  <Select value={completion} onChange={(event) => setCompletion(event.target.value)}>
+                    <option value="none">None</option>
+                    <option value="attendance">Attendance based</option>
+                    <option value="competency">Competency based</option>
+                    <option value="facilitator-review">Facilitator reviewed</option>
+                  </Select>
+                </Field>
+                <Field label="Recognition">
+                  <Select value={recognition} onChange={(event) => setRecognition(event.target.value)}>
+                    <option value="none">None</option>
+                    <option value="participation">Participation badge</option>
+                    <option value="noncredit-certificate">Noncredit certificate</option>
+                  </Select>
+                </Field>
+              </Grid>
+              <Field
+                label="Completion minimum"
+                description="Zero means no attendance minimum; no academic credit is created."
+              >
+                <Input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={minimum}
+                  onChange={(event) => setMinimum(event.target.value)}
+                />
+              </Field>
               <RecordFacts
                 items={[
                   {
@@ -1166,7 +1311,14 @@ function ScheduleWorkspace({
                 onClick={() =>
                   run(
                     "policy",
-                    { offeringId, category: participation, status: registration },
+                    {
+                      offeringId,
+                      participation: participation as CommunityInput["participation"],
+                      registration: registration as CommunityInput["registration"],
+                      completion: completion as CommunityInput["completion"],
+                      recognition: recognition as CommunityInput["recognition"],
+                      minimum: Number(minimum),
+                    },
                     "Draft policy saved. Publication and registration opening remain separate.",
                   )
                 }
@@ -1201,7 +1353,7 @@ function ScheduleWorkspace({
               onClick={() =>
                 run(
                   "register",
-                  { personId, offeringId: occurrenceId.startsWith("ai-lab") ? "ai-lab" : "ai", occurrenceId },
+                  { personId, offeringId: selectedOccurrence?.offeringId, occurrenceId },
                   "Only the selected occurrence was reserved. Duplicate attempts do not add seats.",
                 )
               }
@@ -1242,19 +1394,59 @@ function ScheduleWorkspace({
       <Grid columns={role === "coordinator" ? 2 : 1}>
         <Panel
           title="Interrupted learning recovery"
-          description="P02’s missed cohort session remains absent. Makeup evidence is linked, never rewritten as original attendance."
+          description="The selected missed occurrence remains absent. Makeup evidence is linked, never rewritten as original attendance."
         >
           <Stack>
+            <Grid columns={2}>
+              <Field label="Missed occurrence">
+                <Select value={originalOccurrenceId} onChange={(event) => setOriginalOccurrenceId(event.target.value)}>
+                  {[...new Set(missedOccurrenceIds)].map((id) => (
+                    <option key={id} value={id}>
+                      {id}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Replacement occurrence">
+                <Select
+                  value={replacementOccurrenceId}
+                  onChange={(event) => setReplacementOccurrenceId(event.target.value)}
+                >
+                  {state.occurrences
+                    .filter(
+                      (entry) => entry.offeringId === sourceOccurrence?.offeringId && entry.id !== originalOccurrenceId,
+                    )
+                    .map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.id} · {entry.date}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+            </Grid>
             <RecordFacts
               items={[
-                { label: "Original occurrence", value: "diabetes-06 · " + (attendance?.status ?? "pending") },
+                {
+                  label: "Original occurrence",
+                  value: originalOccurrenceId + " · " + (attendance?.status ?? "pending"),
+                },
                 {
                   label: "Replacement",
-                  value: state.attendance.some((entry) => entry.originalOccurrenceId === "diabetes-06")
-                    ? "diabetes-07 · authorized makeup evidence"
+                  value: state.attendance.some(
+                    (entry) =>
+                      entry.personId === personId &&
+                      entry.originalOccurrenceId === originalOccurrenceId &&
+                      entry.occurrenceId === replacementOccurrenceId,
+                  )
+                    ? replacementOccurrenceId + " · authorized makeup evidence"
                     : "Not recorded",
                 },
-                { label: "Current completion", value: completionFor(state, personId, "diabetes") },
+                {
+                  label: "Current completion",
+                  value: sourceOccurrence
+                    ? completionFor(state, personId, sourceOccurrence.offeringId)
+                    : "Select a missed occurrence",
+                },
                 {
                   label: "Next step",
                   value:
@@ -1264,17 +1456,22 @@ function ScheduleWorkspace({
             />
             <Inline>
               <Button
+                disabled={!attendance || !sourceOccurrence}
                 onClick={() =>
                   run(
                     "makeup",
-                    { personId, occurrenceId: "diabetes-06" },
+                    { personId, occurrenceId: originalOccurrenceId, replacementOccurrenceId },
                     "Authorized makeup recorded separately. Original absence and all registration history are preserved.",
                   )
                 }
               >
                 Record permitted makeup
               </Button>
-              <Link href={"#" + communityOfferingPath("diabetes")}>View missed-session resources</Link>
+              {sourceOccurrence && (
+                <Link href={"#" + communityOfferingPath(sourceOccurrence.offeringId)}>
+                  View missed-session resources
+                </Link>
+              )}
             </Inline>
           </Stack>
         </Panel>
@@ -1295,11 +1492,19 @@ function ScheduleWorkspace({
                     ))}
                 </Select>
               </Field>
+              <Grid columns={2}>
+                <Field label="New time">
+                  <Input value={newTime} onChange={(event) => setNewTime(event.target.value)} />
+                </Field>
+                <Field label="New location">
+                  <Input value={newLocation} onChange={(event) => setNewLocation(event.target.value)} />
+                </Field>
+              </Grid>
               <Button
                 onClick={() =>
                   run(
                     "reschedule",
-                    { occurrenceId },
+                    { occurrenceId, time: newTime, location: newLocation },
                     "Occurrence moved. Only affected learners received simulated notices; no attendance was duplicated.",
                   )
                 }
@@ -1383,9 +1588,17 @@ function DeliveryWorkspace({
   canReview: boolean;
 }) {
   const [reason, setReason] = useState("Corrected synthetic wording and accessibility instructions.");
+  const [offeringId, setOfferingId] = useState("flourishing-intro");
+  const [resourceId, setResourceId] = useState("R01");
+  const [personId, setPersonId] = useState("P02");
   const r01 = state.resources.find((item) => item.id === "R01")!;
   const r02 = state.resources.find((item) => item.id === "R02")!;
-  const ready = state.cofacilitatorReady && state.facilitatorPrepared;
+  const selectedResource = state.resources.find((item) => item.id === resourceId)!;
+  const readiness = state.deliveryReadiness.find((item) => item.offeringId === offeringId);
+  const ready = !!readiness?.cofacilitatorReady && !!readiness?.facilitatorPrepared;
+  const reflectionPassed = state.reflectionPasses.some(
+    (item) => item.personId === personId && item.offeringId === "flourishing-intro",
+  );
   return (
     <Stack>
       {!canFacilitate && (
@@ -1425,6 +1638,15 @@ function DeliveryWorkspace({
         >
           {canReview ? (
             <Stack>
+              <Field label="Resource to revise">
+                <Select value={resourceId} onChange={(event) => setResourceId(event.target.value)}>
+                  {state.resources.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.id} · {item.title}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
               <Field label="Correction / withdrawal reason">
                 <Textarea value={reason} onChange={(event) => setReason(event.target.value)} />
               </Field>
@@ -1432,7 +1654,7 @@ function DeliveryWorkspace({
                 onClick={() =>
                   run(
                     "resourceRevision",
-                    { detail: reason },
+                    { resourceId, detail: reason },
                     "Corrected learner handout approved. Prior distribution withdrawn; history and upcoming-session references were preserved.",
                   )
                 }
@@ -1440,8 +1662,9 @@ function DeliveryWorkspace({
                 Approve corrected version
               </Button>
               <Notice>
-                R01 current version: {r01.version}. R02 stays restricted at version {r02.version}. Draft translations
-                remain unavailable until reviewed and licensed.
+                {selectedResource.id} current version: {selectedResource.version}. R01 learner version: {r01.version}.
+                R02 stays restricted at version {r02.version}. Draft translations remain unavailable until reviewed and
+                licensed.
               </Notice>
             </Stack>
           ) : (
@@ -1455,6 +1678,7 @@ function DeliveryWorkspace({
       >
         {canFacilitate ? (
           <Stack>
+            <OfferingSelect state={state} value={offeringId} onChange={setOfferingId} />
             <Grid columns={2}>
               <RecordFacts
                 items={[
@@ -1464,7 +1688,7 @@ function DeliveryWorkspace({
                   },
                   {
                     label: "Roles",
-                    value: state.cofacilitatorReady
+                    value: readiness?.cofacilitatorReady
                       ? "Facilitator + assigned prepared co-facilitator"
                       : "Co-facilitator assignment/preparation missing",
                   },
@@ -1505,7 +1729,7 @@ function DeliveryWorkspace({
               onClick={() =>
                 run(
                   "readiness",
-                  {},
+                  { offeringId },
                   "Co-facilitator assignment and preparation checklist resolved for this fictional session.",
                 )
               }
@@ -1524,29 +1748,36 @@ function DeliveryWorkspace({
         title="Distinct TTM participation"
         description="The introduction and series are separate offerings. Attending O07 does not complete O08 or make it a prerequisite."
       >
-        <RecordFacts
-          items={[
-            {
-              label: "O07 introduction",
-              value: completionFor(state, "P02", "flourishing-intro") + " · attendance remains distinct",
-            },
-            { label: "O08 series", value: "No completion inferred from introduction" },
-            {
-              label: "Private reflection",
-              value: state.reflectionPassed
-                ? "Passed in this fictional session · no narrative stored"
-                : "Optional · participant may pass without penalty",
-            },
-            {
-              label: "Follow-up",
-              value: state.outcomes.some(
-                (item) => item.personId === "P02" && item.stage === "30-day" && item.status === "declined",
-              )
-                ? "Declined · future invitations suppressed"
-                : "Consent required",
-            },
-          ]}
-        />
+        <Stack>
+          <PeopleSelect state={state} value={personId} onChange={setPersonId} />
+          <RecordFacts
+            items={[
+              {
+                label: "O07 introduction",
+                value: completionFor(state, personId, "flourishing-intro") + " · attendance remains distinct",
+              },
+              { label: "O08 series", value: "No completion inferred from introduction" },
+              {
+                label: "Private reflection",
+                value: reflectionPassed
+                  ? "Passed in this fictional session · no narrative stored"
+                  : "Optional · participant may pass without penalty",
+              },
+              {
+                label: "Follow-up",
+                value: state.outcomes.some(
+                  (item) =>
+                    item.personId === personId &&
+                    item.offeringId === "flourishing-intro" &&
+                    item.stage === "30-day" &&
+                    item.status === "declined",
+                )
+                  ? "Declined · future invitations suppressed"
+                  : "Consent required",
+              },
+            ]}
+          />
+        </Stack>
       </Panel>
     </Stack>
   );
@@ -1563,18 +1794,20 @@ function OutcomesWorkspace({
   aggregateOnly: boolean;
   ownPersonId?: string;
 }) {
-  const summary = outcomeSummary(state);
-  const matchedEvidence = state.outcomes
+  const [offeringId, setOfferingId] = useState("diabetes");
+  const scopedOutcomes = state.outcomes.filter((item) => item.offeringId === offeringId);
+  const summary = outcomeSummary(state, offeringId);
+  const matchedEvidence = scopedOutcomes
     .filter((before) => before.stage === "baseline" && before.status === "responded")
     .flatMap((before) => {
-      const after = state.outcomes.find(
+      const after = scopedOutcomes.find(
         (item) => item.personId === before.personId && item.stage === "post" && item.status === "responded",
       );
       return after && typeof before.score === "number" && typeof after.score === "number"
         ? [before.personId + " " + before.score + "→" + after.score]
         : [];
     });
-  const followups = state.outcomes.filter((item) => item.stage === "30-day" && item.status !== "void");
+  const followups = scopedOutcomes.filter((item) => item.stage === "30-day" && item.status !== "void");
   const followupDeclined = followups.filter((item) => item.status === "declined").length;
   const followupMissing = followups.filter((item) => item.status === "invited").length;
   const [personId, setPersonId] = useState(ownPersonId ?? "P02");
@@ -1586,14 +1819,21 @@ function OutcomesWorkspace({
         clinical improvement, observed competence or verified behavior.
       </Notice>
       <Grid columns={4}>
-        <MetricCard label="Baseline responses" value={String(summary.baseline)} hint="Eligible fixture: 4 learners" />
+        <MetricCard
+          label="Baseline responses"
+          value={String(summary.baseline)}
+          hint="Optional responses for selected offering"
+        />
         <MetricCard
           label="Matched pairs"
           value={String(summary.paired)}
           hint={
             summary.meanChange === null
               ? "No paired result"
-              : "Mean confidence change +" + summary.meanChange.toFixed(1) + " · 1–5 scale"
+              : "Mean confidence change " +
+                (summary.meanChange >= 0 ? "+" : "") +
+                summary.meanChange.toFixed(1) +
+                " · 1–5 scale"
           }
         />
         <MetricCard
@@ -1606,7 +1846,9 @@ function OutcomesWorkspace({
           value={String(
             state.attendance.filter(
               (item) =>
-                item.personId === "P02" && item.occurrenceId.startsWith("diabetes") && item.status === "attended",
+                item.personId === personId &&
+                item.status === "attended" &&
+                state.occurrences.some((occ) => occ.id === item.occurrenceId && occ.offeringId === offeringId),
             ).length,
           )}
           hint="Distinct source records · not satisfaction"
@@ -1623,6 +1865,7 @@ function OutcomesWorkspace({
             </Notice>
           ) : (
             <Stack>
+              <OfferingSelect state={state} value={offeringId} onChange={setOfferingId} />
               {ownPersonId ? (
                 <RecordFacts items={[{ label: "Your fictional identity", value: personName(state, ownPersonId) }]} />
               ) : (
@@ -1639,10 +1882,22 @@ function OutcomesWorkspace({
               </Field>
               <Inline>
                 <Button
+                  variant="outline"
                   onClick={() =>
                     run(
                       "outcome",
-                      { personId, stage: "post", score: Number(score) },
+                      { personId, offeringId, stage: "baseline", score: Number(score) },
+                      "Optional baseline response recorded independently; no later response or outcome was inferred.",
+                    )
+                  }
+                >
+                  Save optional baseline response
+                </Button>
+                <Button
+                  onClick={() =>
+                    run(
+                      "outcome",
+                      { personId, offeringId, stage: "post", score: Number(score) },
                       "Optional post response recorded. Matched-pair aggregates recomputed without imputing missing values.",
                     )
                   }
@@ -1654,7 +1909,7 @@ function OutcomesWorkspace({
                   onClick={() =>
                     run(
                       "outcome",
-                      { personId, stage: "30-day", status: "declined" },
+                      { personId, offeringId, stage: "30-day", status: "declined" },
                       "Follow-up declined. Future invitations are suppressed and no value is treated as zero.",
                     )
                   }
@@ -1722,12 +1977,12 @@ function OutcomesWorkspace({
               onClick={() =>
                 run(
                   "voidOutcome",
-                  { personId: "P01", stage: "post" },
+                  { personId, offeringId, stage: "post" },
                   "Eligible response voided with evidence retained. Paired denominator and mean were recomputed.",
                 )
               }
             >
-              Void P01 paired response
+              Void selected paired response
             </Button>
           )}
         </Stack>
@@ -1740,18 +1995,62 @@ function ContributionWorkspace({
   state,
   run,
   canReview,
+  ownPersonId,
 }: {
   state: CommunityState;
   run: (command: CommunityCommand, input: CommunityInput, success: string) => void;
   canReview: boolean;
+  ownPersonId?: string;
 }) {
   const [hours, setHours] = useState("2");
   const [reach, setReach] = useState("10");
-  const contribution = state.contributions.find((item) => item.personId === "P07");
-  const trainer = state.trainer;
-  const contributor = state.contributor;
+  const [personId, setPersonId] = useState(ownPersonId ?? "P07");
+  const [attendeeId, setAttendeeId] = useState("P01");
+  const [contributionId, setContributionId] = useState("");
+  const [workshopId, setWorkshopId] = useState("WORKSHOP-P07-V1");
+  const [reviewReason, setReviewReason] = useState("Clarify session duration and evidence-supported reach.");
+  const [verifiedHours, setVerifiedHours] = useState("1.5");
+  const [verifiedReach, setVerifiedReach] = useState("6");
+  const contribution = state.contributions.find((item) => item.id === contributionId && item.personId === personId);
+  const trainer = state.trainers.find(
+    (item) => item.personId === personId && item.sourceOfferingId === "preparedness",
+  ) ?? {
+    personId,
+    sourceOfferingId: "preparedness",
+    competenceReviewed: false,
+    recognized: false,
+    status: "none" as const,
+    version: 1,
+    site: "Hayward Community Learning Center",
+  };
+  const contributor = state.contributors.find((item) => item.personId === personId) ?? {
+    personId,
+    status: "none" as const,
+    assignment: "Technology welcome helper · January practice lab",
+    scope: "Assigned AI practice lab only",
+  };
+  const workshops = state.downstreamWorkshops.filter((item) => item.trainerId === personId);
+  const downstreamWorkshop = workshops.find((item) => item.id === workshopId);
+  const nextWorkshopId =
+    "WORKSHOP-" + personId + "-V" + trainer.version + (workshops.length ? "-" + (workshops.length + 1) : "");
+  const nextContributionId = nextIdForView(
+    "SERVICE-" + personId + "-",
+    state.contributions.map((item) => item.id),
+  );
+  const directReach = state.attendance.filter(
+    (item) =>
+      item.personId === personId &&
+      item.status === "attended" &&
+      state.occurrences.some((occ) => occ.id === item.occurrenceId && occ.offeringId === trainer.sourceOfferingId),
+  ).length;
+  const downstreamReach = workshops.reduce((sum, item) => sum + item.attendancePersonIds.length, 0);
   return (
     <Stack>
+      {ownPersonId ? (
+        <RecordFacts items={[{ label: "Your fictional identity", value: personName(state, ownPersonId) }]} />
+      ) : (
+        <PeopleSelect state={state} value={personId} onChange={setPersonId} label="Participant and contributor" />
+      )}
       <Grid columns={2}>
         <Panel
           title="Participant → contributor"
@@ -1760,7 +2059,7 @@ function ContributionWorkspace({
           <Stack>
             <RecordFacts
               items={[
-                { label: "Identity", value: "P07 · same learner and contribution history" },
+                { label: "Identity", value: personId + " · same learner and contribution history" },
                 { label: "Status", value: statusLabel(contributor.status) },
                 { label: "Assignment", value: contributor.assignment },
                 {
@@ -1775,7 +2074,7 @@ function ContributionWorkspace({
                   onClick={() =>
                     run(
                       "contributor",
-                      { status: "pending" },
+                      { personId, status: "pending" },
                       "Volunteer interest recorded. No staff permission or paid engagement was created.",
                     )
                   }
@@ -1788,8 +2087,8 @@ function ContributionWorkspace({
                   onClick={() =>
                     run(
                       "contributor",
-                      { status: "approved" },
-                      "Scoped helper assignment approved. P07 must still accept before accessing assigned work.",
+                      { personId, status: "approved" },
+                      "Scoped helper assignment approved. The selected participant must still accept before accessing assigned work.",
                     )
                   }
                 >
@@ -1801,7 +2100,7 @@ function ContributionWorkspace({
                   onClick={() =>
                     run(
                       "contributor",
-                      { status: "accepted" },
+                      { personId, status: "accepted" },
                       "Assignment accepted on the same identity. Only the assigned practice lab is available.",
                     )
                   }
@@ -1815,7 +2114,7 @@ function ContributionWorkspace({
                   onClick={() =>
                     run(
                       "contributor",
-                      { status: "declined" },
+                      { personId, status: "declined" },
                       "Next assignment declined. Learner and contribution history remain intact.",
                     )
                   }
@@ -1829,7 +2128,7 @@ function ContributionWorkspace({
                   onClick={() =>
                     run(
                       "contributor",
-                      { status: "revoked" },
+                      { personId, status: "revoked" },
                       "Prospective contributor access revoked; coordinator may reassign and history is retained.",
                     )
                   }
@@ -1847,7 +2146,15 @@ function ContributionWorkspace({
           <Stack>
             <RecordFacts
               items={[
-                { label: "Learning", value: "P07 attended Emergency Preparedness" },
+                {
+                  label: "Learning",
+                  value:
+                    directReach +
+                    " verified source attendance" +
+                    (directReach === 1 ? "" : "s") +
+                    " · " +
+                    offeringName(state, trainer.sourceOfferingId),
+                },
                 {
                   label: "Competence / recognition",
                   value: trainer.competenceReviewed
@@ -1858,8 +2165,10 @@ function ContributionWorkspace({
                 {
                   label: "Reach",
                   value:
-                    "Direct verified 1 · downstream verified " +
-                    (state.downstreamWorkshop?.attendance ?? 0) +
+                    "Direct verified " +
+                    directReach +
+                    " · downstream verified " +
+                    downstreamReach +
                     " · reported estimates excluded",
                 },
               ]}
@@ -1870,7 +2179,7 @@ function ContributionWorkspace({
                   onClick={() =>
                     run(
                       "trainer",
-                      { status: "review" },
+                      { personId, offeringId: trainer.sourceOfferingId, status: "review" },
                       "Competence reviewed and noncredit recognition issued. No delivery permission was granted.",
                     )
                   }
@@ -1883,7 +2192,7 @@ function ContributionWorkspace({
                   onClick={() =>
                     run(
                       "trainer",
-                      { status: "approved" },
+                      { personId, offeringId: trainer.sourceOfferingId, status: "approved" },
                       "Scoped trainer delivery authorized for version 1 at the Hayward site only.",
                     )
                   }
@@ -1891,16 +2200,23 @@ function ContributionWorkspace({
                   Authorize scoped delivery
                 </Button>
               )}
-              {trainer.status === "approved" && !state.downstreamWorkshop && (
+              {trainer.status === "approved" && (
                 <Button
                   variant="outline"
-                  onClick={() =>
+                  onClick={() => {
+                    setWorkshopId(nextWorkshopId);
                     run(
                       "downstream",
-                      { offeringId: "preparedness", version: 1, site: trainer.site },
-                      "Scoped downstream workshop created from approved version 1 at the Hayward site. Six downstream attendances remain distinct from direct training.",
-                    )
-                  }
+                      {
+                        personId,
+                        workshopId: nextWorkshopId,
+                        offeringId: trainer.sourceOfferingId,
+                        version: trainer.version,
+                        site: trainer.site,
+                      },
+                      "Independent scoped downstream workshop created. Record actual participants to establish verified reach.",
+                    );
+                  }}
                 >
                   Create downstream workshop
                 </Button>
@@ -1911,7 +2227,7 @@ function ContributionWorkspace({
                   onClick={() =>
                     run(
                       "trainer",
-                      { status: "revoked" },
+                      { personId, offeringId: trainer.sourceOfferingId, status: "revoked" },
                       "Trainer authorization revoked. Historical delivery and reach remain, future restricted delivery is blocked.",
                     )
                   }
@@ -1920,24 +2236,60 @@ function ContributionWorkspace({
                 </Button>
               )}
             </Inline>
-            {state.downstreamWorkshop && (
-              <RecordFacts
-                items={[
-                  { label: "Workshop", value: state.downstreamWorkshop.id },
-                  {
-                    label: "Source / version",
-                    value: state.downstreamWorkshop.sourceOfferingId + " · version " + state.downstreamWorkshop.version,
-                  },
-                  {
-                    label: "Trainer / site",
-                    value: state.downstreamWorkshop.trainerId + " · " + state.downstreamWorkshop.site,
-                  },
-                  {
-                    label: "Historical attendance",
-                    value: state.downstreamWorkshop.attendance + " downstream participants · no public roster",
-                  },
-                ]}
-              />
+            {workshops.length > 0 && (
+              <Stack>
+                <Field label="Downstream workshop">
+                  <Select value={downstreamWorkshop?.id ?? ""} onChange={(event) => setWorkshopId(event.target.value)}>
+                    {workshops.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.id}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                {downstreamWorkshop && (
+                  <RecordFacts
+                    items={[
+                      { label: "Workshop", value: downstreamWorkshop.id },
+                      {
+                        label: "Source / version",
+                        value: downstreamWorkshop.sourceOfferingId + " · version " + downstreamWorkshop.version,
+                      },
+                      {
+                        label: "Trainer / site",
+                        value: downstreamWorkshop.trainerId + " · " + downstreamWorkshop.site,
+                      },
+                      {
+                        label: "Historical attendance",
+                        value:
+                          downstreamWorkshop.attendancePersonIds.length + " downstream participants · no public roster",
+                      },
+                    ]}
+                  />
+                )}
+                {trainer.status === "approved" && downstreamWorkshop && (
+                  <Stack>
+                    <PeopleSelect
+                      state={state}
+                      value={attendeeId}
+                      onChange={setAttendeeId}
+                      label="Downstream participant"
+                    />
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        run(
+                          "downstreamAttendance",
+                          { personId: attendeeId, workshopId: downstreamWorkshop.id },
+                          "Distinct downstream participation recorded. Source training and unrelated workshops were not changed.",
+                        )
+                      }
+                    >
+                      Record downstream participation
+                    </Button>
+                  </Stack>
+                )}
+              </Stack>
             )}
           </Stack>
         </Panel>
@@ -1948,6 +2300,21 @@ function ContributionWorkspace({
           description="Log aggregate activity only. Never add resident names, private addresses or health details. Service recognition is not academic credit."
         >
           <Stack>
+            <Field
+              label="Service evidence record"
+              description="Select returned evidence to correct it, or submit a new independent record."
+            >
+              <Select value={contribution?.id ?? ""} onChange={(event) => setContributionId(event.target.value)}>
+                <option value="">New evidence record</option>
+                {state.contributions
+                  .filter((item) => item.personId === personId)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.id} · {statusLabel(item.status)}
+                    </option>
+                  ))}
+              </Select>
+            </Field>
             <Grid columns={2}>
               <Field label="Hours">
                 <Input
@@ -1969,13 +2336,20 @@ function ContributionWorkspace({
               </Field>
             </Grid>
             <Button
-              onClick={() =>
+              onClick={() => {
+                const id = contribution?.status === "returned" ? contribution.id : nextContributionId;
+                setContributionId(id);
                 run(
                   "contribution",
-                  { personId: "P07", hours: Number(hours), reach: Number(reach) },
+                  {
+                    personId,
+                    contributionId: contribution?.status === "returned" ? contribution.id : undefined,
+                    hours: Number(hours),
+                    reach: Number(reach),
+                  },
                   "Self-reported service submitted. No measure is verified and no award was created.",
-                )
-              }
+                );
+              }}
             >
               {contribution?.status === "returned" ? "Submit corrected evidence" : "Submit service evidence"}
             </Button>
@@ -1992,7 +2366,10 @@ function ContributionWorkspace({
                     value:
                       contribution.verifiedReach === undefined
                         ? "No verified reach"
-                        : "1.5 hours · " + contribution.verifiedReach + " evidence-supported residents",
+                        : contribution.verifiedHours +
+                          " hours · " +
+                          contribution.verifiedReach +
+                          " evidence-supported residents",
                   },
                   { label: "History", value: contribution.history.join(" · ") },
                 ]}
@@ -2005,33 +2382,63 @@ function ContributionWorkspace({
           description="Returned evidence keeps its history; verification can support a smaller measure without converting the rest to verified."
         >
           {canReview ? (
-            <Inline>
-              <Button
-                variant="outline"
-                disabled={!contribution}
-                onClick={() =>
-                  run(
-                    "reviewContribution",
-                    { personId: "P07", status: "returned" },
-                    "Evidence returned with a correction reason; reported measures remain unverified.",
-                  )
-                }
-              >
-                Return for correction
-              </Button>
-              <Button
-                disabled={!contribution}
-                onClick={() =>
-                  run(
-                    "reviewContribution",
-                    { personId: "P07", status: "verified" },
-                    "Evidence-supported measure verified. Remaining reach stays self-reported and public identities stay private.",
-                  )
-                }
-              >
-                Verify supported measure
-              </Button>
-            </Inline>
+            <Stack>
+              <Field label="Review correction reason">
+                <Input value={reviewReason} onChange={(event) => setReviewReason(event.target.value)} />
+              </Field>
+              <Grid columns={2}>
+                <Field label="Verified hours">
+                  <Input
+                    type="number"
+                    min="0.5"
+                    step="0.5"
+                    value={verifiedHours}
+                    onChange={(event) => setVerifiedHours(event.target.value)}
+                  />
+                </Field>
+                <Field label="Verified reach">
+                  <Input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={verifiedReach}
+                    onChange={(event) => setVerifiedReach(event.target.value)}
+                  />
+                </Field>
+              </Grid>
+              <Inline>
+                <Button
+                  variant="outline"
+                  disabled={!contribution}
+                  onClick={() =>
+                    run(
+                      "reviewContribution",
+                      { contributionId: contribution!.id, status: "returned", detail: reviewReason },
+                      "Evidence returned with a correction reason; reported measures remain unverified.",
+                    )
+                  }
+                >
+                  Return for correction
+                </Button>
+                <Button
+                  disabled={!contribution}
+                  onClick={() =>
+                    run(
+                      "reviewContribution",
+                      {
+                        contributionId: contribution!.id,
+                        status: "verified",
+                        verifiedHours: Number(verifiedHours),
+                        verifiedReach: Number(verifiedReach),
+                      },
+                      "Evidence-supported measure verified. Remaining reach stays self-reported and public identities stay private.",
+                    )
+                  }
+                >
+                  Verify supported measure
+                </Button>
+              </Inline>
+            </Stack>
           ) : (
             <Notice>Only the assigned supervisor can return or verify this evidence.</Notice>
           )}
@@ -2222,8 +2629,13 @@ export function CommunityEducationOperations({
           ))}
         {!unrelated &&
           view === "contribution" &&
-          (coordinator || learner || facilitator ? (
-            <ContributionWorkspace state={community} run={run} canReview={coordinator} />
+          (coordinator || learner ? (
+            <ContributionWorkspace
+              state={community}
+              run={run}
+              canReview={coordinator}
+              ownPersonId={learner ? (persona === "olderAdult" ? "P01" : "P02") : undefined}
+            />
           ) : (
             <Notice>Contributor and service evidence are limited to the same learner and assigned reviewer.</Notice>
           ))}

@@ -4556,7 +4556,7 @@ try {
         assert.equal(await page.getByRole("button", { name: "Save policy draft", exact: true }).count(), 0);
         await as("adult", "outcomes");
         await page.getByText("Your fictional identity", { exact: true }).waitFor();
-        assert.equal(await page.getByRole("button", { name: "Void P01 paired response", exact: true }).count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Void selected paired response", exact: true }).count(), 0);
         assert.equal(await page.getByLabel("Fictional participant", { exact: true }).count(), 0);
         await as("dashboard", "participation");
         await page.getByText(/Access denied for this unrelated actor/).waitFor();
@@ -4596,7 +4596,8 @@ try {
         await as("siteHome", "outcomes");
         await expectMetric(page, "Matched pairs", 2);
         await page.getByText(/mean \+1.5/).waitFor();
-        await page.getByRole("button", { name: "Void P01 paired response", exact: true }).click();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P01");
+        await page.getByRole("button", { name: "Void selected paired response", exact: true }).click();
         await expectMetric(page, "Matched pairs", 1);
         await page.getByText(/P02 3→4 · n=1 · mean \+1.0/).waitFor();
         assert.equal(await page.getByText(/P01 2→4 and P02 3→4/).count(), 0);
@@ -4611,7 +4612,12 @@ try {
         await page.getByRole("button", { name: "Review competence", exact: true }).click();
         await page.getByRole("button", { name: "Authorize scoped delivery", exact: true }).click();
         await page.getByRole("button", { name: "Create downstream workshop", exact: true }).click();
-        await page.getByText("WORKSHOP-P07-V1", { exact: true }).waitFor();
+        await page.locator("dd").getByText("WORKSHOP-P07-V1", { exact: true }).waitFor();
+        await page.getByText(/Direct verified 1 · downstream verified 0/).waitFor();
+        for (const personId of ["P01", "P02", "P03", "P04", "P05", "P06"]) {
+          await page.getByLabel("Downstream participant", { exact: true }).selectOption(personId);
+          await page.getByRole("button", { name: "Record downstream participation", exact: true }).click();
+        }
         await page.getByText(/Direct verified 1 · downstream verified 6/).waitFor();
         await page.getByRole("button", { name: "Submit service evidence", exact: true }).click();
         await page.getByRole("button", { name: "Return for correction", exact: true }).click();
@@ -4634,6 +4640,98 @@ try {
           await page.setViewportSize({ width, height: 900 });
           await verifySurface("shcu-community-contribution-" + name);
         }
+      },
+    },
+    {
+      name: "community-education-fresh-records",
+      signedIn: true,
+      run: async () => {
+        async function as(persona, view) {
+          await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), persona);
+          await page.goto(origin + "/#/operations/community-education/" + view);
+          await page.reload();
+          await page.getByRole("main").waitFor();
+        }
+        await as("registrar", "participation");
+        await page.getByLabel("New fictional participant name", { exact: true }).fill("Fresh Learner One");
+        await page.getByRole("button", { name: "Create minimal participant", exact: true }).click();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P-9");
+        await page.getByRole("button", { name: "Create minimal participant", exact: true }).click();
+        await page
+          .getByText("A matching participant already exists. Review that identity instead of creating a duplicate.", {
+            exact: true,
+          })
+          .waitFor();
+        assert.equal(
+          await page.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("brentwood-reference:pilot:v1")).communityEducation.people.filter(
+                (person) => person.name === "Fresh Learner One",
+              ).length,
+          ),
+          1,
+        );
+        await page.getByLabel("New fictional participant name", { exact: true }).fill("Fresh Learner Two");
+        await page.getByLabel("Contact channel", { exact: true }).selectOption("phone");
+        await page.getByLabel("Optional contact detail", { exact: true }).fill("Authorized fictional phone");
+        await page.getByRole("button", { name: "Create minimal participant", exact: true }).click();
+        for (const [personId, occurrenceId] of [
+          ["P-9", "ai-lab-01"],
+          ["P-10", "ai-lab-02"],
+        ]) {
+          await page.getByLabel("Fictional participant", { exact: true }).selectOption(personId);
+          await page.getByLabel("Offering", { exact: true }).selectOption("ai-lab");
+          await page.getByLabel("Occurrence", { exact: true }).selectOption(occurrenceId);
+          await page.getByRole("button", { name: "Confirm assisted registration", exact: true }).click();
+          await page.getByRole("button", { name: "Check in selected participant", exact: true }).click();
+        }
+        await page.reload();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P-9");
+        await page.getByLabel("Offering", { exact: true }).selectOption("ai-lab");
+        await page.getByLabel("Occurrence", { exact: true }).selectOption("ai-lab-01");
+        await page.getByText("Attended", { exact: true }).waitFor();
+
+        await as("siteHome", "outcomes");
+        await page.getByLabel("Offering", { exact: true }).selectOption("ai-lab");
+        for (const [personId, baseline, post] of [
+          ["P-9", "2", "3"],
+          ["P-10", "3", "4"],
+        ]) {
+          await page.getByLabel("Fictional participant", { exact: true }).selectOption(personId);
+          await page.getByLabel("Optional confidence · 1 low to 5 high", { exact: true }).selectOption(baseline);
+          await page.getByRole("button", { name: "Save optional baseline response", exact: true }).click();
+          await page.getByLabel("Optional confidence · 1 low to 5 high", { exact: true }).selectOption(post);
+          await page.getByRole("button", { name: "Save optional post response", exact: true }).click();
+        }
+        await expectMetric(page, "Matched pairs", 2);
+        await page.getByText(/P-9 2→3 · P-10 3→4 · n=2 · mean \+1.0/).waitFor();
+        await page.getByLabel("Offering", { exact: true }).selectOption("diabetes");
+        await expectMetric(page, "Matched pairs", 2);
+
+        await as("siteHome", "contribution");
+        for (const [personId, hours, reach] of [
+          ["P-9", "1", "2"],
+          ["P-10", "2", "3"],
+        ]) {
+          await page.getByLabel("Participant and contributor", { exact: true }).selectOption(personId);
+          await page.getByLabel("Service evidence record", { exact: true }).selectOption("");
+          await page.getByLabel("Hours", { exact: true }).fill(hours);
+          await page.getByLabel("Reported residents", { exact: true }).fill(reach);
+          await page.getByRole("button", { name: "Submit service evidence", exact: true }).click();
+          await page.getByText(hours + " hours · " + reach + " residents", { exact: true }).waitFor();
+        }
+        await page.getByLabel("Verified hours", { exact: true }).fill("1");
+        await page.getByLabel("Verified reach", { exact: true }).fill("1");
+        await page.getByRole("button", { name: "Verify supported measure", exact: true }).click();
+        await page.getByText("1 hours · 1 evidence-supported residents", { exact: true }).waitFor();
+        await page.getByLabel("Participant and contributor", { exact: true }).selectOption("P-9");
+        await page.getByLabel("Service evidence record", { exact: true }).selectOption("SERVICE-P-9-1");
+        await page.getByText("Submitted", { exact: true }).waitFor();
+        await page.reload();
+        await page.getByLabel("Participant and contributor", { exact: true }).selectOption("P-10");
+        await page.getByLabel("Service evidence record", { exact: true }).selectOption("SERVICE-P-10-2");
+        await page.getByText("1 hours · 1 evidence-supported residents", { exact: true }).waitFor();
+        await verifySurface("shcu-fresh-records-desktop");
       },
     },
     {
@@ -4717,11 +4815,11 @@ try {
         await page.getByRole("button", { name: "Ask a question or request practical help", exact: true }).click();
         await page.getByLabel("What would help?", { exact: true }).selectOption("digital access");
         await page.getByRole("button", { name: "Send private request", exact: true }).click();
-        await page.getByText("Your request · S-1", { exact: true }).waitFor();
+        await page.getByText("Your request · S01", { exact: true }).waitFor();
         await page.getByText("phone", { exact: true }).waitFor();
         assert.equal(await page.getByText(/p01@/i).count(), 0);
         await as("siteHome", "support");
-        await page.getByText("S-1 · digital access", { exact: true }).waitFor();
+        await page.getByText("S01 · digital access", { exact: true }).waitFor();
         await page.getByText("phone · non-digital response", { exact: true }).waitFor();
         await page.getByText("No optional explanation provided", { exact: true }).waitFor();
 
@@ -4732,9 +4830,9 @@ try {
         await as("siteHome", "schedule");
         await page.getByRole("button", { name: "Move room & time", exact: true }).click();
         for (const name of ["Jordan Lee", "Casey Rivera", "Sam Patel"]) {
-          await page.getByText(new RegExp(name + " · Session moved to Accessible Room 4")).waitFor();
+          await page.getByText(new RegExp(name + " · Session moved to .*Accessible Room 4")).waitFor();
         }
-        assert.equal(await page.getByText(/ · Session moved to Accessible Room 4 at 6:30 PM\./).count(), 3);
+        assert.equal(await page.getByText(/ · Session moved to .*Accessible Room 4 at 6:30–8:00 PM\./).count(), 3);
         assert.equal(await page.getByText(/Riley Thompson · Session moved/).count(), 0);
         const attendanceAfter = await page.evaluate(
           () => JSON.parse(localStorage.getItem("brentwood-reference:pilot:v1")).communityEducation.attendance.length,

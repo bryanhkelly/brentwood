@@ -76,6 +76,7 @@ test("B-03 capacity recheck and companion consume exactly two seats", () => {
     offeringId: "ai",
     occurrenceId: "ai-02",
     companion: true,
+    companionId: "P06",
     channel: "walk-in",
   });
   assert.equal(state.occurrences.find((item) => item.id === "ai-02")?.reserved, 2);
@@ -90,6 +91,7 @@ test("B-03 capacity recheck and companion consume exactly two seats", () => {
     offeringId: "ai",
     occurrenceId: "ai-03",
     companion: true,
+    companionId: "P06",
   });
   assert.equal(rejected.status, "rejected");
   assert.equal(state.registrations.filter((item) => item.personId === "P04").length, 0);
@@ -117,11 +119,21 @@ test("C-01 independent policy rejects invalid fixed-cohort occurrence combinatio
   const state = initialCommunityState();
   const result = runCommunityCommand(state, "policy", {
     offeringId: "diabetes",
-    category: "cohort",
-    status: "occurrences",
+    participation: "cohort",
+    registration: "occurrences",
+    completion: "attendance",
+    recognition: "noncredit-certificate",
+    minimum: 6,
   });
   assert.equal(result.status, "rejected");
-  const next = apply(state, "policy", { offeringId: "ai", category: "series", status: "occurrences" });
+  const next = apply(state, "policy", {
+    offeringId: "ai",
+    participation: "series",
+    registration: "occurrences",
+    completion: "none",
+    recognition: "participation",
+    minimum: 0,
+  });
   assert.equal(next.offerings.find((item) => item.id === "ai")?.completion, "none");
   assert.equal(next.offerings.find((item) => item.id === "ai")?.recognition, "participation");
 });
@@ -145,7 +157,11 @@ test("C-02 occurrence availability and duplicate selection are isolated", () => 
 test("C-04 makeup remains separate and completes six eligible attendances", () => {
   let state = initialCommunityState();
   assert.match(completionFor(state, "P02", "diabetes"), /5 eligible/);
-  state = apply(state, "makeup", { personId: "P02", occurrenceId: "diabetes-06" });
+  state = apply(state, "makeup", {
+    personId: "P02",
+    occurrenceId: "diabetes-06",
+    replacementOccurrenceId: "diabetes-07",
+  });
   assert.equal(
     state.attendance.find((item) => item.personId === "P02" && item.occurrenceId === "diabetes-06")?.status,
     "absent",
@@ -155,7 +171,11 @@ test("C-04 makeup remains separate and completes six eligible attendances", () =
 });
 
 test("C-05 reschedule affects only selected occurrence and registered participants", () => {
-  const state = apply(initialCommunityState(), "reschedule", { occurrenceId: "diabetes-06" });
+  const state = apply(initialCommunityState(), "reschedule", {
+    occurrenceId: "diabetes-06",
+    time: "6:30–8:00 PM",
+    location: "Hayward Community Learning Center · Accessible Room 4",
+  });
   assert.match(state.occurrences.find((item) => item.id === "diabetes-06")?.location ?? "", /Room 4/);
   assert.deepEqual([...new Set(state.notices.map((item) => item.personId))], ["P02"]);
   assert.notEqual(state.occurrences.find((item) => item.id === "diabetes-07")?.time, "6:30–8:00 PM");
@@ -177,56 +197,92 @@ test("C-06 drop-in participation has no completion or award", () => {
 
 test("D authorization stays separate from reviewed recognition and revocable history", () => {
   let state = initialCommunityState();
-  assert.equal(state.trainer.status, "none");
-  state = apply(state, "trainer", { status: "review" });
-  assert.equal(state.trainer.recognized, true);
-  assert.equal(state.trainer.status, "none");
-  state = apply(state, "trainer", { status: "approved" });
-  assert.equal(state.trainer.site, "Hayward Community Learning Center");
-  state = apply(state, "trainer", { status: "revoked" });
-  assert.equal(state.trainer.status, "revoked");
-  assert.equal(state.trainer.recognized, true);
+  assert.equal(state.trainers.length, 0);
+  state = apply(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "review" });
+  assert.equal(state.trainers[0]?.recognized, true);
+  assert.equal(state.trainers[0]?.status, "none");
+  state = apply(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "approved" });
+  assert.equal(state.trainers[0]?.site, "Hayward Community Learning Center");
+  state = apply(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "revoked" });
+  assert.equal(state.trainers[0]?.status, "revoked");
+  assert.equal(state.trainers[0]?.recognized, true);
   assert.ok(state.attendance.some((item) => item.personId === "P07" && item.occurrenceId === "preparedness-01"));
 });
 
 test("E service correction retains self-report and verifies only supported reach", () => {
   let state = initialCommunityState();
   state = apply(state, "contribution", { personId: "P07", hours: 2, reach: 10 });
+  const contributionId = state.contributions[0]!.id;
+  const repeatedReturn = runCommunityCommand(state, "reviewContribution", {
+    contributionId,
+    status: "returned",
+    detail: "Clarify session duration",
+  });
+  assert.equal(repeatedReturn.status, "applied");
+  assert.equal(
+    runCommunityCommand(repeatedReturn.state, "reviewContribution", {
+      contributionId,
+      status: "returned",
+      detail: "Duplicate correction request",
+    }).status,
+    "rejected",
+  );
+  assert.equal(repeatedReturn.state.contributions[0]?.history.length, 2);
   assert.equal(state.contributions[0]?.verifiedReach, undefined);
-  state = apply(state, "reviewContribution", { personId: "P07", status: "returned" });
-  state = apply(state, "contribution", { personId: "P07", hours: 1.5, reach: 8 });
-  state = apply(state, "reviewContribution", { personId: "P07", status: "verified" });
+  state = apply(state, "reviewContribution", {
+    contributionId,
+    status: "returned",
+    detail: "Clarify session duration",
+  });
+  state = apply(state, "contribution", { personId: "P07", contributionId, hours: 1.5, reach: 8 });
+  state = apply(state, "reviewContribution", {
+    contributionId,
+    status: "verified",
+    verifiedHours: 1.5,
+    verifiedReach: 6,
+  });
   assert.equal(state.contributions[0]?.hours, 1.5);
   assert.equal(state.contributions[0]?.reportedReach, 8);
+  assert.equal(state.contributions[0]?.verifiedHours, 1.5);
   assert.equal(state.contributions[0]?.verifiedReach, 6);
   assert.equal(state.contributions[0]?.history.length, 4);
 });
 
 test("F-01/F-02 matched pairs and response rates use explicit denominators", () => {
-  const summary = outcomeSummary(initialCommunityState());
+  const summary = outcomeSummary(initialCommunityState(), "diabetes");
   assert.deepEqual(summary, { baseline: 3, paired: 2, meanChange: 1.5, followupInvited: 3, followupResponded: 1 });
 });
 
 test("F-03 optional feedback has no completion dependency", () => {
   const state = initialCommunityState();
   assert.equal(completionFor(state, "P02", "small-business"), "Not applicable");
-  const next = apply(state, "outcome", { personId: "P02", stage: "30-day", status: "declined" });
+  const next = apply(state, "outcome", {
+    personId: "P02",
+    offeringId: "diabetes",
+    stage: "30-day",
+    status: "declined",
+  });
   assert.equal(next.outcomes.find((item) => item.personId === "P02" && item.stage === "30-day")?.status, "declined");
   assert.equal(completionFor(next, "P02", "small-business"), "Not applicable");
 });
 
 test("F-04 void recomputes aggregate without deleting evidence", () => {
-  const state = apply(initialCommunityState(), "voidOutcome", { personId: "P01", stage: "post" });
+  const state = apply(initialCommunityState(), "voidOutcome", {
+    personId: "P01",
+    offeringId: "diabetes",
+    stage: "post",
+  });
   assert.equal(state.outcomes.find((item) => item.id === "POST-1")?.status, "void");
-  assert.equal(outcomeSummary(state).paired, 1);
-  assert.equal(outcomeSummary(state).meanChange, 1);
+  assert.equal(outcomeSummary(state, "diabetes").paired, 1);
+  assert.equal(outcomeSummary(state, "diabetes").meanChange, 1);
 });
 
 test("G contributor approval, acceptance and revocation retain one identity", () => {
   let state = initialCommunityState();
-  for (const status of ["pending", "approved", "accepted", "revoked"]) state = apply(state, "contributor", { status });
-  assert.equal(state.contributor.personId, "P07");
-  assert.equal(state.contributor.status, "revoked");
+  for (const status of ["pending", "approved", "accepted", "revoked"])
+    state = apply(state, "contributor", { personId: "P07", status });
+  assert.equal(state.contributors[0]?.personId, "P07");
+  assert.equal(state.contributors[0]?.status, "revoked");
   assert.ok(state.registrations.some((item) => item.personId === "P07" && item.offeringId === "air-health"));
 });
 
@@ -241,12 +297,12 @@ test("H support lifecycle is independent from registration and delegation is rev
   assert.equal(state.support[0]?.id, "S01");
   assert.equal(state.registrations.filter((item) => item.personId === "P05").length, 0);
   state = apply(state, "supportStatus", {
-    occurrenceId: "S01",
+    supportId: "S01",
     status: "arranged",
     detail: "Large-type copy confirmed",
   });
   state = apply(state, "register", { personId: "P05", offeringId: "diabetes" });
-  state = apply(state, "supportStatus", { occurrenceId: "S01", status: "cancelled" });
+  state = apply(state, "supportStatus", { supportId: "S01", status: "cancelled" });
   assert.equal(state.support[0]?.status, "cancelled");
   assert.ok(state.registrations.some((item) => item.personId === "P05"));
   state = apply(state, "partner", {});
@@ -267,10 +323,10 @@ test("H-04 assisted non-digital help needs no account or invented email", () => 
 
 test("I content correction, readiness and TTM boundaries persist", () => {
   let state = initialCommunityState();
-  assert.equal(state.cofacilitatorReady, false);
-  state = apply(state, "readiness", {});
-  assert.equal(state.cofacilitatorReady && state.facilitatorPrepared, true);
-  state = apply(state, "resourceRevision", { detail: "Corrected synthetic access guidance" });
+  assert.equal(state.deliveryReadiness.length, 0);
+  state = apply(state, "readiness", { offeringId: "flourishing-intro" });
+  assert.equal(state.deliveryReadiness[0]?.cofacilitatorReady && state.deliveryReadiness[0]?.facilitatorPrepared, true);
+  state = apply(state, "resourceRevision", { resourceId: "R01", detail: "Corrected synthetic access guidance" });
   assert.equal(state.resources.find((item) => item.id === "R01")?.version, 2);
   assert.equal(state.resources.find((item) => item.id === "R01")?.history.length, 2);
   assert.equal(state.resources.find((item) => item.id === "R02")?.audience, "facilitator");
@@ -342,7 +398,7 @@ test("C-03 cancelling a confirmed registration releases exactly one seat for pro
 test("A-04 topic setup creates a private draft origin without publishing or duplicating demand", () => {
   let state = initialCommunityState();
   state = apply(state, "topic", { topic: "Neighborhood repair", detail: "Fix a household item" });
-  state = apply(state, "draftTopic", {});
+  state = apply(state, "draftTopic", { topicId: state.topics[0]!.id });
   assert.equal(state.topics.length, 1);
   assert.equal(state.topics[0]?.draftOfferingId, "draft-community-offering-1");
   assert.equal(state.offerings.length, 8);
@@ -353,10 +409,13 @@ test("A-04 topic setup creates a private draft origin without publishing or dupl
 });
 
 test("I-03 private reflection stores only the pass choice", () => {
-  const state = apply(initialCommunityState(), "reflection", {});
-  assert.equal(state.reflectionPassed, true);
+  const state = apply(initialCommunityState(), "reflection", {
+    personId: "P02",
+    offeringId: "flourishing-intro",
+  });
+  assert.equal(state.reflectionPasses.length, 1);
   assert.equal(
-    Object.keys(state).some((key) => /reflection/i.test(key) && key !== "reflectionPassed"),
+    Object.keys(state).some((key) => /reflection/i.test(key) && key !== "reflectionPasses"),
     false,
   );
   assert.equal(JSON.stringify(state).includes("reflection narrative"), false);
@@ -364,35 +423,62 @@ test("I-03 private reflection stores only the pass choice", () => {
 
 test("D-02/D-03 downstream delivery requires current scope and survives revocation without duplication", () => {
   let state = initialCommunityState();
-  assert.equal(runCommunityCommand(state, "downstream", {}).status, "rejected");
-  state = apply(state, "trainer", { status: "review" });
-  state = apply(state, "trainer", { status: "approved" });
-  state = apply(state, "downstream", {});
-  assert.deepEqual(state.downstreamWorkshop, {
+  const workshop = {
+    personId: "P07",
+    offeringId: "preparedness",
+    workshopId: "WORKSHOP-P07-V1",
+    version: 1,
+    site: "Hayward Community Learning Center",
+  };
+  assert.equal(runCommunityCommand(state, "downstream", workshop).status, "rejected");
+  state = apply(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "review" });
+  state = apply(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "approved" });
+  state = apply(state, "downstream", workshop);
+  assert.deepEqual(state.downstreamWorkshops[0], {
     id: "WORKSHOP-P07-V1",
     trainerId: "P07",
     sourceOfferingId: "preparedness",
     version: 1,
     site: "Hayward Community Learning Center",
-    attendance: 6,
+    attendancePersonIds: [],
   });
-  assert.equal(runCommunityCommand(state, "downstream", {}).status, "unchanged");
+  assert.equal(runCommunityCommand(state, "downstream", workshop).status, "unchanged");
+  for (const personId of ["P01", "P02", "P03", "P04", "P05", "P06"])
+    state = apply(state, "downstreamAttendance", { personId, workshopId: workshop.workshopId });
+  assert.equal(state.downstreamWorkshops[0]?.attendancePersonIds.length, 6);
+  assert.equal(
+    runCommunityCommand(state, "downstreamAttendance", { personId: "P01", workshopId: workshop.workshopId }).status,
+    "unchanged",
+  );
   const restored = restoreCommunityState(JSON.parse(JSON.stringify(state)));
-  assert.deepEqual(restored.downstreamWorkshop, state.downstreamWorkshop);
-  state = apply(state, "trainer", { status: "revoked" });
-  assert.equal(state.downstreamWorkshop?.attendance, 6);
-  assert.equal(runCommunityCommand(state, "downstream", {}).status, "unchanged");
+  assert.deepEqual(restored.downstreamWorkshops, state.downstreamWorkshops);
+  state = apply(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "revoked" });
+  assert.equal(state.downstreamWorkshops[0]?.attendancePersonIds.length, 6);
+  assert.equal(
+    runCommunityCommand(state, "downstreamAttendance", { personId: "P08", workshopId: workshop.workshopId }).status,
+    "rejected",
+  );
+  assert.equal(runCommunityCommand(state, "downstream", workshop).status, "unchanged");
 });
 
 test("X-02/X-03 invalid scopes and lifecycle transitions reject without mutating records", () => {
   let state = initialCommunityState();
-  assert.equal(runCommunityCommand(state, "trainer", { status: "approved" }).status, "rejected");
-  assert.equal(runCommunityCommand(state, "contributor", { status: "accepted" }).status, "rejected");
-  assert.equal(runCommunityCommand(state, "claim", { personId: "P02" }).status, "rejected");
-  assert.equal(runCommunityCommand(state, "outcome", { personId: "P02", stage: "post", score: 9 }).status, "rejected");
-  assert.equal(runCommunityCommand(state, "voidOutcome", { personId: "P04", stage: "post" }).status, "rejected");
   assert.equal(
-    runCommunityCommand(state, "supportStatus", { occurrenceId: "UNKNOWN", status: "closed" }).status,
+    runCommunityCommand(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "approved" }).status,
+    "rejected",
+  );
+  assert.equal(runCommunityCommand(state, "contributor", { personId: "P07", status: "accepted" }).status, "rejected");
+  assert.equal(runCommunityCommand(state, "claim", { personId: "P02" }).status, "rejected");
+  assert.equal(
+    runCommunityCommand(state, "outcome", { personId: "P02", offeringId: "diabetes", stage: "post", score: 9 }).status,
+    "rejected",
+  );
+  assert.equal(
+    runCommunityCommand(state, "voidOutcome", { personId: "P04", offeringId: "diabetes", stage: "post" }).status,
+    "rejected",
+  );
+  assert.equal(
+    runCommunityCommand(state, "supportStatus", { supportId: "UNKNOWN", status: "closed" }).status,
     "rejected",
   );
   assert.equal(
@@ -407,30 +493,85 @@ test("X-02/X-03 invalid scopes and lifecycle transitions reject without mutating
     runCommunityCommand(state, "register", { personId: "P03", offeringId: "ai", occurrenceId: "diabetes-01" }).status,
     "rejected",
   );
-  state = apply(state, "trainer", { status: "review" });
-  state = apply(state, "trainer", { status: "approved" });
-  assert.equal(runCommunityCommand(state, "downstream", { version: 2 }).status, "rejected");
-  assert.equal(runCommunityCommand(state, "downstream", { site: "Another site" }).status, "rejected");
-  assert.equal(state.downstreamWorkshop, undefined);
+  state = apply(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "review" });
+  state = apply(state, "trainer", { personId: "P07", offeringId: "preparedness", status: "approved" });
+  const workshop = {
+    personId: "P07",
+    offeringId: "preparedness",
+    workshopId: "WORKSHOP-P07-V1",
+    version: 1,
+    site: "Hayward Community Learning Center",
+  };
+  assert.equal(runCommunityCommand(state, "downstream", { ...workshop, version: 2 }).status, "rejected");
+  assert.equal(runCommunityCommand(state, "downstream", { ...workshop, site: "Another site" }).status, "rejected");
+  assert.equal(state.downstreamWorkshops.length, 0);
 });
 
-test("X persistence restoration merges only known offerings and preserves valid community records", () => {
-  const state = apply(initialCommunityState(), "interest", { personId: "P03", offeringId: "ai" });
+test("X persistence restoration preserves valid dynamic community records and rejects malformed workshops", () => {
+  let state = apply(initialCommunityState(), "interest", { personId: "P03", offeringId: "ai" });
+  state = apply(state, "participant", { name: "New Synthetic Learner", contactChannel: "none" });
   const restored = restoreCommunityState(JSON.parse(JSON.stringify(state)));
   assert.deepEqual(restored, state);
   const invalid = restoreCommunityState({ ...state, offerings: [{ id: "unknown", title: "Private injection" }] });
   assert.equal(invalid.offerings.length, 8);
   const malformed = restoreCommunityState({
     ...state,
-    downstreamWorkshop: { id: "PRIVATE", attendance: 999 },
-    reflectionPassed: "yes",
+    downstreamWorkshops: [{ id: "PRIVATE", attendancePersonIds: "invalid" }],
   });
-  assert.equal(malformed.downstreamWorkshop, undefined);
-  assert.equal(malformed.reflectionPassed, false);
+  assert.deepEqual(malformed.downstreamWorkshops, []);
+});
+
+test("Generalized operations create and isolate fresh people, participation, outcomes and evidence", () => {
+  let state = initialCommunityState();
+  state = apply(state, "participant", { name: "Fresh Learner One", contactChannel: "none" });
+  state = apply(state, "participant", {
+    name: "Fresh Learner Two",
+    contactChannel: "phone",
+    contact: "Authorized fictional phone",
+  });
+  const [first, second] = state.people.slice(-2);
+  assert.equal(first?.account, "none");
+  assert.equal(second?.channel, "phone");
+  assert.equal(
+    runCommunityCommand(state, "participant", { name: " fresh learner one ", contactChannel: "none" }).status,
+    "unchanged",
+  );
+  for (const [index, who] of [first!, second!].entries()) {
+    const occurrenceId = index === 0 ? "ai-lab-01" : "ai-lab-02";
+    state = apply(state, "register", { personId: who.id, offeringId: "ai-lab", occurrenceId });
+    state = apply(state, "checkIn", { personId: who.id, occurrenceId });
+    state = apply(state, "outcome", {
+      personId: who.id,
+      offeringId: "ai-lab",
+      stage: "baseline",
+      score: index + 2,
+    });
+    state = apply(state, "outcome", {
+      personId: who.id,
+      offeringId: "ai-lab",
+      stage: "post",
+      score: index + 3,
+    });
+    state = apply(state, "contribution", { personId: who.id, hours: index + 1, reach: index + 2 });
+  }
+  assert.equal(state.attendance.filter((item) => item.personId === first!.id).length, 1);
+  assert.equal(state.attendance.filter((item) => item.personId === second!.id).length, 1);
+  assert.equal(outcomeSummary(state, "ai-lab").paired, 2);
+  assert.equal(outcomeSummary(state, "diabetes").paired, 2);
+  const secondContribution = state.contributions.find((item) => item.personId === second!.id)!;
+  state = apply(state, "reviewContribution", {
+    contributionId: secondContribution.id,
+    status: "verified",
+    verifiedHours: 1,
+    verifiedReach: 1,
+  });
+  assert.equal(state.contributions.find((item) => item.personId === first!.id)?.status, "submitted");
+  assert.equal(state.contributions.find((item) => item.personId === second!.id)?.verifiedReach, 1);
+  assert.deepEqual(restoreCommunityState(JSON.parse(JSON.stringify(state))), state);
 });
 
 test("X-06 every community adapter declares SDK mapping or exact gap", () => {
-  assert.equal(communityContractRegistry.length, 29);
+  assert.equal(communityContractRegistry.length, 31);
   for (const contract of communityContractRegistry) {
     assert.ok(contract.id.startsWith("community-education."));
     if (contract.sdk.status === "gap") assert.ok(contract.sdk.gap.length > 25);
