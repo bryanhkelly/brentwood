@@ -17,7 +17,30 @@ export type ClassInstruction = {
   waitlist?: string[];
   /** Lead instructor changes after publication, oldest first. */
   instructorChanges?: { from: string; to: string }[];
+  /** One instructor-defined assessment; when present, completion also requires a passing score. */
+  assessment?: ClassAssessment;
+  /** learnerId → points */
+  scores?: Record<string, number>;
 };
+export type ClassAssessment = { title: string; maxPoints: number; passing: number };
+
+function validAssessment(value: unknown): ClassAssessment | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Partial<ClassAssessment>;
+  const title = typeof row.title === "string" ? row.title.trim() : "";
+  if (
+    !title ||
+    title.length > 80 ||
+    !Number.isSafeInteger(row.maxPoints) ||
+    row.maxPoints! < 1 ||
+    row.maxPoints! > 100 ||
+    !Number.isSafeInteger(row.passing) ||
+    row.passing! < 0 ||
+    row.passing! > row.maxPoints!
+  )
+    return null;
+  return { title, maxPoints: row.maxPoints!, passing: row.passing! };
+}
 export type ScheduledSession = { id: string; date: string; start: string; end: string; cancelled?: true };
 export type ClassInstructionState = Record<string, ClassInstruction>;
 
@@ -252,12 +275,62 @@ export function recordClassAttendance(
 /** Attendance-based completion: every session attended (present or late). */
 export function completionEligible(state: PilotState, classId: string, learnerId: string) {
   const sessions = classSessions(state, classId);
-  const attendance = instructionFor(state, classId).attendance;
+  const { attendance, assessment, scores } = instructionFor(state, classId);
   return (
     sessions.length > 0 &&
     classRoster(state, classId).some((learner) => learner.id === learnerId) &&
-    sessions.every((session) => ["present", "late"].includes(attendance[session.id]?.[learnerId] ?? ""))
+    sessions.every((session) => ["present", "late"].includes(attendance[session.id]?.[learnerId] ?? "")) &&
+    (!assessment || (scores?.[learnerId] ?? -1) >= assessment.passing)
   );
+}
+
+/** Why the assessment definition cannot change now, or `null`. */
+export function assessmentChangeBlocked(state: PilotState, classId: string) {
+  return Object.keys(instructionFor(state, classId).completions).length
+    ? "Reopen confirmed completions before changing the assessment."
+    : null;
+}
+
+/** Defines or revises the Class assessment. The maximum cannot fall below a recorded score. */
+export function defineClassAssessment(
+  state: PilotState,
+  classId: string,
+  draft: ClassAssessment,
+  actorId: string,
+): PilotState {
+  const assessment = validAssessment(draft);
+  const current = instructionFor(state, classId);
+  if (!assessment || !canInstruct(state, classId, actorId) || assessmentChangeBlocked(state, classId)) return state;
+  if (Object.values(current.scores ?? {}).some((points) => points > assessment.maxPoints)) return state;
+  if (JSON.stringify(current.assessment) === JSON.stringify(assessment)) return state;
+  return {
+    ...state,
+    classInstruction: { ...state.classInstruction, [classId]: { ...current, assessment } },
+  };
+}
+
+/** Records (whole points within the maximum) or clears (`null`) a learner's score. Completed learners are locked. */
+export function recordClassScore(
+  state: PilotState,
+  classId: string,
+  learnerId: string,
+  points: number | null,
+  actorId: string,
+): PilotState {
+  const current = instructionFor(state, classId);
+  if (
+    !current.assessment ||
+    !canInstruct(state, classId, actorId) ||
+    !classRoster(state, classId).some((learner) => learner.id === learnerId) ||
+    current.completions[learnerId] ||
+    (points !== null && (!Number.isSafeInteger(points) || points < 0 || points > current.assessment.maxPoints))
+  )
+    return state;
+  if ((current.scores?.[learnerId] ?? null) === points) return state;
+  const scores = { ...current.scores };
+  if (points === null) delete scores[learnerId];
+  else scores[learnerId] = points;
+  return { ...state, classInstruction: { ...state.classInstruction, [classId]: { ...current, scores } } };
 }
 
 export function setClassCompletion(
@@ -404,6 +477,17 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       ...(waitlist.length ? { waitlist } : {}),
       ...(instructorChanges.length ? { instructorChanges } : {}),
     };
+    const assessment = validAssessment(value.assessment);
+    if (assessment) {
+      next.assessment = assessment;
+      const scores = Object.fromEntries(
+        Object.entries(value.scores ?? {}).filter(
+          ([learnerId, points]) =>
+            roster.has(learnerId) && Number.isSafeInteger(points) && points >= 0 && points <= assessment.maxPoints,
+        ),
+      );
+      if (Object.keys(scores).length) next.scores = scores;
+    }
     const probe = { ...state, classInstruction: { ...restored, [classId]: next } };
     for (const [learnerId, status] of Object.entries(value.completions ?? {})) {
       if (status === "confirmed" && completionEligible(probe, classId, learnerId)) next.completions[learnerId] = status;
@@ -413,7 +497,8 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       Object.keys(next.completions).length ||
       addedSessions.length ||
       waitlist.length ||
-      instructorChanges.length
+      instructorChanges.length ||
+      next.assessment
     )
       restored[classId] = next;
   }
