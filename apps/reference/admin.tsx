@@ -100,7 +100,7 @@ import {
   type OrganizationDraft,
   type SiteDraft,
 } from "./institution-state";
-import { classEvidenceFacts, substituteInstructor } from "./class-instruction-state";
+import { classEvidence, classEvidenceFacts, substituteInstructor } from "./class-instruction-state";
 import {
   inviteStaff,
   staffInvitationErrors,
@@ -738,6 +738,7 @@ export function AdminExperience({
   const opened = state.launch.opened === true;
   const readiness = launchPreparationEvidence(state);
   const todaySessions = sessions.filter((meeting) => meeting.label === nextSession.label);
+  const centerEvidence = classEvidence(state, new Set(["center"]));
   const awaitingApplications = [
     ...(!state.applicantEnrolled ? [queue] : []),
     ...(state.afterSchoolAdmission === "consented" ? [afterSchoolQueue] : []),
@@ -889,16 +890,21 @@ export function AdminExperience({
         <SiteLeaderDashboardPage
           snapshot={{
             name: site,
-            learners: roster.length,
-            programs: 1 + centerOfferings.length,
+            // Every Class at the site, the pilot included, reports from the same evidence projection.
+            learners: centerEvidence.enrolled,
+            programs: centerEvidence.classes + centerOfferings.length,
             sessions: todaySessions.length,
             website: state.website.published
               ? { label: "Published", tone: "success" }
               : { label: "Not published", tone: "neutral" },
             attendanceCoverage: {
-              value: roster.filter((person) => state.attendance[person.id + ":m3"]).length,
-              max: roster.length,
-              description: "Pilot session · " + nextSession.label,
+              value: centerEvidence.attendanceRecords,
+              max: centerEvidence.expected,
+              description:
+                "Across " +
+                centerEvidence.classes +
+                (centerEvidence.classes === 1 ? " Class" : " Classes") +
+                " at this site",
             },
             ...(!opened
               ? {
@@ -1573,7 +1579,10 @@ export function AdminExperience({
               coverImageFit: siteProfileBrand("community-learning-center", state.website).coverImageFit,
               subtitle: organization,
               status: active,
-              facts: [{ label: "Time zone", value: state.settings.timezone }],
+              facts: [
+                { label: "Time zone", value: state.settings.timezone },
+                ...classEvidenceFacts(state, new Set(["center"])),
+              ],
               programs: {
                 rows: [
                   {

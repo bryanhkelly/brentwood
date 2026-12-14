@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  classEvidence,
   assessmentChangeBlocked,
   defineClassAssessment,
   recordClassScore,
@@ -152,7 +153,11 @@ test("credentials and site evidence derive from the same Class records", () => {
     { label: "Session attendance", value: "1 of 2 recorded attended" },
     { label: "Completions", value: "1" },
   ]);
-  assert.equal(classEvidenceFacts(complete, new Set(["center"]))[0]?.value, "0", "other sites are unaffected");
+  assert.deepEqual(
+    classEvidenceFacts(complete, new Set(["center"])),
+    classEvidenceFacts(state, new Set(["center"])),
+    "other sites are unaffected",
+  );
   const [credential] = classCompletionCredentials(complete, "adult");
   assert.equal(credential?.title, "Money matters · Certificate of completion");
   assert.equal(credential?.issuer, "Harbor");
@@ -321,4 +326,36 @@ test("an assessment adds a passing score to completion and locks once completion
   );
   assert.equal(defineClassAssessment(complete, "program-1", { ...quiz, passing: 5 }, "staff-1"), complete);
   assert.deepEqual(restoreState(JSON.stringify(complete)).classInstruction, complete.classInstruction);
+});
+
+test("site evidence counts the pilot Class and Program Classes at the same site together", async () => {
+  const { enrolledPeople } = await import("./state.ts");
+  const seed = setup();
+  const pilotRoster = enrolledPeople(seed).length;
+  const pilot = classEvidence(seed, new Set(["center"]));
+  assert.equal(pilot.classes, 1);
+  assert.equal(pilot.enrolled, pilotRoster);
+  assert.equal(pilot.expected, pilotRoster * 3);
+  // The pilot's existing session attendance and a Program Class hosted at the center both count.
+  const centerClass = {
+    ...seed.programPlans[0]!,
+    id: "program-3",
+    classRecord: {
+      ...seed.programPlans[0]!.classRecord!,
+      deployment: { ...seed.programPlans[0]!.classRecord!.deployment, site: undefined, facultyId: "teacher" },
+    },
+  };
+  const state = {
+    ...seed,
+    attendance: { "alex:m1": "present", "alex:m2": "absent" },
+    programPlans: [...seed.programPlans, centerClass],
+    personalLearning: { ...seed.personalLearning, adult: { ...seed.personalLearning.adult, "program-3": [] } },
+  };
+  const center = classEvidence(state, new Set(["center"]));
+  assert.equal(center.classes, 2);
+  assert.equal(center.enrolled, pilotRoster + 1);
+  assert.equal(center.attendanceRecords, 2);
+  assert.equal(center.attended, 1);
+  assert.equal(center.expected, pilotRoster * 3 + 1);
+  assert.equal(classEvidence(state, new Set(["site-1"])).classes, 2, "Harbor counts only its own Classes");
 });

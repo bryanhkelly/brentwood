@@ -2955,6 +2955,14 @@ try {
           .waitFor();
         await page.keyboard.press("Escape");
 
+        // The center reports the pilot Class and the new Program Class from the same evidence.
+        await switchWorkspace(/Site leader/);
+        await page.waitForURL("**/#/site-overview");
+        await page.getByText("Across 2 Classes at this site", { exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/community/sites/center");
+        await page.getByRole("main").getByText("Published Classes", { exact: true }).waitFor();
+        await page.getByRole("main").getByText("2", { exact: true }).first().waitFor();
+
         await switchWorkspace(/Evelyn Brooks/);
         await page.waitForURL("**/#/older-adult");
         await page.goto(origin + "/#/notifications");

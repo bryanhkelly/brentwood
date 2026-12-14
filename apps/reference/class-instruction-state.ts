@@ -1,6 +1,8 @@
 // Per-Class, per-learner instruction records for Program Classes: session attendance and completion.
 // Rosters derive from the same registration evidence discovery writes; nothing here is a pilot singleton.
-import { eligibleFaculty, type PilotState } from "./state.ts";
+import { credentialProjection, eligibleFaculty, enrolledPeople, type PilotState } from "./state.ts";
+import { meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
+import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { siteLocator } from "./institution-state.ts";
 import { restoreProgramClassSchedule } from "./program-plan-state.ts";
 
@@ -385,18 +387,52 @@ export function classCompletionCredentials(state: PilotState, learnerId: string)
 }
 
 /** Evidence-backed totals for the Program Classes hosted at the given sites. */
+/**
+ * The original pilot Class, read from its existing records as one Class at the Community Learning Center:
+ * its roster, its three meetings, session attendance and the confirmed completion credential.
+ */
+function pilotClassEvidence(state: PilotState) {
+  const roster = enrolledPeople(state);
+  let attendanceRecords = 0;
+  let attended = 0;
+  for (const meeting of meetings) {
+    for (const person of roster) {
+      const code = state.attendance[person.id + ":" + meeting.id];
+      if (!code) continue;
+      attendanceRecords += 1;
+      if (code === "present" || code === "late") attended += 1;
+    }
+  }
+  const completions = credentialProjection(state).some(
+    (row) => row.offeringId === pilotClass.id && row.status.label === "Confirmed",
+  )
+    ? 1
+    : 0;
+  return {
+    enrolled: roster.length,
+    attendanceRecords,
+    attended,
+    completions,
+    expected: roster.length * meetings.length,
+  };
+}
+
+/** Evidence-backed totals for every Class hosted at the given sites, the pilot Class included. */
 export function classEvidence(state: PilotState, siteIds: ReadonlySet<string>) {
   const classes = state.programPlans.filter(
     (plan) => plan.classRecord?.published && siteIds.has(plan.classRecord.deployment.site ?? "center"),
   );
-  let enrolled = 0;
-  let attendanceRecords = 0;
-  let attended = 0;
-  let completions = 0;
+  const pilot = siteIds.has("center") ? pilotClassEvidence(state) : undefined;
+  let enrolled = pilot?.enrolled ?? 0;
+  let attendanceRecords = pilot?.attendanceRecords ?? 0;
+  let attended = pilot?.attended ?? 0;
+  let completions = pilot?.completions ?? 0;
+  let expected = pilot?.expected ?? 0;
   for (const plan of classes) {
     const roster = classRoster(state, plan.id);
     const instruction = instructionFor(state, plan.id);
     enrolled += roster.length;
+    expected += roster.length * classSessions(state, plan.id).length;
     for (const rows of Object.values(instruction.attendance)) {
       for (const learner of roster) {
         const code = rows[learner.id];
@@ -407,7 +443,7 @@ export function classEvidence(state: PilotState, siteIds: ReadonlySet<string>) {
     }
     completions += roster.filter((learner) => instruction.completions[learner.id]).length;
   }
-  return { classes: classes.length, enrolled, attendanceRecords, attended, completions };
+  return { classes: classes.length + (pilot ? 1 : 0), enrolled, attendanceRecords, attended, completions, expected };
 }
 
 /** Facts for a site or organization record; attendance stays "Not recorded" until evidence exists. */
