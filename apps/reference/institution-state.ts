@@ -148,6 +148,7 @@ export function siteLocator(registry: InstitutionRegistry, centerName: string) {
     return {
       site: siteId === "center" ? centerName : (site?.name ?? "Unknown site"),
       organization: organization?.name ?? "Unknown organization",
+      timezone: site?.timezone ?? "America/Los_Angeles",
     };
   };
 }

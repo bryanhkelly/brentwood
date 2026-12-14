@@ -456,6 +456,123 @@ try {
         await page.goto(origin + "/#/organizations/org-1/sites/site-2");
         await page.getByText("Session attendance", { exact: true }).waitFor();
         await page.getByText("Not recorded", { exact: true }).waitFor();
+
+        // A second cohort of the same curriculum, created through the same UI, keeps independent records.
+        await page.goto(origin + "/#/programs");
+        await page.getByRole("button", { name: "Create program", exact: true }).click();
+        await page.getByLabel("Program name").fill("Harbor money matters · Spring");
+        await page.getByLabel("Purpose and learning outcomes").fill("Plan and track a household budget.");
+        await page.getByLabel("Intended audience").fill("Harbor adult learners");
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByLabel("Learning experience").selectOption("workshop");
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("button", { name: "Create program", exact: true }).click();
+        await page.getByText("Planning · not configured", { exact: true }).waitFor();
+        const springId = /program=(program-\d+)/.exec(page.url())?.[1];
+        assert.ok(springId && springId !== programId, page.url());
+        await page.getByRole("button", { name: "Set up program and class", exact: true }).click();
+        await page
+          .getByRole("combobox", { name: "Curriculum source", exact: true })
+          .selectOption({ label: "Harbor Financial Basics" });
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("10");
+        await hostSite.selectOption({ label: "Harbor Main Campus · Harbor Learning Collective" });
+        await page.getByLabel("First session date").fill("2027-03-06");
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("button", { name: "Create class and save deployment", exact: true }).click();
+        await page.getByRole("button", { name: "Publish class", exact: true }).click();
+        await page.getByRole("button", { name: "Open registration", exact: true }).click();
+        await page.getByText("Published · registration open", { exact: true }).waitFor();
+        await switchTo(/Danielle Mitchell/);
+        await page.goto(origin + "/#/community/classes/" + springId);
+        // The site's own time zone and the assigned instructor appear on the public Class.
+        await page.getByText("6:00 PM – 7:30 PM Central", { exact: true }).waitFor();
+        await page.getByText("Priya Natarajan · Lead instructor", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Confirm free registration", exact: true }).click();
+        await page.waitForURL("**/#/personal-learning/classes/" + springId);
+        await page.getByText("Not recorded yet", { exact: true }).waitFor();
+
+        // The completed Fall cohort's schedule is locked; the Spring cohort gains sessions.
+        await switchTo(/Priya Natarajan/);
+        await page.goto(origin + "/#/teaching/program-classes/" + programId);
+        await page.getByRole("tab", { name: "Schedule", exact: true }).click();
+        await page.getByText("Reopen confirmed completions before changing the schedule.", { exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Add session", exact: true }).isDisabled(), true);
+        await page.goto(origin + "/#/teaching/staff/staff-1");
+        await page.getByRole("link", { name: /Harbor money matters · Spring/ }).click();
+        await page.getByRole("tab", { name: "Schedule", exact: true }).click();
+        const addSession = async (date, start, end) => {
+          await page.getByRole("button", { name: "Add session", exact: true }).click();
+          const dialog = page.getByRole("dialog", { name: "Add session" });
+          await dialog.getByLabel("Session date").fill(date);
+          await dialog.getByLabel("Start").fill(start);
+          await dialog.getByLabel("End").fill(end);
+          await dialog.getByRole("button", { name: "Add session", exact: true }).click();
+          return dialog;
+        };
+        const invalid = await addSession("2027-03-13", "19:00", "18:00");
+        await invalid
+          .getByText("Enter a date and an end time after the start time that is not already scheduled.", {
+            exact: true,
+          })
+          .first()
+          .waitFor();
+        await invalid.getByLabel("End").fill("20:00");
+        await invalid.getByRole("button", { name: "Add session", exact: true }).click();
+        await addSession("2027-03-20", "19:00", "20:00");
+        const schedule = page.getByRole("table", { name: "Schedule" });
+        await schedule.getByRole("row", { name: /2027-03-13 · 19:00–20:00.*Scheduled/ }).waitFor();
+        await schedule.getByRole("button", { name: /^Actions for 2027-03-20/ }).click();
+        await page.getByRole("menuitem", { name: "Cancel session", exact: true }).click();
+        await schedule.getByRole("row", { name: /2027-03-20 · 19:00–20:00.*Cancelled/ }).waitFor();
+        await page.reload();
+        await page.getByRole("tab", { name: "Schedule", exact: true }).click();
+        await schedule.getByRole("row", { name: /2027-03-20.*Cancelled/ }).waitFor();
+        await page.getByRole("tab", { name: "Attendance", exact: true }).click();
+        const springGroups = page.getByRole("group", { name: /^Danielle Mitchell/ });
+        assert.equal(await springGroups.count(), 2, "attendance covers the two remaining sessions");
+        await springGroups.nth(0).getByRole("radio", { name: "Present" }).check();
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        assert.equal(
+          await page
+            .getByRole("table", { name: "Roster" })
+            .getByRole("button", { name: /^Actions for Danielle/ })
+            .count(),
+          0,
+          "one of two sessions is not enough to complete",
+        );
+        await page.getByRole("tab", { name: "Attendance", exact: true }).click();
+        await springGroups.nth(1).getByRole("radio", { name: "Late" }).check();
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await page
+          .getByRole("table", { name: "Roster" })
+          .getByRole("button", { name: /^Actions for Danielle/ })
+          .click();
+        await page.getByRole("menuitem", { name: "Confirm completion" }).click();
+
+        // Two independent completions and certificates; the Fall cohort is unchanged.
+        await switchTo(/Danielle Mitchell/);
+        await page.goto(origin + "/#/personal-learning/classes/" + springId);
+        await page.getByText("2 of 2 sessions attended", { exact: true }).waitFor();
+        await page.goto(origin + "/#/personal-learning/classes/" + programId);
+        await page.getByText("1 of 1 session attended", { exact: true }).waitFor();
+        await page.goto(origin + "/#/learning/credentials");
+        await page.getByText(certificate, { exact: true }).first().waitFor();
+        await page
+          .getByText("Harbor money matters · Spring · Certificate of completion", { exact: true })
+          .first()
+          .waitFor();
+        await switchTo(/Site leader/);
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        for (const [label, value] of [
+          ["Published Classes", "2"],
+          ["Enrolled learners", "3"],
+          ["Session attendance", "3 of 4 recorded attended"],
+          ["Completions", "2"],
+        ]) {
+          await page.getByRole("main").getByText(label, { exact: true }).waitFor();
+          await page.getByRole("main").getByText(value, { exact: true }).first().waitFor();
+        }
       },
     },
     {

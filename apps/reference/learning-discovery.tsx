@@ -608,7 +608,9 @@ export function PublicLearningDetails({
   const related = relatedPublicOfferings(offering.id);
   const editorial = publicOfferingEditorial(offering.id);
   const date = offering.schedule ? communityDateLabel(offering.schedule.date, "long") : undefined;
-  const timeLabel = offering.schedule ? communityTimeRange(offering.schedule.start, offering.schedule.end) : undefined;
+  const timeLabel = offering.schedule
+    ? communityTimeRange(offering.schedule.start, offering.schedule.end, offering.timezone)
+    : undefined;
   const isWorkshop = offering.experienceProfile === "community-workshop";
   const registration = useRef<HTMLDivElement>(null);
   return (
@@ -746,6 +748,8 @@ export function PublicLearningDetails({
                 <CommunityFacultyCard key={person.id} id={person.id} />
               ))}
             </CardCollection>
+          ) : offering.leadInstructor ? (
+            <Typography as="p">{offering.leadInstructor} · Lead instructor</Typography>
           ) : (
             <Typography as="p" tone="muted">
               Instructor details have not been published.

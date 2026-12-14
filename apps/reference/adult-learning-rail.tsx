@@ -1,3 +1,4 @@
+import { communityZoneName } from "./community-schedule";
 import { AgendaList, Avatar, Button, DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
 import { projectCalendar } from "./calendar";
 import { assignmentStatus } from "./assignment-state";
@@ -96,7 +97,13 @@ export function AdultLearningRail({
       ),
       subtitle: offering.organization,
       description:
-        shortDate(offering.schedule!.date) + " · " + time(offering.schedule!.start) + " Pacific · " + offering.delivery,
+        shortDate(offering.schedule!.date) +
+        " · " +
+        time(offering.schedule!.start) +
+        " " +
+        communityZoneName(offering.timezone) +
+        " · " +
+        offering.delivery,
       meta: learningRecommendationReason(offering, placements, profile?.goals, profile),
       href: "#" + publicLearningPath(offering.id),
       primaryAction: (

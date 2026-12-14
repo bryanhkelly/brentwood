@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  addClassSession,
+  cancelClassSession,
+  classSessions,
+  scheduleChangeBlocked,
   classCompletionCredentials,
   classEvidenceFacts,
   classRoster,
@@ -150,4 +154,46 @@ test("credentials and site evidence derive from the same Class records", () => {
     false,
     "reopening the completion withdraws the credential",
   );
+});
+
+test("instructors add and cancel sessions; completion requires every remaining session", () => {
+  const state = setup();
+  const second = { date: "2026-12-26", start: "18:00", end: "19:30" };
+  assert.equal(addClassSession(state, "program-1", second, "teacher"), state, "not the lead instructor");
+  assert.equal(addClassSession(state, "program-1", { ...second, end: "17:00" }, "staff-1"), state);
+  assert.equal(
+    addClassSession(state, "program-1", { date: "2026-12-19", start: "18:00", end: "19:30" }, "staff-1"),
+    state,
+    "duplicate of the first session",
+  );
+  const added = addClassSession(state, "program-1", second, "staff-1");
+  assert.deepEqual(
+    classSessions(added, "program-1").map((row) => row.id),
+    ["session-1", "session-2"],
+  );
+  assert.deepEqual(
+    classSessions(added, "program-2").map((row) => row.id),
+    ["session-1"],
+    "the other cohort's schedule is unchanged",
+  );
+  const first = recordClassAttendance(added, "program-1", "session-1", "adult", "present", "staff-1");
+  assert.equal(completionEligible(first, "program-1", "adult"), false, "second session still required");
+  const both = recordClassAttendance(first, "program-1", "session-2", "adult", "late", "staff-1");
+  assert.equal(cancelClassSession(both, "program-1", "session-2", "staff-1"), both, "attendance recorded");
+  const complete = setClassCompletion(both, "program-1", "adult", true, "staff-1");
+  assert.equal(
+    scheduleChangeBlocked(complete, "program-1"),
+    "Reopen confirmed completions before changing the schedule.",
+  );
+  assert.equal(addClassSession(complete, "program-1", { ...second, date: "2027-01-02" }, "staff-1"), complete);
+  assert.deepEqual(restoreState(JSON.stringify(complete)).classInstruction, complete.classInstruction);
+
+  const third = addClassSession(added, "program-1", { ...second, date: "2027-01-02" }, "staff-1");
+  const cancelled = cancelClassSession(third, "program-1", "session-3", "staff-1");
+  assert.deepEqual(
+    classSessions(cancelled, "program-1").map((row) => row.id),
+    ["session-1", "session-2"],
+  );
+  assert.equal(cancelClassSession(cancelled, "program-1", "session-1", "staff-1"), cancelled, "first session");
+  assert.deepEqual(restoreState(JSON.stringify(cancelled)).classInstruction, cancelled.classInstruction);
 });

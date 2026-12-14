@@ -2,6 +2,7 @@
 // Rosters derive from the same registration evidence discovery writes; nothing here is a pilot singleton.
 import { eligibleFaculty, type PilotState } from "./state.ts";
 import { siteLocator } from "./institution-state.ts";
+import { restoreProgramClassSchedule } from "./program-plan-state.ts";
 
 export const attendanceCodes = ["present", "late", "absent", "excused"] as const;
 export type AttendanceCode = (typeof attendanceCodes)[number];
@@ -10,7 +11,10 @@ export type ClassInstruction = {
   attendance: Record<string, Record<string, AttendanceCode>>;
   /** learnerId → completion */
   completions: Record<string, "confirmed">;
+  /** Sessions added after the first; cancelled sessions stay in the schedule history. */
+  sessions?: ScheduledSession[];
 };
+export type ScheduledSession = { id: string; date: string; start: string; end: string; cancelled?: true };
 export type ClassInstructionState = Record<string, ClassInstruction>;
 
 /** Seeded learner workspaces that can register for Program Classes. */
@@ -28,12 +32,82 @@ export function programClass(state: PilotState, classId: string) {
   return planned?.classRecord ? { planned, record: planned.classRecord } : undefined;
 }
 
-/** A Program Class currently has one scheduled session: its first session. */
-export function classSessions(state: PilotState, classId: string) {
+const sessionLabel = (row: { date: string; start: string; end: string }) =>
+  row.date + " · " + row.start + "–" + row.end;
+
+/** The full schedule: the first session from Class setup, then added sessions (including cancelled ones). */
+export function scheduledSessions(state: PilotState, classId: string) {
   const record = programClass(state, classId)?.record;
-  return record?.schedule
-    ? [{ id: "session-1", label: record.schedule.date + " · " + record.schedule.start + "–" + record.schedule.end }]
-    : [];
+  if (!record?.schedule) return [];
+  return [
+    { id: "session-1", ...record.schedule, label: sessionLabel(record.schedule), cancelled: false },
+    ...(state.classInstruction[classId]?.sessions ?? []).map((row) => ({
+      ...row,
+      label: sessionLabel(row),
+      cancelled: row.cancelled === true,
+    })),
+  ];
+}
+
+/** Sessions that count for attendance and completion: every session that has not been cancelled. */
+export function classSessions(state: PilotState, classId: string) {
+  return scheduledSessions(state, classId)
+    .filter((row) => !row.cancelled)
+    .map(({ id, label }) => ({ id, label }));
+}
+
+/** Why the schedule cannot change now, or `null`. Completion depends on attending every session. */
+export function scheduleChangeBlocked(state: PilotState, classId: string) {
+  return Object.keys(instructionFor(state, classId).completions).length
+    ? "Reopen confirmed completions before changing the schedule."
+    : null;
+}
+
+/** Adds a session. Invalid times, duplicate slots or a blocked schedule change nothing. */
+export function addClassSession(
+  state: PilotState,
+  classId: string,
+  draft: { date: string; start: string; end: string },
+  actorId: string,
+): PilotState {
+  const valid = restoreProgramClassSchedule(draft);
+  if (!valid || !canInstruct(state, classId, actorId) || scheduleChangeBlocked(state, classId)) return state;
+  const all = scheduledSessions(state, classId);
+  if (all.some((row) => !row.cancelled && row.date === valid.date && row.start === valid.start)) return state;
+  const current = instructionFor(state, classId);
+  const added = current.sessions ?? [];
+  const id = "session-" + (Math.max(1, ...added.map((row) => Number(row.id.slice(8)) || 0)) + 1);
+  return {
+    ...state,
+    classInstruction: {
+      ...state.classInstruction,
+      [classId]: { ...current, sessions: [...added, { id, ...valid }] },
+    },
+  };
+}
+
+/** Cancels an added session that has no recorded attendance. The first session is changed in Class setup. */
+export function cancelClassSession(state: PilotState, classId: string, sessionId: string, actorId: string): PilotState {
+  const current = instructionFor(state, classId);
+  const session = current.sessions?.find((row) => row.id === sessionId);
+  if (
+    !session ||
+    session.cancelled ||
+    !canInstruct(state, classId, actorId) ||
+    scheduleChangeBlocked(state, classId) ||
+    Object.keys(current.attendance[sessionId] ?? {}).length
+  )
+    return state;
+  return {
+    ...state,
+    classInstruction: {
+      ...state.classInstruction,
+      [classId]: {
+        ...current,
+        sessions: current.sessions!.map((row) => (row.id === sessionId ? { ...row, cancelled: true as const } : row)),
+      },
+    },
+  };
 }
 
 export function classRoster(state: PilotState, classId: string) {
@@ -202,7 +276,17 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
   for (const [classId, value] of Object.entries(raw as Record<string, Partial<ClassInstruction>>)) {
     if (!programClass(state, classId) || !value || typeof value !== "object") continue;
     const roster = new Set<string>(classRoster(state, classId).map((learner) => learner.id));
-    const sessions = new Set(classSessions(state, classId).map((session) => session.id));
+    const addedSessions: ScheduledSession[] = [];
+    for (const row of Array.isArray(value.sessions) ? value.sessions : []) {
+      const valid = restoreProgramClassSchedule(row);
+      if (!valid || row.id !== "session-" + (addedSessions.length + 2)) break;
+      addedSessions.push(row.cancelled === true ? { id: row.id, ...valid, cancelled: true } : { id: row.id, ...valid });
+    }
+    const withSessions = {
+      ...state,
+      classInstruction: { ...restored, [classId]: { attendance: {}, completions: {}, sessions: addedSessions } },
+    };
+    const sessions = new Set(classSessions(withSessions, classId).map((session) => session.id));
     const attendance: ClassInstruction["attendance"] = {};
     for (const [sessionId, rows] of Object.entries(value.attendance ?? {})) {
       if (!sessions.has(sessionId) || !rows || typeof rows !== "object") continue;
@@ -213,12 +297,17 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       ) as Record<string, AttendanceCode>;
       if (Object.keys(kept).length) attendance[sessionId] = kept;
     }
-    const next: ClassInstruction = { attendance, completions: {} };
+    const next: ClassInstruction = {
+      attendance,
+      completions: {},
+      ...(addedSessions.length ? { sessions: addedSessions } : {}),
+    };
     const probe = { ...state, classInstruction: { ...restored, [classId]: next } };
     for (const [learnerId, status] of Object.entries(value.completions ?? {})) {
       if (status === "confirmed" && completionEligible(probe, classId, learnerId)) next.completions[learnerId] = status;
     }
-    if (Object.keys(attendance).length || Object.keys(next.completions).length) restored[classId] = next;
+    if (Object.keys(attendance).length || Object.keys(next.completions).length || addedSessions.length)
+      restored[classId] = next;
   }
   return restored;
 }

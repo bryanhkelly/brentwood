@@ -11,6 +11,10 @@ export type DemoExperienceProfile =
 
 export type DemoOffering = {
   experienceProfile?: DemoExperienceProfile;
+  /** Host site time zone; schedules without one are Pacific. */
+  timezone?: string;
+  /** Assigned lead instructor of a Program Class, when no public faculty relationship exists. */
+  leadInstructor?: string;
   id: string;
   title: string;
   organization: string;
@@ -382,7 +386,8 @@ export function restoreNetworkClassEvidence(
 export function programOfferings(
   plans: readonly ProgramPlan[],
   sources: readonly ProgramCourseSource[],
-  locate: (siteId?: string) => { site: string; organization: string },
+  locate: (siteId?: string) => { site: string; organization: string; timezone: string },
+  instructorName?: (facultyId: string) => string,
 ): readonly DemoOffering[] {
   const profiles = {
     workshop: "community-workshop",
@@ -409,6 +414,8 @@ export function programOfferings(
         title: planned.title,
         organization: locate(record.deployment.site).organization,
         site: locate(record.deployment.site).site,
+        timezone: locate(record.deployment.site).timezone,
+        ...(instructorName ? { leadInstructor: instructorName(record.deployment.facultyId) } : {}),
         delivery: planned.delivery,
         capacity: record.deployment.capacity,
         admission: "direct",
