@@ -13,7 +13,8 @@ import { ReferenceAsk } from "./ask";
 import { returnToVisitedPage, useManualRouteScrollRestoration, usePageArrival } from "./page-arrival";
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
-import { recordTabPath, siteTabPath } from "./routes";
+import { recordTabPath, siteTabPath, staffTeachingPath } from "./routes";
+import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teaching";
 import {
   ReferenceEnvironmentNotice,
   useDemoSystemAnnouncements,
@@ -725,6 +726,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     }
   });
   const profileTrail = useRef<string[]>([]);
+  /** Test-persona selection of a specific staff member in the instructor workspace; not an authorization grant. */
+  const [actingStaff, setActingStaff] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem("brentwood-reference:acting-staff");
+    } catch {
+      return null;
+    }
+  });
   const [state, setState] = useState(readState);
   const [accountPreferences, setAccountPreferences] = useState(readAccountPreferences);
   const [accountStorageFailed, setAccountStorageFailed] = useState(false);
@@ -832,6 +841,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       // Persona continuity remains available in memory.
     }
   }, [persona]);
+  useEffect(() => {
+    try {
+      if (actingStaff) sessionStorage.setItem("brentwood-reference:acting-staff", actingStaff);
+      else sessionStorage.removeItem("brentwood-reference:acting-staff");
+    } catch {
+      // Acting identity remains available in memory.
+    }
+  }, [actingStaff]);
   const adminKinds = [
     "registrar",
     "siteHome",
@@ -865,6 +882,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   const activeRole = routePersona(route) ?? persona;
+  /** The staff member acting in the instructor workspace; the seeded instructor when none is selected. */
+  const actingInstructor =
+    activeRole === "teaching" && actingStaff && state.staffInvitations.some((item) => item.id === actingStaff)
+      ? actingStaff
+      : null;
+  const instructorStaff = state.staffInvitations.filter(
+    (item) => item.role === "Instructor" && item.status === "active",
+  );
   usePageArrival(path, true, activeRole);
   const systemAnnouncements = useDemoSystemAnnouncements(activeRole);
   const accountValues = accountPreferences[activeRole] ?? {};
@@ -1045,7 +1070,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       : activeRole === "facilitation"
                         ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
                         : [routes[activeRole], routes.calendar];
-  const primary = primaryNavigation(activeRole);
+  // An acting staff member works only in their own teaching home and Classes.
+  const primary = actingInstructor
+    ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }]
+    : primaryNavigation(activeRole);
   const destinations = [
     navEntries[0]!,
     routes.scopedReporting,
@@ -2815,6 +2843,26 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "teachingWorkspace") {
     page = <TeachingWorkspace key={path + epoch} state={state} teachingRole={route.role} queue={route.queue} />;
+  } else if (route.kind === "programClassTeaching") {
+    page = (
+      <ProgramClassTeaching
+        key={route.programId + epoch}
+        state={state}
+        update={update}
+        classId={route.programId}
+        actorId={actingInstructor ?? "teacher"}
+      />
+    );
+  } else if (route.kind === "staffTeaching") {
+    page =
+      actingInstructor === route.staffId ? (
+        <StaffTeachingHome key={epoch} state={state} staffId={route.staffId} />
+      ) : (
+        <PageFrame width="dashboard">
+          <PageHeader title="Teaching" />
+          <Notice tone="attention">Switch to this staff member's workspace to view their teaching.</Notice>
+        </PageFrame>
+      );
   } else if (route.kind === "staffClass" && route.classId === "demo-secondary" && route.mode === "instructor") {
     page = <SecondaryTeachingClass key={epoch} state={state} go={navigate} />;
   } else if (route.kind === "teaching" || route.kind === "facilitation") {
@@ -3867,7 +3915,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         context={
           <ProductContextSwitcher
             label="Switch workspace"
-            value={activeRole}
+            value={actingInstructor ? "staff:" + actingInstructor : activeRole}
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
               { id: "adult", label: "Danielle Mitchell", detail: "Adult learner" },
@@ -3893,8 +3941,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "shcuExecutive", label: "Bishop Macklin", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },
+              ...instructorStaff.map((item) => ({
+                id: "staff:" + item.id,
+                label: item.name,
+                detail: "Instructor · " + siteLabel(state, item.site),
+              })),
             ]}
             onChange={(id) => {
+              const staffId = id.startsWith("staff:") ? id.slice("staff:".length) : null;
+              if (staffId && instructorStaff.some((item) => item.id === staffId)) {
+                guardAccountAction(() => {
+                  setAskOpen(false);
+                  setInstructorMessageOpen(false);
+                  setAskExpanded(false);
+                  askScroll.current = null;
+                  setActingStaff(staffId);
+                  setPersona("teaching");
+                  navigate(staffTeachingPath(staffId));
+                });
+                return;
+              }
+              setActingStaff(null);
               if (
                 id === "dashboard" ||
                 id === "adult" ||

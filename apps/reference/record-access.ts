@@ -3,6 +3,7 @@ import { referenceOfferings } from "./reference-offerings.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import type { Persona } from "./persona.ts";
 import { credentialProjection, offeringCompletion, type PilotState } from "./state.ts";
+import { classCompletionCredentials, classSessions, programClass } from "./class-instruction-state.ts";
 
 type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "motif"> & {
   motif: "finance" | "technology" | "community" | "learning";
@@ -13,10 +14,13 @@ type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "m
 
 /** The wallet, record detail and search must use exactly the same owner-scoped projection. */
 export function visibleCredentialRecords(state: PilotState, persona: Persona): CredentialRecord[] {
-  const rows =
-    persona === "dashboard" || persona === "family"
+  const rows = [
+    ...(persona === "dashboard" || persona === "family"
       ? credentialProjection(state)
-      : personalCredentialProjection(persona, state.personalLearning[persona] ?? {});
+      : personalCredentialProjection(persona, state.personalLearning[persona] ?? {})),
+    // Program Class certificates belong to the learner who completed; a guardian sees the learner's.
+    ...classCompletionCredentials(state, persona === "family" ? "dashboard" : persona),
+  ];
   return rows.map((row) => ({ ...row, openAllowed: true }));
 }
 
@@ -38,6 +42,20 @@ export function visibleCredentialDetail(state: PilotState, persona: Persona, id:
         (offering) => offering.id === record.offeringId && Object.hasOwn(placements, offering.id),
       );
   const related = records.filter((row) => row.id !== id && row.offeringId === record.offeringId);
+  const classRecord = record.id.startsWith("class-completion-") ? programClass(state, record.offeringId) : undefined;
+  if (classRecord) {
+    return {
+      record,
+      source: referenceOfferings(state).find((offering) => offering.id === record.offeringId),
+      sourceTitle: classRecord.planned.title,
+      pilot: false,
+      related,
+      evidence: classSessions(state, record.offeringId).map((session) => "Attended " + session.label),
+      skills: [],
+      description: "Recognizes completion of " + classRecord.planned.title + ".",
+      criteria: ["Attend every scheduled session; completion confirmed by the lead instructor."],
+    };
+  }
   const pilot = student && record.offeringId === pilotClass.id;
   const snapshot = student
     ? pilot

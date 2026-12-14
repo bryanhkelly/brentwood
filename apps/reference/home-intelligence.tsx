@@ -1,3 +1,4 @@
+import { visibleCredentialRecords } from "./record-access";
 import { useState } from "react";
 import {
   DashboardLayout,
@@ -30,13 +31,7 @@ import {
 } from "./state";
 import { routes, staffClassPath } from "./routes";
 import type { Persona } from "./persona";
-import {
-  demoOfferings,
-  demoEnrollmentCount,
-  demoCompletionCount,
-  personalCredentialProjection,
-  personalSkillEvidence,
-} from "./ecosystem-state";
+import { demoOfferings, demoEnrollmentCount, demoCompletionCount, personalSkillEvidence } from "./ecosystem-state";
 import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { organizationReport, organizationReportLinks, shcuParticipation } from "./organization-reporting";
 import { scopedBreakdown } from "./scoped-analytics";
@@ -140,7 +135,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "credentials",
             "Credentials earned",
-            personalCredentialProjection(persona, placements).length,
+            visibleCredentialRecords(state, persona).length,
             "Issued credentials, distinct from activity completion.",
             routes.learning.path,
           ),

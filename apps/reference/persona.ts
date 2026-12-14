@@ -142,6 +142,8 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
                 route.kind === "professional" ||
                 route.kind === "scoring" ||
                 route.kind === "staffAttendance" ||
+                route.kind === "programClassTeaching" ||
+                route.kind === "staffTeaching" ||
                 (route.kind === "staffClass" && route.mode === "instructor")
               ? "teaching"
               : route.kind === "facilitation" ||

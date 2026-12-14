@@ -555,6 +555,18 @@ export const routes = {
   },
   facilitation: { path: "/facilitation", catalogId: "instruction.dashboard", label: "Facilitation", icon: "home" },
   staffClass: { path: "/teaching/classes/:classId", catalogId: "instruction.class", label: "Class", icon: "class" },
+  programClassTeaching: {
+    path: "/teaching/program-classes/:programId",
+    catalogId: "instruction.class",
+    label: "Class",
+    icon: "class",
+  },
+  staffTeaching: {
+    path: "/teaching/staff/:staffId",
+    catalogId: "instruction.dashboard",
+    label: "Teaching",
+    icon: "home",
+  },
   teacher: { path: "/people/:personId", catalogId: "shared.person-profile", label: "Instructor", icon: "people" },
   class: { path: "/learning/classes/:classId", catalogId: "learner.class", label: "Class", icon: "class" },
 } as const;
@@ -1137,6 +1149,10 @@ export function resolveRoute(path: string) {
   if (path === routes.goLinks.path) return { kind: "goLinks" } as const;
   if (path === routes.enrichment.path) return { kind: "enrichment" } as const;
   if (path === routes.workflows.path) return { kind: "workflows" } as const;
+  const programTeaching = /^\/teaching\/program-classes\/(program-[1-9]\d*)$/.exec(recordPath!);
+  if (programTeaching) return { kind: "programClassTeaching", programId: programTeaching[1]! } as const;
+  const staffTeaching = /^\/teaching\/staff\/(staff-[1-9]\d*)$/.exec(recordPath!);
+  if (staffTeaching) return { kind: "staffTeaching", staffId: staffTeaching[1]! } as const;
   const staff = /^\/teaching\/classes\/([^/?]+)$/.exec(recordPath!);
   if (staff) {
     try {
@@ -1181,6 +1197,14 @@ export function resolveRoute(path: string) {
     }
   }
   return { kind: "missing" } as const;
+}
+
+export function programClassTeachingPath(id: string) {
+  return routes.programClassTeaching.path.replace(":programId", encodeURIComponent(id));
+}
+
+export function staffTeachingPath(id: string) {
+  return routes.staffTeaching.path.replace(":staffId", encodeURIComponent(id));
 }
 
 export function staffClassPath(id: string, mode: "instructor" | "facilitator", tab?: string) {

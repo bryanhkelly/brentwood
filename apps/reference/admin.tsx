@@ -100,6 +100,7 @@ import {
   type OrganizationDraft,
   type SiteDraft,
 } from "./institution-state";
+import { classEvidenceFacts } from "./class-instruction-state";
 import {
   inviteStaff,
   staffInvitationErrors,
@@ -118,6 +119,7 @@ import {
   siteProjection,
   siteLabel,
   siteRecordPath,
+  facultyName,
   type PilotState,
 } from "./state";
 
@@ -1067,6 +1069,12 @@ export function AdminExperience({
                         facts: [
                           { label: "Organization type", value: created.kind },
                           { label: "Active sites", value: String(activeSites(registry, created.id).length) },
+                          ...classEvidenceFacts(
+                            state,
+                            new Set(
+                              registry.sites.filter((row) => row.organizationId === created.id).map((row) => row.id),
+                            ),
+                          ),
                         ],
                         sites: sitesCollection(created.id),
                       },
@@ -1360,6 +1368,7 @@ export function AdminExperience({
                       value: affiliation === "active" ? "Active" : affiliation === "invited" ? "Invited" : "None",
                     },
                     { label: "Curriculum licenses", value: String(licenses.length) },
+                    ...classEvidenceFacts(state, new Set([recordId])),
                     ...(archived
                       ? [{ label: "Archive", value: "Staff and new learning are closed. History is kept." }]
                       : inUse
@@ -1565,7 +1574,7 @@ export function AdminExperience({
                     openAllowed: true,
                   },
                   ...state.programPlans
-                    .filter((planned) => planned.classRecord?.deployment.site !== "east-bay")
+                    .filter((planned) => (planned.classRecord?.deployment.site ?? "center") === "center")
                     .map((planned) => ({
                       id: planned.id,
                       name: planned.title,
@@ -1687,6 +1696,14 @@ export function AdminExperience({
                           },
                           { label: "Class capacity", value: String(planned.classRecord.deployment.capacity) },
                           {
+                            label: "Class site",
+                            value: siteLabel(state, planned.classRecord.deployment.site ?? "center"),
+                          },
+                          {
+                            label: "Lead instructor",
+                            value: facultyName(state, planned.classRecord.deployment.facultyId),
+                          },
+                          {
                             label: "First session",
                             value: planned.classRecord.schedule
                               ? planned.classRecord.schedule.date +
@@ -1725,7 +1742,7 @@ export function AdminExperience({
                     {
                       id: planned.id,
                       name: planned.title,
-                      site,
+                      site: siteLabel(state, planned.classRecord.deployment.site ?? "center"),
                       delivery: planned.delivery,
                       capacity:
                         programRegistrationCount(state, planned.id) + " / " + planned.classRecord.deployment.capacity,

@@ -103,7 +103,18 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
     target = routes.familyMembers.path;
   } else if (role === "teaching") {
     if (owns("assignments", "scoring", "academicScoring", "staffAttendance")) target = routes.teachingQueue.path;
-    else if (owns("virtualMeeting", "launchOnboarding", "staffClass", "session", "liveRoom", "curriculumDetail"))
+    else if (
+      owns(
+        "virtualMeeting",
+        "launchOnboarding",
+        "staffClass",
+        "programClassTeaching",
+        "staffTeaching",
+        "session",
+        "liveRoom",
+        "curriculumDetail",
+      )
+    )
       target = routes.myTeaching.path;
   } else if (role === "practice") {
     if (owns("educatorDelivery", "teachingWorkspace")) target = routes.practiceTeaching.path;
