@@ -21,7 +21,8 @@ import { referenceOfferings } from "./reference-offerings";
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import { publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { classPath, routes } from "./routes";
-import type { PilotState } from "./state";
+import { facultyName, type PilotState } from "./state";
+import { classSessions, instructionFor, learnerCompletion, programClass } from "./class-instruction-state";
 import { GuidedDecision } from "./guided-decision";
 import { executeCommand } from "./interaction-contract";
 import { enrollmentOperations } from "./enrollment-operations";
@@ -288,6 +289,39 @@ export function DemoOfferingClass({
     profileAllowed: true,
     profileHref: publicFacultyHref(person.id),
   }));
+  // Program Classes report this learner's own attendance and instructor-confirmed completion, and name the
+  // assigned lead instructor when no public faculty relationship exists.
+  const programRecord = programClass(state, id);
+  const sessions = programRecord ? classSessions(state, id) : [];
+  const attendance = instructionFor(state, id).attendance;
+  const attended = sessions.filter((session) =>
+    ["present", "late"].includes(attendance[session.id]?.[noteOwner] ?? ""),
+  ).length;
+  const participation = programRecord
+    ? [
+        {
+          label: "Attendance",
+          value: sessions.some((session) => attendance[session.id]?.[noteOwner])
+            ? attended + " of " + sessions.length + (sessions.length === 1 ? " session attended" : " sessions attended")
+            : "Not recorded yet",
+        },
+        {
+          label: "Completion",
+          value: learnerCompletion(state, id, noteOwner) ? "Confirmed by your instructor" : "In progress",
+        },
+      ]
+    : [];
+  const classInstructors =
+    programRecord && !instructors.length
+      ? [
+          {
+            id: programRecord.record.deployment.facultyId,
+            name: facultyName(state, programRecord.record.deployment.facultyId),
+            detail: "Lead instructor",
+            profileAllowed: false,
+          },
+        ]
+      : instructors;
   const workshop = offering.experienceProfile === "community-workshop";
   if (workshop) {
     return (
@@ -297,7 +331,7 @@ export function DemoOfferingClass({
           title: offering.title,
           description: offering.description,
           ...classBrand,
-          instructors,
+          instructors: classInstructors,
           experiencePresentation: "participation",
           headerMetadata: [
             {
@@ -310,6 +344,7 @@ export function DemoOfferingClass({
               label: "Location",
               value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />,
             },
+            ...participation,
           ],
           session: { title: "Welcome", detail: offering.organization },
           delivery: {
@@ -384,7 +419,7 @@ export function DemoOfferingClass({
         title: offering.title,
         description: offering.description,
         ...classBrand,
-        instructors,
+        instructors: classInstructors,
         headerMetadata: [
           {
             label: "Provided by",
@@ -398,6 +433,7 @@ export function DemoOfferingClass({
           ...(offering.curriculumVersion === undefined
             ? []
             : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),
+          ...participation,
         ],
         actions: enrollmentActions ? (
           <Inline justify="end">

@@ -419,6 +419,43 @@ try {
         await page
           .getByText("Only the Class's lead instructor, with active access at its site, can teach a published Class.")
           .waitFor();
+
+        // Each learner sees their own outcome; only the completed learner receives the credential.
+        const certificate = "Harbor money matters · Certificate of completion";
+        await switchTo(/Danielle Mitchell/);
+        await page.goto(origin + "/#/personal-learning/classes/" + programId);
+        await page.getByText("1 of 1 session attended", { exact: true }).waitFor();
+        await page.getByText("Confirmed by your instructor", { exact: true }).waitFor();
+        await page.getByText("Priya Natarajan", { exact: true }).first().waitFor();
+        await page.goto(origin + "/#/learning/credentials");
+        await page.getByText(certificate, { exact: true }).first().waitFor();
+        await page.getByText("Harbor Learning Collective", { exact: false }).first().waitFor();
+        await switchTo(/Evelyn Brooks/);
+        await page.goto(origin + "/#/personal-learning/classes/" + programId);
+        await page.getByText("0 of 1 session attended", { exact: true }).waitFor();
+        await page.getByText("In progress", { exact: true }).first().waitFor();
+        await page.goto(origin + "/#/learning/credentials");
+        await page.getByRole("heading", { level: 1 }).first().waitFor();
+        assert.equal(await page.getByText(certificate, { exact: true }).count(), 0);
+
+        // Site and organization records report the same evidence.
+        await switchTo(/Site leader/);
+        for (const path of ["/organizations/org-1/sites/site-1", "/organizations/org-1"]) {
+          await page.goto(origin + "/#" + path);
+          const facts = page.getByRole("main");
+          for (const [label, value] of [
+            ["Published Classes", "1"],
+            ["Enrolled learners", "2"],
+            ["Session attendance", "1 of 2 recorded attended"],
+            ["Completions", "1"],
+          ]) {
+            await facts.getByText(label, { exact: true }).waitFor();
+            await facts.getByText(value, { exact: true }).first().waitFor();
+          }
+        }
+        await page.goto(origin + "/#/organizations/org-1/sites/site-2");
+        await page.getByText("Session attendance", { exact: true }).waitFor();
+        await page.getByText("Not recorded", { exact: true }).waitFor();
       },
     },
     {

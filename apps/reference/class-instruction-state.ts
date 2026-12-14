@@ -1,6 +1,7 @@
 // Per-Class, per-learner instruction records for Program Classes: session attendance and completion.
 // Rosters derive from the same registration evidence discovery writes; nothing here is a pilot singleton.
 import { eligibleFaculty, type PilotState } from "./state.ts";
+import { siteLocator } from "./institution-state.ts";
 
 export const attendanceCodes = ["present", "late", "absent", "excused"] as const;
 export type AttendanceCode = (typeof attendanceCodes)[number];
@@ -114,6 +115,79 @@ export function setClassCompletion(
     ...state,
     classInstruction: { ...state.classInstruction, [classId]: { ...current, completions } },
   };
+}
+
+/**
+ * Completion certificates derive from instructor-confirmed completion; reopening the completion withdraws
+ * the credential. Issued by the Class's organization.
+ */
+export function classCompletionCredentials(state: PilotState, learnerId: string) {
+  const locate = siteLocator(state.institutions, state.launch.savedName || "Community Learning Center");
+  return state.programPlans.flatMap((plan) => {
+    if (!plan.classRecord || state.classInstruction[plan.id]?.completions[learnerId] !== "confirmed") return [];
+    const issuer = locate(plan.classRecord.deployment.site).organization;
+    return [
+      {
+        id: "class-completion-" + plan.id,
+        offeringId: plan.id,
+        kind: "completion_certificate" as const,
+        motif: "learning" as const,
+        title: plan.title + " · Certificate of completion",
+        detail: "Noncredit certificate",
+        issuer,
+        period: plan.classRecord.schedule
+          ? new Date(plan.classRecord.schedule.date + "T12:00:00Z").toLocaleDateString("en-US", {
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            })
+          : "",
+        status: { label: "Confirmed", tone: "success" as const },
+      },
+    ];
+  });
+}
+
+/** Evidence-backed totals for the Program Classes hosted at the given sites. */
+export function classEvidence(state: PilotState, siteIds: ReadonlySet<string>) {
+  const classes = state.programPlans.filter(
+    (plan) => plan.classRecord?.published && siteIds.has(plan.classRecord.deployment.site ?? "center"),
+  );
+  let enrolled = 0;
+  let attendanceRecords = 0;
+  let attended = 0;
+  let completions = 0;
+  for (const plan of classes) {
+    const roster = classRoster(state, plan.id);
+    const instruction = instructionFor(state, plan.id);
+    enrolled += roster.length;
+    for (const rows of Object.values(instruction.attendance)) {
+      for (const learner of roster) {
+        const code = rows[learner.id];
+        if (!code) continue;
+        attendanceRecords += 1;
+        if (code === "present" || code === "late") attended += 1;
+      }
+    }
+    completions += roster.filter((learner) => instruction.completions[learner.id]).length;
+  }
+  return { classes: classes.length, enrolled, attendanceRecords, attended, completions };
+}
+
+/** Facts for a site or organization record; attendance stays "Not recorded" until evidence exists. */
+export function classEvidenceFacts(state: PilotState, siteIds: ReadonlySet<string>) {
+  const evidence = classEvidence(state, siteIds);
+  return [
+    { label: "Published Classes", value: String(evidence.classes) },
+    { label: "Enrolled learners", value: String(evidence.enrolled) },
+    {
+      label: "Session attendance",
+      value: evidence.attendanceRecords
+        ? evidence.attended + " of " + evidence.attendanceRecords + " recorded attended"
+        : "Not recorded",
+    },
+    { label: "Completions", value: String(evidence.completions) },
+  ];
 }
 
 /** Learner-facing completion status for one Class. */

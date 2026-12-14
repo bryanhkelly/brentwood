@@ -100,6 +100,7 @@ import {
   type OrganizationDraft,
   type SiteDraft,
 } from "./institution-state";
+import { classEvidenceFacts } from "./class-instruction-state";
 import {
   inviteStaff,
   staffInvitationErrors,
@@ -1068,6 +1069,12 @@ export function AdminExperience({
                         facts: [
                           { label: "Organization type", value: created.kind },
                           { label: "Active sites", value: String(activeSites(registry, created.id).length) },
+                          ...classEvidenceFacts(
+                            state,
+                            new Set(
+                              registry.sites.filter((row) => row.organizationId === created.id).map((row) => row.id),
+                            ),
+                          ),
                         ],
                         sites: sitesCollection(created.id),
                       },
@@ -1361,6 +1368,7 @@ export function AdminExperience({
                       value: affiliation === "active" ? "Active" : affiliation === "invited" ? "Invited" : "None",
                     },
                     { label: "Curriculum licenses", value: String(licenses.length) },
+                    ...classEvidenceFacts(state, new Set([recordId])),
                     ...(archived
                       ? [{ label: "Archive", value: "Staff and new learning are closed. History is kept." }]
                       : inUse

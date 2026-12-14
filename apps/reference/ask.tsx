@@ -1,6 +1,6 @@
+import { visibleCredentialRecords } from "./record-access";
 import {
   personalLearningOfferings,
-  personalCredentialProjection,
   personalLearningRecommendations,
   learningRecommendationReason,
   publicLearningPath,
@@ -234,7 +234,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
   ) {
     const placements = state.personalLearning[persona] ?? {};
     const records = personalLearningOfferings.filter((offering) => Object.hasOwn(placements, offering.id));
-    const credentials = personalCredentialProjection(persona, placements);
+    const credentials = visibleCredentialRecords(state, persona);
     const evidence = records.map(
       (offering) =>
         offering.title +

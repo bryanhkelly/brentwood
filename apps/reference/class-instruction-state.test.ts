@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  classCompletionCredentials,
+  classEvidenceFacts,
   classRoster,
   completionEligible,
   learnerCompletion,
@@ -13,6 +15,7 @@ import { restoreProgramPlan } from "./program-plan-state.ts";
 import { inviteStaff, transitionStaff } from "./staff-state.ts";
 import { initialState, restoreState, type PilotState } from "./state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
+import { visibleCredentialRecords } from "./record-access.ts";
 
 function harborClass(id: string, title: string): PilotState["programPlans"][number] {
   return {
@@ -110,5 +113,41 @@ test("completion follows attendance and persists; recorded completion blocks cle
     ),
     {},
     "completion without supporting attendance, or for an unknown Class, is not restored",
+  );
+});
+
+test("credentials and site evidence derive from the same Class records", () => {
+  const state = setup();
+  const harbor = new Set(["site-1"]);
+  assert.deepEqual(classEvidenceFacts(state, harbor), [
+    { label: "Published Classes", value: "2" },
+    { label: "Enrolled learners", value: "3" },
+    { label: "Session attendance", value: "Not recorded" },
+    { label: "Completions", value: "0" },
+  ]);
+  const attended = recordClassAttendance(
+    recordClassAttendance(state, "program-1", "session-1", "adult", "present", "staff-1"),
+    "program-1",
+    "session-1",
+    "olderAdult",
+    "absent",
+    "staff-1",
+  );
+  const complete = setClassCompletion(attended, "program-1", "adult", true, "staff-1");
+  assert.deepEqual(classEvidenceFacts(complete, harbor).slice(2), [
+    { label: "Session attendance", value: "1 of 2 recorded attended" },
+    { label: "Completions", value: "1" },
+  ]);
+  assert.equal(classEvidenceFacts(complete, new Set(["center"]))[0]?.value, "0", "other sites are unaffected");
+  const [credential] = classCompletionCredentials(complete, "adult");
+  assert.equal(credential?.title, "Money matters · Certificate of completion");
+  assert.equal(credential?.issuer, "Harbor");
+  assert.deepEqual(classCompletionCredentials(complete, "olderAdult"), []);
+  assert.ok(visibleCredentialRecords(complete, "adult").some((row) => row.id === "class-completion-program-1"));
+  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1");
+  assert.equal(
+    visibleCredentialRecords(reopened, "adult").some((row) => row.id === "class-completion-program-1"),
+    false,
+    "reopening the completion withdraws the credential",
   );
 });
