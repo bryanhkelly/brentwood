@@ -367,7 +367,9 @@ test("a created staff member acts in their role's workspace under their own data
   assert.equal(staffWorkspace("teaching", "staff-3"), "teaching:staff-3");
   assert.equal(isStaffWorkspace("siteHome:staff-12"), true);
   assert.equal(isStaffWorkspace("teaching:staff-0"), false);
-  assert.equal(isStaffWorkspace("registrar:staff-1"), false, "only roles that can be acted in");
+  assert.equal(isStaffWorkspace("registrar:staff-1"), true);
+  assert.equal(workspacePersona("registrar:staff-1"), "registrar");
+  assert.equal(isStaffWorkspace("platform:staff-1"), false, "only roles that can be acted in");
   assert.equal(isStaffWorkspace("staff-1"), false);
   assert.equal(isStaffWorkspace("teaching"), false);
   assert.equal(workspacePersona("teaching:staff-3"), "teaching");

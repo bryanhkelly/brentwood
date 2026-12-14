@@ -596,3 +596,15 @@ test("a duplicate learner record merges into the kept record with its Class reco
     "learner-3",
   );
 });
+
+test("a created learner's record belongs to the sites of their Classes", async () => {
+  const { createLearnerAccount } = await import("./learner-account-state.ts");
+  const { learnerRecordSites } = await import("./state.ts");
+  const state = {
+    ...setup(),
+    learnerAccounts: createLearnerAccount([], { firstName: "Rosa", lastName: "Alvarez", email: "rosa@example.org" }),
+  };
+  assert.deepEqual(learnerRecordSites(state, "learner-1"), ["center"], "a community sign-up without Classes");
+  const registered = registerLearnerForClass(state, "program-1", "learner-1").state;
+  assert.deepEqual(learnerRecordSites(registered, "learner-1"), ["site-1"]);
+});

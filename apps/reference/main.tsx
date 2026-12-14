@@ -224,6 +224,7 @@ import {
   homeFor,
   isLearnerRecordId,
   isStaffWorkspace,
+  staffRoleWorkspaces,
   staffWorkspace,
   personas,
   readPersona,
@@ -253,6 +254,7 @@ import {
   completeActivity,
   initialState,
   instructorFor,
+  learnerRecordSites,
   enrolledPeople,
   launchTeamProjection,
   invitedStaffProjection,
@@ -932,22 +934,28 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isAdmin = adminKinds.some((kind) => kind === route.kind);
   const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
-  const activeRole = routePersona(route) ?? persona;
-  /** The staff member acting in the instructor workspace; the seeded instructor when none is selected. */
-  const actingRecord = state.staffInvitations.find((item) => item.id === actingStaff && item.status === "active");
-  const actingInstructor = activeRole === "teaching" && actingRecord?.role === "Instructor" ? actingRecord.id : null;
-  /** A created Site leader acting in site administration; their authority comes from their grants. */
-  const actingLeader = activeRole === "siteHome" && actingRecord?.role === "Site leader" ? actingRecord : undefined;
-  const actingLeaderOrganization = actingLeader
-    ? (findSite(state.institutions, actingLeader.site)?.organizationId ?? "")
+  /**
+   * A created staff member acting in their role's workspace. Their role, not the route, defines the workspace
+   * on every route, and their authority comes from their own grants; access that is no longer active ends it.
+   */
+  const actingRecord = state.staffInvitations.find(
+    (item) => item.id === actingStaff && item.status === "active" && !!staffRoleWorkspaces[item.role],
+  );
+  const actingWorkspace = actingRecord ? staffRoleWorkspaces[actingRecord.role] : undefined;
+  const activeRole = actingWorkspace ?? routePersona(route) ?? persona;
+  const actingInstructor = actingRecord?.role === "Instructor" ? actingRecord.id : null;
+  const actingLeader = actingRecord?.role === "Site leader" ? actingRecord : undefined;
+  const actingRegistrar = actingRecord?.role === "Registrar" ? actingRecord : undefined;
+  const actingOrganization = actingRecord
+    ? (findSite(state.institutions, actingRecord.site)?.organizationId ?? "")
     : "";
-  /** Created staff who can act in a workspace: active Instructors and Site leaders. */
+  /** Created staff who can act in a workspace: active Instructors, Site leaders and Registrars. */
   const workspaceStaff = state.staffInvitations.filter(
-    (item) => (item.role === "Instructor" || item.role === "Site leader") && item.status === "active",
+    (item) => !!staffRoleWorkspaces[item.role] && item.status === "active",
   );
   const authority = institutionAuthority(state.institutions, state.staffInvitations, {
     persona: activeRole,
-    staffId: actingInstructor ?? actingLeader?.id,
+    staffId: actingRecord?.id,
   });
   const learnerRecord =
     activeRole === "adult" && actingLearner && isLearnerRecordId(actingLearner)
@@ -959,17 +967,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
    */
   const dataKey: Workspace = learnerRecord
     ? (learnerRecord.id as LearnerRecordId)
-    : actingInstructor
-      ? staffWorkspace("teaching", actingInstructor)
-      : actingLeader
-        ? staffWorkspace("siteHome", actingLeader.id)
-        : activeRole;
+    : actingRecord && actingWorkspace
+      ? staffWorkspace(actingWorkspace, actingRecord.id)
+      : activeRole;
   usePageArrival(path, true, activeRole);
   const systemAnnouncements = useDemoSystemAnnouncements(activeRole);
   const accountValues = accountPreferences[dataKey] ?? {};
   const paneSize = (value: string | undefined) => (value === "compact" || value === "wide" ? value : "standard");
   /** A created learner or staff member acting in a workspace: their own record, not the seeded persona's. */
-  const actingPerson = learnerRecord ?? (actingInstructor || actingLeader ? actingRecord : undefined);
+  const actingPerson = learnerRecord ?? actingRecord;
   const identity = actingPerson
     ? {
         ...accountIdentity(activeRole, state, accountValues),
@@ -1164,13 +1170,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }]
     : actingLeader
       ? [
-          { ...routes.organization, path: organizationPath(actingLeaderOrganization) },
-          { ...routes.people, path: organizationPath(actingLeaderOrganization) + "/people" },
-          { ...routes.curriculum, path: curriculumLibraryPath(actingLeaderOrganization) },
+          { ...routes.organization, path: organizationPath(actingOrganization) },
+          { ...routes.people, path: organizationPath(actingOrganization) + "/people" },
+          { ...routes.curriculum, path: curriculumLibraryPath(actingOrganization) },
           routes.programs,
           routes.organizations,
         ]
-      : primaryNavigation(activeRole);
+      : actingRegistrar
+        ? [routes.programs]
+        : primaryNavigation(activeRole);
   const destinations = [
     navEntries[0]!,
     routes.scopedReporting,
@@ -1712,7 +1720,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   });
   const askProps = {
     persona: activeRole,
-    curriculumOrganizationId: actingLeader ? actingLeaderOrganization : "community",
+    curriculumOrganizationId: actingLeader ? actingOrganization : "community",
     state,
     values: accountValues,
     onSave: saveAccountValues,
@@ -1916,42 +1924,48 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }
   let page: ReactNode;
   /**
-   * A created Site leader works only in organization administration, within their grants: organization and
-   * site records, People directories, Launch Studio and faculty for sites they administer, and shared
-   * communications. Community pilot workspaces belong to the seeded site leader.
+   * A created staff member works only in their role's workspace, within their grants. Shared communications,
+   * calendar and account settings are always theirs; learner records check their own permission.
+   *  - Site leader: organization administration (records, People, Launch Studio, faculty, curriculum, Programs).
+   *  - Registrar: Program registration on the Programs page.
+   *  - Instructor: their teaching home and the Program Classes they lead.
+   * Community pilot workspaces belong to the seeded personas.
    */
-  const leaderRouteAllowed =
-    !actingLeader ||
-    [
-      "organizations",
-      "organization",
-      "people",
-      "messages",
-      "notifications",
-      "calendar",
-      "personalAccount",
-      "faculty",
-    ].includes(route.kind) ||
-    (route.kind === "site" && "recordId" in route && !!route.recordId && authority.managesSite(route.recordId)) ||
-    (route.kind === "launch" && !!launchSite && authority.managesSite(launchSite.siteId)) ||
-    // Curriculum, Programs and Class setup are scoped by their own organization (CurriculumExperience,
-    // the Programs page and Class setup).
-    (route.kind === "curriculum" && "organizationId" in route && !!route.organizationId) ||
-    route.kind === "curriculumDetail" ||
-    route.kind === "programs" ||
-    (route.kind === "catalog" &&
-      route.setup &&
-      "programId" in route &&
-      state.programPlans.some((plan) => plan.id === route.programId && authority.manages(plan.organizationId))) ||
-    (route.kind === "personRecord" &&
-      state.staffInvitations.some((item) => item.id === route.personId && authority.managesSite(item.site)));
-  if (!leaderRouteAllowed) {
+  const sharedStaffRoutes = ["messages", "notifications", "calendar", "personalAccount"];
+  const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
+  const staffRouteAllowed =
+    !actingRecord ||
+    sharedStaffRoutes.includes(route.kind) ||
+    learnerRecordRoute ||
+    (actingLeader &&
+      (["organizations", "organization", "people", "faculty", "programs", "curriculumDetail"].includes(route.kind) ||
+        (route.kind === "site" && "recordId" in route && !!route.recordId && authority.managesSite(route.recordId)) ||
+        (route.kind === "launch" && !!launchSite && authority.managesSite(launchSite.siteId)) ||
+        (route.kind === "curriculum" && "organizationId" in route && !!route.organizationId) ||
+        (route.kind === "catalog" &&
+          route.setup &&
+          "programId" in route &&
+          state.programPlans.some((plan) => plan.id === route.programId && authority.manages(plan.organizationId))) ||
+        (route.kind === "personRecord" &&
+          state.staffInvitations.some((item) => item.id === route.personId && authority.managesSite(item.site))))) ||
+    (actingRegistrar && route.kind === "programs") ||
+    (actingInstructor &&
+      ((route.kind === "staffTeaching" && route.staffId === actingInstructor) ||
+        route.kind === "programClassTeaching"));
+  const actingHome = actingLeader
+    ? organizationPath(actingOrganization)
+    : actingRegistrar
+      ? routes.programs.path
+      : actingInstructor
+        ? staffTeachingPath(actingInstructor)
+        : homeFor(activeRole);
+  if (!staffRouteAllowed) {
     page = (
       <PageFrame width="dashboard">
         <PageHeader title="Not available" />
         <Notice tone="attention">
-          {actingLeader!.name}&apos;s active role grants do not include this workspace.{" "}
-          <Link href={"#" + organizationPath(actingLeaderOrganization)}>Open your organization</Link>
+          {actingRecord!.name}&apos;s active role grants do not include this workspace.{" "}
+          <Link href={"#" + actingHome}>Open your workspace</Link>
         </Notice>
       </PageFrame>
     );
@@ -3169,9 +3183,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         update={update}
         account={state.learnerAccounts.find((row) => row.id === route.personId)!}
+        // Staff of the learner's sites: those who register there correct the record; instructors view it.
         permitted={{
-          view: ["siteHome", "registrar", "teaching"].includes(activeRole),
-          edit: ["siteHome", "registrar"].includes(activeRole),
+          view: learnerRecordSites(state, route.personId).some(
+            (site) => authority.can(site, "register") || authority.can(site, "instruct"),
+          ),
+          edit: learnerRecordSites(state, route.personId).some((site) => authority.can(site, "register")),
         }}
         homeHref={"#" + homeFor(activeRole)}
       />
@@ -4136,11 +4153,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <ProductContextSwitcher
             label="Switch workspace"
             value={
-              actingInstructor || actingLeader
-                ? "staff:" + (actingInstructor ?? actingLeader?.id)
-                : learnerRecord
-                  ? "learner:" + learnerRecord.id
-                  : activeRole
+              actingRecord ? "staff:" + actingRecord.id : learnerRecord ? "learner:" + learnerRecord.id : activeRole
             }
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
@@ -4209,6 +4222,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     navigate(
                       organizationPath(findSite(state.institutions, staffRecord.site)?.organizationId ?? "community"),
                     );
+                  } else if (staffRecord.role === "Registrar") {
+                    setPersona("registrar");
+                    navigate(routes.programs.path);
                   } else {
                     setPersona("teaching");
                     navigate(staffTeachingPath(staffRecord.id));

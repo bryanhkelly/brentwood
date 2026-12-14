@@ -912,6 +912,22 @@ export function facultyName(state: Pick<PilotState, "staffInvitations" | "launch
 }
 
 /** Instructors who can lead a Class at a site: active Instructor staff there, plus the seeded instructor at community sites. */
+/**
+ * The sites whose staff hold a created learner's record: the sites of the Program Classes they are placed in.
+ * The distributed Class is operated from the community workspace in this scenario, and a learner with no
+ * placement (a community sign-up) belongs to the Community Learning Center.
+ */
+export function learnerRecordSites(state: PilotState, learnerId: string) {
+  const placements = state.personalLearning[learnerId] ?? {};
+  const sites = new Set(
+    state.programPlans.flatMap((plan) =>
+      plan.classRecord && Object.hasOwn(placements, plan.id) ? [plan.classRecord.deployment.site ?? "center"] : [],
+    ),
+  );
+  if (Object.hasOwn(placements, "network-local") || !sites.size) sites.add("center");
+  return [...sites];
+}
+
 /** Why a site cannot be authorized to open yet, or null when it is ready. */
 export function siteOpeningBlocker(state: PilotState, siteId: string) {
   if (state.institutions.sites.find((row) => row.id === siteId)?.status !== "active")

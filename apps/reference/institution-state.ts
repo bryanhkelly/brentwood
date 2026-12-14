@@ -185,15 +185,43 @@ export function institutionAuthority(registry: InstitutionRegistry, grants: read
     registry.organizations.some(
       (row) => row.id === organizationId && (platform || led.has(row.id) || row.administrator === key),
     );
+  /**
+   * What the actor may do at one site. Organization administrators administer and register at their sites;
+   * otherwise each active grant at the site confers its role's capabilities. The seeded registrar and
+   * instructor personas hold the community's seeded grants.
+   */
+  const can = (siteId: string, capability: SiteCapability) => {
+    const site = findSite(registry, siteId);
+    if (!site || suspended) return false;
+    if (capability !== "instruct" && manages(site.organizationId)) return true;
+    if (actor.staffId)
+      return active.some(
+        (row) => row.site === siteId && (roleCapabilities[row.role] ?? []).some((item) => item === capability),
+      );
+    if (actor.persona === "registrar") return capability === "register" && site.organizationId === seededOrganizationId;
+    if (actor.persona === "teaching" || actor.persona === "facilitation")
+      return capability === "instruct" && site.id === "center";
+    return false;
+  };
   return {
     actorKey: key,
     manages,
+    can,
     managesSite: (siteId: string) => manages(findSite(registry, siteId)?.organizationId ?? ""),
     /** Site leaders and platform administrators may establish organizations. */
     canCreateOrganization: actor.staffId ? led.size > 0 : actor.persona === "siteHome" || platform,
   };
 }
 export type InstitutionAuthority = ReturnType<typeof institutionAuthority>;
+
+/** Operational capabilities at a site, derived from role grants. */
+export type SiteCapability = "administer" | "register" | "instruct";
+const roleCapabilities: Partial<Record<string, readonly SiteCapability[]>> = {
+  "Site leader": ["administer", "register"],
+  Registrar: ["register"],
+  Instructor: ["instruct"],
+  "Room facilitator": ["instruct"],
+};
 
 /** Adds a site to an active organization; invalid or duplicate drafts leave the registry unchanged. */
 export function createSite(registry: InstitutionRegistry, draft: SiteDraft): InstitutionRegistry {

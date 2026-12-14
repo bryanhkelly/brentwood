@@ -2106,7 +2106,13 @@ export function AdminExperience({
       );
     case "programs": {
       // Programs belong to organizations; each actor sees the Programs of organizations it administers.
-      const visiblePlans = state.programPlans.filter((item) => authority.manages(item.organizationId));
+      // Administrators of a Program's organization see and operate it; registrars at its Class's site see it
+      // and operate registration only.
+      const classSite = (item: (typeof state.programPlans)[number]) => item.classRecord?.deployment.site ?? "center";
+      const registersFor = (item: (typeof state.programPlans)[number]) =>
+        !!item.classRecord && authority.can(classSite(item), "register");
+      const administers = (item: (typeof state.programPlans)[number]) => authority.manages(item.organizationId);
+      const visiblePlans = state.programPlans.filter((item) => administers(item) || registersFor(item));
       const showPilot = authority.manages("community");
       const planned =
         visiblePlans.find((item) => item.id === selectedProgram) ?? (showPilot ? undefined : visiblePlans[0]);
@@ -2241,7 +2247,9 @@ export function AdminExperience({
           }
           query={query}
           onQueryChange={setQuery}
-          onCreateProgram={() => go("/programs/create")}
+          onCreateProgram={
+            registry.organizations.some((row) => authority.manages(row.id)) ? () => go("/programs/create") : undefined
+          }
           notice={
             planned ? (
               <Stack>
@@ -2264,7 +2272,7 @@ export function AdminExperience({
             <Inline>
               {planned ? (
                 <>
-                  {planned.classRecord && !planned.classRecord.published && (
+                  {planned.classRecord && !planned.classRecord.published && administers(planned) && (
                     <Button
                       disabled={
                         !commandAvailability(programOps.publish, state, { programId: planned.id }, undefined).available
@@ -2274,7 +2282,7 @@ export function AdminExperience({
                       Publish class
                     </Button>
                   )}
-                  {planned.classRecord?.published && (
+                  {planned.classRecord?.published && registersFor(planned) && (
                     <Button
                       variant="outline"
                       onClick={() =>
@@ -2288,7 +2296,7 @@ export function AdminExperience({
                       {planned.classRecord.registrationOpen ? "Close registration" : "Open registration"}
                     </Button>
                   )}
-                  {planned.classRecord?.published && (
+                  {planned.classRecord?.published && registersFor(planned) && (
                     <Button
                       variant="outline"
                       onClick={() => {
@@ -2305,7 +2313,7 @@ export function AdminExperience({
                     </Button>
                   )}
                   {assistDialog}
-                  {planned.classRecord?.published && (
+                  {planned.classRecord?.published && administers(planned) && (
                     <Button
                       variant="outline"
                       disabled={!substituteChoices(planned.id).length}
@@ -2346,24 +2354,28 @@ export function AdminExperience({
                       admission journey for this Program profile.
                     </Notice>
                   )}
-                  <Button
-                    variant={planned.classRecord && !planned.classRecord.published ? "outline" : undefined}
-                    onClick={() => go("/catalog/setup?program=" + planned.id)}
-                  >
-                    {planned.classRecord ? "Edit class setup" : "Set up program and class"}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      go(
-                        planned.classRecord
-                          ? curriculumPath(planned.classRecord.courseId)
-                          : curriculumLibraryPath(planned.organizationId),
-                      )
-                    }
-                  >
-                    Open curriculum
-                  </Button>
+                  {administers(planned) && (
+                    <>
+                      <Button
+                        variant={planned.classRecord && !planned.classRecord.published ? "outline" : undefined}
+                        onClick={() => go("/catalog/setup?program=" + planned.id)}
+                      >
+                        {planned.classRecord ? "Edit class setup" : "Set up program and class"}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          go(
+                            planned.classRecord
+                              ? curriculumPath(planned.classRecord.courseId)
+                              : curriculumLibraryPath(planned.organizationId),
+                          )
+                        }
+                      >
+                        Open curriculum
+                      </Button>
+                    </>
+                  )}
                 </>
               ) : (
                 <>

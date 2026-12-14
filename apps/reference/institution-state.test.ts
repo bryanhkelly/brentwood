@@ -284,3 +284,37 @@ test("sites open under a recorded authorization that can be revoked and granted 
   broken.sites.at(-1).authorizations[0].revoked = undefined;
   assert.equal(restoreInstitutions(broken).sites.at(-1)?.authorizations, undefined);
 });
+
+test("site capabilities derive from each grant's role and site", () => {
+  const harbor = createSite(
+    createSite(createOrganization(initialRegistry(), org, "siteHome"), site("org-1", "Harbor Main")),
+    site("org-1", "Harbor Annex"),
+  );
+  const grants = [
+    { id: "staff-1", email: "noor@harbor.example.org", role: "Registrar", site: "site-1", status: "active" },
+    { id: "staff-2", email: "priya@harbor.example.org", role: "Instructor", site: "site-1", status: "active" },
+    { id: "staff-3", email: "lena@harbor.example.org", role: "Site leader", site: "site-2", status: "active" },
+    { id: "staff-4", email: "ola@harbor.example.org", role: "Registrar", site: "site-2", status: "inactive" },
+  ];
+  const can = (actor: Parameters<typeof institutionAuthority>[2], siteId: string) =>
+    (["administer", "register", "instruct"] as const).filter((capability) =>
+      institutionAuthority(harbor, grants, actor).can(siteId, capability),
+    );
+  assert.deepEqual(can({ persona: "registrar", staffId: "staff-1" }, "site-1"), ["register"]);
+  assert.deepEqual(can({ persona: "registrar", staffId: "staff-1" }, "site-2"), [], "only at the grant's site");
+  assert.deepEqual(can({ persona: "teaching", staffId: "staff-2" }, "site-1"), ["instruct"]);
+  assert.deepEqual(
+    can({ persona: "siteHome", staffId: "staff-3" }, "site-1"),
+    ["administer", "register"],
+    "a Site leader administers every site of the organization",
+  );
+  assert.deepEqual(can({ persona: "registrar", staffId: "staff-4" }, "site-2"), [], "inactive access holds nothing");
+  // Seeded personas hold the community's seeded grants; the seeded site leader also administers what it founded.
+  assert.deepEqual(can({ persona: "registrar" }, "east-bay"), ["register"]);
+  assert.deepEqual(can({ persona: "registrar" }, "site-1"), []);
+  assert.deepEqual(can({ persona: "teaching" }, "center"), ["instruct"]);
+  assert.deepEqual(can({ persona: "teaching" }, "site-1"), []);
+  assert.deepEqual(can({ persona: "siteHome" }, "site-1"), ["administer", "register"]);
+  assert.deepEqual(can({ persona: "platform" }, "site-2"), ["administer", "register"]);
+  assert.deepEqual(can({ persona: "registrar", staffId: "staff-1" }, "missing"), []);
+});

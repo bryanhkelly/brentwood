@@ -1172,6 +1172,61 @@ try {
           "the duplicate record is gone",
         );
         await page.getByRole("button", { name: "Close Register a learner" }).click();
+
+        // A Registrar grant confers registration at its site, and nothing more.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        await invite.getByRole("textbox", { name: "Full name" }).fill("Noor Rahman");
+        await invite.getByRole("textbox", { name: "Email address" }).fill("noor@harbor.example.org");
+        await invite.getByRole("combobox", { name: "Role" }).selectOption("Registrar");
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        await page.goto(origin + "/#/organizations/org-1/people");
+        for (const action of ["Record invitation acceptance", "Activate site access"]) {
+          await people.getByRole("button", { name: "Actions for Noor Rahman", exact: true }).click();
+          await page.getByRole("menuitem", { name: action, exact: true }).click();
+        }
+        await switchTo(/Noor Rahman/);
+        await page.waitForURL("**/#/programs");
+        await page.getByRole("button", { name: "NR — Account menu for Noor Rahman" }).waitFor();
+        await page.goto(origin + "/#/programs?program=" + programId);
+        await page.getByText("Harbor Learning Collective", { exact: true }).first().waitFor();
+        const registrarPrograms = await page.getByLabel("Program", { exact: true }).locator("option").allTextContents();
+        assert.ok(
+          registrarPrograms.length >= 3 && registrarPrograms.every((name) => name.startsWith("Harbor money matters")),
+          registrarPrograms.join(),
+        );
+        await page.getByRole("button", { name: "Close registration", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Register a learner", exact: true }).waitFor();
+        for (const name of [
+          "Publish class",
+          "Edit class setup",
+          "Substitute instructor",
+          "Open curriculum",
+          "Create program",
+        ])
+          assert.equal(
+            await page.getByRole("button", { name, exact: true }).count(),
+            0,
+            name + " needs administration",
+          );
+        await page.goto(rosaRecord);
+        await page.getByRole("button", { name: "Edit learner record", exact: true }).waitFor();
+        await page.reload();
+        await page.getByRole("button", { name: "NR — Account menu for Noor Rahman" }).waitFor();
+        for (const path of ["/#/organizations/org-1", "/#/organizations/org-1/people", "/#/registrar"]) {
+          await page.goto(origin + path);
+          await page
+            .getByText("Noor Rahman's active role grants do not include this workspace.", { exact: false })
+            .waitFor();
+        }
+        // An acting Instructor keeps her own grants on administration routes; she does not become a site leader.
+        await switchTo(/Priya Natarajan/);
+        await page.waitForURL("**/#/teaching/staff/staff-1");
+        await page.goto(origin + "/#/organizations/org-1/people");
+        await page
+          .getByText("Priya Natarajan's active role grants do not include this workspace.", { exact: false })
+          .waitFor();
+        assert.equal(await page.getByRole("button", { name: "Invite staff" }).count(), 0);
       },
     },
     {
