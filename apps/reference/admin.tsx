@@ -129,6 +129,9 @@ import {
   siteLabel,
   siteRecordPath,
   facultyName,
+  pilotLearnerCandidates,
+  pilotRegistered,
+  pilotSeatStatus,
   type PilotState,
 } from "./state";
 
@@ -422,10 +425,33 @@ export function AdminExperience({
   ]);
   const [registrationClassId, setRegistrationClassId] = useState<string | null>(null);
   const [registrationLearnerId, setRegistrationLearnerId] = useState("");
-  const registrationTarget = programClass(state, registrationClassId ?? "");
-  const registrationOptions = registrationTarget
-    ? registrableLearners(state, registrationTarget.planned.organizationId, registrationTarget.record.id)
-    : [];
+  const configuredRegistrationTarget = programClass(state, registrationClassId ?? "");
+  const registrationTarget =
+    registrationClassId === pilotClass.id
+      ? {
+          classId: pilotClass.id,
+          organizationId: "community",
+          title: pilotClass.title,
+          capacity: state.deploymentPlan?.capacity ?? 24,
+          enrolled: enrolledPeople(state).length,
+        }
+      : configuredRegistrationTarget
+        ? {
+            classId: configuredRegistrationTarget.record.id,
+            organizationId: configuredRegistrationTarget.planned.organizationId,
+            title: configuredRegistrationTarget.record.title,
+            capacity: configuredRegistrationTarget.record.deployment.capacity,
+            enrolled: programRegistrationCount(state, configuredRegistrationTarget.record.id),
+          }
+        : undefined;
+  const registrationOptions =
+    registrationTarget?.classId === pilotClass.id
+      ? pilotLearnerCandidates(state)
+          .filter((learner) => !pilotRegistered(state, learner.id))
+          .map((learner) => ({ id: learner.id, name: learner.label }))
+      : registrationTarget
+        ? registrableLearners(state, registrationTarget.organizationId, registrationTarget.classId)
+        : [];
   const selectedRegistrationLearner = registrationLearnerId || registrationOptions[0]?.id || "";
   const [operationFeedback, setOperationFeedback] = useState<{
     operation: string;
@@ -608,6 +634,8 @@ export function AdminExperience({
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   const { organization, site } = projection;
   const roster = enrolledPeople(state);
+  const applicantRegistered = pilotRegistered(state, applicant.id);
+  const applicantSeatStatus = pilotSeatStatus(state, applicant.id);
   const matches = (name: string) => name.toLowerCase().includes(query.toLowerCase());
   const capacity = projection.enrolled + " / " + projection.capacity;
   const delivery =
@@ -727,15 +755,15 @@ export function AdminExperience({
     program,
     className: pilotClass.title,
     participation: "Noncredit",
-    status: state.applicantEnrolled
+    status: applicantRegistered
       ? enrolled
-      : state.applicantSeat === "held"
+      : applicantSeatStatus === "held"
         ? { label: "Seat held", tone: "info" }
-        : state.applicantSeat === "waitlisted"
+        : applicantSeatStatus === "waitlisted"
           ? { label: "Waitlisted", tone: "attention" }
           : pending,
     updated: "Dec 6",
-    reviewAllowed: !state.applicantEnrolled,
+    reviewAllowed: !applicantRegistered,
   };
   const afterSchoolQueue: EnrollmentQueueRow = {
     ...queue,
@@ -749,21 +777,21 @@ export function AdminExperience({
   };
   const register = () =>
     runPilot(
-      enrollmentOps.registerApplicant,
-      { source: "public" },
+      enrollmentOps.registerPilotLearner,
+      { source: "public", learnerId: applicant.id },
       "Registration confirmed for " + applicant.label + ".",
     );
   const seatRequest = () => (projection.available ? enrollmentOps.holdSeat : enrollmentOps.joinWaitlist);
   const requestSeat = (source: "public" | "registrar") =>
     runPilot(
       seatRequest(),
-      { source },
+      { source, learnerId: applicant.id },
       projection.available ? "Seat held for " + applicant.label + "." : applicant.label + " joined the waitlist.",
     );
   const releaseApplicantSeat = () =>
-    state.applicantSeat === "held"
-      ? runPilot(enrollmentOps.releaseSeat, undefined, "Seat released.")
-      : runPilot(enrollmentOps.leaveWaitlist, undefined, applicant.label + " left the waitlist.");
+    applicantSeatStatus === "held"
+      ? runPilot(enrollmentOps.releaseSeat, { learnerId: applicant.id }, "Seat released.")
+      : runPilot(enrollmentOps.leaveWaitlist, { learnerId: applicant.id }, applicant.label + " left the waitlist.");
   const to = (key: keyof typeof routes) => () =>
     go(key === "enrollment" ? enrollmentPath(workspace) : routes[key].path);
   const closeReview = () => {
@@ -775,7 +803,7 @@ export function AdminExperience({
   const todaySessions = sessions.filter((meeting) => meeting.label === nextSession.label);
   const centerEvidence = classEvidence(state, new Set(["center"]));
   const awaitingApplications = [
-    ...(!state.applicantEnrolled ? [queue] : []),
+    ...(!applicantRegistered ? [queue] : []),
     ...(state.afterSchoolAdmission === "consented" ? [afterSchoolQueue] : []),
   ];
   const policyPath = validLaunchFunding(state.launch.operationsPlan ?? initialOperationsPlan)
@@ -971,11 +999,11 @@ export function AdminExperience({
         description={
           registrationTarget
             ? "Confirm a seat in " +
-              registrationTarget.record.title +
+              registrationTarget.title +
               ". Current enrollment: " +
-              programRegistrationCount(state, registrationTarget.record.id) +
+              registrationTarget.enrolled +
               " / " +
-              registrationTarget.record.deployment.capacity +
+              registrationTarget.capacity +
               "."
             : undefined
         }
@@ -987,11 +1015,18 @@ export function AdminExperience({
         }}
         onConfirm={() => {
           if (!registrationTarget || !selectedRegistrationLearner) return;
-          const result = runPilot(
-            enrollmentOps.registerLearner,
-            { classId: registrationTarget.record.id, learnerId: selectedRegistrationLearner },
-            "Registration confirmed.",
-          );
+          const result =
+            registrationTarget.classId === pilotClass.id
+              ? runPilot(
+                  enrollmentOps.registerPilotLearner,
+                  { learnerId: selectedRegistrationLearner, source: "registrar" },
+                  "Registration confirmed.",
+                )
+              : runPilot(
+                  enrollmentOps.registerLearner,
+                  { classId: registrationTarget.classId, learnerId: selectedRegistrationLearner },
+                  "Registration confirmed.",
+                );
           if (result.status === "applied") {
             setRegistrationClassId(null);
             setRegistrationLearnerId("");
@@ -999,7 +1034,8 @@ export function AdminExperience({
         }}
       >
         <Stack>
-          {operationFeedback?.operation === "program-class.register-learner" && (
+          {(operationFeedback?.operation === "program-class.register-learner" ||
+            operationFeedback?.operation === "pilot-enrollment.register") && (
             <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
           )}
           <Field label="Learner" description="Only people not already registered in this Class are listed.">
@@ -2672,107 +2708,128 @@ export function AdminExperience({
         );
       }
       return (
-        <ClassAdministrationPage
-          {...tabProps}
-          additionalTabs={[
-            {
-              id: "calendar",
-              label: "Calendar",
-              content: <ContextCalendar state={state} persona="siteHome" scope="class" />,
-            },
-          ]}
-          state={{
-            kind: "ready",
-            record: {
-              ...record,
-              name: pilotClass.title,
-              facts: [
-                ...record.facts,
-                { label: "Pinned curriculum", value: pinned },
-                { label: "Delivery", value: delivery },
-                { label: "Capacity", value: String(projection.capacity) },
-              ],
-              curriculum: {
-                rows: [
-                  {
-                    id: "digital",
-                    name: program,
-                    version: pinned,
-                    adoption: "Pinned",
-                    href: "#/curriculum/digital",
+        <>
+          <ClassAdministrationPage
+            {...tabProps}
+            additionalTabs={[
+              {
+                id: "calendar",
+                label: "Calendar",
+                content: <ContextCalendar state={state} persona="siteHome" scope="class" />,
+              },
+            ]}
+            state={{
+              kind: "ready",
+              record: {
+                ...record,
+                name: pilotClass.title,
+                facts: [
+                  ...record.facts,
+                  { label: "Pinned curriculum", value: pinned },
+                  { label: "Delivery", value: delivery },
+                  { label: "Capacity", value: String(projection.capacity) },
+                ],
+                curriculum: {
+                  rows: [
+                    {
+                      id: "digital",
+                      name: program,
+                      version: pinned,
+                      adoption: "Pinned",
+                      href: "#/curriculum/digital",
+                      openAllowed: true,
+                    },
+                    ...licensedMaterials(
+                      state.licensing,
+                      licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
+                    ).map(({ license, listing }) => ({
+                      id: license.id,
+                      name: listing.title,
+                      version: String(listing.version),
+                      adoption: "Licensed supplemental",
+                      openAllowed: true,
+                    })),
+                  ],
+                  onOpen: (id) => go(id === "digital" ? "/curriculum/digital" : routes.siteLicensing.path),
+                },
+                imageSrc: exampleClassArtwork,
+                status: active,
+                summary: [{ id: "enrolled", label: "Enrolled", value: String(roster.length) }],
+                roster: {
+                  rows: roster.map((person) => ({
+                    id: person.id,
+                    name: person.label,
+                    href: "#" + personRecordPath(person.id) + "?from=class-roster",
                     openAllowed: true,
-                  },
-                  ...licensedMaterials(
-                    state.licensing,
-                    licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
-                  ).map(({ license, listing }) => ({
-                    id: license.id,
-                    name: listing.title,
-                    version: String(listing.version),
-                    adoption: "Licensed supplemental",
-                    openAllowed: true,
+                    mode: "Noncredit",
+                    status: enrolled,
                   })),
-                ],
-                onOpen: (id) => go(id === "digital" ? "/curriculum/digital" : routes.siteLicensing.path),
-              },
-              imageSrc: exampleClassArtwork,
-              status: active,
-              summary: [{ id: "enrolled", label: "Enrolled", value: String(roster.length) }],
-              roster: {
-                rows: roster.map((person) => ({
-                  id: person.id,
-                  name: person.label,
-                  href: "#" + personRecordPath(person.id) + "?from=class-roster",
-                  openAllowed: true,
-                  mode: "Noncredit",
-                  status: enrolled,
-                })),
-              },
-              schedule: {
-                rows: sessions.map((meeting) => ({
-                  id: meeting.id,
-                  name: meeting.detail,
-                  href: "#" + calendarRecordPath(meeting.id, "class"),
-                  openAllowed: true,
-                  planned:
-                    meeting.label +
-                    " · " +
-                    meeting.timeLabel +
-                    " · " +
-                    (delivery === "Online" ? "Online" : (meeting.room ?? "Room not assigned")),
-                  actual: "Not recorded",
-                })),
-              },
-              staff: {
-                rows: [
-                  {
-                    id: "teacher",
-                    name: instructorFor(state).name,
-                    role: "Instructor",
-                    interval: scheduleRange,
-                    href: "#" + personRecordPath("teacher"),
+                },
+                schedule: {
+                  rows: sessions.map((meeting) => ({
+                    id: meeting.id,
+                    name: meeting.detail,
+                    href: "#" + calendarRecordPath(meeting.id, "class"),
                     openAllowed: true,
-                  },
-                ],
-                onOpen: () => go("/people/teacher"),
+                    planned:
+                      meeting.label +
+                      " · " +
+                      meeting.timeLabel +
+                      " · " +
+                      (delivery === "Online" ? "Online" : (meeting.room ?? "Room not assigned")),
+                    actual: "Not recorded",
+                  })),
+                },
+                staff: {
+                  rows: [
+                    {
+                      id: "teacher",
+                      name: instructorFor(state).name,
+                      role: "Instructor",
+                      interval: scheduleRange,
+                      href: "#" + personRecordPath("teacher"),
+                      openAllowed: true,
+                    },
+                  ],
+                  onOpen: () => go("/people/teacher"),
+                },
               },
-            },
-          }}
-          breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
-          actions={<Button onClick={to("enrollment")}>Manage enrollment</Button>}
-          overviewContent={
-            <Panel title="Related operations">
-              <Stack>
-                <Link href={"#" + routes.program.path}>Program</Link>
-                <Link href={"#" + routes.deployment.path}>Deployment</Link>
-                <Link href={"#" + (state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
-                  {state.deploymentPlan ? "Class delivery settings" : "Set up local class"}
-                </Link>
-                <Link href={"#" + routes.registration.path}>View registration</Link>
-              </Stack>
-            </Panel>
-          }
-        />
+            }}
+            breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
+            actions={
+              <Inline>
+                <Button variant="outline" onClick={to("enrollment")}>
+                  Manage enrollment
+                </Button>
+                <Button
+                  disabled={
+                    projection.available === 0 ||
+                    !pilotLearnerCandidates(state).some((learner) => !pilotRegistered(state, learner.id))
+                  }
+                  onClick={() => {
+                    setRegistrationLearnerId("");
+                    setRegistrationClassId(pilotClass.id);
+                  }}
+                >
+                  Register learner
+                </Button>
+              </Inline>
+            }
+            overviewContent={
+              <Panel title="Related operations">
+                <Stack>
+                  <Link href={"#" + routes.program.path}>Program</Link>
+                  <Link href={"#" + routes.deployment.path}>Deployment</Link>
+                  <Link href={"#" + (state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
+                    {state.deploymentPlan ? "Class delivery settings" : "Set up local class"}
+                  </Link>
+                  <Link href={"#" + routes.registration.path}>View registration</Link>
+                </Stack>
+              </Panel>
+            }
+          />
+          {learnerDialogs}
+        </>
       );
     }
     case "enrollment": {
@@ -2882,7 +2939,7 @@ export function AdminExperience({
           state: {
             kind: "ready",
             data: [
-              ...(!state.applicantEnrolled && matches(queue.name) ? [queue] : []),
+              ...(!applicantRegistered && matches(queue.name) ? [queue] : []),
               ...(state.afterSchoolAdmission === "consented" && matches(afterSchoolQueue.name)
                 ? [afterSchoolQueue]
                 : []),
@@ -2933,7 +2990,23 @@ export function AdminExperience({
         {
           id: "waitlist",
           label: "Waitlist",
-          state: { kind: "ready", data: state.applicantSeat === "waitlisted" && matches(queue.name) ? [queue] : [] },
+          state: {
+            kind: "ready",
+            data: state.pilotSeatRequests.flatMap((request) => {
+              const person = pilotLearnerCandidates(state).find((learner) => learner.id === request.learnerId);
+              return request.status === "waitlisted" && person && matches(person.label)
+                ? [
+                    {
+                      ...queue,
+                      id: person.id,
+                      name: person.label,
+                      status: { label: "Waitlisted", tone: "attention" as const },
+                      reviewAllowed: person.id === applicant.id,
+                    },
+                  ]
+                : [];
+            }),
+          },
           query,
           onQueryChange: setQuery,
           onReview: setReview,
@@ -2951,7 +3024,7 @@ export function AdminExperience({
                 occupied: String(roster.length),
                 held: String(projection.held),
                 availability: String(projection.available),
-                waiting: String(Number(state.applicantSeat === "waitlisted")),
+                waiting: String(state.pilotSeatRequests.filter((request) => request.status === "waitlisted").length),
                 reviewAllowed: false,
               },
               ...centerOfferings.map((offering) => ({
@@ -2977,7 +3050,7 @@ export function AdminExperience({
           state: {
             kind: "ready",
             data: [
-              ...(state.applicantEnrolled ? [queue] : []),
+              ...(applicantRegistered ? [queue] : []),
               ...(state.afterSchoolAdmission === "approved" ? [afterSchoolQueue] : []),
               ...(state.personalEnrollmentHistory.institution ?? []).flatMap((change, index) => {
                 const left = centerOfferings.find((offering) => offering.id === change.offeringId);
@@ -3068,7 +3141,7 @@ export function AdminExperience({
                 },
                 {
                   label: "Pending applications",
-                  value: Number(!state.applicantEnrolled) + Number(state.afterSchoolAdmission === "consented"),
+                  value: Number(!applicantRegistered) + Number(state.afterSchoolAdmission === "consented"),
                 },
               ],
               views: views.map((queueView) => {
@@ -3234,7 +3307,7 @@ export function AdminExperience({
                       ),
                       onClose: closeReview,
                     }
-                  : review === applicant.id && !state.applicantEnrolled
+                  : review === applicant.id && !applicantRegistered
                     ? {
                         title: applicant.label,
                         subtitle: program,
@@ -3247,11 +3320,16 @@ export function AdminExperience({
                           <Stack>
                             {enrollmentFeedback}
                             <Button
-                              disabled={!pilotAvailable(enrollmentOps.registerApplicant, { source: "registrar" })}
+                              disabled={
+                                !pilotAvailable(enrollmentOps.registerPilotLearner, {
+                                  source: "registrar",
+                                  learnerId: applicant.id,
+                                })
+                              }
                               onClick={() => {
                                 const result = runPilot(
-                                  enrollmentOps.registerApplicant,
-                                  { source: "registrar" },
+                                  enrollmentOps.registerPilotLearner,
+                                  { source: "registrar", learnerId: applicant.id },
                                   "Placement confirmed for " + applicant.label + ".",
                                 );
                                 if (result.status === "applied") closeReview();
@@ -3259,22 +3337,24 @@ export function AdminExperience({
                             >
                               Confirm placement
                             </Button>
-                            {!state.applicantEnrolled && state.applicantSeat !== "held" && (
+                            {!applicantRegistered && applicantSeatStatus !== "held" && (
                               <Button
                                 variant="outline"
-                                disabled={!pilotAvailable(seatRequest(), { source: "registrar" })}
+                                disabled={
+                                  !pilotAvailable(seatRequest(), { source: "registrar", learnerId: applicant.id })
+                                }
                                 onClick={() => requestSeat("registrar")}
                               >
                                 {projection.available
-                                  ? state.applicantSeat === "waitlisted"
+                                  ? applicantSeatStatus === "waitlisted"
                                     ? "Promote to seat hold"
                                     : "Hold seat"
                                   : "Join waitlist"}
                               </Button>
                             )}
-                            {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
+                            {(applicantSeatStatus === "held" || applicantSeatStatus === "waitlisted") && (
                               <Button variant="outline" onClick={releaseApplicantSeat}>
-                                {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
+                                {applicantSeatStatus === "held" ? "Release seat" : "Leave waitlist"}
                               </Button>
                             )}
                           </Stack>
@@ -3295,7 +3375,7 @@ export function AdminExperience({
               title: pilotClass.title,
               imageSrc: exampleClassArtwork,
               subtitle: site,
-              status: state.applicantEnrolled
+              status: applicantRegistered
                 ? enrolled
                 : projection.registrationOpen
                   ? { label: "Open", tone: "info" }
@@ -3314,9 +3394,9 @@ export function AdminExperience({
               ],
               participant: applicant.label,
               registrationStatus:
-                state.applicantEnrolled ||
-                state.applicantSeat === "held" ||
-                state.applicantSeat === "waitlisted" ||
+                applicantRegistered ||
+                applicantSeatStatus === "held" ||
+                applicantSeatStatus === "waitlisted" ||
                 projection.registrationOpen
                   ? queue.status.label
                   : "Registration closed",
@@ -3324,32 +3404,32 @@ export function AdminExperience({
                 state.launch.operationsPlan?.funding === "sponsored"
                   ? "Noncredit community learning · Sponsored by " + state.launch.operationsPlan.sponsor
                   : "Noncredit community learning · No fee",
-              participationTitle: state.applicantEnrolled ? "Registration confirmed" : undefined,
-              commands: state.applicantEnrolled ? (
+              participationTitle: applicantRegistered ? "Registration confirmed" : undefined,
+              commands: applicantRegistered ? (
                 <Notice tone="success">Your registration is confirmed. Your place is recorded for this class.</Notice>
               ) : (
                 <Stack>
                   {enrollmentFeedback}
                   <Button
-                    disabled={!pilotAvailable(enrollmentOps.registerApplicant, { source: "public" })}
+                    disabled={
+                      !pilotAvailable(enrollmentOps.registerPilotLearner, { source: "public", learnerId: applicant.id })
+                    }
                     onClick={register}
                   >
                     Confirm registration
                   </Button>
-                  {!state.applicantEnrolled &&
-                    state.applicantSeat !== "held" &&
-                    state.applicantSeat !== "waitlisted" && (
-                      <Button
-                        variant="outline"
-                        disabled={!pilotAvailable(seatRequest(), { source: "public" })}
-                        onClick={() => requestSeat("public")}
-                      >
-                        {projection.available ? "Hold seat" : "Join waitlist"}
-                      </Button>
-                    )}
-                  {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
+                  {!applicantRegistered && applicantSeatStatus !== "held" && applicantSeatStatus !== "waitlisted" && (
+                    <Button
+                      variant="outline"
+                      disabled={!pilotAvailable(seatRequest(), { source: "public", learnerId: applicant.id })}
+                      onClick={() => requestSeat("public")}
+                    >
+                      {projection.available ? "Hold seat" : "Join waitlist"}
+                    </Button>
+                  )}
+                  {(applicantSeatStatus === "held" || applicantSeatStatus === "waitlisted") && (
                     <Button variant="outline" onClick={releaseApplicantSeat}>
-                      {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
+                      {applicantSeatStatus === "held" ? "Release seat" : "Leave waitlist"}
                     </Button>
                   )}
                 </Stack>

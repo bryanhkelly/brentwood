@@ -3,7 +3,17 @@ import assert from "node:assert/strict";
 import { completeDemoLesson, demoOfferings, restoreAcademicAdmissions, restoreEcosystem } from "./ecosystem-state.ts";
 import { enrollmentOperations as ops } from "./enrollment-operations.ts";
 import { commandAvailability, executeCommand, type CommandResult } from "./interaction-contract.ts";
-import { initialState, restoreState, siteProjection, type PilotState } from "./state.ts";
+import {
+  enrolledPeople,
+  initialState,
+  pilotRegistered,
+  pilotSeatStatus,
+  restoreState,
+  siteProjection,
+  type PilotState,
+} from "./state.ts";
+import { createLearnerRecord } from "./learner-state.ts";
+import { attendanceCells, recordClassAttendance } from "./class-instruction-state.ts";
 
 const run = <I>(contract: Parameters<typeof executeCommand<PilotState, I, void>>[0], state: PilotState, input: I) =>
   executeCommand(contract, state, input, undefined);
@@ -84,35 +94,39 @@ test("institutional admission requires submission and approval scoped to its off
 
 test("pilot public registration cannot bypass launch readiness; registrar placement is explicit", () => {
   const seed = initialState();
-  const blocked = run(ops.registerApplicant, seed, { source: "public" });
+  const registrar = { source: "registrar", learnerId: "applicant" } as const;
+  const blocked = run(ops.registerPilotLearner, seed, { source: "public", learnerId: "applicant" });
   assert.equal(rejection(blocked), "Registration is closed for this Class.");
   assert.equal(blocked.state, seed);
-  const placed = applied(run(ops.registerApplicant, seed, { source: "registrar" }));
-  assert.equal(placed.applicantEnrolled, true);
-  assert.equal(run(ops.registerApplicant, placed, { source: "registrar" }).status, "unchanged");
+  const placed = applied(run(ops.registerPilotLearner, seed, registrar));
+  assert.equal(pilotRegistered(placed, "applicant"), true);
+  assert.deepEqual(placed.personalLearning.applicant?.digital, []);
+  assert.equal(run(ops.registerPilotLearner, placed, registrar).status, "unchanged");
   const opened = { ...seed, launch: { ...seed.launch, enrollment: true } };
-  assert.equal(applied(run(ops.registerApplicant, opened, { source: "public" })).applicantEnrolled, true);
+  const publicPlaced = applied(run(ops.registerPilotLearner, opened, { source: "public", learnerId: "applicant" }));
+  assert.equal(pilotRegistered(publicPlaced, "applicant"), true);
 });
 
 test("seat holds and waitlist entries are distinct from placement and gate each other", () => {
   const seed = initialState();
-  const registrar = { source: "registrar" } as const;
+  const registrar = { source: "registrar", learnerId: "applicant" } as const;
+  const learner = { learnerId: "applicant" } as const;
   assert.equal(rejection(run(ops.joinWaitlist, seed, registrar)), "Seats are available. Hold a seat instead.");
   const held = applied(run(ops.holdSeat, seed, registrar));
-  assert.equal(held.applicantSeat, "held");
-  assert.equal(held.applicantEnrolled, false);
+  assert.equal(pilotSeatStatus(held, "applicant"), "held");
+  assert.equal(pilotRegistered(held, "applicant"), false);
   assert.equal(siteProjection(held).held, 1);
   assert.equal(siteProjection(held).available, siteProjection(seed).available - 1);
   assert.equal(run(ops.holdSeat, held, registrar).status, "unchanged");
-  assert.equal(restoreState(JSON.stringify(held)).applicantSeat, "held");
-  const claimed = applied(run(ops.registerApplicant, held, registrar));
-  assert.equal(claimed.applicantEnrolled, true);
+  assert.equal(pilotSeatStatus(restoreState(JSON.stringify(held)), "applicant"), "held");
+  const claimed = applied(run(ops.registerPilotLearner, held, registrar));
+  assert.equal(pilotRegistered(claimed, "applicant"), true);
   assert.equal(siteProjection(claimed).held, 0);
-  assert.equal(rejection(run(ops.releaseSeat, claimed, undefined)), "Morgan Chen is already registered.");
-  const released = applied(run(ops.releaseSeat, held, undefined));
-  assert.equal(released.applicantSeat, "released");
+  assert.equal(rejection(run(ops.releaseSeat, claimed, learner)), "Morgan Chen is already registered.");
+  const released = applied(run(ops.releaseSeat, held, learner));
+  assert.equal(pilotSeatStatus(released, "applicant"), "released");
   assert.equal(siteProjection(released).available, siteProjection(seed).available);
-  assert.equal(run(ops.releaseSeat, released, undefined).status, "unchanged");
+  assert.equal(run(ops.releaseSeat, released, learner).status, "unchanged");
 
   const full = {
     ...seed,
@@ -125,13 +139,13 @@ test("seat holds and waitlist entries are distinct from placement and gate each 
   };
   assert.equal(rejection(run(ops.holdSeat, full, registrar)), "No seats are available. Join the waitlist instead.");
   assert.equal(
-    rejection(run(ops.registerApplicant, full, registrar)),
+    rejection(run(ops.registerPilotLearner, full, registrar)),
     "The Class is full. Hold a seat or join the waitlist.",
   );
   const waiting = applied(run(ops.joinWaitlist, full, registrar));
-  assert.equal(waiting.applicantSeat, "waitlisted");
+  assert.equal(pilotSeatStatus(waiting, "applicant"), "waitlisted");
   assert.equal(
-    rejection(run(ops.registerApplicant, waiting, registrar)),
+    rejection(run(ops.registerPilotLearner, waiting, registrar)),
     "Morgan Chen is on the waitlist. Promote the entry to a seat hold before confirming placement.",
   );
   assert.equal(run(ops.joinWaitlist, waiting, registrar).status, "unchanged");
@@ -141,13 +155,53 @@ test("seat holds and waitlist entries are distinct from placement and gate each 
   };
   const publicOpen = { ...reopened, launch: { ...reopened.launch, enrollment: true } };
   assert.equal(
-    rejection(run(ops.holdSeat, publicOpen, { source: "public" })),
+    rejection(run(ops.holdSeat, publicOpen, { source: "public", learnerId: "applicant" })),
     "The registrar promotes waitlist entries when a seat becomes available.",
   );
   const promoted = applied(run(ops.holdSeat, reopened, registrar));
-  assert.equal(promoted.applicantSeat, "held");
-  assert.equal(applied(run(ops.registerApplicant, promoted, registrar)).applicantEnrolled, true);
-  const left = applied(run(ops.leaveWaitlist, waiting, undefined));
-  assert.equal(left.applicantSeat, "released");
-  assert.equal(run(ops.leaveWaitlist, left, undefined).status, "unchanged");
+  assert.equal(pilotSeatStatus(promoted, "applicant"), "held");
+  assert.equal(pilotRegistered(applied(run(ops.registerPilotLearner, promoted, registrar)), "applicant"), true);
+  const left = applied(run(ops.leaveWaitlist, waiting, learner));
+  assert.equal(pilotSeatStatus(left, "applicant"), "released");
+  assert.equal(run(ops.leaveWaitlist, left, learner).status, "unchanged");
+});
+
+test("UI-created learners use independent pilot placements, seat requests, attendance and persistence", () => {
+  const seed = initialState();
+  const created = applied(
+    run(createLearnerRecord, seed, {
+      organizationId: "community",
+      draft: { name: "Rosa Delgado", email: "" },
+    }),
+  );
+  const learnerId = created.learnerDirectory[0]!.id;
+  const registered = applied(run(ops.registerPilotLearner, created, { source: "registrar", learnerId }));
+  assert.equal(pilotRegistered(registered, learnerId), true);
+  assert.equal(pilotRegistered(registered, "applicant"), false);
+  assert.ok(enrolledPeople(registered).some((person) => person.id === learnerId));
+  assert.equal(enrolledPeople(registered).length, enrolledPeople(seed).length + 1);
+  assert.equal(
+    rejection(run(ops.holdSeat, registered, { source: "registrar", learnerId: "unknown" })),
+    "This learner is not available for pilot registration.",
+  );
+
+  const held = applied(run(ops.holdSeat, registered, { source: "registrar", learnerId: "applicant" }));
+  assert.equal(pilotSeatStatus(held, "applicant"), "held");
+  assert.equal(pilotSeatStatus(held, learnerId), undefined);
+  assert.equal(siteProjection(held).available, siteProjection(seed).available - 2);
+  const recorded = recordClassAttendance(held, "digital", "m3", learnerId, "present", "teacher");
+  const restored = restoreState(JSON.stringify(recorded));
+  assert.equal(pilotRegistered(restored, learnerId), true);
+  assert.equal(pilotSeatStatus(restored, "applicant"), "held");
+  assert.equal(attendanceCells(restored)[learnerId + ":m3"], "present");
+  assert.ok(enrolledPeople(restored).some((person) => person.label === "Rosa Delgado"));
+});
+
+test("legacy pilot flags migrate without remaining operational singleton state", () => {
+  const seed = initialState();
+  const legacy = restoreState(JSON.stringify({ ...seed, applicantEnrolled: true, applicantSeat: "held" }));
+  assert.equal(pilotRegistered(legacy, "applicant"), true);
+  assert.equal(pilotSeatStatus(legacy, "applicant"), undefined);
+  assert.equal(Object.hasOwn(legacy, "applicantEnrolled"), false);
+  assert.equal(Object.hasOwn(legacy, "applicantSeat"), false);
 });

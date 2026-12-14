@@ -26,7 +26,7 @@ import { createAuthoredCourse } from "../../src/reference/fixtures/curriculum-st
 import type { AccountValues } from "./personal-account";
 import type { Persona } from "./persona";
 import type { scopeMeasures } from "./home-intelligence";
-import { applicant, launchPreparationEvidence, siteProjection, type PilotState } from "./state";
+import { applicant, launchPreparationEvidence, pilotRegistered, siteProjection, type PilotState } from "./state";
 import { executeCommand } from "./interaction-contract";
 import { enrollmentOperations } from "./enrollment-operations";
 import { curriculumPath, educatorCoursePath, routes } from "./routes";
@@ -335,7 +335,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
     );
   }
   if (persona === "registrar" && /\b(approve|enroll|accept)\b/.test(query) && /morgan|applic|pending/.test(query)) {
-    if (state.applicantEnrolled) return reply(applicant.label + " is already enrolled.");
+    if (pilotRegistered(state, applicant.id)) return reply(applicant.label + " is already enrolled.");
     if (siteProjection(state).available <= 0) return reply("No pilot seats are available. No change has been made.");
     return reply(
       "I found the outstanding application. Review the proposed change before confirming.",
@@ -502,7 +502,12 @@ export function ReferenceAsk(props: AskProps) {
     } else if (confirm && (message.proposal.kind === "enrollment" || message.proposal.kind === undefined)) {
       const result =
         props.persona === "registrar"
-          ? executeCommand(enrollmentOperations.registerApplicant, props.state, { source: "registrar" }, undefined)
+          ? executeCommand(
+              enrollmentOperations.registerPilotLearner,
+              props.state,
+              { source: "registrar", learnerId: applicant.id },
+              undefined,
+            )
           : undefined;
       if (result?.status === "applied") {
         props.onUpdate(result.state);

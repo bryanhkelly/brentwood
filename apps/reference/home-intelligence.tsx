@@ -20,11 +20,13 @@ import {
 } from "@becomuna/brentwood";
 import { teachingPortfolio, teachingWork } from "./teaching-state";
 import {
+  applicant,
   attendanceFor,
   enrolledPeople,
   leadershipConfirmed,
   offeringCompletion,
   pilotCompletionConfirmed,
+  pilotRegistered,
   pilotSessionCoverage,
   progress,
   siteProjection,
@@ -340,7 +342,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "pending",
             "Applications awaiting review",
-            Number(!state.applicantEnrolled) + Number(state.afterSchoolAdmission === "consented"),
+            Number(!pilotRegistered(state, applicant.id)) + Number(state.afterSchoolAdmission === "consented"),
             "Unresolved pilot and after-school applications.",
             routes.enrollment.path,
           ),

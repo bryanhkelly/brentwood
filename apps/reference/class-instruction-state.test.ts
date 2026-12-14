@@ -470,10 +470,11 @@ test("site evidence counts the pilot Class and Program Classes at the same site 
   const centerClass = {
     ...seed.programPlans[0]!,
     id: "program-3",
-    classRecord: {
-      ...seed.programPlans[0]!.classRecord!,
-      deployment: { ...seed.programPlans[0]!.classRecord!.deployment, site: undefined, facultyId: "teacher" },
-    },
+    classRecords: seed.programPlans[0]!.classRecords.map((record) => ({
+      ...record,
+      id: "program-3",
+      deployment: { ...record.deployment, site: undefined, facultyId: "teacher" },
+    })),
   };
   const state = {
     ...seed,

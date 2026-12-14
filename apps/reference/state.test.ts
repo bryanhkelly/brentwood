@@ -41,12 +41,12 @@ const enrollDemo = (
   offerings: readonly DemoOffering[] = allDemoOfferings,
 ) => executeCommand(enrollmentOps.registerDirect, placements, { offeringId }, { offerings }).state;
 const registerPilotApplicant = (state: PilotState, source: "public" | "registrar") =>
-  executeCommand(enrollmentOps.registerApplicant, state, { source }, undefined).state;
+  executeCommand(enrollmentOps.registerPilotLearner, state, { source, learnerId: "applicant" }, undefined).state;
 const holdPilotSeat = (state: PilotState, source: "public" | "registrar") =>
   executeCommand(
     projectSite(state).available ? enrollmentOps.holdSeat : enrollmentOps.joinWaitlist,
     state,
-    { source },
+    { source, learnerId: "applicant" },
     undefined,
   ).state;
 import { intakeRecord, intakeSpecifications } from "./intake-records.ts";
@@ -120,6 +120,7 @@ import {
   offeringCompletion,
   credentialProjection,
   pilotCompletionConfirmed,
+  pilotRegistered,
   progress,
   restoreState,
   saveNote,
@@ -337,7 +338,7 @@ test("shared session attendance survives refresh and updates guardian projection
 });
 
 test("registration updates the shared roster and preserves attendance across reload", () => {
-  const next = { ...initialState(), applicantEnrolled: true };
+  const next = registerPilotApplicant(initialState(), "registrar");
   assert.equal(enrolledPeople(next).length, 5);
   const recorded = recordClassAttendance(next, "digital", "m3", "applicant", "present", "teacher");
   const restored = restoreState(JSON.stringify(recorded));
@@ -577,7 +578,7 @@ test("academic year planning validates dates and restores only confirmed plans",
 test("site capacity and completion records derive from shared evidence", async () => {
   const { siteProjection, credentialProjection } = await import("./state.ts");
   const seed = initialState();
-  assert.equal(siteProjection({ ...seed, applicantEnrolled: true }).available, siteProjection(seed).available - 1);
+  assert.equal(siteProjection(registerPilotApplicant(seed, "registrar")).available, siteProjection(seed).available - 1);
   assert.equal(siteProjection(seed).registrationOpen, seed.launch.enrollment);
   assert.deepEqual(credentialProjection(restoreState(JSON.stringify({ ...seed, completionAwarded: true }))), []);
   const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
@@ -832,7 +833,7 @@ test("audience preparation is revisioned and independent of placement and staff 
   assert.equal(staff.staff?.submittedRevision, null);
   const state = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, audienceDrafts: staff } }));
   assert.deepEqual(state.launch.audienceDrafts, staff);
-  assert.equal(state.applicantEnrolled, false);
+  assert.equal(pilotRegistered(state, "applicant"), false);
   assert.equal(state.launch.enrollment, false);
   assert.equal(saveAudienceDraft(staff, "family", "New application notes", true).family?.submittedRevision, null);
 });
@@ -859,7 +860,7 @@ test("audience evidence requires a complete submission and pins operator review 
   assert.equal(reviewAudienceDraft(reviewed, "family", "accepted", "Reviewed"), reviewed);
   const restored = restoreState(JSON.stringify({ ...seed, launch: { ...seed.launch, audienceDrafts: reviewed } }));
   assert.deepEqual(restored.launch.audienceDrafts, reviewed);
-  assert.equal(restored.applicantEnrolled, false);
+  assert.equal(pilotRegistered(restored, "applicant"), false);
   const revised = saveAudienceDraft(reviewed, "family", "Updated application notes", true);
   assert.equal(revised.family?.review, undefined);
   assert.equal(revised.family?.submittedRevision, null);
@@ -3640,7 +3641,7 @@ test("operational intelligence routes unresolved work to the owning workspace", 
   assert.ok(registrar.some((item) => item.href === "#/enrollments?review=applicant"));
   assert.ok(site.some((item) => item.href === "#/enrollments?workspace=siteHome&review=applicant"));
   assert.ok(
-    !operationalPriorities({ ...state, applicantEnrolled: true }, "registrar").some(
+    !operationalPriorities(registerPilotApplicant(state, "registrar"), "registrar").some(
       (item) => item.id === "pilot-application",
     ),
   );

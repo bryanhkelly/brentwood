@@ -1,6 +1,13 @@
 import { precondition, type CommandContract, type RegisteredContract } from "./interaction-contract.ts";
 import { demoOfferings, type DemoOffering, type EcosystemState } from "./ecosystem-state.ts";
-import { siteProjection, type PilotState } from "./state.ts";
+import {
+  pilotLearnerCandidates,
+  pilotRegistered,
+  pilotSeatStatus,
+  siteProjection,
+  type PilotSeatRequest,
+  type PilotState,
+} from "./state.ts";
 import { classLearners, programClass } from "./class-instruction-state.ts";
 import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
 
@@ -11,86 +18,117 @@ import { programRegistrationCount, referenceOfferings } from "./reference-offeri
  */
 
 type Source = { source: "public" | "registrar" };
+type PilotRegistrationInput = Source & { learnerId: string };
+type PilotLearnerInput = { learnerId: string };
 type PilotCommand<Input> = CommandContract<PilotState, Input, void>;
-const learner = "Morgan Chen";
 
-const registeredAlready = (state: PilotState) => (state.applicantEnrolled ? learner + " is already registered." : null);
+function pilotLearner(state: PilotState, learnerId: string) {
+  return pilotLearnerCandidates(state).find((person) => person.id === learnerId);
+}
 
-const registerApplicant: PilotCommand<Source> = {
+function learnerName(state: PilotState, learnerId: string) {
+  return pilotLearner(state, learnerId)?.label ?? "This learner";
+}
+
+function validPilotLearner(state: PilotState, learnerId: string) {
+  return pilotLearner(state, learnerId) ? null : precondition("This learner is not available for pilot registration.");
+}
+
+function setPilotSeatRequest(state: PilotState, learnerId: string, status: PilotSeatRequest["status"]): PilotState {
+  const current = state.pilotSeatRequests.filter((request) => request.learnerId !== learnerId);
+  return { ...state, pilotSeatRequests: [...current, { learnerId, status }] };
+}
+
+const registerPilotLearner: PilotCommand<PilotRegistrationInput> = {
   id: "pilot-enrollment.register",
   kind: "command",
   summary:
-    "Confirm the pilot applicant's placement. A held seat is claimed; otherwise a seat must be available and public registration open.",
+    "Confirm a learner's pilot placement. A held seat is claimed; otherwise a seat must be available and public registration open.",
   roles: ["learner", "registrar"],
   sdk: { status: "mapped", operationId: "enrollInClass", method: "POST", path: "/api/v1/class-enrollments" },
   effects: ["registration", "registrar", "facilitation", "calendar", "learner", "intelligence"],
-  satisfied: registeredAlready,
-  validate: (state, { source }) => {
+  satisfied: (state, { learnerId }) =>
+    pilotRegistered(state, learnerId) ? learnerName(state, learnerId) + " is already registered." : null,
+  validate: (state, { source, learnerId }) => {
+    const invalid = validPilotLearner(state, learnerId);
+    if (invalid) return invalid;
     const projection = siteProjection(state);
-    if (state.applicantSeat === "waitlisted")
+    if (pilotSeatStatus(state, learnerId) === "waitlisted")
       return precondition(
-        learner + " is on the waitlist. Promote the entry to a seat hold before confirming placement.",
+        learnerName(state, learnerId) +
+          " is on the waitlist. Promote the entry to a seat hold before confirming placement.",
       );
-    if (state.applicantSeat === "held") return null;
+    if (pilotSeatStatus(state, learnerId) === "held") return null;
     if (source === "public" && !projection.registrationOpen)
       return precondition("Registration is closed for this Class.");
     if (projection.available === 0) return precondition("The Class is full. Hold a seat or join the waitlist.");
     return null;
   },
-  apply: (state) => {
-    const next = { ...state, applicantEnrolled: true };
-    delete next.applicantSeat;
-    return next;
-  },
+  apply: (state, { learnerId }) => ({
+    ...state,
+    personalLearning: {
+      ...state.personalLearning,
+      [learnerId]: { ...state.personalLearning[learnerId], digital: [] },
+    },
+    pilotSeatRequests: state.pilotSeatRequests.filter((request) => request.learnerId !== learnerId),
+  }),
 };
 
-function seatRequestBlocked(state: PilotState, source: Source["source"]) {
-  if (state.applicantEnrolled) return precondition(learner + " is already registered.");
+function seatRequestBlocked(state: PilotState, source: Source["source"], learnerId: string) {
+  const invalid = validPilotLearner(state, learnerId);
+  if (invalid) return invalid;
+  if (pilotRegistered(state, learnerId)) return precondition(learnerName(state, learnerId) + " is already registered.");
   if (source === "public" && !siteProjection(state).registrationOpen)
     return precondition("Registration is closed for this Class.");
   return null;
 }
 
-const holdSeat: PilotCommand<Source> = {
+const holdSeat: PilotCommand<PilotRegistrationInput> = {
   id: "pilot-enrollment.hold-seat",
   kind: "command",
-  summary: "Hold an available seat for the pilot applicant. A registrar may promote a waitlist entry to a hold.",
+  summary: "Hold an available seat for a pilot learner. A registrar may promote a waitlist entry to a hold.",
   roles: ["learner", "registrar"],
   sdk: { status: "mapped", operationId: "holdClassSeat", method: "POST", path: "/api/v1/seat-reservations" },
   effects: ["registration", "registrar", "intelligence"],
-  satisfied: (state) => (state.applicantSeat === "held" ? "A seat is already held for " + learner + "." : null),
-  validate: (state, { source }) =>
-    seatRequestBlocked(state, source) ??
-    (source === "public" && state.applicantSeat === "waitlisted"
+  satisfied: (state, { learnerId }) =>
+    pilotSeatStatus(state, learnerId) === "held"
+      ? "A seat is already held for " + learnerName(state, learnerId) + "."
+      : null,
+  validate: (state, { source, learnerId }) =>
+    seatRequestBlocked(state, source, learnerId) ??
+    (source === "public" && pilotSeatStatus(state, learnerId) === "waitlisted"
       ? precondition("The registrar promotes waitlist entries when a seat becomes available.")
       : !siteProjection(state).available
         ? precondition("No seats are available. Join the waitlist instead.")
         : null),
-  apply: (state) => ({ ...state, applicantSeat: "held" }),
+  apply: (state, { learnerId }) => setPilotSeatRequest(state, learnerId, "held"),
 };
 
-const joinWaitlist: PilotCommand<Source> = {
+const joinWaitlist: PilotCommand<PilotRegistrationInput> = {
   id: "pilot-enrollment.join-waitlist",
   kind: "command",
-  summary: "Add the pilot applicant to the waitlist when the Class is full.",
+  summary: "Add a pilot learner to the waitlist when the Class is full.",
   roles: ["learner", "registrar"],
   sdk: { status: "mapped", operationId: "joinClassWaitlist", method: "POST", path: "/api/v1/waitlist-entries" },
   effects: ["registration", "registrar", "intelligence"],
-  satisfied: (state) => (state.applicantSeat === "waitlisted" ? learner + " is already on the waitlist." : null),
-  validate: (state, { source }) =>
-    seatRequestBlocked(state, source) ??
-    (state.applicantSeat === "held"
-      ? precondition("A seat is already held for " + learner + ".")
+  satisfied: (state, { learnerId }) =>
+    pilotSeatStatus(state, learnerId) === "waitlisted"
+      ? learnerName(state, learnerId) + " is already on the waitlist."
+      : null,
+  validate: (state, { source, learnerId }) =>
+    seatRequestBlocked(state, source, learnerId) ??
+    (pilotSeatStatus(state, learnerId) === "held"
+      ? precondition("A seat is already held for " + learnerName(state, learnerId) + ".")
       : siteProjection(state).available
         ? precondition("Seats are available. Hold a seat instead.")
         : null),
-  apply: (state) => ({ ...state, applicantSeat: "waitlisted" }),
+  apply: (state, { learnerId }) => setPilotSeatRequest(state, learnerId, "waitlisted"),
 };
 
-const releaseSeat: PilotCommand<void> = {
+const releaseSeat: PilotCommand<PilotLearnerInput> = {
   id: "pilot-enrollment.release-seat",
   kind: "command",
-  summary: "Release the pilot applicant's seat hold, returning the seat to availability.",
+  summary: "Release a pilot learner's seat hold, returning the seat to availability.",
   roles: ["learner", "registrar"],
   sdk: {
     status: "mapped",
@@ -99,25 +137,34 @@ const releaseSeat: PilotCommand<void> = {
     path: "/api/v1/seat-reservations/{reservationId}/release",
   },
   effects: ["registration", "registrar", "intelligence"],
-  satisfied: (state) => (state.applicantSeat !== "held" && !state.applicantEnrolled ? "No seat is held." : null),
-  validate: (state) => (state.applicantEnrolled ? precondition(learner + " is already registered.") : null),
-  apply: (state) => ({ ...state, applicantSeat: "released" }),
+  satisfied: (state, { learnerId }) =>
+    pilotSeatStatus(state, learnerId) !== "held" && !pilotRegistered(state, learnerId) ? "No seat is held." : null,
+  validate: (state, { learnerId }) =>
+    pilotRegistered(state, learnerId)
+      ? precondition(learnerName(state, learnerId) + " is already registered.")
+      : validPilotLearner(state, learnerId),
+  apply: (state, { learnerId }) => setPilotSeatRequest(state, learnerId, "released"),
 };
 
-const leaveWaitlist: PilotCommand<void> = {
+const leaveWaitlist: PilotCommand<PilotLearnerInput> = {
   id: "pilot-enrollment.leave-waitlist",
   kind: "command",
-  summary: "Remove the pilot applicant from the waitlist.",
+  summary: "Remove a pilot learner from the waitlist.",
   roles: ["learner", "registrar"],
   sdk: {
     status: "gap",
     gap: "No operation withdraws a waitlist entry; releaseClassSeat applies to seat reservations.",
   },
   effects: ["registration", "registrar"],
-  satisfied: (state) =>
-    state.applicantSeat !== "waitlisted" && !state.applicantEnrolled ? learner + " is not on the waitlist." : null,
-  validate: (state) => (state.applicantEnrolled ? precondition(learner + " is already registered.") : null),
-  apply: (state) => ({ ...state, applicantSeat: "released" }),
+  satisfied: (state, { learnerId }) =>
+    pilotSeatStatus(state, learnerId) !== "waitlisted" && !pilotRegistered(state, learnerId)
+      ? learnerName(state, learnerId) + " is not on the waitlist."
+      : null,
+  validate: (state, { learnerId }) =>
+    pilotRegistered(state, learnerId)
+      ? precondition(learnerName(state, learnerId) + " is already registered.")
+      : validPilotLearner(state, learnerId),
+  apply: (state, { learnerId }) => setPilotSeatRequest(state, learnerId, "released"),
 };
 
 type OfferingInput = { offeringId: string };
@@ -284,7 +331,7 @@ const registerLearner: PilotCommand<RegisterLearnerInput> = {
 };
 
 export const enrollmentOperations = {
-  registerApplicant,
+  registerPilotLearner,
   holdSeat,
   joinWaitlist,
   releaseSeat,

@@ -134,3 +134,30 @@ The seeded pilot's remaining singleton and fixture-specific records, scoped perm
 - `BRENTWOOD_REFERENCE_JOURNEYS=blank-slate-institution,administration-routes,community-education-connected-operations,community-education-fresh-records,community-education-exceptional-states node apps/reference/browser-test.mjs`: all five passed against the production build.
 
 The remaining seeded pilot singleton enrollment, distributed-Class evidence, offering-completion and scoped-permission defects remain open. Independent acceptance and production authorization are not claimed.
+
+## Slice 5: multi-learner pilot placements
+
+### Implemented and corrected
+
+- Removed the operational `applicantEnrolled` Boolean and singleton `applicantSeat`. Confirmed pilot placements now use the existing owner-scoped `personalLearning` ledger, while independent held, waitlisted and released requests are recorded by learner.
+- The pilot roster, capacity, public registration, enrollment notifications and operational priorities derive from those records. Restoration validates organization-owned people and per-person requests, preserves their attendance and assessment cells, and migrates legacy flags without retaining singleton state.
+- The original pilot Class now has a working staff **Register learner** workflow using the same canonical registration dialog as configured Program Classes. The dialog is mounted at the Class destination; registrar-created community learners can be registered independently without accounts or injected placements.
+- Regression coverage creates Rosa Delgado through the shared command, registers her without changing Morgan Chen's placement, holds a separate seat, and verifies roster, capacity, attendance and reload persistence. Legacy migration and invalid-learner rejection are also covered.
+
+### Actual browser proof
+
+The `administration-routes` journey creates Rosa Delgado without email and Theo Bennett with email through Community Learning Network People, reloads both records, and registers each through the original pilot Class. Its roster changes from four seeded learners to six actual placements and survives another reload. The instructor records Rosa present and Theo absent for the same session, saves, reloads and verifies both independent outcomes.
+
+Reviewed `artifacts/reference-application/pilot-multi-learner-roster.png` and `pilot-multi-learner-roster-mobile.png`: the canonical Class record, actions, metrics and responsive roster present the two new learners without consumer styling overrides or page-level horizontal overflow.
+
+### Integrated verification for this slice
+
+The final integration incorporates upstream per-Class attendance records and center/site evidence. Pilot attendance uses `classInstruction.digital`; the restored multi-person placement model does not reintroduce the removed top-level attendance map. Notifications now derive attendance changes from the same Class records. The upstream site-evidence test fixture was corrected to construct its additional Class through the Program's actual `classRecords` collection.
+
+- `npm run reference:test`: 234/234 passed after integration.
+- `npm run reference:build`: passed, 2,459 modules transformed. The existing bundle-size warning remains within the authorized performance deferral.
+- `npm run reference:design`: 0 direct violations; 0 inherited fixture findings.
+- `BRENTWOOD_REFERENCE_JOURNEYS=blank-slate-institution,administration-routes,community-education-connected-operations,community-education-fresh-records,community-education-exceptional-states node apps/reference/browser-test.mjs`: all five passed against the integrated production build.
+- Regenerated desktop and mobile roster captures were reinspected after integration; both show all six independent placements and preserve the canonical responsive composition.
+
+Per-learner pilot completion/recognition, distributed-Class singleton evidence, generalized offering completion and scoped-permission defects remain open. Independent acceptance and production authorization are not claimed.

@@ -1,7 +1,7 @@
 import { attendanceCells } from "./class-instruction-state.ts";
 import type { NotificationItem } from "@becomuna/brentwood";
 import type { Persona } from "./persona.ts";
-import { instructorFor, type PilotState } from "./state.ts";
+import { instructorFor, pilotLearnerCandidates, pilotRegistered, type PilotState } from "./state.ts";
 import { calendarPath, communityEventPath, personRecordPath, routes } from "./routes.ts";
 import { canViewEvent } from "./event-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -387,7 +387,10 @@ export function reconcileNotificationEvents(
   for (const award of next.completion.awards) {
     if (!previous.completion.awards.some((old) => old.id === award.id)) add("event:award:" + award.id, "credential");
   }
-  if (!previous.applicantEnrolled && next.applicantEnrolled) add("event:enrollment:1", "enrollment");
+  for (const person of pilotLearnerCandidates(next)) {
+    if (!pilotRegistered(previous, person.id) && pilotRegistered(next, person.id))
+      add("event:enrollment:" + person.id, "enrollment");
+  }
   for (const [key, value] of Object.entries(attendanceCells(next))) {
     if (key.startsWith("alex:") && value && attendanceCells(previous)[key] !== value) {
       add("event:attendance:" + key + ":" + events.length, "attendance");

@@ -183,6 +183,7 @@ const independentCurriculumSeed: CurriculumSnapshot = {
 export const storageKey = "brentwood-reference:pilot:v1";
 
 export type PilotMessage = { sender: "learner" | "instructor"; body: string };
+export type PilotSeatRequest = { learnerId: string; status: "held" | "waitlisted" | "released" };
 
 export type PilotState = {
   ecosystem: EcosystemState;
@@ -260,8 +261,8 @@ export type PilotState = {
   assignments: AssignmentRecord[];
   assessment: AssessmentState;
   dailyAttendance: DailyAttendanceState;
-  applicantEnrolled: boolean;
-  applicantSeat?: "held" | "waitlisted" | "released";
+  /** Current pilot seat requests by learner; confirmed placements live in personalLearning. */
+  pilotSeatRequests: PilotSeatRequest[];
   replies: PilotMessage[];
   messageWorkspace: MessageWorkspace;
   noticeRead: boolean;
@@ -411,7 +412,7 @@ export function initialState(): PilotState {
     notes: {},
     workDrafts: {},
     intakeRecords: {},
-    applicantEnrolled: false,
+    pilotSeatRequests: [],
     replies: [],
     messageWorkspace: seedPilotDiscussions(initialMessages),
     noticeRead: false,
@@ -451,25 +452,7 @@ export function restoreState(raw: string | null): PilotState {
       Object.entries(value.notes).filter(([id, note]) => ids.has(id) && typeof note === "string"),
     ) as Record<string, string>;
     const baseline = initialState();
-    const people = enrolledPeople({ applicantEnrolled: value.applicantEnrolled === true });
-    // Pre-migration saves kept pilot attendance at the top level; carry it into the pilot Class records.
-    const legacyAttendance =
-      value.attendance && typeof value.attendance === "object" && !value.classInstruction?.[pilotClass.id]
-        ? restoreCells(
-            value.attendance,
-            attendanceCells(baseline),
-            people,
-            meetings,
-            (v) => v === "" || attendanceCodes.some((code) => code === v),
-          )
-        : null;
-    const scores = restoreCells(
-      value.scores,
-      baseline.scores,
-      people,
-      activities,
-      (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
-    );
+    const learnerDirectory = restoreLearnerDirectory(value.learnerDirectory, institutions);
     const curriculum = restoreCurriculum(value.curriculum);
     const authoredCourses = restoreAuthoredCourses(value.authoredCourses);
     const programCourses = [{ id: "digital", curriculum }, ...authoredCourses];
@@ -480,10 +463,6 @@ export function restoreState(raw: string | null): PilotState {
     const classCurriculumVersion = validVersion(value.classCurriculumVersion)
       ? Number(value.classCurriculumVersion)
       : null;
-    const deploymentPlan = restoreLocalDeploymentPlan(
-      value.deploymentPlan,
-      people.length + Number(!value.applicantEnrolled && value.applicantSeat === "held"),
-    );
     const required = pilotLessons.map((lesson) => lesson.id);
     const completion =
       value.completion === undefined && value.completionAwarded === true
@@ -506,7 +485,6 @@ export function restoreState(raw: string | null): PilotState {
       value.staffInvitations,
       institutions.sites.map((site) => site.id),
     );
-    const learnerDirectory = restoreLearnerDirectory(value.learnerDirectory, institutions);
     const programPlans = restoreProgramPlans(value.programPlans, programCourses).flatMap((planned) => {
       const organization = institutions.organizations.find(
         (item) => item.id === planned.organizationId && item.status === "active",
@@ -551,10 +529,62 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       availableOfferings,
     );
-    const personalLearning = restorePersonalLearning(
-      value.personalLearning,
-      availableOfferings,
-      learnerDirectory.map((learner) => learner.id),
+    const personalOfferings = [pilotPersonalOffering, ...availableOfferings];
+    const personalLearning = restorePersonalLearning(value.personalLearning, personalOfferings, [
+      ...((value.personalLearning &&
+        typeof value.personalLearning === "object" &&
+        Object.hasOwn(value.personalLearning, applicant.id)) ||
+      value.applicantEnrolled === true
+        ? [applicant.id]
+        : []),
+      ...learnerDirectory.map((learner) => learner.id),
+    ]);
+    // Migrate the former singleton flag into the same owner-scoped placement ledger used by new learners.
+    if (value.applicantEnrolled === true && !pilotRegistered({ personalLearning }, applicant.id)) {
+      personalLearning[applicant.id] = { ...personalLearning[applicant.id], [pilotClass.id]: [] };
+    }
+    const candidateIds = new Set(pilotLearnerCandidates({ learnerDirectory }).map((person) => person.id));
+    const rawSeatRequests = Array.isArray(value.pilotSeatRequests)
+      ? value.pilotSeatRequests
+      : ["held", "waitlisted", "released"].includes(value.applicantSeat)
+        ? [{ learnerId: applicant.id, status: value.applicantSeat }]
+        : [];
+    const pilotSeatRequests: PilotSeatRequest[] = [];
+    for (const rawRequest of rawSeatRequests) {
+      if (!rawRequest || typeof rawRequest !== "object") continue;
+      const request = rawRequest as Partial<PilotSeatRequest>;
+      if (
+        typeof request.learnerId !== "string" ||
+        !candidateIds.has(request.learnerId) ||
+        !["held", "waitlisted", "released"].includes(request.status ?? "") ||
+        pilotRegistered({ personalLearning }, request.learnerId) ||
+        pilotSeatRequests.some((item) => item.learnerId === request.learnerId)
+      )
+        continue;
+      pilotSeatRequests.push({ learnerId: request.learnerId, status: request.status as PilotSeatRequest["status"] });
+    }
+    const people = enrolledPeople({ personalLearning, learnerDirectory });
+    // Pre-migration saves kept pilot attendance at the top level; carry it into the pilot Class records.
+    const legacyAttendance =
+      value.attendance && typeof value.attendance === "object" && !value.classInstruction?.[pilotClass.id]
+        ? restoreCells(
+            value.attendance,
+            attendanceCells(baseline),
+            people,
+            meetings,
+            (v) => v === "" || attendanceCodes.some((code) => code === v),
+          )
+        : null;
+    const scores = restoreCells(
+      value.scores,
+      baseline.scores,
+      people,
+      activities,
+      (v) => v === "" || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= 20),
+    );
+    const deploymentPlan = restoreLocalDeploymentPlan(
+      value.deploymentPlan,
+      people.length + pilotSeatRequests.filter((request) => request.status === "held").length,
     );
     for (const [id, status] of Object.entries(academicAdmissions)) {
       if (status === "approved" && !Object.hasOwn(ecosystem, id)) ecosystem[id] = [];
@@ -679,11 +709,7 @@ export function restoreState(raw: string | null): PilotState {
       ),
       assessment: restoreAssessment(value.assessment),
       dailyAttendance: restoreDailyAttendance(value.dailyAttendance),
-      applicantEnrolled: value.applicantEnrolled === true,
-      ...(!value.applicantEnrolled &&
-      (value.applicantSeat === "held" || value.applicantSeat === "waitlisted" || value.applicantSeat === "released")
-        ? { applicantSeat: value.applicantSeat as NonNullable<PilotState["applicantSeat"]> }
-        : {}),
+      pilotSeatRequests,
       replies: restorePilotMessages(value.replies),
       messageWorkspace: seedPilotDiscussions(
         restoreMessageWorkspace(value.messageWorkspace, restorePilotMessages(value.replies).length + 1),
@@ -766,8 +792,42 @@ export function pilotSessionCoverage(state: PilotState, sessionId: string) {
 
 export const applicant = { id: "applicant", label: "Morgan Chen", detail: "Adult learner" };
 
-export function enrolledPeople(state: Pick<PilotState, "applicantEnrolled">) {
-  return state.applicantEnrolled ? [...learners, applicant] : learners;
+export const pilotPersonalOffering = {
+  id: pilotClass.id,
+  title: pilotClass.title,
+  organization: "Community Learning Network",
+  site: "Community Learning Center",
+  delivery: pilotClass.delivery,
+  capacity: 24,
+  admission: "direct" as const,
+  description: pilotClass.description,
+  lessons: pilotLessons.map((lesson) => lesson.title),
+};
+
+/** People eligible for staff-assisted pilot placement; each placement is owner-scoped. */
+export function pilotLearnerCandidates(state: Pick<PilotState, "learnerDirectory">) {
+  return [
+    applicant,
+    ...state.learnerDirectory
+      .filter((learner) => learner.organizationId === "community")
+      .map((learner) => ({ id: learner.id, label: learner.name, detail: "Adult learner" })),
+  ];
+}
+
+export function pilotRegistered(state: Pick<PilotState, "personalLearning">, learnerId: string) {
+  return Object.hasOwn(state.personalLearning[learnerId] ?? {}, pilotClass.id);
+}
+
+export function pilotSeatStatus(state: Pick<PilotState, "pilotSeatRequests">, learnerId: string) {
+  return state.pilotSeatRequests.find((request) => request.learnerId === learnerId)?.status;
+}
+
+export function enrolledPeople(state: Pick<PilotState, "personalLearning" | "learnerDirectory">) {
+  const seededIds = new Set(learners.map((learner) => learner.id));
+  return [
+    ...learners,
+    ...pilotLearnerCandidates(state).filter((person) => !seededIds.has(person.id) && pilotRegistered(state, person.id)),
+  ];
 }
 
 function restoreProfile(value: unknown, fallback = initialProfessionalProfile): ProfileVersion {
@@ -834,8 +894,8 @@ export function websiteProgramProjection(state: PilotState) {
         state.deploymentPlan.capacity +
         " places"
       : pilotClass.description,
-    registrationOpen: site.registrationOpen && site.available > 0 && !state.applicantEnrolled,
-    registered: state.applicantEnrolled,
+    registrationOpen: site.registrationOpen && site.available > 0 && !pilotRegistered(state, applicant.id),
+    registered: pilotRegistered(state, applicant.id),
   };
   const independent = state.practice.offerings
     .filter((offering) => offering.site === "center" && offering.status === "published")
@@ -930,13 +990,16 @@ export function siteRecordPath(state: Pick<PilotState, "institutions">, id: stri
 export function siteProjection(state: PilotState) {
   const enrolled = enrolledPeople(state).length;
   const capacity = state.deploymentPlan?.capacity ?? 24;
+  const held = state.pilotSeatRequests.filter(
+    (request) => request.status === "held" && !pilotRegistered(state, request.learnerId),
+  ).length;
   return {
     organization: "Community Learning Network",
     site: state.launch.savedName || "Community Learning Center",
     capacity,
     enrolled,
-    held: Number(!state.applicantEnrolled && state.applicantSeat === "held"),
-    available: Math.max(0, capacity - enrolled - Number(!state.applicantEnrolled && state.applicantSeat === "held")),
+    held,
+    available: Math.max(0, capacity - enrolled - held),
     registrationOpen: state.launch.enrollment,
   };
 }

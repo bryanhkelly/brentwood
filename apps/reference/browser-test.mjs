@@ -2660,6 +2660,63 @@ try {
         await withdrawnSam.waitFor();
         await people.getByRole("row", { name: /Sam Ortiz.*Room facilitator.*Invitation sent/ }).waitFor();
 
+        // Fresh community learners enter the original pilot through the same operational placement ledger.
+        // Neither record requires an account; attendance and capacity derive from the resulting roster.
+        for (const [name, email] of [
+          ["Rosa Delgado", ""],
+          ["Theo Bennett", "theo.bennett@example.org"],
+        ]) {
+          await page.getByRole("button", { name: "Add learner", exact: true }).click();
+          const learner = page.getByRole("dialog", { name: "Add learner", exact: true });
+          await learner.getByRole("textbox", { name: "Full name" }).fill(name);
+          if (email) await learner.getByRole("textbox", { name: "Email address" }).fill(email);
+          await learner.getByRole("button", { name: "Add learner", exact: true }).click();
+          await people.getByRole("row", { name: new RegExp(name + ".*Learner") }).waitFor();
+        }
+        await page.reload();
+        await people.getByRole("row", { name: /Rosa Delgado.*Learner/ }).waitFor();
+        await people.getByRole("row", { name: /Theo Bennett.*Learner/ }).waitFor();
+        await page.goto(origin + "/#/classes/digital");
+        for (const name of ["Rosa Delgado", "Theo Bennett"]) {
+          await page.getByRole("button", { name: "Register learner", exact: true }).click();
+          const registration = page.getByRole("dialog", { name: "Register learner", exact: true });
+          await registration.getByLabel("Learner", { exact: true }).selectOption({ label: name });
+          await registration.getByRole("button", { name: "Confirm registration", exact: true }).click();
+        }
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        const pilotRoster = page.getByRole("table", { name: "Roster" });
+        await pilotRoster.getByText("Rosa Delgado", { exact: true }).waitFor();
+        await pilotRoster.getByText("Theo Bennett", { exact: true }).waitFor();
+        await page.reload();
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await pilotRoster.getByText("Rosa Delgado", { exact: true }).waitFor();
+        await pilotRoster.getByText("Theo Bennett", { exact: true }).waitFor();
+        await verifySurface("pilot-multi-learner-roster");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("pilot-multi-learner-roster-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(origin + "/#/teaching/classes/digital?mode=instructor&tab=attendance");
+        await page.getByRole("group", { name: "Rosa Delgado — Dec 7" }).getByRole("radio", { name: "Present" }).check();
+        await page.getByRole("group", { name: "Theo Bennett — Dec 7" }).getByRole("radio", { name: "Absent" }).check();
+        await page.getByRole("button", { name: "Save attendance", exact: true }).click();
+        await page.getByRole("tabpanel", { name: "Attendance" }).getByText("Attendance saved.").waitFor();
+        await page.reload();
+        await page.getByRole("tab", { name: "Attendance", exact: true }).click();
+        assert.equal(
+          await page
+            .getByRole("group", { name: "Rosa Delgado — Dec 7" })
+            .getByRole("radio", { name: "Present" })
+            .isChecked(),
+          true,
+        );
+        assert.equal(
+          await page
+            .getByRole("group", { name: "Theo Bennett — Dec 7" })
+            .getByRole("radio", { name: "Absent" })
+            .isChecked(),
+          true,
+        );
+
         // Journey 17: the organization administrator invites a scoped role, the person accepts it, and the
         // organization revokes it; the platform administrator disables and re-enables the global account.
         await page.goto(origin + "/#/platform/accounts");

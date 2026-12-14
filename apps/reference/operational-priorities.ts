@@ -1,5 +1,5 @@
 import { enrollmentPath, routes } from "./routes.ts";
-import { pilotSessionCoverage, siteProjection, type PilotState } from "./state.ts";
+import { applicant, pilotRegistered, pilotSessionCoverage, siteProjection, type PilotState } from "./state.ts";
 import { teachingWork } from "./teaching-state.ts";
 import type { Persona } from "./persona.ts";
 
@@ -24,7 +24,7 @@ export function operationalPriorities(state: PilotState, persona: Persona): Oper
   if (persona !== "registrar" && persona !== "siteHome") return [];
   const items: OperationalPriority[] = [];
   const site = siteProjection(state);
-  if (!state.applicantEnrolled) {
+  if (!pilotRegistered(state, applicant.id)) {
     items.push({
       id: "pilot-application",
       title: "Review pilot application",
