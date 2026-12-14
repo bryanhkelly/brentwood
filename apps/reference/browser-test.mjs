@@ -4587,13 +4587,29 @@ try {
           await page.getByRole("progressbar", { name: "Class progress" }).getAttribute("aria-valuenow"),
           "1",
         );
+        // A personal learner registers herself through the Class's public page, under the same rules.
+        await switchWorkspace(/Danielle Mitchell/);
+        await page.goto(origin + "/#/community/classes/network-local");
+        await page.getByRole("button", { name: "Confirm free registration", exact: true }).click();
+        await page.waitForURL("**/#/personal-learning/classes/network-local");
+        await page.reload();
+        await page
+          .getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 })
+          .waitFor();
         await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Local session attendance · Danielle Mitchell").waitFor();
         await page.getByRole("button", { name: "Close local registration", exact: true }).click();
         await page
-          .getByText("Registration is closed. Alex Morgan retains Class access and existing evidence.", {
+          .getByText("Registration is closed. Registered learners keep Class access and existing evidence.", {
             exact: true,
           })
           .waitFor();
+        // Closed registration refuses further self-registration.
+        await switchWorkspace(/Evelyn Brooks/);
+        await page.goto(origin + "/#/community/classes/network-local");
+        await page.getByText("Registration is closed. Existing registrations are not affected.").waitFor();
+        assert.equal(await page.getByRole("button", { name: "Confirm free registration", exact: true }).count(), 0);
+        await page.goto(origin + "/#/deployments/network-local");
         await page.reload();
         await page.getByRole("button", { name: "Open local registration", exact: true }).waitFor();
         await page.goto(origin + "/#/register/network-local");
@@ -4784,7 +4800,8 @@ try {
           await table.waitFor();
           for (const [label, value] of [
             ["Operational classes", "1"],
-            ["Class registrations", "2"],
+            // Alex Morgan, Sam Okoye (assisted) and Danielle Mitchell (self-registered).
+            ["Class registrations", "3"],
             ["Attended session records", "1"],
             ["Assessed learners", "1"],
             ["Assessment points (total)", "4"],

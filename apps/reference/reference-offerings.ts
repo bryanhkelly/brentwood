@@ -18,7 +18,9 @@ export function personalReferenceOfferings(state: PilotState) {
   const personalIds = new Set(personalLearningOfferings.map((offering) => offering.id));
   return referenceOfferings(state).filter(
     (offering) =>
-      offering.admission === "direct" && (personalIds.has(offering.id) || offering.id.startsWith("program-")),
+      offering.admission === "direct" &&
+      // Program Classes and the distributed Class accept personal learners under their own registration rules.
+      (personalIds.has(offering.id) || offering.id.startsWith("program-") || offering.id === "network-local"),
   );
 }
 

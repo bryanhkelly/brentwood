@@ -223,6 +223,7 @@ import { LearnerRecord } from "./learner-record";
 import {
   homeFor,
   isLearnerRecordId,
+  isStaffWorkspace,
   staffWorkspace,
   personas,
   readPersona,
@@ -2250,7 +2251,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "publicLearning") {
     const offering = publicLearningOffering(route.offeringId, demoOfferings);
-    const personal = ["adult", "olderAdult", "teaching"].includes(activeRole);
+    // Personal learning belongs to persona learners and created learners; created staff act only in their role.
+    const personal = ["adult", "olderAdult", "teaching"].includes(activeRole) && !isStaffWorkspace(dataKey);
     const registered = personal && Object.hasOwn(personalPlacements, route.offeringId);
     function registerPersonal(profile?: ParticipantProfile) {
       if (!offering) return;

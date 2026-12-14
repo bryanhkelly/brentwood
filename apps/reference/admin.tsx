@@ -836,7 +836,10 @@ export function AdminExperience({
   });
   const distribution = state.networkDistribution;
   const networkReady = networkDeliveryReady(distribution);
+  /** Alex Morgan's own registration (the seeded learner's registration journey). */
   const networkRegistered = Object.hasOwn(state.ecosystem, "network-local");
+  /** Every registration in the distributed Class: Alex Morgan, personal learners and learner records. */
+  const networkRegistrations = programRegistrationCount(state, "network-local");
   const networkVersion = state.curriculum.versions.find((version) => version.id === distribution.classVersion);
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
   /**
@@ -913,7 +916,7 @@ export function AdminExperience({
     deployment: "Local Congregation",
     delivery: "Facilitated",
     sessions: String(networkVersion?.items.length ?? 0),
-    capacity: Number(networkRegistered) + " / 24",
+    capacity: networkRegistrations + " / 24",
     status: networkReady ? active : { label: "Preparation required", tone: "attention" as const },
   };
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
@@ -2553,14 +2556,16 @@ export function AdminExperience({
                       registration or recording evidence.
                     </Notice>
                   )}
-                  {networkReady && !distribution.registrationOpen && !networkRegistered && (
-                    <Notice>Open registration before registering Alex Morgan or recording Class evidence.</Notice>
+                  {networkReady && !distribution.registrationOpen && !networkRegistrations && (
+                    <Notice>Open registration before registering learners or recording Class evidence.</Notice>
                   )}
-                  {networkReady && distribution.registrationOpen && !networkRegistered && (
-                    <Notice>Register Alex Morgan before recording Class evidence.</Notice>
+                  {networkReady && distribution.registrationOpen && !networkRegistrations && (
+                    <Notice>Register a learner before recording Class evidence.</Notice>
                   )}
-                  {networkReady && !distribution.registrationOpen && networkRegistered && (
-                    <Notice>Registration is closed. Alex Morgan retains Class access and existing evidence.</Notice>
+                  {networkReady && !distribution.registrationOpen && networkRegistrations > 0 && (
+                    <Notice>
+                      Registration is closed. Registered learners keep Class access and existing evidence.
+                    </Notice>
                   )}
                   {/* One row per registered learner; before registration, Alex Morgan's controls stay held. */}
                   {(evidenceContext.roster.length
@@ -2921,7 +2926,7 @@ export function AdminExperience({
                   {!networkReady && (
                     <Notice>Registration can open after the delivery site and facilitator are confirmed.</Notice>
                   )}
-                  {networkReady && !distribution.registrationOpen && !networkRegistered && (
+                  {networkReady && !distribution.registrationOpen && !networkRegistrations && (
                     <Notice>Registration is closed. Open it from the deployment.</Notice>
                   )}
                 </Stack>

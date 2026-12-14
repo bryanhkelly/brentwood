@@ -904,10 +904,10 @@ export function resolveRoute(path: string) {
   if (publicSite) return { kind: "publicLearningSite", id: publicSite[1]! } as const;
   const publicInstitution = /^\/community\/institutions\/([a-z0-9-]+)$/.exec(path);
   if (publicInstitution) return { kind: "publicInstitution", id: publicInstitution[1]! } as const;
-  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+|program-[1-9]\d*)$/.exec(path);
+  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+|program-[1-9]\d*|network-local)$/.exec(path);
   if (publicLearning) return { kind: "publicLearning", offeringId: publicLearning[1]! } as const;
   const personalClass =
-    /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety|program-[1-9]\d*)(?:\?(.*))?$/.exec(
+    /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety|program-[1-9]\d*|network-local)(?:\?(.*))?$/.exec(
       path,
     );
   if (personalClass)

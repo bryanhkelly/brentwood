@@ -3739,3 +3739,39 @@ test("past-due work is flagged without changing its lifecycle status", async () 
   assert.equal(assignmentPastDue(a2!, "alex", "2027-01-01"), false);
   assert.equal(assignmentPastDue({ ...a3!, state: "draft" }, "alex", "2027-01-01"), false);
 });
+
+test("personal learners can register themselves for the distributed Class under its own rules", async () => {
+  const { personalReferenceOfferings } = await import("./reference-offerings.ts");
+  const { enrollmentOperations } = await import("./enrollment-operations.ts");
+  const seed = initialState();
+  const curriculum = publishCurriculum(seed.curriculum);
+  const ready = {
+    ...seed,
+    curriculum,
+    networkDistribution: {
+      regionalVersion: 1,
+      localVersion: 1,
+      classVersion: 1,
+      siteReady: true,
+      facilitatorId: "jordan",
+      registrationOpen: true,
+    },
+  };
+  const register = (state: typeof ready) =>
+    executeCommand(
+      enrollmentOperations.registerDirect,
+      {},
+      { offeringId: "network-local" },
+      { offerings: personalReferenceOfferings(state) },
+    );
+  assert.ok(personalReferenceOfferings(ready).some((offering) => offering.id === "network-local"));
+  assert.equal(register(ready).status, "applied");
+  const closed = { ...ready, networkDistribution: { ...ready.networkDistribution, registrationOpen: false } };
+  const refused = register(closed);
+  assert.equal(refused.status === "rejected" && refused.error.message, "Registration is closed for this Class.");
+  assert.equal(
+    personalReferenceOfferings(seed).some((offering) => offering.id === "network-local"),
+    false,
+    "the Class is not offered before it is pinned and ready",
+  );
+});
