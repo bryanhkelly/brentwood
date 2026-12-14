@@ -56,6 +56,7 @@ import {
 } from "../../src/reference/fixtures/example-record-images";
 import {
   calendarRecordPath,
+  curriculumLibraryPath,
   curriculumPath,
   educatorClassPath,
   enrollmentPath,
@@ -1410,6 +1411,12 @@ export function AdminExperience({
                     <Button asChild variant="outline">
                       <Link href={"#" + organizationPath(created.id) + "/people"}>People directory</Link>
                     </Button>
+                    <Button asChild variant="outline">
+                      <Link href={"#" + curriculumLibraryPath(created.id)}>Curriculum library</Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href={"#" + routes.programs.path}>Programs</Link>
+                    </Button>
                   </Inline>
                 )
               }
@@ -2014,12 +2021,30 @@ export function AdminExperience({
         />
       );
     case "programs": {
-      const planned = state.programPlans.find((item) => item.id === selectedProgram);
+      // Programs belong to organizations; each actor sees the Programs of organizations it administers.
+      const visiblePlans = state.programPlans.filter((item) => authority.manages(item.organizationId));
+      const showPilot = authority.manages("community");
+      const planned =
+        visiblePlans.find((item) => item.id === selectedProgram) ?? (showPilot ? undefined : visiblePlans[0]);
+      if (!showPilot && !planned)
+        return (
+          <PageFrame width="dashboard">
+            <PageHeader
+              title="Programs"
+              actions={
+                registry.organizations.some((row) => authority.manages(row.id)) && (
+                  <Button onClick={() => go("/programs/create")}>Create program</Button>
+                )
+              }
+            />
+            <Notice>No Programs yet in the organizations you administer.</Notice>
+          </PageFrame>
+        );
       return (
         <ProgramAdministrationPage
           programs={[
-            { id: "digital", name: program },
-            ...state.programPlans.map((item) => ({ id: item.id, name: item.title })),
+            ...(showPilot ? [{ id: "digital", name: program }] : []),
+            ...visiblePlans.map((item) => ({ id: item.id, name: item.title })),
           ]}
           selectedProgramId={planned?.id ?? "digital"}
           onProgramChange={setSelectedProgram}
@@ -2038,6 +2063,13 @@ export function AdminExperience({
                             : "Published · registration closed"
                           : "Configured · registration closed"
                         : "Planning · not configured",
+                    },
+                    {
+                      label: "Organization",
+                      value:
+                        planned.organizationId === "community"
+                          ? organization
+                          : (findOrganization(registry, planned.organizationId)?.name ?? "Unknown organization"),
                     },
                     { label: "Experience", value: programProfiles[planned.profile].label },
                     { label: "Admission", value: planned.admission },
@@ -2238,7 +2270,13 @@ export function AdminExperience({
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={() => go(curriculumPath(planned.classRecord?.courseId ?? "digital"))}
+                    onClick={() =>
+                      go(
+                        planned.classRecord
+                          ? curriculumPath(planned.classRecord.courseId)
+                          : curriculumLibraryPath(planned.organizationId),
+                      )
+                    }
                   >
                     Open curriculum
                   </Button>

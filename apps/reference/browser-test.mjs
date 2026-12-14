@@ -393,8 +393,12 @@ try {
         await page.getByRole("button", { name: "Reopen site", exact: true }).waitFor();
 
         // Curriculum, Program and Class at the new site, led by the organization's own instructor.
-        await page.goto(origin + "/#/curriculum/digital");
-        await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
+        // Harbor owns its curriculum: it is authored in Harbor's own library.
+        await page.goto(origin + "/#/organizations/org-1");
+        await page.getByRole("link", { name: "Curriculum library", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/curriculum");
+        await page.getByText("No records yet", { exact: true }).waitFor();
+        assert.equal(await page.getByText("AI & Digital Skills").count(), 0, "the community course is not Harbor's");
         await page.getByRole("button", { name: "Create course", exact: true }).click();
         const createCourse = page.getByRole("dialog", { name: "Create course" });
         await createCourse.getByLabel(/Course code/).fill("FIN-110");
@@ -407,9 +411,13 @@ try {
         await page.getByRole("button", { name: "Approve saved draft" }).click();
         await page.getByRole("button", { name: "Publish saved curriculum" }).click();
         await page.getByText("Published version 1", { exact: true }).waitFor();
+        await page.goto(origin + "/#/curriculum");
+        await page.getByRole("table", { name: "Curriculum library" }).waitFor();
+        assert.equal(await page.getByText("Harbor Financial Basics").count(), 0, "community library lists its own");
         await page.goto(origin + "/#/programs");
         await page.getByRole("button", { name: "Create program", exact: true }).click();
         await page.getByLabel("Program name").fill("Harbor money matters");
+        await page.getByLabel("Organization", { exact: true }).selectOption({ label: "Harbor Learning Collective" });
         await page.getByLabel("Purpose and learning outcomes").fill("Plan and track a household budget.");
         await page.getByLabel("Intended audience").fill("Harbor adult learners");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -420,13 +428,26 @@ try {
         const programUrl = page.url();
         const programId = /program=(program-\d+)/.exec(programUrl)?.[1];
         assert.ok(programId, programUrl);
+        await page.getByText("Harbor Learning Collective", { exact: true }).first().waitFor();
         await page.getByRole("button", { name: "Set up program and class", exact: true }).click();
+        assert.deepEqual(
+          await page
+            .getByRole("combobox", { name: "Curriculum source", exact: true })
+            .locator("option")
+            .allTextContents(),
+          ["Harbor Financial Basics"],
+          "a Harbor Program uses Harbor's curriculum",
+        );
         await page
           .getByRole("combobox", { name: "Curriculum source", exact: true })
           .selectOption({ label: "Harbor Financial Basics" });
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("12");
         const hostSite = page.getByRole("combobox", { name: "Class site", exact: true });
+        assert.deepEqual(await hostSite.locator("option").allTextContents(), [
+          "Harbor Main Campus · Harbor Learning Collective",
+          "Harbor Waterfront Annex · Harbor Learning Collective",
+        ]);
         await hostSite.selectOption({ label: "Harbor Main Campus · Harbor Learning Collective" });
         // The instructor's access was deactivated above: the Class cannot be set up without an active Instructor.
         const lead = page.getByRole("combobox", { name: /Lead instructor/ });
@@ -593,6 +614,7 @@ try {
         await page.goto(origin + "/#/programs");
         await page.getByRole("button", { name: "Create program", exact: true }).click();
         await page.getByLabel("Program name").fill("Harbor money matters · Spring");
+        await page.getByLabel("Organization", { exact: true }).selectOption({ label: "Harbor Learning Collective" });
         await page.getByLabel("Purpose and learning outcomes").fill("Plan and track a household budget.");
         await page.getByLabel("Intended audience").fill("Harbor adult learners");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -710,6 +732,7 @@ try {
         await page.goto(origin + "/#/programs");
         await page.getByRole("button", { name: "Create program", exact: true }).click();
         await page.getByLabel("Program name").fill("Harbor money matters · Summer");
+        await page.getByLabel("Organization", { exact: true }).selectOption({ label: "Harbor Learning Collective" });
         await page.getByLabel("Purpose and learning outcomes").fill("Plan and track a household budget.");
         await page.getByLabel("Intended audience").fill("Harbor adult learners");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -971,6 +994,24 @@ try {
           "Harbor Main Campus",
           "Harbor Waterfront Annex",
         ]);
+        // Her organization's curriculum and Programs, and only those.
+        await page.goto(origin + "/#/organizations/org-1/curriculum");
+        await page.getByRole("table", { name: "Curriculum library" }).getByText("Harbor Financial Basics").waitFor();
+        await page.goto(origin + "/#/curriculum");
+        await page
+          .getByText("Lena Ortiz's active role grants do not include this workspace.", { exact: false })
+          .waitFor();
+        await page.goto(origin + "/#/curriculum/digital");
+        await page
+          .getByText("This curriculum belongs to an organization your active role grants do not administer.")
+          .waitFor();
+        await page.goto(origin + "/#/programs");
+        await page.getByText("Harbor Learning Collective", { exact: true }).first().waitFor();
+        const programChoices = await page.getByLabel("Program", { exact: true }).locator("option").allTextContents();
+        assert.ok(
+          programChoices.length >= 3 && programChoices.every((name) => name.startsWith("Harbor money matters")),
+          programChoices.join(),
+        );
         // Records outside the grant are read-only or withheld.
         await page.goto(origin + "/#/organizations/org-2");
         await page.getByRole("heading", { name: "Tidewater Learning Cooperative", level: 1 }).waitFor();

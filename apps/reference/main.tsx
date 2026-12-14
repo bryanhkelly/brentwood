@@ -109,6 +109,7 @@ import {
   enrollmentPath,
   learnerRecordPath,
   myLearningSectionPath,
+  curriculumLibraryPath,
   onboardingPaths,
   organizationPath,
   resolveRoute,
@@ -1149,6 +1150,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       ? [
           { ...routes.organization, path: organizationPath(actingLeaderOrganization) },
           { ...routes.people, path: organizationPath(actingLeaderOrganization) + "/people" },
+          { ...routes.curriculum, path: curriculumLibraryPath(actingLeaderOrganization) },
+          routes.programs,
           routes.organizations,
         ]
       : primaryNavigation(activeRole);
@@ -1693,6 +1696,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   });
   const askProps = {
     persona: activeRole,
+    curriculumOrganizationId: actingLeader ? actingLeaderOrganization : "community",
     state,
     values: accountValues,
     onSave: saveAccountValues,
@@ -1914,6 +1918,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     ].includes(route.kind) ||
     (route.kind === "site" && "recordId" in route && !!route.recordId && authority.managesSite(route.recordId)) ||
     (route.kind === "launch" && !!launchSite && authority.managesSite(launchSite.siteId)) ||
+    // Curriculum, Programs and Class setup are scoped by their own organization (CurriculumExperience,
+    // the Programs page and Class setup).
+    (route.kind === "curriculum" && "organizationId" in route && !!route.organizationId) ||
+    route.kind === "curriculumDetail" ||
+    route.kind === "programs" ||
+    (route.kind === "catalog" &&
+      route.setup &&
+      "programId" in route &&
+      state.programPlans.some((plan) => plan.id === route.programId && authority.manages(plan.organizationId))) ||
     (route.kind === "personRecord" &&
       state.staffInvitations.some((item) => item.id === route.personId && authority.managesSite(item.site)));
   if (!leaderRouteAllowed) {
@@ -3423,7 +3436,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "programs" && route.create) {
-    page = <ProgramCreateSetup state={state} update={update} go={navigate} />;
+    page = (
+      <ProgramCreateSetup
+        state={state}
+        update={update}
+        go={navigate}
+        organizations={state.institutions.organizations.filter(
+          (row) => row.status === "active" && authority.manages(row.id),
+        )}
+      />
+    );
   } else if (isAdmin) {
     page = (
       <AdminExperience
@@ -3558,6 +3580,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = route.setup ? (
       <ProgramClassSetup
         key={epoch}
+        manages={authority.manages}
         programId={"programId" in route ? route.programId : undefined}
         state={state}
         update={update}
@@ -3627,6 +3650,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={update}
         go={navigate}
         id={route.kind === "curriculumDetail" ? route.courseId : undefined}
+        organizationId={route.kind === "curriculum" && "organizationId" in route ? route.organizationId : undefined}
+        manages={authority.manages}
       />
     );
   } else if (route.kind === "purchase" || route.kind === "procurement") {

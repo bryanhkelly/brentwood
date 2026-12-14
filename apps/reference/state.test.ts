@@ -1002,6 +1002,7 @@ test("course creation isolates drafts and rejects duplicate course codes", async
     code: "WORK-101",
     title: "Workplace communication",
     subject: "Workforce",
+    organizationId: "community",
   })!;
   assert.equal(course.curriculum.published, null);
   assert.equal(
@@ -1009,6 +1010,12 @@ test("course creation isolates drafts and rejects duplicate course codes", async
     undefined,
   );
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, authoredCourses: [course] })).authoredCourses, [course]);
+  const orphan = { ...course, id: "course-2", code: "ORPHAN-1", organizationId: "org-9" };
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...seed, authoredCourses: [course, orphan] })).authoredCourses,
+    [course],
+    "a course whose organization no longer exists is dropped",
+  );
   assert.equal(seed.curriculum.published, null);
 });
 
@@ -1847,6 +1854,7 @@ test("a new course cannot be approved or published until every section has learn
     code: "WORK-101",
     title: "Workplace communication",
     subject: "Workforce",
+    organizationId: "community",
   })!;
   const empty = course.curriculum;
   assert.equal(
@@ -2956,6 +2964,7 @@ test("a Program Class can be hosted at the partner site and projects that site t
   const { restoreLocalDeploymentPlan } = await import("./deployment-state.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
+    organizationId: "community",
     title: "East Bay workshop",
     description: "Practice digital skills",
     audience: "Adults",
@@ -2990,13 +2999,14 @@ test("a Program Class can be hosted at the partner site and projects that site t
 
 test("Program Classes run at any active registry site with an active Instructor there", async () => {
   const { restoreProgramPlan } = await import("./program-plan-state.ts");
-  const { configureProgramClass, eligibleFaculty } = await import("./state.ts");
+  const { configureProgramClass, eligibleFaculty, organizationCourses } = await import("./state.ts");
   const { createOrganization, createSite, setSiteStatus } = await import("./institution-state.ts");
   const { inviteStaff, transitionStaff } = await import("./staff-state.ts");
   const { restoreLocalDeploymentPlan } = await import("./deployment-state.ts");
   const { referenceOfferings } = await import("./reference-offerings.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
+    organizationId: "org-1",
     title: "Harbor money matters",
     description: "Plan a budget",
     audience: "Adults",
@@ -3021,13 +3031,33 @@ test("Program Classes run at any active registry site with an active Instructor 
   const seed = { ...initialState(), institutions, staffInvitations };
   assert.deepEqual(eligibleFaculty(seed, "site-1"), [], "an invited instructor cannot lead yet");
   staffInvitations = transitionStaff(transitionStaff(staffInvitations, "staff-1", "accepted"), "staff-1", "active");
+  const { createAuthoredCourse } = await import("../../src/reference/fixtures/curriculum-state.ts");
+  const harborCourse = {
+    ...createAuthoredCourse([], {
+      code: "FIN-110",
+      title: "Harbor Financial Basics",
+      subject: "Financial literacy",
+      organizationId: "org-1",
+    })!,
+    curriculum: publishCurriculum(seed.curriculum),
+  };
   const ready = {
     ...seed,
     staffInvitations,
     curriculum: publishCurriculum(seed.curriculum),
+    authoredCourses: [harborCourse],
     programPlans: [plan],
   };
   assert.deepEqual(eligibleFaculty(ready, "site-1"), [{ id: "staff-1", name: "Priya Natarajan" }]);
+  assert.deepEqual(
+    organizationCourses(ready, "org-1").map((row) => row.id),
+    ["course-1"],
+  );
+  assert.deepEqual(
+    organizationCourses(ready, "community").map((row) => row.id),
+    ["digital"],
+    "each organization's library holds only its own courses",
+  );
   assert.deepEqual(
     eligibleFaculty(ready, "center").map((row) => row.id),
     ["teacher"],
@@ -3038,17 +3068,35 @@ test("Program Classes run at any active registry site with an active Instructor 
   assert.equal(restoreLocalDeploymentPlan({ ...deployment, site: "../x" }, 0), null);
   assert.equal(restoreLocalDeploymentPlan({ ...deployment, facultyId: "anyone" }, 0), null);
   assert.equal(
-    configureProgramClass(ready, plan.id, "digital", { ...deployment, facultyId: "teacher" }, schedule),
+    configureProgramClass(ready, plan.id, "course-1", { ...deployment, facultyId: "teacher" }, schedule),
     ready,
   );
-  assert.equal(configureProgramClass(ready, plan.id, "digital", { ...deployment, site: "site-9" }, schedule), ready);
-  const configured = configureProgramClass(ready, plan.id, "digital", deployment, schedule);
+  assert.equal(configureProgramClass(ready, plan.id, "course-1", { ...deployment, site: "site-9" }, schedule), ready);
+  // A Harbor Program uses Harbor's curriculum at a Harbor site, not the community's course or center.
+  assert.equal(configureProgramClass(ready, plan.id, "digital", deployment, schedule), ready);
+  assert.equal(
+    configureProgramClass(
+      ready,
+      plan.id,
+      "course-1",
+      { ...deployment, site: undefined, facultyId: "teacher" },
+      schedule,
+    ),
+    ready,
+  );
+  const configured = configureProgramClass(ready, plan.id, "course-1", deployment, schedule);
   assert.equal(configured.programPlans[0]?.classRecord?.deployment.facultyId, "staff-1");
   assert.deepEqual(restoreState(JSON.stringify(configured)).programPlans, configured.programPlans);
   const published = executeCommand(programOps.publish, configured, { programId: plan.id }, undefined).state;
   const offering = referenceOfferings(published).find((item) => item.id === plan.id);
   assert.equal(offering?.organization, "Harbor");
   assert.equal(offering?.site, "Harbor Main");
+  // Restore keeps owned records and drops a Program whose organization or curriculum owner does not match.
+  const foreign = { ...configured.programPlans[0]!, id: "program-2", organizationId: "community" };
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...configured, programPlans: [...configured.programPlans, foreign] })).programPlans,
+    configured.programPlans,
+  );
   // Lost instructor access or an archived site stops further operations on the Class.
   const lost = { ...published, staffInvitations: transitionStaff(published.staffInvitations, "staff-1", "inactive") };
   assert.equal(
@@ -3065,6 +3113,7 @@ test("program planning and class records validate, persist and remain separate f
   const { referenceOfferings } = await import("./reference-offerings.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
+    organizationId: "community",
     title: "Workshop",
     description: "Practice digital skills",
     audience: "Adults",

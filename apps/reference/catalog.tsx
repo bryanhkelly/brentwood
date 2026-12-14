@@ -4,6 +4,7 @@ import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-s
 import {
   enrolledPeople,
   instructorFor,
+  organizationCourses,
   restoreLocalDeploymentPlan,
   saveLocalDeploymentPlan,
   siteProjection,
@@ -36,10 +37,8 @@ export function CatalogExperience({
   const saved = !!candidate && JSON.stringify(candidate) === JSON.stringify(state.deploymentPlan);
   const preferredDelivery = state.launch.planning.site.delivery;
   const compatible = !preferredDelivery || preferredDelivery === "both" || preferredDelivery === delivery;
-  const courses = [
-    { id: "digital", title: "AI & Digital Skills", subject: "Digital literacy", curriculum: state.curriculum },
-    ...state.authoredCourses,
-  ];
+  // The community catalog offers the community's own curriculum.
+  const courses = organizationCourses(state, "community");
   const rows = courses
     .filter((course) => (course.title + " " + course.subject).toLowerCase().includes(query.toLowerCase()))
     .map((course) => ({

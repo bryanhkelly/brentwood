@@ -100,6 +100,8 @@ export const programProfiles = {
 export type ProgramProfile = keyof typeof programProfiles;
 export type ProgramPlan = {
   id: string;
+  /** The owning organization (registry id); its curriculum and sites serve the Program's Class. */
+  organizationId: string;
   title: string;
   description: string;
   profile: ProgramProfile;
@@ -115,6 +117,8 @@ export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCours
   if (
     typeof p.id !== "string" ||
     !/^program-[1-9]\d*$/.test(p.id) ||
+    typeof p.organizationId !== "string" ||
+    !/^(?:community|org-[1-9]\d*)$/.test(p.organizationId) ||
     typeof p.title !== "string" ||
     !p.title.trim() ||
     p.title.trim().length > 120 ||
@@ -134,6 +138,7 @@ export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCours
   const classRecord = restoreProgramClassRecord(p.classRecord, sources);
   return {
     id: p.id,
+    organizationId: p.organizationId,
     title: p.title.trim(),
     description: p.description.trim(),
     profile: p.profile,

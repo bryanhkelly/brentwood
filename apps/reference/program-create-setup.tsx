@@ -26,12 +26,18 @@ export function ProgramCreateSetup({
   state,
   update,
   go,
+  organizations,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  /** Active organizations the acting identity administers; the Program belongs to one of them. */
+  organizations: readonly { id: string; name: string }[];
 }) {
   const draft = state.workDrafts[key];
+  const organizationId = organizations.some((row) => row.id === draft?.organizationId)
+    ? draft!.organizationId!
+    : (organizations[0]?.id ?? "");
   const title = draft?.title ?? "";
   const description = draft?.description ?? "";
   const audience = draft?.audience ?? "";
@@ -77,6 +83,7 @@ export function ProgramCreateSetup({
   ]);
   const plan = restoreProgramPlan({
     id: nextProgramId(state.programPlans),
+    organizationId,
     title,
     description,
     audience,
@@ -89,6 +96,7 @@ export function ProgramCreateSetup({
     update({
       ...state,
       workDrafts: writeWorkDraft(state.workDrafts, key, {
+        organizationId,
         title,
         description,
         audience,
@@ -100,7 +108,7 @@ export function ProgramCreateSetup({
     });
   }
   function finish() {
-    if (!plan) return;
+    if (!plan || !organizations.some((row) => row.id === plan.organizationId)) return;
     update({
       ...state,
       programPlans: [...state.programPlans, plan],
@@ -124,6 +132,23 @@ export function ProgramCreateSetup({
           <PageSection title={labels[step]} gap="relaxed">
             {step === 0 && (
               <Stack>
+                {organizations.length === 0 && (
+                  <Notice tone="attention">
+                    Your active role grants do not administer an organization, so a Program cannot be created.
+                  </Notice>
+                )}
+                <Field
+                  label="Organization"
+                  description="The Program's Classes use this organization's curriculum and sites."
+                >
+                  <Select value={organizationId} onChange={(event) => save({ organizationId: event.target.value })}>
+                    {organizations.map((row) => (
+                      <option value={row.id} key={row.id}>
+                        {row.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
                 <Field label="Program name" required error={programCheck.error("program-title")}>
                   <Input
                     id="program-title"
@@ -189,6 +214,10 @@ export function ProgramCreateSetup({
               <Stack>
                 <RecordFacts
                   items={[
+                    {
+                      label: "Organization",
+                      value: organizations.find((row) => row.id === plan.organizationId)?.name ?? "",
+                    },
                     { label: "Program", value: plan.title },
                     { label: "Purpose", value: plan.description },
                     { label: "Audience", value: plan.audience },

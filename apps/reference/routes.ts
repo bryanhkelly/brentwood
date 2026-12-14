@@ -1089,6 +1089,8 @@ export function resolveRoute(path: string) {
   if (path === routes.services.path) return { kind: "services" } as const;
   if (path === routes.assistant.path) return { kind: "assistant" } as const;
   if (path === routes.curriculum.path) return { kind: "curriculum" } as const;
+  const organizationCurriculum = /^\/organizations\/(org-[1-9]\d*)\/curriculum$/.exec(path);
+  if (organizationCurriculum) return { kind: "curriculum", organizationId: organizationCurriculum[1]! } as const;
   const courseEditor = /^\/curriculum\/(digital|course-[1-9]\d*)$/.exec(path);
   if (courseEditor) return { kind: "curriculumDetail", courseId: courseEditor[1]! } as const;
   if (path === routes.connect.path) return { kind: "connect" } as const;
@@ -1224,6 +1226,11 @@ export const contextualCatalog = {
 
 export function campaignPath(id: number) {
   return routes.campaigns.path + "/" + id;
+}
+
+/** An organization's curriculum library. The community keeps its established path. */
+export function curriculumLibraryPath(organizationId: string) {
+  return organizationId === "community" ? routes.curriculum.path : organizationPath(organizationId) + "/curriculum";
 }
 
 export function curriculumPath(id: string) {

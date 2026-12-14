@@ -15,6 +15,7 @@ import {
 import {
   initialRegistry as initialInstitutions,
   restoreInstitutions,
+  seededOrganizationId,
   siteLocator,
   type InstitutionRegistry,
 } from "./institution-state.ts";
@@ -460,7 +461,10 @@ export function restoreState(raw: string | null): PilotState {
           )
         : null;
     const curriculum = restoreCurriculum(value.curriculum);
-    const authoredCourses = restoreAuthoredCourses(value.authoredCourses);
+    // Institutional courses and Programs belong to an organization in the registry; orphans are dropped.
+    const authoredCourses = restoreAuthoredCourses(value.authoredCourses).filter((course) =>
+      institutions.organizations.some((row) => row.id === course.organizationId),
+    );
     const programCourses = [{ id: "digital", curriculum }, ...authoredCourses];
     const validVersion = (id: unknown) => curriculum.versions.some((version) => version.id === id);
     const deploymentCurriculumVersion = validVersion(value.deploymentCurriculumVersion)
@@ -496,7 +500,9 @@ export function restoreState(raw: string | null): PilotState {
       value.networkDistribution,
       curriculum.versions.map((v) => v.id),
     );
-    const programPlans = restoreProgramPlans(value.programPlans, programCourses);
+    const programPlans = restoreProgramPlans(value.programPlans, programCourses).filter((plan) =>
+      programOwnershipValid(institutions, authoredCourses, plan),
+    );
     const launch = restoreLaunch(value.launch, website.published !== null);
     const availableOfferings = ecosystemOfferings(
       networkDistribution,
@@ -1278,6 +1284,48 @@ export function saveLocalDeploymentPlan(state: PilotState, draft: LocalDeploymen
   return { ...state, deploymentPlan: plan };
 }
 
+/** The organization that owns a course: the community for the national digital-skills course. */
+export function courseOrganization(courses: readonly AuthoredCourse[], courseId: string) {
+  return courseId === "digital" ? seededOrganizationId : courses.find((item) => item.id === courseId)?.organizationId;
+}
+
+/** Institutional courses offered to a Program or library of one organization. */
+export function organizationCourses(state: Pick<PilotState, "curriculum" | "authoredCourses">, organizationId: string) {
+  return [
+    ...(organizationId === seededOrganizationId
+      ? [
+          {
+            id: "digital",
+            code: "DIGITAL",
+            title: "AI & Digital Skills",
+            subject: "Digital literacy",
+            curriculum: state.curriculum,
+          },
+        ]
+      : []),
+    ...state.authoredCourses.filter((item) => item.organizationId === organizationId),
+  ];
+}
+
+/**
+ * A Program belongs to an existing organization, and its Class uses that organization's curriculum at one of
+ * that organization's sites.
+ */
+export function programOwnershipValid(
+  registry: InstitutionRegistry,
+  courses: readonly AuthoredCourse[],
+  plan: { organizationId: string; classRecord?: { courseId: string; deployment: { site?: string } } },
+) {
+  if (!registry.organizations.some((row) => row.id === plan.organizationId)) return false;
+  const record = plan.classRecord;
+  if (!record) return true;
+  return (
+    courseOrganization(courses, record.courseId) === plan.organizationId &&
+    registry.sites.find((row) => row.id === (record.deployment.site ?? "center"))?.organizationId ===
+      plan.organizationId
+  );
+}
+
 export function configureProgramClass(
   state: PilotState,
   programId: string,
@@ -1294,6 +1342,14 @@ export function configureProgramClass(
   const version = course?.curriculum.published;
   const existing = planned?.classRecord;
   if (!planned || !course || !plan || version === null || version === undefined) return state;
+  // The Class uses the Program organization's own curriculum at one of its own sites.
+  if (
+    !programOwnershipValid(state.institutions, state.authoredCourses, {
+      organizationId: planned.organizationId,
+      classRecord: { courseId, deployment: plan },
+    })
+  )
+    return state;
   if (existing?.courseId && existing.courseId !== courseId) return state;
   if (
     !course.curriculum.versions.some((item) => item.id === version) ||

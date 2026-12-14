@@ -34,13 +34,14 @@ import { createOrganization, createSite } from "./institution-state.ts";
 import { restoreProgramPlan } from "./program-plan-state.ts";
 import { inviteStaff, transitionStaff } from "./staff-state.ts";
 import { initialState, restoreState, type PilotState } from "./state.ts";
-import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
+import { createAuthoredCourse, publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
 import { visibleCredentialRecords } from "./record-access.ts";
 
 function harborClass(id: string, title: string): PilotState["programPlans"][number] {
   return {
     ...restoreProgramPlan({
       id,
+      organizationId: "org-1",
       title,
       description: "Plan a budget",
       audience: "Adults",
@@ -49,7 +50,7 @@ function harborClass(id: string, title: string): PilotState["programPlans"][numb
       notes: "",
     })!,
     classRecord: {
-      courseId: "digital",
+      courseId: "course-1",
       curriculumVersion: 1,
       classCurriculumVersion: 1,
       deployment: { delivery: "digital", capacity: 12, facultyId: "staff-1", notes: "", site: "site-1" },
@@ -77,9 +78,17 @@ function setup(): PilotState {
   );
   staffInvitations = transitionStaff(transitionStaff(staffInvitations, "staff-1", "accepted"), "staff-1", "active");
   const seed = initialState();
+  // Harbor's own published curriculum: a Harbor Program's Class cannot use another organization's course.
+  const harborCourse = createAuthoredCourse([], {
+    code: "FIN-110",
+    title: "Harbor Financial Basics",
+    subject: "Financial literacy",
+    organizationId: "org-1",
+  })!;
   return {
     ...seed,
     curriculum: publishCurriculum(seed.curriculum),
+    authoredCourses: [{ ...harborCourse, curriculum: publishCurriculum(seed.curriculum) }],
     institutions,
     staffInvitations,
     programPlans: [harborClass("program-1", "Money matters"), harborClass("program-2", "Money matters · Spring")],

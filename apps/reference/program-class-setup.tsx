@@ -23,6 +23,7 @@ import {
   eligibleFaculty,
   enrolledPeople,
   facultyName,
+  organizationCourses,
   siteLabel,
   restoreLocalDeploymentPlan,
   saveLocalDeploymentPlan,
@@ -43,21 +44,29 @@ export function ProgramClassSetup({
   state,
   update,
   go,
+  manages,
 }: {
   programId?: string;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  /** Whether the acting identity administers an organization; a Program's Class is set up by its own. */
+  manages: (organizationId: string) => boolean;
 }) {
   const planned = programId ? state.programPlans.find((item) => item.id === programId) : undefined;
   const existingRecord = planned?.classRecord;
   const key = planned ? "siteHome:program-setup:" + planned.id : pilotKey;
   const draft = state.workDrafts[key];
-  const courses = [
-    { id: "digital", title: "AI & Digital Skills", curriculum: state.curriculum },
-    ...state.authoredCourses,
-  ];
-  const courseId = planned ? (draft?.courseId ?? existingRecord?.courseId ?? "digital") : "digital";
+  // A Program's Class uses its own organization's curriculum at its own organization's sites.
+  const courses = planned
+    ? organizationCourses(state, planned.organizationId)
+    : [{ id: "digital", title: "AI & Digital Skills", curriculum: state.curriculum }];
+  const courseId = planned
+    ? (draft?.courseId ??
+      existingRecord?.courseId ??
+      courses.find((item) => item.curriculum.published !== null)?.id ??
+      "")
+    : "digital";
   const course = courses.find((item) => item.id === courseId);
   const curriculum = planned ? course?.curriculum : state.curriculum;
   const version = curriculum?.published ?? null;
@@ -79,11 +88,11 @@ export function ProgramClassSetup({
   const capacity =
     draft?.capacity ?? String(existingRecord?.deployment.capacity ?? state.deploymentPlan?.capacity ?? 24);
   const notes = draft?.notes ?? existingRecord?.deployment.notes ?? state.deploymentPlan?.notes ?? "";
-  const siteChoices = activeSites(state.institutions);
+  const siteChoices = activeSites(state.institutions, planned?.organizationId);
   const classSite = planned
     ? draft?.site && siteChoices.some((row) => row.id === draft.site)
       ? draft.site
-      : (existingRecord?.deployment.site ?? "center")
+      : (existingRecord?.deployment.site ?? siteChoices[0]?.id ?? "")
     : "center";
   const faculty = eligibleFaculty(state, classSite);
   const facultyId = faculty.some((row) => row.id === draft?.facultyId)
@@ -214,6 +223,16 @@ export function ProgramClassSetup({
     go(routes.deployment.path);
   }
   const versionLabel = (value: number | null) => (value === null ? "Not published" : "Version " + value);
+  if (planned && !manages(planned.organizationId)) {
+    return (
+      <PageFrame width="reading">
+        <PageHeader title="Program unavailable" subtitle="Program and class setup" />
+        <Notice tone="attention">
+          This Program belongs to an organization your active role grants do not administer.
+        </Notice>
+      </PageFrame>
+    );
+  }
   if (programId && !planned) {
     return (
       <PageFrame width="reading">

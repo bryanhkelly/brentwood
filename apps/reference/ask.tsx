@@ -61,6 +61,8 @@ type History = { active: string; threads: Thread[]; watch?: Watch; weekly?: { la
 type Destination = { path: string; label: string; detail?: string };
 type AskProps = {
   persona: Persona;
+  /** The organization that owns curriculum Ask creates for site administration. */
+  curriculumOrganizationId: string;
   state: PilotState;
   values: AccountValues;
   onSave: (values: AccountValues) => void;
@@ -466,6 +468,7 @@ export function ReferenceAsk(props: AskProps) {
           code: "AI-EVERYDAY-" + (owned.length + 1),
           title: courseTitle,
           subject: "Digital literacy",
+          ...(educator ? {} : { organizationId: props.curriculumOrganizationId }),
         });
         if (created) {
           const course = {
