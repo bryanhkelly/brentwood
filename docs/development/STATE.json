@@ -31,10 +31,7 @@
       "status": "in-progress",
       "owner": "card architecture",
       "title": "Cards and collection arrangements",
-      "dependsOn": [
-        "FOUNDATIONS",
-        "ACTIONS"
-      ],
+      "dependsOn": ["FOUNDATIONS", "ACTIONS"],
       "spec": "work/CARD-CLOSURE.md",
       "intake": "intake/card-closure/README.md",
       "note": "Candidate implementation present; independent review and integration acceptance remain.",
@@ -44,9 +41,7 @@
       "id": "PHYSICAL-LAYOUT",
       "status": "in-progress",
       "title": "Physical layout and responsive behavior",
-      "dependsOn": [
-        "FOUNDATIONS"
-      ],
+      "dependsOn": ["FOUNDATIONS"],
       "spec": "work/PHYSICAL-LAYOUT.md",
       "intake": "intake/physical-layout/README.md",
       "owner": "integration owner",
@@ -57,11 +52,7 @@
       "id": "HEADERS",
       "status": "queued",
       "title": "Page and entity/profile headers",
-      "dependsOn": [
-        "FOUNDATIONS",
-        "ACTIONS",
-        "PHYSICAL-LAYOUT"
-      ],
+      "dependsOn": ["FOUNDATIONS", "ACTIONS", "PHYSICAL-LAYOUT"],
       "spec": "work/HEADERS.md",
       "intake": "intake/headers/README.md",
       "note": "Canonical RecordHeader candidate and 18 entity-page browser journey documented; mobile product-bar issue and independent/owner review remain. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -72,12 +63,7 @@
       "status": "in-progress",
       "owner": "lead page architecture",
       "title": "Functional page patterns and sections",
-      "dependsOn": [
-        "PAGE-INVENTORY",
-        "PHYSICAL-LAYOUT",
-        "HEADERS",
-        "CARD-CLOSURE"
-      ],
+      "dependsOn": ["PAGE-INVENTORY", "PHYSICAL-LAYOUT", "HEADERS", "CARD-CLOSURE"],
       "spec": "work/PAGE-TEMPLATES.md",
       "intake": "intake/page-templates/README.md",
       "note": "Candidate implementation and migrations recorded; independent review remains.",
@@ -87,10 +73,7 @@
       "id": "LISTS-TABLES",
       "status": "in-progress",
       "title": "Lists, rows and tables",
-      "dependsOn": [
-        "FOUNDATIONS",
-        "ACTIONS"
-      ],
+      "dependsOn": ["FOUNDATIONS", "ACTIONS"],
       "spec": "work/LISTS-TABLES.md",
       "intake": "intake/lists-tables/README.md",
       "owner": "integration owner",
@@ -101,9 +84,7 @@
       "id": "ACTIONS",
       "status": "in-progress",
       "title": "Buttons, links, actions and menus",
-      "dependsOn": [
-        "FOUNDATIONS"
-      ],
+      "dependsOn": ["FOUNDATIONS"],
       "spec": "work/ACTIONS.md",
       "intake": "intake/actions/README.md",
       "owner": "integration owner",
@@ -114,10 +95,7 @@
       "id": "FORMS",
       "status": "queued",
       "title": "Forms, fields and validation",
-      "dependsOn": [
-        "FOUNDATIONS",
-        "ACTIONS"
-      ],
+      "dependsOn": ["FOUNDATIONS", "ACTIONS"],
       "spec": "work/FORMS.md",
       "intake": "intake/forms/README.md",
       "note": "Canonical form candidate and consumer migration documented; four shrink-only gaps and independent review remain. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -138,10 +116,7 @@
       "id": "NAVIGATION",
       "status": "queued",
       "title": "Navigation and contextual navigation",
-      "dependsOn": [
-        "ACTIONS",
-        "PHYSICAL-LAYOUT"
-      ],
+      "dependsOn": ["ACTIONS", "PHYSICAL-LAYOUT"],
       "spec": "work/NAVIGATION.md",
       "intake": "intake/navigation/README.md",
       "note": "Stronger audit exposes 38 routed NAVIGATION findings at the recorded revision; owner must reconcile current findings. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -151,10 +126,7 @@
       "id": "OVERLAYS",
       "status": "in-progress",
       "title": "Panels, drawers, dialogs and overlays",
-      "dependsOn": [
-        "PHYSICAL-LAYOUT",
-        "ACTIONS"
-      ],
+      "dependsOn": ["PHYSICAL-LAYOUT", "ACTIONS"],
       "spec": "work/OVERLAYS.md",
       "intake": "intake/overlays/README.md",
       "owner": "overlay architecture",
@@ -165,11 +137,7 @@
       "id": "SEARCH-FILTERS",
       "status": "queued",
       "title": "Search, filtering and saved views",
-      "dependsOn": [
-        "LISTS-TABLES",
-        "FORMS",
-        "OVERLAYS"
-      ],
+      "dependsOn": ["LISTS-TABLES", "FORMS", "OVERLAYS"],
       "spec": "work/SEARCH-FILTERS.md",
       "intake": "intake/search-filters/README.md",
       "note": "Discovery consumes shared filters; standalone SEARCH-FILTERS closure not established. Review current implementation before dispatch. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -179,9 +147,7 @@
       "id": "STATUS",
       "status": "queued",
       "title": "Status, progress and recognition",
-      "dependsOn": [
-        "FOUNDATIONS"
-      ],
+      "dependsOn": ["FOUNDATIONS"],
       "spec": "work/STATUS.md",
       "intake": "intake/status/README.md",
       "note": "Recorded corrective slice has 0 routed and 8 legitimate findings; three component-anatomy dispositions need independent review. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -191,10 +157,7 @@
       "id": "ASYNC-STATES",
       "status": "queued",
       "title": "Empty, loading and error states",
-      "dependsOn": [
-        "STATUS",
-        "ACTIONS"
-      ],
+      "dependsOn": ["STATUS", "ACTIONS"],
       "spec": "work/ASYNC-STATES.md",
       "intake": "intake/async-states/README.md",
       "note": "Canonical QueryViewState candidate and consumer migration recorded; independent review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -204,9 +167,7 @@
       "id": "MEDIA",
       "status": "queued",
       "title": "Media, artwork and content",
-      "dependsOn": [
-        "FOUNDATIONS"
-      ],
+      "dependsOn": ["FOUNDATIONS"],
       "spec": "work/MEDIA.md",
       "intake": "intake/media/README.md",
       "note": "Canonical image and timed playback candidate recorded; exact integrated review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -216,13 +177,7 @@
       "id": "COMMUNICATIONS",
       "status": "queued",
       "title": "Messaging, composition and discussions",
-      "dependsOn": [
-        "MEDIA",
-        "OVERLAYS",
-        "PHYSICAL-LAYOUT",
-        "FORMS",
-        "LISTS-TABLES"
-      ],
+      "dependsOn": ["MEDIA", "OVERLAYS", "PHYSICAL-LAYOUT", "FORMS", "LISTS-TABLES"],
       "spec": "work/COMMUNICATIONS.md",
       "intake": "intake/communications/README.md",
       "note": "Canonical rich composition candidate recorded; owner visual approval and independent acceptance remain. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -232,12 +187,7 @@
       "id": "DISCOVERY",
       "status": "queued",
       "title": "Discovery and editorial experiences",
-      "dependsOn": [
-        "CARD-CLOSURE",
-        "PAGE-TEMPLATES",
-        "SEARCH-FILTERS",
-        "MEDIA"
-      ],
+      "dependsOn": ["CARD-CLOSURE", "PAGE-TEMPLATES", "SEARCH-FILTERS", "MEDIA"],
       "spec": "work/DISCOVERY.md",
       "intake": "intake/discovery/README.md",
       "note": "Canonical DiscoveryCollection and EditorialFeature candidate; corrective routed audit recorded on December 12; review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -247,10 +197,7 @@
       "id": "QUESTIONNAIRE",
       "status": "queued",
       "title": "Questionnaires, surveys and assessments",
-      "dependsOn": [
-        "FORMS",
-        "PAGE-TEMPLATES"
-      ],
+      "dependsOn": ["FORMS", "PAGE-TEMPLATES"],
       "spec": "work/QUESTIONNAIRE.md",
       "intake": "intake/questionnaire/README.md",
       "note": "Canonical response, delivery, authoring and timed checkpoint candidate; review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
@@ -260,16 +207,10 @@
       "id": "CALENDAR",
       "status": "queued",
       "title": "Calendar and scheduling",
-      "dependsOn": [
-        "PHYSICAL-LAYOUT",
-        "HEADERS",
-        "ACTIONS"
-      ],
+      "dependsOn": ["PHYSICAL-LAYOUT", "HEADERS", "ACTIONS"],
       "spec": "work/CALENDAR.md",
       "intake": "intake/calendar/README.md",
-      "pullRequests": [
-        44
-      ],
+      "pullRequests": [44],
       "note": "PR 44 implementation recovered at f7812a2b; agenda candidate and removal ledger recorded; review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
       "evidence": "log/2026-12/2026-12-11-calendar-agenda-consolidation.md"
     },
@@ -277,16 +218,10 @@
       "id": "INTELLIGENCE",
       "status": "queued",
       "title": "Intelligence and reporting",
-      "dependsOn": [
-        "CARD-CLOSURE",
-        "HEADERS",
-        "PAGE-TEMPLATES"
-      ],
+      "dependsOn": ["CARD-CLOSURE", "HEADERS", "PAGE-TEMPLATES"],
       "spec": "work/INTELLIGENCE.md",
       "intake": "intake/intelligence/README.md",
-      "pullRequests": [
-        41
-      ],
+      "pullRequests": [41],
       "note": "Analytics implementation and historic owner acceptance exist; subsequent exact-revision technical and dark chart review remain. Confirm PR 41 disposition and current owner. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
       "evidence": "log/2026-12/2026-12-07-intelligence-acceptance.md"
     },
@@ -294,9 +229,7 @@
       "id": "COPY",
       "status": "queued",
       "title": "Copy, terminology and information architecture",
-      "dependsOn": [
-        "HEADERS"
-      ],
+      "dependsOn": ["HEADERS"],
       "spec": "work/COPY.md",
       "intake": "intake/copy/README.md",
       "note": "Header terminology corrective work exists; standalone COPY closure not established. Review current consumers before dispatch. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
