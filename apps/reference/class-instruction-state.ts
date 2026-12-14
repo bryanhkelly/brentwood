@@ -29,7 +29,34 @@ export type ClassInstruction = {
   assessment?: ClassAssessment;
   /** learnerId → points */
   scores?: Record<string, number>;
+  /**
+   * Every completion decision, oldest first. Reopening a confirmed completion revokes its certificate, so it
+   * records who reopened it and why; the revoked certificate stays visible with that reason.
+   */
+  completionHistory?: CompletionEvent[];
 };
+export type CompletionEvent =
+  | { learnerId: string; action: "confirmed"; actorId: string; at: string }
+  | { learnerId: string; action: "reopened"; actorId: string; at: string; reason: string };
+
+/** A UTC ISO instant, as recorded for completion decisions. */
+function validInstant(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value) &&
+    Number.isFinite(Date.parse(value))
+  );
+}
+
+/** Field error for the reason a confirmed completion is reopened; empty when valid. */
+export function completionReopenError(reason: string) {
+  const text = reason.trim();
+  return !text
+    ? "Enter why the completion is being reopened."
+    : text.length > 500
+      ? "Use 500 characters or fewer."
+      : "";
+}
 export type ClassAssessment = { title: string; maxPoints: number; passing: number };
 
 function validAssessment(value: unknown): ClassAssessment | null {
@@ -416,25 +443,48 @@ export function recordClassScore(
   return { ...state, classInstruction: { ...state.classInstruction, [classId]: { ...current, scores } } };
 }
 
+/**
+ * Confirms a learner's completion, or reopens a confirmed one with a reason (`reason`), which revokes the
+ * certificate. Both are appended to the Class's completion history. Invalid commands change nothing.
+ */
 export function setClassCompletion(
   state: PilotState,
   classId: string,
   learnerId: string,
   confirmed: boolean,
   actorId: string,
+  decision: { at: string; reason?: string },
 ): PilotState {
+  const reason = decision.reason ?? "";
   // The pilot Class keeps its own completion review and credential issuance.
   if (!programClass(state, classId) || !canInstruct(state, classId, actorId)) return state;
   const current = instructionFor(state, classId);
   if (Boolean(current.completions[learnerId]) === confirmed) return state;
   if (confirmed && !completionEligible(state, classId, learnerId)) return state;
+  if (!validInstant(decision.at) || (!confirmed && completionReopenError(reason))) return state;
   const completions = { ...current.completions };
   if (confirmed) completions[learnerId] = "confirmed";
   else delete completions[learnerId];
+  const at = decision.at;
+  const event: CompletionEvent = confirmed
+    ? { learnerId, action: "confirmed", actorId, at }
+    : { learnerId, action: "reopened", actorId, at, reason: reason.trim() };
   return {
     ...state,
-    classInstruction: { ...state.classInstruction, [classId]: { ...current, completions } },
+    classInstruction: {
+      ...state.classInstruction,
+      [classId]: { ...current, completions, completionHistory: [...(current.completionHistory ?? []), event] },
+    },
   };
+}
+
+/** One learner's completion decisions in a Class, oldest first. */
+export function learnerCompletionHistory(
+  state: Pick<PilotState, "classInstruction">,
+  classId: string,
+  learnerId: string,
+) {
+  return (instructionFor(state, classId).completionHistory ?? []).filter((row) => row.learnerId === learnerId);
 }
 
 /**
@@ -444,7 +494,12 @@ export function setClassCompletion(
 export function classCompletionCredentials(state: PilotState, learnerId: string) {
   const locate = siteLocator(state.institutions, state.launch.savedName || "Community Learning Center");
   return state.programPlans.flatMap((plan) => {
-    if (!plan.classRecord || state.classInstruction[plan.id]?.completions[learnerId] !== "confirmed") return [];
+    if (!plan.classRecord) return [];
+    const confirmed = state.classInstruction[plan.id]?.completions[learnerId] === "confirmed";
+    // A certificate that was issued and then reopened stays on the record as revoked, with its reason.
+    const last = learnerCompletionHistory(state, plan.id, learnerId).at(-1);
+    const revoked = !confirmed && last?.action === "reopened" ? last : undefined;
+    if (!confirmed && !revoked) return [];
     const issuer = locate(plan.classRecord.deployment.site).organization;
     return [
       {
@@ -453,7 +508,7 @@ export function classCompletionCredentials(state: PilotState, learnerId: string)
         kind: "completion_certificate" as const,
         motif: "learning" as const,
         title: plan.title + " · Certificate of completion",
-        detail: "Noncredit certificate",
+        detail: revoked ? "Revoked: " + revoked.reason : "Noncredit certificate",
         issuer,
         period: plan.classRecord.schedule
           ? new Date(plan.classRecord.schedule.date + "T12:00:00Z").toLocaleDateString("en-US", {
@@ -462,7 +517,9 @@ export function classCompletionCredentials(state: PilotState, learnerId: string)
               timeZone: "UTC",
             })
           : "",
-        status: { label: "Confirmed", tone: "success" as const },
+        status: revoked
+          ? { label: "Revoked", tone: "attention" as const }
+          : { label: "Confirmed", tone: "success" as const },
       },
     ];
   });
@@ -709,6 +766,28 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
     for (const [learnerId, status] of Object.entries(value.completions ?? {})) {
       if (status === "confirmed" && completionEligible(probe, classId, learnerId)) next.completions[learnerId] = status;
     }
+    // History alternates confirmed → reopened per existing learner, by an instructor id, and must end in the
+    // learner's restored completion status; a learner whose history does not is dropped from it.
+    const history = (Array.isArray(value.completionHistory) ? value.completionHistory : []).flatMap(
+      (row): CompletionEvent[] => {
+        if (!row || typeof row.learnerId !== "string" || !isLearner(state, row.learnerId)) return [];
+        if (!/^(teacher|staff-[1-9]\d*)$/.test(String(row.actorId)) || !validInstant(row.at)) return [];
+        const base = { learnerId: row.learnerId, actorId: String(row.actorId), at: row.at };
+        if (row.action === "confirmed") return [{ ...base, action: "confirmed" }];
+        if (row.action === "reopened" && typeof row.reason === "string" && !completionReopenError(row.reason))
+          return [{ ...base, action: "reopened", reason: row.reason.trim() }];
+        return [];
+      },
+    );
+    const consistent = new Set(
+      [...new Set(history.map((row) => row.learnerId))].filter((learnerId) => {
+        const events = history.filter((row) => row.learnerId === learnerId);
+        const alternates = events.every((row, index) => row.action === (index % 2 ? "reopened" : "confirmed"));
+        return alternates && (events.at(-1)?.action === "confirmed") === Boolean(next.completions[learnerId]);
+      }),
+    );
+    const completionHistory = history.filter((row) => consistent.has(row.learnerId));
+    if (completionHistory.length) next.completionHistory = completionHistory;
     if (
       Object.keys(attendance).length ||
       Object.keys(next.completions).length ||
@@ -716,7 +795,8 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       waitlist.length ||
       seatOffers.length ||
       instructorChanges.length ||
-      next.assessment
+      next.assessment ||
+      next.completionHistory
     )
       restored[classId] = next;
   }

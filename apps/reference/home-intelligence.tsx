@@ -1,5 +1,5 @@
 import { distributedEvidence } from "./class-instruction-state.ts";
-import { visibleCredentialRecords } from "./record-access";
+import { credentialInForce, visibleCredentialRecords } from "./record-access";
 import { useState } from "react";
 import {
   DashboardLayout,
@@ -141,7 +141,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
           m(
             "credentials",
             "Credentials earned",
-            visibleCredentialRecords(state, workspace).length,
+            visibleCredentialRecords(state, workspace).filter(credentialInForce).length,
             "Issued credentials, distinct from activity completion.",
             routes.learning.path,
           ),

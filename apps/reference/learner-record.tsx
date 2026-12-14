@@ -18,7 +18,7 @@ import {
   type LearnerAccount,
   type LearnerAccountDraft,
 } from "./learner-account-state";
-import { visibleCredentialRecords } from "./record-access";
+import { credentialInForce, visibleCredentialRecords } from "./record-access";
 import { siteLabel, type PilotState } from "./state";
 
 /** A learner record created in the application: its Classes and certificates, correctable by site staff. */
@@ -81,7 +81,11 @@ export function LearnerRecord({
                     { label: "Classes", value: String(classes.length) },
                     {
                       label: "Certificates",
-                      value: certificates.map((row) => row.title).join("; ") || "None yet",
+                      // Revoked certificates stay on the record with their reason.
+                      value:
+                        certificates
+                          .map((row) => (credentialInForce(row) ? row.title : row.title + " · " + row.detail))
+                          .join("; ") || "None yet",
                     },
                   ],
                 },

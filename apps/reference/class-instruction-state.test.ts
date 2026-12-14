@@ -27,6 +27,7 @@ import {
   completionEligible,
   learnerCompletion,
   recordClassAttendance,
+  learnerCompletionHistory,
   restoreClassInstruction,
   setClassCompletion,
 } from "./class-instruction-state.ts";
@@ -35,7 +36,9 @@ import { restoreProgramPlan } from "./program-plan-state.ts";
 import { inviteStaff, transitionStaff } from "./staff-state.ts";
 import { initialState, restoreState, type PilotState } from "./state.ts";
 import { createAuthoredCourse, publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
-import { visibleCredentialRecords } from "./record-access.ts";
+import { credentialInForce, visibleCredentialRecords } from "./record-access.ts";
+
+const at = "2026-12-14T18:00:00.000Z";
 
 function harborClass(id: string, title: string): PilotState["programPlans"][number] {
   return {
@@ -127,17 +130,20 @@ test("only the active lead instructor records evidence for rostered learners", (
 
 test("completion follows attendance and persists; recorded completion blocks clearing attendance", () => {
   const state = setup();
-  assert.equal(setClassCompletion(state, "program-1", "adult", true, "staff-1"), state, "no attendance yet");
+  assert.equal(setClassCompletion(state, "program-1", "adult", true, "staff-1", { at }), state, "no attendance yet");
   const absent = recordClassAttendance(state, "program-1", "session-1", "adult", "absent", "staff-1");
-  assert.equal(setClassCompletion(absent, "program-1", "adult", true, "staff-1"), absent);
+  assert.equal(setClassCompletion(absent, "program-1", "adult", true, "staff-1", { at }), absent);
   const late = recordClassAttendance(absent, "program-1", "session-1", "adult", "late", "staff-1");
-  const complete = setClassCompletion(late, "program-1", "adult", true, "staff-1");
+  const complete = setClassCompletion(late, "program-1", "adult", true, "staff-1", { at });
   assert.equal(learnerCompletion(complete, "program-1", "adult"), true);
   assert.equal(learnerCompletion(complete, "program-1", "olderAdult"), false);
   assert.equal(recordClassAttendance(complete, "program-1", "session-1", "adult", null, "staff-1"), complete);
   const restored = restoreState(JSON.stringify(complete));
   assert.deepEqual(restored.classInstruction, complete.classInstruction);
-  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1");
+  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1", {
+    at,
+    reason: "Attendance was recorded in error.",
+  });
   assert.equal(learnerCompletion(reopened, "program-1", "adult"), false);
   assert.deepEqual(
     restoreClassInstruction(
@@ -166,7 +172,7 @@ test("credentials and site evidence derive from the same Class records", () => {
     "absent",
     "staff-1",
   );
-  const complete = setClassCompletion(attended, "program-1", "adult", true, "staff-1");
+  const complete = setClassCompletion(attended, "program-1", "adult", true, "staff-1", { at });
   assert.deepEqual(classEvidenceFacts(complete, harbor).slice(2), [
     { label: "Session attendance", value: "1 of 2 recorded attended" },
     { label: "Completions", value: "1" },
@@ -181,11 +187,65 @@ test("credentials and site evidence derive from the same Class records", () => {
   assert.equal(credential?.issuer, "Harbor");
   assert.deepEqual(classCompletionCredentials(complete, "olderAdult"), []);
   assert.ok(visibleCredentialRecords(complete, "adult").some((row) => row.id === "class-completion-program-1"));
-  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1");
+  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1", {
+    at,
+    reason: "Attendance was recorded in error.",
+  });
+  const revoked = visibleCredentialRecords(reopened, "adult").find((row) => row.id === "class-completion-program-1");
+  assert.deepEqual(
+    [revoked?.status.label, revoked?.detail],
+    ["Revoked", "Revoked: Attendance was recorded in error."],
+    "reopening revokes the certificate, which stays on the record with its reason",
+  );
+  assert.equal(credentialInForce(revoked!), false);
+  assert.equal(classEvidenceFacts(reopened, harbor).at(-1)?.value, "0", "a revoked completion is not counted");
+});
+
+test("completion decisions keep an ordered history; reopening needs a reason and a valid time", () => {
+  const state = setup();
+  const attended = recordClassAttendance(state, "program-1", "session-1", "adult", "present", "staff-1");
+  assert.equal(setClassCompletion(attended, "program-1", "adult", true, "staff-1", { at: "yesterday" }), attended);
+  const complete = setClassCompletion(attended, "program-1", "adult", true, "staff-1", { at });
+  assert.equal(setClassCompletion(complete, "program-1", "adult", false, "staff-1", { at }), complete, "no reason");
+  assert.equal(setClassCompletion(complete, "program-1", "adult", false, "staff-1", { at, reason: "   " }), complete);
+  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1", {
+    at: "2026-12-15T09:30:00.000Z",
+    reason: " Wrong learner marked present. ",
+  });
+  const again = setClassCompletion(reopened, "program-1", "adult", true, "staff-1", { at: "2026-12-16T10:00:00.000Z" });
+  assert.deepEqual(learnerCompletionHistory(again, "program-1", "adult"), [
+    { learnerId: "adult", action: "confirmed", actorId: "staff-1", at },
+    {
+      learnerId: "adult",
+      action: "reopened",
+      actorId: "staff-1",
+      at: "2026-12-15T09:30:00.000Z",
+      reason: "Wrong learner marked present.",
+    },
+    { learnerId: "adult", action: "confirmed", actorId: "staff-1", at: "2026-12-16T10:00:00.000Z" },
+  ]);
   assert.equal(
-    visibleCredentialRecords(reopened, "adult").some((row) => row.id === "class-completion-program-1"),
-    false,
-    "reopening the completion withdraws the credential",
+    visibleCredentialRecords(again, "adult").find((row) => row.id === "class-completion-program-1")?.status.label,
+    "Confirmed",
+    "confirming again reissues the certificate",
+  );
+  assert.deepEqual(learnerCompletionHistory(again, "program-2", "adult"), [], "other Classes are unaffected");
+  assert.deepEqual(learnerCompletionHistory(again, "program-1", "olderAdult"), [], "other learners are unaffected");
+  // History persists; a learner whose history disagrees with their completion, or malformed rows, are dropped.
+  const restored = restoreState(JSON.stringify(again));
+  assert.deepEqual(
+    restored.classInstruction["program-1"]?.completionHistory,
+    again.classInstruction["program-1"]?.completionHistory,
+  );
+  const tampered = JSON.parse(JSON.stringify(again));
+  tampered.classInstruction["program-1"].completionHistory.push(
+    { learnerId: "olderAdult", action: "confirmed", actorId: "staff-1", at },
+    { learnerId: "adult", action: "confirmed", actorId: "intruder", at },
+    { learnerId: "ghost", action: "confirmed", actorId: "staff-1", at },
+  );
+  assert.deepEqual(
+    restoreState(JSON.stringify(tampered)).classInstruction["program-1"]?.completionHistory,
+    again.classInstruction["program-1"]?.completionHistory,
   );
 });
 
@@ -213,7 +273,7 @@ test("instructors add and cancel sessions; completion requires every remaining s
   assert.equal(completionEligible(first, "program-1", "adult"), false, "second session still required");
   const both = recordClassAttendance(first, "program-1", "session-2", "adult", "late", "staff-1");
   assert.equal(cancelClassSession(both, "program-1", "session-2", "staff-1"), both, "attendance recorded");
-  const complete = setClassCompletion(both, "program-1", "adult", true, "staff-1");
+  const complete = setClassCompletion(both, "program-1", "adult", true, "staff-1", { at });
   assert.equal(
     scheduleChangeBlocked(complete, "program-1"),
     "Reopen confirmed completions before changing the schedule.",
@@ -362,7 +422,7 @@ test("an assessment adds a passing score to completion and locks once completion
   assert.equal(completionEligible(scored, "program-1", "olderAdult"), false);
   assert.equal(defineClassAssessment(scored, "program-1", { ...quiz, maxPoints: 5, passing: 3 }, "staff-1"), scored);
   assert.equal(scored.classInstruction["program-2"], undefined, "the other cohort has no assessment");
-  const complete = setClassCompletion(scored, "program-1", "adult", true, "staff-1");
+  const complete = setClassCompletion(scored, "program-1", "adult", true, "staff-1", { at });
   assert.equal(recordClassScore(complete, "program-1", "adult", 9, "staff-1"), complete, "completed learner locked");
   assert.equal(
     assessmentChangeBlocked(complete, "program-1"),
@@ -417,7 +477,7 @@ test("the pilot Class keeps session attendance in its Class records and migrates
   assert.equal(attendanceCells(recorded)["alex:m3"], "late");
   assert.deepEqual(restoreState(JSON.stringify(recorded)).classInstruction.digital, recorded.classInstruction.digital);
   assert.equal(
-    setClassCompletion(recorded, "digital", "alex", true, "teacher"),
+    setClassCompletion(recorded, "digital", "alex", true, "teacher", { at }),
     recorded,
     "pilot completion is separate",
   );
@@ -467,7 +527,7 @@ test("site staff register a created learner who then attends, completes and is r
     "This Class is full. Join the waitlist to be offered a seat.",
   );
   const attended = recordClassAttendance(registered.state, "program-1", "session-1", "learner-1", "present", "staff-1");
-  const complete = setClassCompletion(attended, "program-1", "learner-1", true, "staff-1");
+  const complete = setClassCompletion(attended, "program-1", "learner-1", true, "staff-1", { at });
   assert.equal(learnerCompletion(complete, "program-1", "learner-1"), true);
   assert.equal(
     classCompletionCredentials(complete, "learner-1")[0]?.title,

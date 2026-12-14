@@ -1,4 +1,4 @@
-import { visibleCredentialRecords } from "./record-access";
+import { credentialInForce, visibleCredentialRecords } from "./record-access";
 import {
   personalLearningOfferings,
   personalLearningRecommendations,
@@ -236,7 +236,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
   ) {
     const placements = state.personalLearning[persona] ?? {};
     const records = personalLearningOfferings.filter((offering) => Object.hasOwn(placements, offering.id));
-    const credentials = visibleCredentialRecords(state, persona);
+    const credentials = visibleCredentialRecords(state, persona).filter(credentialInForce);
     const evidence = records.map(
       (offering) =>
         offering.title +

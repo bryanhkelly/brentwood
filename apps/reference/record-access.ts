@@ -33,6 +33,11 @@ export function visibleCredentialRecords(state: PilotState, persona: Persona | s
   return rows.map((row) => ({ ...row, openAllowed: true }));
 }
 
+/** Whether a credential record is in force: revoked certificates stay on the record but are not held. */
+export function credentialInForce(row: { status: { label: string } }) {
+  return row.status.label !== "Revoked";
+}
+
 /** Pilot conversations belong to the pilot learner and instructor only. */
 export function pilotMessageActor(persona: Persona): "learner" | "instructor" | undefined {
   return persona === "dashboard" ? "learner" : persona === "teaching" ? "instructor" : undefined;

@@ -948,6 +948,39 @@ try {
         await springRoster.getByRole("button", { name: "Actions for Rosa Alvarez", exact: true }).click();
         await page.getByRole("menuitem", { name: "Confirm completion" }).click();
         await springRoster.getByRole("row", { name: /Rosa Alvarez.*Completed/ }).waitFor();
+        // Reopening revokes the certificate with a reason; the decision stays in the Class's history and on her record.
+        await springRoster.getByRole("button", { name: "Actions for Rosa Alvarez", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Reopen completion" }).click();
+        const reopenDialog = page.getByRole("dialog", { name: "Reopen completion" });
+        await reopenDialog.getByRole("button", { name: "Reopen completion", exact: true }).click();
+        await reopenDialog.getByText("Enter why the completion is being reopened.", { exact: true }).first().waitFor();
+        await reopenDialog.getByLabel("Reason").fill("Second session attendance belongs to another learner.");
+        await reopenDialog.getByRole("button", { name: "Reopen completion", exact: true }).click();
+        await springRoster.getByRole("row", { name: /Rosa Alvarez.*Enrolled/ }).waitFor();
+        const springClass = page.url();
+        await springRoster.getByRole("link", { name: "Rosa Alvarez", exact: true }).click();
+        await page.getByRole("heading", { name: "Rosa Alvarez", level: 1 }).waitFor();
+        await page.reload();
+        await page
+          .getByText("Revoked: Second session attendance belongs to another learner.", { exact: false })
+          .waitFor();
+        await page.goto(springClass);
+        await page.getByRole("tab", { name: "Completion history", exact: true }).click();
+        const history = page.getByRole("list", { name: "Completion history" });
+        await history.getByText("Completion reopened", { exact: true }).waitFor();
+        await history
+          .getByText(/Certificate revoked: Second session attendance belongs to another learner\./)
+          .waitFor();
+        // Rosa's and Danielle's confirmations.
+        assert.equal(await history.getByText("Completion confirmed", { exact: true }).count(), 2);
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await springRoster.getByRole("button", { name: "Actions for Rosa Alvarez", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Confirm completion" }).click();
+        await springRoster.getByRole("row", { name: /Rosa Alvarez.*Completed/ }).waitFor();
+        await page.getByRole("tab", { name: "Completion history", exact: true }).click();
+        await history.getByText("Completion reopened", { exact: true }).waitFor();
+        assert.equal(await history.getByText("Completion confirmed", { exact: true }).count(), 3);
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
         await springRoster.getByRole("link", { name: "Rosa Alvarez", exact: true }).click();
         await page.getByRole("heading", { name: "Rosa Alvarez", level: 1 }).waitFor();
         await page.reload();
