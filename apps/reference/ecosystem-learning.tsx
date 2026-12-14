@@ -305,6 +305,20 @@ export function DemoOfferingClass({
             ? attended + " of " + sessions.length + (sessions.length === 1 ? " session attended" : " sessions attended")
             : "Not recorded yet",
         },
+        ...(instructionFor(state, id).assessment
+          ? [
+              {
+                label: instructionFor(state, id).assessment!.title,
+                value:
+                  instructionFor(state, id).scores?.[noteOwner] === undefined
+                    ? "Not scored yet"
+                    : instructionFor(state, id).scores![noteOwner] +
+                      " of " +
+                      instructionFor(state, id).assessment!.maxPoints +
+                      " points",
+              },
+            ]
+          : []),
         {
           label: "Completion",
           value: learnerCompletion(state, id, noteOwner) ? "Confirmed by your instructor" : "In progress",

@@ -3,7 +3,7 @@ import { referenceOfferings } from "./reference-offerings.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import type { Persona } from "./persona.ts";
 import { credentialProjection, offeringCompletion, type PilotState } from "./state.ts";
-import { classCompletionCredentials, classSessions, programClass } from "./class-instruction-state.ts";
+import { classCompletionCredentials, classSessions, instructionFor, programClass } from "./class-instruction-state.ts";
 
 type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "motif"> & {
   motif: "finance" | "technology" | "community" | "learning";
@@ -44,16 +44,38 @@ export function visibleCredentialDetail(state: PilotState, persona: Persona, id:
   const related = records.filter((row) => row.id !== id && row.offeringId === record.offeringId);
   const classRecord = record.id.startsWith("class-completion-") ? programClass(state, record.offeringId) : undefined;
   if (classRecord) {
+    const instruction = instructionFor(state, record.offeringId);
+    const learnerId = persona === "family" ? "dashboard" : persona;
     return {
       record,
       source: referenceOfferings(state).find((offering) => offering.id === record.offeringId),
       sourceTitle: classRecord.planned.title,
       pilot: false,
       related,
-      evidence: classSessions(state, record.offeringId).map((session) => "Attended " + session.label),
+      evidence: [
+        ...classSessions(state, record.offeringId).map((session) => "Attended " + session.label),
+        ...(instruction.assessment && instruction.scores?.[learnerId] !== undefined
+          ? [
+              instruction.assessment.title +
+                ": " +
+                instruction.scores[learnerId] +
+                " of " +
+                instruction.assessment.maxPoints +
+                " points",
+            ]
+          : []),
+      ],
       skills: [],
       description: "Recognizes completion of " + classRecord.planned.title + ".",
-      criteria: ["Attend every scheduled session; completion confirmed by the lead instructor."],
+      criteria: [
+        instruction.assessment
+          ? "Attend every scheduled session and score at least " +
+            instruction.assessment.passing +
+            " of " +
+            instruction.assessment.maxPoints +
+            " points; completion confirmed by the lead instructor."
+          : "Attend every scheduled session; completion confirmed by the lead instructor.",
+      ],
     };
   }
   const pilot = student && record.offeringId === pilotClass.id;

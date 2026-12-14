@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  assessmentChangeBlocked,
+  defineClassAssessment,
+  recordClassScore,
   classFull,
   classWaitlist,
   joinClassWaitlist,
@@ -305,4 +308,45 @@ test("substitution hands a published Class to another active Instructor and keep
     restoreState(JSON.stringify(swapped)).classInstruction["program-1"],
     swapped.classInstruction["program-1"],
   );
+});
+
+test("an assessment adds a passing score to completion and locks once completions exist", () => {
+  const state = recordClassAttendance(
+    recordClassAttendance(setup(), "program-1", "session-1", "adult", "present", "staff-1"),
+    "program-1",
+    "session-1",
+    "olderAdult",
+    "present",
+    "staff-1",
+  );
+  const quiz = { title: "Budget check", maxPoints: 10, passing: 7 };
+  assert.equal(recordClassScore(state, "program-1", "adult", 8, "staff-1"), state, "no assessment yet");
+  assert.equal(defineClassAssessment(state, "program-1", quiz, "teacher"), state, "not the lead instructor");
+  assert.equal(defineClassAssessment(state, "program-1", { ...quiz, passing: 11 }, "staff-1"), state);
+  assert.equal(defineClassAssessment(state, "program-1", { ...quiz, title: " " }, "staff-1"), state);
+  const defined = defineClassAssessment(state, "program-1", quiz, "staff-1");
+  assert.equal(completionEligible(defined, "program-1", "adult"), false, "attendance alone no longer completes");
+  assert.equal(recordClassScore(defined, "program-1", "adult", 11, "staff-1"), defined, "above maximum");
+  assert.equal(recordClassScore(defined, "program-1", "adult", 7.5, "staff-1"), defined, "whole points only");
+  assert.equal(recordClassScore(defined, "program-1", "dashboard", 9, "staff-1"), defined, "not on the roster");
+  const scored = recordClassScore(
+    recordClassScore(defined, "program-1", "adult", 8, "staff-1"),
+    "program-1",
+    "olderAdult",
+    0,
+    "staff-1",
+  );
+  assert.equal(scored.classInstruction["program-1"]?.scores?.olderAdult, 0, "zero is a recorded score");
+  assert.equal(completionEligible(scored, "program-1", "adult"), true);
+  assert.equal(completionEligible(scored, "program-1", "olderAdult"), false);
+  assert.equal(defineClassAssessment(scored, "program-1", { ...quiz, maxPoints: 5, passing: 3 }, "staff-1"), scored);
+  assert.equal(scored.classInstruction["program-2"], undefined, "the other cohort has no assessment");
+  const complete = setClassCompletion(scored, "program-1", "adult", true, "staff-1");
+  assert.equal(recordClassScore(complete, "program-1", "adult", 9, "staff-1"), complete, "completed learner locked");
+  assert.equal(
+    assessmentChangeBlocked(complete, "program-1"),
+    "Reopen confirmed completions before changing the assessment.",
+  );
+  assert.equal(defineClassAssessment(complete, "program-1", { ...quiz, passing: 5 }, "staff-1"), complete);
+  assert.deepEqual(restoreState(JSON.stringify(complete)).classInstruction, complete.classInstruction);
 });

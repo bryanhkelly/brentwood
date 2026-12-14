@@ -16,6 +16,9 @@ import {
 } from "@becomuna/brentwood";
 import {
   addClassSession,
+  assessmentChangeBlocked,
+  defineClassAssessment,
+  recordClassScore,
   cancelClassSession,
   scheduleChangeBlocked,
   scheduledSessions,
@@ -95,8 +98,35 @@ export function ProgramClassTeaching({
 }) {
   const [tab, setTab] = useState("overview");
   const [sessionDraft, setSessionDraft] = useState<{ date: string; start: string; end: string } | null>(null);
+  const [assessmentDraft, setAssessmentDraft] = useState<{ title: string; maxPoints: string; passing: string } | null>(
+    null,
+  );
   const found = programClass(state, classId);
   const allowed = canInstruct(state, classId, actorId);
+  const assessmentResult = assessmentDraft
+    ? defineClassAssessment(
+        state,
+        classId,
+        {
+          title: assessmentDraft.title,
+          maxPoints: Number(assessmentDraft.maxPoints),
+          passing: Number(assessmentDraft.passing),
+        },
+        actorId,
+      )
+    : state;
+  const assessmentCheck = useFormValidation(
+    assessmentDraft && assessmentResult === state
+      ? [
+          {
+            id: "assessment-title",
+            label: "Assessment title",
+            message:
+              "Enter a title, a maximum of 1 to 100 whole points at or above any recorded score, and a passing score within it.",
+          },
+        ]
+      : [],
+  );
   const sessionResult = sessionDraft ? addClassSession(state, classId, sessionDraft, actorId) : state;
   const sessionCheck = useFormValidation(
     sessionDraft && sessionResult === state
@@ -127,6 +157,7 @@ export function ProgramClassTeaching({
   const sessions = classSessions(state, classId);
   const instruction = instructionFor(state, classId);
   const blocked = scheduleChangeBlocked(state, classId);
+  const assessmentBlocked = assessmentChangeBlocked(state, classId);
   const completed = roster.filter((learner) => instruction.completions[learner.id]).length;
   return (
     <>
@@ -140,7 +171,17 @@ export function ProgramClassTeaching({
             facts: [
               { label: "Lead instructor", value: facultyName(state, record.deployment.facultyId) },
               { label: "Capacity", value: String(record.deployment.capacity) },
-              { label: "Completion", value: "Attendance at every session" },
+              {
+                label: "Completion",
+                value: instruction.assessment
+                  ? "Attendance at every session and " +
+                    instruction.assessment.passing +
+                    " of " +
+                    instruction.assessment.maxPoints +
+                    " points on " +
+                    instruction.assessment.title
+                  : "Attendance at every session",
+              },
             ],
             summary: [
               { id: "enrolled", label: "Enrolled", value: String(roster.length) },
@@ -209,6 +250,55 @@ export function ProgramClassTeaching({
         }}
         selectedTab={tab}
         onTabChange={setTab}
+        gradebook={{
+          notice: assessmentBlocked ? (
+            <Notice tone="attention">{assessmentBlocked}</Notice>
+          ) : !instruction.assessment ? (
+            <Notice>No assessment is set up. Completion is based on attendance only.</Notice>
+          ) : undefined,
+          matrix: {
+            learners: roster.map((learner) => ({ id: learner.id, label: learner.name })),
+            activities: instruction.assessment
+              ? [{ id: "assessment", label: instruction.assessment.title, max: instruction.assessment.maxPoints }]
+              : [],
+            records: Object.fromEntries(
+              roster.map((learner) => {
+                const points = instruction.scores?.[learner.id];
+                return [
+                  learner.id,
+                  {
+                    assessment: {
+                      value: points === undefined ? "" : String(points),
+                      state: points === undefined ? ("not-recorded" as const) : ("recorded" as const),
+                      editable: !instruction.completions[learner.id],
+                    },
+                  },
+                ];
+              }),
+            ),
+            onChange: (learnerId, _activity, value) => {
+              const points = value.trim() === "" ? null : Number(value);
+              if (points !== null && !Number.isSafeInteger(points)) return;
+              update(recordClassScore(state, classId, learnerId, points, actorId));
+            },
+          },
+          actions: (
+            <Button
+              variant="outline"
+              disabled={!!assessmentBlocked}
+              onClick={() => {
+                assessmentCheck.reset();
+                setAssessmentDraft({
+                  title: instruction.assessment?.title ?? "",
+                  maxPoints: String(instruction.assessment?.maxPoints ?? 10),
+                  passing: String(instruction.assessment?.passing ?? 7),
+                });
+              }}
+            >
+              {instruction.assessment ? "Edit assessment" : "Set up assessment"}
+            </Button>
+          ),
+        }}
         attendance={{
           notice: !roster.length ? <Notice>No learners are registered yet.</Notice> : undefined,
           matrix: {
@@ -243,6 +333,49 @@ export function ProgramClassTeaching({
           },
         }}
       />
+      <ActionDialog
+        open={assessmentDraft !== null}
+        title="Set up assessment"
+        description="Learners need at least the passing score, as well as attendance, to complete."
+        confirmLabel="Save assessment"
+        onClose={() => setAssessmentDraft(null)}
+        onConfirm={() => {
+          if (!assessmentCheck.check()) return;
+          update(assessmentResult);
+          setAssessmentDraft(null);
+        }}
+      >
+        {assessmentDraft && (
+          <Stack>
+            <Field label="Assessment title" required error={assessmentCheck.error("assessment-title")}>
+              <Input
+                id="assessment-title"
+                value={assessmentDraft.title}
+                maxLength={80}
+                onChange={(event) => setAssessmentDraft({ ...assessmentDraft, title: event.target.value })}
+              />
+            </Field>
+            <Grid columns={2}>
+              <Field label="Maximum points" required>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  value={assessmentDraft.maxPoints}
+                  onChange={(event) => setAssessmentDraft({ ...assessmentDraft, maxPoints: event.target.value })}
+                />
+              </Field>
+              <Field label="Passing score" required>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  value={assessmentDraft.passing}
+                  onChange={(event) => setAssessmentDraft({ ...assessmentDraft, passing: event.target.value })}
+                />
+              </Field>
+            </Grid>
+          </Stack>
+        )}
+      </ActionDialog>
       <ActionDialog
         open={sessionDraft !== null}
         title="Add session"

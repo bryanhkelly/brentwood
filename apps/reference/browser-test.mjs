@@ -804,6 +804,68 @@ try {
           .getByRole("table", { name: "Roster" })
           .getByRole("row", { name: /Danielle Mitchell.*Completed/ })
           .waitFor();
+
+        // Assessment: completion of the Summer cohort requires attendance and a passing score.
+        await switchTo(/Priya Natarajan/);
+        await page.goto(origin + "/#/teaching/program-classes/" + summerId);
+        await page.getByRole("tab", { name: "Gradebook", exact: true }).click();
+        await page
+          .getByText("No assessment is set up. Completion is based on attendance only.", { exact: true })
+          .waitFor();
+        await page.getByRole("button", { name: "Set up assessment", exact: true }).click();
+        const setupAssessment = page.getByRole("dialog", { name: "Set up assessment" });
+        await setupAssessment.getByLabel("Assessment title").fill("Budget check");
+        await setupAssessment.getByLabel("Maximum points").fill("10");
+        await setupAssessment.getByLabel("Passing score").fill("11");
+        await setupAssessment.getByRole("button", { name: "Save assessment", exact: true }).click();
+        await setupAssessment
+          .getByText(/Enter a title, a maximum of 1 to 100 whole points/)
+          .first()
+          .waitFor();
+        await setupAssessment.getByLabel("Passing score").fill("7");
+        await setupAssessment.getByRole("button", { name: "Save assessment", exact: true }).click();
+        await page.getByRole("tab", { name: "Attendance", exact: true }).click();
+        await page
+          .getByRole("group", { name: /^Evelyn Brooks/ })
+          .getByRole("radio", { name: "Present" })
+          .check();
+        await page.getByRole("tab", { name: "Gradebook", exact: true }).click();
+        const score = page.getByLabel("Evelyn Brooks — Budget check");
+        await score.fill("5");
+        await score.blur();
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        assert.equal(
+          await page
+            .getByRole("table", { name: "Roster" })
+            .getByRole("button", { name: "Actions for Evelyn Brooks" })
+            .count(),
+          0,
+          "below the passing score",
+        );
+        await page.getByRole("tab", { name: "Gradebook", exact: true }).click();
+        await score.fill("8");
+        await score.blur();
+        await page.reload();
+        await page.getByRole("tab", { name: "Gradebook", exact: true }).click();
+        assert.equal(await score.inputValue(), "8");
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await page
+          .getByRole("table", { name: "Roster" })
+          .getByRole("button", { name: "Actions for Evelyn Brooks" })
+          .click();
+        await page.getByRole("menuitem", { name: "Confirm completion" }).click();
+        await page.getByRole("tab", { name: "Gradebook", exact: true }).click();
+        await page.getByText("Reopen confirmed completions before changing the assessment.", { exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Edit assessment", exact: true }).isDisabled(), true);
+        await switchTo(/Evelyn Brooks/);
+        await page.goto(origin + "/#/personal-learning/classes/" + summerId);
+        await page.getByText("8 of 10 points", { exact: true }).waitFor();
+        await page.getByText("Confirmed by your instructor", { exact: true }).waitFor();
+        await page.goto(origin + "/#/learning/credentials");
+        await page
+          .getByText("Harbor money matters · Summer · Certificate of completion", { exact: true })
+          .first()
+          .waitFor();
       },
     },
     {
