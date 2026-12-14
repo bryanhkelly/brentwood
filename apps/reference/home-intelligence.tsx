@@ -24,6 +24,7 @@ import {
   enrolledPeople,
   leadershipConfirmed,
   offeringCompletion,
+  pilotCompletionConfirmed,
   pilotSessionCoverage,
   progress,
   siteProjection,
@@ -390,7 +391,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "reviewed",
             "Reviewed pilot completions",
-            Number(state.completionAwarded),
+            Number(pilotCompletionConfirmed(state)),
             "Confirmed pilot completion decisions only, not all local classes.",
             routes.classes.path,
           ),
@@ -430,7 +431,7 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "available",
             "National initiative completions",
-            Number(state.completionAwarded) +
+            Number(pilotCompletionConfirmed(state)) +
               Number(leadershipConfirmed(state)) +
               Number(offeringCompletion(state, "network-local").confirmed),
             "Reviewed digital-skills, local delivery and leadership completions; activity progress alone does not count.",

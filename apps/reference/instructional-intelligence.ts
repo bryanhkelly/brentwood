@@ -1,7 +1,7 @@
 import { assignmentSubmission, releasedGrade } from "./assignment-state.ts";
 import { practiceCurriculumVersion, practiceMeetings } from "./educator-state.ts";
 import { aggregateParticipantEvidence } from "./participant-intelligence.ts";
-import { enrolledPeople, type PilotState } from "./state.ts";
+import { enrolledPeople, pilotCompletionConfirmed, type PilotState } from "./state.ts";
 import { teachingPortfolio, teachingWork, type TeachingRole } from "./teaching-state.ts";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
@@ -118,7 +118,7 @@ export function instructionalEvidence(state: PilotState, role: TeachingRole, cla
       "reviewed",
       "Recorded reviewed outcomes",
       pilot
-        ? Number(state.completionAwarded)
+        ? Number(pilotCompletionConfirmed(state))
         : secondary && entry.learners
           ? Number(!!state.academicRecord.officialGrade)
           : null,

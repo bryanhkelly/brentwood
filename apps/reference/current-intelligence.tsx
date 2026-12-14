@@ -14,7 +14,13 @@ import {
 } from "@becomuna/brentwood";
 import { currentIntelligence, type IntelligenceKind, type ReportingMeasure } from "./reporting-state";
 import { referenceOfferings } from "./reference-offerings";
-import { enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state";
+import {
+  enrolledPeople,
+  leadershipConfirmed,
+  offeringCompletion,
+  pilotCompletionConfirmed,
+  type PilotState,
+} from "./state";
 import { routes } from "./routes";
 import { HistoricalIntelligence } from "./historical-intelligence";
 import { ExecutiveIntelligenceOverview } from "./executive-intelligence-overview";
@@ -62,7 +68,7 @@ export function CurrentIntelligence({
       id: "pilot",
       label: "Digital skills pilot",
       registrations: enrolledPeople(state).length,
-      completions: Number(state.completionAwarded),
+      completions: Number(pilotCompletionConfirmed(state)),
     },
     ...network.map((row) => ({
       id: row.id,

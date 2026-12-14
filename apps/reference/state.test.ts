@@ -118,6 +118,7 @@ import {
   initialState,
   offeringCompletion,
   credentialProjection,
+  pilotCompletionConfirmed,
   progress,
   restoreState,
   saveNote,
@@ -544,9 +545,13 @@ test("student support and safeguarding review persist independently", () => {
 
 test("completion award cannot be restored without complete activity evidence", () => {
   const seed = initialState();
-  assert.equal(restoreState(JSON.stringify({ ...seed, completionAwarded: true })).completionAwarded, false);
+  assert.equal(pilotCompletionConfirmed(restoreState(JSON.stringify({ ...seed, completionAwarded: true }))), false);
   const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
-  assert.equal(restoreState(JSON.stringify({ ...complete, completionAwarded: true })).completionAwarded, false);
+  assert.equal(pilotCompletionConfirmed(restoreState(JSON.stringify({ ...complete, completionAwarded: true }))), false);
+  const legacySeed = restoreState(JSON.stringify({ ...seed, completion: undefined, completionAwarded: true }));
+  assert.equal(pilotCompletionConfirmed(legacySeed), false);
+  const legacyComplete = restoreState(JSON.stringify({ ...complete, completion: undefined, completionAwarded: true }));
+  assert.equal(pilotCompletionConfirmed(legacyComplete), true);
 });
 
 test("site operations persist and unpublished links cannot be active", () => {
@@ -573,9 +578,9 @@ test("site capacity and completion records derive from shared evidence", async (
   const seed = initialState();
   assert.equal(siteProjection({ ...seed, applicantEnrolled: true }).available, siteProjection(seed).available - 1);
   assert.equal(siteProjection(seed).registrationOpen, seed.launch.enrollment);
-  assert.deepEqual(credentialProjection({ ...seed, completionAwarded: true }), []);
+  assert.deepEqual(credentialProjection(restoreState(JSON.stringify({ ...seed, completionAwarded: true }))), []);
   const complete = ["practice", "apply", "review"].reduce(completeActivity, seed);
-  assert.equal(credentialProjection({ ...complete, completionAwarded: true }).length, 0);
+  assert.equal(credentialProjection(restoreState(JSON.stringify({ ...complete, completionAwarded: true }))).length, 0);
 });
 
 test("public classroom projection survives reload without private data", () => {
@@ -1017,14 +1022,14 @@ test("completion and separate issuance survive approved correction without delet
   assert.equal(confirmCompletion(seed.completion, required, seed.completed), seed.completion);
   let state = ["practice", "apply", "review"].reduce(completeActivity, seed);
   state = updateCompletion(state, confirmCompletion(state.completion, required, state.completed));
-  assert.equal(state.completionAwarded, true);
+  assert.equal(pilotCompletionConfirmed(state), true);
   assert.deepEqual(credentialProjection(state), []);
   state = updateCompletion(state, issueCompletion(state.completion, required, state.completed));
   assert.equal(credentialProjection(state)[0]?.status.label, "Confirmed");
   const requested = requestCompletionCorrection(state.completion, "Verified correction of source evidence");
   assert.equal(applyCompletionCorrection(requested, state.completed), requested);
   state = updateCompletion(state, applyCompletionCorrection(approveCompletionCorrection(requested), state.completed));
-  assert.equal(state.completionAwarded, false);
+  assert.equal(pilotCompletionConfirmed(state), false);
   assert.equal(state.completion.decisions.length, 2);
   assert.equal(credentialProjection(state)[0]?.status.label, "Superseded");
   assert.deepEqual(restoreState(JSON.stringify(state)), state);

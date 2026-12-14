@@ -9,7 +9,7 @@ import { fieldTripConsentLabel } from "./field-trip-state";
 import { routes } from "./routes";
 import { SchoolYearSetup } from "./school-year-setup";
 import { defaultSchoolYear, schoolDateLabel } from "./school-year-state";
-import type { PilotState } from "./state";
+import { pilotCompletionConfirmed, type PilotState } from "./state";
 
 type Kind = "fieldTrips" | "schoolYears" | "goLinks" | "enrichment" | "workflows";
 type Props = {
@@ -77,7 +77,7 @@ export function SiteOperations({ kind, setup, state, update, go }: Props) {
           published={published}
           enrollmentOpen={state.launch.enrollment}
           careStatus={state.careStatus}
-          completionConfirmed={state.completionAwarded}
+          completionConfirmed={pilotCompletionConfirmed(state)}
           onLaunch={() => go(routes.launch.path)}
           onSupport={() => go(routes.studentServices.path)}
           onCompletion={() => go(routes.completion.path)}

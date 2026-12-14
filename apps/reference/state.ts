@@ -234,7 +234,6 @@ export type PilotState = {
   surveyResponse: string;
   careStatus: "none" | "requested" | "reviewed";
   safeguardingReviewed: boolean;
-  completionAwarded: boolean;
   completion: CompletionSnapshot;
   leadershipCompletion: CompletionSnapshot;
   offeringCompletions: Record<string, CompletionSnapshot>;
@@ -385,7 +384,6 @@ export function initialState(): PilotState {
     surveyResponse: "",
     careStatus: "none",
     safeguardingReviewed: false,
-    completionAwarded: false,
     completion: initialCompletion,
     leadershipCompletion: initialCompletion,
     offeringCompletions: {},
@@ -634,7 +632,6 @@ export function restoreState(raw: string | null): PilotState {
       careStatus: value.careStatus === "requested" || value.careStatus === "reviewed" ? value.careStatus : "none",
       safeguardingReviewed: value.safeguardingReviewed === true,
       completion,
-      completionAwarded: completionConfirmed(completion, required, completed),
       tripApproved: value.tripApproved === true,
       tripConsent: value.tripApproved === true ? restoreFieldTripConsent(value.tripConsent) : null,
       schoolYearConfirmed: value.schoolYearConfirmed === true,
@@ -1025,16 +1022,16 @@ export function credentialProjection(state: PilotState) {
   ];
 }
 
+export function pilotCompletionConfirmed(state: Pick<PilotState, "completion" | "completed">) {
+  return completionConfirmed(
+    state.completion,
+    pilotLessons.map((lesson) => lesson.id),
+    state.completed,
+  );
+}
+
 export function updateCompletion(state: PilotState, completion: CompletionSnapshot): PilotState {
-  return {
-    ...state,
-    completion,
-    completionAwarded: completionConfirmed(
-      completion,
-      pilotLessons.map((lesson) => lesson.id),
-      state.completed,
-    ),
-  };
+  return { ...state, completion };
 }
 
 export function launchPreparationEvidence(state: PilotState) {

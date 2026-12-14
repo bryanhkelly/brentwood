@@ -24,6 +24,7 @@ import {
   leadershipEvidence,
   leadershipRequirements,
   offeringCompletion,
+  pilotCompletionConfirmed,
   updateCompletion,
   type PilotState,
 } from "./state";
@@ -131,7 +132,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
           title: lesson.title,
           complete: state.completed.includes(lesson.id),
         }))}
-        completionConfirmed={state.completionAwarded}
+        completionConfirmed={pilotCompletionConfirmed(state)}
         onReturn={() => go(routes.learning.path)}
       />
     );

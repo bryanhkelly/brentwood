@@ -1,6 +1,13 @@
 import { referenceOfferings } from "./reference-offerings.ts";
 import { currentAcademicCredit } from "./academic-state.ts";
-import { attendanceFor, enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state.ts";
+import {
+  attendanceFor,
+  enrolledPeople,
+  leadershipConfirmed,
+  offeringCompletion,
+  pilotCompletionConfirmed,
+  type PilotState,
+} from "./state.ts";
 
 export type IntelligenceKind = "intelligence" | "geography" | "funding" | "impact" | "reports" | "analysis";
 export type ReportingMeasure = {
@@ -107,7 +114,7 @@ export function currentIntelligence(
   const registrations =
     enrolledPeople(state).length + network.filter((row) => Object.hasOwn(state.ecosystem, row.id)).length;
   const completions =
-    Number(state.completionAwarded) +
+    Number(pilotCompletionConfirmed(state)) +
     Number(leadershipConfirmed(state)) +
     Number(offeringCompletion(state, "network-local").confirmed);
   const roster = enrolledPeople(state);

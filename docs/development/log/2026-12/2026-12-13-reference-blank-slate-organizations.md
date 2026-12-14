@@ -116,3 +116,21 @@ Upstream Class waitlists, instructor substitution and instructor-scored assessme
 - `BRENTWOOD_REFERENCE_JOURNEYS=blank-slate-institution,administration-routes,community-education-connected-operations,community-education-fresh-records,community-education-exceptional-states node apps/reference/browser-test.mjs`: all five passed against the integrated production build.
 
 The seeded pilot's remaining singleton and fixture-specific records, scoped permissions, broader regression and exact-revision documentation remain open. Independent acceptance and production authorization are not claimed.
+
+## Slice 4: derived pilot completion evidence
+
+### Implemented and corrected
+
+- Removed the seeded pilot's duplicate `completionAwarded` operational flag. Reviewed completion decisions and actual lesson activity now provide the single derived confirmation used by learning, site, home, instructional and organization reporting.
+- Completion corrections immediately recalculate confirmation while preserving the reviewed decision and issuance history. Credential issuance remains separate from confirmation.
+- Restoration supports the legacy serialized flag only as a migration when no structured completion record exists. A flag without complete activity evidence cannot create confirmation or a credential; current snapshots no longer persist the duplicate flag.
+- Regression coverage proves incomplete evidence remains unconfirmed, valid legacy completion migrates, current reviewed completion drives confirmation, and approved correction supersedes the credential without deleting history.
+
+### Verification for this slice
+
+- `npm run reference:test`: 230/230 passed.
+- `npm run reference:build`: passed, 2,459 modules transformed. The existing bundle-size warning remains within the authorized performance deferral.
+- `npm run reference:design`: 0 direct violations; 0 inherited fixture findings.
+- `BRENTWOOD_REFERENCE_JOURNEYS=blank-slate-institution,administration-routes,community-education-connected-operations,community-education-fresh-records,community-education-exceptional-states node apps/reference/browser-test.mjs`: all five passed against the production build.
+
+The remaining seeded pilot singleton enrollment, distributed-Class evidence, offering-completion and scoped-permission defects remain open. Independent acceptance and production authorization are not claimed.

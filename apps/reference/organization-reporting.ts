@@ -2,7 +2,13 @@ import { aggregateParticipantEvidence, aggregateLearningDemand } from "./partici
 import { academicInstitutionMeasures } from "./reporting-state.ts";
 import { demoOrganizations, networkDeliveryReady } from "./ecosystem-state.ts";
 import { referenceOfferings } from "./reference-offerings.ts";
-import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
+import {
+  leadershipConfirmed,
+  offeringCompletion,
+  pilotCompletionConfirmed,
+  siteProjection,
+  type PilotState,
+} from "./state.ts";
 
 const networkIds = ["national-denomination", "regional-jurisdiction", "local-congregation"];
 const reportPath = (id: string) => "/workspace/reporting/" + id;
@@ -166,7 +172,7 @@ export function organizationReport(state: PilotState, id: string) {
         m(
           "completions",
           "Network reviewed completions",
-          Number(state.completionAwarded) + Number(leadershipConfirmed(state)) + localCompletion,
+          Number(pilotCompletionConfirmed(state)) + Number(leadershipConfirmed(state)) + localCompletion,
           "Reviewed outcomes; independent institutions are excluded.",
           "/completion/demo-leadership",
         ),
