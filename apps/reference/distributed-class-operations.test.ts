@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   completeDemoLesson,
   ecosystemOfferings,
-  initialNetworkClassEvidence,
   initialNetworkDistribution,
   networkDeliveryReady,
   networkOffering,
@@ -12,7 +11,6 @@ import {
   demoOfferings,
   type DemoOffering,
   type EcosystemState,
-  type NetworkClassEvidence,
   type NetworkDistribution,
 } from "./ecosystem-state.ts";
 import { distributedClassOperations as ops } from "./distributed-class-operations.ts";
@@ -129,49 +127,79 @@ test("distributed Class readiness gates registration and evidence follows attend
   assert.equal(networkOffering(opened, versions)?.registrationOpen, true);
   assert.deepEqual(enrollDemo({}, "network-local", ecosystemOfferings(ready, versions)), {});
 
+  // Evidence is per registered learner in the Class's own records.
+  const noRecords = { attendance: {}, completions: {} };
+  const alex = (ecosystem: EcosystemState) =>
+    ecosystem["network-local"] ? [{ id: "dashboard", name: "Alex Morgan", completed: ecosystem["network-local"] }] : [];
   const evidence = (
     distribution: NetworkDistribution,
-    ecosystem: EcosystemState,
+    roster: { id: string; name: string; completed: readonly string[] }[],
     contract: typeof ops.recordAttendance | typeof ops.recordAssessment,
-    state: NetworkClassEvidence,
-    value: never,
-  ) => executeCommand(contract, state, value, { distribution, versions, ecosystem });
-  const unregistered = evidence(opened, {}, ops.recordAttendance, initialNetworkClassEvidence, "present" as never);
+    state: Parameters<typeof ops.recordAttendance.apply>[0],
+    input: never,
+  ) => executeCommand(contract, state, input, { distribution, versions, roster });
+  const unregistered = evidence(opened, [], ops.recordAttendance, noRecords, {
+    learnerId: "dashboard",
+    value: "present",
+  } as never);
   assert.equal(unregistered.status, "rejected");
   assert.equal(
     unregistered.status === "rejected" && unregistered.error.message,
-    "Register Alex Morgan before recording Class evidence.",
+    "Register the learner before recording Class evidence.",
   );
   const enrolled = enrollDemo({}, "network-local", ecosystemOfferings(opened, versions));
   const closed = applied(run(ops.setRegistration, opened, { open: false }));
   assert.deepEqual(closed, ready);
   assert.deepEqual(enrollDemo({}, "network-local", ecosystemOfferings(closed, versions)), {});
-  const invalid = evidence(closed, enrolled, ops.recordAttendance, initialNetworkClassEvidence, "asleep" as never);
+  const danielle = { id: "adult", name: "Danielle Mitchell", completed: [] as string[] };
+  const roster = [...alex(enrolled), danielle];
+  const invalid = evidence(closed, roster, ops.recordAttendance, noRecords, {
+    learnerId: "dashboard",
+    value: "asleep",
+  } as never);
   assert.equal(invalid.status === "rejected" && invalid.error.code, "invalid-input");
   const attended = applied(
-    evidence(closed, enrolled, ops.recordAttendance, initialNetworkClassEvidence, "present" as never),
+    evidence(closed, roster, ops.recordAttendance, noRecords, { learnerId: "dashboard", value: "present" } as never),
   );
-  assert.deepEqual(attended, { attendance: "present", assessmentScore: null });
-  const early = evidence(closed, enrolled, ops.recordAssessment, attended, 4 as never);
+  assert.deepEqual(attended.attendance, { "local-session": { dashboard: "present" } });
+  const both = applied(
+    evidence(closed, roster, ops.recordAttendance, attended, { learnerId: "adult", value: "absent" } as never),
+  );
+  assert.deepEqual(both.attendance, { "local-session": { dashboard: "present", adult: "absent" } });
+  const early = evidence(closed, roster, ops.recordAssessment, both, { learnerId: "dashboard", value: 4 } as never);
   assert.equal(early.status, "rejected");
-  assert.equal(early.state, attended);
+  assert.equal(early.state, both);
   const completed = completeDemoLesson(
     completeDemoLesson(enrolled, "network-local", "First lesson", ecosystemOfferings(closed, versions)),
     "network-local",
     "Second lesson",
     ecosystemOfferings(closed, versions),
   );
-  const scored = applied(evidence(closed, completed, ops.recordAssessment, attended, 4 as never));
-  assert.deepEqual(scored, { attendance: "present", assessmentScore: 4 });
-  const outOfRange = evidence(closed, completed, ops.recordAssessment, scored, 6 as never);
+  const completedRoster = [...alex(completed), danielle];
+  const scored = applied(
+    evidence(closed, completedRoster, ops.recordAssessment, both, { learnerId: "dashboard", value: 4 } as never),
+  );
+  assert.deepEqual(scored.scores, { dashboard: 4 });
+  assert.equal(
+    evidence(closed, completedRoster, ops.recordAssessment, scored, { learnerId: "adult", value: 3 } as never).status,
+    "rejected",
+    "Danielle has not completed the pinned activities",
+  );
+  const outOfRange = evidence(closed, completedRoster, ops.recordAssessment, scored, {
+    learnerId: "dashboard",
+    value: 6,
+  } as never);
   assert.equal(outOfRange.status === "rejected" && outOfRange.error.code, "invalid-input");
-  assert.deepEqual(restoreNetworkClassEvidence(scored, closed, versions, completed), scored);
-  assert.deepEqual(restoreNetworkClassEvidence(scored, closed, versions, enrolled), {
+  const cleared = applied(
+    evidence(closed, completedRoster, ops.recordAttendance, scored, { learnerId: "dashboard", value: null } as never),
+  );
+  assert.deepEqual(cleared.attendance, { "local-session": { adult: "absent" } }, "the other learner is unaffected");
+  assert.equal(cleared.scores, undefined, "clearing attendance clears that learner's score");
+  // The pre-migration single-learner restore is kept for migrating older saves.
+  const legacy = { attendance: "present" as const, assessmentScore: 4 };
+  assert.deepEqual(restoreNetworkClassEvidence(legacy, closed, versions, completed), legacy);
+  assert.deepEqual(restoreNetworkClassEvidence(legacy, closed, versions, enrolled), {
     attendance: "present",
-    assessmentScore: null,
-  });
-  assert.deepEqual(applied(evidence(closed, completed, ops.recordAttendance, scored, null as never)), {
-    attendance: null,
     assessmentScore: null,
   });
   assert.deepEqual(restoreNetworkDistribution({ ...opened, facilitatorId: "unknown" }, [1]), {

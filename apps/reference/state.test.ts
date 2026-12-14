@@ -1702,15 +1702,22 @@ test("distributed Class readiness and evidence reconcile across national, region
     ecosystem: { "network-local": lessons },
     networkClassEvidence: { attendance: "late" as const, assessmentScore: 4 },
   };
+  // A pre-migration save's single-learner evidence moves into the distributed Class's per-learner records.
   const restored = restoreState(JSON.stringify(state));
-  assert.deepEqual(restored.networkClassEvidence, state.networkClassEvidence);
+  assert.deepEqual(restored.classInstruction["network-local"], {
+    attendance: { "local-session": { dashboard: "late" } },
+    completions: {},
+    assessment: { title: "Local assessment", maxPoints: 5, passing: 0 },
+    scores: { dashboard: 4 },
+  });
+  assert.deepEqual(restoreState(JSON.stringify(restored)).classInstruction, restored.classInstruction);
   const rows = ["national-denomination", "regional-jurisdiction", "local-congregation"].map(
     (id) => scopedBreakdown("intelligence", restored, id)?.rows,
   );
   for (const row of rows) {
     assert.deepEqual(
       row?.map((item) => item.values.value),
-      [1, 1, 1, 4, 0],
+      [1, 1, 1, 1, 4, 0],
     );
   }
   const national = Object.fromEntries(
@@ -1726,11 +1733,11 @@ test("distributed Class readiness and evidence reconcile across national, region
       networkClassEvidence: { attendance: "invalid", assessmentScore: 99 },
     }),
   );
-  assert.deepEqual(malformed.networkClassEvidence, { attendance: null, assessmentScore: null });
+  assert.equal(malformed.classInstruction["network-local"], undefined);
   const empty = scopedBreakdown("intelligence", initialState(), "national-denomination")!;
   assert.deepEqual(
     empty.rows.map((row) => row.values.value),
-    [null, null, null, null, null],
+    [null, null, null, null, null, null],
   );
 });
 

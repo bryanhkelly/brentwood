@@ -968,6 +968,18 @@ try {
         assert.equal(await page.getByText("Budgeting and saving").count(), 0, "another learner's badge");
         await page.goto(origin + "/#/calendar");
         await page.getByRole("heading", { name: "Not available yet", level: 1 }).waitFor();
+        // The new learner registers for a Class themselves; it is theirs alone.
+        await page.goto(origin + "/#/community/classes/demo-ira-rollovers");
+        await page.getByRole("button", { name: "Continue to registration", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Make learning personal", exact: true })
+          .getByRole("button", { name: "Skip and register", exact: true })
+          .click();
+        await page.waitForURL("**/#/personal-learning/classes/demo-ira-rollovers");
+        await page.goto(origin + "/#/learning?section=classes");
+        await page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true }).waitFor();
+        await page.reload();
+        await page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true }).waitFor();
         await signOut();
         await page.getByRole("textbox", { name: "Email address" }).fill("riley@example.test");
         await page.getByLabel("Access code").fill("000000");
@@ -4069,8 +4081,8 @@ try {
           await page.getByRole("button", { name: "Open local registration", exact: true }).isDisabled(),
           true,
         );
-        assert.equal(await page.getByLabel("Local session attendance").isDisabled(), true);
-        assert.equal(await page.getByLabel("Local assessment points").isDisabled(), true);
+        assert.equal(await page.getByLabel("Local session attendance · Alex Morgan").isDisabled(), true);
+        assert.equal(await page.getByLabel("Local assessment points · Alex Morgan").isDisabled(), true);
         await page.goto(origin + "/#/classes/network-local");
         await page
           .getByRole("heading", { name: "AI & Digital Skills · Local Congregation", exact: true, level: 1 })
@@ -4110,6 +4122,14 @@ try {
           .waitFor();
         await page.reload();
         await page.getByRole("button", { name: "Close local registration", exact: true }).waitFor();
+        // A second, newly created learner joins the distributed Class through assisted registration.
+        await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+        const assistLocal = page.getByRole("dialog", { name: "Register a learner" });
+        await assistLocal.getByLabel("First name").fill("Sam");
+        await assistLocal.getByLabel("Last name").fill("Okoye");
+        await assistLocal.getByLabel("Learner email").fill("sam.okoye@congregation.example.org");
+        await assistLocal.getByRole("button", { name: "Register learner", exact: true }).click();
+        await page.getByLabel("Local session attendance · Sam Okoye").waitFor();
         await page.goto(origin + "/#/classes/network-local");
         await page.getByRole("link", { name: "View registration", exact: true }).click();
         await page.getByRole("button", { name: "Confirm registration", exact: true }).click();
@@ -4134,10 +4154,12 @@ try {
         await page.getByRole("button", { name: "Open my class", exact: true }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
         await page.goto(origin + "/#/deployments/network-local");
-        await page.getByLabel("Local session attendance").selectOption("present");
-        assert.equal(await page.getByLabel("Local assessment points").isDisabled(), true);
+        await page.getByLabel("Local session attendance · Alex Morgan").selectOption("present");
+        assert.equal(await page.getByLabel("Local assessment points · Alex Morgan").isDisabled(), true);
+        await page.getByLabel("Local session attendance · Sam Okoye").selectOption("absent");
         await page.reload();
-        assert.equal(await page.getByLabel("Local session attendance").inputValue(), "present");
+        assert.equal(await page.getByLabel("Local session attendance · Alex Morgan").inputValue(), "present");
+        assert.equal(await page.getByLabel("Local session attendance · Sam Okoye").inputValue(), "absent");
         await switchWorkspace(/^Alex Morgan Learner$/);
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/learning");
@@ -4177,9 +4199,9 @@ try {
         await page.getByRole("button", { name: "Mark activity complete", exact: true }).click();
         await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
         await page.goto(origin + "/#/deployments/network-local");
-        await page.getByLabel("Local assessment points").selectOption("4");
+        await page.getByLabel("Local assessment points · Alex Morgan").selectOption("4");
         await page.reload();
-        assert.equal(await page.getByLabel("Local assessment points").inputValue(), "4");
+        assert.equal(await page.getByLabel("Local assessment points · Alex Morgan").inputValue(), "4");
         await switchWorkspace(/^Alex Morgan Learner$/);
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/completion/network-local");
@@ -4285,9 +4307,10 @@ try {
           await table.waitFor();
           for (const [label, value] of [
             ["Operational classes", "1"],
-            ["Class registrations", "1"],
+            ["Class registrations", "2"],
             ["Attended session records", "1"],
-            ["Assessment points (0–5)", "4"],
+            ["Assessed learners", "1"],
+            ["Assessment points (total)", "4"],
             ["Reviewed completions", "1"],
           ]) {
             const row = table

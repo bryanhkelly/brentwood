@@ -4,6 +4,7 @@ import { credentialProjection, eligibleFaculty, enrolledPeople, type PilotState 
 import { meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { siteLocator } from "./institution-state.ts";
+import { networkDeliveryReady, networkOffering } from "./ecosystem-state.ts";
 import { executeCommand } from "./interaction-contract.ts";
 import { enrollmentOperations } from "./enrollment-operations.ts";
 import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
@@ -82,9 +83,15 @@ export function scheduledSessions(state: PilotState, classId: string) {
 }
 
 /** Sessions that count for attendance and completion: every session that has not been cancelled. */
+/** The locally distributed Class delivered by a facilitator at its local site. */
+export const distributedClassId = "network-local";
+export const distributedSessionId = "local-session";
+export const distributedAssessment: ClassAssessment = { title: "Local assessment", maxPoints: 5, passing: 0 };
+
 export function classSessions(state: PilotState, classId: string) {
   if (classId === pilotClass.id)
     return meetings.map((meeting) => ({ id: meeting.id, label: meeting.label + " · " + meeting.detail }));
+  if (classId === distributedClassId) return [{ id: distributedSessionId, label: "Local session" }];
   return scheduledSessions(state, classId)
     .filter((row) => !row.cancelled)
     .map(({ id, label }) => ({ id, label }));
@@ -251,7 +258,11 @@ export function registerLearnerForClass(
   classId: string,
   learnerId: string,
 ): { state: PilotState; message: string } {
-  if (!programClass(state, classId) || !isLearner(state, learnerId) || learnerId === "dashboard")
+  if (
+    (!programClass(state, classId) && classId !== distributedClassId) ||
+    !isLearner(state, learnerId) ||
+    learnerId === "dashboard"
+  )
     return { state, message: "Choose a learner and a Program Class." };
   const placements = state.personalLearning[learnerId] ?? {};
   const result = executeCommand(
@@ -525,6 +536,40 @@ export function pilotAttendanceRecords(cells: Readonly<Record<string, string>>) 
   return attendance;
 }
 
+/** Evidence context for the distributed Class commands: its roster and each learner's completed activities. */
+export function distributedEvidenceContext(state: PilotState) {
+  return {
+    distribution: state.networkDistribution,
+    versions: state.curriculum.versions,
+    roster: classRoster(state, distributedClassId).map((learner) => ({
+      ...learner,
+      completed:
+        (learner.id === "dashboard"
+          ? state.ecosystem[distributedClassId]
+          : state.personalLearning[learner.id]?.[distributedClassId]) ?? [],
+    })),
+  };
+}
+
+/** Distributed Class evidence across its roster; `null` means not yet recorded, never zero. */
+export function distributedEvidence(state: PilotState) {
+  const roster = classRoster(state, distributedClassId);
+  const instruction = instructionFor(state, distributedClassId);
+  const session = instruction.attendance[distributedSessionId] ?? {};
+  const recorded = roster.filter((learner) => session[learner.id] !== undefined);
+  const scores = roster.flatMap((learner) =>
+    instruction.scores?.[learner.id] === undefined ? [] : [instruction.scores[learner.id]!],
+  );
+  return {
+    registrations: roster.length,
+    attended: recorded.length
+      ? recorded.filter((learner) => session[learner.id] === "present" || session[learner.id] === "late").length
+      : null,
+    assessed: scores.length ? scores.length : null,
+    points: scores.length ? scores.reduce((sum, value) => sum + value, 0) : null,
+  };
+}
+
 /** Learner-facing completion status for one Class. */
 export function learnerCompletion(state: PilotState, classId: string, learnerId: string) {
   return instructionFor(state, classId).completions[learnerId] === "confirmed";
@@ -536,7 +581,8 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
   const restored: ClassInstructionState = {};
   for (const [classId, value] of Object.entries(raw as Record<string, Partial<ClassInstruction>>)) {
     const pilot = classId === pilotClass.id;
-    if ((!pilot && !programClass(state, classId)) || !value || typeof value !== "object") continue;
+    const distributed = classId === distributedClassId;
+    if ((!pilot && !distributed && !programClass(state, classId)) || !value || typeof value !== "object") continue;
     const roster = new Set<string>(classRoster(state, classId).map((learner) => learner.id));
     const addedSessions: ScheduledSession[] = [];
     for (const row of Array.isArray(value.sessions) ? value.sessions : []) {
@@ -591,6 +637,32 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
     if (pilot) {
       // The pilot Class stores session attendance here; completion and assessment keep their own records.
       if (Object.keys(attendance).length) restored[classId] = { attendance, completions: {} };
+      continue;
+    }
+    if (distributed) {
+      // Session attendance and the 0–5 local assessment per rostered learner, only once the Class is ready.
+      // A score needs recorded attendance and every pinned activity completed by that learner.
+      if (!networkDeliveryReady(state.networkDistribution)) continue;
+      const lessons = networkOffering(state.networkDistribution, state.curriculum.versions)?.lessons ?? [];
+      const completedBy = new Map(distributedEvidenceContext(state).roster.map((row) => [row.id, row.completed]));
+      const scores = Object.fromEntries(
+        Object.entries(value.scores ?? {}).filter(
+          ([learnerId, points]) =>
+            roster.has(learnerId) &&
+            attendance[distributedSessionId]?.[learnerId] !== undefined &&
+            lessons.length > 0 &&
+            lessons.every((lesson) => completedBy.get(learnerId)?.includes(lesson)) &&
+            Number.isSafeInteger(points) &&
+            points >= 0 &&
+            points <= distributedAssessment.maxPoints,
+        ),
+      );
+      if (Object.keys(attendance).length)
+        restored[classId] = {
+          attendance,
+          completions: {},
+          ...(Object.keys(scores).length ? { assessment: distributedAssessment, scores } : {}),
+        };
       continue;
     }
     const probe = { ...state, classInstruction: { ...restored, [classId]: next } };

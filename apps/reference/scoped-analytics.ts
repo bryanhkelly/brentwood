@@ -1,3 +1,4 @@
+import { distributedEvidence } from "./class-instruction-state.ts";
 import { shcuParticipation } from "./organization-reporting.ts";
 import { familyStudentEvidence } from "./family-state.ts";
 import { demoOfferings, networkDeliveryReady, personalLearningOfferings } from "./ecosystem-state.ts";
@@ -51,7 +52,7 @@ export function scopedBreakdown(
   }
   if (["national-denomination", "regional-jurisdiction", "local-congregation"].includes(organizationId ?? "")) {
     const local = referenceOfferings(state).find((offering) => offering.id === "network-local");
-    const attendance = state.networkClassEvidence.attendance;
+    const evidence = distributedEvidence(state);
     return {
       title: "Distributed Class evidence",
       columns: [count("value", "Recorded value")],
@@ -65,19 +66,25 @@ export function scopedBreakdown(
         {
           id: "network-local-registrations",
           label: "Class registrations",
-          values: { value: local ? Number(Object.hasOwn(state.ecosystem, local.id)) : null },
+          values: { value: local ? evidence.registrations : null },
           path: "/deployments/network-local",
         },
         {
           id: "network-local-attendance",
           label: "Attended session records",
-          values: { value: attendance === null ? null : Number(attendance === "present" || attendance === "late") },
+          values: { value: evidence.attended },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-assessed",
+          label: "Assessed learners",
+          values: { value: evidence.assessed },
           path: "/deployments/network-local",
         },
         {
           id: "network-local-assessment",
-          label: "Assessment points (0–5)",
-          values: { value: state.networkClassEvidence.assessmentScore },
+          label: "Assessment points (total)",
+          values: { value: evidence.points },
           path: "/deployments/network-local",
         },
         {

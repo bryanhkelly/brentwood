@@ -6,6 +6,8 @@ import { restoreLearnerAccounts, type LearnerAccount } from "./learner-account-s
 import {
   attendanceCells,
   attendanceCodes,
+  distributedClassId,
+  distributedSessionId,
   pilotAttendanceRecords,
   restoreClassInstruction,
   type ClassInstructionState,
@@ -50,7 +52,6 @@ import {
   type PersonalLearningState,
   ecosystemOfferings,
   programOfferings,
-  initialNetworkClassEvidence,
   initialNetworkDistribution,
   restoreNetworkClassEvidence,
   restoreAcademicAdmissions,
@@ -58,7 +59,6 @@ import {
   restoreEcosystem,
   restoreNetworkDistribution,
   type AcademicAdmissions,
-  type NetworkClassEvidence,
   type NetworkDistribution,
   type AfterSchoolAdmission,
   type EcosystemState,
@@ -197,7 +197,6 @@ export type PilotState = {
   academicAdmissions: AcademicAdmissions;
   academicRecord: AcademicRecord;
   networkDistribution: NetworkDistribution;
-  networkClassEvidence: NetworkClassEvidence;
   calendarEvents?: PersonalCalendarEvent[];
   conferences: ConferenceState;
   communityEvents: CommunityEvent[];
@@ -347,7 +346,6 @@ export function initialState(): PilotState {
     academicAdmissions: {},
     academicRecord: initialAcademicRecord,
     networkDistribution: initialNetworkDistribution,
-    networkClassEvidence: initialNetworkClassEvidence,
     calendarEvents: [],
     conferences: initialConferences(),
     communityEvents: initialEvents(),
@@ -552,12 +550,6 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
       networkDistribution,
-      networkClassEvidence: restoreNetworkClassEvidence(
-        value.networkClassEvidence,
-        networkDistribution,
-        curriculum.versions,
-        ecosystem,
-      ),
       calendarEvents: restoreCalendarEvents(value.calendarEvents),
       conferences: restoreConferences(value.conferences),
       communityEvents: restoreEvents(value.communityEvents),
@@ -678,6 +670,21 @@ export function restoreState(raw: string | null): PilotState {
     if (legacyAttendance)
       instruction[pilotClass.id] = { attendance: pilotAttendanceRecords(legacyAttendance), completions: {} };
     else if (!value.classInstruction) instruction[pilotClass.id] = baseline.classInstruction[pilotClass.id];
+    // Pre-migration saves kept the distributed Class's single learner's evidence at the top level.
+    if (value.networkClassEvidence && !value.classInstruction?.[distributedClassId]) {
+      const legacy = restoreNetworkClassEvidence(
+        value.networkClassEvidence,
+        restored.networkDistribution,
+        restored.curriculum.versions,
+        restored.ecosystem,
+      );
+      if (legacy.attendance !== null)
+        instruction[distributedClassId] = {
+          attendance: { [distributedSessionId]: { dashboard: legacy.attendance } },
+          completions: {},
+          ...(legacy.assessmentScore !== null ? { scores: { dashboard: legacy.assessmentScore } } : {}),
+        };
+    }
     return { ...restored, classInstruction: restoreClassInstruction(instruction, restored) };
   } catch {
     return initialState();

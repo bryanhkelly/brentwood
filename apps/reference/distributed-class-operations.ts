@@ -2,12 +2,13 @@ import { invalidInput, precondition, type CommandContract, type RegisteredContra
 import {
   networkDeliveryReady,
   networkOffering,
-  restoreNetworkClassEvidence,
-  type EcosystemState,
   type NetworkAttendance,
-  type NetworkClassEvidence,
   type NetworkDistribution,
 } from "./ecosystem-state.ts";
+import type { ClassInstruction } from "./class-instruction-state.ts";
+
+const sessionId = "local-session";
+const localAssessment = { title: "Local assessment", maxPoints: 5, passing: 0 };
 
 /**
  * Distributed Class lifecycle: national curriculum release, regional distribution, local adoption,
@@ -25,11 +26,14 @@ export type DistributionContext = {
 export type EvidenceContext = {
   distribution: NetworkDistribution;
   versions: CurriculumVersions;
-  ecosystem: EcosystemState;
+  /** Learners registered for the Class, with the pinned activities each has completed. */
+  roster: readonly { id: string; name: string; completed: readonly string[] }[];
 };
+type EvidenceInput<Value> = { learnerId: string; value: Value };
 
 type DistributionCommand<Input = void> = CommandContract<NetworkDistribution, Input, DistributionContext>;
-type EvidenceCommand<Input> = CommandContract<NetworkClassEvidence, Input, EvidenceContext>;
+/** Per-learner evidence in the distributed Class's own Class records. */
+type EvidenceCommand<Value> = CommandContract<ClassInstruction, EvidenceInput<Value>, EvidenceContext>;
 
 const label = (version: number | null) => "version " + version;
 
@@ -161,17 +165,18 @@ const setRegistration: DistributionCommand<{ open: boolean }> = {
 
 const attendanceValues: readonly NetworkAttendance[] = ["present", "late", "absent", "excused"];
 
-function evidencePrerequisite({ distribution, versions, ecosystem }: EvidenceContext) {
+function evidencePrerequisite({ distribution, versions, roster }: EvidenceContext, learnerId: string) {
   if (!networkDeliveryReady(distribution) || !networkOffering(distribution, versions))
     return precondition("Prepare the Class before recording evidence.");
-  if (!ecosystem["network-local"]) return precondition("Register Alex Morgan before recording Class evidence.");
+  if (!roster.some((learner) => learner.id === learnerId))
+    return precondition("Register the learner before recording Class evidence.");
   return null;
 }
 
 const recordAttendance: EvidenceCommand<NetworkAttendance | null> = {
   id: "distributed-class.record-attendance",
   kind: "command",
-  summary: "Record or clear the represented learner's session attendance. Clearing attendance clears the score.",
+  summary: "Record or clear a registered learner's session attendance. Clearing attendance clears their score.",
   roles: ["facilitator"],
   sdk: {
     status: "mapped",
@@ -180,19 +185,32 @@ const recordAttendance: EvidenceCommand<NetworkAttendance | null> = {
     path: "/api/v1/session-participants/{participantId}/attendance",
   },
   effects: ["facilitation", "registrar", "academic-records", "intelligence"],
-  validate: (_state, value, context) =>
-    evidencePrerequisite(context) ??
+  satisfied: (state, { learnerId, value }) =>
+    (state.attendance[sessionId]?.[learnerId] ?? null) === value ? "Attendance is already recorded." : null,
+  validate: (_state, { learnerId, value }, context) =>
+    evidencePrerequisite(context, learnerId) ??
     (value !== null && !attendanceValues.includes(value) ? invalidInput("Choose a recorded attendance status.") : null),
-  apply: (state, value, { distribution, versions, ecosystem }) => {
-    const current = restoreNetworkClassEvidence(state, distribution, versions, ecosystem);
-    return { attendance: value, assessmentScore: value === null ? null : current.assessmentScore };
+  apply: (state, { learnerId, value }) => {
+    const session = { ...state.attendance[sessionId] };
+    const scores = { ...state.scores };
+    if (value === null) {
+      delete session[learnerId];
+      delete scores[learnerId];
+    } else session[learnerId] = value;
+    return {
+      ...state,
+      attendance: { ...state.attendance, [sessionId]: session },
+      ...(Object.keys(scores).length
+        ? { assessment: localAssessment, scores }
+        : { assessment: undefined, scores: undefined }),
+    };
   },
 };
 
 const recordAssessment: EvidenceCommand<number | null> = {
   id: "distributed-class.record-assessment",
   kind: "command",
-  summary: "Record or clear the represented learner's 0–5 point assessment score.",
+  summary: "Record or clear a registered learner's 0–5 point assessment score.",
   roles: ["facilitator"],
   sdk: {
     status: "partial",
@@ -202,24 +220,29 @@ const recordAssessment: EvidenceCommand<number | null> = {
     gap: "The SDK scores individual responses within an administered attempt; a direct facilitator-entered Class assessment total has no operation.",
   },
   effects: ["facilitation", "academic-records", "intelligence"],
-  validate: (state, value, context) => {
-    const blocked = evidencePrerequisite(context);
+  satisfied: (state, { learnerId, value }) =>
+    (state.scores?.[learnerId] ?? null) === value ? "The score is already recorded." : null,
+  validate: (state, { learnerId, value }, context) => {
+    const blocked = evidencePrerequisite(context, learnerId);
     if (blocked || value === null) return blocked;
-    const { distribution, versions, ecosystem } = context;
-    const lessons = networkOffering(distribution, versions)?.lessons ?? [];
-    const completed = ecosystem["network-local"] ?? [];
-    if (restoreNetworkClassEvidence(state, distribution, versions, ecosystem).attendance === null)
+    const learner = context.roster.find((row) => row.id === learnerId)!;
+    const lessons = networkOffering(context.distribution, context.versions)?.lessons ?? [];
+    if (state.attendance[sessionId]?.[learnerId] === undefined)
       return precondition("Record session attendance before the assessment.");
-    if (!lessons.length || !lessons.every((lesson) => completed.includes(lesson)))
-      return precondition("Alex Morgan must complete every pinned activity before the assessment is scored.");
+    if (!lessons.length || !lessons.every((lesson) => learner.completed.includes(lesson)))
+      return precondition(learner.name + " must complete every pinned activity before the assessment is scored.");
     if (!Number.isInteger(value) || value < 0 || value > 5)
       return invalidInput("Choose a whole-number score from 0 to 5.");
     return null;
   },
-  apply: (state, value, { distribution, versions, ecosystem }) => ({
-    ...restoreNetworkClassEvidence(state, distribution, versions, ecosystem),
-    assessmentScore: value,
-  }),
+  apply: (state, { learnerId, value }) => {
+    const scores = { ...state.scores };
+    if (value === null) delete scores[learnerId];
+    else scores[learnerId] = value;
+    return Object.keys(scores).length
+      ? { ...state, assessment: localAssessment, scores }
+      : { ...state, assessment: undefined, scores: undefined };
+  },
 };
 
 export const distributedClassOperations = {
