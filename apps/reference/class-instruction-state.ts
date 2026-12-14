@@ -13,6 +13,10 @@ export type ClassInstruction = {
   completions: Record<string, "confirmed">;
   /** Sessions added after the first; cancelled sessions stay in the schedule history. */
   sessions?: ScheduledSession[];
+  /** Learners waiting for a seat, in order. */
+  waitlist?: string[];
+  /** Lead instructor changes after publication, oldest first. */
+  instructorChanges?: { from: string; to: string }[];
 };
 export type ScheduledSession = { id: string; date: string; start: string; end: string; cancelled?: true };
 export type ClassInstructionState = Record<string, ClassInstruction>;
@@ -116,6 +120,91 @@ export function classRoster(state: PilotState, classId: string) {
       ? Object.hasOwn(state.ecosystem, classId)
       : Object.hasOwn(state.personalLearning[learner.id] ?? {}, classId),
   );
+}
+
+const learnerIds = new Set<string>(classLearners.map((learner) => learner.id));
+
+export function classWaitlist(state: PilotState, classId: string) {
+  return instructionFor(state, classId).waitlist ?? [];
+}
+
+/** Seats are full when the roster reaches the Class capacity. */
+export function classFull(state: PilotState, classId: string) {
+  const record = programClass(state, classId)?.record;
+  return !!record && classRoster(state, classId).length >= record.deployment.capacity;
+}
+
+function withInstruction(state: PilotState, classId: string, change: Partial<ClassInstruction>): PilotState {
+  return {
+    ...state,
+    classInstruction: { ...state.classInstruction, [classId]: { ...instructionFor(state, classId), ...change } },
+  };
+}
+
+/** A learner may wait for a seat only while the open, published Class is full and they are not registered. */
+export function joinClassWaitlist(state: PilotState, classId: string, learnerId: string): PilotState {
+  const record = programClass(state, classId)?.record;
+  const waitlist = classWaitlist(state, classId);
+  if (
+    !record?.published ||
+    !record.registrationOpen ||
+    !learnerIds.has(learnerId) ||
+    !classFull(state, classId) ||
+    classRoster(state, classId).some((learner) => learner.id === learnerId) ||
+    waitlist.includes(learnerId)
+  )
+    return state;
+  return withInstruction(state, classId, { waitlist: [...waitlist, learnerId] });
+}
+
+export function leaveClassWaitlist(state: PilotState, classId: string, learnerId: string): PilotState {
+  const waitlist = classWaitlist(state, classId);
+  if (!waitlist.includes(learnerId)) return state;
+  return withInstruction(state, classId, { waitlist: waitlist.filter((id) => id !== learnerId) });
+}
+
+/** Fills freed seats from the waitlist in order, registering each promoted learner. */
+export function promoteFromWaitlist(state: PilotState, classId: string): PilotState {
+  let next = state;
+  while (programClass(next, classId)?.record.published && !classFull(next, classId)) {
+    const [learnerId, ...rest] = classWaitlist(next, classId);
+    if (!learnerId) break;
+    next = withInstruction(next, classId, { waitlist: rest });
+    next =
+      learnerId === "dashboard"
+        ? { ...next, ecosystem: { ...next.ecosystem, [classId]: [] } }
+        : {
+            ...next,
+            personalLearning: {
+              ...next.personalLearning,
+              [learnerId]: { ...next.personalLearning[learnerId], [classId]: [] },
+            },
+          };
+  }
+  return next;
+}
+
+/** A site administrator replaces the lead instructor of a published Class with another active Instructor at its site. */
+export function substituteInstructor(state: PilotState, classId: string, facultyId: string): PilotState {
+  const found = programClass(state, classId);
+  if (!found?.record.published) return state;
+  const current = found.record.deployment.facultyId;
+  if (
+    facultyId === current ||
+    !eligibleFaculty(state, found.record.deployment.site ?? "center").some((row) => row.id === facultyId)
+  )
+    return state;
+  const changed = withInstruction(state, classId, {
+    instructorChanges: [...(instructionFor(state, classId).instructorChanges ?? []), { from: current, to: facultyId }],
+  });
+  return {
+    ...changed,
+    programPlans: changed.programPlans.map((plan) =>
+      plan.id === classId && plan.classRecord
+        ? { ...plan, classRecord: { ...plan.classRecord, deployment: { ...plan.classRecord.deployment, facultyId } } }
+        : plan,
+    ),
+  };
 }
 
 /** Lead instructor of a published Program Class who still has active access at its site. */
@@ -297,16 +386,35 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       ) as Record<string, AttendanceCode>;
       if (Object.keys(kept).length) attendance[sessionId] = kept;
     }
+    const waitlist = [
+      ...new Set(
+        (Array.isArray(value.waitlist) ? value.waitlist : []).filter(
+          (id): id is string => typeof id === "string" && learnerIds.has(id) && !roster.has(id),
+        ),
+      ),
+    ];
+    const instructorChanges = (Array.isArray(value.instructorChanges) ? value.instructorChanges : []).filter(
+      (row) =>
+        row && /^(teacher|staff-[1-9]\d*)$/.test(String(row.from)) && /^(teacher|staff-[1-9]\d*)$/.test(String(row.to)),
+    );
     const next: ClassInstruction = {
       attendance,
       completions: {},
       ...(addedSessions.length ? { sessions: addedSessions } : {}),
+      ...(waitlist.length ? { waitlist } : {}),
+      ...(instructorChanges.length ? { instructorChanges } : {}),
     };
     const probe = { ...state, classInstruction: { ...restored, [classId]: next } };
     for (const [learnerId, status] of Object.entries(value.completions ?? {})) {
       if (status === "confirmed" && completionEligible(probe, classId, learnerId)) next.completions[learnerId] = status;
     }
-    if (Object.keys(attendance).length || Object.keys(next.completions).length || addedSessions.length)
+    if (
+      Object.keys(attendance).length ||
+      Object.keys(next.completions).length ||
+      addedSessions.length ||
+      waitlist.length ||
+      instructorChanges.length
+    )
       restored[classId] = next;
   }
   return restored;

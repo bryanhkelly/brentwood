@@ -100,7 +100,7 @@ import {
   type OrganizationDraft,
   type SiteDraft,
 } from "./institution-state";
-import { classEvidenceFacts } from "./class-instruction-state";
+import { classEvidenceFacts, substituteInstructor } from "./class-instruction-state";
 import {
   inviteStaff,
   staffInvitationErrors,
@@ -120,6 +120,7 @@ import {
   siteLabel,
   siteRecordPath,
   facultyName,
+  eligibleFaculty,
   type PilotState,
 } from "./state";
 
@@ -185,6 +186,16 @@ export function AdminExperience({
   );
   const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
   const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
+  const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
+  /** Other active Instructors at the Class site who can take over a published Class. */
+  const substituteChoices = (classId: string) => {
+    const record = state.programPlans.find((plan) => plan.id === classId)?.classRecord;
+    return record
+      ? eligibleFaculty(state, record.deployment.site ?? "center").filter(
+          (row) => row.id !== record.deployment.facultyId,
+        )
+      : [];
+  };
   /** The organization whose People directory or site record is open; staff commands stay within it. */
   const staffOrganizationId =
     kind === "people"
@@ -1703,6 +1714,16 @@ export function AdminExperience({
                             label: "Lead instructor",
                             value: facultyName(state, planned.classRecord.deployment.facultyId),
                           },
+                          ...((state.classInstruction[planned.id]?.instructorChanges ?? []).length
+                            ? [
+                                {
+                                  label: "Instructor changes",
+                                  value: state.classInstruction[planned.id]!.instructorChanges!.map(
+                                    (row) => facultyName(state, row.from) + " → " + facultyName(state, row.to),
+                                  ).join("; "),
+                                },
+                              ]
+                            : []),
                           {
                             label: "First session",
                             value: planned.classRecord.schedule
@@ -1802,6 +1823,41 @@ export function AdminExperience({
                       {planned.classRecord.registrationOpen ? "Close registration" : "Open registration"}
                     </Button>
                   )}
+                  {planned.classRecord?.published && (
+                    <Button
+                      variant="outline"
+                      disabled={!substituteChoices(planned.id).length}
+                      onClick={() =>
+                        setSubstitute({ classId: planned.id, facultyId: substituteChoices(planned.id)[0]!.id })
+                      }
+                    >
+                      Substitute instructor
+                    </Button>
+                  )}
+                  <ActionDialog
+                    open={substitute?.classId === planned.id}
+                    title="Substitute instructor"
+                    description="The new lead instructor takes over teaching. Recorded attendance, completions and the change history are kept."
+                    confirmLabel="Substitute instructor"
+                    onClose={() => setSubstitute(null)}
+                    onConfirm={() => {
+                      if (substitute) update(substituteInstructor(state, substitute.classId, substitute.facultyId));
+                      setSubstitute(null);
+                    }}
+                  >
+                    <Field label="New lead instructor">
+                      <Select
+                        value={substitute?.facultyId ?? ""}
+                        onChange={(event) => setSubstitute({ classId: planned.id, facultyId: event.target.value })}
+                      >
+                        {substituteChoices(planned.id).map((row) => (
+                          <option key={row.id} value={row.id}>
+                            {row.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  </ActionDialog>
                   {planned.classRecord && planned.admission !== "Direct registration" && (
                     <Notice tone="attention">
                       This setup publishes direct-registration Classes only. Use the existing guardian or institutional

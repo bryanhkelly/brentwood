@@ -20,6 +20,7 @@ import {
   scheduleChangeBlocked,
   scheduledSessions,
   attendanceCodes,
+  classWaitlist,
   canInstruct,
   classRoster,
   classSessions,
@@ -142,6 +143,7 @@ export function ProgramClassTeaching({
             summary: [
               { id: "enrolled", label: "Enrolled", value: String(roster.length) },
               { id: "completed", label: "Completed", value: String(completed) },
+              { id: "waitlist", label: "Waitlist", value: String(classWaitlist(state, classId).length) },
             ],
             roster: {
               rows: roster.map((learner) => ({

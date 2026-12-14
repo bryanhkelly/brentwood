@@ -210,7 +210,11 @@ const approvePlacement: PilotCommand<void> = {
 };
 
 /** Direct registration against any placement ledger: institutional or a personal workspace. */
-const registerDirect: CommandContract<EcosystemState, OfferingInput, { offerings: readonly DemoOffering[] }> = {
+const registerDirect: CommandContract<
+  EcosystemState,
+  OfferingInput,
+  { offerings: readonly DemoOffering[]; registeredCount?: (offeringId: string) => number }
+> = {
   id: "class-enrollment.register-direct",
   kind: "command",
   summary: "Register for a direct-registration Class while its registration is open.",
@@ -219,11 +223,13 @@ const registerDirect: CommandContract<EcosystemState, OfferingInput, { offerings
   effects: ["registration", "registrar", "learner", "calendar", "intelligence"],
   satisfied: (placements, { offeringId }) =>
     Object.hasOwn(placements, offeringId) ? "Registration is already confirmed for this Class." : null,
-  validate: (_placements, { offeringId }, { offerings }) => {
+  validate: (_placements, { offeringId }, { offerings, registeredCount }) => {
     const offering = offerings.find((item) => item.id === offeringId);
     if (!offering) return precondition("This Class is not available.");
     if (offering.admission !== "direct") return precondition("This Class uses an admission or guardian journey.");
     if (offering.registrationOpen === false) return precondition("Registration is closed for this Class.");
+    if (registeredCount && registeredCount(offeringId) >= offering.capacity)
+      return precondition("This Class is full. Join the waitlist to be offered a seat.");
     return null;
   },
   apply: (placements, { offeringId }) => ({ ...placements, [offeringId]: [] }),
