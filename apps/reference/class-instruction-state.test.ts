@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  classFull,
+  classWaitlist,
+  joinClassWaitlist,
+  leaveClassWaitlist,
+  promoteFromWaitlist,
+  substituteInstructor,
+  canInstruct,
   addClassSession,
   cancelClassSession,
   classSessions,
@@ -221,4 +228,81 @@ test("instructors add and cancel sessions; completion requires every remaining s
   );
   assert.equal(cancelClassSession(cancelled, "program-1", "session-1", "staff-1"), cancelled, "first session");
   assert.deepEqual(restoreState(JSON.stringify(cancelled)).classInstruction, cancelled.classInstruction);
+});
+
+test("full Classes reject registration, keep an ordered waitlist and promote on withdrawal", async () => {
+  const { executeCommand } = await import("./interaction-contract.ts");
+  const { enrollmentOperations } = await import("./enrollment-operations.ts");
+  const { referenceOfferings, programRegistrationCount } = await import("./reference-offerings.ts");
+  const base = setup();
+  // program-2 seats one learner; Evelyn already holds it.
+  const state = {
+    ...base,
+    programPlans: base.programPlans.map((plan) =>
+      plan.id === "program-2"
+        ? {
+            ...plan,
+            classRecords: plan.classRecords.map((record) => ({
+              ...record,
+              deployment: { ...record.deployment, capacity: 1 },
+            })),
+          }
+        : plan,
+    ),
+  };
+  assert.equal(classFull(state, "program-2"), true);
+  const rejected = executeCommand(
+    enrollmentOperations.registerDirect,
+    state.personalLearning.adult ?? {},
+    { offeringId: "program-2" },
+    { offerings: referenceOfferings(state), registeredCount: (id) => programRegistrationCount(state, id) },
+  );
+  assert.equal(rejected.status, "rejected");
+  assert.equal(joinClassWaitlist(state, "program-2", "olderAdult"), state, "already registered");
+  assert.equal(joinClassWaitlist(state, "program-1", "dashboard"), state, "program-1 is not full");
+  const waiting = joinClassWaitlist(joinClassWaitlist(state, "program-2", "adult"), "program-2", "dashboard");
+  assert.deepEqual(classWaitlist(waiting, "program-2"), ["adult", "dashboard"]);
+  assert.deepEqual(restoreState(JSON.stringify(waiting)).classInstruction["program-2"]?.waitlist, [
+    "adult",
+    "dashboard",
+  ]);
+  assert.equal(promoteFromWaitlist(waiting, "program-2"), waiting, "no seat yet");
+  const { "program-2": _left, ...evelyn } = waiting.personalLearning.olderAdult!;
+  const promoted = promoteFromWaitlist(
+    { ...waiting, personalLearning: { ...waiting.personalLearning, olderAdult: evelyn } },
+    "program-2",
+  );
+  assert.ok(Object.hasOwn(promoted.personalLearning.adult!, "program-2"), "first in line is registered");
+  assert.deepEqual(classWaitlist(promoted, "program-2"), ["dashboard"]);
+  assert.equal(Object.hasOwn(promoted.ecosystem, "program-2"), false, "second in line keeps waiting");
+  assert.deepEqual(classWaitlist(leaveClassWaitlist(promoted, "program-2", "dashboard"), "program-2"), []);
+});
+
+test("substitution hands a published Class to another active Instructor and keeps history", () => {
+  const base = setup();
+  const sites = base.institutions.sites.map((row) => row.id);
+  const invited = inviteStaff(
+    base.staffInvitations,
+    { name: "Marco Diaz", email: "marco@example.org", role: "Instructor", site: "site-1" },
+    sites,
+  );
+  const pending = { ...base, staffInvitations: invited };
+  assert.equal(substituteInstructor(pending, "program-1", "staff-2"), pending, "invited, not active");
+  const state = {
+    ...base,
+    staffInvitations: transitionStaff(transitionStaff(invited, "staff-2", "accepted"), "staff-2", "active"),
+  };
+  const attended = recordClassAttendance(state, "program-1", "session-1", "adult", "present", "staff-1");
+  const swapped = substituteInstructor(attended, "program-1", "staff-2");
+  assert.equal(swapped.programPlans[0]?.classRecords[0]?.deployment.facultyId, "staff-2");
+  assert.equal(canInstruct(swapped, "program-1", "staff-1"), false);
+  assert.equal(canInstruct(swapped, "program-1", "staff-2"), true);
+  assert.equal(swapped.classInstruction["program-1"]?.attendance["session-1"]?.adult, "present", "history kept");
+  assert.deepEqual(swapped.classInstruction["program-1"]?.instructorChanges, [{ from: "staff-1", to: "staff-2" }]);
+  assert.equal(swapped.programPlans[1]?.classRecords[0]?.deployment.facultyId, "staff-1", "other cohort unchanged");
+  assert.equal(substituteInstructor(swapped, "program-1", "teacher"), swapped, "community instructor not eligible");
+  assert.deepEqual(
+    restoreState(JSON.stringify(swapped)).classInstruction["program-1"],
+    swapped.classInstruction["program-1"],
+  );
 });

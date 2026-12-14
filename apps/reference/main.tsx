@@ -16,6 +16,13 @@ import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath, staffTeachingPath } from "./routes";
 import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teaching";
 import {
+  classFull,
+  classWaitlist,
+  joinClassWaitlist,
+  leaveClassWaitlist,
+  promoteFromWaitlist,
+} from "./class-instruction-state";
+import {
   ReferenceEnvironmentNotice,
   useDemoSystemAnnouncements,
   SystemAnnouncementManager,
@@ -199,7 +206,7 @@ import { CommunityEducationOperations, PublicCommunityEducation } from "./commun
 import { PersonalEnrollmentChange } from "./personal-enrollment-change";
 import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enrollment-change-state";
 import { enrollmentOperations } from "./enrollment-operations";
-import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
+import { personalReferenceOfferings, programRegistrationCount, referenceOfferings } from "./reference-offerings";
 import { SiteOperations } from "./site-operations";
 import { homeFor, personas, readPersona, routePersona, nextProfileTrail, type Persona } from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
@@ -2129,7 +2136,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           enrollmentOperations.registerDirect,
           personalPlacements,
           { offeringId: offering.id },
-          { offerings: personalOfferings },
+          { offerings: personalOfferings, registeredCount: (id) => programRegistrationCount(state, id) },
         );
         if (result.status !== "applied") return;
         const placements = result.state;
@@ -2174,6 +2181,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             <Notice>Registration is unavailable for this account.</Notice>
           ) : personal && !registered && offering.registrationOpen === false ? (
             <Notice>Registration is closed. Existing registrations are not affected.</Notice>
+          ) : personal && !registered && classFull(state, offering.id) ? (
+            classWaitlist(state, offering.id).includes(activeRole) ? (
+              <Stack>
+                <Notice>
+                  {"You are number " +
+                    (classWaitlist(state, offering.id).indexOf(activeRole) + 1) +
+                    " on the waitlist. You are registered automatically when a seat opens."}
+                </Notice>
+                <Button variant="outline" onClick={() => update(leaveClassWaitlist(state, offering.id, activeRole))}>
+                  Leave waitlist
+                </Button>
+              </Stack>
+            ) : (
+              <Stack>
+                <Notice tone="attention">This Class is full.</Notice>
+                <Button onClick={() => update(joinClassWaitlist(state, offering.id, activeRole))}>Join waitlist</Button>
+              </Stack>
+            )
           ) : personal && !registered ? (
             <LearningPreferenceRegistration
               key={activeRole + offering.id}
@@ -2224,11 +2249,20 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     state.personalEnrollmentHistory[activeRole] ?? [],
                     offering.id,
                   );
-                  update({
-                    ...state,
-                    personalLearning: { ...state.personalLearning, [activeRole]: change.placements },
-                    personalEnrollmentHistory: { ...state.personalEnrollmentHistory, [activeRole]: change.history },
-                  });
+                  // A freed seat goes to the first learner on the Class waitlist.
+                  update(
+                    promoteFromWaitlist(
+                      {
+                        ...state,
+                        personalLearning: { ...state.personalLearning, [activeRole]: change.placements },
+                        personalEnrollmentHistory: {
+                          ...state.personalEnrollmentHistory,
+                          [activeRole]: change.history,
+                        },
+                      },
+                      offering.id,
+                    ),
+                  );
                   navigate(myLearningSectionPath("history"));
                 }}
                 onTransfer={(toOfferingId) => {
