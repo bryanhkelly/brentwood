@@ -3,7 +3,13 @@ import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
 import { restoreLearnerDirectory, type LearnerRecord } from "./learner-state.ts";
 import { sitePath } from "./routes.ts";
-import { restoreClassInstruction, type ClassInstructionState } from "./class-instruction-state.ts";
+import {
+  attendanceCells,
+  attendanceCodes,
+  pilotAttendanceRecords,
+  restoreClassInstruction,
+  type ClassInstructionState,
+} from "./class-instruction-state.ts";
 import {
   initialRegistry as initialInstitutions,
   restoreInstitutions,
@@ -248,7 +254,6 @@ export type PilotState = {
   notes: Record<string, string>;
   workDrafts: WorkDrafts;
   intakeRecords: IntakeRecords;
-  attendance: Record<string, string>;
   roomOperations: RoomOperationsState; // Historical session-linked records.
   roomSupervision: RoomSupervision;
   scores: Record<string, string>;
@@ -368,7 +373,16 @@ export function initialState(): PilotState {
     campaigns: [],
     programPlans: [],
     institutions: initialInstitutions(),
-    classInstruction: {},
+    // Seeded pilot session attendance: the first two meetings are recorded; the third is open.
+    classInstruction: {
+      [pilotClass.id]: {
+        attendance: {
+          m1: Object.fromEntries(learners.map((row, index) => [row.id, index === 2 ? "late" : "present"])),
+          m2: Object.fromEntries(learners.map((row, index) => [row.id, index === 3 ? "absent" : "present"])),
+        },
+        completions: {},
+      },
+    },
     staffInvitations: [],
     learnerDirectory: [],
     outreachPlans: [],
@@ -410,12 +424,6 @@ export function initialState(): PilotState {
     website: { ...initialWebsite, revisions: [], approved: [] },
     roomOperations: restoreRoomOperations(null),
     roomSupervision: {},
-    attendance: Object.fromEntries(
-      learners.flatMap((row, index) => [
-        [row.id + ":m1", index === 2 ? "late" : "present"],
-        [row.id + ":m2", index === 3 ? "absent" : "present"],
-      ]),
-    ),
     assignments: initialAssignments(),
     assessment: initialAssessment(),
     dailyAttendance: initialDailyAttendance(),
@@ -444,9 +452,17 @@ export function restoreState(raw: string | null): PilotState {
     ) as Record<string, string>;
     const baseline = initialState();
     const people = enrolledPeople({ applicantEnrolled: value.applicantEnrolled === true });
-    const attendance = restoreCells(value.attendance, baseline.attendance, people, meetings, (v) =>
-      ["", "present", "late", "absent", "excused", "partial"].includes(v),
-    );
+    // Pre-migration saves kept pilot attendance at the top level; carry it into the pilot Class records.
+    const legacyAttendance =
+      value.attendance && typeof value.attendance === "object" && !value.classInstruction?.[pilotClass.id]
+        ? restoreCells(
+            value.attendance,
+            attendanceCells(baseline),
+            people,
+            meetings,
+            (v) => v === "" || attendanceCodes.some((code) => code === v),
+          )
+        : null;
     const scores = restoreCells(
       value.scores,
       baseline.scores,
@@ -654,7 +670,6 @@ export function restoreState(raw: string | null): PilotState {
           ? practice.affiliations[site] !== "none"
           : practice.affiliations[site] === "active";
       }),
-      attendance,
       roomOperations: restoreRoomOperations(value.roomOperations),
       roomSupervision: restoreRoomSupervision(value.roomSupervision),
       scores,
@@ -687,7 +702,12 @@ export function restoreState(raw: string | null): PilotState {
         Number.isSafeInteger(value.profileRevision) && value.profileRevision > 0 ? value.profileRevision : 1,
     });
     // Instruction records are validated against the restored Classes, rosters and sessions.
-    return { ...restored, classInstruction: restoreClassInstruction(value.classInstruction, restored) };
+    const instruction =
+      value.classInstruction && typeof value.classInstruction === "object" ? { ...value.classInstruction } : {};
+    if (legacyAttendance)
+      instruction[pilotClass.id] = { attendance: pilotAttendanceRecords(legacyAttendance), completions: {} };
+    else if (!value.classInstruction) instruction[pilotClass.id] = baseline.classInstruction[pilotClass.id];
+    return { ...restored, classInstruction: restoreClassInstruction(instruction, restored) };
   } catch {
     return initialState();
   }
@@ -723,7 +743,7 @@ function restoreCells(
 }
 
 export function attendanceFor(state: PilotState, learnerId: string) {
-  const values = meetings.map((meeting) => state.attendance[learnerId + ":" + meeting.id]);
+  const values = meetings.map((meeting) => attendanceCells(state)[learnerId + ":" + meeting.id]);
   return {
     attended: values.filter((value) => value === "present" || value === "late").length,
     recorded: values.filter(Boolean).length,
@@ -734,7 +754,7 @@ export function attendanceFor(state: PilotState, learnerId: string) {
 export function pilotSessionCoverage(state: PilotState, sessionId: string) {
   if (!meetings.some((meeting) => meeting.id === sessionId)) return undefined;
   const expected = enrolledPeople(state).length;
-  const outcomes = enrolledPeople(state).map((person) => state.attendance[person.id + ":" + sessionId]);
+  const outcomes = enrolledPeople(state).map((person) => attendanceCells(state)[person.id + ":" + sessionId]);
   const recorded = outcomes.filter(Boolean).length;
   return {
     expected,

@@ -11,6 +11,7 @@ import { learnerDataExport, personalLearnerDataExport } from "./learner-data-exp
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index.ts";
 import { clearWorkDraft, restoreWorkDrafts, writeWorkDraft } from "./work-drafts.ts";
 import { executeCommand } from "./interaction-contract.ts";
+import { attendanceCells, recordClassAttendance } from "./class-instruction-state.ts";
 import { programClassOperations as programOps } from "./program-class-operations.ts";
 import type { PilotState } from "./state.ts";
 import { enrollmentOperations as enrollmentOps } from "./enrollment-operations.ts";
@@ -330,7 +331,7 @@ test("instructor and facilitator routes retain their reference persona", () => {
 
 test("shared session attendance survives refresh and updates guardian projection", () => {
   const state = initialState();
-  const next = { ...state, attendance: { ...state.attendance, "alex:m3": "present" } };
+  const next = recordClassAttendance(state, "digital", "m3", "alex", "present", "teacher");
   assert.deepEqual(attendanceFor(state, "alex"), { attended: 2, recorded: 2 });
   assert.deepEqual(attendanceFor(restoreState(JSON.stringify(next)), "alex"), { attended: 3, recorded: 3 });
 });
@@ -338,10 +339,10 @@ test("shared session attendance survives refresh and updates guardian projection
 test("registration updates the shared roster and preserves attendance across reload", () => {
   const next = { ...initialState(), applicantEnrolled: true };
   assert.equal(enrolledPeople(next).length, 5);
-  next.attendance = { ...next.attendance, "applicant:m3": "present" };
-  const restored = restoreState(JSON.stringify(next));
+  const recorded = recordClassAttendance(next, "digital", "m3", "applicant", "present", "teacher");
+  const restored = restoreState(JSON.stringify(recorded));
   assert.equal(enrolledPeople(restored).length, 5);
-  assert.equal(restored.attendance["applicant:m3"], "present");
+  assert.equal(attendanceCells(restored)["applicant:m3"], "present");
 });
 
 test("private profile saves do not publish; published projection survives reload", () => {
@@ -1920,7 +1921,7 @@ test("daily attendance corrections, notices and excuse approvals preserve indepe
     false,
   );
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, dailyAttendance: approved })).dailyAttendance, approved);
-  assert.deepEqual(seed.attendance, initialState().attendance);
+  assert.deepEqual(seed.classInstruction, initialState().classInstruction);
 });
 
 test("corrected attendance closes obsolete excuse requests without rewriting either history", async () => {
@@ -1982,7 +1983,7 @@ test("classroom response receipts survive activity closure and device disconnect
   assert.deepEqual(restoreClassroomEvidence(checkedOut, false), checkedOut);
   const restored = restoreState(JSON.stringify({ ...seed, classroomEvidence: checkedOut }));
   assert.deepEqual(restored.classroomEvidence, checkedOut);
-  assert.deepEqual(restored.attendance, seed.attendance);
+  assert.deepEqual(restored.classInstruction, seed.classInstruction);
   assert.deepEqual(restored.dailyAttendance, seed.dailyAttendance);
 });
 
@@ -2331,7 +2332,11 @@ test("current intelligence uses funding and enrollment evidence without inventin
   );
   assert.equal(currentIntelligence(seed, "geography").find((row) => row.id === "geographic_coverage")?.value, null);
   const sensitive = currentIntelligence(
-    { ...seed, surveyResponse: "Private response", attendance: { "alex:m1": "present" } },
+    {
+      ...seed,
+      surveyResponse: "Private response",
+      classInstruction: { digital: { attendance: { m1: { alex: "present" } }, completions: {} } },
+    },
     "impact",
   );
   assert.equal(sensitive.find((row) => row.id === "survey_response_records")?.suppressed, true);
@@ -3622,7 +3627,7 @@ test("family evidence is authorized by relationship and never copies another stu
   assert.deepEqual(rows[0]?.progress, progress(seed));
   assert.equal(rows[1]?.progress, undefined);
   assert.ok(rows[1]?.daily.every((record) => record.person === "jordan"));
-  const changed = familyStudentEvidence({ ...seed, attendance: { ...seed.attendance, "jordan:m1": "absent" } });
+  const changed = familyStudentEvidence(recordClassAttendance(seed, "digital", "m1", "jordan", "absent", "teacher"));
   assert.deepEqual(changed[0]?.attendance, rows[0]?.attendance);
   assert.equal(changed[1]?.attendance.attended, (rows[1]?.attendance.attended ?? 0) - 1);
 });
@@ -3682,7 +3687,10 @@ test("enrollment and attendance reconcile across authorized operational workspac
   const attendance = Object.fromEntries(
     enrolledPeople(enrolled).map((person) => [person.id + ":m3", person.id === "jordan" ? "absent" : "present"]),
   );
-  const next = restoreState(JSON.stringify({ ...enrolled, attendance: { ...enrolled.attendance, ...attendance } }));
+  // A pre-migration save (top-level attendance, no Class records) is carried into the pilot Class records.
+  const next = restoreState(
+    JSON.stringify({ ...enrolled, classInstruction: {}, attendance: { ...attendanceCells(enrolled), ...attendance } }),
+  );
   assert.deepEqual(pilotSessionCoverage(next, "m3"), {
     expected: original.enrolled + 1,
     recorded: original.enrolled + 1,

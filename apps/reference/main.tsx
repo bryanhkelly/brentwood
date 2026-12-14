@@ -16,6 +16,7 @@ import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath, staffTeachingPath } from "./routes";
 import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teaching";
 import {
+  attendanceCells,
   classFull,
   classWaitlist,
   joinClassWaitlist,
@@ -2059,7 +2060,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           credentials: personalCredentials,
           credentialHref,
           classes: [item, ...ecosystemClasses, ...practiceClasses],
-          attendance: meetings.map((meeting) => state.attendance["alex:" + meeting.id]),
+          attendance: meetings.map((meeting) => attendanceCells(state)["alex:" + meeting.id]),
           pendingBadges: credentialVersions(state.completion)
             .filter(
               (version, _, versions) =>

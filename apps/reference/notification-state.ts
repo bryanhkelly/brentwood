@@ -1,3 +1,4 @@
+import { attendanceCells } from "./class-instruction-state.ts";
 import type { NotificationItem } from "@becomuna/brentwood";
 import type { Persona } from "./persona.ts";
 import { instructorFor, type PilotState } from "./state.ts";
@@ -387,8 +388,8 @@ export function reconcileNotificationEvents(
     if (!previous.completion.awards.some((old) => old.id === award.id)) add("event:award:" + award.id, "credential");
   }
   if (!previous.applicantEnrolled && next.applicantEnrolled) add("event:enrollment:1", "enrollment");
-  for (const [key, value] of Object.entries(next.attendance)) {
-    if (key.startsWith("alex:") && value && previous.attendance[key] !== value) {
+  for (const [key, value] of Object.entries(attendanceCells(next))) {
+    if (key.startsWith("alex:") && value && attendanceCells(previous)[key] !== value) {
       add("event:attendance:" + key + ":" + events.length, "attendance");
     }
   }

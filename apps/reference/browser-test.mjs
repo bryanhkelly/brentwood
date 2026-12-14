@@ -2316,6 +2316,16 @@ try {
         await page.getByRole("button", { name: "Save attendance" }).click();
         await page.getByRole("tabpanel", { name: "Attendance" }).getByText("Attendance saved.").waitFor();
         await verifySurface("instructor-attendance");
+        // Saved through the shared Class attendance command; it persists in the pilot Class records.
+        await page.reload();
+        await page.getByRole("tab", { name: "Attendance" }).click();
+        assert.equal(
+          await page
+            .getByRole("group", { name: "Alex Morgan — Dec 7" })
+            .getByRole("radio", { name: "Present" })
+            .isChecked(),
+          true,
+        );
         await page.getByRole("tab", { name: "Gradebook" }).click();
         // Unsubmitted work is not recorded (not a draft score); a zero remains a recorded value.
         const gradebook = page.getByRole("tabpanel", { name: "Gradebook" });
@@ -3176,6 +3186,14 @@ try {
           .getByText(/Community digital confidence \(Registered\)/)
           .waitFor();
         await page.keyboard.press("Escape");
+
+        // The center reports the pilot Class and the new Program Class from the same evidence.
+        await switchWorkspace(/Site leader/);
+        await page.waitForURL("**/#/site-overview");
+        await page.getByText("Across 2 Classes at this site", { exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/community/sites/center");
+        await page.getByRole("main").getByText("Published Classes", { exact: true }).waitFor();
+        await page.getByRole("main").getByText("2", { exact: true }).first().waitFor();
 
         await switchWorkspace(/Evelyn Brooks/);
         await page.waitForURL("**/#/older-adult");

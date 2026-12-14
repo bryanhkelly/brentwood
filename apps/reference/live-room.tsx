@@ -1,3 +1,4 @@
+import { attendanceCells } from "./class-instruction-state";
 import { useState } from "react";
 import {
   Button,
@@ -532,7 +533,7 @@ function RoomWorkspace({
                           {x.sessionId && (
                             <Typography as="p" variant="caption">
                               Instructional attendance:{" "}
-                              {state.attendance[person.id + ":" + x.sessionId] || "Not recorded"}
+                              {attendanceCells(state)[person.id + ":" + x.sessionId] || "Not recorded"}
                             </Typography>
                           )}
                         </Stack>
