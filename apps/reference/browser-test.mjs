@@ -262,6 +262,30 @@ try {
           (await page.getByLabel("Host site").locator("option").allTextContents()).includes("Harbor Main Campus"),
         );
 
+        // The created site has its own Launch Studio conversation and site destinations.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("link", { name: "Launch Studio", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/sites/site-1/launch");
+        await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
+        await page.getByText("Harbor Main Campus", { exact: true }).first().waitFor();
+        await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("Harbor evening skills");
+        await page.getByRole("button", { name: "Send message", exact: true }).click();
+        await page.reload();
+        await page.getByText("Harbor evening skills", { exact: true }).first().waitFor();
+        await page.getByRole("link", { name: "People & hiring", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/sites/site-1/launch?section=people");
+        await page.getByRole("link", { name: "Site staff", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/sites/site-1?tab=staff");
+        await page.goto(origin + "/#/organizations/community/sites/center/launch");
+        await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
+        assert.equal(await page.getByText("Harbor evening skills").count(), 0, "each site has its own conversation");
+        await page.goto(origin + "/#/organizations/community/sites/site-1/launch");
+        await page
+          .getByRole("heading", { name: "Site unavailable." })
+          .or(page.getByText("Site unavailable."))
+          .first()
+          .waitFor();
+
         // A site with active staff keeps operating; once access ends it can be archived, then reopened.
         await page.goto(origin + "/#/organizations/org-1/sites/site-1?tab=staff");
         await page.getByRole("link", { name: "Priya Natarajan" }).waitFor();

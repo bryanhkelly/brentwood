@@ -108,6 +108,8 @@ import {
   onboardingPaths,
   resolveRoute,
   routes,
+  siteLaunchPath,
+  sitePath,
   staffClassPath,
 } from "./routes";
 import { ContextCalendar, HomeCalendar, projectCalendar } from "./calendar";
@@ -859,6 +861,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }
 
   const route = resolveRoute(path);
+  const launchSite =
+    route.kind === "launch" && "siteId" in route && route.siteId && route.organizationId
+      ? { siteId: route.siteId, organizationId: route.organizationId }
+      : undefined;
   const result = progress(state);
   const sessions = launchSchedule(state.launch);
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
@@ -3746,11 +3752,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
       />
     );
+  } else if (
+    route.kind === "launch" &&
+    launchSite &&
+    !state.institutions.sites.some(
+      (row) =>
+        row.id === launchSite.siteId && row.organizationId === launchSite.organizationId && row.status === "active",
+    )
+  ) {
+    page = <NotFoundPage message="Site unavailable." onReturn={() => navigate(routes.site.path)} />;
   } else if (route.kind === "launch" && (!("legacy" in route) || !route.legacy)) {
     page = (
       <LaunchConversation
-        key={epoch + ":" + (("section" in route ? route.section : undefined) ?? "overview")}
+        key={
+          epoch +
+          ":" +
+          ("siteId" in route ? route.siteId : "center") +
+          ":" +
+          (("section" in route ? route.section : undefined) ?? "overview")
+        }
         section={("section" in route ? route.section : undefined) ?? "overview"}
+        siteId={"siteId" in route ? route.siteId : "center"}
         state={state}
         update={update}
       />
@@ -4003,15 +4025,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     items: [
                       {
                         id: "back",
-                        label: "Site operations",
+                        label: launchSite ? "Site record" : "Site operations",
                         icon: <ProductIcon name="home" />,
-                        href: "#" + routes.siteHome.path,
+                        href:
+                          "#" +
+                          (launchSite ? sitePath(launchSite.siteId, launchSite.organizationId) : routes.siteHome.path),
                       },
                       ...launchSections.map((section) => ({
                         id: section.id,
                         label: section.label,
                         icon: <ProductIcon name="settings" />,
-                        href: "#" + routes.launch.path + "?section=" + section.id,
+                        href:
+                          "#" + siteLaunchPath(launchSite?.siteId ?? "center", launchSite?.organizationId, section.id),
                         current: section.id === ("section" in route ? route.section : "overview"),
                       })),
                     ],

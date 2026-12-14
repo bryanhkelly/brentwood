@@ -62,6 +62,7 @@ import {
   personRecordPath,
   recordTabPath,
   routes,
+  siteLaunchPath,
   sitePath,
   siteTabPath,
   siteTabs,
@@ -1614,6 +1615,11 @@ export function AdminExperience({
                   {!archived && (
                     <Button variant="outline" onClick={() => openStaffInvite(recordId)}>
                       Invite staff
+                    </Button>
+                  )}
+                  {!archived && (
+                    <Button asChild variant="outline">
+                      <Link href={"#" + siteLaunchPath(recordId, owner.id)}>Launch Studio</Link>
                     </Button>
                   )}
                   <Button asChild variant="outline">

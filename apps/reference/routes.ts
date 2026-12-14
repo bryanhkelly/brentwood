@@ -573,6 +573,12 @@ export function sitePath(id: string, organizationId = "community") {
   return id === "center" ? routes.site.path : organizationPath(organizationId) + "/sites/" + encodeURIComponent(id);
 }
 
+/** Launch Studio for a registry site; the community center keeps its original route. */
+export function siteLaunchPath(id: string, organizationId = "community", section?: string) {
+  const base = id === "center" ? routes.launch.path : sitePath(id, organizationId) + "/launch";
+  return section ? base + "?section=" + section : base;
+}
+
 export function siteTabPath(tab: (typeof siteTabs)[number] = "operations") {
   return tab === "overview" ? routes.site.path : routes.site.path + "?tab=" + tab;
 }
@@ -952,6 +958,16 @@ export function resolveRoute(path: string) {
   if (path === routes.people.path) return { kind: "people" } as const;
   const organizationPeople = /^\/organizations\/(org-[1-9]\d*)\/people$/.exec(recordPath);
   if (organizationPeople) return { kind: "people", recordId: organizationPeople[1]! } as const;
+  const organizationSiteLaunch = /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(east-bay|site-[1-9]\d*)\/launch$/.exec(
+    recordPath ?? "",
+  );
+  if (organizationSiteLaunch)
+    return {
+      kind: "launch",
+      organizationId: organizationSiteLaunch[1]!,
+      siteId: organizationSiteLaunch[2]!,
+      section: launchSection(new URLSearchParams(recordQuery).get("section")),
+    } as const;
   // Every registry site except the Community Learning Center, seeded or created, uses this route.
   const organizationSite = /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(east-bay|site-[1-9]\d*)$/.exec(
     recordPath ?? "",
