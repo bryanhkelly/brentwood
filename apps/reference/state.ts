@@ -540,7 +540,12 @@ export function restoreState(raw: string | null): PilotState {
       leadershipAssessmentPassed:
         Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
       leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),
-      offeringCompletions: restoreOfferingCompletions(value.offeringCompletions, availableOfferings, ecosystem),
+      offeringCompletions: restoreOfferingCompletions(
+        value.offeringCompletions,
+        availableOfferings,
+        ecosystem,
+        personalLearning,
+      ),
       afterSchoolAdmission,
       guardianEnrollmentChanges: restoreGuardianChanges(
         value.guardianEnrollmentChanges,
@@ -940,70 +945,96 @@ export function leadershipConfirmed(state: PilotState) {
 
 export const reviewedOfferingIds = ["demo-ministry", "network-local"] as const;
 
+/** Reviewed completion snapshot key: the offering for Alex Morgan, `offering:learner` for any other learner. */
+export function offeringCompletionKey(id: string, learnerId = "dashboard") {
+  return learnerId === "dashboard" ? id : id + ":" + learnerId;
+}
+
+/** Keeps snapshots only for registered learners of reviewed offerings. */
 export function restoreOfferingCompletions(
   raw: unknown,
   offerings: ReturnType<typeof ecosystemOfferings>,
   ecosystem: EcosystemState,
+  personalLearning: Record<string, EcosystemState> = {},
 ): Record<string, CompletionSnapshot> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const entries = raw as Record<string, unknown>;
+  const reviewed = offerings.filter((offering) => reviewedOfferingIds.some((id) => id === offering.id));
+  const learners = [
+    ["dashboard", ecosystem] as const,
+    ...Object.entries(personalLearning).map(([id, placements]) => [id, placements] as const),
+  ];
   return Object.fromEntries(
-    offerings
-      .filter(
-        (offering) => reviewedOfferingIds.some((id) => id === offering.id) && Object.hasOwn(ecosystem, offering.id),
-      )
-      .filter((offering) => Object.hasOwn(entries, offering.id))
-      .map((offering) => [offering.id, restoreCompletion(entries[offering.id], offering.lessons)]),
+    reviewed.flatMap((offering) =>
+      learners.flatMap(([learnerId, placements]) => {
+        const key = offeringCompletionKey(offering.id, learnerId);
+        return Object.hasOwn(placements, offering.id) && Object.hasOwn(entries, key)
+          ? [[key, restoreCompletion(entries[key], offering.lessons)]]
+          : [];
+      }),
+    ),
   );
 }
 
-export function offeringCompletion(state: PilotState, id: string) {
+/** Reviewed completion for one learner (Alex Morgan by default) of a reviewed offering. */
+export function offeringCompletion(state: PilotState, id: string, learnerId = "dashboard") {
   const offering = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).find(
     (item) => item.id === id && reviewedOfferingIds.some((key) => key === id),
   );
+  const placements = learnerId === "dashboard" ? state.ecosystem : (state.personalLearning[learnerId] ?? {});
   const required = offering?.lessons ?? [];
-  const completed = offering ? (state.ecosystem[id] ?? []) : [];
-  const current = state.offeringCompletions[id] ?? initialCompletion;
+  const completed = offering ? (placements[id] ?? []) : [];
+  const current = state.offeringCompletions[offeringCompletionKey(id, learnerId)] ?? initialCompletion;
   return { offering, required, completed, current, confirmed: completionConfirmed(current, required, completed) };
 }
 
+/** Credential records for a completion snapshot's awards, labelled by confirmation and revocation state. */
+function projectCompletionAwards(
+  snapshot: CompletionSnapshot,
+  confirmed: boolean,
+  prefix: string,
+  title: string,
+  detail: string,
+) {
+  return snapshot.awards.map((award) => {
+    const label = credentialAwardStatus(snapshot, award, confirmed);
+    const custom = award.definitionId && award.definitionId !== "completion";
+    return {
+      id: prefix + "-completion-" + award.id,
+      offeringId: prefix === "digital" ? pilotClass.id : prefix === "leadership" ? "demo-leadership" : prefix,
+      kind: award.kind ?? ("completion_certificate" as const),
+      motif:
+        prefix === "digital" || prefix === "demo-technology" || prefix === "network-local"
+          ? ("technology" as const)
+          : ("learning" as const),
+      title: custom ? (award.title ?? title) : title,
+      period: "December 2026",
+      detail: custom ? (award.kind === "digital_badge" ? "Noncredit digital badge" : "Noncredit certificate") : detail,
+      status: { label, tone: label === "Confirmed" ? ("success" as const) : ("attention" as const) },
+    };
+  });
+}
+
+/** Reviewed offering completions issued to one learner (Alex Morgan by default). */
+export function reviewedCompletionCredentials(state: PilotState, learnerId = "dashboard") {
+  return reviewedOfferingIds.flatMap((id) => {
+    const { offering, current, confirmed } = offeringCompletion(state, id, learnerId);
+    return offering
+      ? projectCompletionAwards(
+          current,
+          confirmed,
+          id,
+          offering.title,
+          id === "demo-ministry" ? "Noncredit ministry certificate" : "Local digital-skills achievement",
+        )
+      : [];
+  });
+}
+
 export function credentialProjection(state: PilotState) {
-  const project = (snapshot: CompletionSnapshot, confirmed: boolean, prefix: string, title: string, detail: string) =>
-    snapshot.awards.map((award) => {
-      const label = credentialAwardStatus(snapshot, award, confirmed);
-      const custom = award.definitionId && award.definitionId !== "completion";
-      return {
-        id: prefix + "-completion-" + award.id,
-        offeringId: prefix === "digital" ? pilotClass.id : prefix === "leadership" ? "demo-leadership" : prefix,
-        kind: award.kind ?? ("completion_certificate" as const),
-        motif:
-          prefix === "digital" || prefix === "demo-technology" || prefix === "network-local"
-            ? ("technology" as const)
-            : ("learning" as const),
-        title: custom ? (award.title ?? title) : title,
-        period: "December 2026",
-        detail: custom
-          ? award.kind === "digital_badge"
-            ? "Noncredit digital badge"
-            : "Noncredit certificate"
-          : detail,
-        status: { label, tone: label === "Confirmed" ? ("success" as const) : ("attention" as const) },
-      };
-    });
   return [
-    ...reviewedOfferingIds.flatMap((id) => {
-      const { offering, current, confirmed } = offeringCompletion(state, id);
-      return offering
-        ? project(
-            current,
-            confirmed,
-            id,
-            offering.title,
-            id === "demo-ministry" ? "Noncredit ministry certificate" : "Local digital-skills achievement",
-          )
-        : [];
-    }),
-    ...project(
+    ...reviewedCompletionCredentials(state),
+    ...projectCompletionAwards(
       state.completion,
       completionConfirmed(
         state.completion,
@@ -1014,7 +1045,7 @@ export function credentialProjection(state: PilotState) {
       "AI & Digital Skills",
       "Noncredit workshop completion",
     ),
-    ...project(
+    ...projectCompletionAwards(
       state.leadershipCompletion,
       leadershipConfirmed(state),
       "leadership",

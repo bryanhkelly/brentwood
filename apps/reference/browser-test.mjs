@@ -4143,16 +4143,19 @@ try {
         await page.goto(origin + "/#/deployments/network-local");
         await page.getByRole("button", { name: "Confirm local delivery readiness", exact: true }).click();
         await page.getByText("Local Congregation · Confirmed", { exact: true }).first().waitFor();
-        assert.equal(await page.getByText("Jordan Williams", { exact: true }).count(), 0);
+        await page.getByText("Not assigned", { exact: true }).first().waitFor();
         await page.reload();
         await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
         await page.goto(origin + "/#/register/network-local");
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
         await page.goto(origin + "/#/deployments/network-local");
-        await page.getByRole("button", { name: "Assign Jordan Williams as facilitator", exact: true }).click();
-        await page.getByText("Jordan Williams", { exact: true }).first().waitFor();
+        assert.deepEqual(await page.getByLabel("Facilitator").locator("option").allTextContents(), [
+          "Jordan M. Williams",
+        ]);
+        await page.getByRole("button", { name: "Assign facilitator", exact: true }).click();
+        await page.getByText("Jordan M. Williams assigned as facilitator.").waitFor();
         await page.reload();
-        await assertHeld(page.getByRole("button", { name: "Assign Jordan Williams as facilitator" }));
+        await assertHeld(page.getByRole("button", { name: "Assign facilitator" }));
         await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
         await page.goto(origin + "/#/register/network-local");
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
@@ -4251,6 +4254,33 @@ try {
         await page.getByLabel("Local assessment points · Alex Morgan").selectOption("4");
         await page.reload();
         assert.equal(await page.getByLabel("Local assessment points · Alex Morgan").inputValue(), "4");
+        // A newly activated instructor takes over facilitation; delivery and evidence stay in place.
+        await page.goto(origin + "/#/organizations/community/people");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        const inviteFacilitator = page.getByRole("dialog", { name: "Invite staff" });
+        await inviteFacilitator.getByRole("textbox", { name: "Full name" }).fill("Kai Fernandez");
+        await inviteFacilitator.getByRole("textbox", { name: "Email address" }).fill("kai@example.org");
+        await inviteFacilitator.getByRole("combobox", { name: "Role" }).selectOption("Room facilitator");
+        await inviteFacilitator.getByRole("button", { name: "Send invitation", exact: true }).click();
+        for (const action of ["Record invitation acceptance", "Activate site access"]) {
+          await page.getByRole("button", { name: "Actions for Kai Fernandez", exact: true }).click();
+          await page.getByRole("menuitem", { name: action, exact: true }).click();
+        }
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Facilitator").selectOption({ label: "Kai Fernandez" });
+        await page.getByRole("button", { name: "Assign facilitator", exact: true }).click();
+        await page.reload();
+        assert.equal(await page.getByLabel("Facilitator").locator("option:checked").textContent(), "Kai Fernandez");
+        assert.equal(await page.getByLabel("Local assessment points · Alex Morgan").inputValue(), "4");
+        await page.goto(origin + "/#/classes/network-local");
+        await page.getByText("Kai Fernandez", { exact: true }).first().waitFor();
+        // Completion is reviewed per learner: Sam Okoye has no completed activities, so it is held.
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await page.getByRole("button", { name: "Actions for Sam Okoye", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Review completion for Sam Okoye", exact: true }).click();
+        await page.waitForURL("**/#/completion/network-local?learner=learner-*");
+        await page.getByText("Sam Okoye", { exact: true }).first().waitFor();
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
         await switchWorkspace(/^Alex Morgan Learner$/);
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/completion/network-local");
@@ -4259,6 +4289,10 @@ try {
         await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
         await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
         await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
+        await page.goto(origin + "/#/classes/network-local");
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await page.getByRole("row", { name: /Alex Morgan.*Completion confirmed/ }).waitFor();
+        assert.equal(await page.getByRole("row", { name: /Sam Okoye.*Completion confirmed/ }).count(), 0);
         await page.goto(origin + "/#/intelligence");
         await expectMetric(
           page.getByRole("region", { name: "Current participation" }),

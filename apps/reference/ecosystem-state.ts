@@ -272,7 +272,8 @@ export type NetworkDistribution = {
   localVersion: number | null;
   classVersion: number | null;
   siteReady: boolean;
-  facilitatorId: "jordan" | null;
+  /** `jordan` (the seeded instructor) or an eligible staff record id. */
+  facilitatorId: string | null;
   registrationOpen: boolean;
 };
 
@@ -310,19 +311,24 @@ export function restoreNetworkDistribution(raw: unknown, versions: readonly numb
       ? value.classVersion
       : null;
   const siteReady = classVersion !== null && value.siteReady === true;
-  const facilitatorId = classVersion !== null && value.facilitatorId === "jordan" ? "jordan" : null;
+  const facilitatorId =
+    classVersion !== null &&
+    typeof value.facilitatorId === "string" &&
+    /^(jordan|staff-[1-9]\d*)$/.test(value.facilitatorId)
+      ? value.facilitatorId
+      : null;
   return {
     regionalVersion,
     localVersion,
     classVersion,
     siteReady,
     facilitatorId,
-    registrationOpen: siteReady && facilitatorId === "jordan" && value.registrationOpen === true,
+    registrationOpen: siteReady && facilitatorId !== null && value.registrationOpen === true,
   };
 }
 
 export function networkDeliveryReady(distribution: NetworkDistribution) {
-  return distribution.classVersion !== null && distribution.siteReady && distribution.facilitatorId === "jordan";
+  return distribution.classVersion !== null && distribution.siteReady && distribution.facilitatorId !== null;
 }
 
 export function networkOffering(

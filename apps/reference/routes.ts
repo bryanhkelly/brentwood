@@ -1114,8 +1114,18 @@ export function resolveRoute(path: string) {
   if (path === routes.catalog.path) return { kind: "catalog", setup: false } as const;
   if (path === routes.completion.path) return { kind: "completion" } as const;
   if (path === "/completion/demo-leadership") return { kind: "completion", leadership: true } as const;
-  const offeringCompletion = /^\/completion\/(demo-ministry|network-local)$/.exec(path);
-  if (offeringCompletion) return { kind: "completion", offeringId: offeringCompletion[1]! } as const;
+  const offeringCompletion = /^\/completion\/(demo-ministry|network-local)$/.exec(recordPath!);
+  if (offeringCompletion) {
+    // Reviewed completion is per learner: Alex Morgan by default, or a registered learner by id.
+    const learner = new URLSearchParams(recordQuery).get("learner");
+    if (learner !== null && !/^(adult|olderAdult|teaching|learner-[1-9]\d*)$/.test(learner))
+      return { kind: "missing" } as const;
+    return {
+      kind: "completion",
+      offeringId: offeringCompletion[1]!,
+      ...(learner ? { learnerId: learner } : {}),
+    } as const;
+  }
   if (path === routes.activity.path) return { kind: "activity" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
   if (path === routes.fieldTrips.path) return { kind: "fieldTrips" } as const;

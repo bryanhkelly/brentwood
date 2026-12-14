@@ -21,6 +21,8 @@ export type DistributionContext = {
   /** Currently published national curriculum version, if any. */
   publishedVersion: number | null;
   versions: CurriculumVersions;
+  /** Staff eligible to facilitate the local Class. */
+  facilitators?: readonly { id: string; name: string }[];
 };
 
 export type EvidenceContext = {
@@ -103,10 +105,10 @@ const pinClassCurriculum: DistributionCommand = {
   apply: (state) => ({ ...state, classVersion: state.localVersion }),
 };
 
-const assignFacilitator: DistributionCommand = {
+const assignFacilitator: DistributionCommand<{ facilitatorId: string }> = {
   id: "distributed-class.assign-facilitator",
   kind: "command",
-  summary: "Assign Jordan Williams as the Class facilitator.",
+  summary: "Assign or replace the Class facilitator with an eligible active staff member.",
   roles: ["site-administrator"],
   sdk: {
     status: "mapped",
@@ -115,10 +117,15 @@ const assignFacilitator: DistributionCommand = {
     path: "/api/v1/classes/{classId}/staff-assignments",
   },
   effects: ["deployment", "facilitation", "calendar"],
-  satisfied: (state) => (state.facilitatorId !== null ? "Jordan Williams is already the facilitator." : null),
-  validate: (state) =>
-    state.classVersion === null ? precondition("Pin the Class curriculum before assigning a facilitator.") : null,
-  apply: (state) => ({ ...state, facilitatorId: "jordan" }),
+  satisfied: (state, { facilitatorId }) =>
+    state.facilitatorId === facilitatorId ? "This person is already the facilitator." : null,
+  validate: (state, { facilitatorId }, { facilitators = [] }) =>
+    state.classVersion === null
+      ? precondition("Pin the Class curriculum before assigning a facilitator.")
+      : !facilitators.some((person) => person.id === facilitatorId)
+        ? precondition("Choose an active Instructor or Room facilitator for this Class.")
+        : null,
+  apply: (state, { facilitatorId }) => ({ ...state, facilitatorId }),
 };
 
 const confirmSiteReadiness: DistributionCommand = {

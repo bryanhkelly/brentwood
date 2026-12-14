@@ -33,7 +33,7 @@ export function organizationReport(state: PilotState, id: string) {
   // Registrations, attendance and assessments come from the distributed Class's own per-learner records.
   const localEvidence = distributedEvidence(state);
   const localRegistrations = local ? localEvidence.registrations : 0;
-  const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
+  const localCompletion = distributedEvidence(state).completions;
   const localAttendance = localEvidence.attended;
   const localAssessments = localEvidence.assessed;
   const operational = Number(!!local && networkDeliveryReady(state.networkDistribution));

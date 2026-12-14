@@ -1,6 +1,6 @@
 // Per-Class, per-learner instruction records for Program Classes: session attendance and completion.
 // Rosters derive from the same registration evidence discovery writes; nothing here is a pilot singleton.
-import { credentialProjection, eligibleFaculty, enrolledPeople, type PilotState } from "./state.ts";
+import { credentialProjection, eligibleFaculty, enrolledPeople, offeringCompletion, type PilotState } from "./state.ts";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { siteLocator } from "./institution-state.ts";
@@ -561,6 +561,8 @@ export function distributedEvidence(state: PilotState) {
     instruction.scores?.[learner.id] === undefined ? [] : [instruction.scores[learner.id]!],
   );
   return {
+    // Reviewed completions confirmed for each registered learner.
+    completions: roster.filter((learner) => offeringCompletion(state, distributedClassId, learner.id).confirmed).length,
     registrations: roster.length,
     attended: recorded.length
       ? recorded.filter((learner) => session[learner.id] === "present" || session[learner.id] === "late").length

@@ -2,7 +2,13 @@ import { personalCredentialProjection, personalLearningOfferings, personalSkillE
 import { referenceOfferings } from "./reference-offerings.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import type { Persona } from "./persona.ts";
-import { credentialProjection, offeringCompletion, type PilotState } from "./state.ts";
+import {
+  credentialProjection,
+  offeringCompletion,
+  reviewedCompletionCredentials,
+  reviewedOfferingIds,
+  type PilotState,
+} from "./state.ts";
 import { classCompletionCredentials, classSessions, instructionFor, programClass } from "./class-instruction-state.ts";
 
 type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "motif"> & {
@@ -21,6 +27,8 @@ export function visibleCredentialRecords(state: PilotState, persona: Persona | s
       : personalCredentialProjection(persona, state.personalLearning[persona] ?? {})),
     // Program Class certificates belong to the learner who completed; a guardian sees the learner's.
     ...classCompletionCredentials(state, persona === "family" ? "dashboard" : persona),
+    // Reviewed offering completions for learners other than Alex Morgan (whose are in credentialProjection).
+    ...(persona === "dashboard" || persona === "family" ? [] : reviewedCompletionCredentials(state, persona)),
   ];
   return rows.map((row) => ({ ...row, openAllowed: true }));
 }
@@ -86,7 +94,9 @@ export function visibleCredentialDetail(state: PilotState, persona: Persona | st
       : record.offeringId === "demo-leadership"
         ? state.leadershipCompletion
         : offeringCompletion(state, record.offeringId).current
-    : undefined;
+    : reviewedOfferingIds.some((id) => id === record.offeringId)
+      ? offeringCompletion(state, record.offeringId, persona).current
+      : undefined;
   const award = snapshot?.awards.find((row) => record.id.endsWith("-completion-" + row.id));
   const decision = snapshot?.decisions.find((row) => row.id === award?.decisionId);
   const evidence = student

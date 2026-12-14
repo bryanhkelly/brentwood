@@ -102,7 +102,9 @@ import {
   type SiteDraft,
 } from "./institution-state";
 import {
+  classRoster,
   distributedClassId,
+  distributedEvidence,
   distributedEvidenceContext,
   distributedSessionId,
   instructionFor,
@@ -132,6 +134,7 @@ import {
   siteRecordPath,
   facultyName,
   eligibleFaculty,
+  offeringCompletion,
   type PilotState,
 } from "./state";
 
@@ -198,6 +201,7 @@ export function AdminExperience({
   const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
   const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
   const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
+  const [facilitatorChoice, setFacilitatorChoice] = useState<string | null>(null);
   const [assist, setAssist] = useState<{
     classId: string;
     learnerId: string;
@@ -651,7 +655,23 @@ export function AdminExperience({
   const networkRegistered = Object.hasOwn(state.ecosystem, "network-local");
   const networkVersion = state.curriculum.versions.find((version) => version.id === distribution.classVersion);
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
-  const distributionContext = { publishedVersion: state.curriculum.published, versions: state.curriculum.versions };
+  /**
+   * The seeded instructor, or any active Instructor or Room facilitator in the institution registry.
+   * The Local Congregation is a demonstration organization outside the registry, so it has no staff of its own.
+   */
+  const facilitators = [
+    { id: "jordan", name: facultyName(state, "teacher") },
+    ...state.staffInvitations
+      .filter((item) => item.status === "active" && (item.role === "Instructor" || item.role === "Room facilitator"))
+      .map((item) => ({ id: item.id, name: item.name })),
+  ];
+  const facilitatorName = (id: string | null) =>
+    id === null ? "Not assigned" : id === "jordan" ? facultyName(state, "teacher") : facultyName(state, id);
+  const distributionContext = {
+    publishedVersion: state.curriculum.published,
+    versions: state.curriculum.versions,
+    facilitators,
+  };
   const evidenceContext = distributedEvidenceContext(state);
   const distributedRecords = instructionFor(state, distributedClassId);
   const report = (result: CommandResult<unknown>, success: string) =>
@@ -2174,7 +2194,7 @@ export function AdminExperience({
                   },
                   {
                     label: "Facilitator",
-                    value: distribution.facilitatorId === "jordan" ? "Jordan Williams" : "Not assigned",
+                    value: facilitatorName(distribution.facilitatorId),
                   },
                 ],
                 classes: {
@@ -2196,7 +2216,7 @@ export function AdminExperience({
                     )}
                   {!networkReady && (
                     <Notice>
-                      Pin the local curriculum, confirm the delivery site and assign Jordan Williams before opening
+                      Pin the local curriculum, confirm the delivery site and assign a facilitator before opening
                       registration or recording evidence.
                     </Notice>
                   )}
@@ -2313,14 +2333,35 @@ export function AdminExperience({
                 >
                   Pin local version to class
                 </Button>
+                <Field label="Facilitator">
+                  <Select
+                    value={facilitatorChoice ?? distribution.facilitatorId ?? "jordan"}
+                    onChange={(event) => setFacilitatorChoice(event.target.value)}
+                  >
+                    {facilitators.map((person) => (
+                      <option key={person.id} value={person.id}>
+                        {person.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
                 <Button
                   variant="outline"
-                  disabled={!distributionAvailable(networkOps.assignFacilitator, undefined)}
-                  onClick={() =>
-                    runDistribution(networkOps.assignFacilitator, undefined, "Jordan Williams assigned as facilitator.")
+                  disabled={
+                    !distributionAvailable(networkOps.assignFacilitator, {
+                      facilitatorId: facilitatorChoice ?? distribution.facilitatorId ?? "jordan",
+                    })
                   }
+                  onClick={() => {
+                    const facilitatorId = facilitatorChoice ?? distribution.facilitatorId ?? "jordan";
+                    runDistribution(
+                      networkOps.assignFacilitator,
+                      { facilitatorId },
+                      facilitatorName(facilitatorId) + " assigned as facilitator.",
+                    );
+                  }}
                 >
-                  Assign Jordan Williams as facilitator
+                  Assign facilitator
                 </Button>
                 <Button
                   variant="outline"
@@ -2471,6 +2512,7 @@ export function AdminExperience({
     case "classRecord": {
       if (recordId === "network-local") {
         const version = state.curriculum.versions.find((v) => v.id === distribution.classVersion);
+        const networkRoster = classRoster(state, "network-local");
         return (
           <ClassAdministrationPage
             {...tabProps}
@@ -2483,22 +2525,40 @@ export function AdminExperience({
                   { label: "Site", value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed" },
                   {
                     label: "Facilitator",
-                    value: distribution.facilitatorId === "jordan" ? "Jordan Williams" : "Not assigned",
+                    value: facilitatorName(distribution.facilitatorId),
                   },
                   { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
                   { label: "Capacity", value: "24" },
                 ],
                 summary: [
+                  { id: "enrolled", label: "Enrolled", value: String(networkRoster.length) },
                   {
-                    id: "enrolled",
-                    label: "Enrolled",
-                    value: String(Number(Object.hasOwn(state.ecosystem, "network-local"))),
+                    id: "completed",
+                    label: "Completions confirmed",
+                    value: String(distributedEvidence(state).completions),
                   },
                 ],
                 roster: {
-                  rows: Object.hasOwn(state.ecosystem, "network-local")
-                    ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }]
-                    : [],
+                  rows: networkRoster.map((learner) => ({
+                    id: learner.id,
+                    name: learner.name,
+                    mode: "Noncredit",
+                    status: offeringCompletion(state, "network-local", learner.id).confirmed
+                      ? { label: "Completion confirmed", tone: "success" as const }
+                      : enrolled,
+                  })),
+                  rowActions: [
+                    {
+                      id: "review-completion",
+                      label: (row) => "Review completion for " + row.name,
+                      allowed: () => networkReady,
+                      onClick: (row) =>
+                        go(
+                          "/completion/network-local" +
+                            (row.id === "dashboard" ? "" : "?learner=" + encodeURIComponent(row.id)),
+                        ),
+                    },
+                  ],
                 },
                 curriculum: {
                   rows: (version?.items ?? []).map((item) => ({

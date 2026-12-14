@@ -1,3 +1,4 @@
+import { distributedEvidence } from "./class-instruction-state.ts";
 import { visibleCredentialRecords } from "./record-access";
 import { useState } from "react";
 import {
@@ -23,7 +24,6 @@ import {
   attendanceFor,
   enrolledPeople,
   leadershipConfirmed,
-  offeringCompletion,
   pilotSessionCoverage,
   progress,
   siteProjection,
@@ -438,7 +438,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
             "National initiative completions",
             Number(state.completionAwarded) +
               Number(leadershipConfirmed(state)) +
-              Number(offeringCompletion(state, "network-local").confirmed),
+              distributedEvidence(state).completions,
             "Reviewed digital-skills, local delivery and leadership completions; activity progress alone does not count.",
             routes.geography.path,
           ),

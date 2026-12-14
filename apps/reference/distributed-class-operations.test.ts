@@ -77,7 +77,15 @@ test("distributed Class readiness gates registration and evidence follows attend
       ],
     },
   ];
-  const ctx = { publishedVersion: 1, versions };
+  const ctx = {
+    publishedVersion: 1,
+    versions,
+    facilitators: [
+      { id: "jordan", name: "Jordan Williams" },
+      { id: "staff-3", name: "Kai Fernandez" },
+    ],
+  };
+  const jordan = { facilitatorId: "jordan" };
   const run = <I>(
     contract: Parameters<typeof executeCommand<NetworkDistribution, I, typeof ctx>>[0],
     state: NetworkDistribution,
@@ -85,14 +93,22 @@ test("distributed Class readiness gates registration and evidence follows attend
   ) => executeCommand(contract, state, input, ctx);
   const local = { ...initialNetworkDistribution, regionalVersion: 1, localVersion: 1 };
   const pinned = { ...local, classVersion: 1 };
-  for (const contract of [ops.confirmSiteReadiness, ops.assignFacilitator]) {
-    const result = run(contract, local, undefined);
+  for (const [contract, input] of [
+    [ops.confirmSiteReadiness, undefined],
+    [ops.assignFacilitator, jordan],
+  ] as const) {
+    const result = run(contract as never, local, input as never);
     assert.equal(result.status, "rejected");
     assert.equal(result.state, local);
-    assert.equal(commandAvailability(contract, local, undefined, ctx).available, false);
+    assert.equal(commandAvailability(contract as never, local, input as never, ctx).available, false);
   }
+  const ineligible = run(ops.assignFacilitator, { ...local, classVersion: 1 }, { facilitatorId: "staff-9" });
+  assert.equal(
+    ineligible.status === "rejected" && ineligible.error.message,
+    "Choose an active Instructor or Room facilitator for this Class.",
+  );
   const confirmed = applied(run(ops.confirmSiteReadiness, pinned, undefined));
-  const assigned = applied(run(ops.assignFacilitator, pinned, undefined));
+  const assigned = applied(run(ops.assignFacilitator, pinned, jordan));
   assert.deepEqual(confirmed, { ...pinned, siteReady: true });
   assert.deepEqual(assigned, { ...pinned, facilitatorId: "jordan" });
   for (const partial of [pinned, confirmed, assigned]) {
@@ -103,11 +119,16 @@ test("distributed Class readiness gates registration and evidence follows attend
     assert.deepEqual(restoreNetworkDistribution({ ...partial, registrationOpen: true }, [1]), partial);
     assert.equal(run(ops.setRegistration, partial, { open: true }).status, "rejected");
   }
-  const ready = applied(run(ops.assignFacilitator, confirmed, undefined));
+  const ready = applied(run(ops.assignFacilitator, confirmed, jordan));
   assert.deepEqual(applied(run(ops.confirmSiteReadiness, assigned, undefined)), ready);
   assert.equal(networkDeliveryReady(ready), true);
   assert.equal(run(ops.confirmSiteReadiness, ready, undefined).status, "unchanged");
-  assert.equal(run(ops.assignFacilitator, ready, undefined).status, "unchanged");
+  assert.equal(run(ops.assignFacilitator, ready, jordan).status, "unchanged");
+  // Another eligible facilitator can take over; delivery stays ready and the assignment persists.
+  const substituted = applied(run(ops.assignFacilitator, ready, { facilitatorId: "staff-3" }));
+  assert.equal(substituted.facilitatorId, "staff-3");
+  assert.equal(networkDeliveryReady(substituted), true);
+  assert.deepEqual(restoreNetworkDistribution(substituted, [1]), substituted);
   assert.equal(networkOffering(ready, versions)?.registrationOpen, false);
   assert.equal(run(ops.setRegistration, ready, { open: false }).status, "unchanged");
   const openResult = run(ops.setRegistration, ready, { open: true });
