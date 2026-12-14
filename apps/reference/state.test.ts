@@ -44,7 +44,7 @@ const holdPilotSeat = (state: PilotState, source: "public" | "registrar") =>
     { source },
     undefined,
   ).state;
-import { intakeRecord, intakeSpecifications } from "./intake-records.ts";
+import { intakeRecord, intakeSpec, intakeSpecifications } from "./intake-records.ts";
 import { restoreSchoolYear, defaultSchoolYear } from "./school-year-state.ts";
 import {
   personalProgramProjection,
@@ -104,7 +104,14 @@ import {
   routes,
   staffClassPath,
 } from "./routes.ts";
-import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
+import {
+  acceptFaculty,
+  affiliationAt,
+  approveOffering,
+  inviteFaculty,
+  publishOffering,
+  submitOffering,
+} from "./educator-state.ts";
 import { confirmCompletion, issueCompletion } from "../../src/reference/fixtures/completion-state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
 import {
@@ -181,7 +188,7 @@ test("structured intake evidence is complete, scoped and restored only with its 
   assert.deepEqual(restoreState(JSON.stringify(submitted)).intakeRecords, { [key]: record });
   assert.equal(Object.hasOwn(restoreState(JSON.stringify(submitted)).ecosystem, "demo-ministry"), false);
   const facultyKey = "siteHome:faculty-invite:east-bay";
-  const selection = intakeRecord(facultyKey, "Fictional interview", [...intakeSpecifications[facultyKey].checks]);
+  const selection = intakeRecord(facultyKey, "Fictional interview", [...intakeSpec(facultyKey)!.checks]);
   const invited = {
     ...seed,
     practice: inviteFaculty(seed.practice, "east-bay"),
@@ -189,7 +196,62 @@ test("structured intake evidence is complete, scoped and restored only with its 
   };
   assert.deepEqual(restoreState(JSON.stringify(invited)).intakeRecords, { [facultyKey]: selection });
   assert.equal(restoreState(JSON.stringify(invited)).practice.affiliations["east-bay"], "invited");
-  assert.equal(restoreState(JSON.stringify(invited)).practice.affiliations.center, "none");
+  assert.equal(affiliationAt(restoreState(JSON.stringify(invited)).practice, "center"), "none");
+});
+
+test("an independent educator works with any registry site, and records follow the site's existence", () => {
+  const seed = initialState();
+  const withSite = {
+    ...seed,
+    institutions: {
+      ...seed.institutions,
+      sites: [
+        ...seed.institutions.sites,
+        {
+          id: "site-1",
+          organizationId: "community",
+          name: "Harbor Room",
+          kind: seed.institutions.sites[0]!.kind,
+          timezone: "America/Chicago",
+          status: "active" as const,
+        },
+      ],
+    },
+  };
+  const facultyKey = "siteHome:faculty-invite:site-1";
+  const selection = intakeRecord(facultyKey, "Fictional interview", [...intakeSpec(facultyKey)!.checks]);
+  assert.ok(selection);
+  const practice = acceptFaculty(inviteFaculty(withSite.practice, "site-1"), "site-1");
+  assert.equal(affiliationAt(practice, "site-1"), "active");
+  assert.equal(inviteFaculty(withSite.practice, "elsewhere"), withSite.practice, "only registry site ids");
+  // A class is proposed, approved and published at the created site, and its record survives reload.
+  const curriculum = publishCurriculum(withSite.educatorCurriculum);
+  const draft = {
+    title: "Harbor workshop",
+    site: "site-1",
+    course: "ai-business-curriculum",
+    start: "2027-02-06",
+    capacity: 12,
+    tuition: 0,
+  };
+  const submitted = submitOffering(practice, curriculum, draft);
+  const offeringId = submitted.offerings[0]!.id;
+  const published = publishOffering(approveOffering(submitted, offeringId), offeringId);
+  assert.equal(published.offerings[0]?.site, "site-1");
+  assert.equal(published.offerings[0]?.status, "published");
+  assert.equal(submitOffering(practice, curriculum, { ...draft, site: "east-bay" }), practice, "no relationship there");
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...withSite, educatorCurriculum: curriculum, practice: published })).practice,
+    published,
+  );
+  const state = { ...withSite, practice, intakeRecords: { [facultyKey]: selection } };
+  const restored = restoreState(JSON.stringify(state));
+  assert.equal(affiliationAt(restored.practice, "site-1"), "active");
+  assert.deepEqual(restored.intakeRecords, { [facultyKey]: selection });
+  // Without the site, its faculty evidence is not kept.
+  const orphaned = restoreState(JSON.stringify({ ...state, institutions: seed.institutions }));
+  assert.deepEqual(orphaned.intakeRecords, {});
+  assert.equal(affiliationAt(orphaned.practice, "site-1"), "none");
 });
 
 test("workspace search indexes visible resources and conversations, not hidden posts or unauthorized drafts", () => {

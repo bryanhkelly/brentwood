@@ -119,7 +119,7 @@ import {
   readAccountPreferences,
   type AccountValues,
 } from "./personal-account";
-import { practiceCurriculumVersion, practiceSiteName } from "./educator-state";
+import { practiceCurriculumVersion, affiliationAt } from "./educator-state";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -1577,7 +1577,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       href: "#" + classPath(offering.id),
       title: offering.title,
       description: "Teacher-authored curriculum · Version " + pinned.id,
-      organization: practiceSiteName(offering.site, siteProjection(state).site),
+      organization: siteLabel(state, offering.site),
       participation: "Noncredit learning",
       dates: "Starts " + offering.start,
       delivery: "Independent study",
@@ -3111,7 +3111,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     !(
       (activeRole === "siteHome" || activeRole === "registrar") &&
       (route.personId === "teacher" ||
-        (route.personId === "independent-educator" && state.practice.affiliations.center === "active"))
+        (route.personId === "independent-educator" && affiliationAt(state.practice, "center") === "active"))
     )
   ) {
     const learner = enrolledPeople(state).find((person) => person.id === route.personId);
@@ -3322,7 +3322,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const publishedServices = state.professional.services.filter((item) => item.status === "published");
     const affiliations = Object.entries(state.practice.affiliations)
       .filter(([, status]) => status === "active")
-      .map(([id]) => practiceSiteName(id === "center" ? "center" : "east-bay", siteProjection(state).site));
+      .map(([id]) => siteLabel(state, id));
     page = (
       <PersonProfilePage
         state={{
@@ -3342,7 +3342,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             portfolio: publishedOfferings.map((item) => ({
               id: item.id,
               title: item.title,
-              detail: practiceSiteName(item.site, siteProjection(state).site),
+              detail: siteLabel(state, item.site),
               facts: [
                 { label: "Starts", value: item.start },
                 { label: "Tuition", value: item.tuition === 0 ? "Free" : "$" + item.tuition.toLocaleString("en-US") },

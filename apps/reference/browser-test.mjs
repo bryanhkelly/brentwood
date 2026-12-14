@@ -230,6 +230,38 @@ try {
         await page.getByRole("table", { name: "People" }).waitFor();
         assert.equal(await page.getByText("Priya Natarajan").count(), 0, "Harbor staff are not community people");
 
+        // An independent educator can affiliate with the created site: invitation, onboarding and acceptance.
+        await page.goto(origin + "/#/organizations/community/sites/center/faculty");
+        await page.getByLabel("Host site").selectOption({ label: "Harbor Main Campus" });
+        await page.getByRole("button", { name: "Invite independent faculty" }).click();
+        const facultyIntake = async (title, label, note, checks) => {
+          const dialog = page.getByRole("dialog", { name: title });
+          await dialog.getByRole("textbox", { name: label }).fill(note);
+          for (const check of checks) await dialog.getByRole("checkbox", { name: check }).check();
+          await dialog.getByRole("button", { name: "Review details", exact: true }).click();
+        };
+        await facultyIntake("Faculty invitation", "Selection and interview notes", "Harbor interview", [
+          "Review role and delivery needs",
+          "Review candidate qualifications",
+          "Review interview and references",
+        ]);
+        await page.getByRole("button", { name: "Send faculty invitation" }).click();
+        await page.getByRole("button", { name: "Open educator view" }).click();
+        await page.getByRole("heading", { name: "My affiliations", exact: true, level: 1 }).waitFor();
+        await page.getByRole("button", { name: "Review faculty invitation" }).click();
+        await facultyIntake("Faculty onboarding", "Orientation and availability notes", "Harbor orientation", [
+          "Review faculty responsibilities",
+          "Acknowledge orientation and safeguarding requirements",
+        ]);
+        await page.getByRole("button", { name: "Accept faculty invitation" }).click();
+        await page.reload();
+        assert.equal(await page.getByText("active", { exact: true }).count(), 1, "active at Harbor Main Campus only");
+        await page.getByRole("button", { name: "Manage offerings", exact: true }).waitFor();
+        await page.goto(origin + "/#/teaching/offerings");
+        assert.ok(
+          (await page.getByLabel("Host site").locator("option").allTextContents()).includes("Harbor Main Campus"),
+        );
+
         // A site with active staff keeps operating; once access ends it can be archived, then reopened.
         await page.goto(origin + "/#/organizations/org-1/sites/site-1?tab=staff");
         await page.getByRole("link", { name: "Priya Natarajan" }).waitFor();

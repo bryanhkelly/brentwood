@@ -85,7 +85,7 @@ import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
-import { practiceSiteName } from "./educator-state";
+import { affiliationAt } from "./educator-state";
 import {
   activeSites,
   createOrganization,
@@ -1421,7 +1421,7 @@ export function AdminExperience({
                     scopePath: siteRecordPath(state, person.site),
                     status: person.status,
                   })),
-                ...(staffOrganizationId !== "community" || state.practice.affiliations.center === "none"
+                ...(staffOrganizationId !== "community" || affiliationAt(state.practice, "center") === "none"
                   ? []
                   : [
                       {
@@ -1429,7 +1429,7 @@ export function AdminExperience({
                         name: state.educatorPublicProfile.displayName,
                         role: "Independent faculty",
                         scope: site,
-                        status: state.practice.affiliations.center === "active" ? active : pending,
+                        status: affiliationAt(state.practice, "center") === "active" ? active : pending,
                       },
                     ]),
                 ...(staffOrganizationId === "community" ? roster : []).map((person) => ({
@@ -1773,7 +1773,7 @@ export function AdminExperience({
                       href: "#" + personRecordPath(person.id),
                       openAllowed: true,
                     })),
-                  ...(state.practice.affiliations.center === "active"
+                  ...(affiliationAt(state.practice, "center") === "active"
                     ? [
                         {
                           id: "independent-educator",
@@ -2482,7 +2482,7 @@ export function AdminExperience({
                   delivery: "In person",
                   sessions: "4",
                   capacity: Number(item.registered) + " / " + item.capacity,
-                  deployment: practiceSiteName(item.site, site),
+                  deployment: siteLabel(state, item.site),
                 })),
             ]),
           }}

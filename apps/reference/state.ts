@@ -35,7 +35,7 @@ import {
 import { restoreLocalDeploymentPlan, type LocalDeploymentPlan } from "./deployment-state.ts";
 export { restoreLocalDeploymentPlan, type LocalDeploymentPlan };
 import { restoreSchoolYear, type SchoolYearPlan } from "./school-year-state.ts";
-import { restoreIntakeRecords, type IntakeRecords } from "./intake-records.ts";
+import { facultyIntakeSite, restoreIntakeRecords, type IntakeRecords } from "./intake-records.ts";
 import { initialResources, restoreResources, type ResourceState } from "./resource-state.ts";
 import { seedPilotDiscussions, seedPilotResources } from "./pilot-class-content.ts";
 import { initialMessages, restoreMessageWorkspace, type MessageWorkspace } from "./message-state.ts";
@@ -121,7 +121,13 @@ import {
   type CurriculumSnapshot,
 } from "../../src/reference/fixtures/curriculum-state.ts";
 
-import { canSimulatePayment, initialPractice, restorePractice, type PracticeState } from "./educator-state.ts";
+import {
+  canSimulatePayment,
+  initialPractice,
+  restorePractice,
+  type PracticeState,
+  affiliationAt,
+} from "./educator-state.ts";
 import { initialProfessional, restoreProfessional, type ProfessionalState } from "./professional-state.ts";
 import { initialOpportunities, restoreOpportunities, type OpportunityState } from "./opportunity-state.ts";
 import { initialLicensing, licensingCourses, restoreLicensing, type LicensingState } from "./licensing-state.ts";
@@ -492,7 +498,12 @@ export function restoreState(raw: string | null): PilotState {
       ? restoreCurriculum(value.educatorCurriculum)
       : structuredClone(independentCurriculumSeed);
     const educatorAuthoredCourses = restoreAuthoredCourses(value.educatorAuthoredCourses);
-    const practice = restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses);
+    const practice = restorePractice(
+      value.practice,
+      educatorCurriculum,
+      educatorAuthoredCourses,
+      institutions.sites.map((row) => row.id),
+    );
     const afterSchoolAdmission = restoreAfterSchoolAdmission(value.afterSchoolAdmission);
     const academicAdmissions = restoreAcademicAdmissions(value.academicAdmissions);
     const networkDistribution = restoreNetworkDistribution(
@@ -639,10 +650,11 @@ export function restoreState(raw: string | null): PilotState {
         if (key === "family:registration:demo-after-school") return afterSchoolAdmission !== "not-started";
         if (key === "dashboard:registration:demo-ministry") return !!academicAdmissions["demo-ministry"];
         if (key === "dashboard:registration:demo-secondary") return !!academicAdmissions["demo-secondary"];
-        const site = key.endsWith(":east-bay") ? "east-bay" : "center";
+        const site = facultyIntakeSite(key);
+        if (!site || !institutions.sites.some((row) => row.id === site)) return false;
         return key.startsWith("siteHome:")
-          ? practice.affiliations[site] !== "none"
-          : practice.affiliations[site] === "active";
+          ? affiliationAt(practice, site) !== "none"
+          : affiliationAt(practice, site) === "active";
       }),
       roomOperations: restoreRoomOperations(value.roomOperations),
       roomSupervision: restoreRoomSupervision(value.roomSupervision),

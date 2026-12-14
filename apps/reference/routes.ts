@@ -841,12 +841,14 @@ export function resolveRoute(path: string) {
   if (entrepreneurClass) return { kind: "entrepreneurClass", offeringId: entrepreneurClass[1]! } as const;
   if (path === routes.educatorAgreements.path) return { kind: "educatorAgreements" } as const;
   if (path === routes.siteAgreements.path) return { kind: "siteAgreements" } as const;
-  const curriculumPurchase = /^\/marketplace\/procurement\/(listing-[1-9]\d*)\/(center|east-bay)$/.exec(path);
+  const curriculumPurchase = /^\/marketplace\/procurement\/(listing-[1-9]\d*)\/(center|east-bay|site-[1-9]\d*)$/.exec(
+    path,
+  );
   if (curriculumPurchase)
     return {
       kind: "curriculumPurchase",
       listingId: curriculumPurchase[1]!,
-      siteId: curriculumPurchase[2] === "east-bay" ? ("east-bay" as const) : ("center" as const),
+      siteId: curriculumPurchase[2]!,
     } as const;
   if (path === routes.curriculumMarketplace.path) return { kind: "curriculumMarketplace" } as const;
   if (path === routes.publisherLicensing.path) return { kind: "publisherLicensing" } as const;
@@ -857,14 +859,14 @@ export function resolveRoute(path: string) {
   if (path === routes.siteOpportunities.path) return { kind: "siteOpportunities" } as const;
   if (path === routes.educatorOpportunities.path) return { kind: "educatorOpportunities" } as const;
   const opportunity =
-    /^\/teaching\/practice\/opportunities\/(openworks|community-skills|opportunity-[1-9]\d*)\/(center|east-bay)$/.exec(
+    /^\/teaching\/practice\/opportunities\/(openworks|community-skills|opportunity-[1-9]\d*)\/(center|east-bay|site-[1-9]\d*)$/.exec(
       path,
     );
   if (opportunity)
     return {
       kind: "opportunityDetail",
       opportunityId: opportunity[1]!,
-      siteId: opportunity[2] === "east-bay" ? ("east-bay" as const) : ("center" as const),
+      siteId: opportunity[2]!,
     } as const;
   if (path === routes.educatorServices.path) return { kind: "educatorServices" } as const;
   if (path === routes.serviceDiscovery.path) return { kind: "serviceDiscovery" } as const;
@@ -1225,11 +1227,11 @@ export function curriculumListingPath(id: string) {
   return routes.curriculumMarketplace.path + "/" + encodeURIComponent(id);
 }
 
-export function curriculumPurchasePath(id: string, site: "center" | "east-bay") {
+export function curriculumPurchasePath(id: string, site: string) {
   return routes.procurement.path + "/" + encodeURIComponent(id) + "/" + site;
 }
 
-export function opportunityPath(id: string, site: "center" | "east-bay") {
+export function opportunityPath(id: string, site: string) {
   return routes.educatorOpportunities.path + "/" + encodeURIComponent(id) + "/" + site;
 }
 

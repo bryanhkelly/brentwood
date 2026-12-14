@@ -1,5 +1,5 @@
 import type { AuthoredCourse, CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state.ts";
-import type { PracticeSite } from "./educator-state.ts";
+import { isPracticeSite, type PracticeSite } from "./educator-state.ts";
 
 export type Listing = {
   id: string;
@@ -98,7 +98,7 @@ function acquireLicense(state: LicensingState, id: string, site: PracticeSite): 
   const listing = state.listings.find((item) => item.id === id && item.status === "listed");
   if (
     !listing ||
-    (site !== "center" && site !== "east-bay") ||
+    !isPracticeSite(site) ||
     state.licenses.some(
       (item) =>
         item.site === site &&
@@ -132,7 +132,7 @@ export function submitLicenseOrder(state: LicensingState, listingId: string, sit
   const listing = state.listings.find((row) => row.id === listingId && row.status === "listed");
   if (
     !listing ||
-    (site !== "center" && site !== "east-bay") ||
+    !isPracticeSite(site) ||
     licenseForListing(state, listing, site) ||
     licenseOrderFor(state, listingId, site) ||
     state.orders?.some(
@@ -305,7 +305,7 @@ export function restoreLicensing(raw: unknown, courses: Courses): LicensingState
       typeof item.id !== "string" ||
       !/^license-[1-9]\d*$/.test(item.id) ||
       licenses.some((entry) => entry.id === item.id) ||
-      (item.site !== "center" && item.site !== "east-bay") ||
+      !isPracticeSite(item.site) ||
       item.price !== listing.price ||
       !["acquired", "settled"].includes(item.status) ||
       licenseForListing({ listings, licenses, classPins: [] }, listing, item.site)
@@ -329,7 +329,7 @@ export function restoreLicensing(raw: unknown, courses: Courses): LicensingState
       !row ||
       !listing ||
       !/^order-[1-9]\d*$/.test(row.id) ||
-      (row.site !== "center" && row.site !== "east-bay") ||
+      !isPracticeSite(row.site) ||
       row.version !== listing.version ||
       row.currency !== "USD" ||
       row.amountCents !== listing.price * 100 ||

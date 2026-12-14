@@ -1,5 +1,5 @@
 // Fictional site staff invitations. No email is sent, no account is created and no access is granted.
-import { practiceSites } from "./educator-state.ts";
+import { seededPracticeSites } from "./educator-state.ts";
 
 /** Site-bound roles retained from CAN OS local staff onboarding. */
 export const staffInvitationRoles = [
@@ -40,7 +40,7 @@ const statuses: readonly StaffInvitationStatus[] = ["invited", "accepted", "acti
 export function staffInvitationErrors(
   invitations: readonly StaffInvitation[],
   draft: StaffInvitationDraft,
-  sites: readonly string[] = practiceSites,
+  sites: readonly string[] = seededPracticeSites,
 ) {
   const errors: Partial<Record<keyof StaffInvitationDraft, string>> = {};
   if (!draft.name.trim()) errors.name = "Enter the staff member's name.";
@@ -61,7 +61,7 @@ export function staffInvitationErrors(
 export function inviteStaff(
   invitations: StaffInvitation[],
   draft: StaffInvitationDraft,
-  sites: readonly string[] = practiceSites,
+  sites: readonly string[] = seededPracticeSites,
 ): StaffInvitation[] {
   if (Object.keys(staffInvitationErrors(invitations, draft, sites)).length) return invitations;
   const next = Math.max(0, ...invitations.map((item) => Number(item.id.slice("staff-".length)) || 0)) + 1;
@@ -97,7 +97,10 @@ export function transitionStaff(
   return invitations.map((item) => (item.id === id ? { ...item, status } : item));
 }
 
-export function restoreStaffInvitations(raw: unknown, sites: readonly string[] = practiceSites): StaffInvitation[] {
+export function restoreStaffInvitations(
+  raw: unknown,
+  sites: readonly string[] = seededPracticeSites,
+): StaffInvitation[] {
   if (!Array.isArray(raw)) return [];
   const restored: StaffInvitation[] = [];
   for (const item of raw.slice(0, 200)) {

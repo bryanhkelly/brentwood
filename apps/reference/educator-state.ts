@@ -1,7 +1,22 @@
 import type { AuthoredCourse, CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state.ts";
 
-export const practiceSites = ["center", "east-bay"] as const;
-export type PracticeSite = (typeof practiceSites)[number];
+/** A practice site is any site in the institution registry: a seeded site or a created `site-N`. */
+export type PracticeSite = string;
+export const seededPracticeSites = ["center", "east-bay"] as const;
+
+export function isPracticeSite(site: unknown): site is PracticeSite {
+  return typeof site === "string" && /^(center|east-bay|site-[1-9]\d*)$/.test(site);
+}
+
+/** Active registry sites an independent educator can affiliate with. */
+export function practiceSitesIn(registry: { sites: readonly { id: string; status: string }[] }) {
+  return registry.sites.filter((site) => site.status === "active").map((site) => site.id);
+}
+
+/** The educator's faculty relationship at a site; sites never invited are `none`. */
+export function affiliationAt(state: Pick<PracticeState, "affiliations">, site: PracticeSite): Affiliation {
+  return state.affiliations[site] ?? "none";
+}
 export type AgreementModel = "community" | "revenue-share" | "facility-rental" | "contracted" | "sponsored";
 export type Agreement = {
   id: string;
@@ -71,7 +86,7 @@ export function offerAgreement(
   amount: number,
 ): PracticeState {
   if (
-    state.affiliations[site] !== "active" ||
+    affiliationAt(state, site) !== "active" ||
     !validTerms(model, amount) ||
     state.agreements.some((item) => item.site === site && item.status === "offered")
   )
@@ -82,7 +97,7 @@ export function offerAgreement(
 
 export function acceptAgreement(state: PracticeState, id: string): PracticeState {
   const agreement = state.agreements.find((item) => item.id === id);
-  if (!agreement || agreement.status !== "offered" || state.affiliations[agreement.site] !== "active") return state;
+  if (!agreement || agreement.status !== "offered" || affiliationAt(state, agreement.site) !== "active") return state;
   return {
     ...state,
     agreements: state.agreements.map((item) => (item.id === id ? { ...item, status: "accepted" } : item)),
@@ -141,7 +156,7 @@ export function settlePayment(state: PracticeState, id: string): PracticeState {
     offerings: state.offerings.map((item) => (item.id === id ? { ...item, payment: "settled" } : item)),
   };
 }
-type Affiliation = "none" | "invited" | "active";
+export type Affiliation = "none" | "invited" | "active";
 export type PracticeOffering = {
   id: string;
   site: PracticeSite;
@@ -159,18 +174,15 @@ export type PracticeOffering = {
   completedActivityIds?: string[];
 };
 export type PracticeState = {
-  affiliations: Record<PracticeSite, Affiliation>;
+  /** Only invited or active relationships are stored. */
+  affiliations: Partial<Record<PracticeSite, Affiliation>>;
   offerings: PracticeOffering[];
   agreements: Agreement[];
 };
 export type OfferingDraft = Pick<PracticeOffering, "site" | "course" | "title" | "start" | "capacity" | "tuition">;
 
-export function practiceSiteName(site: PracticeSite, center: string) {
-  return site === "center" ? center : "East Bay Learning Center";
-}
-
 export function initialPractice(): PracticeState {
-  return { affiliations: { center: "none", "east-bay": "none" }, offerings: [], agreements: [] };
+  return { affiliations: {}, offerings: [], agreements: [] };
 }
 
 function affiliation(value: unknown): Affiliation {
@@ -197,6 +209,7 @@ export function restorePractice(
   raw: unknown,
   curriculum: CurriculumSnapshot,
   authored: readonly AuthoredCourse[] = [],
+  sites: readonly string[] = seededPracticeSites,
 ): PracticeState {
   if (!raw || typeof raw !== "object") return initialPractice();
   const value = raw as Partial<PracticeState> & {
@@ -205,10 +218,17 @@ export function restorePractice(
     registered?: boolean;
     attendance?: Record<string, string>;
   };
-  const affiliations = {
-    center: affiliation(value.affiliations?.center ?? value.affiliation),
-    "east-bay": affiliation(value.affiliations?.["east-bay"]),
-  };
+  const stored: Record<string, unknown> =
+    value.affiliations && typeof value.affiliations === "object" && !Array.isArray(value.affiliations)
+      ? { ...value.affiliations }
+      : {};
+  if (!Object.hasOwn(stored, "center") && value.affiliation !== undefined) stored.center = value.affiliation;
+  const affiliations: Partial<Record<PracticeSite, Affiliation>> = Object.fromEntries(
+    Object.entries(stored)
+      .filter(([site]) => isPracticeSite(site) && sites.includes(site))
+      .map(([site, status]) => [site, affiliation(status)] as const)
+      .filter(([, status]) => status !== "none"),
+  );
   const agreements: Agreement[] = [];
   for (const item of Array.isArray(value.agreements) ? value.agreements : []) {
     if (
@@ -216,7 +236,7 @@ export function restorePractice(
       typeof item.id !== "string" ||
       !/^agreement-[1-9]\d*$/.test(item.id) ||
       agreements.some((entry) => entry.id === item.id) ||
-      (item.site !== "center" && item.site !== "east-bay") ||
+      !isPracticeSite(item.site) ||
       affiliations[item.site] !== "active" ||
       !validTerms(item.model, item.amount) ||
       (item.status !== "offered" && item.status !== "accepted")
@@ -250,7 +270,7 @@ export function restorePractice(
       typeof item.id !== "string" ||
       !/^(ai-business|offering-[1-9]\d*)$/.test(item.id) ||
       offerings.some((existing) => existing.id === item.id) ||
-      (item.site !== "center" && item.site !== "east-bay") ||
+      !isPracticeSite(item.site) ||
       affiliations[item.site] !== "active" ||
       typeof item.title !== "string" ||
       !validOffering(item) ||
@@ -313,13 +333,13 @@ export function restorePractice(
 }
 
 export function inviteFaculty(state: PracticeState, site: PracticeSite = "center"): PracticeState {
-  return state.affiliations[site] === "none"
+  return isPracticeSite(site) && affiliationAt(state, site) === "none"
     ? { ...state, affiliations: { ...state.affiliations, [site]: "invited" } }
     : state;
 }
 
 export function acceptFaculty(state: PracticeState, site: PracticeSite = "center"): PracticeState {
-  return state.affiliations[site] === "invited"
+  return affiliationAt(state, site) === "invited"
     ? { ...state, affiliations: { ...state.affiliations, [site]: "active" } }
     : state;
 }
@@ -333,7 +353,7 @@ export function submitOffering(
   const agreement = activeAgreement(state, draft.site);
   if (
     !permitsTuition(agreement, draft.tuition) ||
-    state.affiliations[draft.site] !== "active" ||
+    affiliationAt(state, draft.site) !== "active" ||
     !validOffering(draft) ||
     version === null ||
     !curriculum.versions.some((item) => item.id === version)
@@ -369,7 +389,7 @@ function transition(
   to: PracticeOffering["status"],
 ) {
   const item = state.offerings.find((offering) => offering.id === id);
-  if (!item || item.status !== from || state.affiliations[item.site] !== "active") return state;
+  if (!item || item.status !== from || affiliationAt(state, item.site) !== "active") return state;
   return {
     ...state,
     offerings: state.offerings.map((offering) => (offering.id === id ? { ...offering, status: to } : offering)),

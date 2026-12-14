@@ -21,7 +21,7 @@ import {
   Typography,
   useFormValidation,
 } from "@becomuna/brentwood";
-import { money, practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
+import { money, type PracticeSite, affiliationAt, practiceSitesIn } from "./educator-state";
 import {
   advanceCandidate,
   awardFunding,
@@ -43,7 +43,7 @@ import {
   type OpportunityState,
 } from "./opportunity-state";
 import { educatorClassPath, opportunityPath, routes } from "./routes";
-import { siteProjection, type PilotState } from "./state";
+import { siteLabel, type PilotState } from "./state";
 
 type Kind = "networkOpportunities" | "siteOpportunities" | "educatorOpportunities" | "opportunityDetail";
 const emptyDraft = { title: "", sponsor: "", description: "", eligibility: "", benefit: "" };
@@ -115,7 +115,7 @@ export function OpportunityExperience({
   const network = kind === "networkOpportunities";
   const operator = kind === "siteOpportunities";
   const detail = kind === "opportunityDetail";
-  const siteLabel = (key: PracticeSite) => practiceSiteName(key, siteProjection(state).site);
+  const practiceSiteLabel = (key: PracticeSite) => siteLabel(state, key);
   const set = (next: OpportunityState) => update({ ...state, opportunities: next });
   const candidates = data.candidates.filter((row) => network || row.site === site);
   const accessible = data.opportunities.filter(
@@ -136,15 +136,15 @@ export function OpportunityExperience({
       <Select
         value={site}
         onChange={(event) => {
-          setSite(event.target.value === "east-bay" ? "east-bay" : "center");
+          setSite(event.target.value);
           setStatement("");
           setReview("");
           setClassId("");
         }}
       >
-        {practiceSites.map((key) => (
+        {practiceSitesIn(state.institutions).map((key) => (
           <option key={key} value={key}>
-            {siteLabel(key)}
+            {practiceSiteLabel(key)}
           </option>
         ))}
       </Select>
@@ -245,7 +245,7 @@ export function OpportunityExperience({
       <PageFrame width="wide">
         <PageHeader
           title={opportunity.title}
-          subtitle={opportunity.sponsor + " · " + siteLabel(site)}
+          subtitle={opportunity.sponsor + " · " + practiceSiteLabel(site)}
           actions={
             <Button variant="outline" onClick={() => go(routes.educatorOpportunities.path)}>
               My opportunities
@@ -258,7 +258,7 @@ export function OpportunityExperience({
             {facts}
             <Panel
               title="My application"
-              description={state.educatorPublicProfile.displayName + " · " + siteLabel(site)}
+              description={state.educatorPublicProfile.displayName + " · " + practiceSiteLabel(site)}
             >
               <Stack>
                 {candidate ? stage(candidate.stage) : <Typography as="p">You have not expressed interest.</Typography>}
@@ -439,7 +439,11 @@ export function OpportunityExperience({
                   "Available"
                 ),
             },
-            { id: "sites", title: "Sites", render: (row) => row.sites.map(siteLabel).join(", ") || "Not distributed" },
+            {
+              id: "sites",
+              title: "Sites",
+              render: (row) => row.sites.map(practiceSiteLabel).join(", ") || "Not distributed",
+            },
           ]}
           rowActionsPresentation="menu"
           rowActions={[
@@ -522,7 +526,10 @@ export function OpportunityExperience({
                     <RecordFacts
                       items={[
                         { label: "Status", value: statusLabel[opportunity.status] },
-                        { label: "Distributed to", value: opportunity.sites.map(siteLabel).join(", ") || "None" },
+                        {
+                          label: "Distributed to",
+                          value: opportunity.sites.map(practiceSiteLabel).join(", ") || "None",
+                        },
                       ]}
                     />
                     {opportunity.status === "draft" && (
@@ -547,8 +554,8 @@ export function OpportunityExperience({
                     <RecordFacts
                       items={[
                         { label: "Candidate", value: state.educatorPublicProfile.displayName },
-                        { label: "Host site", value: siteLabel(site) },
-                        { label: "Faculty affiliation", value: affiliationLabel[state.practice.affiliations[site]] },
+                        { label: "Host site", value: practiceSiteLabel(site) },
+                        { label: "Faculty affiliation", value: affiliationLabel[affiliationAt(state.practice, site)] },
                       ]}
                     />
                     {candidate ? (
@@ -616,14 +623,15 @@ export function OpportunityExperience({
                             ))}
                           </Select>
                         </Field>
-                        {(state.practice.affiliations[site] !== "active" || !publishedClasses.length) && (
+                        {(affiliationAt(state.practice, site) !== "active" || !publishedClasses.length) && (
                           <Notice tone="attention">
-                            Deployment needs an active faculty affiliation at {siteLabel(site)} and a published class
-                            taught by the candidate. Invite the educator, then approve and publish their class proposal.
+                            Deployment needs an active faculty affiliation at {practiceSiteLabel(site)} and a published
+                            class taught by the candidate. Invite the educator, then approve and publish their class
+                            proposal.
                           </Notice>
                         )}
                         <Button
-                          disabled={!selectedClass || state.practice.affiliations[site] !== "active"}
+                          disabled={!selectedClass || affiliationAt(state.practice, site) !== "active"}
                           onClick={() => setConfirm("deployed")}
                         >
                           Record deployment
@@ -761,7 +769,7 @@ export function OpportunityExperience({
                 render: (row) =>
                   data.opportunities.find((item) => item.id === row.opportunityId)?.title ?? row.opportunityId,
               },
-              { id: "site", title: "Host site", render: (row) => siteLabel(row.site) },
+              { id: "site", title: "Host site", render: (row) => practiceSiteLabel(row.site) },
               { id: "status", title: "Stage", render: (row) => stage(row.stage) },
               {
                 id: "class",

@@ -19,13 +19,14 @@ import {
   agreementTerms,
   money,
   permitsTuition,
-  practiceSites,
-  practiceSiteName,
   submitOffering,
   validOffering,
+  affiliationAt,
+  isPracticeSite,
+  practiceSitesIn,
 } from "./educator-state";
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
-import { siteProjection, type PilotState } from "./state";
+import { siteLabel, type PilotState } from "./state";
 import { routes } from "./routes";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 
@@ -44,7 +45,10 @@ export function ClassProposalSetup({
 }) {
   const saved = state.workDrafts[key];
   const title = saved?.title ?? "AI for Small Business";
-  const site = saved?.site === "east-bay" ? "east-bay" : "center";
+  const site =
+    isPracticeSite(saved?.site) && state.institutions.sites.some((row) => row.id === saved.site)
+      ? saved.site
+      : "center";
   const courseId = saved?.course ?? primaryEducatorCourse;
   const start = saved?.start ?? "2027-01-09";
   const capacity = saved?.capacity ?? "20";
@@ -57,7 +61,7 @@ export function ClassProposalSetup({
     version !== null &&
     course.curriculum.versions.some((item) => item.id === version) &&
     !isCurriculumWithdrawn(course.curriculum, version) &&
-    state.practice.affiliations[site] === "active";
+    affiliationAt(state.practice, site) === "active";
   const draft = { site, course: courseId, title, start, capacity: Number(capacity), tuition: Number(tuition) } as const;
   const detailsReady = eligible && !!title.trim() && title.trim().length <= 120;
   const ready =
@@ -117,7 +121,7 @@ export function ClassProposalSetup({
         : saved?.step === "1" || saved?.step === "2"
           ? 1
           : 0;
-  const siteLabel = (id: typeof site) => practiceSiteName(id, siteProjection(state).site);
+  const practiceSiteLabel = (id: string) => siteLabel(state, id);
   function save(fields: Record<string, string>) {
     update({
       ...state,
@@ -166,9 +170,9 @@ export function ClassProposalSetup({
               </Field>
               <Field label="Host site" required>
                 <Select value={site} onChange={(event) => save({ site: event.target.value, step: "0", version: "" })}>
-                  {practiceSites.map((id) => (
+                  {practiceSitesIn(state.institutions).map((id) => (
                     <option key={id} value={id}>
-                      {siteLabel(id)}
+                      {practiceSiteLabel(id)}
                     </option>
                   ))}
                 </Select>
@@ -252,7 +256,7 @@ export function ClassProposalSetup({
             <RecordFacts
               items={[
                 { label: "Class", value: title },
-                { label: "Host site", value: siteLabel(site) },
+                { label: "Host site", value: practiceSiteLabel(site) },
                 { label: "Curriculum", value: (course?.title ?? "") + " · Version " + version },
                 { label: "First session", value: start },
                 { label: "Capacity", value: capacity },

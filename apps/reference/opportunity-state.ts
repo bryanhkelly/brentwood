@@ -1,4 +1,4 @@
-import type { PracticeSite, PracticeState } from "./educator-state.ts";
+import { affiliationAt, isPracticeSite, type PracticeSite, type PracticeState } from "./educator-state.ts";
 
 export type Opportunity = {
   id: string;
@@ -104,9 +104,7 @@ export function initialOpportunities(): OpportunityState {
   };
 }
 
-function validSite(site: unknown): site is PracticeSite {
-  return site === "center" || site === "east-bay";
-}
+const validSite = isPracticeSite;
 
 function nextId(prefix: string, rows: readonly { id: string }[]) {
   return prefix + (Math.max(0, ...rows.map((row) => Number(row.id.slice(prefix.length)) || 0)) + 1);
@@ -252,7 +250,7 @@ export function deployCandidate(
   if (
     !row ||
     row.stage !== "selected" ||
-    practice.affiliations[row.site] !== "active" ||
+    affiliationAt(practice, row.site) !== "active" ||
     !practice.offerings.some((item) => item.id === classId && item.site === row.site && item.status === "published")
   )
     return state;
