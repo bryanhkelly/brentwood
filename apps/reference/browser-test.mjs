@@ -2347,15 +2347,39 @@ try {
         await page.setViewportSize({ width: 1280, height: 640 });
         await page.evaluate(() => window.scrollTo(0, 0));
         const originalVideo = await player.elementHandle();
+        // A pin left over from the previous viewport settles first: at the top the player is unpinned.
+        await page.locator('[data-mini-player="true"]').waitFor({ state: "detached" });
         const anchor = page.locator("[data-recording-anchor]");
-        await anchor.evaluate((element) => {
-          const rect = element.getBoundingClientRect();
-          const header = document.querySelector("[data-product-context]")?.closest("header");
-          const top = header ? header.getBoundingClientRect().bottom : 0;
-          window.scrollBy(0, rect.top + rect.height * 0.55 - top);
-        });
+        // Scroll until the recording is three quarters under the header, re-applying the scroll while layout
+        // settles after the viewport change. The geometry matches LearnerClassPage (which counts the header only
+        // when it is sticky), and 0.75 stays clear of the 0.5 pin threshold and its 0.4 hysteresis. A single
+        // scroll to 0.55, measured once against any header, intermittently left the anchor below the threshold.
+        await page.waitForFunction(
+          () => {
+            if (document.querySelector('[data-mini-player="true"]')) return true;
+            const element = document.querySelector("[data-recording-anchor]");
+            if (!element) return false;
+            const rect = element.getBoundingClientRect();
+            const header = element
+              .closest("[data-product-shell]")
+              ?.querySelector("[data-product-context]")
+              ?.closest("header");
+            const top =
+              header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0;
+            window.scrollBy(0, rect.top + rect.height * 0.75 - Math.max(0, top));
+            return false;
+          },
+          undefined,
+          { polling: 100, timeout: 10_000 },
+        );
         const miniPlayer = page.locator('[data-mini-player="true"]');
         await miniPlayer.waitFor();
+        // The anchor reserves the unpinned player's height, so pinning does not shorten the page and unpin it.
+        assert.ok(await anchor.evaluate((element) => Number.parseFloat(element.style.minHeight) > 0));
+        await page.evaluate(
+          () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        );
+        assert.equal(await miniPlayer.count(), 1, "the player stays pinned");
         assert.equal(
           await miniPlayer.locator("video").evaluate((video, original) => video === original, originalVideo),
           true,

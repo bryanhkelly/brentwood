@@ -172,6 +172,11 @@ export function LearnerClassPage({
   const toolsVisible = live || (videoFocus ? !chaptersHidden : focused ? outlineOpen : !toolsHidden);
   const playerContext = JSON.stringify([selectedActivityId, videoFocus, live, readyRecording]);
   const [player, setPlayer] = useState({ context: playerContext, above: false, dismissed: false });
+  /**
+   * The unpinned player's height (video with its chapters and transcript). While pinned, the anchor keeps it, so
+   * the page does not shorten, clamp the scroll position and unpin the player again.
+   */
+  const [footprint, setFootprint] = useState(0);
   if (player.context !== playerContext) {
     setPlayer({ context: playerContext, above: false, dismissed: false });
   }
@@ -183,6 +188,11 @@ export function LearnerClassPage({
     function update() {
       frame = 0;
       if (!anchor) return;
+      const container = mediaContainer.current;
+      if (container && container.dataset.miniPlayer !== "true") {
+        const height = container.getBoundingClientRect().height;
+        setFootprint((previous) => (Math.abs(previous - height) < 1 ? previous : height));
+      }
       const rect = anchor.getBoundingClientRect();
       if (rect.height <= 0) return;
       const top = header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0;
@@ -202,6 +212,7 @@ export function LearnerClassPage({
     }
     const observer = new ResizeObserver(schedule);
     observer.observe(anchor);
+    if (mediaContainer.current) observer.observe(mediaContainer.current);
     if (header) observer.observe(header);
     window.addEventListener("scroll", schedule, { capture: true, passive: true });
     window.addEventListener("resize", schedule);
@@ -336,6 +347,7 @@ export function LearnerClassPage({
           ref={mediaAnchor}
           data-recording-anchor=""
           className={readyRecording && !live ? "aspect-video" : undefined}
+          style={pinned && footprint ? { minHeight: footprint } : undefined}
         >
           <div
             ref={mediaContainer}
