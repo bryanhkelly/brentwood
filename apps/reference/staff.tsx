@@ -1,3 +1,4 @@
+import { attendanceCells, attendanceCodes, recordClassAttendance } from "./class-instruction-state";
 import { StaffResources } from "./resources";
 import { InstitutionalCurriculum } from "./class-materials";
 import { TeachingBreadcrumb, TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
@@ -57,7 +58,7 @@ export function StaffHome({
   if (mode === "facilitator") return <FacilitatorHome state={state} go={go} />;
   const learners = enrolledPeople(state);
   const nextSession = launchSchedule(state.launch).find((meeting) => meeting.id === "m3")!;
-  const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;
+  const recorded = learners.filter((row) => attendanceCells(state)[row.id + ":m3"]).length;
   const portfolio = teachingPortfolio(state, "teaching");
   return (
     <TeachingDashboardPage
@@ -155,7 +156,7 @@ export function StaffClass({
   const sessions = launchSchedule(state.launch);
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   const [tab, setTab] = useState(initialTab ?? "overview");
-  const [attendance, setAttendance] = useState(state.attendance);
+  const [attendance, setAttendance] = useState<Record<string, string>>(() => attendanceCells(state));
   const [notice, setNotice] = useState("");
   const records: Record<string, Record<string, AttendanceRecord>> = Object.fromEntries(
     learners.map((row) => [
@@ -386,7 +387,22 @@ export function StaffClass({
         actions: facilitator ? undefined : (
           <Button
             onClick={() => {
-              update({ ...state, attendance });
+              // Each changed cell goes through the shared Class attendance command as the lead instructor.
+              const saved = attendanceCells(state);
+              let next = state;
+              for (const [key, value] of Object.entries(attendance)) {
+                if ((saved[key] ?? "") === value) continue;
+                const [learnerId, meetingId] = key.split(":");
+                next = recordClassAttendance(
+                  next,
+                  pilotClass.id,
+                  meetingId!,
+                  learnerId!,
+                  attendanceCodes.find((code) => code === value) ?? null,
+                  "teacher",
+                );
+              }
+              update(next);
               setNotice("Attendance saved.");
             }}
           >

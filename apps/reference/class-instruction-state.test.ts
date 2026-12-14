@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  attendanceCells,
   classEvidence,
   assessmentChangeBlocked,
   defineClassAssessment,
@@ -347,7 +348,10 @@ test("site evidence counts the pilot Class and Program Classes at the same site 
   };
   const state = {
     ...seed,
-    attendance: { "alex:m1": "present", "alex:m2": "absent" },
+    classInstruction: {
+      ...seed.classInstruction,
+      digital: { attendance: { m1: { alex: "present" as const }, m2: { alex: "absent" as const } }, completions: {} },
+    },
     programPlans: [...seed.programPlans, centerClass],
     personalLearning: { ...seed.personalLearning, adult: { ...seed.personalLearning.adult, "program-3": [] } },
   };
@@ -358,4 +362,28 @@ test("site evidence counts the pilot Class and Program Classes at the same site 
   assert.equal(center.attended, 1);
   assert.equal(center.expected, pilotRoster * 3 + 1);
   assert.equal(classEvidence(state, new Set(["site-1"])).classes, 2, "Harbor counts only its own Classes");
+});
+
+test("the pilot Class keeps session attendance in its Class records and migrates older saves", () => {
+  const seed = initialState();
+  assert.equal(attendanceCells(seed)["alex:m1"], "present", "seeded attendance lives in the Class records");
+  assert.equal(recordClassAttendance(seed, "digital", "m3", "alex", "present", "staff-1"), seed, "not the lead");
+  assert.equal(recordClassAttendance(seed, "digital", "m9", "alex", "present", "teacher"), seed, "unknown meeting");
+  assert.equal(recordClassAttendance(seed, "digital", "m3", "nobody", "present", "teacher"), seed, "not enrolled");
+  const recorded = recordClassAttendance(seed, "digital", "m3", "alex", "late", "teacher");
+  assert.equal(attendanceCells(recorded)["alex:m3"], "late");
+  assert.deepEqual(restoreState(JSON.stringify(recorded)).classInstruction.digital, recorded.classInstruction.digital);
+  assert.equal(
+    setClassCompletion(recorded, "digital", "alex", true, "teacher"),
+    recorded,
+    "pilot completion is separate",
+  );
+  // An older save with top-level attendance and no Class records.
+  const { classInstruction: _records, ...legacy } = recorded;
+  const migrated = restoreState(
+    JSON.stringify({ ...legacy, attendance: { "alex:m3": "absent", "ghost:m3": "present" } }),
+  );
+  assert.equal(attendanceCells(migrated)["alex:m3"], "absent");
+  assert.equal(attendanceCells(migrated)["alex:m1"], "present", "seed cells are kept beneath the saved ones");
+  assert.equal(attendanceCells(migrated)["ghost:m3"], undefined, "unknown learners are dropped");
 });

@@ -1,3 +1,4 @@
+import { attendanceCells } from "./class-instruction-state.ts";
 import { assignmentSubmission, releasedGrade } from "./assignment-state.ts";
 import { practiceCurriculumVersion, practiceMeetings } from "./educator-state.ts";
 import { aggregateParticipantEvidence } from "./participant-intelligence.ts";
@@ -20,7 +21,7 @@ export function instructionalEvidence(state: PilotState, role: TeachingRole, cla
     ? meetings.map((meeting) => ({
         id: meeting.id,
         label: meeting.label,
-        values: roster.map((person) => state.attendance[person.id + ":" + meeting.id]),
+        values: roster.map((person) => attendanceCells(state)[person.id + ":" + meeting.id]),
       }))
     : practice?.registered && practice.status === "published"
       ? practiceMeetings(practice.start).map((meeting) => ({

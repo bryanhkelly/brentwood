@@ -80,6 +80,8 @@ export function scheduledSessions(state: PilotState, classId: string) {
 
 /** Sessions that count for attendance and completion: every session that has not been cancelled. */
 export function classSessions(state: PilotState, classId: string) {
+  if (classId === pilotClass.id)
+    return meetings.map((meeting) => ({ id: meeting.id, label: meeting.label + " · " + meeting.detail }));
   return scheduledSessions(state, classId)
     .filter((row) => !row.cancelled)
     .map(({ id, label }) => ({ id, label }));
@@ -139,7 +141,9 @@ export function cancelClassSession(state: PilotState, classId: string, sessionId
   };
 }
 
-export function classRoster(state: PilotState, classId: string) {
+/** Learners on a Class roster. The pilot Class roster is its enrolled people. */
+export function classRoster(state: PilotState, classId: string): readonly { id: string; name: string }[] {
+  if (classId === pilotClass.id) return enrolledPeople(state).map((person) => ({ id: person.id, name: person.label }));
   return classLearners.filter((learner) =>
     learner.id === "dashboard"
       ? Object.hasOwn(state.ecosystem, classId)
@@ -232,8 +236,13 @@ export function substituteInstructor(state: PilotState, classId: string, faculty
   };
 }
 
-/** Lead instructor of a published Program Class who still has active access at its site. */
+/**
+ * Lead instructor of a published Class who still has active access at its site. The pilot Class is led by the
+ * seeded community instructor at the Community Learning Center.
+ */
 export function canInstruct(state: PilotState, classId: string, actorId: string) {
+  if (classId === pilotClass.id)
+    return actorId === "teacher" && eligibleFaculty(state, "center").some((row) => row.id === actorId);
   const found = programClass(state, classId);
   if (!found?.record.published || found.record.deployment.facultyId !== actorId) return false;
   return eligibleFaculty(state, found.record.deployment.site ?? "center").some((row) => row.id === actorId);
@@ -342,7 +351,8 @@ export function setClassCompletion(
   confirmed: boolean,
   actorId: string,
 ): PilotState {
-  if (!canInstruct(state, classId, actorId)) return state;
+  // The pilot Class keeps its own completion review and credential issuance.
+  if (!programClass(state, classId) || !canInstruct(state, classId, actorId)) return state;
   const current = instructionFor(state, classId);
   if (Boolean(current.completions[learnerId]) === confirmed) return state;
   if (confirmed && !completionEligible(state, classId, learnerId)) return state;
@@ -393,11 +403,12 @@ export function classCompletionCredentials(state: PilotState, learnerId: string)
  */
 function pilotClassEvidence(state: PilotState) {
   const roster = enrolledPeople(state);
+  const attendance = instructionFor(state, pilotClass.id).attendance;
   let attendanceRecords = 0;
   let attended = 0;
   for (const meeting of meetings) {
     for (const person of roster) {
-      const code = state.attendance[person.id + ":" + meeting.id];
+      const code = attendance[meeting.id]?.[person.id];
       if (!code) continue;
       attendanceRecords += 1;
       if (code === "present" || code === "late") attended += 1;
@@ -462,6 +473,26 @@ export function classEvidenceFacts(state: PilotState, siteIds: ReadonlySet<strin
   ];
 }
 
+/** Flat `learnerId:sessionId` projection of one Class's attendance, for readers that look up single cells. */
+export function attendanceCells(state: Pick<PilotState, "classInstruction">, classId = pilotClass.id) {
+  const cells: Record<string, AttendanceCode> = {};
+  for (const [sessionId, rows] of Object.entries(instructionFor(state, classId).attendance)) {
+    for (const [learnerId, code] of Object.entries(rows)) cells[learnerId + ":" + sessionId] = code;
+  }
+  return cells;
+}
+
+/** Converts the pre-migration pilot attendance map (`learnerId:meetingId` → code) into per-Class records. */
+export function pilotAttendanceRecords(cells: Readonly<Record<string, string>>) {
+  const attendance: ClassInstruction["attendance"] = {};
+  for (const [key, code] of Object.entries(cells)) {
+    const [learnerId, sessionId] = key.split(":");
+    if (!learnerId || !sessionId || !attendanceCodes.includes(code as AttendanceCode)) continue;
+    attendance[sessionId] = { ...attendance[sessionId], [learnerId]: code as AttendanceCode };
+  }
+  return attendance;
+}
+
 /** Learner-facing completion status for one Class. */
 export function learnerCompletion(state: PilotState, classId: string, learnerId: string) {
   return instructionFor(state, classId).completions[learnerId] === "confirmed";
@@ -472,7 +503,8 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const restored: ClassInstructionState = {};
   for (const [classId, value] of Object.entries(raw as Record<string, Partial<ClassInstruction>>)) {
-    if (!programClass(state, classId) || !value || typeof value !== "object") continue;
+    const pilot = classId === pilotClass.id;
+    if ((!pilot && !programClass(state, classId)) || !value || typeof value !== "object") continue;
     const roster = new Set<string>(classRoster(state, classId).map((learner) => learner.id));
     const addedSessions: ScheduledSession[] = [];
     for (const row of Array.isArray(value.sessions) ? value.sessions : []) {
@@ -523,6 +555,11 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
         ),
       );
       if (Object.keys(scores).length) next.scores = scores;
+    }
+    if (pilot) {
+      // The pilot Class stores session attendance here; completion and assessment keep their own records.
+      if (Object.keys(attendance).length) restored[classId] = { attendance, completions: {} };
+      continue;
     }
     const probe = { ...state, classInstruction: { ...restored, [classId]: next } };
     for (const [learnerId, status] of Object.entries(value.completions ?? {})) {
