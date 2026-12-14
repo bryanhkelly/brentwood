@@ -2,6 +2,7 @@ import { restoreParticipantIntelligence, type ParticipantIntelligenceState } fro
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
 import { sitePath } from "./routes.ts";
+import { restoreClassInstruction, type ClassInstructionState } from "./class-instruction-state.ts";
 import {
   initialRegistry as initialInstitutions,
   restoreInstitutions,
@@ -214,6 +215,7 @@ export type PilotState = {
   campaigns: CampaignRecord[];
   programPlans: ProgramPlan[];
   institutions: InstitutionRegistry;
+  classInstruction: ClassInstructionState;
   staffInvitations: StaffInvitation[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
@@ -362,6 +364,7 @@ export function initialState(): PilotState {
     campaigns: [],
     programPlans: [],
     institutions: initialInstitutions(),
+    classInstruction: {},
     staffInvitations: [],
     outreachPlans: [],
     outreachHandoff: null,
@@ -502,9 +505,10 @@ export function restoreState(raw: string | null): PilotState {
     }
     if (afterSchoolAdmission === "approved" && !Object.hasOwn(ecosystem, "demo-after-school"))
       ecosystem["demo-after-school"] = [];
-    return reconcileLaunchReadiness({
+    const restored = reconcileLaunchReadiness({
       ecosystem,
       personalLearning,
+      classInstruction: {},
       learnerNotes: restoreLearnerNotes(value.learnerNotes),
       personalEnrollmentHistory: restorePersonalEnrollmentHistory(value.personalEnrollmentHistory, availableOfferings),
       savedLearning: restoreSavedLearning(value.savedLearning, availableOfferings),
@@ -644,6 +648,8 @@ export function restoreState(raw: string | null): PilotState {
       profileRevision:
         Number.isSafeInteger(value.profileRevision) && value.profileRevision > 0 ? value.profileRevision : 1,
     });
+    // Instruction records are validated against the restored Classes, rosters and sessions.
+    return { ...restored, classInstruction: restoreClassInstruction(value.classInstruction, restored) };
   } catch {
     return initialState();
   }

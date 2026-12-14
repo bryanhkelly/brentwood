@@ -165,6 +165,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   practiceQueue: collection,
   teacherAssignments: collection,
   staffClass: ["instructional", "two-column"],
+  programClassTeaching: ["instructional", "two-column"],
+  staffTeaching: dashboard,
   teacher: profile,
   class: ["instructional", "two-column"],
 };

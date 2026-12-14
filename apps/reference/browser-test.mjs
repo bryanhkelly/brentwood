@@ -351,6 +351,74 @@ try {
         await page.getByRole("heading", { name: "Harbor money matters", exact: true, level: 1 }).waitFor();
         await page.reload();
         await page.getByRole("heading", { name: "Harbor money matters", exact: true, level: 1 }).waitFor();
+        const switchTo = async (name) => {
+          await page.getByRole("button", { name: /^Switch workspace:/ }).click();
+          await page
+            .getByRole("dialog", { name: "Switch workspace", exact: true })
+            .getByRole("button", { name })
+            .click();
+        };
+        await switchTo(/Evelyn Brooks/);
+        await page.goto(origin + "/#/community/classes/" + programId);
+        await page.getByRole("button", { name: "Continue to registration", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Make learning personal", exact: true })
+          .getByRole("button", { name: "Skip and register", exact: true })
+          .click();
+        await page.waitForURL("**/#/personal-learning/classes/" + programId);
+
+        // The organization's instructor teaches her own Class: roster, attendance and completion.
+        await switchTo(/Priya Natarajan/);
+        await page.waitForURL("**/#/teaching/staff/staff-1");
+        await page.getByRole("heading", { name: "Teaching · Priya Natarajan", level: 1 }).waitFor();
+        const assertPattern = async (key) =>
+          assert.equal(
+            await page.locator("[data-width]").first().getAttribute("data-width"),
+            pageWidthFor(...routePatterns[key]),
+            key,
+          );
+        await assertPattern("staffTeaching");
+        await page.getByText(/Harbor Main Campus · 2 learners/).waitFor();
+        await page.getByRole("link", { name: /Harbor money matters/ }).click();
+        await page.waitForURL("**/#/teaching/program-classes/" + programId);
+        await page.getByRole("heading", { name: "Harbor money matters", level: 1 }).waitFor();
+        await assertPattern("programClassTeaching");
+        await page.getByRole("tab", { name: "Attendance", exact: true }).click();
+        await page
+          .getByRole("group", { name: /^Danielle Mitchell/ })
+          .getByRole("radio", { name: "Present" })
+          .check();
+        await page
+          .getByRole("group", { name: /^Evelyn Brooks/ })
+          .getByRole("radio", { name: "Absent" })
+          .check();
+        await page.reload();
+        await page.getByRole("tab", { name: "Attendance", exact: true }).click();
+        assert.equal(
+          await page
+            .getByRole("group", { name: /^Danielle Mitchell/ })
+            .getByRole("radio", { name: "Present" })
+            .isChecked(),
+          true,
+        );
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        const roster = page.getByRole("table", { name: "Roster" });
+        // The absent learner has no completion action.
+        assert.equal(await roster.getByRole("button", { name: "Actions for Evelyn Brooks", exact: true }).count(), 0);
+        await roster.getByRole("button", { name: "Actions for Danielle Mitchell", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Confirm completion" }).click();
+        await roster.getByRole("row", { name: /Danielle Mitchell.*Completed/ }).waitFor();
+        await roster.getByRole("row", { name: /Evelyn Brooks.*Enrolled/ }).waitFor();
+        await page.reload();
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await roster.getByRole("row", { name: /Danielle Mitchell.*Completed/ }).waitFor();
+
+        // The seeded community instructor cannot teach another organization's Class.
+        await switchTo(/Classroom instructor/);
+        await page.goto(origin + "/#/teaching/program-classes/" + programId);
+        await page
+          .getByText("Only the Class's lead instructor, with active access at its site, can teach a published Class.")
+          .waitFor();
       },
     },
     {
@@ -4340,6 +4408,9 @@ try {
         assert.deepEqual(unavailable.sort(), [
           "educatorDelivery",
           "educatorRegistration",
+          // Created by blank-slate-institution, which checks their page patterns.
+          "programClassTeaching",
+          "staffTeaching",
           "virtualMeeting",
           "websitePreview",
         ]);
