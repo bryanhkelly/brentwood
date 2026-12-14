@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  registerLearnerForClass,
   attendanceCells,
   classEvidence,
   assessmentChangeBlocked,
@@ -34,7 +35,7 @@ import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state
 import { visibleCredentialRecords } from "./record-access.ts";
 import { executeCommand } from "./interaction-contract.ts";
 import { enrollmentOperations as enrollmentOps } from "./enrollment-operations.ts";
-import { createLearnerRecord } from "./learner-state.ts";
+import { createLearnerAccount } from "./learner-account-state.ts";
 import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
 
 function harborClass(
@@ -245,49 +246,29 @@ test("instructors add and cancel sessions; completion requires every remaining s
 
 test("UI-created learners use the same enrollment, instruction, recognition and persistence lifecycle", () => {
   let state = setup();
-  const invalid = executeCommand(
-    createLearnerRecord,
-    state,
-    { organizationId: "org-1", draft: { name: "Amara Ellis", email: "invalid" } },
-    undefined,
+  assert.equal(
+    createLearnerAccount(state.learnerAccounts, { firstName: "Amara", lastName: "Ellis", email: "invalid" }),
+    state.learnerAccounts,
   );
-  assert.equal(invalid.status, "rejected");
   for (const draft of [
-    { name: "Amara Ellis", email: "" },
-    { name: "Noah Bennett", email: "noah@example.org" },
+    { firstName: "Amara", lastName: "Ellis", email: "amara@example.org" },
+    { firstName: "Noah", lastName: "Bennett", email: "noah@example.org" },
   ]) {
-    const result = executeCommand(createLearnerRecord, state, { organizationId: "org-1", draft }, undefined);
-    assert.equal(result.status, "applied");
-    state = result.state;
+    const learnerAccounts = createLearnerAccount(state.learnerAccounts, draft);
+    assert.equal(learnerAccounts.length, state.learnerAccounts.length + 1);
+    state = { ...state, learnerAccounts };
   }
   assert.deepEqual(
-    state.learnerDirectory.map((learner) => learner.id),
+    state.learnerAccounts.map((learner) => learner.id),
     ["learner-1", "learner-2"],
   );
   assert.equal(
-    executeCommand(
-      createLearnerRecord,
-      state,
-      { organizationId: "org-1", draft: { name: "Amara Ellis", email: "" } },
-      undefined,
-    ).status,
-    "unchanged",
-  );
-  const communityLearner = executeCommand(
-    createLearnerRecord,
-    state,
-    { organizationId: "community", draft: { name: "Community Learner", email: "" } },
-    undefined,
-  ).state;
-  assert.equal(
-    executeCommand(
-      enrollmentOps.registerLearner,
-      communityLearner,
-      { classId: "program-1", learnerId: "learner-3" },
-      undefined,
-    ).status,
-    "rejected",
-    "organization-owned people cannot be injected into another organization's roster",
+    createLearnerAccount(state.learnerAccounts, {
+      firstName: "Amara",
+      lastName: "Ellis",
+      email: "amara@example.org",
+    }),
+    state.learnerAccounts,
   );
   for (const learnerId of ["learner-1", "learner-2"]) {
     const result = executeCommand(enrollmentOps.registerLearner, state, { classId: "program-1", learnerId }, undefined);
@@ -317,7 +298,7 @@ test("UI-created learners use the same enrollment, instruction, recognition and 
   assert.equal(classCompletionCredentials(state, "learner-2").length, 0);
 
   const restored = restoreState(JSON.stringify(state));
-  assert.deepEqual(restored.learnerDirectory, state.learnerDirectory);
+  assert.deepEqual(restored.learnerAccounts, state.learnerAccounts);
   assert.deepEqual(restored.personalLearning["learner-1"], { "program-1": [] });
   assert.deepEqual(restored.classInstruction["program-1"], state.classInstruction["program-1"]);
   assert.equal(classCompletionCredentials(restored, "learner-1").length, 1);
@@ -516,4 +497,52 @@ test("the pilot Class keeps session attendance in its Class records and migrates
   assert.equal(attendanceCells(migrated)["alex:m3"], "absent");
   assert.equal(attendanceCells(migrated)["alex:m1"], "present", "seed cells are kept beneath the saved ones");
   assert.equal(attendanceCells(migrated)["ghost:m3"], undefined, "unknown learners are dropped");
+});
+
+test("site staff register a created learner who then attends, completes and is recognized", async () => {
+  const { createLearnerAccount } = await import("./learner-account-state.ts");
+  const base = setup();
+  const state = {
+    ...base,
+    learnerAccounts: createLearnerAccount([], { firstName: "Rosa", lastName: "Alvarez", email: "rosa@example.org" }),
+  };
+  const registered = registerLearnerForClass(state, "program-1", "learner-1");
+  assert.equal(registered.message, "Registered.");
+  assert.ok(classRoster(registered.state, "program-1").some((row) => row.name === "Rosa Alvarez"));
+  assert.equal(registerLearnerForClass(registered.state, "program-1", "learner-1").state, registered.state);
+  assert.deepEqual(
+    restoreState(JSON.stringify(registered.state)).personalLearning["learner-1"],
+    registered.state.personalLearning["learner-1"],
+    "a created learner's placements persist",
+  );
+  assert.equal(
+    registerLearnerForClass(state, "program-1", "learner-9").message,
+    "Choose a learner and a Program Class.",
+  );
+  const full = {
+    ...state,
+    programPlans: state.programPlans.map((plan) =>
+      plan.id === "program-2"
+        ? {
+            ...plan,
+            classRecords: plan.classRecords.map((record) => ({
+              ...record,
+              deployment: { ...record.deployment, capacity: 1 },
+            })),
+          }
+        : plan,
+    ),
+  };
+  assert.equal(
+    registerLearnerForClass(full, "program-2", "learner-1").message,
+    "Registration is closed for this Class.",
+  );
+  const attended = recordClassAttendance(registered.state, "program-1", "session-1", "learner-1", "present", "staff-1");
+  const complete = setClassCompletion(attended, "program-1", "learner-1", true, "staff-1");
+  assert.equal(learnerCompletion(complete, "program-1", "learner-1"), true);
+  assert.equal(
+    classCompletionCredentials(complete, "learner-1")[0]?.title,
+    "Money matters · Certificate of completion",
+  );
+  assert.deepEqual(classCompletionCredentials(complete, "adult"), [], "other learners are not credited");
 });

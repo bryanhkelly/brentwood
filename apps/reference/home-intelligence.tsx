@@ -33,7 +33,7 @@ import {
   type PilotState,
 } from "./state";
 import { routes, staffClassPath } from "./routes";
-import type { Persona } from "./persona";
+import { isLearnerRecordId, workspacePersona, type Workspace } from "./persona";
 import { demoOfferings, demoEnrollmentCount, demoCompletionCount, personalSkillEvidence } from "./ecosystem-state";
 import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { organizationReport, organizationReportLinks, shcuParticipation } from "./organization-reporting";
@@ -66,7 +66,8 @@ export function homeGreeting(name: string | undefined, values: Record<string, st
 import { nextRoom, roomLearners, roomLearningPlan } from "./room-supervision";
 export { homeEditorial } from "./home-editorial";
 
-export function scopeMeasures(persona: Persona, state: PilotState): Scope {
+export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
+  const persona = workspacePersona(workspace);
   const p = progress(state);
   const a = attendanceFor(state, "alex");
   const roster = enrolledPeople(state);
@@ -109,10 +110,15 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
   switch (persona) {
     case "adult":
     case "olderAdult": {
-      const placements = state.personalLearning[persona] ?? {};
+      const placements = state.personalLearning[workspace] ?? {};
+      const owner = isLearnerRecordId(workspace)
+        ? (state.learnerAccounts.find((row) => row.id === workspace)?.name ?? "Learner")
+        : persona === "adult"
+          ? "Danielle Mitchell"
+          : "Evelyn Brooks";
       return {
         title: "My learning intelligence",
-        scope: (persona === "adult" ? "Danielle Mitchell" : "Evelyn Brooks") + " · own learning",
+        scope: owner + " · own learning",
         measures: [
           m(
             "activities",
@@ -138,21 +144,21 @@ export function scopeMeasures(persona: Persona, state: PilotState): Scope {
           m(
             "credentials",
             "Credentials earned",
-            visibleCredentialRecords(state, persona).length,
+            visibleCredentialRecords(state, workspace).length,
             "Issued credentials, distinct from activity completion.",
             routes.learning.path,
           ),
           m(
             "goals",
             "Personal learning goals",
-            state.participantIntelligence[persona]?.goals.length ?? 0,
+            state.participantIntelligence[workspace]?.goals.length ?? 0,
             "Voluntarily selected goals.",
             routes.learning.path,
           ),
           m(
             "feedback",
             "Class reflections submitted",
-            Object.keys(state.participantIntelligence[persona]?.reflections ?? {}).length,
+            Object.keys(state.participantIntelligence[workspace]?.reflections ?? {}).length,
             "Personal completed-class reflections.",
             routes.learning.path,
           ),
@@ -496,23 +502,25 @@ export function WorkspaceIntelligenceSummary({ scope }: { scope: Scope }) {
 }
 
 export function ScopedReporting({
-  persona,
+  persona: workspace,
   state,
   asOf,
   organizationId,
 }: {
-  persona: Persona;
+  /** The workspace whose reporting is shown: a persona or a created learner. */
+  persona: Workspace;
   state: PilotState;
   asOf: string;
   organizationId?: string;
 }) {
+  const persona = workspacePersona(workspace);
   const effectiveOrganization = persona === "shcuExecutive" ? "shcu" : organizationId;
   const isShcu = effectiveOrganization === "shcu";
   const isNetworkReport = ["national-denomination", "regional-jurisdiction", "local-congregation"].includes(
     effectiveOrganization ?? "",
   );
   const scoped = effectiveOrganization ? organizationReport(state, effectiveOrganization) : undefined;
-  const scope = scoped ?? scopeMeasures(persona, state);
+  const scope = scoped ?? scopeMeasures(workspace, state);
   const drilldowns = organizationReportLinks(effectiveOrganization, persona === "intelligence");
   const period = "Current reference snapshot";
   const breakdown = scopedBreakdown(persona, state, effectiveOrganization);

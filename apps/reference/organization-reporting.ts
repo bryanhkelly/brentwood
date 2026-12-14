@@ -1,3 +1,4 @@
+import { distributedEvidence } from "./class-instruction-state.ts";
 import { aggregateParticipantEvidence, aggregateLearningDemand } from "./participant-intelligence.ts";
 import { academicInstitutionMeasures } from "./reporting-state.ts";
 import { demoOrganizations, networkDeliveryReady } from "./ecosystem-state.ts";
@@ -35,13 +36,12 @@ export function organizationReport(state: PilotState, id: string) {
   if (!organization) return undefined;
   const offerings = referenceOfferings(state);
   const local = offerings.find((item) => item.id === "network-local");
-  const localRegistrations = Number(!!local && Object.hasOwn(state.ecosystem, local.id));
+  // Registrations, attendance and assessments come from the distributed Class's own per-learner records.
+  const localEvidence = distributedEvidence(state);
+  const localRegistrations = local ? localEvidence.registrations : 0;
   const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
-  const localAttendance =
-    state.networkClassEvidence.attendance === null
-      ? null
-      : Number(["present", "late"].includes(state.networkClassEvidence.attendance));
-  const localAssessments = state.networkClassEvidence.assessmentScore === null ? null : 1;
+  const localAttendance = localEvidence.attended;
+  const localAssessments = localEvidence.assessed;
   const operational = Number(!!local && networkDeliveryReady(state.networkDistribution));
   const m = (id: string, label: string, value: number | null, definition: string, path?: string) => ({
     id,

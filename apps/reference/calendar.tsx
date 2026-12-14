@@ -1,3 +1,4 @@
+import { workspaceName } from "./learner-account-state";
 import { useEffect, useState } from "react";
 import {
   Button,
@@ -34,7 +35,7 @@ import {
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
-import { personas, type Persona } from "./persona";
+import { personas, workspacePersona, type Persona, type Workspace } from "./persona";
 import {
   calendarOccurrences,
   commonAvailability,
@@ -73,6 +74,7 @@ import {
   publicLearningPath,
   toggleSavedLearning,
   sendLearningShare,
+  learningSharePeople,
 } from "./ecosystem-state";
 import { LearningActions } from "./learning-discovery";
 import { LearningOfferingCard, CommunityEventCard } from "./community-cards";
@@ -197,7 +199,7 @@ function monthCells(date: string) {
 }
 
 /** Home uses the same date cells, scoped entries, and record links as the full calendar. */
-export function HomeCalendar({ state, persona }: { state: PilotState; persona: Persona }) {
+export function HomeCalendar({ state, persona }: { state: PilotState; persona: Workspace }) {
   const [date, setDate] = useState(demoToday);
   const entries = projectCalendar(state, persona)
     .filter((entry) => !entry.cancelled)
@@ -224,7 +226,7 @@ export function HomeCalendar({ state, persona }: { state: PilotState; persona: P
   );
 }
 
-function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
+function newDraft(owner: Workspace, date: string): PersonalCalendarEvent {
   return {
     id: "",
     owner,
@@ -238,20 +240,26 @@ function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
   };
 }
 
-export function projectCalendar(state: PilotState, persona: Persona, includeDiscovery = false): Entry[] {
+export function projectCalendar(state: PilotState, workspace: Workspace, includeDiscovery = false): Entry[] {
+  const persona = workspacePersona(workspace);
   const learning = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const rows: Entry[] = [];
   if (persona === "adult" || persona === "olderAdult" || persona === "teaching") {
-    const placements = state.personalLearning[persona] ?? {};
+    const placements = state.personalLearning[workspace] ?? {};
     for (const offering of personalReferenceOfferings(state)) {
       if (!offering.schedule) continue;
       const registered = Object.hasOwn(placements, offering.id);
       if (!registered && !includeDiscovery) continue;
-      const reason = learningRecommendationReason(offering, placements, state.participantIntelligence[persona]?.goals, {
-        ...state.participantIntelligence[persona],
-        followedInstitutionIds: (state.institutionFollows?.[persona] ?? []).map((item) => item.id),
-      });
+      const reason = learningRecommendationReason(
+        offering,
+        placements,
+        state.participantIntelligence[workspace]?.goals,
+        {
+          ...state.participantIntelligence[workspace],
+          followedInstitutionIds: (state.institutionFollows?.[workspace] ?? []).map((item) => item.id),
+        },
+      );
       const attribution = offeringAttribution(offering, state.website);
       const { date, start, end } = offering.schedule;
       rows.push({
@@ -395,14 +403,15 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
   }
   rows.push(
     ...state.communityEvents
-      .filter((event) => event.publishedOnce && canViewEvent(event, persona))
+      .filter((event) => event.publishedOnce && canViewEvent(event, workspace))
       .map((event): Entry => ({
         id: event.id,
         date: event.date,
         title: event.title + (event.status === "cancelled" ? " (Cancelled)" : ""),
         description: event.description,
         blocksTime:
-          event.owner === persona || event.registrations.some((r) => r.person === persona && r.status === "confirmed"),
+          event.owner === workspace ||
+          event.registrations.some((r) => r.person === workspace && r.status === "confirmed"),
         location: event.location,
         organizer: siteAttribution(event.publicSiteId, state.website)?.name ?? personaNames[event.owner],
         organizerHref: siteAttribution(event.publicSiteId, state.website)?.href,
@@ -459,7 +468,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
     { id: "holiday-2", date: "2027-01-01", title: "New Year's Day", timeLabel: "All day", sourceLabel: "Observances" },
   );
   rows.push(
-    ...visiblePersonalEvents(state.calendarEvents ?? [], persona).flatMap((event) =>
+    ...visiblePersonalEvents(state.calendarEvents ?? [], workspace).flatMap((event) =>
       calendarOccurrences(event).map((occurrence): Entry => ({
         id: occurrence.id,
         date: occurrence.date,
@@ -467,14 +476,14 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
         occurrenceStart: occurrence.starts,
         title:
           event.title +
-          (event.cancelled ? " (Cancelled)" : event.responses?.[persona] === "declined" ? " (Declined)" : ""),
+          (event.cancelled ? " (Cancelled)" : event.responses?.[workspace] === "declined" ? " (Declined)" : ""),
         description: event.description,
         timeLabel: event.allDay ? "All day" : event.start + "–" + event.end,
         startMinute: event.allDay ? undefined : minute(event.start),
         endMinute: event.allDay ? undefined : minute(event.end),
         allDay: event.allDay,
         cancelled: event.cancelled,
-        blocksTime: !event.cancelled && (event.owner === persona || event.responses?.[persona] === "accepted"),
+        blocksTime: !event.cancelled && (event.owner === workspace || event.responses?.[workspace] === "accepted"),
         sourceLabel: "Personal",
       })),
     ),
@@ -528,7 +537,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
 }
 
 export function ReferenceCalendar({
-  persona,
+  persona: workspace,
   state,
   update,
   go,
@@ -536,7 +545,8 @@ export function ReferenceCalendar({
   eventId,
   scope,
 }: {
-  persona: Persona;
+  /** A persona or a created learner; records belong to the workspace. */
+  persona: Workspace;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
@@ -544,9 +554,10 @@ export function ReferenceCalendar({
   eventId?: string;
   scope?: CalendarScope;
 }) {
+  const persona = workspacePersona(workspace);
   const date = initialDate && validCalendarDate(initialDate) ? initialDate : demoToday;
   const setDate = (value: string) => go(calendarPath(value, undefined, scope));
-  const preferenceKey = "brentwood-reference:calendar:" + persona;
+  const preferenceKey = "brentwood-reference:calendar:" + workspace;
   const adult = persona === "adult" || persona === "olderAdult";
   const defaultView = (): CalendarPageProps["view"] =>
     adult || window.matchMedia("(max-width: 639px)").matches ? "agenda" : "month";
@@ -582,7 +593,7 @@ export function ReferenceCalendar({
   const [draft, setDraft] = useState<PersonalCalendarEvent>();
   const [error, setError] = useState("");
   const [showAvailability, setShowAvailability] = useState(false);
-  const events = projectCalendar(state, persona, adult && !scope);
+  const events = projectCalendar(state, workspace, adult && !scope);
   const learningOfferings = personalReferenceOfferings(state);
   const scopedEvents = scope ? events.filter((entry) => entry.scopes?.includes(scope)) : events;
   const availableScopes = calendarScopes.filter(
@@ -612,19 +623,19 @@ export function ReferenceCalendar({
     : undefined;
   const previewEvent =
     selected?.sourceLabel === "Site events"
-      ? state.communityEvents.find((event) => event.id === selected.id && canViewEvent(event, persona))
+      ? state.communityEvents.find((event) => event.id === selected.id && canViewEvent(event, workspace))
       : undefined;
   const relatedLinks = selected ? calendarRelatedLinks(selected) : [];
-  const visibleDraft = draft?.owner === persona ? draft : undefined;
-  const related = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
+  const visibleDraft = draft?.owner === workspace ? draft : undefined;
+  const related = visiblePersonalEvents(state.calendarEvents ?? [], workspace).find(
     (event) => event.id === selected?.seriesId,
   );
-  const personal = related?.owner === persona ? related : undefined;
+  const personal = related?.owner === workspace ? related : undefined;
   const conflicts = visibleDraft ? overlappingCalendarEntries(events, visibleDraft) : [];
   const participants = visibleDraft
-    ? [persona, ...visibleDraft.invitees].map((participant) => ({
+    ? [workspace, ...visibleDraft.invitees].map((participant) => ({
         id: participant,
-        name: personaNames[participant],
+        name: workspaceName(state.learnerAccounts, participant, personaNames),
         busy: projectCalendar(state, participant).flatMap((entry) => {
           const interval = calendarBusyInterval(entry, visibleDraft.date, visibleDraft.id);
           return interval ? [interval] : [];
@@ -649,7 +660,7 @@ export function ReferenceCalendar({
     setDraft(value);
   }
   function save() {
-    if (!draft || draft.owner !== persona) return;
+    if (!draft || draft.owner !== workspace) return;
     if (draft.repeat && (!Number.isInteger(draft.count ?? 2) || (draft.count ?? 2) < 2 || (draft.count ?? 2) > 52)) {
       setError("Choose between 2 and 52 occurrences.");
       return;
@@ -662,7 +673,10 @@ export function ReferenceCalendar({
       setError("Choose a through date within 30 days of the start.");
       return;
     }
-    const event = restoreCalendarEvents([{ ...draft, id: draft.id || "personal-" + crypto.randomUUID() }])[0];
+    const event = restoreCalendarEvents(
+      [{ ...draft, id: draft.id || "personal-" + crypto.randomUUID() }],
+      state.learnerAccounts.map((row) => row.id),
+    )[0];
     if (!event) {
       setError("Enter a title, valid date and an end time after the start.");
       return;
@@ -679,7 +693,7 @@ export function ReferenceCalendar({
     update({
       ...state,
       calendarEvents: (state.calendarEvents ?? []).map((event) =>
-        event.id === related.id ? respondToCalendarEvent(event, persona, response) : event,
+        event.id === related.id ? respondToCalendarEvent(event, workspace, response) : event,
       ),
     });
   }
@@ -735,11 +749,13 @@ export function ReferenceCalendar({
       onViewChange={setView}
       preview={(item) => {
         const entry = scopedEvents.find((event) => event.id === item.id);
-        const community = state.communityEvents.find((event) => event.id === entry?.id && canViewEvent(event, persona));
-        const registration = community?.registrations.find(
-          (row) => row.person === persona && row.status !== "cancelled",
+        const community = state.communityEvents.find(
+          (event) => event.id === entry?.id && canViewEvent(event, workspace),
         );
-        const invitation = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
+        const registration = community?.registrations.find(
+          (row) => row.person === workspace && row.status !== "cancelled",
+        );
+        const invitation = visiblePersonalEvents(state.calendarEvents ?? [], workspace).find(
           (event) => event.id === entry?.seriesId,
         );
         return (
@@ -776,20 +792,24 @@ export function ReferenceCalendar({
                 <LearningActions
                   id={entry.learningOfferingId}
                   offering={learningOfferings.find((offering) => offering.id === entry.learningOfferingId)}
-                  saved={(state.savedLearning?.[persona] ?? []).includes(entry.learningOfferingId)}
+                  saved={(state.savedLearning?.[workspace] ?? []).includes(entry.learningOfferingId)}
                   onToggle={(id) =>
                     update({
                       ...state,
-                      savedLearning: toggleSavedLearning(state.savedLearning ?? {}, persona, id, learningOfferings),
+                      savedLearning: toggleSavedLearning(state.savedLearning ?? {}, workspace, id, learningOfferings),
                     })
                   }
                   internal={{
-                    sender: persona,
+                    sender: workspace,
+                    recipients: [
+                      ...learningSharePeople,
+                      ...state.learnerAccounts.map((row) => ({ id: row.id, label: row.name })),
+                    ],
                     onSend: (id, recipient) => {
                       const previous = state.learningShares ?? [];
                       const next = sendLearningShare(
                         previous,
-                        persona,
+                        workspace,
                         recipient,
                         id,
                         "learning-share-" + crypto.randomUUID(),
@@ -808,7 +828,7 @@ export function ReferenceCalendar({
                   {link.label}
                 </Link>
               ))}
-              {community && community.status === "published" && canRegisterEvent(community, persona) && (
+              {community && community.status === "published" && canRegisterEvent(community, workspace) && (
                 <Stack gap="compact">
                   {registration && (
                     <Typography variant="caption" tone="muted">
@@ -818,7 +838,7 @@ export function ReferenceCalendar({
                   <Button
                     variant="outline"
                     onClick={() => {
-                      const result = changeEvent(state.communityEvents, persona, {
+                      const result = changeEvent(state.communityEvents, workspace, {
                         kind: registration ? "withdraw" : "register",
                         id: community.id,
                       });
@@ -833,19 +853,19 @@ export function ReferenceCalendar({
                   </Button>
                 </Stack>
               )}
-              {invitation && !invitation.cancelled && invitation.invitees.includes(persona) && (
+              {invitation && !invitation.cancelled && invitation.invitees.includes(workspace) && (
                 <Inline>
                   {(["accepted", "tentative", "declined"] as const).map((response) => (
                     <Button
                       key={response}
-                      variant={invitation.responses?.[persona] === response ? "outline-selected" : "outline"}
+                      variant={invitation.responses?.[workspace] === response ? "outline-selected" : "outline"}
                       size="sm"
-                      aria-pressed={invitation.responses?.[persona] === response}
+                      aria-pressed={invitation.responses?.[workspace] === response}
                       onClick={() =>
                         update({
                           ...state,
                           calendarEvents: (state.calendarEvents ?? []).map((event) =>
-                            event.id === invitation.id ? respondToCalendarEvent(event, persona, response) : event,
+                            event.id === invitation.id ? respondToCalendarEvent(event, workspace, response) : event,
                           ),
                         })
                       }
@@ -855,7 +875,7 @@ export function ReferenceCalendar({
                   ))}
                 </Inline>
               )}
-              {invitation && !invitation.cancelled && invitation.owner === persona && (
+              {invitation && !invitation.cancelled && invitation.owner === workspace && (
                 <Button variant="outline" onClick={() => edit(invitation)}>
                   Edit event
                 </Button>
@@ -872,11 +892,11 @@ export function ReferenceCalendar({
       onToday={() => setDate(demoToday)}
       timeGrid
       onSlotSelect={(day, start) =>
-        edit({ ...newDraft(persona, day), start: clock(start), end: clock(Math.min(start + 60, 1439)) })
+        edit({ ...newDraft(workspace, day), start: clock(start), end: clock(Math.min(start + 60, 1439)) })
       }
       actions={
         <Inline>
-          <Button onClick={() => edit(newDraft(persona, date))}>
+          <Button onClick={() => edit(newDraft(workspace, date))}>
             <ProductIcon name="add" />
             Create event
           </Button>
@@ -1065,14 +1085,17 @@ export function ReferenceCalendar({
                     : []),
                   ...(related
                     ? [
-                        { label: "Organizer", value: personaNames[related.owner] },
+                        {
+                          label: "Organizer",
+                          value: workspaceName(state.learnerAccounts, related.owner, personaNames),
+                        },
                         {
                           label: "Invited",
                           value:
                             related.invitees
                               .map(
                                 (invitee) =>
-                                  personaNames[invitee] +
+                                  workspaceName(state.learnerAccounts, invitee, personaNames) +
                                   " (" +
                                   (related.responses?.[invitee] ?? "Awaiting response") +
                                   ")",
@@ -1099,25 +1122,29 @@ export function ReferenceCalendar({
                         offering={previewOffering}
                         iconOnly
                         showDetails={false}
-                        saved={(state.savedLearning?.[persona] ?? []).includes(previewOffering.id)}
+                        saved={(state.savedLearning?.[workspace] ?? []).includes(previewOffering.id)}
                         onToggle={(id) =>
                           update({
                             ...state,
                             savedLearning: toggleSavedLearning(
                               state.savedLearning ?? {},
-                              persona,
+                              workspace,
                               id,
                               learningOfferings,
                             ),
                           })
                         }
                         internal={{
-                          sender: persona,
+                          sender: workspace,
+                          recipients: [
+                            ...learningSharePeople,
+                            ...state.learnerAccounts.map((row) => ({ id: row.id, label: row.name })),
+                          ],
                           onSend: (id, recipient) => {
                             const previous = state.learningShares ?? [];
                             const next = sendLearningShare(
                               previous,
-                              persona,
+                              workspace,
                               recipient,
                               id,
                               "learning-share-" + crypto.randomUUID(),
@@ -1134,7 +1161,7 @@ export function ReferenceCalendar({
                     actions={
                       <Button asChild>
                         <Link variant="standalone" href={primaryLink.href}>
-                          {Object.hasOwn(state.personalLearning[persona] ?? {}, previewOffering.id)
+                          {Object.hasOwn(state.personalLearning[workspace] ?? {}, previewOffering.id)
                             ? "Open class"
                             : ["dashboard", "adult", "olderAdult", "teaching"].includes(persona)
                               ? previewOffering.experienceProfile === "community-workshop"
@@ -1147,14 +1174,14 @@ export function ReferenceCalendar({
                   />
                 )}
                 {previewEvent && primaryLink && <CommunityEventCard event={previewEvent} href={primaryLink.href} />}
-                {related && !related.cancelled && related.invitees.includes(persona) && (
+                {related && !related.cancelled && related.invitees.includes(workspace) && (
                   <Panel title="Your invitation">
                     <Inline>
                       {(["accepted", "tentative", "declined"] as const).map((response) => (
                         <Button
                           key={response}
-                          variant={related.responses?.[persona] === response ? "outline-selected" : "outline"}
-                          aria-pressed={related.responses?.[persona] === response}
+                          variant={related.responses?.[workspace] === response ? "outline-selected" : "outline"}
+                          aria-pressed={related.responses?.[workspace] === response}
                           onClick={() => respond(response)}
                         >
                           {response === "accepted" ? "Accept" : response === "tentative" ? "Maybe" : "Decline"}
@@ -1278,8 +1305,8 @@ export function ReferenceCalendar({
                   description="Invitations appear in participants’ calendars. No external invitations are sent."
                 >
                   <Stack gap="compact">
-                    {personas
-                      .filter((item) => item !== persona)
+                    {[...personas, ...state.learnerAccounts.map((row) => row.id as Workspace)]
+                      .filter((item) => item !== workspace)
                       .map((item) => (
                         <Button
                           key={item}
@@ -1294,7 +1321,7 @@ export function ReferenceCalendar({
                             })
                           }
                         >
-                          {personaNames[item]}
+                          {workspaceName(state.learnerAccounts, item, personaNames)}
                         </Button>
                       ))}
                   </Stack>
@@ -1420,20 +1447,21 @@ export function AddToCalendar({ onAdd }: { onAdd: () => void }) {
 /** Full record experience uses the same role-filtered projection as calendar previews. */
 export function CalendarRecordExperience({
   id,
-  persona,
+  persona: workspace,
   state,
   scope,
 }: {
   id: string;
-  persona: Persona;
+  /** A persona or a created learner; records belong to the workspace. */
+  persona: Workspace;
   state: PilotState;
   scope?: CalendarScope;
 }) {
   const [tab, setTab] = useState("overview");
-  const entry = projectCalendar(state, persona).find(
+  const entry = projectCalendar(state, workspace).find(
     (item) => item.id === id && (!scope || item.scopes?.includes(scope)),
   );
-  const personal = visiblePersonalEvents(state.calendarEvents ?? [], persona).find(
+  const personal = visiblePersonalEvents(state.calendarEvents ?? [], workspace).find(
     (event) => event.id === entry?.seriesId,
   );
   const back = calendarPath(entry?.date, entry?.id, scope);
@@ -1488,13 +1516,16 @@ export function CalendarRecordExperience({
                     : []),
                   ...(personal
                     ? [
-                        { label: "Organizer", value: personaNames[personal.owner] },
+                        {
+                          label: "Organizer",
+                          value: workspaceName(state.learnerAccounts, personal.owner, personaNames),
+                        },
                         {
                           label: "Your response",
                           value:
-                            personal.owner === persona
+                            personal.owner === workspace
                               ? "Organizer"
-                              : (personal.responses?.[persona] ?? "Awaiting response"),
+                              : (personal.responses?.[workspace] ?? "Awaiting response"),
                         },
                       ]
                     : []),

@@ -12,7 +12,7 @@ import {
   siteProjection,
   type PilotState,
 } from "./state.ts";
-import { createLearnerRecord } from "./learner-state.ts";
+import { createLearnerAccount } from "./learner-account-state.ts";
 import { attendanceCells, recordClassAttendance } from "./class-instruction-state.ts";
 
 const run = <I>(contract: Parameters<typeof executeCommand<PilotState, I, void>>[0], state: PilotState, input: I) =>
@@ -168,13 +168,15 @@ test("seat holds and waitlist entries are distinct from placement and gate each 
 
 test("UI-created learners use independent pilot placements, seat requests, attendance and persistence", () => {
   const seed = initialState();
-  const created = applied(
-    run(createLearnerRecord, seed, {
-      organizationId: "community",
-      draft: { name: "Rosa Delgado", email: "" },
+  const created = {
+    ...seed,
+    learnerAccounts: createLearnerAccount(seed.learnerAccounts, {
+      firstName: "Rosa",
+      lastName: "Delgado",
+      email: "rosa@example.org",
     }),
-  );
-  const learnerId = created.learnerDirectory[0]!.id;
+  };
+  const learnerId = created.learnerAccounts[0]!.id;
   const registered = applied(run(ops.registerPilotLearner, created, { source: "registrar", learnerId }));
   assert.equal(pilotRegistered(registered, learnerId), true);
   assert.equal(pilotRegistered(registered, "applicant"), false);

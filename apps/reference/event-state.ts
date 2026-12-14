@@ -1,5 +1,5 @@
 import { validCalendarDate } from "./calendar-state.ts";
-import { personas, type Persona } from "./persona.ts";
+import { isLearnerRecordId, personas, workspacePersona, type Persona, type Workspace } from "./persona.ts";
 
 export const eventTypes = [
   "Open house",
@@ -14,7 +14,8 @@ export const eventTypes = [
 export type EventType = (typeof eventTypes)[number];
 export type EventStatus = "draft" | "published" | "in-progress" | "completed" | "cancelled";
 export type Registration = {
-  person: Persona;
+  /** A persona workspace or a created learner. */
+  person: Workspace;
   status: "confirmed" | "waitlisted" | "cancelled";
   attendance: "pending" | "present" | "absent";
   feedback?: string;
@@ -49,16 +50,16 @@ export type EventResources = {
 };
 export const eventStatuses = ["draft", "published", "in-progress", "completed", "cancelled"] as const;
 export const canManageEvents = (actor: Persona) => ["siteHome", "teaching", "practice"].includes(actor);
-export const canViewEvent = (e: CommunityEvent, actor: Persona) =>
+export const canViewEvent = (e: CommunityEvent, actor: Workspace) =>
   e.owner === actor ||
   (e.status !== "draft" &&
     e.publishedOnce !== false &&
     (e.audience === "public" ||
-      ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(actor)));
-export const canRegisterEvent = (e: CommunityEvent, actor: Persona) =>
+      ["dashboard", "family", "teaching", "facilitation", "registrar", "siteHome"].includes(workspacePersona(actor))));
+export const canRegisterEvent = (e: CommunityEvent, actor: Workspace) =>
   actor !== e.owner &&
   canViewEvent(e, actor) &&
-  !["siteHome", "intelligence", "shcuExecutive", "platform"].includes(actor);
+  !["siteHome", "intelligence", "shcuExecutive", "platform"].includes(workspacePersona(actor));
 export function blankEvent(): EventDraft {
   return {
     title: "",
@@ -135,7 +136,8 @@ function draftFields(d: EventDraft): EventDraft {
     audience: d.audience,
   };
 }
-export function restoreEvents(raw: unknown): CommunityEvent[] {
+/** `learnerIds` are the created learners that exist; their registrations are kept. */
+export function restoreEvents(raw: unknown, learnerIds: readonly string[] = []): CommunityEvent[] {
   if (!Array.isArray(raw)) return initialEvents();
   const rows: CommunityEvent[] = [];
   for (const e of raw.slice(0, 200)) {
@@ -155,7 +157,7 @@ export function restoreEvents(raw: unknown): CommunityEvent[] {
     for (const r of Array.isArray(e.registrations) ? e.registrations : []) {
       if (
         !r ||
-        !personas.includes(r.person) ||
+        !(personas.includes(r.person) || learnerIds.includes(r.person)) ||
         !canRegisterEvent(e, r.person) ||
         registrations.some((old) => old.person === r.person) ||
         !["confirmed", "waitlisted", "cancelled"].includes(r.status)
@@ -207,17 +209,19 @@ export function eventCounts(e: CommunityEvent) {
 export type EventCommand =
   | { kind: "create" | "edit" | "reschedule"; id: string; draft: EventDraft }
   | { kind: "publish" | "register" | "withdraw" | "start" | "complete" | "cancel"; id: string }
-  | { kind: "attendance"; id: string; person: Persona; attendance: "present" | "absent" }
+  | { kind: "attendance"; id: string; person: Workspace; attendance: "present" | "absent" }
   | { kind: "feedback" | "followup"; id: string; text: string };
 export function changeEvent(
   rows: readonly CommunityEvent[],
-  actor: Persona,
+  actor: Workspace,
   command: EventCommand,
   resources: EventResources = { rooms: [], bookings: [] },
 ): { rows: CommunityEvent[]; error?: string } {
   const fail = (error: string) => ({ rows: [...rows], error });
   if (command.kind === "create") {
+    // Created learners attend events; organizing them stays with staff workspaces.
     if (
+      isLearnerRecordId(actor) ||
       !canManageEvents(actor) ||
       !/^event-[a-z0-9-]{1,80}$/.test(command.id) ||
       rows.some((r) => r.id === command.id) ||

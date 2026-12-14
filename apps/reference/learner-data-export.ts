@@ -72,7 +72,7 @@ export function learnerDataExport(state: PilotState) {
 }
 
 /** Non-student roles export their own personal portfolio, never Alex's institutional records. */
-export function personalLearnerDataExport(state: PilotState, persona: Persona) {
+export function personalLearnerDataExport(state: PilotState, persona: Persona | string) {
   const placements = state.personalLearning[persona] ?? {};
   return {
     schemaVersion: 1,

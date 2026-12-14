@@ -304,12 +304,8 @@ const registerLearner: PilotCommand<RegisterLearnerInput> = {
         : null,
   validate: (state, { classId, learnerId }) => {
     const found = programClass(state, classId);
-    const learner = [...classLearners, ...state.learnerDirectory].find((record) => record.id === learnerId);
+    const learner = [...classLearners, ...state.learnerAccounts].find((record) => record.id === learnerId);
     if (!found || !learner) return precondition("This Class or learner is not available.");
-    if ("organizationId" in learner && learner.organizationId !== found.planned.organizationId)
-      return precondition(
-        "This learner belongs to a different organization. Use the learner's public registration journey.",
-      );
     if (found.planned.admission !== "Direct registration")
       return precondition("This Class uses an admission or guardian journey.");
     if (programRegistrationCount(state, classId) >= found.record.deployment.capacity)

@@ -1,11 +1,13 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
 import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
-import { restoreLearnerDirectory, type LearnerRecord } from "./learner-state.ts";
 import { sitePath } from "./routes.ts";
+import { restoreLearnerAccounts, type LearnerAccount } from "./learner-account-state.ts";
 import {
   attendanceCells,
   attendanceCodes,
+  distributedClassId,
+  distributedSessionId,
   pilotAttendanceRecords,
   restoreClassInstruction,
   type ClassInstructionState,
@@ -50,7 +52,6 @@ import {
   type PersonalLearningState,
   ecosystemOfferings,
   programOfferings,
-  initialNetworkClassEvidence,
   initialNetworkDistribution,
   restoreNetworkClassEvidence,
   restoreAcademicAdmissions,
@@ -58,7 +59,6 @@ import {
   restoreEcosystem,
   restoreNetworkDistribution,
   type AcademicAdmissions,
-  type NetworkClassEvidence,
   type NetworkDistribution,
   type AfterSchoolAdmission,
   type EcosystemState,
@@ -199,7 +199,6 @@ export type PilotState = {
   academicAdmissions: AcademicAdmissions;
   academicRecord: AcademicRecord;
   networkDistribution: NetworkDistribution;
-  networkClassEvidence: NetworkClassEvidence;
   calendarEvents?: PersonalCalendarEvent[];
   conferences: ConferenceState;
   communityEvents: CommunityEvent[];
@@ -226,8 +225,8 @@ export type PilotState = {
   programPlans: ProgramPlan[];
   institutions: InstitutionRegistry;
   classInstruction: ClassInstructionState;
+  learnerAccounts: LearnerAccount[];
   staffInvitations: StaffInvitation[];
-  learnerDirectory: LearnerRecord[];
   outreachPlans: OutreachRecord[];
   outreachHandoff: number | null;
   classroom: ClassroomProjection;
@@ -349,7 +348,6 @@ export function initialState(): PilotState {
     academicAdmissions: {},
     academicRecord: initialAcademicRecord,
     networkDistribution: initialNetworkDistribution,
-    networkClassEvidence: initialNetworkClassEvidence,
     calendarEvents: [],
     conferences: initialConferences(),
     communityEvents: initialEvents(),
@@ -384,8 +382,8 @@ export function initialState(): PilotState {
         completions: {},
       },
     },
+    learnerAccounts: [],
     staffInvitations: [],
-    learnerDirectory: [],
     outreachPlans: [],
     outreachHandoff: null,
     classroom: initialClassroom,
@@ -452,7 +450,6 @@ export function restoreState(raw: string | null): PilotState {
       Object.entries(value.notes).filter(([id, note]) => ids.has(id) && typeof note === "string"),
     ) as Record<string, string>;
     const baseline = initialState();
-    const learnerDirectory = restoreLearnerDirectory(value.learnerDirectory, institutions);
     const curriculum = restoreCurriculum(value.curriculum);
     const authoredCourses = restoreAuthoredCourses(value.authoredCourses);
     const programCourses = [{ id: "digital", curriculum }, ...authoredCourses];
@@ -529,6 +526,7 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       availableOfferings,
     );
+    const learnerAccounts = restoreLearnerAccounts(value.learnerAccounts);
     const personalOfferings = [pilotPersonalOffering, ...availableOfferings];
     const personalLearning = restorePersonalLearning(value.personalLearning, personalOfferings, [
       ...((value.personalLearning &&
@@ -537,13 +535,13 @@ export function restoreState(raw: string | null): PilotState {
       value.applicantEnrolled === true
         ? [applicant.id]
         : []),
-      ...learnerDirectory.map((learner) => learner.id),
+      ...learnerAccounts.map((learner) => learner.id),
     ]);
     // Migrate the former singleton flag into the same owner-scoped placement ledger used by new learners.
     if (value.applicantEnrolled === true && !pilotRegistered({ personalLearning }, applicant.id)) {
       personalLearning[applicant.id] = { ...personalLearning[applicant.id], [pilotClass.id]: [] };
     }
-    const candidateIds = new Set(pilotLearnerCandidates({ learnerDirectory }).map((person) => person.id));
+    const candidateIds = new Set(pilotLearnerCandidates({ learnerAccounts }).map((person) => person.id));
     const rawSeatRequests = Array.isArray(value.pilotSeatRequests)
       ? value.pilotSeatRequests
       : ["held", "waitlisted", "released"].includes(value.applicantSeat)
@@ -563,7 +561,7 @@ export function restoreState(raw: string | null): PilotState {
         continue;
       pilotSeatRequests.push({ learnerId: request.learnerId, status: request.status as PilotSeatRequest["status"] });
     }
-    const people = enrolledPeople({ personalLearning, learnerDirectory });
+    const people = enrolledPeople({ personalLearning, learnerAccounts });
     // Pre-migration saves kept pilot attendance at the top level; carry it into the pilot Class records.
     const legacyAttendance =
       value.attendance && typeof value.attendance === "object" && !value.classInstruction?.[pilotClass.id]
@@ -614,15 +612,15 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       academicRecord: restoreAcademicRecord(value.academicRecord, ecosystem["demo-secondary"]),
       networkDistribution,
-      networkClassEvidence: restoreNetworkClassEvidence(
-        value.networkClassEvidence,
-        networkDistribution,
-        curriculum.versions,
-        ecosystem,
+      calendarEvents: restoreCalendarEvents(
+        value.calendarEvents,
+        learnerAccounts.map((row) => row.id),
       ),
-      calendarEvents: restoreCalendarEvents(value.calendarEvents),
       conferences: restoreConferences(value.conferences),
-      communityEvents: restoreEvents(value.communityEvents),
+      communityEvents: restoreEvents(
+        value.communityEvents,
+        learnerAccounts.map((row) => row.id),
+      ),
       communityEducation: restoreCommunityState(value.communityEducation),
       commerce: restoreCommerce(value.commerce),
       engagement: restoreEngagement(value.engagement),
@@ -650,8 +648,8 @@ export function restoreState(raw: string | null): PilotState {
       campaigns: restoreCampaigns(value.campaigns),
       programPlans,
       institutions,
+      learnerAccounts,
       staffInvitations,
-      learnerDirectory,
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
@@ -733,6 +731,21 @@ export function restoreState(raw: string | null): PilotState {
     if (legacyAttendance)
       instruction[pilotClass.id] = { attendance: pilotAttendanceRecords(legacyAttendance), completions: {} };
     else if (!value.classInstruction) instruction[pilotClass.id] = baseline.classInstruction[pilotClass.id];
+    // Pre-migration saves kept the distributed Class's single learner's evidence at the top level.
+    if (value.networkClassEvidence && !value.classInstruction?.[distributedClassId]) {
+      const legacy = restoreNetworkClassEvidence(
+        value.networkClassEvidence,
+        restored.networkDistribution,
+        restored.curriculum.versions,
+        restored.ecosystem,
+      );
+      if (legacy.attendance !== null)
+        instruction[distributedClassId] = {
+          attendance: { [distributedSessionId]: { dashboard: legacy.attendance } },
+          completions: {},
+          ...(legacy.assessmentScore !== null ? { scores: { dashboard: legacy.assessmentScore } } : {}),
+        };
+    }
     return { ...restored, classInstruction: restoreClassInstruction(instruction, restored) };
   } catch {
     return initialState();
@@ -805,12 +818,14 @@ export const pilotPersonalOffering = {
 };
 
 /** People eligible for staff-assisted pilot placement; each placement is owner-scoped. */
-export function pilotLearnerCandidates(state: Pick<PilotState, "learnerDirectory">) {
+export function pilotLearnerCandidates(state: Pick<PilotState, "learnerAccounts">) {
   return [
     applicant,
-    ...state.learnerDirectory
-      .filter((learner) => learner.organizationId === "community")
-      .map((learner) => ({ id: learner.id, label: learner.name, detail: "Adult learner" })),
+    ...state.learnerAccounts.map((learner) => ({
+      id: learner.id,
+      label: learner.name,
+      detail: "Adult learner",
+    })),
   ];
 }
 
@@ -822,7 +837,7 @@ export function pilotSeatStatus(state: Pick<PilotState, "pilotSeatRequests">, le
   return state.pilotSeatRequests.find((request) => request.learnerId === learnerId)?.status;
 }
 
-export function enrolledPeople(state: Pick<PilotState, "personalLearning" | "learnerDirectory">) {
+export function enrolledPeople(state: Pick<PilotState, "personalLearning" | "learnerAccounts">) {
   const seededIds = new Set(learners.map((learner) => learner.id));
   return [
     ...learners,

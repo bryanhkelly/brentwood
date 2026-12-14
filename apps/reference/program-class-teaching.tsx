@@ -35,7 +35,7 @@ import {
   type AttendanceCode,
 } from "./class-instruction-state";
 import { facultyName, siteLabel, type PilotState } from "./state";
-import { programClassTeachingPath } from "./routes";
+import { personRecordPath, programClassTeachingPath } from "./routes";
 
 const codeLabels: Record<AttendanceCode, string> = {
   present: "Present",
@@ -192,6 +192,9 @@ export function ProgramClassTeaching({
               rows: roster.map((learner) => ({
                 id: learner.id,
                 name: learner.name,
+                ...(learner.id.startsWith("learner-")
+                  ? { href: "#" + personRecordPath(learner.id), openAllowed: true }
+                  : {}),
                 mode: "Noncredit",
                 status: instruction.completions[learner.id]
                   ? { label: "Completed", tone: "success" as const }
@@ -347,7 +350,7 @@ export function ProgramClassTeaching({
       >
         {assessmentDraft && (
           <Stack>
-            <Field label="Assessment title" required error={assessmentCheck.error("assessment-title")}>
+            <Field label="Assessment title" description="Required." error={assessmentCheck.error("assessment-title")}>
               <Input
                 id="assessment-title"
                 value={assessmentDraft.title}
@@ -356,7 +359,7 @@ export function ProgramClassTeaching({
               />
             </Field>
             <Grid columns={2}>
-              <Field label="Maximum points" required>
+              <Field label="Maximum points" description="Required.">
                 <Input
                   type="number"
                   inputMode="numeric"
@@ -364,7 +367,7 @@ export function ProgramClassTeaching({
                   onChange={(event) => setAssessmentDraft({ ...assessmentDraft, maxPoints: event.target.value })}
                 />
               </Field>
-              <Field label="Passing score" required>
+              <Field label="Passing score" description="Required.">
                 <Input
                   type="number"
                   inputMode="numeric"
@@ -390,7 +393,7 @@ export function ProgramClassTeaching({
       >
         {sessionDraft && (
           <Grid columns={3}>
-            <Field label="Session date" required error={sessionCheck.error("session-date")}>
+            <Field label="Session date" description="Required." error={sessionCheck.error("session-date")}>
               <Input
                 id="session-date"
                 type="date"
@@ -398,14 +401,14 @@ export function ProgramClassTeaching({
                 onChange={(event) => setSessionDraft({ ...sessionDraft, date: event.target.value })}
               />
             </Field>
-            <Field label="Start" required>
+            <Field label="Start" description="Required.">
               <Input
                 type="time"
                 value={sessionDraft.start}
                 onChange={(event) => setSessionDraft({ ...sessionDraft, start: event.target.value })}
               />
             </Field>
-            <Field label="End" required>
+            <Field label="End" description="Required.">
               <Input
                 type="time"
                 value={sessionDraft.end}

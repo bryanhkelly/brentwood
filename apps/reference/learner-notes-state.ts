@@ -21,7 +21,13 @@ export function restoreLearnerNotes(raw: unknown): LearnerNotes {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const restored: LearnerNotes = {};
   for (const [owner, entries] of Object.entries(raw)) {
-    if (!/^[a-zA-Z]{1,40}$/.test(owner) || !entries || typeof entries !== "object" || Array.isArray(entries)) continue;
+    if (
+      !/^([a-zA-Z]{1,40}|learner-[1-9]\d*)$/.test(owner) ||
+      !entries ||
+      typeof entries !== "object" ||
+      Array.isArray(entries)
+    )
+      continue;
     const valid = Object.entries(entries as Record<string, unknown>).filter(
       ([key, value]) =>
         /^[a-z0-9-]{1,80}:[a-z0-9-]{1,120}$/.test(key) && typeof value === "string" && value.trim() !== "",

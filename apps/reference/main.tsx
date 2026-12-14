@@ -15,8 +15,10 @@ import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, siteTabPath, staffTeachingPath } from "./routes";
 import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teaching";
+import { createLearnerAccount } from "./learner-account-state";
 import {
   attendanceCells,
+  learnerCompletion,
   classFull,
   classWaitlist,
   joinClassWaitlist,
@@ -199,6 +201,7 @@ import {
   toggleSavedLearning,
   updateInstitutionFollow,
   sendLearningShare,
+  learningSharePeople,
   receivedLearningShares,
   publicLearningPath,
   publicInstitutionHref,
@@ -210,7 +213,17 @@ import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enroll
 import { enrollmentOperations } from "./enrollment-operations";
 import { personalReferenceOfferings, programRegistrationCount, referenceOfferings } from "./reference-offerings";
 import { SiteOperations } from "./site-operations";
-import { homeFor, personas, readPersona, routePersona, nextProfileTrail, type Persona } from "./persona";
+import {
+  homeFor,
+  isLearnerRecordId,
+  personas,
+  readPersona,
+  routePersona,
+  nextProfileTrail,
+  type LearnerRecordId,
+  type Persona,
+  type Workspace,
+} from "./persona";
 import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
 import { LaunchQualification } from "./launch-qualification";
 import { EnrollmentPolicy } from "./enrollment-policy";
@@ -743,6 +756,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       return null;
     }
   });
+  /** A created learner signed in to the adult learner workspace; their own data is shown. */
+  const [actingLearner, setActingLearner] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem("brentwood-reference:acting-learner");
+    } catch {
+      return null;
+    }
+  });
   const [state, setState] = useState(readState);
   const [accountPreferences, setAccountPreferences] = useState(readAccountPreferences);
   const [accountStorageFailed, setAccountStorageFailed] = useState(false);
@@ -852,6 +873,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }, [persona]);
   useEffect(() => {
     try {
+      if (actingLearner) sessionStorage.setItem("brentwood-reference:acting-learner", actingLearner);
+      else sessionStorage.removeItem("brentwood-reference:acting-learner");
+    } catch {
+      // Acting identity remains available in memory.
+    }
+  }, [actingLearner]);
+  useEffect(() => {
+    try {
       if (actingStaff) sessionStorage.setItem("brentwood-reference:acting-staff", actingStaff);
       else sessionStorage.removeItem("brentwood-reference:acting-staff");
     } catch {
@@ -899,13 +928,29 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const instructorStaff = state.staffInvitations.filter(
     (item) => item.role === "Instructor" && item.status === "active",
   );
+  const learnerRecord =
+    activeRole === "adult" && actingLearner && isLearnerRecordId(actingLearner)
+      ? state.learnerAccounts.find((row) => row.id === actingLearner)
+      : undefined;
+  /** Key for per-learner data: the created learner when one is signed in, otherwise the persona. */
+  const dataKey: Workspace = learnerRecord ? (learnerRecord.id as LearnerRecordId) : activeRole;
   usePageArrival(path, true, activeRole);
   const systemAnnouncements = useDemoSystemAnnouncements(activeRole);
-  const accountValues = accountPreferences[activeRole] ?? {};
+  const accountValues = accountPreferences[dataKey] ?? {};
   const paneSize = (value: string | undefined) => (value === "compact" || value === "wide" ? value : "standard");
-  const identity = accountIdentity(activeRole, state, accountValues);
+  const identity = learnerRecord
+    ? {
+        ...accountIdentity(activeRole, state, accountValues),
+        name: learnerRecord.name,
+        email: learnerRecord.email,
+        // Their own uploaded photo, or initials; never the seeded learner's portrait.
+        photoSrc: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(accountValues.photo ?? "")
+          ? accountValues.photo
+          : undefined,
+      }
+    : accountIdentity(activeRole, state, accountValues);
   function saveAccountValues(values: AccountValues) {
-    const next = { ...accountPreferences, [activeRole]: values };
+    const next = { ...accountPreferences, [dataKey]: values };
     setAccountPreferences(next);
     try {
       localStorage.setItem(accountStorageKey, JSON.stringify(next));
@@ -957,7 +1002,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     return () => clearInterval(timer);
   }, []);
   const demoOfferings = referenceOfferings(state);
-  const notifications = notificationItems(activeRole, state, accountValues, notificationClock, demoOfferings);
+  const notifications = notificationItems(dataKey, state, accountValues, notificationClock, demoOfferings);
   const navEntries =
     activeRole === "shcuExecutive"
       ? [routes.shcuExecutive]
@@ -1178,7 +1223,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         : [];
   const recordGroups = [
     ...roleRecordGroups,
-    ...additionalWorkspaceRecords(state, activeRole),
+    ...additionalWorkspaceRecords(state, dataKey),
     {
       id: "public-community-records",
       label: "Community profiles",
@@ -1215,7 +1260,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const recentEligible = destinationIds.has(path) && path !== homeFor(activeRole);
   useEffect(() => {
     if (!recentEligible) return;
-    const values = accountPreferences[activeRole] ?? {};
+    const values = accountPreferences[dataKey] ?? {};
     let previous: string[] = [];
     try {
       const parsed: unknown = JSON.parse(values.recentDestinations ?? "[]");
@@ -1226,7 +1271,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     if (previous[0] === path) return;
     const next = {
       ...accountPreferences,
-      [activeRole]: {
+      [dataKey]: {
         ...values,
         recentDestinations: JSON.stringify([path, ...previous.filter((id) => id !== path)].slice(0, 12)),
       },
@@ -1242,7 +1287,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [path, activeRole, recentEligible, accountPreferences]);
+  }, [path, dataKey, recentEligible, accountPreferences]);
   const showSearch = () => {
     searchOrigin.current = currentPath();
     setSearchQuery("");
@@ -1460,7 +1505,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       .map((command) => ({ id: command.id, label: command.label, detail: "Workspace action" })),
   });
   const isHome = path === homeFor(activeRole);
-  const measures = scopeMeasures(activeRole, state);
+  const measures = scopeMeasures(dataKey, state);
   const greeting = homeGreeting(
     ["facilitation", "registrar", "siteHome", "intelligence", "platform"].includes(activeRole)
       ? undefined
@@ -1658,8 +1703,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     }),
     notifications,
   };
-  const personalPlacements = state.personalLearning[activeRole] ?? {};
-  const personalCredentials = visibleCredentialRecords(state, activeRole).map((credential) => ({
+  const personalPlacements = state.personalLearning[dataKey] ?? {};
+  const personalCredentials = visibleCredentialRecords(state, dataKey).map((credential) => ({
     ...credential,
     issuerImageSrc: credential.issuer ? institutionAttribution(credential.issuer).imageSrc : undefined,
   }));
@@ -1669,10 +1714,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <CredentialCollection records={personalCredentials} recordHref={credentialHref} />
     </Panel>
   );
-  const personalPrograms = personalProgramProjection(activeRole, personalPlacements);
+  const personalPrograms = personalProgramProjection(dataKey, personalPlacements);
   const personalSkills = personalSkillEvidence(personalPlacements);
-  const learningPreferences = state.participantIntelligence[activeRole];
-  const institutionFollows = state.institutionFollows?.[activeRole] ?? [];
+  const learningPreferences = state.participantIntelligence[dataKey];
+  const institutionFollows = state.institutionFollows?.[dataKey] ?? [];
   const changeFollow = (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") =>
     update({
       ...state,
@@ -1692,19 +1737,25 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const personalizedRecommendations = recommendations.filter((offering) =>
     learningRecommendationReason(offering, personalPlacements, learningGoals, discoveryPreferences),
   );
-  const savedLearning = state.savedLearning?.[activeRole] ?? [];
+  const savedLearning = state.savedLearning?.[dataKey] ?? [];
   const toggleSaved = (id: string) =>
     update({
       ...state,
       savedLearning: toggleSavedLearning(state.savedLearning ?? {}, activeRole, id, personalOfferings),
     });
+  /** In-app recommendations are sent as this workspace to seeded learners or created learners. */
+  const shareRecipients = [
+    ...learningSharePeople,
+    ...state.learnerAccounts.map((row) => ({ id: row.id, label: row.name })),
+  ];
   const internalShare = {
-    sender: activeRole,
+    sender: dataKey,
+    recipients: shareRecipients,
     onSend: (id: string, recipient: string) => {
       const previous = state.learningShares ?? [];
       const next = sendLearningShare(
         previous,
-        activeRole,
+        dataKey,
         recipient,
         id,
         "learning-share-" + crypto.randomUUID(),
@@ -1897,7 +1948,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = (
       <ScopedReporting
         key={activeRole + ":" + path + ":" + epoch}
-        persona={activeRole}
+        persona={dataKey}
         state={state}
         asOf={notificationClock}
         organizationId={"organizationId" in route ? route.organizationId : undefined}
@@ -1908,7 +1959,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <AccountExperience
         key={activeRole + route.section + epoch}
         section={route.section}
-        persona={activeRole}
+        persona={dataKey}
         state={state}
         values={accountValues}
         onSave={saveAccountValues}
@@ -2015,7 +2066,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <AdultLearningRail
             section="discovery"
             state={state}
-            persona={activeRole}
+            persona={dataKey}
             onToggle={toggleSaved}
             internal={internalShare}
           />
@@ -2024,7 +2075,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <AdultLearningRail
             section="schedule"
             state={state}
-            persona={activeRole}
+            persona={dataKey}
             onToggle={toggleSaved}
             asOfDate={agendaDate}
           />
@@ -2139,7 +2190,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           const result = executeCommand(
             enrollmentOperations.registerLearner,
             state,
-            { classId: offering.id, learnerId: activeRole },
+            { classId: offering.id, learnerId: dataKey },
             undefined,
           );
           if (result.status !== "applied") return;
@@ -2154,13 +2205,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           if (result.status !== "applied") return;
           nextState = {
             ...state,
-            personalLearning: { ...state.personalLearning, [activeRole]: result.state },
+            personalLearning: { ...state.personalLearning, [dataKey]: result.state },
           };
         }
         update({
           ...nextState,
           participantIntelligence: profile
-            ? saveParticipantProfile(state.participantIntelligence, nextState.personalLearning, activeRole, profile)
+            ? saveParticipantProfile(state.participantIntelligence, nextState.personalLearning, dataKey, profile)
             : state.participantIntelligence,
         });
       }
@@ -2195,21 +2246,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             !registered &&
             classFull(state, offering.id) &&
             programClass(state, offering.id)?.record.registrationOpen ? (
-            classWaitlist(state, offering.id).includes(activeRole) ? (
+            classWaitlist(state, offering.id).includes(dataKey) ? (
               <Stack>
                 <Notice>
                   {"You are number " +
-                    (classWaitlist(state, offering.id).indexOf(activeRole) + 1) +
+                    (classWaitlist(state, offering.id).indexOf(dataKey) + 1) +
                     " on the waitlist. You are registered automatically when a seat opens."}
                 </Notice>
-                <Button variant="outline" onClick={() => update(leaveClassWaitlist(state, offering.id, activeRole))}>
+                <Button variant="outline" onClick={() => update(leaveClassWaitlist(state, offering.id, dataKey))}>
                   Leave waitlist
                 </Button>
               </Stack>
             ) : (
               <Stack>
                 <Notice tone="attention">This Class is full.</Notice>
-                <Button onClick={() => update(joinClassWaitlist(state, offering.id, activeRole))}>Join waitlist</Button>
+                <Button onClick={() => update(joinClassWaitlist(state, offering.id, dataKey))}>Join waitlist</Button>
               </Stack>
             )
           ) : personal && !registered && offering.registrationOpen === false ? (
@@ -2246,7 +2297,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page =
       offering && Object.hasOwn(personalPlacements, offering.id) ? (
         <DemoOfferingClass
-          noteOwner={activeRole}
+          noteOwner={dataKey}
           key={activeRole + route.classId + epoch}
           focused={focusMode}
           id={route.classId}
@@ -2261,7 +2312,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 onWithdraw={() => {
                   const change = withdrawPersonalEnrollment(
                     personalPlacements,
-                    state.personalEnrollmentHistory[activeRole] ?? [],
+                    state.personalEnrollmentHistory[dataKey] ?? [],
                     offering.id,
                   );
                   // A freed seat goes to the first learner on the Class waitlist.
@@ -2269,10 +2320,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     promoteFromWaitlist(
                       {
                         ...state,
-                        personalLearning: { ...state.personalLearning, [activeRole]: change.placements },
+                        personalLearning: { ...state.personalLearning, [dataKey]: change.placements },
                         personalEnrollmentHistory: {
                           ...state.personalEnrollmentHistory,
-                          [activeRole]: change.history,
+                          [dataKey]: change.history,
                         },
                       },
                       offering.id,
@@ -2283,7 +2334,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 onTransfer={(toOfferingId) => {
                   const change = transferPersonalEnrollment(
                     personalPlacements,
-                    state.personalEnrollmentHistory[activeRole] ?? [],
+                    state.personalEnrollmentHistory[dataKey] ?? [],
                     offering.id,
                     toOfferingId,
                     personalOfferings,
@@ -2291,8 +2342,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   if (!Object.hasOwn(change.placements, toOfferingId)) return;
                   update({
                     ...state,
-                    personalLearning: { ...state.personalLearning, [activeRole]: change.placements },
-                    personalEnrollmentHistory: { ...state.personalEnrollmentHistory, [activeRole]: change.history },
+                    personalLearning: { ...state.personalLearning, [dataKey]: change.placements },
+                    personalEnrollmentHistory: { ...state.personalEnrollmentHistory, [dataKey]: change.history },
                   });
                   navigate(personalLearningPath(toOfferingId));
                 }}
@@ -2327,7 +2378,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           update={(candidate) =>
             update({
               ...state,
-              personalLearning: { ...state.personalLearning, [activeRole]: candidate.ecosystem },
+              personalLearning: { ...state.personalLearning, [dataKey]: candidate.ecosystem },
               learnerNotes: candidate.learnerNotes,
             })
           }
@@ -2353,7 +2404,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <AdultLearningRail
             section="discovery"
             state={state}
-            persona={activeRole}
+            persona={dataKey}
             onToggle={toggleSaved}
             internal={internalShare}
           />
@@ -2362,7 +2413,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <AdultLearningRail
             section="schedule"
             state={state}
-            persona={activeRole}
+            persona={dataKey}
             onToggle={toggleSaved}
             asOfDate={agendaDate}
           />
@@ -2404,7 +2455,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   content: (
                     <ParticipantLearningProfile
                       key={activeRole}
-                      profile={state.participantIntelligence[activeRole]}
+                      profile={state.participantIntelligence[dataKey]}
                       placements={personalPlacements}
                       onSave={(profile) =>
                         update({
@@ -2530,7 +2581,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       </Typography>
                     </Stack>
                   ))}
-                  {(state.personalEnrollmentHistory[activeRole] ?? []).map((change, index) => {
+                  {(state.personalEnrollmentHistory[dataKey] ?? []).map((change, index) => {
                     const left = personalOfferings.find((item) => item.id === change.offeringId);
                     const to = personalOfferings.find((item) => item.id === change.toOfferingId);
                     return (
@@ -2567,7 +2618,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 {["adult", "olderAdult", "teaching"].includes(activeRole) && (
                   <CommunityDiscovery
                     events={state.communityEvents}
-                    persona={activeRole}
+                    persona={dataKey}
                     profile={learningPreferences}
                     date="2026-12-06"
                   />
@@ -2583,7 +2634,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 {...discoveryProps}
                 title="Classes recommended by other learners"
                 offerings={personalOfferings.filter((offering) =>
-                  receivedLearningShares(state.learningShares ?? [], activeRole).some(
+                  receivedLearningShares(state.learningShares ?? [], dataKey).some(
                     (share) => share.offeringId === offering.id,
                   ),
                 )}
@@ -2668,7 +2719,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
     page = (
       <DemoOfferingClass
-        noteOwner={activeRole}
+        noteOwner={dataKey}
         key={route.classId + epoch}
         focused={focusMode}
         id={route.classId}
@@ -3038,6 +3089,53 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         go={navigate}
       />
     );
+  } else if (route.kind === "personRecord" && state.learnerAccounts.some((row) => row.id === route.personId)) {
+    // A learner record created in the application: its own Classes and certificates.
+    const account = state.learnerAccounts.find((row) => row.id === route.personId)!;
+    const classes = state.programPlans.flatMap((plan) =>
+      plan.classRecords
+        .filter((record) => Object.hasOwn(state.personalLearning[account.id] ?? {}, record.id))
+        .map((record) => ({ plan, record })),
+    );
+    const certificates = visibleCredentialRecords(state, account.id);
+    const permitted = ["siteHome", "registrar", "teaching"].includes(activeRole);
+    page = (
+      <PersonProfilePage
+        breadcrumbs={<Link href={"#" + homeFor(activeRole)}>Workspace home</Link>}
+        state={
+          permitted
+            ? {
+                kind: "ready",
+                profile: {
+                  name: account.name,
+                  subtitle: "Learner",
+                  headerMetadata: [{ label: "Email", value: account.email }],
+                  portfolio: classes.map(({ plan, record }) => ({
+                    id: record.id,
+                    title: record.title,
+                    detail: siteLabel(state, record.deployment.site ?? "center"),
+                    description: plan.description,
+                    imageSrc: exampleClassArtwork,
+                    facts: [
+                      {
+                        label: "Completion",
+                        value: learnerCompletion(state, record.id, account.id) ? "Completed" : "In progress",
+                      },
+                    ],
+                  })),
+                  facts: [
+                    { label: "Classes", value: String(classes.length) },
+                    {
+                      label: "Certificates",
+                      value: certificates.map((row) => row.title).join("; ") || "None yet",
+                    },
+                  ],
+                },
+              }
+            : { kind: "restricted", message: "This person profile is unavailable in your workspace." }
+        }
+      />
+    );
   } else if (
     route.kind === "personRecord" &&
     !(
@@ -3381,7 +3479,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         storageFailed={storageFailed}
         focusMode={focusMode}
         onFocusModeChange={setFocusMode}
-        persona={activeRole}
+        persona={dataKey}
         state={state}
         update={update}
         go={navigate}
@@ -3575,7 +3673,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         publicOnly={route.kind === "publicEvent"}
         scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined}
         state={state}
-        persona={activeRole}
+        persona={dataKey}
         update={update}
         go={navigate}
       />
@@ -3888,7 +3986,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 ...greeting,
                 wallpaper: accountValues.homeWallpaper !== "Hide",
                 calendar: ["dashboard", "adult", "olderAdult"].includes(activeRole) ? undefined : (
-                  <HomeCalendar key={activeRole} state={state} persona={activeRole} />
+                  <HomeCalendar key={activeRole} state={state} persona={dataKey} />
                 ),
                 intelligence: ["practice", "siteHome", "platform"].includes(activeRole) ? (
                   <WorkspaceIntelligenceSummary scope={measures} />
@@ -3973,7 +4071,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         context={
           <ProductContextSwitcher
             label="Switch workspace"
-            value={actingInstructor ? "staff:" + actingInstructor : activeRole}
+            value={
+              actingInstructor
+                ? "staff:" + actingInstructor
+                : learnerRecord
+                  ? "learner:" + learnerRecord.id
+                  : activeRole
+            }
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
               { id: "adult", label: "Danielle Mitchell", detail: "Adult learner" },
@@ -4004,8 +4108,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 label: item.name,
                 detail: "Instructor · " + siteLabel(state, item.site),
               })),
+              ...state.learnerAccounts.map((row) => ({ id: "learner:" + row.id, label: row.name, detail: "Learner" })),
             ]}
             onChange={(id) => {
+              const learnerId = id.startsWith("learner:") ? id.slice("learner:".length) : null;
+              if (learnerId && state.learnerAccounts.some((row) => row.id === learnerId)) {
+                guardAccountAction(() => {
+                  setAskOpen(false);
+                  setInstructorMessageOpen(false);
+                  setAskExpanded(false);
+                  askScroll.current = null;
+                  setActingStaff(null);
+                  setActingLearner(learnerId);
+                  setPersona("adult");
+                  navigate(homeFor("adult"));
+                });
+                return;
+              }
+              setActingLearner(null);
               const staffId = id.startsWith("staff:") ? id.slice("staff:".length) : null;
               if (staffId && instructorStaff.some((item) => item.id === staffId)) {
                 guardAccountAction(() => {
@@ -4014,6 +4134,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   setAskExpanded(false);
                   askScroll.current = null;
                   setActingStaff(staffId);
+                  setActingLearner(null);
                   setPersona("teaching");
                   navigate(staffTeachingPath(staffId));
                 });
@@ -4089,9 +4210,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 onManage: (item, action) =>
                   saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString())),
                 onStatusChange: (id, status) =>
-                  update(changeNotificationStatus(state, activeRole, id, status, demoOfferings)),
+                  update(changeNotificationStatus(state, dataKey, id, status, demoOfferings)),
                 onReadAll: () =>
-                  update(markNotificationsRead(state, activeRole, accountValues, notificationClock, demoOfferings)),
+                  update(markNotificationsRead(state, dataKey, accountValues, notificationClock, demoOfferings)),
               }}
             />
           </Inline>
@@ -4134,7 +4255,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         {accountStorageFailed && (
           <Notice tone="attention">Account preferences cannot be stored. Changes last until reload.</Notice>
         )}
-        <ActiveRoomContext state={state} persona={activeRole} />
+        <ActiveRoomContext state={state} persona={dataKey} />
         {page}
         {instructorMessageOpen &&
           activeRole === "dashboard" &&
@@ -4264,6 +4385,8 @@ function ReferenceGate() {
   const normalizedEmail = email.trim().toLowerCase();
   const emailValid = /^[^@\s]+@example\.test$/.test(normalizedEmail);
   const identity = personas.find((item) => demoEmail(item) === normalizedEmail);
+  /** A learner record created in the application that this email belongs to, if any. */
+  const learnerSignIn = readState().learnerAccounts.find((row) => row.email === normalizedEmail);
   function clearOutcome() {
     setInvalid(false);
     setFeedback(null);
@@ -4276,24 +4399,28 @@ function ReferenceGate() {
     clearOutcome();
   }
   function beginSession() {
-    const nextIdentity = registered ? "dashboard" : (identity ?? "dashboard");
+    // A new personal account is its own learner record in the adult learner workspace, not a renamed seed.
+    let learnerId = learnerSignIn?.id ?? null;
     if (registered) {
+      const current = readState();
+      const accounts = createLearnerAccount(current.learnerAccounts, {
+        firstName,
+        lastName,
+        email: normalizedEmail,
+      });
+      learnerId = accounts.at(-1)?.email === normalizedEmail ? accounts.at(-1)!.id : null;
       try {
-        const preferences = readAccountPreferences();
-        localStorage.setItem(
-          accountStorageKey,
-          JSON.stringify({
-            ...preferences,
-            dashboard: {
-              ...preferences.dashboard,
-              preferredName: firstName.trim() + " " + lastName.trim(),
-              signInEmail: normalizedEmail,
-            },
-          }),
-        );
+        localStorage.setItem(storageKey, JSON.stringify({ ...current, learnerAccounts: accounts }));
       } catch {
         // The fictional account remains available for this session.
       }
+    }
+    const nextIdentity = learnerId ? "adult" : (identity ?? "dashboard");
+    try {
+      if (learnerId) sessionStorage.setItem("brentwood-reference:acting-learner", learnerId);
+      else sessionStorage.removeItem("brentwood-reference:acting-learner");
+    } catch {
+      // The acting learner applies for this session in memory.
     }
     const intended = currentPath();
     try {
@@ -4325,6 +4452,10 @@ function ReferenceGate() {
         setFeedback(null);
         return;
       }
+      if (learnerSignIn) {
+        setFeedback({ text: "An account with this email already exists. Sign in instead.", tone: "attention" });
+        return;
+      }
       setRegistered(true);
       setVerificationAvailable(true);
       setAccessView("verification");
@@ -4335,7 +4466,7 @@ function ReferenceGate() {
       });
       return;
     }
-    if (identity) {
+    if (identity || learnerSignIn) {
       if (code !== "000000") {
         setInvalid(true);
         return;
@@ -4467,7 +4598,7 @@ function ReferenceGate() {
               ? "Complete the fictional one-time access journey. No credentials or email leave this browser."
               : "Choose a fictional account or request an access link. Do not enter real credentials."
         }
-        method={accessView === "sign-in" ? (identity ? "access-code" : "access-link") : accessView}
+        method={accessView === "sign-in" ? (identity || learnerSignIn ? "access-code" : "access-link") : accessView}
         email={email}
         onEmailChange={updateEmail}
         credential={code}
@@ -4492,12 +4623,14 @@ function ReferenceGate() {
         verificationAvailable={verificationAvailable}
         emailError={invalid && !emailValid ? "Use a fictional example.test email address." : undefined}
         credentialError={
-          accessView === "sign-in" && identity && invalid && code !== "000000" ? "Enter access code 000000." : undefined
+          accessView === "sign-in" && (identity || learnerSignIn) && invalid && code !== "000000"
+            ? "Enter access code 000000."
+            : undefined
         }
         onSubmit={submitAccess}
         feedback={
           <>
-            {accessView === "sign-in" && identity && <Notice>Access code: 000000.</Notice>}
+            {accessView === "sign-in" && (identity || learnerSignIn) && <Notice>Access code: 000000.</Notice>}
             {feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}
           </>
         }

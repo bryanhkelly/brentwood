@@ -1,4 +1,5 @@
 // Permanent fictional offerings. No real partner, credentials or service calls.
+import { isLearnerRecordId } from "./persona.ts";
 import type { ProgramCourseSource, ProgramPlan } from "./program-plan-state.ts";
 
 export type DemoExperienceProfile =
@@ -490,21 +491,21 @@ export function initialPersonalLearning(): PersonalLearningState {
 export function restorePersonalLearning(
   raw: unknown,
   offerings: readonly DemoOffering[] = personalLearningOfferings,
-  additionalLearnerIds: readonly string[] = [],
+  learnerIds: readonly string[] = [],
 ): PersonalLearningState {
   const initial = initialPersonalLearning();
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return initial;
   const entries = raw as Record<string, unknown>;
-  const owners = [
-    ...Object.entries(initial),
-    ...additionalLearnerIds.filter((id) => !Object.hasOwn(initial, id)).map((id) => [id, {}] as const),
-  ];
-  return Object.fromEntries(
-    owners.map(([id, fallback]) => [
+  return Object.fromEntries([
+    ...Object.entries(initial).map(([id, fallback]) => [
       id,
       entries[id] === undefined ? fallback : restoreEcosystem(entries[id], false, {}, offerings),
     ]),
-  );
+    // Learner records created in the application keep their own placements.
+    ...learnerIds
+      .filter((id) => entries[id] !== undefined)
+      .map((id) => [id, restoreEcosystem(entries[id], false, {}, offerings)]),
+  ]);
 }
 
 export function personalLearningPath(id: string) {
@@ -785,7 +786,7 @@ export function restoreInstitutionFollows(raw: unknown): InstitutionFollows {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(
     Object.entries(raw).flatMap(([owner, value]) => {
-      if (!followOwners.includes(owner) || !Array.isArray(value)) return [];
+      if (!(followOwners.includes(owner) || isLearnerRecordId(owner)) || !Array.isArray(value)) return [];
       const seen = new Set<string>();
       const rows = value.flatMap((row): InstitutionFollow[] => {
         if (!row || typeof row.id !== "string" || seen.has(row.id) || !publicInstitution(row.id)) return [];
@@ -824,7 +825,9 @@ export function restoreSavedLearning(
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const entries = raw as Record<string, unknown>;
   return Object.fromEntries(
-    ["adult", "olderAdult", "teaching", "dashboard"].flatMap((owner) => {
+    [
+      ...new Set(["adult", "olderAdult", "teaching", "dashboard", ...Object.keys(entries).filter(isLearnerRecordId)]),
+    ].flatMap((owner) => {
       const ids = entries[owner];
       return Array.isArray(ids)
         ? [
@@ -846,7 +849,10 @@ export function toggleSavedLearning(
   id: string,
   offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): SavedLearning {
-  if (!["adult", "olderAdult", "teaching", "dashboard"].includes(owner) || !publicLearningOffering(id, offerings))
+  if (
+    !(["adult", "olderAdult", "teaching", "dashboard"].includes(owner) || isLearnerRecordId(owner)) ||
+    !publicLearningOffering(id, offerings)
+  )
     return saved;
   const ids = saved[owner] ?? [];
   return { ...saved, [owner]: ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id] };
@@ -857,7 +863,8 @@ export const learningSharePeople = [
   { id: "olderAdult", label: "Older adult learner" },
   { id: "teaching", label: "Teacher" },
 ] as const;
-type LearningSharePerson = (typeof learningSharePeople)[number]["id"];
+/** Seeded learner workspaces or created learners. */
+type LearningSharePerson = (typeof learningSharePeople)[number]["id"] | `learner-${number}`;
 export type LearningShare = {
   id: string;
   sender: LearningSharePerson;
@@ -867,7 +874,9 @@ export type LearningShare = {
 };
 
 function isLearningSharePerson(value: unknown): value is LearningSharePerson {
-  return learningSharePeople.some((person) => person.id === value);
+  return (
+    learningSharePeople.some((person) => person.id === value) || (typeof value === "string" && isLearnerRecordId(value))
+  );
 }
 
 export function restoreLearningShares(

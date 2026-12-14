@@ -6,6 +6,7 @@ import {
   Link,
   DropdownMenu,
   ActionDialog,
+  Grid,
   Input,
   ColumnConfiguration,
   SavedViewPicker,
@@ -101,14 +102,19 @@ import {
   type SiteDraft,
 } from "./institution-state";
 import {
+  distributedClassId,
+  distributedEvidenceContext,
+  distributedSessionId,
+  instructionFor,
   classEvidence,
   classEvidenceFacts,
   classLearners,
   classRoster,
   programClass,
+  registerLearnerForClass,
   substituteInstructor,
 } from "./class-instruction-state";
-import { createLearnerRecord, emptyLearnerDraft, learnerErrors, type LearnerDraft } from "./learner-state";
+import { createLearnerAccount, learnerAccountErrors, type LearnerAccountDraft } from "./learner-account-state";
 import {
   inviteStaff,
   staffInvitationErrors,
@@ -140,12 +146,16 @@ const active = { label: "Active", tone: "success" } as const;
 const enrolled = { label: "Enrolled", tone: "success" } as const;
 const pending = { label: "Awaiting review", tone: "attention" } as const;
 
-function registrableLearners(state: PilotState, organizationId: string, classId: string) {
+function registrableLearners(state: PilotState, _organizationId: string, classId: string) {
   const roster = new Set(classRoster(state, classId).map((learner) => learner.id));
-  return [
-    ...classLearners,
-    ...state.learnerDirectory.filter((learner) => learner.organizationId === organizationId),
-  ].filter((learner) => !roster.has(learner.id));
+  return [...classLearners, ...state.learnerAccounts].filter((learner) => !roster.has(learner.id));
+}
+
+type NewLearnerDraft = { name: string; email: string };
+const emptyLearnerDraft: NewLearnerDraft = { name: "", email: "" };
+function learnerAccountDraft(draft: NewLearnerDraft): LearnerAccountDraft {
+  const [firstName = "", ...rest] = draft.name.trim().split(/\s+/);
+  return { firstName, lastName: rest.join(" "), email: draft.email };
 }
 
 export type AdminKind =
@@ -206,6 +216,20 @@ export function AdminExperience({
   const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
   const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
   const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
+  const [assist, setAssist] = useState<{
+    classId: string;
+    learnerId: string;
+    draft: LearnerAccountDraft;
+    message: string;
+  } | null>(null);
+  const assistErrors = assist && !assist.learnerId ? learnerAccountErrors(state.learnerAccounts, assist.draft) : {};
+  const assistCheck = useFormValidation([
+    ...(assistErrors.firstName
+      ? [{ id: "learner-first-name", label: "First name", message: assistErrors.firstName }]
+      : []),
+    ...(assistErrors.lastName ? [{ id: "learner-last-name", label: "Last name", message: assistErrors.lastName }] : []),
+    ...(assistErrors.email ? [{ id: "learner-email", label: "Learner email", message: assistErrors.email }] : []),
+  ]);
   /** Other active Instructors at the selected Class site who can take over a published Class. */
   const substituteChoices = (classId: string) => {
     const record = programClass(state, classId)?.record;
@@ -412,9 +436,10 @@ export function AdminExperience({
     ...(staffErrors.name ? [{ id: "staff-invite-name", label: "Full name", message: staffErrors.name }] : []),
     ...(staffErrors.email ? [{ id: "staff-invite-email", label: "Email address", message: staffErrors.email }] : []),
   ]);
-  const [learnerDraft, setLearnerDraft] = useState<LearnerDraft | null>(null);
+  const [learnerDraft, setLearnerDraft] = useState<NewLearnerDraft | null>(null);
   const activeLearnerDraft = learnerDraft ?? emptyLearnerDraft;
-  const learnerFieldErrors = learnerErrors(activeLearnerDraft);
+  const accountErrors = learnerAccountErrors(state.learnerAccounts, learnerAccountDraft(activeLearnerDraft));
+  const learnerFieldErrors = { name: accountErrors.firstName ?? accountErrors.lastName, email: accountErrors.email };
   const learnerCheck = useFormValidation([
     ...(learnerFieldErrors.name
       ? [{ id: "learner-create-name", label: "Full name", message: learnerFieldErrors.name }]
@@ -690,7 +715,8 @@ export function AdminExperience({
   const networkVersion = state.curriculum.versions.find((version) => version.id === distribution.classVersion);
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
   const distributionContext = { publishedVersion: state.curriculum.published, versions: state.curriculum.versions };
-  const evidenceContext = { distribution, versions: state.curriculum.versions, ecosystem: state.ecosystem };
+  const evidenceContext = distributedEvidenceContext(state);
+  const distributedRecords = instructionFor(state, distributedClassId);
   const report = (result: CommandResult<unknown>, success: string) =>
     setOperationFeedback({
       operation: result.operation,
@@ -721,22 +747,23 @@ export function AdminExperience({
       <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
     ) : null;
   const runEvidence = <Input,>(
-    contract: CommandContract<typeof state.networkClassEvidence, Input, typeof evidenceContext>,
+    contract: CommandContract<typeof distributedRecords, Input, typeof evidenceContext>,
     input: Input,
     success: string,
   ) => {
-    const result = executeCommand(contract, state.networkClassEvidence, input, evidenceContext);
+    const result = executeCommand(contract, distributedRecords, input, evidenceContext);
     report(result, success);
-    if (result.status === "applied") update({ ...state, networkClassEvidence: result.state });
+    if (result.status === "applied")
+      update({ ...state, classInstruction: { ...state.classInstruction, [distributedClassId]: result.state } });
   };
   const distributionAvailable = <Input,>(
     contract: CommandContract<typeof distribution, Input, typeof distributionContext>,
     input: Input,
   ) => commandAvailability(contract, distribution, input, distributionContext).available;
   const evidenceAvailable = <Input,>(
-    contract: CommandContract<typeof state.networkClassEvidence, Input, typeof evidenceContext>,
+    contract: CommandContract<typeof distributedRecords, Input, typeof evidenceContext>,
     input: Input,
-  ) => commandAvailability(contract, state.networkClassEvidence, input, evidenceContext).available;
+  ) => commandAvailability(contract, distributedRecords, input, evidenceContext).available;
   const networkClass = {
     ...classRow,
     id: "network-local",
@@ -823,6 +850,85 @@ export function AdminExperience({
       setTab(next);
     },
   };
+  // Assisted registration shared by Program Classes and the distributed Class.
+  const assistDialog = (
+    <ActionDialog
+      open={assist !== null}
+      title="Register a learner"
+      description="Register an existing learner or create a learner record. Capacity and registration rules apply. No email is sent."
+      confirmLabel="Register learner"
+      onClose={() => setAssist(null)}
+      onConfirm={() => {
+        if (!assist) return;
+        let next = state;
+        let learnerId = assist.learnerId;
+        if (!learnerId) {
+          if (!assistCheck.check()) return;
+          const accounts = createLearnerAccount(state.learnerAccounts, assist.draft);
+          learnerId = accounts.at(-1)!.id;
+          next = { ...state, learnerAccounts: accounts };
+        }
+        const result = registerLearnerForClass(next, assist.classId, learnerId);
+        if (result.state === next) {
+          setAssist({ ...assist, message: result.message });
+          return;
+        }
+        update(result.state);
+        setAssist(null);
+      }}
+    >
+      {assist && (
+        <Stack>
+          {assist.message && <Notice tone="attention">{assist.message}</Notice>}
+          <Field label="Learner">
+            <Select
+              value={assist.learnerId}
+              onChange={(event) => setAssist({ ...assist, learnerId: event.target.value, message: "" })}
+            >
+              {state.learnerAccounts.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.name + " · " + row.email}
+                </option>
+              ))}
+              <option value="">New learner</option>
+            </Select>
+          </Field>
+          {!assist.learnerId && (
+            <>
+              <Field label="First name" description="Required." error={assistCheck.error("learner-first-name")}>
+                <Input
+                  id="learner-first-name"
+                  value={assist.draft.firstName}
+                  maxLength={60}
+                  onChange={(event) =>
+                    setAssist({ ...assist, draft: { ...assist.draft, firstName: event.target.value } })
+                  }
+                />
+              </Field>
+              <Field label="Last name" description="Required." error={assistCheck.error("learner-last-name")}>
+                <Input
+                  id="learner-last-name"
+                  value={assist.draft.lastName}
+                  maxLength={60}
+                  onChange={(event) =>
+                    setAssist({ ...assist, draft: { ...assist.draft, lastName: event.target.value } })
+                  }
+                />
+              </Field>
+              <Field label="Learner email" description="Required." error={assistCheck.error("learner-email")}>
+                <Input
+                  id="learner-email"
+                  type="email"
+                  value={assist.draft.email}
+                  onChange={(event) => setAssist({ ...assist, draft: { ...assist.draft, email: event.target.value } })}
+                />
+              </Field>
+            </>
+          )}
+        </Stack>
+      )}
+    </ActionDialog>
+  );
   // Staff lifecycle commands and dialogs shared by the People directory and every site record.
   const staffRowActions = [
     ...(
@@ -952,17 +1058,20 @@ export function AdminExperience({
       <ActionDialog
         open={learnerDraft !== null}
         title="Add learner"
-        description="Create a person for assisted or digital participation. Email is optional; no account or invitation is created."
+        description="Create a person for assisted or digital participation. No email or external invitation is sent."
         confirmLabel="Add learner"
         onClose={() => setLearnerDraft(null)}
         onConfirm={() => {
           if (!learnerCheck.check()) return;
-          const result = runPilot(
-            createLearnerRecord,
-            { organizationId: staffOrganizationId, draft: activeLearnerDraft },
-            "Learner added to the organization.",
-          );
-          if (result.status === "applied") setLearnerDraft(null);
+          const learnerAccounts = createLearnerAccount(state.learnerAccounts, learnerAccountDraft(activeLearnerDraft));
+          if (learnerAccounts === state.learnerAccounts) return;
+          update({ ...state, learnerAccounts });
+          setOperationFeedback({
+            operation: "organization-learner.create",
+            tone: "success",
+            text: "Learner added. Register them in a Class to begin a placement.",
+          });
+          setLearnerDraft(null);
         }}
       >
         <Stack>
@@ -980,7 +1089,7 @@ export function AdminExperience({
           </Field>
           <Field
             label="Email address"
-            description="Optional. Leave blank for assisted or non-digital participation."
+            description="Required for this learner record. No email is sent."
             error={learnerCheck.error("learner-create-email")}
           >
             <Input
@@ -1478,16 +1587,14 @@ export function AdminExperience({
                     scopePath: siteRecordPath(state, person.site),
                     status: person.status,
                   })),
-                ...state.learnerDirectory
-                  .filter((person) => person.organizationId === staffOrganizationId)
-                  .map((person) => ({
-                    id: person.id,
-                    name: person.name,
-                    role: "Learner",
-                    scope: findOrganization(registry, person.organizationId)?.name ?? person.organizationId,
-                    scopePath: organizationPath(person.organizationId),
-                    status: Object.keys(state.personalLearning[person.id] ?? {}).length ? enrolled : active,
-                  })),
+                ...state.learnerAccounts.map((person) => ({
+                  id: person.id,
+                  name: person.name,
+                  role: "Learner",
+                  scope: findOrganization(registry, staffOrganizationId)?.name ?? staffOrganizationId,
+                  scopePath: organizationPath(staffOrganizationId),
+                  status: Object.keys(state.personalLearning[person.id] ?? {}).length ? enrolled : active,
+                })),
                 ...(staffOrganizationId !== "community" || state.practice.affiliations.center === "none"
                   ? []
                   : [
@@ -2114,6 +2221,7 @@ export function AdminExperience({
                         </Select>
                       </Field>
                     </ActionDialog>
+                    {assistDialog}
                     {classRecord && planned.admission !== "Direct registration" && (
                       <Notice tone="attention">
                         This setup publishes direct-registration Classes only. Use the existing guardian or
@@ -2129,11 +2237,16 @@ export function AdminExperience({
                           registrableLearners(state, planned.organizationId, classRecord.id).length === 0
                         }
                         onClick={() => {
-                          setRegistrationLearnerId("");
-                          setRegistrationClassId(classRecord.id);
+                          assistCheck.reset();
+                          setAssist({
+                            classId: classRecord.id,
+                            learnerId: state.learnerAccounts[0]?.id ?? "",
+                            draft: { firstName: "", lastName: "", email: "" },
+                            message: "",
+                          });
                         }}
                       >
-                        Register learner
+                        Register a learner
                       </Button>
                     )}
                     <Button
@@ -2377,52 +2490,87 @@ export function AdminExperience({
                   {networkReady && !distribution.registrationOpen && networkRegistered && (
                     <Notice>Registration is closed. Alex Morgan retains Class access and existing evidence.</Notice>
                   )}
-                  <Field label="Local session attendance">
-                    <Select
-                      value={state.networkClassEvidence.attendance ?? ""}
-                      disabled={!evidenceAvailable(networkOps.recordAttendance, null)}
-                      onChange={(event) =>
-                        runEvidence(
-                          networkOps.recordAttendance,
-                          event.target.value === "" ? null : (event.target.value as NetworkAttendance),
-                          "Attendance recorded.",
-                        )
-                      }
+                  {/* One row per registered learner; before registration, Alex Morgan's controls stay held. */}
+                  {(evidenceContext.roster.length
+                    ? evidenceContext.roster
+                    : [{ id: "dashboard", name: "Alex Morgan", completed: [] }]
+                  ).map((learner) => (
+                    <Grid key={learner.id} columns={2}>
+                      <Field label={"Local session attendance · " + learner.name}>
+                        <Select
+                          value={distributedRecords.attendance[distributedSessionId]?.[learner.id] ?? ""}
+                          disabled={
+                            !evidenceAvailable(networkOps.recordAttendance, { learnerId: learner.id, value: "present" })
+                          }
+                          onChange={(event) =>
+                            runEvidence(
+                              networkOps.recordAttendance,
+                              {
+                                learnerId: learner.id,
+                                value: event.target.value === "" ? null : (event.target.value as NetworkAttendance),
+                              },
+                              "Attendance recorded.",
+                            )
+                          }
+                        >
+                          <option value="">Not recorded</option>
+                          <option value="present">Present</option>
+                          <option value="late">Late</option>
+                          <option value="absent">Absent</option>
+                          <option value="excused">Excused</option>
+                        </Select>
+                      </Field>
+                      <Field
+                        label={"Local assessment points · " + learner.name}
+                        description="Record 0–5 points after attendance and all pinned learning activities are complete."
+                      >
+                        <Select
+                          value={
+                            distributedRecords.scores?.[learner.id] === undefined
+                              ? ""
+                              : String(distributedRecords.scores[learner.id])
+                          }
+                          disabled={
+                            !evidenceAvailable(networkOps.recordAssessment, { learnerId: learner.id, value: 0 })
+                          }
+                          onChange={(event) =>
+                            runEvidence(
+                              networkOps.recordAssessment,
+                              {
+                                learnerId: learner.id,
+                                value: event.target.value === "" ? null : Number(event.target.value),
+                              },
+                              "Assessment score recorded.",
+                            )
+                          }
+                        >
+                          <option value="">Not recorded</option>
+                          {[0, 1, 2, 3, 4, 5].map((score) => (
+                            <option key={score} value={score}>
+                              {score} of 5
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                    </Grid>
+                  ))}
+                  {networkReady && distribution.registrationOpen && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        assistCheck.reset();
+                        setAssist({
+                          classId: distributedClassId,
+                          learnerId: state.learnerAccounts[0]?.id ?? "",
+                          draft: { firstName: "", lastName: "", email: "" },
+                          message: "",
+                        });
+                      }}
                     >
-                      <option value="">Not recorded</option>
-                      <option value="present">Present</option>
-                      <option value="late">Late</option>
-                      <option value="absent">Absent</option>
-                      <option value="excused">Excused</option>
-                    </Select>
-                  </Field>
-                  <Field
-                    label="Local assessment points"
-                    description="Record 0–5 points after attendance and all pinned learning activities are complete."
-                  >
-                    <Select
-                      value={
-                        state.networkClassEvidence.assessmentScore === null
-                          ? ""
-                          : String(state.networkClassEvidence.assessmentScore)
-                      }
-                      disabled={!evidenceAvailable(networkOps.recordAssessment, 0)}
-                      onChange={(event) =>
-                        runEvidence(
-                          networkOps.recordAssessment,
-                          event.target.value === "" ? null : Number(event.target.value),
-                          "Assessment score recorded.",
-                        )
-                      }
-                    >
-                      <option value="">Not recorded</option>
-                      {[0, 1, 2, 3, 4, 5].map((score) => (
-                        <option key={score} value={score}>
-                          {score} of 5
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
+                      Register a learner
+                    </Button>
+                  )}
+                  {assistDialog}
                 </Stack>
               </Panel>
             }

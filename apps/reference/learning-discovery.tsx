@@ -81,7 +81,7 @@ import {
 import type { WebsiteSnapshot } from "../../src/reference/fixtures/site-launch-state";
 import type { ParticipantProfile } from "./participant-intelligence";
 import type { CommunityEvent } from "./event-state";
-import type { Persona } from "./persona";
+import type { Workspace } from "./persona";
 
 import {
   communityDateLabel,
@@ -105,6 +105,8 @@ import {
 export type InternalLearningShare = {
   sender: string;
   onSend: (id: string, recipient: string) => boolean;
+  /** Everyone who can receive an in-app recommendation, including created learners. */
+  recipients?: readonly { id: string; label: string }[];
 };
 
 /** Copy, device share, email, text and QR for one public page. Nothing about the viewer is included. */
@@ -275,9 +277,10 @@ export function ShareLearning({
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const [recipient, setRecipient] = useState("");
+  const people = internal?.recipients ?? learningSharePeople;
   const recipients =
-    internal && learningSharePeople.some((person) => person.id === internal.sender)
-      ? learningSharePeople.filter((person) => person.id !== internal.sender)
+    internal && people.some((person) => person.id === internal.sender)
+      ? people.filter((person) => person.id !== internal.sender)
       : [];
   const offering =
     suppliedOffering?.id === id && suppliedOffering.admission === "direct"
@@ -875,7 +878,7 @@ export function CommunityDiscovery({
   date,
 }: {
   events: readonly CommunityEvent[];
-  persona: Persona;
+  persona: Workspace;
   profile?: ParticipantProfile;
   date: string;
 }) {

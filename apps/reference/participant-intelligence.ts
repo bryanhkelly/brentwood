@@ -1,3 +1,4 @@
+import { isLearnerRecordId } from "./persona.ts";
 import { personalLearningOfferings, type PersonalLearningState } from "./ecosystem-state.ts";
 
 export const participantGoals = [
@@ -66,7 +67,7 @@ export function restoreParticipantIntelligence(
 ): ParticipantIntelligenceState {
   return Object.fromEntries(
     Object.entries(record(raw)).flatMap(([owner, candidate]) => {
-      if (!["adult", "olderAdult", "teaching"].includes(owner)) return [];
+      if (!(["adult", "olderAdult", "teaching"].includes(owner) || isLearnerRecordId(owner))) return [];
       const profile = record(candidate);
       const goals = participantGoals.filter((goal) => Array.isArray(profile.goals) && profile.goals.includes(goal));
       const interests = participantInterests.filter(
@@ -134,7 +135,7 @@ export function saveParticipantProfile(
   owner: string,
   profile: ParticipantProfile,
 ) {
-  if (!["adult", "olderAdult", "teaching"].includes(owner)) return state;
+  if (!(["adult", "olderAdult", "teaching"].includes(owner) || isLearnerRecordId(owner))) return state;
   return { ...state, ...restoreParticipantIntelligence({ [owner]: profile }, placements) };
 }
 

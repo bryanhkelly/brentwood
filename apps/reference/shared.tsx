@@ -61,7 +61,7 @@ import {
   notificationDeliveryHistory,
   changeNotificationStatuses,
 } from "./notification-state";
-import type { Persona } from "./persona";
+import { workspacePersona, type Workspace } from "./persona";
 import { CalendarRecordExperience, ReferenceCalendar } from "./calendar";
 import { enrolledPeople, instructorFor, sendPilotMessage, type PilotState } from "./state";
 import { pilotWelcomeMessages } from "./instructor-message-panel";
@@ -212,7 +212,7 @@ function NotificationsStateDemo(props: NotificationsPageProps) {
 
 export function SharedExperience({
   kind,
-  persona,
+  persona: workspace,
   state,
   update,
   go,
@@ -234,7 +234,8 @@ export function SharedExperience({
   onFocusModeChange,
 }: {
   kind: SharedKind;
-  persona: Persona;
+  /** A persona or a created learner; behavior follows the workspace persona, records follow the workspace. */
+  persona: Workspace;
   state: PilotState;
   update: (next: PilotState) => void;
   storageFailed: boolean;
@@ -255,6 +256,7 @@ export function SharedExperience({
   onQueueSizeChange?: (size: "compact" | "standard" | "wide") => void;
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
 }) {
+  const persona = workspacePersona(workspace);
   const demoOfferings = referenceOfferings(state);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(threadId ?? "");
@@ -276,8 +278,8 @@ export function SharedExperience({
     write: (id, fields) => update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, id, fields) }),
     retry: () => update(state),
   };
-  const replyKey = persona + ":message-reply:" + selected;
-  const composeKey = persona + ":message-compose:" + threadKind;
+  const replyKey = workspace + ":message-reply:" + selected;
+  const composeKey = workspace + ":message-compose:" + threadKind;
   const draft = { subject: "", body: drafts.values[replyKey]?.body ?? "" };
   const newDraft = {
     subject: drafts.values[composeKey]?.subject ?? "",
@@ -285,7 +287,7 @@ export function SharedExperience({
   };
 
   if (kind === "credentials" && learnerRecordId) {
-    return <CredentialProfile state={state} persona={persona} id={learnerRecordId} go={go} />;
+    return <CredentialProfile state={state} persona={workspace} id={learnerRecordId} go={go} />;
   }
   if (learnerRecordId && (kind === "grades" || kind === "records" || kind === "reportCards")) {
     const family = persona === "family";
@@ -642,7 +644,7 @@ export function SharedExperience({
           kind === "credentials"
             ? {
                 kind: "ready",
-                rows: visibleCredentialRecords(state, persona).map((row) => ({
+                rows: visibleCredentialRecords(state, workspace).map((row) => ({
                   ...row,
                   issuerImageSrc: row.issuer ? institutionAttribution(row.issuer).imageSrc : undefined,
                 })),
@@ -943,7 +945,7 @@ export function SharedExperience({
     return (
       <NotificationsStateDemo
         feed={{
-          items: notificationItems(persona, state, notificationValues, notificationClock, demoOfferings),
+          items: notificationItems(workspace, state, notificationValues, notificationClock, demoOfferings),
           now: notificationClock,
           onManage: onManageNotification,
           filter,
@@ -992,7 +994,7 @@ export function SharedExperience({
     return (
       <ReferenceCalendar
         key={persona}
-        persona={persona}
+        persona={workspace}
         state={state}
         update={update}
         go={go}
@@ -1006,7 +1008,7 @@ export function SharedExperience({
     <CalendarRecordExperience
       key={eventId ?? "m3"}
       id={eventId ?? "m3"}
-      persona={persona}
+      persona={workspace}
       state={state}
       scope={calendarScope}
     />
