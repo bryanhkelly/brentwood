@@ -57,6 +57,7 @@ import {
   educatorClassPath,
   enrollmentPath,
   onboardingPaths,
+  organizationPath,
   personRecordPath,
   recordTabPath,
   routes,
@@ -83,7 +84,22 @@ import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
-import { practiceSiteName, practiceSites } from "./educator-state";
+import { practiceSiteName } from "./educator-state";
+import {
+  activeSites,
+  createOrganization,
+  createSite,
+  findOrganization,
+  findSite,
+  organizationErrors,
+  organizationKinds,
+  setSiteStatus,
+  siteErrors,
+  siteKinds,
+  siteTimezones,
+  type OrganizationDraft,
+  type SiteDraft,
+} from "./institution-state";
 import {
   inviteStaff,
   staffInvitationErrors,
@@ -100,6 +116,8 @@ import {
   invitedStaffProjection,
   launchPreparationEvidence,
   siteProjection,
+  siteLabel,
+  siteRecordPath,
   type PilotState,
 } from "./state";
 
@@ -127,6 +145,7 @@ export type AdminKind =
 export function AdminExperience({
   kind,
   recordId,
+  initialCreate = false,
   siteTab,
   recordPath,
   workspace = "registrar",
@@ -141,6 +160,8 @@ export function AdminExperience({
 }: {
   kind: AdminKind;
   recordId?: string;
+  /** Opens the create-organization dialog, as when establishing a new institution from sign-in. */
+  initialCreate?: boolean;
   siteTab?: string;
   recordPath?: string;
   workspace?: "registrar" | "siteHome";
@@ -156,10 +177,205 @@ export function AdminExperience({
   const [query, setQuery] = useState("");
   const emptyStaffDraft: StaffInvitationDraft = { name: "", email: "", role: "Instructor", site: "center" };
   const [staffInviteOpen, setStaffInviteOpen] = useState(false);
+  const registry = state.institutions;
+  const [organizationDraft, setOrganizationDraft] = useState<OrganizationDraft | null>(
+    initialCreate ? { name: "", kind: organizationKinds[0] } : null,
+  );
+  const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
+  const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
+  /** The organization whose People directory or site record is open; staff commands stay within it. */
+  const staffOrganizationId =
+    kind === "people"
+      ? (recordId ?? "community")
+      : kind === "site" && recordId
+        ? (findSite(registry, recordId)?.organizationId ?? "community")
+        : "community";
+  const staffOrganizationSites = new Set(
+    registry.sites.filter((row) => row.organizationId === staffOrganizationId).map((row) => row.id),
+  );
+  const openStaffInvite = (siteId?: string) => {
+    setStaffDraft({ ...emptyStaffDraft, site: siteId ?? activeSites(registry, staffOrganizationId)[0]?.id ?? "" });
+    staffCheck.reset();
+    setStaffInviteOpen(true);
+  };
+  const organizationFieldErrors = organizationDraft ? organizationErrors(registry, organizationDraft) : {};
+  const organizationCheck = useFormValidation(
+    organizationFieldErrors.name
+      ? [{ id: "organization-name", label: "Organization name", message: organizationFieldErrors.name }]
+      : [],
+  );
+  const siteFieldErrors = siteDraft ? siteErrors(registry, siteDraft) : {};
+  const siteCheck = useFormValidation(
+    siteFieldErrors.name ? [{ id: "site-name", label: "Site name", message: siteFieldErrors.name }] : [],
+  );
+  /** A site with open staff access or a published Class keeps operating; it cannot be archived. */
+  const siteInUse = (id: string) =>
+    state.staffInvitations.some(
+      (item) => item.site === id && ["invited", "accepted", "active"].includes(item.status),
+    ) ||
+    state.programPlans.some(
+      (plan) => plan.classRecord?.published && (plan.classRecord.deployment.site ?? "center") === id,
+    );
+  const organizationRows = (organizationId: string) =>
+    registry.sites
+      .filter((row) => row.organizationId === organizationId)
+      .map((row) => ({
+        id: row.id,
+        name: row.id === "center" ? site : row.name,
+        href: "#" + sitePath(row.id, row.organizationId),
+        kind: row.kind,
+        timezone: row.id === "center" ? state.settings.timezone : row.timezone,
+        status:
+          row.status === "archived"
+            ? { label: "Archived", tone: "neutral" as const }
+            : row.id === "center" && !state.launch.opened
+              ? { label: "Launching", tone: "attention" as const }
+              : row.id === "center"
+                ? { label: "Open", tone: "success" as const }
+                : active,
+        openAllowed: true,
+      }));
+  const sitesCollection = (organizationId: string) => ({
+    rows: organizationRows(organizationId),
+    onOpen: (id: string) => go(sitePath(id, organizationId)),
+    actions: findOrganization(registry, organizationId)?.status === "active" && (
+      <Button
+        onClick={() => {
+          siteCheck.reset();
+          setSiteDraft({ organizationId, name: "", kind: siteKinds[0], timezone: siteTimezones[0] });
+        }}
+      >
+        Add site
+      </Button>
+    ),
+  });
+  const institutionDialogs = (
+    <>
+      <ActionDialog
+        open={organizationDraft !== null}
+        title="Create organization"
+        description="Create an organization record, then add its sites, staff and learning. No account, payment or external registration is created."
+        confirmLabel="Create organization"
+        onClose={() => setOrganizationDraft(null)}
+        onConfirm={() => {
+          if (!organizationDraft || !organizationCheck.check()) return;
+          const next = createOrganization(registry, organizationDraft);
+          if (next === registry) return;
+          update({ ...state, institutions: next });
+          setOrganizationDraft(null);
+          go(organizationPath(next.organizations.at(-1)!.id));
+        }}
+      >
+        {organizationDraft && (
+          <Stack>
+            <Field
+              label="Organization name"
+              description="Required."
+              error={organizationCheck.error("organization-name")}
+            >
+              <Input
+                id="organization-name"
+                value={organizationDraft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) => setOrganizationDraft({ ...organizationDraft, name: event.target.value })}
+              />
+            </Field>
+            <Field label="Organization type">
+              <Select
+                value={organizationDraft.kind}
+                onChange={(event) => setOrganizationDraft({ ...organizationDraft, kind: event.target.value })}
+              >
+                {organizationKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={siteDraft !== null}
+        title="Add site"
+        description={
+          "Add a learning site to " +
+          (findOrganization(registry, siteDraft?.organizationId ?? "")?.name ?? "this organization") +
+          ". Staff, Programs and Classes can then be assigned to it."
+        }
+        confirmLabel="Add site"
+        onClose={() => setSiteDraft(null)}
+        onConfirm={() => {
+          if (!siteDraft || !siteCheck.check()) return;
+          const next = createSite(registry, siteDraft);
+          if (next === registry) return;
+          update({ ...state, institutions: next });
+          setSiteDraft(null);
+          go(sitePath(next.sites.at(-1)!.id, siteDraft.organizationId));
+        }}
+      >
+        {siteDraft && (
+          <Stack>
+            <Field label="Site name" description="Required." error={siteCheck.error("site-name")}>
+              <Input
+                id="site-name"
+                value={siteDraft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) => setSiteDraft({ ...siteDraft, name: event.target.value })}
+              />
+            </Field>
+            <Field label="Site type">
+              <Select
+                value={siteDraft.kind}
+                onChange={(event) => setSiteDraft({ ...siteDraft, kind: event.target.value })}
+              >
+                {siteKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Time zone">
+              <Select
+                value={siteDraft.timezone}
+                onChange={(event) => setSiteDraft({ ...siteDraft, timezone: event.target.value })}
+              >
+                {siteTimezones.map((zone) => (
+                  <option key={zone}>{zone}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={archiveSiteId !== null}
+        destructive
+        title="Archive site"
+        description={
+          (findSite(registry, archiveSiteId ?? "")?.name ?? "This site") +
+          " will no longer accept staff or new learning. Its history is kept, and it can be reopened."
+        }
+        confirmLabel="Archive site"
+        onClose={() => setArchiveSiteId(null)}
+        onConfirm={() => {
+          if (archiveSiteId)
+            update({
+              ...state,
+              institutions: setSiteStatus(registry, archiveSiteId, "archived", siteInUse(archiveSiteId)),
+            });
+          setArchiveSiteId(null);
+        }}
+      />
+    </>
+  );
   const [withdrawStaffId, setWithdrawStaffId] = useState<string | null>(null);
   const [withdrawPlacementId, setWithdrawPlacementId] = useState<string | null>(null);
   const [staffDraft, setStaffDraft] = useState<StaffInvitationDraft>(emptyStaffDraft);
-  const staffErrors = staffInvitationErrors(state.staffInvitations, staffDraft);
+  const staffErrors = staffInvitationErrors(
+    state.staffInvitations,
+    staffDraft,
+    activeSites(state.institutions).map((row) => row.id),
+  );
   const staffCheck = useFormValidation([
     ...(staffErrors.name ? [{ id: "staff-invite-name", label: "Full name", message: staffErrors.name }] : []),
     ...(staffErrors.email ? [{ id: "staff-invite-email", label: "Email address", message: staffErrors.email }] : []),
@@ -530,6 +746,130 @@ export function AdminExperience({
       setTab(next);
     },
   };
+  // Staff lifecycle commands and dialogs shared by the People directory and every site record.
+  const staffRowActions = [
+    ...(
+      [
+        ["accept", "Record invitation acceptance", "invited", "accepted"],
+        ["activate", "Activate site access", "accepted", "active"],
+        ["deactivate", "Deactivate site access", "active", "inactive"],
+        ["reactivate", "Reactivate site access", "inactive", "active"],
+      ] as const
+    ).map(([id, label, from, to]) => ({
+      id,
+      label,
+      allowed: (row: { id: string }) =>
+        state.staffInvitations.some((item) => item.id === row.id && item.status === from),
+      onClick: (row: { id: string }) =>
+        update({ ...state, staffInvitations: transitionStaff(state.staffInvitations, row.id, to) }),
+    })),
+    {
+      id: "withdraw",
+      label: "Withdraw invitation",
+      allowed: (row: { id: string }) =>
+        state.staffInvitations.some((item) => item.id === row.id && item.status === "invited"),
+      onClick: (row: { id: string }) => setWithdrawStaffId(row.id),
+    },
+  ];
+  const staffDialogs = (
+    <>
+      <ActionDialog
+        open={withdrawStaffId !== null}
+        destructive
+        title="Withdraw invitation?"
+        description={
+          (state.staffInvitations.find((item) => item.id === withdrawStaffId)?.name ?? "This person") +
+          " will not be able to accept it. The record stays in the directory, and you can send a new invitation with corrected details."
+        }
+        confirmLabel="Withdraw invitation"
+        onClose={() => setWithdrawStaffId(null)}
+        onConfirm={() => {
+          if (withdrawStaffId)
+            update({
+              ...state,
+              staffInvitations: transitionStaff(state.staffInvitations, withdrawStaffId, "withdrawn"),
+            });
+          setWithdrawStaffId(null);
+        }}
+      />
+      <ActionDialog
+        open={staffInviteOpen}
+        title="Invite staff"
+        description="Invite a person to a site role. Access stays inactive until they accept and a site leader activates it. No email is sent in this reference environment."
+        confirmLabel="Send invitation"
+        onClose={() => setStaffInviteOpen(false)}
+        onConfirm={() => {
+          if (!staffCheck.check()) return;
+          update({
+            ...state,
+            staffInvitations: inviteStaff(
+              state.staffInvitations,
+              staffDraft,
+              activeSites(registry, staffOrganizationId).map((row) => row.id),
+            ),
+          });
+          setStaffInviteOpen(false);
+        }}
+      >
+        <Stack>
+          <Field label="Full name" description="Required." error={staffCheck.error("staff-invite-name")}>
+            <Input
+              id="staff-invite-name"
+              value={staffDraft.name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(event) => setStaffDraft({ ...staffDraft, name: event.target.value })}
+            />
+          </Field>
+          <Field
+            label="Email address"
+            description="Required. The invitation is recorded only; no email is sent."
+            error={staffCheck.error("staff-invite-email")}
+          >
+            <Input
+              id="staff-invite-email"
+              type="email"
+              value={staffDraft.email}
+              autoComplete="off"
+              onChange={(event) => setStaffDraft({ ...staffDraft, email: event.target.value })}
+            />
+          </Field>
+          <Field label="Role">
+            <Select
+              value={staffDraft.role}
+              onChange={(event) =>
+                setStaffDraft({
+                  ...staffDraft,
+                  role: staffInvitationRoles.find((role) => role === event.target.value) ?? staffDraft.role,
+                })
+              }
+            >
+              {staffInvitationRoles.map((role) => (
+                <option key={role} value={role}>
+                  {role}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Site">
+            <Select
+              value={staffDraft.site}
+              onChange={(event) => setStaffDraft({ ...staffDraft, site: event.target.value })}
+            >
+              {activeSites(registry, staffOrganizationId).map((row) => (
+                <option key={row.id} value={row.id}>
+                  {siteLabel(state, row.id)}
+                  {row.organizationId === "community"
+                    ? ""
+                    : " · " + (findOrganization(registry, row.organizationId)?.name ?? "")}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </Stack>
+      </ActionDialog>
+    </>
+  );
   switch (kind) {
     case "siteHome":
       return (
@@ -670,185 +1010,214 @@ export function AdminExperience({
     case "organizations":
       return (
         <OrganizationDirectoryPage
+          actions={
+            <Button
+              onClick={() => {
+                organizationCheck.reset();
+                setOrganizationDraft({ name: "", kind: organizationKinds[0] });
+              }}
+            >
+              Create organization
+            </Button>
+          }
           query={people.query}
           onQueryChange={(query) => patchPeople({ query })}
-          overlays={directoryOverlays}
+          overlays={
+            <>
+              {directoryOverlays}
+              {institutionDialogs}
+            </>
+          }
           table={{
             ...directoryConfiguration,
             label: "Organizations",
             caption: "Reference network",
-            rows: directoryRows([
-              {
-                id: "community",
-                name: organization,
-                legalName: organization,
-                imageSrc: exampleOrganizationMark,
-                status: active,
-                openAllowed: true,
-              },
-              ...demoOrganizations.map((item) => ({
+            rows: directoryRows(
+              registry.organizations.map((item) => ({
                 id: item.id,
-                name: item.name,
-                legalName: item.name,
+                name: item.id === "community" ? organization : item.name,
+                legalName: item.id === "community" ? organization : item.name,
                 imageSrc: institutionProfileBrand(item.id).imageSrc ?? exampleOrganizationMark,
                 status: active,
                 openAllowed: true,
               })),
-            ]),
+            ),
           }}
-          recordHref={(id) => "#" + (id === "community" ? routes.organization.path : "/organizations/" + id)}
-          onOpen={(id) => go(id === "community" ? routes.organization.path : "/organizations/" + id)}
+          recordHref={(id) => "#" + organizationPath(id)}
+          onOpen={(id) => go(organizationPath(id))}
         />
       );
     case "organization": {
       const selectedOrganization = demoOrganizations.find((item) => item.id === recordId);
+      const created = recordId && !selectedOrganization ? findOrganization(registry, recordId) : undefined;
+      if (recordId && !selectedOrganization && recordId !== "community") {
+        return (
+          <>
+            <OrganizationRecordPage
+              {...tabProps}
+              state={
+                created
+                  ? {
+                      kind: "ready",
+                      record: {
+                        name: created.name,
+                        imageSrc: exampleOrganizationMark,
+                        subtitle: created.kind,
+                        status: active,
+                        facts: [
+                          { label: "Organization type", value: created.kind },
+                          { label: "Active sites", value: String(activeSites(registry, created.id).length) },
+                        ],
+                        sites: sitesCollection(created.id),
+                      },
+                    }
+                  : { kind: "error", message: "This organization is unavailable." }
+              }
+              breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
+              actions={
+                created && (
+                  <Button asChild variant="outline">
+                    <Link href={"#" + organizationPath(created.id) + "/people"}>People directory</Link>
+                  </Button>
+                )
+              }
+            />
+            {institutionDialogs}
+          </>
+        );
+      }
       if (selectedOrganization) {
         return (
+          <>
+            <OrganizationRecordPage
+              {...tabProps}
+              state={{
+                kind: "ready",
+                record: {
+                  name: selectedOrganization.name,
+                  imageSrc: exampleOrganizationMark,
+                  ...institutionProfileBrand(selectedOrganization.id),
+                  subtitle: selectedOrganization.kind,
+                  status: active,
+                  facts: [
+                    ...(selectedOrganization.id === "national-denomination"
+                      ? [{ label: "Published curriculum", value: versionLabel(state.curriculum.published) }]
+                      : selectedOrganization.id === "regional-jurisdiction"
+                        ? [{ label: "Regional release", value: versionLabel(distribution.regionalVersion) }]
+                        : selectedOrganization.id === "local-congregation"
+                          ? [{ label: "Local adoption", value: versionLabel(distribution.localVersion) }]
+                          : []),
+                  ],
+                  sites: sitesCollection(selectedOrganization.id),
+                },
+              }}
+              breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
+              actions={
+                selectedOrganization.id === "regional-jurisdiction" &&
+                distributionAvailable(networkOps.releaseToRegion, undefined) ? (
+                  <Button
+                    onClick={() =>
+                      runDistribution(networkOps.releaseToRegion, undefined, "Curriculum released to the region.")
+                    }
+                  >
+                    Release published curriculum to region
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline">
+                    <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+                  </Button>
+                )
+              }
+              overviewContent={
+                <Panel title="Related operations">
+                  <Stack>
+                    {selectedOrganization.id === "national-denomination" && (
+                      <>
+                        <Link href="#/completion/demo-leadership">Leadership completion review</Link>
+                        <Link href="#/curriculum/digital">Open national curriculum</Link>
+                        <Link href="#/organizations/regional-jurisdiction">Regional distribution</Link>
+                      </>
+                    )}
+                    {selectedOrganization.id === "regional-jurisdiction" && (
+                      <>
+                        <Link href="#/organizations/local-congregation">Local congregation</Link>
+                        <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+                      </>
+                    )}
+                    {selectedOrganization.id === "secondary-academy" && (
+                      <>
+                        <Link href="#/assessment-scoring/demo-secondary">Academic gradebook</Link>
+                        <Link href="#/academic-records/demo-secondary">Academic records</Link>
+                      </>
+                    )}
+                    {selectedOrganization.id === "theological-institute" && (
+                      <Link href="#/completion/demo-ministry">Ministry completion review</Link>
+                    )}
+                    {selectedOrganization.id === "local-congregation" && (
+                      <Link href="#/deployments/network-local">Open local deployment</Link>
+                    )}
+                    {demoOfferings
+                      .filter(
+                        (offering) =>
+                          offering.organization === selectedOrganization.name && offering.admission === "application",
+                      )
+                      .map((offering) => (
+                        <Link key={offering.id} href={"#/enrollments/" + offering.id}>
+                          Admissions
+                        </Link>
+                      ))}
+                    {selectedOrganization.id === "community-university" && (
+                      <Link href={"#" + routes.programs.path}>Programs</Link>
+                    )}
+                  </Stack>
+                </Panel>
+              }
+            />
+            {institutionDialogs}
+          </>
+        );
+      }
+      return (
+        <>
           <OrganizationRecordPage
             {...tabProps}
+            additionalTabs={[
+              {
+                id: "calendar",
+                label: "Calendar",
+                content: <ContextCalendar state={state} persona="siteHome" scope="organization" />,
+              },
+            ]}
             state={{
               kind: "ready",
               record: {
-                name: selectedOrganization.name,
+                ...record,
+                name: organization,
                 imageSrc: exampleOrganizationMark,
-                ...institutionProfileBrand(selectedOrganization.id),
-                subtitle: selectedOrganization.kind,
+                subtitle: "Community education network",
                 status: active,
-                facts: [
-                  ...(selectedOrganization.id === "national-denomination"
-                    ? [{ label: "Published curriculum", value: versionLabel(state.curriculum.published) }]
-                    : selectedOrganization.id === "regional-jurisdiction"
-                      ? [{ label: "Regional release", value: versionLabel(distribution.regionalVersion) }]
-                      : selectedOrganization.id === "local-congregation"
-                        ? [{ label: "Local adoption", value: versionLabel(distribution.localVersion) }]
-                        : []),
-                ],
+                operations: { rows: [{ id: "learning", name: "Community education", kind: "Learning" }] },
+                sites: sitesCollection("community"),
               },
             }}
             breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
             actions={
-              selectedOrganization.id === "regional-jurisdiction" &&
-              distributionAvailable(networkOps.releaseToRegion, undefined) ? (
-                <Button
-                  onClick={() =>
-                    runDistribution(networkOps.releaseToRegion, undefined, "Curriculum released to the region.")
-                  }
-                >
-                  Release published curriculum to region
-                </Button>
-              ) : (
-                <Button asChild variant="outline">
-                  <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
-                </Button>
-              )
+              <Button asChild variant="outline">
+                <Link href={"#" + routes.people.path}>People directory</Link>
+              </Button>
             }
             overviewContent={
-              <Panel title="Related operations">
+              <Panel title="Organization management">
                 <Stack>
-                  {selectedOrganization.id === "national-denomination" && (
-                    <>
-                      <Link href="#/completion/demo-leadership">Leadership completion review</Link>
-                      <Link href="#/curriculum/digital">Open national curriculum</Link>
-                      <Link href="#/organizations/regional-jurisdiction">Regional distribution</Link>
-                    </>
-                  )}
-                  {selectedOrganization.id === "regional-jurisdiction" && (
-                    <>
-                      <Link href="#/organizations/local-congregation">Local congregation</Link>
-                      <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
-                    </>
-                  )}
-                  {selectedOrganization.id === "secondary-academy" && (
-                    <>
-                      <Link href="#/assessment-scoring/demo-secondary">Academic gradebook</Link>
-                      <Link href="#/academic-records/demo-secondary">Academic records</Link>
-                    </>
-                  )}
-                  {selectedOrganization.id === "theological-institute" && (
-                    <Link href="#/completion/demo-ministry">Ministry completion review</Link>
-                  )}
-                  {selectedOrganization.id === "local-congregation" && (
-                    <Link href="#/deployments/network-local">Open local deployment</Link>
-                  )}
-                  {demoOfferings
-                    .filter(
-                      (offering) =>
-                        offering.organization === selectedOrganization.name && offering.admission === "application",
-                    )
-                    .map((offering) => (
-                      <Link key={offering.id} href={"#/enrollments/" + offering.id}>
-                        Admissions
-                      </Link>
-                    ))}
-                  {selectedOrganization.id === "community-university" && (
-                    <Link href={"#" + routes.programs.path}>Programs</Link>
-                  )}
+                  <Link href={"#" + routes.relationships.path}>Relationships</Link>
+                  <Link href={"#" + routes.classification.path}>Classification</Link>
+                  <Link href={"#" + routes.settings.path}>Settings</Link>
                 </Stack>
               </Panel>
             }
           />
-        );
-      }
-      return (
-        <OrganizationRecordPage
-          {...tabProps}
-          additionalTabs={[
-            {
-              id: "calendar",
-              label: "Calendar",
-              content: <ContextCalendar state={state} persona="siteHome" scope="organization" />,
-            },
-          ]}
-          state={{
-            kind: "ready",
-            record: {
-              ...record,
-              name: organization,
-              imageSrc: exampleOrganizationMark,
-              subtitle: "Community education network",
-              status: active,
-              operations: { rows: [{ id: "learning", name: "Community education", kind: "Learning" }] },
-              sites: {
-                rows: [
-                  {
-                    id: "center",
-                    name: site,
-                    href: "#" + routes.site.path,
-                    kind: "Learning center",
-                    timezone: state.settings.timezone,
-                    status: opened ? { label: "Open", tone: "success" } : { label: "Launching", tone: "attention" },
-                    openAllowed: true,
-                  },
-                  {
-                    id: "east-bay",
-                    name: practiceSiteName("east-bay", site),
-                    href: "#" + sitePath("east-bay"),
-                    kind: "Partner learning center",
-                    timezone: state.settings.timezone,
-                    status: active,
-                    openAllowed: true,
-                  },
-                ],
-                onOpen: (id) => go(sitePath(id === "east-bay" ? "east-bay" : "center")),
-              },
-            },
-          }}
-          breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
-          actions={
-            <Button asChild variant="outline">
-              <Link href={"#" + routes.people.path}>People directory</Link>
-            </Button>
-          }
-          overviewContent={
-            <Panel title="Organization management">
-              <Stack>
-                <Link href={"#" + routes.relationships.path}>Relationships</Link>
-                <Link href={"#" + routes.classification.path}>Classification</Link>
-                <Link href={"#" + routes.settings.path}>Settings</Link>
-              </Stack>
-            </Panel>
-          }
-        />
+          {institutionDialogs}
+        </>
       );
     }
     case "people":
@@ -858,21 +1227,17 @@ export function AdminExperience({
           title="People"
           actions={
             <Inline>
-              <Button
-                onClick={() => {
-                  setStaffDraft(emptyStaffDraft);
-                  staffCheck.reset();
-                  setStaffInviteOpen(true);
-                }}
-              >
-                Invite staff
-              </Button>
-              <Button variant="outline" onClick={to("faculty")}>
-                Manage faculty
-              </Button>
-              <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>
-                Review staff onboarding
-              </Button>
+              <Button onClick={() => openStaffInvite()}>Invite staff</Button>
+              {staffOrganizationId === "community" && (
+                <>
+                  <Button variant="outline" onClick={to("faculty")}>
+                    Manage faculty
+                  </Button>
+                  <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>
+                    Review staff onboarding
+                  </Button>
+                </>
+              )}
             </Inline>
           }
           query={people.query}
@@ -883,17 +1248,29 @@ export function AdminExperience({
             ...directoryConfiguration,
             rows: directoryRows(
               [
-                { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
-                ...launchTeamProjection(state).map((person) => ({ ...person, scope: site, status: active })),
-                ...invitedStaffProjection(state).map((person) => ({
-                  id: person.id,
-                  name: person.name,
-                  role: person.role,
-                  scope: practiceSiteName(person.site, site),
-                  scopePath: sitePath(person.site),
-                  status: person.status,
-                })),
-                ...(state.practice.affiliations.center === "none"
+                ...(staffOrganizationId === "community"
+                  ? [
+                      {
+                        id: "teacher",
+                        name: instructorFor(state).name,
+                        role: "Instructor",
+                        scope: site,
+                        status: active,
+                      },
+                      ...launchTeamProjection(state).map((person) => ({ ...person, scope: site, status: active })),
+                    ]
+                  : []),
+                ...invitedStaffProjection(state)
+                  .filter((person) => staffOrganizationSites.has(person.site))
+                  .map((person) => ({
+                    id: person.id,
+                    name: person.name,
+                    role: person.role,
+                    scope: siteLabel(state, person.site),
+                    scopePath: siteRecordPath(state, person.site),
+                    status: person.status,
+                  })),
+                ...(staffOrganizationId !== "community" || state.practice.affiliations.center === "none"
                   ? []
                   : [
                       {
@@ -904,7 +1281,7 @@ export function AdminExperience({
                         status: state.practice.affiliations.center === "active" ? active : pending,
                       },
                     ]),
-                ...roster.map((person) => ({
+                ...(staffOrganizationId === "community" ? roster : []).map((person) => ({
                   id: person.id,
                   name: person.label,
                   role: "Learner",
@@ -935,227 +1312,167 @@ export function AdminExperience({
                 allowed: (row) => Boolean(row.profileHref),
                 onClick: (row) => go(personRecordPath(row.id)),
               },
-              ...(
-                [
-                  ["accept", "Record invitation acceptance", "invited", "accepted"],
-                  ["activate", "Activate site access", "accepted", "active"],
-                  ["deactivate", "Deactivate site access", "active", "inactive"],
-                  ["reactivate", "Reactivate site access", "inactive", "active"],
-                ] as const
-              ).map(([id, label, from, to]) => ({
-                id,
-                label,
-                allowed: (row: { id: string }) =>
-                  state.staffInvitations.some((item) => item.id === row.id && item.status === from),
-                onClick: (row: { id: string }) =>
-                  update({ ...state, staffInvitations: transitionStaff(state.staffInvitations, row.id, to) }),
-              })),
-              {
-                id: "withdraw",
-                label: "Withdraw invitation",
-                allowed: (row: { id: string }) =>
-                  state.staffInvitations.some((item) => item.id === row.id && item.status === "invited"),
-                onClick: (row: { id: string }) => setWithdrawStaffId(row.id),
-              },
+              ...staffRowActions,
             ],
           }}
           overlays={
             <>
               {directoryOverlays}
-              <ActionDialog
-                open={withdrawStaffId !== null}
-                destructive
-                title="Withdraw invitation?"
-                description={
-                  (state.staffInvitations.find((item) => item.id === withdrawStaffId)?.name ?? "This person") +
-                  " will not be able to accept it. The record stays in the directory, and you can send a new invitation with corrected details."
-                }
-                confirmLabel="Withdraw invitation"
-                onClose={() => setWithdrawStaffId(null)}
-                onConfirm={() => {
-                  if (withdrawStaffId)
-                    update({
-                      ...state,
-                      staffInvitations: transitionStaff(state.staffInvitations, withdrawStaffId, "withdrawn"),
-                    });
-                  setWithdrawStaffId(null);
-                }}
-              />
-              <ActionDialog
-                open={staffInviteOpen}
-                title="Invite staff"
-                description="Invite a person to a site role. Access stays inactive until they accept and a site leader activates it. No email is sent in this reference environment."
-                confirmLabel="Send invitation"
-                onClose={() => setStaffInviteOpen(false)}
-                onConfirm={() => {
-                  if (!staffCheck.check()) return;
-                  update({ ...state, staffInvitations: inviteStaff(state.staffInvitations, staffDraft) });
-                  setStaffInviteOpen(false);
-                }}
-              >
-                <Stack>
-                  <Field label="Full name" description="Required." error={staffCheck.error("staff-invite-name")}>
-                    <Input
-                      id="staff-invite-name"
-                      value={staffDraft.name}
-                      maxLength={80}
-                      autoComplete="off"
-                      onChange={(event) => setStaffDraft({ ...staffDraft, name: event.target.value })}
-                    />
-                  </Field>
-                  <Field
-                    label="Email address"
-                    description="Required. The invitation is recorded only; no email is sent."
-                    error={staffCheck.error("staff-invite-email")}
-                  >
-                    <Input
-                      id="staff-invite-email"
-                      type="email"
-                      value={staffDraft.email}
-                      autoComplete="off"
-                      onChange={(event) => setStaffDraft({ ...staffDraft, email: event.target.value })}
-                    />
-                  </Field>
-                  <Field label="Role">
-                    <Select
-                      value={staffDraft.role}
-                      onChange={(event) =>
-                        setStaffDraft({
-                          ...staffDraft,
-                          role: staffInvitationRoles.find((role) => role === event.target.value) ?? staffDraft.role,
-                        })
-                      }
-                    >
-                      {staffInvitationRoles.map((role) => (
-                        <option key={role} value={role}>
-                          {role}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                  <Field label="Site">
-                    <Select
-                      value={staffDraft.site}
-                      onChange={(event) =>
-                        setStaffDraft({
-                          ...staffDraft,
-                          site: event.target.value === "east-bay" ? "east-bay" : "center",
-                        })
-                      }
-                    >
-                      {practiceSites.map((id) => (
-                        <option key={id} value={id}>
-                          {practiceSiteName(id, site)}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                </Stack>
-              </ActionDialog>
+              {staffDialogs}
             </>
           }
         />
       );
     case "site":
-      if (recordId === "east-bay") {
-        const eastBay = practiceSiteName("east-bay", site);
-        const affiliation = state.practice.affiliations["east-bay"];
-        const hosted = state.practice.offerings.filter((item) => item.site === "east-bay");
-        const licenses = state.licensing.licenses.filter((item) => item.site === "east-bay");
+      // Every registry site other than the Community Learning Center shares this record.
+      if (recordId && recordId !== "center") {
+        const siteRecord = findSite(registry, recordId);
+        const owner = findOrganization(registry, siteRecord?.organizationId ?? "");
+        if (!siteRecord || !owner)
+          return (
+            <SiteProfilePage
+              {...tabProps}
+              state={{ kind: "error", message: "This site is unavailable." }}
+              breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
+            />
+          );
+        const affiliation = (state.practice.affiliations as Partial<Record<string, string>>)[recordId] ?? "none";
+        const hosted = state.practice.offerings.filter((item) => item.site === recordId);
+        const licenses = state.licensing.licenses.filter((item) => item.site === recordId);
+        const archived = siteRecord.status === "archived";
+        const inUse = siteInUse(recordId);
         return (
-          <SiteProfilePage
-            {...tabProps}
-            state={{
-              kind: "ready",
-              record: {
-                name: eastBay,
-                imageSrc: exampleSiteArtwork,
-                subtitle: organization,
-                status: active,
-                facts: [
-                  { label: "Site type", value: "Partner learning center" },
-                  { label: "Time zone", value: state.settings.timezone },
-                  {
-                    label: "Independent educator affiliation",
-                    value: affiliation === "active" ? "Active" : affiliation === "invited" ? "Invited" : "None",
-                  },
-                  { label: "Curriculum licenses", value: String(licenses.length) },
-                ],
-                programs: {
-                  onOpen: (id) => {
-                    if (id.startsWith("program-")) go(routes.programs.path + "?program=" + id);
-                  },
-                  rows: [
-                    ...state.programPlans
-                      .filter((planned) => planned.classRecord?.deployment.site === "east-bay")
-                      .map((planned) => ({
-                        id: planned.id,
-                        name: planned.title,
-                        href: "#" + routes.programs.path + "?program=" + planned.id,
-                        openAllowed: true,
-                        audience: planned.audience,
+          <>
+            <SiteProfilePage
+              {...tabProps}
+              state={{
+                kind: "ready",
+                record: {
+                  name: siteRecord.name,
+                  imageSrc: exampleSiteArtwork,
+                  subtitle: owner.id === "community" ? organization : owner.name,
+                  status: archived ? { label: "Archived", tone: "neutral" } : active,
+                  facts: [
+                    { label: "Site type", value: siteRecord.kind },
+                    { label: "Time zone", value: siteRecord.timezone },
+                    {
+                      label: "Independent educator affiliation",
+                      value: affiliation === "active" ? "Active" : affiliation === "invited" ? "Invited" : "None",
+                    },
+                    { label: "Curriculum licenses", value: String(licenses.length) },
+                    ...(archived
+                      ? [{ label: "Archive", value: "Staff and new learning are closed. History is kept." }]
+                      : inUse
+                        ? [
+                            {
+                              label: "Operating",
+                              value: "Open staff access or published Classes keep this site active.",
+                            },
+                          ]
+                        : []),
+                  ],
+                  programs: {
+                    onOpen: (id) => {
+                      if (id.startsWith("program-")) go(routes.programs.path + "?program=" + id);
+                    },
+                    rows: [
+                      ...state.programPlans
+                        .filter((planned) => (planned.classRecord?.deployment.site ?? "center") === recordId)
+                        .map((planned) => ({
+                          id: planned.id,
+                          name: planned.title,
+                          href: "#" + routes.programs.path + "?program=" + planned.id,
+                          openAllowed: true,
+                          audience: planned.audience,
+                          enrollment:
+                            programRegistrationCount(state, planned.id) +
+                            " / " +
+                            planned.classRecord!.deployment.capacity +
+                            " · " +
+                            (planned.classRecord!.published
+                              ? planned.classRecord!.registrationOpen
+                                ? "Registration open"
+                                : "Published"
+                              : "Configured"),
+                        })),
+                      ...hosted.map((item) => ({
+                        id: item.id,
+                        name: item.title,
+                        audience: "Independent educator class",
                         enrollment:
-                          programRegistrationCount(state, planned.id) +
+                          Number(item.registered) +
                           " / " +
-                          planned.classRecord!.deployment.capacity +
+                          item.capacity +
                           " · " +
-                          (planned.classRecord!.published
-                            ? planned.classRecord!.registrationOpen
-                              ? "Registration open"
-                              : "Published"
-                            : "Configured"),
+                          (item.status === "published"
+                            ? "Published"
+                            : item.status === "approved"
+                              ? "Approved"
+                              : "Submitted"),
                       })),
-                    ...hosted.map((item) => ({
-                      id: item.id,
-                      name: item.title,
-                      audience: "Independent educator class",
-                      enrollment:
-                        Number(item.registered) +
-                        " / " +
-                        item.capacity +
-                        " · " +
-                        (item.status === "published"
-                          ? "Published"
-                          : item.status === "approved"
-                            ? "Approved"
-                            : "Submitted"),
-                    })),
-                  ],
+                    ],
+                  },
+                  staff: {
+                    rows: [
+                      ...(affiliation === "active"
+                        ? [
+                            {
+                              id: "independent-educator",
+                              name: state.educatorPublicProfile.displayName,
+                              role: "Independent faculty",
+                              href: "#" + personRecordPath("independent-educator"),
+                              openAllowed: true,
+                            },
+                          ]
+                        : []),
+                      ...invitedStaffProjection(state)
+                        .filter((person) => person.site === recordId && person.active)
+                        .map((person) => ({
+                          id: person.id,
+                          name: person.name,
+                          role: person.role,
+                          href: "#" + personRecordPath(person.id),
+                          openAllowed: true,
+                        })),
+                    ],
+                    onOpen: (id) => go(personRecordPath(id)),
+                  },
                 },
-                staff: {
-                  rows: [
-                    ...(affiliation === "active"
-                      ? [
-                          {
-                            id: "independent-educator",
-                            name: state.educatorPublicProfile.displayName,
-                            role: "Independent faculty",
-                            href: "#" + personRecordPath("independent-educator"),
-                            openAllowed: true,
-                          },
-                        ]
-                      : []),
-                    ...invitedStaffProjection(state)
-                      .filter((person) => person.site === "east-bay" && person.active)
-                      .map((person) => ({
-                        id: person.id,
-                        name: person.name,
-                        role: person.role,
-                        href: "#" + personRecordPath(person.id),
-                        openAllowed: true,
-                      })),
-                  ],
-                  onOpen: (id) => go(personRecordPath(id)),
-                },
-              },
-            }}
-            breadcrumbs={<Link href={"#" + routes.organization.path}>{organization}</Link>}
-            actions={
-              <Button asChild variant="outline">
-                <Link href={"#" + routes.siteAgreements.path}>Faculty agreements</Link>
-              </Button>
-            }
-          />
+              }}
+              breadcrumbs={
+                <Link href={"#" + organizationPath(owner.id)}>
+                  {owner.id === "community" ? organization : owner.name}
+                </Link>
+              }
+              actions={
+                <Inline>
+                  {archived ? (
+                    <Button
+                      variant="outline"
+                      disabled={owner.status !== "active"}
+                      onClick={() => update({ ...state, institutions: setSiteStatus(registry, recordId, "active") })}
+                    >
+                      Reopen site
+                    </Button>
+                  ) : (
+                    <Button variant="outline" disabled={inUse} onClick={() => setArchiveSiteId(recordId)}>
+                      Archive site
+                    </Button>
+                  )}
+                  {!archived && (
+                    <Button variant="outline" onClick={() => openStaffInvite(recordId)}>
+                      Invite staff
+                    </Button>
+                  )}
+                  <Button asChild variant="outline">
+                    <Link href={"#" + routes.siteAgreements.path}>Faculty agreements</Link>
+                  </Button>
+                </Inline>
+              }
+            />
+            {institutionDialogs}
+            {staffDialogs}
+          </>
         );
       }
       return (

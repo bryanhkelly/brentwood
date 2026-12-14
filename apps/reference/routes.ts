@@ -569,9 +569,14 @@ export const onboardingPaths = {
   staffReview: "/operations/onboarding/staff",
 } as const;
 
+/** Organization records. The seeded community organization keeps its established path. */
+export function organizationPath(id: string) {
+  return id === "community" ? routes.organization.path : "/organizations/" + encodeURIComponent(id);
+}
+
 /** Organization site records. The Community Learning Center keeps its established path. */
-export function sitePath(id: "center" | "east-bay") {
-  return id === "center" ? routes.site.path : "/organizations/community/sites/east-bay";
+export function sitePath(id: string, organizationId = "community") {
+  return id === "center" ? routes.site.path : organizationPath(organizationId) + "/sites/" + encodeURIComponent(id);
 }
 
 export function siteTabPath(tab: (typeof siteTabs)[number] = "operations") {
@@ -936,6 +941,8 @@ export function resolveRoute(path: string) {
   if (path === routes.registrar.path) return { kind: "registrar" } as const;
   if (path === routes.siteHome.path) return { kind: "siteHome" } as const;
   if (path === routes.organizations.path) return { kind: "organizations" } as const;
+  if (recordPath === routes.organizations.path && new URLSearchParams(recordQuery).get("create") === "organization")
+    return { kind: "organizations", create: true } as const;
   if (recordPath === routes.organization.path)
     return {
       kind: "organization",
@@ -946,11 +953,25 @@ export function resolveRoute(path: string) {
       path,
     );
   if (demoOrganization) return { kind: "organization", recordId: demoOrganization[1]! } as const;
+  const createdOrganization = /^\/organizations\/(org-[1-9]\d*)$/.exec(recordPath ?? "");
+  if (createdOrganization)
+    return {
+      kind: "organization",
+      recordId: createdOrganization[1]!,
+      ...recordTab(recordQuery, ["overview", "sites"]),
+    } as const;
   if (path === routes.people.path) return { kind: "people" } as const;
-  if (recordPath === sitePath("east-bay"))
+  const organizationPeople = /^\/organizations\/(org-[1-9]\d*)\/people$/.exec(recordPath);
+  if (organizationPeople) return { kind: "people", recordId: organizationPeople[1]! } as const;
+  // Every registry site except the Community Learning Center, seeded or created, uses this route.
+  const organizationSite = /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(east-bay|site-[1-9]\d*)$/.exec(
+    recordPath ?? "",
+  );
+  if (organizationSite)
     return {
       kind: "site",
-      recordId: "east-bay",
+      organizationId: organizationSite[1]!,
+      recordId: organizationSite[2]!,
       ...recordTab(recordQuery, ["overview", "programs", "staff"]),
     } as const;
   if (recordPath === routes.site.path) {

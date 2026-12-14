@@ -13,7 +13,7 @@ import { ReferenceAsk } from "./ask";
 import { returnToVisitedPage, useManualRouteScrollRestoration, usePageArrival } from "./page-arrival";
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
-import { recordTabPath, sitePath, siteTabPath } from "./routes";
+import { recordTabPath, siteTabPath } from "./routes";
 import {
   ReferenceEnvironmentNotice,
   useDemoSystemAnnouncements,
@@ -236,6 +236,8 @@ import {
   saveNote,
   storageKey,
   siteProjection,
+  siteLabel,
+  siteRecordPath,
   websiteProgramProjection,
   type PilotState,
 } from "./state";
@@ -2995,9 +2997,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   headerMetadata: [
                     {
                       label: "Learning site",
-                      value: invited
-                        ? practiceSiteName(invited.site, siteProjection(state).site)
-                        : siteProjection(state).site,
+                      value: invited ? siteLabel(state, invited.site) : siteProjection(state).site,
                     },
                     ...(invited ? [{ label: "Access", value: invited.status.label }] : []),
                     ...(learner?.detail ? [{ label: "Learning context", value: learner.detail }] : []),
@@ -3022,11 +3022,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       label: "Site",
                       value:
                         activeRole === "siteHome" ? (
-                          <Link variant="entity" href={"#" + sitePath(invited?.site ?? "center")}>
-                            {practiceSiteName(invited?.site ?? "center", siteProjection(state).site)}
+                          <Link variant="entity" href={"#" + siteRecordPath(state, invited?.site ?? "center")}>
+                            {siteLabel(state, invited?.site ?? "center")}
                           </Link>
                         ) : (
-                          practiceSiteName(invited?.site ?? "center", siteProjection(state).site)
+                          siteLabel(state, invited?.site ?? "center")
                         ),
                     },
                     ...(learner
@@ -3225,6 +3225,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={path + epoch}
         kind={route.kind as AdminKind}
         recordId={"recordId" in route ? route.recordId : undefined}
+        initialCreate={"create" in route && route.create}
         siteTab={"tab" in route ? route.tab : undefined}
         recordPath={path}
         workspace={activeRole === "siteHome" ? "siteHome" : "registrar"}
@@ -4418,7 +4419,7 @@ function ReferenceGate() {
                   updateEmail(demoEmail("siteHome"));
                   setAccessView("sign-in");
                   setShowSignIn(true);
-                  navigate(routes.launch.path);
+                  navigate(routes.organizations.path + "?create=organization");
                 }}
               >
                 Create a site
