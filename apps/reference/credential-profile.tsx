@@ -19,7 +19,7 @@ import {
   Typography,
   PageSection,
 } from "@becomuna/brentwood";
-import { visibleCredentialDetail } from "./record-access";
+import { credentialLearnerName, visibleCredentialDetail } from "./record-access";
 import { accountIdentity } from "./personal-account";
 import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import { classPath, learnerRecordPath, routes } from "./routes";
@@ -32,21 +32,32 @@ export function CredentialProfile({
   state,
   persona,
   id,
+  credentialOwnerId,
   go,
 }: {
   state: PilotState;
   persona: Workspace;
   id: string;
+  credentialOwnerId?: string;
   go: (path: string) => void;
 }) {
-  const detail = visibleCredentialDetail(state, persona, id);
+  const detail = visibleCredentialDetail(state, persona, id, credentialOwnerId);
   const family = persona === "family";
-  const back = family ? learnerRecordPath("credentials", undefined, true) : routes.learning.path;
+  const back = credentialOwnerId
+    ? routes.credentials.path + "?" + new URLSearchParams({ workspace: persona, learner: credentialOwnerId }).toString()
+    : family
+      ? learnerRecordPath("credentials", undefined, true)
+      : routes.learning.path;
+  const backLabel = credentialOwnerId
+    ? "Back to learner credentials"
+    : family
+      ? "Back to records"
+      : "Back to My Learning";
   if (!detail)
     return (
       <PageFrame width="wide" id="main-content">
         <Stack gap="standard">
-          <BackNavigation onBack={() => go(back)} label={family ? "Back to records" : "Back to My Learning"} />
+          <BackNavigation onBack={() => go(back)} label={backLabel} />
           <Notice tone="attention">This record is not available in your workspace.</Notice>
         </Stack>
       </PageFrame>
@@ -54,13 +65,18 @@ export function CredentialProfile({
   const { record, source, sourceTitle, pilot, evidence, skills, criteria, related } = detail;
   const kind = record.kind === "digital_badge" ? "Digital badge" : "Certificate";
   const issuer = record.issuer ? institutionAttribution(record.issuer) : undefined;
-  const recipient = isLearnerRecordId(persona)
-    ? (state.learnerAccounts.find((row) => row.id === persona)?.name ?? "Learner")
-    : accountIdentity(family ? "dashboard" : persona, state, {}).name;
+  const recipient = credentialOwnerId
+    ? credentialLearnerName(state, credentialOwnerId)
+    : isLearnerRecordId(persona)
+      ? (state.learnerAccounts.find((row) => row.id === persona)?.name ?? "Learner")
+      : accountIdentity(family ? "dashboard" : persona, state, {}).name;
   const sourceHref =
     family || !sourceTitle
       ? undefined
-      : "#" + (persona === "dashboard" ? classPath(record.offeringId) : personalLearningPath(record.offeringId));
+      : "#" +
+        (credentialOwnerId || persona === "dashboard"
+          ? classPath(record.offeringId)
+          : personalLearningPath(record.offeringId));
   const exceptional = !["Confirmed", "Issued"].includes(record.status.label);
   return (
     <PageFrame width="wide" id="main-content">
@@ -70,9 +86,7 @@ export function CredentialProfile({
             presentation="profile"
             title={record.title}
             leading={<CredentialArtwork kind={record.kind} motif={record.motif} size="record" />}
-            breadcrumbs={
-              <BackNavigation onBack={() => go(back)} label={family ? "Back to records" : "Back to My Learning"} />
-            }
+            breadcrumbs={<BackNavigation onBack={() => go(back)} label={backLabel} />}
             subtitle={issuer && <RecordAttribution {...issuer} />}
             metadata={[
               { label: "Awarded to", value: recipient },
@@ -160,7 +174,13 @@ export function CredentialProfile({
               <Panel title="Related achievements">
                 <CredentialCollection
                   records={related}
-                  recordHref={(rowId) => "#" + learnerRecordPath("credentials", rowId, family)}
+                  recordHref={(rowId) =>
+                    "#" +
+                    learnerRecordPath("credentials", rowId, family) +
+                    (credentialOwnerId
+                      ? "&" + new URLSearchParams({ workspace: persona, learner: credentialOwnerId }).toString()
+                      : "")
+                  }
                 />
               </Panel>
             )}

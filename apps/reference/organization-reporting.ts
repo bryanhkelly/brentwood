@@ -1,8 +1,8 @@
 import { distributedEvidence } from "./class-instruction-state.ts";
 import { aggregateParticipantEvidence, aggregateLearningDemand } from "./participant-intelligence.ts";
 import { academicInstitutionMeasures } from "./reporting-state.ts";
-import { demoOrganizations, networkDeliveryReady } from "./ecosystem-state.ts";
-import { referenceOfferings } from "./reference-offerings.ts";
+import { demoOrganizations } from "./ecosystem-state.ts";
+import { networkOperationallyReady, referenceOfferings } from "./reference-offerings.ts";
 import {
   leadershipConfirmed,
   offeringCompletion,
@@ -39,10 +39,10 @@ export function organizationReport(state: PilotState, id: string) {
   // Registrations, attendance and assessments come from the distributed Class's own per-learner records.
   const localEvidence = distributedEvidence(state);
   const localRegistrations = local ? localEvidence.registrations : 0;
-  const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
+  const localCompletion = distributedEvidence(state).completions;
   const localAttendance = localEvidence.attended;
   const localAssessments = localEvidence.assessed;
-  const operational = Number(!!local && networkDeliveryReady(state.networkDistribution));
+  const operational = Number(!!local && networkOperationallyReady(state));
   const m = (id: string, label: string, value: number | null, definition: string, path?: string) => ({
     id,
     label,

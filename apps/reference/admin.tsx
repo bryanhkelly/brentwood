@@ -34,6 +34,8 @@ import {
   RecordFacts,
   Typography,
   Notice,
+  PageFrame,
+  PageHeader,
   SiteProfilePage,
   type DirectorySort,
   type EnrollmentQueueRow,
@@ -54,6 +56,7 @@ import {
 } from "../../src/reference/fixtures/example-record-images";
 import {
   calendarRecordPath,
+  curriculumLibraryPath,
   curriculumPath,
   educatorClassPath,
   enrollmentPath,
@@ -62,11 +65,12 @@ import {
   personRecordPath,
   recordTabPath,
   routes,
+  siteLaunchPath,
   sitePath,
   siteTabPath,
   siteTabs,
 } from "./routes";
-import { demoOfferings, demoOrganizations, networkDeliveryReady, type NetworkAttendance } from "./ecosystem-state";
+import { demoOfferings, demoOrganizations, networkOffering, type NetworkAttendance } from "./ecosystem-state";
 import { distributedClassOperations as networkOps } from "./distributed-class-operations";
 import { programClassOperations as programOps } from "./program-class-operations";
 import { enrollmentOperations as enrollmentOps } from "./enrollment-operations";
@@ -80,36 +84,51 @@ import {
   type CommandResult,
 } from "./interaction-contract";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
-import { programRegistrationCount } from "./reference-offerings";
+import {
+  availableNetworkFacilitators,
+  networkLocation,
+  networkOperationallyReady,
+  programRegistrationCount,
+} from "./reference-offerings";
 import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
-import { practiceSiteName } from "./educator-state";
+import { affiliationAt } from "./educator-state";
 import {
   activeSites,
   createOrganization,
   createSite,
   findOrganization,
   findSite,
+  organizationEditable,
   organizationErrors,
   organizationKinds,
+  setOrganizationStatus,
   setSiteStatus,
+  siteEditable,
   siteErrors,
   siteKinds,
   siteTimezones,
+  updateOrganization,
+  updateSite,
   type OrganizationDraft,
   type SiteDraft,
+  type InstitutionAuthority,
+  type SiteEdit,
 } from "./institution-state";
 import {
+  classRoster,
   distributedClassId,
+  distributedEvidence,
   distributedEvidenceContext,
   distributedSessionId,
   instructionFor,
   classEvidence,
   classEvidenceFacts,
+  classFull as classAtCapacity,
   classLearners,
-  classRoster,
+  classOrganizationId,
   programClass,
   registerLearnerForClass,
   substituteInstructor,
@@ -119,6 +138,7 @@ import {
   inviteStaff,
   staffInvitationErrors,
   staffInvitationRoles,
+  staffStatusLabel,
   transitionStaff,
   type StaffInvitationDraft,
 } from "./staff-state";
@@ -135,6 +155,7 @@ import {
   siteLabel,
   siteRecordPath,
   facultyName,
+  offeringCompletion,
   pilotLearnerCandidates,
   pilotRegistered,
   pilotSeatStatus,
@@ -146,9 +167,16 @@ const active = { label: "Active", tone: "success" } as const;
 const enrolled = { label: "Enrolled", tone: "success" } as const;
 const pending = { label: "Awaiting review", tone: "attention" } as const;
 
-function registrableLearners(state: PilotState, _organizationId: string, classId: string) {
+function organizationLearners(state: PilotState, organizationId: string) {
+  return state.learnerAccounts.filter((learner) => learner.organizationId === organizationId);
+}
+
+function registrableLearners(state: PilotState, organizationId: string, classId: string) {
   const roster = new Set(classRoster(state, classId).map((learner) => learner.id));
-  return [...classLearners, ...state.learnerAccounts].filter((learner) => !roster.has(learner.id));
+  return [
+    ...(organizationId === "community" ? classLearners : []),
+    ...organizationLearners(state, organizationId),
+  ].filter((learner) => !roster.has(learner.id));
 }
 
 type NewLearnerDraft = { name: string; email: string };
@@ -189,6 +217,7 @@ export function AdminExperience({
   onDismissGuidance,
   peopleConfiguration,
   onPeopleConfigurationChange,
+  authority,
 }: {
   kind: AdminKind;
   recordId?: string;
@@ -205,16 +234,21 @@ export function AdminExperience({
   onDismissGuidance?: () => void;
   peopleConfiguration?: string;
   onPeopleConfigurationChange?: (value: string) => void;
+  /** Simulated effective authority of the acting identity, derived from grants (`institutionAuthority`). */
+  authority: InstitutionAuthority;
 }) {
   const [query, setQuery] = useState("");
   const emptyStaffDraft: StaffInvitationDraft = { name: "", email: "", role: "Instructor", site: "center" };
   const [staffInviteOpen, setStaffInviteOpen] = useState(false);
   const registry = state.institutions;
   const [organizationDraft, setOrganizationDraft] = useState<OrganizationDraft | null>(
-    initialCreate ? { name: "", kind: organizationKinds[0] } : null,
+    initialCreate && authority.canCreateOrganization ? { name: "", kind: organizationKinds[0] } : null,
   );
   const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
   const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
+  const [organizationEdit, setOrganizationEdit] = useState<{ id: string; draft: OrganizationDraft } | null>(null);
+  const [archiveOrganizationId, setArchiveOrganizationId] = useState<string | null>(null);
+  const [siteEdit, setSiteEdit] = useState<{ id: string; draft: SiteEdit } | null>(null);
   const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
   const [assist, setAssist] = useState<{
     classId: string;
@@ -222,6 +256,8 @@ export function AdminExperience({
     draft: LearnerAccountDraft;
     message: string;
   } | null>(null);
+  const assistFull = assist ? classAtCapacity(state, assist.classId) : false;
+  const assistOrganizationId = assist ? (classOrganizationId(state, assist.classId) ?? "community") : "community";
   const assistErrors = assist && !assist.learnerId ? learnerAccountErrors(state.learnerAccounts, assist.draft) : {};
   const assistCheck = useFormValidation([
     ...(assistErrors.firstName
@@ -264,11 +300,26 @@ export function AdminExperience({
   const siteCheck = useFormValidation(
     siteFieldErrors.name ? [{ id: "site-name", label: "Site name", message: siteFieldErrors.name }] : [],
   );
+  const organizationEditErrors = organizationEdit
+    ? organizationErrors(registry, organizationEdit.draft, organizationEdit.id)
+    : {};
+  const organizationEditCheck = useFormValidation(
+    organizationEditErrors.name
+      ? [{ id: "organization-edit-name", label: "Organization name", message: organizationEditErrors.name }]
+      : [],
+  );
+  const editedSite = siteEdit ? findSite(registry, siteEdit.id) : undefined;
+  const siteEditErrors =
+    siteEdit && editedSite ? siteErrors(registry, { ...editedSite, ...siteEdit.draft }, siteEdit.id) : {};
+  const siteEditCheck = useFormValidation(
+    siteEditErrors.name ? [{ id: "site-edit-name", label: "Site name", message: siteEditErrors.name }] : [],
+  );
   /** A site with open staff access or a published Class keeps operating; it cannot be archived. */
   const siteInUse = (id: string) =>
     state.staffInvitations.some(
       (item) => item.site === id && ["invited", "accepted", "active"].includes(item.status),
     ) ||
+    (state.networkDistribution.classVersion !== null && state.networkDistribution.siteId === id) ||
     state.programPlans.some((plan) =>
       plan.classRecords.some((record) => record.published && (record.deployment.site ?? "center") === id),
     );
@@ -294,7 +345,7 @@ export function AdminExperience({
   const sitesCollection = (organizationId: string) => ({
     rows: organizationRows(organizationId),
     onOpen: (id: string) => go(sitePath(id, organizationId)),
-    actions: findOrganization(registry, organizationId)?.status === "active" && (
+    actions: findOrganization(registry, organizationId)?.status === "active" && authority.manages(organizationId) && (
       <Button
         onClick={() => {
           siteCheck.reset();
@@ -315,7 +366,7 @@ export function AdminExperience({
         onClose={() => setOrganizationDraft(null)}
         onConfirm={() => {
           if (!organizationDraft || !organizationCheck.check()) return;
-          const next = createOrganization(registry, organizationDraft);
+          const next = createOrganization(registry, organizationDraft, authority.actorKey);
           if (next === registry) return;
           update({ ...state, institutions: next });
           setOrganizationDraft(null);
@@ -404,6 +455,112 @@ export function AdminExperience({
         )}
       </ActionDialog>
       <ActionDialog
+        open={organizationEdit !== null}
+        title="Edit organization"
+        description="Correct this organization's name and type. Its sites, staff, Classes and history are unchanged."
+        confirmLabel="Save organization"
+        onClose={() => setOrganizationEdit(null)}
+        onConfirm={() => {
+          if (!organizationEdit || !organizationEditCheck.check()) return;
+          update({ ...state, institutions: updateOrganization(registry, organizationEdit.id, organizationEdit.draft) });
+          setOrganizationEdit(null);
+        }}
+      >
+        {organizationEdit && (
+          <Stack>
+            <Field
+              label="Organization name"
+              description="Required."
+              error={organizationEditCheck.error("organization-edit-name")}
+            >
+              <Input
+                id="organization-edit-name"
+                value={organizationEdit.draft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) =>
+                  setOrganizationEdit({
+                    ...organizationEdit,
+                    draft: { ...organizationEdit.draft, name: event.target.value },
+                  })
+                }
+              />
+            </Field>
+            <Field label="Organization type">
+              <Select
+                value={organizationEdit.draft.kind}
+                onChange={(event) =>
+                  setOrganizationEdit({
+                    ...organizationEdit,
+                    draft: { ...organizationEdit.draft, kind: event.target.value },
+                  })
+                }
+              >
+                {organizationKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={archiveOrganizationId !== null}
+        destructive
+        title="Archive organization"
+        description={
+          (findOrganization(registry, archiveOrganizationId ?? "")?.name ?? "This organization") +
+          " will no longer add sites or reopen them. Its records and history are kept, and it can be reopened."
+        }
+        confirmLabel="Archive organization"
+        onClose={() => setArchiveOrganizationId(null)}
+        onConfirm={() => {
+          if (archiveOrganizationId)
+            update({ ...state, institutions: setOrganizationStatus(registry, archiveOrganizationId, "archived") });
+          setArchiveOrganizationId(null);
+        }}
+      />
+      <ActionDialog
+        open={siteEdit !== null}
+        title="Edit site"
+        description="Correct this site's name and type. Its time zone, staff, Classes and history are unchanged."
+        confirmLabel="Save site"
+        onClose={() => setSiteEdit(null)}
+        onConfirm={() => {
+          if (!siteEdit || !siteEditCheck.check()) return;
+          update({ ...state, institutions: updateSite(registry, siteEdit.id, siteEdit.draft) });
+          setSiteEdit(null);
+        }}
+      >
+        {siteEdit && (
+          <Stack>
+            <Field label="Site name" description="Required." error={siteEditCheck.error("site-edit-name")}>
+              <Input
+                id="site-edit-name"
+                value={siteEdit.draft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) =>
+                  setSiteEdit({ ...siteEdit, draft: { ...siteEdit.draft, name: event.target.value } })
+                }
+              />
+            </Field>
+            <Field label="Site type">
+              <Select
+                value={siteEdit.draft.kind}
+                onChange={(event) =>
+                  setSiteEdit({ ...siteEdit, draft: { ...siteEdit.draft, kind: event.target.value } })
+                }
+              >
+                {siteKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
         open={archiveSiteId !== null}
         destructive
         title="Archive site"
@@ -472,7 +629,12 @@ export function AdminExperience({
   const registrationOptions =
     registrationTarget?.classId === pilotClass.id
       ? pilotLearnerCandidates(state)
-          .filter((learner) => !pilotRegistered(state, learner.id))
+          .filter(
+            (learner) =>
+              !pilotRegistered(state, learner.id) &&
+              (!learner.id.startsWith("learner-") ||
+                organizationLearners(state, "community").some((account) => account.id === learner.id)),
+          )
           .map((learner) => ({ id: learner.id, name: learner.label }))
       : registrationTarget
         ? registrableLearners(state, registrationTarget.organizationId, registrationTarget.classId)
@@ -710,12 +872,46 @@ export function AdminExperience({
     }),
   );
   const distribution = state.networkDistribution;
-  const networkReady = networkDeliveryReady(distribution);
-  const networkRegistered = Object.hasOwn(state.ecosystem, "network-local");
+  const networkFacilitators = availableNetworkFacilitators(state);
+  const networkReady = networkOperationallyReady(state);
+  const networkRoster = classRoster(state, distributedClassId);
+  const networkRegistered = networkRoster.length > 0;
+  const [networkFacilitatorChoice, setNetworkFacilitatorChoice] = useState(distribution.facilitatorId ?? "jordan");
+  const networkSites = activeSites(registry, "local-congregation");
+  const [networkSiteChoice, setNetworkSiteChoice] = useState(distribution.siteId ?? networkSites[0]?.id ?? "");
+  const [networkCapacityChoice, setNetworkCapacityChoice] = useState(String(distribution.capacity ?? 24));
+  const networkSiteFacilitators = availableNetworkFacilitators(state, networkSiteChoice);
+  const networkSiteInput = { siteId: networkSiteChoice, capacity: Number(networkCapacityChoice) };
+  const networkLocationRecord = networkLocation(state);
+  const networkOfferingRecord = networkOffering(
+    distribution,
+    state.curriculum.versions,
+    networkFacilitators,
+    networkLocationRecord,
+  );
   const networkVersion = state.curriculum.versions.find((version) => version.id === distribution.classVersion);
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
-  const distributionContext = { publishedVersion: state.curriculum.published, versions: state.curriculum.versions };
-  const evidenceContext = distributedEvidenceContext(state);
+  const facilitatorName = (id: string | null) => {
+    if (!id) return "Not assigned";
+    const activePerson = networkFacilitators.find((person) => person.id === id);
+    if (activePerson) return activePerson.name;
+    const historicalPerson = state.staffInvitations.find((person) => person.id === id);
+    return historicalPerson
+      ? historicalPerson.name + " · " + staffStatusLabel(historicalPerson.status).label
+      : "Previously assigned facilitator";
+  };
+  const distributionContext = {
+    publishedVersion: state.curriculum.published,
+    versions: state.curriculum.versions,
+    facilitators: networkSiteFacilitators,
+    sites: registry.sites,
+    registrationCount: networkRoster.length,
+  };
+  const evidenceContext = {
+    ...distributedEvidenceContext(state),
+    facilitators: networkFacilitators,
+    sites: registry.sites,
+  };
   const distributedRecords = instructionFor(state, distributedClassId);
   const report = (result: CommandResult<unknown>, success: string) =>
     setOperationFeedback({
@@ -763,16 +959,17 @@ export function AdminExperience({
   const evidenceAvailable = <Input,>(
     contract: CommandContract<typeof distributedRecords, Input, typeof evidenceContext>,
     input: Input,
-  ) => commandAvailability(contract, distributedRecords, input, evidenceContext).available;
+    // A select probes one representative value. Replay-satisfaction must not make the whole control read-only.
+  ) => !contract.validate(distributedRecords, input, evidenceContext);
   const networkClass = {
     ...classRow,
     id: "network-local",
     href: "#/classes/network-local",
-    name: "AI & Digital Skills · Local Congregation",
-    deployment: "Local Congregation",
+    name: networkOfferingRecord?.title ?? "AI & Digital Skills · " + networkLocationRecord.site,
+    deployment: networkLocationRecord.site,
     delivery: "Facilitated",
     sessions: String(networkVersion?.items.length ?? 0),
-    capacity: Number(networkRegistered) + " / 24",
+    capacity: networkRoster.length + " / " + (distribution.capacity ?? "Not set"),
     status: networkReady ? active : { label: "Preparation required", tone: "attention" as const },
   };
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
@@ -856,7 +1053,7 @@ export function AdminExperience({
       open={assist !== null}
       title="Register a learner"
       description="Register an existing learner or create a learner record. Capacity and registration rules apply. No email is sent."
-      confirmLabel="Register learner"
+      confirmLabel={assistFull ? "Join waitlist" : "Register learner"}
       onClose={() => setAssist(null)}
       onConfirm={() => {
         if (!assist) return;
@@ -864,17 +1061,18 @@ export function AdminExperience({
         let learnerId = assist.learnerId;
         if (!learnerId) {
           if (!assistCheck.check()) return;
-          const accounts = createLearnerAccount(state.learnerAccounts, assist.draft);
+          const accounts = createLearnerAccount(state.learnerAccounts, assist.draft, assistOrganizationId);
           learnerId = accounts.at(-1)!.id;
           next = { ...state, learnerAccounts: accounts };
         }
-        const result = registerLearnerForClass(next, assist.classId, learnerId);
+        const result = registerLearnerForClass(next, assist.classId, learnerId, assistFull);
         if (result.state === next) {
           setAssist({ ...assist, message: result.message });
           return;
         }
         update(result.state);
-        setAssist(null);
+        if (assistFull) setAssist({ ...assist, learnerId, message: result.message });
+        else setAssist(null);
       }}
     >
       {assist && (
@@ -885,9 +1083,9 @@ export function AdminExperience({
               value={assist.learnerId}
               onChange={(event) => setAssist({ ...assist, learnerId: event.target.value, message: "" })}
             >
-              {state.learnerAccounts.map((row) => (
+              {organizationLearners(state, assistOrganizationId).map((row) => (
                 <option key={row.id} value={row.id}>
-                  {row.name + " · " + row.email}
+                  {row.name + (row.email ? " · " + row.email : " · No email")}
                 </option>
               ))}
               <option value="">New learner</option>
@@ -915,7 +1113,11 @@ export function AdminExperience({
                   }
                 />
               </Field>
-              <Field label="Learner email" description="Required." error={assistCheck.error("learner-email")}>
+              <Field
+                label="Learner email"
+                description="Optional for assisted participation. No email is sent."
+                error={assistCheck.error("learner-email")}
+              >
                 <Input
                   id="learner-email"
                   type="email"
@@ -930,6 +1132,18 @@ export function AdminExperience({
     </ActionDialog>
   );
   // Staff lifecycle commands and dialogs shared by the People directory and every site record.
+  const changeStaffStatus = (id: string, status: Parameters<typeof transitionStaff>[2]) => {
+    const staffInvitations = transitionStaff(state.staffInvitations, id, status);
+    if (staffInvitations === state.staffInvitations) return;
+    const losesAssignedFacilitator = status === "inactive" && state.networkDistribution.facilitatorId === id;
+    update({
+      ...state,
+      staffInvitations,
+      networkDistribution: losesAssignedFacilitator
+        ? { ...state.networkDistribution, registrationOpen: false }
+        : state.networkDistribution,
+    });
+  };
   const staffRowActions = [
     ...(
       [
@@ -943,8 +1157,7 @@ export function AdminExperience({
       label,
       allowed: (row: { id: string }) =>
         state.staffInvitations.some((item) => item.id === row.id && item.status === from),
-      onClick: (row: { id: string }) =>
-        update({ ...state, staffInvitations: transitionStaff(state.staffInvitations, row.id, to) }),
+      onClick: (row: { id: string }) => changeStaffStatus(row.id, to),
     })),
     {
       id: "withdraw",
@@ -1063,7 +1276,11 @@ export function AdminExperience({
         onClose={() => setLearnerDraft(null)}
         onConfirm={() => {
           if (!learnerCheck.check()) return;
-          const learnerAccounts = createLearnerAccount(state.learnerAccounts, learnerAccountDraft(activeLearnerDraft));
+          const learnerAccounts = createLearnerAccount(
+            state.learnerAccounts,
+            learnerAccountDraft(activeLearnerDraft),
+            staffOrganizationId,
+          );
           if (learnerAccounts === state.learnerAccounts) return;
           update({ ...state, learnerAccounts });
           setOperationFeedback({
@@ -1089,7 +1306,7 @@ export function AdminExperience({
           </Field>
           <Field
             label="Email address"
-            description="Required for this learner record. No email is sent."
+            description="Optional for assisted participation. No email is sent."
             error={learnerCheck.error("learner-create-email")}
           >
             <Input
@@ -1309,14 +1526,16 @@ export function AdminExperience({
       return (
         <OrganizationDirectoryPage
           actions={
-            <Button
-              onClick={() => {
-                organizationCheck.reset();
-                setOrganizationDraft({ name: "", kind: organizationKinds[0] });
-              }}
-            >
-              Create organization
-            </Button>
+            authority.canCreateOrganization && (
+              <Button
+                onClick={() => {
+                  organizationCheck.reset();
+                  setOrganizationDraft({ name: "", kind: organizationKinds[0] });
+                }}
+              >
+                Create organization
+              </Button>
+            )
           }
           query={people.query}
           onQueryChange={(query) => patchPeople({ query })}
@@ -1336,7 +1555,7 @@ export function AdminExperience({
                 name: item.id === "community" ? organization : item.name,
                 legalName: item.id === "community" ? organization : item.name,
                 imageSrc: institutionProfileBrand(item.id).imageSrc ?? exampleOrganizationMark,
-                status: active,
+                status: item.status === "archived" ? { label: "Archived", tone: "neutral" as const } : active,
                 openAllowed: true,
               })),
             ),
@@ -1361,10 +1580,20 @@ export function AdminExperience({
                         name: created.name,
                         imageSrc: exampleOrganizationMark,
                         subtitle: created.kind,
-                        status: active,
+                        status: created.status === "archived" ? { label: "Archived", tone: "neutral" } : active,
                         facts: [
                           { label: "Organization type", value: created.kind },
                           { label: "Active sites", value: String(activeSites(registry, created.id).length) },
+                          ...(created.status === "archived"
+                            ? [{ label: "Archive", value: "New sites and reopening are closed. History is kept." }]
+                            : activeSites(registry, created.id).length
+                              ? [
+                                  {
+                                    label: "Archive",
+                                    value: "Archive each active site before archiving the organization.",
+                                  },
+                                ]
+                              : []),
                           ...classEvidenceFacts(
                             state,
                             new Set(
@@ -1379,18 +1608,47 @@ export function AdminExperience({
               }
               breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
               actions={
-                created && (
+                created &&
+                authority.manages(created.id) && (
                   <Inline>
+                    {organizationEditable(created.id) && created.status === "active" && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          organizationEditCheck.reset();
+                          setOrganizationEdit({ id: created.id, draft: { name: created.name, kind: created.kind } });
+                        }}
+                      >
+                        Edit organization
+                      </Button>
+                    )}
+                    {organizationEditable(created.id) &&
+                      (created.status === "archived" ? (
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            update({ ...state, institutions: setOrganizationStatus(registry, created.id, "active") })
+                          }
+                        >
+                          Reopen organization
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          disabled={activeSites(registry, created.id).length > 0}
+                          onClick={() => setArchiveOrganizationId(created.id)}
+                        >
+                          Archive organization
+                        </Button>
+                      ))}
                     <Button asChild variant="outline">
                       <Link href={"#" + organizationPath(created.id) + "/people"}>People directory</Link>
                     </Button>
                     <Button asChild variant="outline">
-                      <Link href={"#" + routes.curriculum.path + "?organization=" + created.id}>
-                        Curriculum library
-                      </Link>
+                      <Link href={"#" + curriculumLibraryPath(created.id)}>Curriculum library</Link>
                     </Button>
-                    <Button asChild>
-                      <Link href={"#/programs/create?organization=" + created.id}>Create program</Link>
+                    <Button asChild variant="outline">
+                      <Link href={"#" + routes.programs.path}>Programs</Link>
                     </Button>
                   </Inline>
                 )
@@ -1468,7 +1726,10 @@ export function AdminExperience({
                       <Link href="#/completion/demo-ministry">Ministry completion review</Link>
                     )}
                     {selectedOrganization.id === "local-congregation" && (
-                      <Link href="#/deployments/network-local">Open local deployment</Link>
+                      <>
+                        <Link href="#/organizations/local-congregation/people">People directory</Link>
+                        <Link href="#/deployments/network-local">Open local deployment</Link>
+                      </>
                     )}
                     {demoOfferings
                       .filter(
@@ -1516,9 +1777,11 @@ export function AdminExperience({
             }}
             breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
             actions={
-              <Button asChild variant="outline">
-                <Link href={"#" + routes.people.path}>People directory</Link>
-              </Button>
+              authority.manages("community") && (
+                <Button asChild variant="outline">
+                  <Link href={"#" + routes.people.path}>People directory</Link>
+                </Button>
+              )
             }
             overviewContent={
               <Panel title="Organization management">
@@ -1535,6 +1798,19 @@ export function AdminExperience({
       );
     }
     case "people":
+      // A People directory is private to those who administer its organization.
+      if (!authority.manages(staffOrganizationId))
+        return (
+          <PageFrame width="dashboard">
+            <PageHeader
+              title="People"
+              breadcrumbs={<Link href={"#" + organizationPath(staffOrganizationId)}>Organization</Link>}
+            />
+            <Notice tone="attention">
+              Your active role grants do not include administration of this organization, so its people are not shown.
+            </Notice>
+          </PageFrame>
+        );
       return (
         <PeopleDirectoryPage
           enableCardView
@@ -1587,7 +1863,7 @@ export function AdminExperience({
                     scopePath: siteRecordPath(state, person.site),
                     status: person.status,
                   })),
-                ...state.learnerAccounts.map((person) => ({
+                ...organizationLearners(state, staffOrganizationId).map((person) => ({
                   id: person.id,
                   name: person.name,
                   role: "Learner",
@@ -1595,7 +1871,7 @@ export function AdminExperience({
                   scopePath: organizationPath(staffOrganizationId),
                   status: Object.keys(state.personalLearning[person.id] ?? {}).length ? enrolled : active,
                 })),
-                ...(staffOrganizationId !== "community" || state.practice.affiliations.center === "none"
+                ...(staffOrganizationId !== "community" || affiliationAt(state.practice, "center") === "none"
                   ? []
                   : [
                       {
@@ -1603,7 +1879,7 @@ export function AdminExperience({
                         name: state.educatorPublicProfile.displayName,
                         role: "Independent faculty",
                         scope: site,
-                        status: state.practice.affiliations.center === "active" ? active : pending,
+                        status: affiliationAt(state.practice, "center") === "active" ? active : pending,
                       },
                     ]),
                 ...(staffOrganizationId === "community" ? roster : []).map((person) => ({
@@ -1777,29 +2053,47 @@ export function AdminExperience({
                 </Link>
               }
               actions={
-                <Inline>
-                  {archived ? (
-                    <Button
-                      variant="outline"
-                      disabled={owner.status !== "active"}
-                      onClick={() => update({ ...state, institutions: setSiteStatus(registry, recordId, "active") })}
-                    >
-                      Reopen site
+                authority.manages(owner.id) && (
+                  <Inline>
+                    {archived ? (
+                      <Button
+                        variant="outline"
+                        disabled={owner.status !== "active"}
+                        onClick={() => update({ ...state, institutions: setSiteStatus(registry, recordId, "active") })}
+                      >
+                        Reopen site
+                      </Button>
+                    ) : (
+                      <Button variant="outline" disabled={inUse} onClick={() => setArchiveSiteId(recordId)}>
+                        Archive site
+                      </Button>
+                    )}
+                    {!archived && siteEditable(recordId) && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          siteEditCheck.reset();
+                          setSiteEdit({ id: recordId, draft: { name: siteRecord.name, kind: siteRecord.kind } });
+                        }}
+                      >
+                        Edit site
+                      </Button>
+                    )}
+                    {!archived && (
+                      <Button variant="outline" onClick={() => openStaffInvite(recordId)}>
+                        Invite staff
+                      </Button>
+                    )}
+                    {!archived && (
+                      <Button asChild variant="outline">
+                        <Link href={"#" + siteLaunchPath(recordId, owner.id)}>Launch Studio</Link>
+                      </Button>
+                    )}
+                    <Button asChild variant="outline">
+                      <Link href={"#" + routes.siteAgreements.path}>Faculty agreements</Link>
                     </Button>
-                  ) : (
-                    <Button variant="outline" disabled={inUse} onClick={() => setArchiveSiteId(recordId)}>
-                      Archive site
-                    </Button>
-                  )}
-                  {!archived && (
-                    <Button variant="outline" onClick={() => openStaffInvite(recordId)}>
-                      Invite staff
-                    </Button>
-                  )}
-                  <Button asChild variant="outline">
-                    <Link href={"#" + routes.siteAgreements.path}>Faculty agreements</Link>
-                  </Button>
-                </Inline>
+                  </Inline>
+                )
               }
             />
             {institutionDialogs}
@@ -1960,7 +2254,7 @@ export function AdminExperience({
                       href: "#" + personRecordPath(person.id),
                       openAllowed: true,
                     })),
-                  ...(state.practice.affiliations.center === "active"
+                  ...(affiliationAt(state.practice, "center") === "active"
                     ? [
                         {
                           id: "independent-educator",
@@ -1987,7 +2281,25 @@ export function AdminExperience({
         />
       );
     case "programs": {
-      const planned = state.programPlans.find((item) => item.id === selectedProgram);
+      // Programs belong to organizations; each actor sees only Programs it administers.
+      const visiblePlans = state.programPlans.filter((item) => authority.manages(item.organizationId));
+      const showPilot = authority.manages("community");
+      const planned =
+        visiblePlans.find((item) => item.id === selectedProgram) ?? (showPilot ? undefined : visiblePlans[0]);
+      if (!showPilot && !planned)
+        return (
+          <PageFrame width="dashboard">
+            <PageHeader
+              title="Programs"
+              actions={
+                registry.organizations.some((row) => authority.manages(row.id)) && (
+                  <Button onClick={() => go("/programs/create")}>Create program</Button>
+                )
+              }
+            />
+            <Notice>No Programs yet in the organizations you administer.</Notice>
+          </PageFrame>
+        );
       const requestedClassId = new URLSearchParams(recordPath?.split("?")[1]).get("class");
       const classRecord =
         planned?.classRecords.find((item) => item.id === requestedClassId) ?? planned?.classRecords[0];
@@ -1998,8 +2310,8 @@ export function AdminExperience({
         <>
           <ProgramAdministrationPage
             programs={[
-              { id: "digital", name: program },
-              ...state.programPlans.map((item) => ({ id: item.id, name: item.title })),
+              ...(showPilot ? [{ id: "digital", name: program }] : []),
+              ...visiblePlans.map((item) => ({ id: item.id, name: item.title })),
             ]}
             selectedProgramId={planned?.id ?? "digital"}
             onProgramChange={(programId) => go(routes.programs.path + "?program=" + programId)}
@@ -2020,6 +2332,13 @@ export function AdminExperience({
                               : "Published · registration closed"
                             : "Configured · registration closed"
                           : "Planning · not configured",
+                      },
+                      {
+                        label: "Organization",
+                        value:
+                          planned.organizationId === "community"
+                            ? organization
+                            : (findOrganization(registry, planned.organizationId)?.name ?? "Unknown organization"),
                       },
                       { label: "Experience", value: programProfiles[planned.profile].label },
                       { label: "Admission", value: planned.admission },
@@ -2231,16 +2550,12 @@ export function AdminExperience({
                     {classRecord?.published && planned.admission === "Direct registration" && (
                       <Button
                         variant="outline"
-                        disabled={
-                          !classRecord.registrationOpen ||
-                          classFull ||
-                          registrableLearners(state, planned.organizationId, classRecord.id).length === 0
-                        }
+                        disabled={!classRecord.registrationOpen}
                         onClick={() => {
                           assistCheck.reset();
                           setAssist({
                             classId: classRecord.id,
-                            learnerId: state.learnerAccounts[0]?.id ?? "",
+                            learnerId: organizationLearners(state, planned.organizationId)[0]?.id ?? "",
                             draft: { firstName: "", lastName: "", email: "" },
                             message: "",
                           });
@@ -2277,8 +2592,9 @@ export function AdminExperience({
                       variant="outline"
                       onClick={() =>
                         go(
-                          curriculumPath(classRecord?.courseId ?? "digital") +
-                            (planned.organizationId !== "community" ? "?organization=" + planned.organizationId : ""),
+                          classRecord
+                            ? curriculumPath(classRecord.courseId)
+                            : curriculumLibraryPath(planned.organizationId),
                         )
                       }
                     >
@@ -2384,7 +2700,7 @@ export function AdminExperience({
                       id: "network-local",
                       name: "Local Congregation deployment",
                       offering: versionLabel(distribution.localVersion),
-                      operation: "Local Congregation",
+                      operation: networkLocationRecord.site,
                       classes: distribution.classVersion === null ? "0" : "1",
                       status: networkReady ? active : { label: "Preparation required", tone: "attention" as const },
                       openAllowed: true,
@@ -2399,7 +2715,7 @@ export function AdminExperience({
                 status: active,
                 openAllowed: true,
               },
-              ...configuredPrograms.map(({ planned, classRecord, courseTitle }) => ({
+              ...configuredPrograms.map(({ classRecord, courseTitle }) => ({
                 id: classRecord.id,
                 name: classRecord.title + " deployment",
                 offering: courseTitle + " · Version " + classRecord.curriculumVersion,
@@ -2451,11 +2767,11 @@ export function AdminExperience({
                   { label: "Class curriculum pin", value: versionLabel(distribution.classVersion) },
                   {
                     label: "Delivery site",
-                    value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed",
+                    value: distribution.siteReady ? networkLocationRecord.site + " · Confirmed" : "Not confirmed",
                   },
                   {
                     label: "Facilitator",
-                    value: distribution.facilitatorId === "jordan" ? "Jordan Williams" : "Not assigned",
+                    value: facilitatorName(distribution.facilitatorId),
                   },
                 ],
                 classes: {
@@ -2467,7 +2783,7 @@ export function AdminExperience({
             overviewContent={
               <Panel
                 title="Local Class evidence"
-                description="One fictional facilitated session and one assessment for the represented local learner."
+                description="Each registered learner has an independent facilitated-session attendance and assessment record."
               >
                 <Stack>
                   {operationFeedback &&
@@ -2477,19 +2793,58 @@ export function AdminExperience({
                     )}
                   {!networkReady && (
                     <Notice>
-                      Pin the local curriculum, confirm the delivery site and assign Jordan Williams before opening
-                      registration or recording evidence.
+                      Pin the local curriculum, confirm the delivery site and assign an active facilitator before
+                      opening registration or recording evidence.
                     </Notice>
                   )}
                   {networkReady && !distribution.registrationOpen && !networkRegistered && (
-                    <Notice>Open registration before registering Alex Morgan or recording Class evidence.</Notice>
+                    <Notice>Open registration before registering learners or recording Class evidence.</Notice>
                   )}
                   {networkReady && distribution.registrationOpen && !networkRegistered && (
-                    <Notice>Register Alex Morgan before recording Class evidence.</Notice>
+                    <Notice>Register a learner before recording Class evidence.</Notice>
                   )}
                   {networkReady && !distribution.registrationOpen && networkRegistered && (
-                    <Notice>Registration is closed. Alex Morgan retains Class access and existing evidence.</Notice>
+                    <Notice>Registration is closed. Existing learners retain Class access and evidence.</Notice>
                   )}
+                  <Grid columns={2}>
+                    <Field label="Delivery site" description="Active sites belonging to the local organization.">
+                      <Select
+                        value={networkSiteChoice}
+                        onChange={(event) => {
+                          setNetworkSiteChoice(event.target.value);
+                          setNetworkFacilitatorChoice("jordan");
+                        }}
+                      >
+                        {networkSites.map((site) => (
+                          <option key={site.id} value={site.id}>
+                            {site.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="Class capacity" description="Confirmed seats for this local Class.">
+                      <Input
+                        type="number"
+                        min={1}
+                        max={10000}
+                        step={1}
+                        value={networkCapacityChoice}
+                        onChange={(event) => setNetworkCapacityChoice(event.target.value)}
+                      />
+                    </Field>
+                  </Grid>
+                  <Field label="Facilitator" description="Active instructional staff at the selected delivery site.">
+                    <Select
+                      value={networkFacilitatorChoice}
+                      onChange={(event) => setNetworkFacilitatorChoice(event.target.value)}
+                    >
+                      {networkSiteFacilitators.map((person) => (
+                        <option key={person.id} value={person.id}>
+                          {person.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
                   {/* One row per registered learner; before registration, Alex Morgan's controls stay held. */}
                   {(evidenceContext.roster.length
                     ? evidenceContext.roster
@@ -2561,7 +2916,7 @@ export function AdminExperience({
                         assistCheck.reset();
                         setAssist({
                           classId: distributedClassId,
-                          learnerId: state.learnerAccounts[0]?.id ?? "",
+                          learnerId: organizationLearners(state, "local-congregation")[0]?.id ?? "",
                           draft: { firstName: "", lastName: "", email: "" },
                           message: "",
                         });
@@ -2596,18 +2951,28 @@ export function AdminExperience({
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={!distributionAvailable(networkOps.assignFacilitator, undefined)}
+                  disabled={
+                    !distributionAvailable(networkOps.assignFacilitator, { facilitatorId: networkFacilitatorChoice })
+                  }
                   onClick={() =>
-                    runDistribution(networkOps.assignFacilitator, undefined, "Jordan Williams assigned as facilitator.")
+                    runDistribution(
+                      networkOps.assignFacilitator,
+                      { facilitatorId: networkFacilitatorChoice },
+                      facilitatorName(networkFacilitatorChoice) + " assigned as facilitator.",
+                    )
                   }
                 >
-                  Assign Jordan Williams as facilitator
+                  Assign facilitator
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={!distributionAvailable(networkOps.confirmSiteReadiness, undefined)}
+                  disabled={!distributionAvailable(networkOps.confirmSiteReadiness, networkSiteInput)}
                   onClick={() =>
-                    runDistribution(networkOps.confirmSiteReadiness, undefined, "Local delivery site confirmed.")
+                    runDistribution(
+                      networkOps.confirmSiteReadiness,
+                      networkSiteInput,
+                      "Local delivery site and capacity confirmed.",
+                    )
                   }
                 >
                   Confirm local delivery readiness
@@ -2722,7 +3087,7 @@ export function AdminExperience({
                   delivery: "In person",
                   sessions: "4",
                   capacity: Number(item.registered) + " / " + item.capacity,
-                  deployment: practiceSiteName(item.site, site),
+                  deployment: siteLabel(state, item.site),
                 })),
             ]),
           }}
@@ -2752,70 +3117,114 @@ export function AdminExperience({
     case "classRecord": {
       if (recordId === "network-local") {
         const version = state.curriculum.versions.find((v) => v.id === distribution.classVersion);
+        const networkRoster = classRoster(state, "network-local");
         return (
-          <ClassAdministrationPage
-            {...tabProps}
-            state={{
-              kind: "ready",
-              record: {
-                name: networkClass.name,
-                status: networkClass.status,
-                facts: [
-                  { label: "Site", value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed" },
-                  {
-                    label: "Facilitator",
-                    value: distribution.facilitatorId === "jordan" ? "Jordan Williams" : "Not assigned",
+          <>
+            <ClassAdministrationPage
+              {...tabProps}
+              state={{
+                kind: "ready",
+                record: {
+                  name: networkClass.name,
+                  status: networkClass.status,
+                  facts: [
+                    {
+                      label: "Site",
+                      value: distribution.siteReady ? networkLocationRecord.site + " · Confirmed" : "Not confirmed",
+                    },
+                    {
+                      label: "Facilitator",
+                      value: facilitatorName(distribution.facilitatorId),
+                    },
+                    { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
+                    { label: "Capacity", value: String(distribution.capacity ?? "Not set") },
+                  ],
+                  summary: [
+                    { id: "enrolled", label: "Enrolled", value: String(networkRoster.length) },
+                    {
+                      id: "completed",
+                      label: "Completions confirmed",
+                      value: String(distributedEvidence(state).completions),
+                    },
+                  ],
+                  roster: {
+                    rows: networkRoster.map((learner) => ({
+                      id: learner.id,
+                      name: learner.name,
+                      mode: "Noncredit",
+                      status: offeringCompletion(state, "network-local", learner.id).confirmed
+                        ? { label: "Completion confirmed", tone: "success" as const }
+                        : enrolled,
+                    })),
+                    rowActions: [
+                      {
+                        id: "review-completion",
+                        label: (row) => "Review completion for " + row.name,
+                        allowed: () => networkReady,
+                        onClick: (row) =>
+                          go(
+                            "/completion/network-local" +
+                              (row.id === "dashboard" ? "" : "?learner=" + encodeURIComponent(row.id)),
+                          ),
+                      },
+                    ],
                   },
-                  { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
-                  { label: "Capacity", value: "24" },
-                ],
-                summary: [
-                  {
-                    id: "enrolled",
-                    label: "Enrolled",
-                    value: String(Number(Object.hasOwn(state.ecosystem, "network-local"))),
+                  curriculum: {
+                    rows: (version?.items ?? []).map((item) => ({
+                      id: item.id,
+                      name: item.title,
+                      version: versionLabel(distribution.classVersion),
+                      adoption: "Pinned",
+                    })),
                   },
-                ],
-                roster: {
-                  rows: Object.hasOwn(state.ecosystem, "network-local")
-                    ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }]
-                    : [],
                 },
-                curriculum: {
-                  rows: (version?.items ?? []).map((item) => ({
-                    id: item.id,
-                    name: item.title,
-                    version: versionLabel(distribution.classVersion),
-                    adoption: "Pinned",
-                  })),
-                },
-              },
-            }}
-            breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
-            actions={
-              version && networkReady ? (
-                <Button onClick={() => go("/completion/network-local")}>Review local completion</Button>
-              ) : (
-                <Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>
-              )
-            }
-            overviewContent={
-              <Panel title="Related operations">
-                <Stack>
-                  <Link href="#/deployments/network-local">Open deployment</Link>
-                  {version && (distribution.registrationOpen || networkRegistered) && (
-                    <Link href="#/register/network-local">View registration</Link>
+              }}
+              breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
+              actions={
+                <Inline>
+                  <Button
+                    disabled={!distribution.registrationOpen || networkRoster.length >= (distribution.capacity ?? 24)}
+                    onClick={() => {
+                      assistCheck.reset();
+                      setAssist({
+                        classId: distributedClassId,
+                        learnerId: organizationLearners(state, "local-congregation")[0]?.id ?? "",
+                        draft: { firstName: "", lastName: "", email: "" },
+                        message: "",
+                      });
+                    }}
+                  >
+                    Register a learner
+                  </Button>
+                  <Button variant="outline" onClick={() => go("/deployments/network-local")}>
+                    Open deployment
+                  </Button>
+                  {version && networkReady && (
+                    <Button variant="outline" onClick={() => go("/completion/network-local")}>
+                      Review local completion
+                    </Button>
                   )}
-                  {!networkReady && (
-                    <Notice>Registration can open after the delivery site and facilitator are confirmed.</Notice>
-                  )}
-                  {networkReady && !distribution.registrationOpen && !networkRegistered && (
-                    <Notice>Registration is closed. Open it from the deployment.</Notice>
-                  )}
-                </Stack>
-              </Panel>
-            }
-          />
+                </Inline>
+              }
+              overviewContent={
+                <Panel title="Related operations">
+                  <Stack>
+                    <Link href="#/deployments/network-local">Open deployment</Link>
+                    {version && (distribution.registrationOpen || networkRegistered) && (
+                      <Link href="#/register/network-local">View registration</Link>
+                    )}
+                    {!networkReady && (
+                      <Notice>Registration can open after the delivery site and facilitator are confirmed.</Notice>
+                    )}
+                    {networkReady && !distribution.registrationOpen && !networkRegistered && (
+                      <Notice>Registration is closed. Open it from the deployment.</Notice>
+                    )}
+                  </Stack>
+                </Panel>
+              }
+            />
+            {assistDialog}
+          </>
         );
       }
       const offering = centerOfferings.find((item) => item.id === recordId);
@@ -2946,9 +3355,6 @@ export function AdminExperience({
             breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
             actions={
               <Inline>
-                <Button variant="outline" onClick={to("enrollment")}>
-                  Manage enrollment
-                </Button>
                 <Button
                   disabled={
                     projection.available === 0 ||
@@ -2960,6 +3366,9 @@ export function AdminExperience({
                   }}
                 >
                   Register learner
+                </Button>
+                <Button variant="outline" onClick={to("enrollment")}>
+                  Manage enrollment
                 </Button>
               </Inline>
             }

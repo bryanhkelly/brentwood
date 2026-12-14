@@ -11,7 +11,9 @@
       "title": "Reconcile page inventory and Storybook organization",
       "dependsOn": [],
       "spec": "work/PAGE-INVENTORY.md",
-      "intake": "intake/page-inventory/README.md"
+      "intake": "intake/page-inventory/README.md",
+      "note": "Catalog at audited main: 69 pages, 196 legacy routes; 18 reference-journey-implemented; all 69 not-verified. Reconcile actual source and mappings; not accepted.",
+      "evidence": "log/2026-12/2026-12-14-reference-operational-cleanup.md"
     },
     {
       "id": "COMPONENT-CLOSURE",
@@ -20,7 +22,9 @@
       "title": "Coordinate V1 consolidation and independent acceptance",
       "dependsOn": [],
       "spec": "work/COMPONENT-CLOSURE.md",
-      "intake": "intake/component-closure/README.md"
+      "intake": "intake/component-closure/README.md",
+      "note": "Corrective implementation present; independent exact-revision review, unresolved routed findings and package budgets remain.",
+      "evidence": "log/2026-12/2026-12-12-final-foundation-closure.md"
     },
     {
       "id": "CARD-CLOSURE",
@@ -29,7 +33,9 @@
       "title": "Cards and collection arrangements",
       "dependsOn": ["FOUNDATIONS", "ACTIONS"],
       "spec": "work/CARD-CLOSURE.md",
-      "intake": "intake/card-closure/README.md"
+      "intake": "intake/card-closure/README.md",
+      "note": "Candidate implementation present; independent review and integration acceptance remain.",
+      "evidence": "log/2026-12/2026-12-09-card-closure-implementation.md"
     },
     {
       "id": "PHYSICAL-LAYOUT",
@@ -38,7 +44,9 @@
       "dependsOn": ["FOUNDATIONS"],
       "spec": "work/PHYSICAL-LAYOUT.md",
       "intake": "intake/physical-layout/README.md",
-      "owner": "integration owner"
+      "owner": "integration owner",
+      "note": "Rendered candidate evidence; exact integrated review remains.",
+      "evidence": "log/2026-12/2026-12-10-physical-layout-rendered-review.md"
     },
     {
       "id": "HEADERS",
@@ -46,7 +54,9 @@
       "title": "Page and entity/profile headers",
       "dependsOn": ["FOUNDATIONS", "ACTIONS", "PHYSICAL-LAYOUT"],
       "spec": "work/HEADERS.md",
-      "intake": "intake/headers/README.md"
+      "intake": "intake/headers/README.md",
+      "note": "Canonical RecordHeader candidate and 18 entity-page browser journey documented; mobile product-bar issue and independent/owner review remain. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-entity-header-audit.md"
     },
     {
       "id": "PAGE-TEMPLATES",
@@ -55,7 +65,9 @@
       "title": "Functional page patterns and sections",
       "dependsOn": ["PAGE-INVENTORY", "PHYSICAL-LAYOUT", "HEADERS", "CARD-CLOSURE"],
       "spec": "work/PAGE-TEMPLATES.md",
-      "intake": "intake/page-templates/README.md"
+      "intake": "intake/page-templates/README.md",
+      "note": "Candidate implementation and migrations recorded; independent review remains.",
+      "evidence": "log/2026-12/2026-12-11-page-templates.md"
     },
     {
       "id": "LISTS-TABLES",
@@ -64,7 +76,9 @@
       "dependsOn": ["FOUNDATIONS", "ACTIONS"],
       "spec": "work/LISTS-TABLES.md",
       "intake": "intake/lists-tables/README.md",
-      "owner": "integration owner"
+      "owner": "integration owner",
+      "note": "Candidate implementation and migration evidence recorded; review remains.",
+      "evidence": "log/2026-12/2026-12-11-lists-tables.md"
     },
     {
       "id": "ACTIONS",
@@ -73,7 +87,9 @@
       "dependsOn": ["FOUNDATIONS"],
       "spec": "work/ACTIONS.md",
       "intake": "intake/actions/README.md",
-      "owner": "integration owner"
+      "owner": "integration owner",
+      "note": "Corrective action semantics integrated; whole-library/Core/Patterns/Domain budgets still fail. Reference performance deferral does not waive release budgets.",
+      "evidence": "log/2026-12/2026-12-12-final-foundation-closure.md"
     },
     {
       "id": "FORMS",
@@ -81,7 +97,9 @@
       "title": "Forms, fields and validation",
       "dependsOn": ["FOUNDATIONS", "ACTIONS"],
       "spec": "work/FORMS.md",
-      "intake": "intake/forms/README.md"
+      "intake": "intake/forms/README.md",
+      "note": "Canonical form candidate and consumer migration documented; four shrink-only gaps and independent review remain. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-forms.md"
     },
     {
       "id": "FOUNDATIONS",
@@ -91,7 +109,8 @@
       "dependsOn": [],
       "spec": "work/FOUNDATIONS.md",
       "intake": "intake/foundations/README.md",
-      "note": "Implementation complete per owner (2026-12-10 ACTIONS handoff log). Only independent exact-revision review and integration-owner acceptance remain."
+      "note": "Implementation candidate and corrective evidence present; independent review, visual approval of changes and exact-revision technical clearance remain.",
+      "evidence": "log/2026-12/2026-12-12-final-foundation-closure.md"
     },
     {
       "id": "NAVIGATION",
@@ -99,7 +118,9 @@
       "title": "Navigation and contextual navigation",
       "dependsOn": ["ACTIONS", "PHYSICAL-LAYOUT"],
       "spec": "work/NAVIGATION.md",
-      "intake": "intake/navigation/README.md"
+      "intake": "intake/navigation/README.md",
+      "note": "Stronger audit exposes 38 routed NAVIGATION findings at the recorded revision; owner must reconcile current findings. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-12-final-foundation-closure.md"
     },
     {
       "id": "OVERLAYS",
@@ -109,7 +130,8 @@
       "spec": "work/OVERLAYS.md",
       "intake": "intake/overlays/README.md",
       "owner": "overlay architecture",
-      "note": "Implementation candidate; independent exact-revision review and integration-owner acceptance remain."
+      "note": "Implementation candidate; independent exact-revision review remains.",
+      "evidence": "log/2026-12/2026-12-11-overlays.md"
     },
     {
       "id": "SEARCH-FILTERS",
@@ -117,7 +139,9 @@
       "title": "Search, filtering and saved views",
       "dependsOn": ["LISTS-TABLES", "FORMS", "OVERLAYS"],
       "spec": "work/SEARCH-FILTERS.md",
-      "intake": "intake/search-filters/README.md"
+      "intake": "intake/search-filters/README.md",
+      "note": "Discovery consumes shared filters; standalone SEARCH-FILTERS closure not established. Review current implementation before dispatch. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-discovery.md"
     },
     {
       "id": "STATUS",
@@ -125,7 +149,9 @@
       "title": "Status, progress and recognition",
       "dependsOn": ["FOUNDATIONS"],
       "spec": "work/STATUS.md",
-      "intake": "intake/status/README.md"
+      "intake": "intake/status/README.md",
+      "note": "Recorded corrective slice has 0 routed and 8 legitimate findings; three component-anatomy dispositions need independent review. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-12-final-foundation-closure.md"
     },
     {
       "id": "ASYNC-STATES",
@@ -133,7 +159,9 @@
       "title": "Empty, loading and error states",
       "dependsOn": ["STATUS", "ACTIONS"],
       "spec": "work/ASYNC-STATES.md",
-      "intake": "intake/async-states/README.md"
+      "intake": "intake/async-states/README.md",
+      "note": "Canonical QueryViewState candidate and consumer migration recorded; independent review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-async-states.md"
     },
     {
       "id": "MEDIA",
@@ -141,7 +169,9 @@
       "title": "Media, artwork and content",
       "dependsOn": ["FOUNDATIONS"],
       "spec": "work/MEDIA.md",
-      "intake": "intake/media/README.md"
+      "intake": "intake/media/README.md",
+      "note": "Canonical image and timed playback candidate recorded; exact integrated review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-media-architecture.md"
     },
     {
       "id": "COMMUNICATIONS",
@@ -149,7 +179,9 @@
       "title": "Messaging, composition and discussions",
       "dependsOn": ["MEDIA", "OVERLAYS", "PHYSICAL-LAYOUT", "FORMS", "LISTS-TABLES"],
       "spec": "work/COMMUNICATIONS.md",
-      "intake": "intake/communications/README.md"
+      "intake": "intake/communications/README.md",
+      "note": "Canonical rich composition candidate recorded; owner visual approval and independent acceptance remain. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-communications-rich-composition.md"
     },
     {
       "id": "DISCOVERY",
@@ -157,7 +189,9 @@
       "title": "Discovery and editorial experiences",
       "dependsOn": ["CARD-CLOSURE", "PAGE-TEMPLATES", "SEARCH-FILTERS", "MEDIA"],
       "spec": "work/DISCOVERY.md",
-      "intake": "intake/discovery/README.md"
+      "intake": "intake/discovery/README.md",
+      "note": "Canonical DiscoveryCollection and EditorialFeature candidate; corrective routed audit recorded on December 12; review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-discovery.md"
     },
     {
       "id": "QUESTIONNAIRE",
@@ -165,7 +199,9 @@
       "title": "Questionnaires, surveys and assessments",
       "dependsOn": ["FORMS", "PAGE-TEMPLATES"],
       "spec": "work/QUESTIONNAIRE.md",
-      "intake": "intake/questionnaire/README.md"
+      "intake": "intake/questionnaire/README.md",
+      "note": "Canonical response, delivery, authoring and timed checkpoint candidate; review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-questionnaire.md"
     },
     {
       "id": "CALENDAR",
@@ -174,7 +210,9 @@
       "dependsOn": ["PHYSICAL-LAYOUT", "HEADERS", "ACTIONS"],
       "spec": "work/CALENDAR.md",
       "intake": "intake/calendar/README.md",
-      "pullRequests": [44]
+      "pullRequests": [44],
+      "note": "PR 44 implementation recovered at f7812a2b; agenda candidate and removal ledger recorded; review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-calendar-agenda-consolidation.md"
     },
     {
       "id": "INTELLIGENCE",
@@ -183,7 +221,9 @@
       "dependsOn": ["CARD-CLOSURE", "HEADERS", "PAGE-TEMPLATES"],
       "spec": "work/INTELLIGENCE.md",
       "intake": "intake/intelligence/README.md",
-      "pullRequests": [41]
+      "pullRequests": [41],
+      "note": "Analytics implementation and historic owner acceptance exist; subsequent exact-revision technical and dark chart review remain. Confirm PR 41 disposition and current owner. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-07-intelligence-acceptance.md"
     },
     {
       "id": "COPY",
@@ -191,7 +231,9 @@
       "title": "Copy, terminology and information architecture",
       "dependsOn": ["HEADERS"],
       "spec": "work/COPY.md",
-      "intake": "intake/copy/README.md"
+      "intake": "intake/copy/README.md",
+      "note": "Header terminology corrective work exists; standalone COPY closure not established. Review current consumers before dispatch. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "evidence": "log/2026-12/2026-12-11-entity-header-audit.md"
     },
     {
       "id": "ENFORCEMENT",
@@ -200,7 +242,9 @@
       "dependsOn": [],
       "spec": "work/ENFORCEMENT.md",
       "intake": "intake/enforcement/README.md",
-      "owner": "integration owner"
+      "owner": "integration owner",
+      "note": "AST audit and enforcement corrections recorded; remaining findings not independently accepted.",
+      "evidence": "log/2026-12/2026-12-12-final-foundation-closure.md"
     },
     {
       "id": "REFERENCE-ACCEPTANCE",
@@ -232,7 +276,9 @@
         "ENFORCEMENT"
       ],
       "spec": "work/REFERENCE-ACCEPTANCE.md",
-      "intake": "intake/reference-acceptance/README.md"
+      "intake": "intake/reference-acceptance/README.md",
+      "note": "Operational browser-local journeys in progress. 18/196 legacy routes reference-journey-implemented; 69/69 pages not-verified. SHCU V2 is proposed, not dispatched; incorporate only upon owner dispatch, within this assignment.",
+      "evidence": "log/2026-12/2026-12-14-reference-operational-cleanup.md"
     }
   ],
   "deferred": [

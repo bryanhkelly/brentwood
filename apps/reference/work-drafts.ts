@@ -3,9 +3,10 @@ export type WorkDraft = Record<string, string>;
 export type WorkDrafts = Record<string, WorkDraft>;
 
 const keyPattern =
-  /^(?:siteHome:conversation:(?:overview|community|website|programs|people|spaces|outreach|enrollment|scheduling|opening)|siteHome:program-create:[a-z][a-z0-9-]*|siteHome:campaign-setup:community|siteHome:school-year-setup:community|siteHome:program-setup:(?:community|program-[1-9]\d*)(?::(?:(?:program|class)-[1-9]\d*|primary))?|practice:class-setup:proposal|registrar:enrollment-policy:community|(?:dashboard|family):registration:demo-(?:after-school|secondary|ministry)|siteHome:faculty-invite:(?:center|east-bay)|practice:faculty-onboarding:(?:center|east-bay)|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
+  /^(?:siteHome:conversation:(?:overview|community|website|programs|people|spaces|outreach|enrollment|scheduling|opening)(?::(?:east-bay|site-[1-9]\d*))?|siteHome:program-create:[a-z][a-z0-9-]*|siteHome:campaign-setup:community|siteHome:school-year-setup:community|siteHome:program-setup:(?:community|program-[1-9]\d*)(?::(?:(?:program|class)-[1-9]\d*|primary))?|practice:class-setup:proposal|registrar:enrollment-policy:community|(?:dashboard|family):registration:demo-(?:after-school|secondary|ministry)|(?:siteHome:faculty-invite|practice:faculty-onboarding):(?:center|east-bay|site-[1-9]\d*)|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
 const fieldsAllowed = new Set([
   "title",
+  "organizationId",
   "instructions",
   "conversation",
   "dueDate",

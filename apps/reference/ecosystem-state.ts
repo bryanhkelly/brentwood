@@ -271,8 +271,12 @@ export type NetworkDistribution = {
   regionalVersion: number | null;
   localVersion: number | null;
   classVersion: number | null;
+  /** Actual registry site and Class-specific capacity confirmed for local delivery. */
+  siteId: string | null;
+  capacity: number | null;
   siteReady: boolean;
-  facilitatorId: "jordan" | null;
+  /** Seeded instructor or an eligible staff record id. */
+  facilitatorId: string | null;
   registrationOpen: boolean;
 };
 
@@ -291,12 +295,21 @@ export const initialNetworkDistribution: NetworkDistribution = {
   regionalVersion: null,
   localVersion: null,
   classVersion: null,
+  siteId: null,
+  capacity: null,
   siteReady: false,
   facilitatorId: null,
   registrationOpen: false,
 };
 
-export function restoreNetworkDistribution(raw: unknown, versions: readonly number[]): NetworkDistribution {
+export function restoreNetworkDistribution(
+  raw: unknown,
+  versions: readonly number[],
+  facilitatorIds: readonly string[] = ["jordan"],
+  activeFacilitatorIds: readonly string[] = facilitatorIds,
+  siteIds: readonly string[] = [],
+  activeSiteIds: readonly string[] = siteIds,
+): NetworkDistribution {
   if (!raw || typeof raw !== "object") return initialNetworkDistribution;
   const value = raw as Partial<NetworkDistribution>;
   const valid = (id: unknown): id is number => typeof id === "number" && versions.includes(id);
@@ -309,25 +322,67 @@ export function restoreNetworkDistribution(raw: unknown, versions: readonly numb
     localVersion !== null && valid(value.classVersion) && value.classVersion <= localVersion
       ? value.classVersion
       : null;
-  const siteReady = classVersion !== null && value.siteReady === true;
-  const facilitatorId = classVersion !== null && value.facilitatorId === "jordan" ? "jordan" : null;
+  // Older saves had no site identity. Migrate only when the registry establishes one unambiguous local site.
+  const requestedSite = typeof value.siteId === "string" ? value.siteId : null;
+  const legacySite =
+    classVersion !== null && value.siteReady === true && !requestedSite && !siteIds.length ? "legacy-local" : null;
+  const siteId =
+    classVersion !== null &&
+    (legacySite ||
+      (requestedSite
+        ? !siteIds.length || siteIds.includes(requestedSite)
+        : value.siteReady === true && siteIds.length === 1))
+      ? (legacySite ?? requestedSite ?? siteIds[0]!)
+      : null;
+  const capacity =
+    classVersion !== null &&
+    ((Number.isSafeInteger(value.capacity) && Number(value.capacity) > 0 && Number(value.capacity) <= 10000) ||
+      (value.capacity === undefined && value.siteReady === true && siteId !== null))
+      ? value.capacity === undefined
+        ? 24
+        : Number(value.capacity)
+      : null;
+  const siteReady = classVersion !== null && value.siteReady === true && siteId !== null && capacity !== null;
+  const facilitatorId =
+    classVersion !== null && typeof value.facilitatorId === "string" && facilitatorIds.includes(value.facilitatorId)
+      ? value.facilitatorId
+      : null;
   return {
     regionalVersion,
     localVersion,
     classVersion,
+    siteId: siteReady ? siteId : null,
+    capacity: siteReady ? capacity : null,
     siteReady,
     facilitatorId,
-    registrationOpen: siteReady && facilitatorId === "jordan" && value.registrationOpen === true,
+    registrationOpen:
+      siteReady &&
+      facilitatorId !== null &&
+      activeFacilitatorIds.includes(facilitatorId) &&
+      (!activeSiteIds.length || activeSiteIds.includes(siteId!)) &&
+      value.registrationOpen === true,
   };
 }
 
-export function networkDeliveryReady(distribution: NetworkDistribution) {
-  return distribution.classVersion !== null && distribution.siteReady && distribution.facilitatorId === "jordan";
+export function networkDeliveryReady(distribution: NetworkDistribution, facilitators?: readonly { id: string }[]) {
+  return (
+    distribution.classVersion !== null &&
+    distribution.siteReady &&
+    distribution.siteId !== null &&
+    distribution.capacity !== null &&
+    distribution.facilitatorId !== null &&
+    (!facilitators || facilitators.some((person) => person.id === distribution.facilitatorId))
+  );
 }
 
 export function networkOffering(
   distribution: NetworkDistribution,
   versions: readonly { id: number; items: readonly { id: string; title: string; body: string }[] }[],
+  facilitators?: readonly { id: string }[],
+  location: { organization: string; site: string; timezone?: string } = {
+    organization: "Local Congregation",
+    site: "Local Congregation",
+  },
 ): DemoOffering | undefined {
   const version = versions.find((item) => item.id === distribution.classVersion);
   if (!version?.items.length) return undefined;
@@ -340,18 +395,19 @@ export function networkOffering(
   });
   return {
     id: "network-local",
-    title: "AI & Digital Skills · Local Congregation",
-    organization: "Local Congregation",
-    site: "Local Congregation",
+    title: "AI & Digital Skills · " + location.site,
+    organization: location.organization,
+    site: location.site,
     delivery: "Facilitated",
-    capacity: 24,
+    capacity: distribution.capacity ?? 24,
+    ...(location.timezone ? { timezone: location.timezone } : {}),
     admission: "direct",
     description: "Local delivery of the national curriculum pinned to version " + version.id + ".",
     lessons: entries.map((item) => item.title),
     lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
     curriculumVersion: version.id,
     national: true,
-    registrationOpen: networkDeliveryReady(distribution) && distribution.registrationOpen,
+    registrationOpen: networkDeliveryReady(distribution, facilitators) && distribution.registrationOpen,
   };
 }
 
@@ -452,8 +508,10 @@ export function ecosystemOfferings(
   distribution: NetworkDistribution,
   versions: Parameters<typeof networkOffering>[1],
   programs: readonly DemoOffering[] = [],
+  facilitators?: readonly { id: string }[],
+  location?: Parameters<typeof networkOffering>[3],
 ): readonly DemoOffering[] {
-  const local = networkOffering(distribution, versions);
+  const local = networkOffering(distribution, versions, facilitators, location);
   return [...demoOfferings, ...programs, ...(local ? [local] : [])];
 }
 

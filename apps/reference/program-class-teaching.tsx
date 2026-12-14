@@ -13,6 +13,7 @@ import {
   PageHeader,
   Stack,
   StaffClassWorkspacePage,
+  StatusTimeline,
 } from "@becomuna/brentwood";
 import {
   addClassSession,
@@ -28,6 +29,7 @@ import {
   classRoster,
   classSessions,
   completionEligible,
+  completionReopenError,
   instructionFor,
   programClass,
   recordClassAttendance,
@@ -97,6 +99,11 @@ export function ProgramClassTeaching({
   actorId: string;
 }) {
   const [tab, setTab] = useState("overview");
+  const [reopen, setReopen] = useState<{ learnerId: string; reason: string } | null>(null);
+  const reopenError = reopen ? completionReopenError(reopen.reason) : "";
+  const reopenCheck = useFormValidation(
+    reopenError ? [{ id: "completion-reopen-reason", label: "Reason", message: reopenError }] : [],
+  );
   const [sessionDraft, setSessionDraft] = useState<{ date: string; start: string; end: string } | null>(null);
   const [assessmentDraft, setAssessmentDraft] = useState<{ title: string; maxPoints: string; passing: string } | null>(
     null,
@@ -159,6 +166,9 @@ export function ProgramClassTeaching({
   const blocked = scheduleChangeBlocked(state, classId);
   const assessmentBlocked = assessmentChangeBlocked(state, classId);
   const completed = roster.filter((learner) => instruction.completions[learner.id]).length;
+  const siteTimezone =
+    state.institutions.sites.find((row) => row.id === (record.deployment.site ?? "center"))?.timezone ?? "UTC";
+  const learnerName = (id: string) => roster.find((learner) => learner.id === id)?.name ?? "A former learner";
   return (
     <>
       <StaffClassWorkspacePage
@@ -206,13 +216,17 @@ export function ProgramClassTeaching({
                   label: "Confirm completion",
                   allowed: (row: { id: string }) =>
                     !instruction.completions[row.id] && completionEligible(state, classId, row.id),
-                  onClick: (row: { id: string }) => update(setClassCompletion(state, classId, row.id, true, actorId)),
+                  onClick: (row: { id: string }) =>
+                    update(setClassCompletion(state, classId, row.id, true, actorId, { at: new Date().toISOString() })),
                 },
                 {
                   id: "reopen",
                   label: "Reopen completion",
                   allowed: (row: { id: string }) => Boolean(instruction.completions[row.id]),
-                  onClick: (row: { id: string }) => update(setClassCompletion(state, classId, row.id, false, actorId)),
+                  onClick: (row: { id: string }) => {
+                    reopenCheck.reset();
+                    setReopen({ learnerId: row.id, reason: "" });
+                  },
                 },
               ],
             },
@@ -253,6 +267,32 @@ export function ProgramClassTeaching({
         }}
         selectedTab={tab}
         onTabChange={setTab}
+        additionalTabs={[
+          {
+            id: "completion-history",
+            label: "Completion history",
+            content: (
+              <DashboardPanel title="Completion history">
+                <StatusTimeline
+                  label="Completion history"
+                  emptyMessage="No completion decisions yet."
+                  timeZone={siteTimezone}
+                  entries={[...(instruction.completionHistory ?? [])].reverse().map((event, index) => ({
+                    id: "completion-event-" + index,
+                    title: learnerName(event.learnerId),
+                    occurredAt: event.at,
+                    description:
+                      (event.action === "reopened" ? "Certificate revoked: " + event.reason : "Certificate issued") +
+                      " · " +
+                      facultyName(state, event.actorId),
+                    status: event.action === "confirmed" ? "Completion confirmed" : "Completion reopened",
+                    tone: event.action === "confirmed" ? ("success" as const) : ("attention" as const),
+                  }))}
+                />
+              </DashboardPanel>
+            ),
+          },
+        ]}
         gradebook={{
           notice: assessmentBlocked ? (
             <Notice tone="attention">{assessmentBlocked}</Notice>
@@ -336,6 +376,39 @@ export function ProgramClassTeaching({
           },
         }}
       />
+      <ActionDialog
+        open={reopen !== null}
+        destructive
+        title="Reopen completion"
+        description={
+          learnerName(reopen?.learnerId ?? "") +
+          "'s certificate will be revoked. The decision and its reason stay in the completion history, and completion can be confirmed again."
+        }
+        confirmLabel="Reopen completion"
+        onClose={() => setReopen(null)}
+        onConfirm={() => {
+          if (!reopen || !reopenCheck.check()) return;
+          update(
+            setClassCompletion(state, classId, reopen.learnerId, false, actorId, {
+              at: new Date().toISOString(),
+              reason: reopen.reason,
+            }),
+          );
+          setReopen(null);
+        }}
+      >
+        {reopen && (
+          <Field label="Reason" description="Required." error={reopenCheck.error("completion-reopen-reason")}>
+            <Input
+              id="completion-reopen-reason"
+              value={reopen.reason}
+              maxLength={500}
+              autoComplete="off"
+              onChange={(event) => setReopen({ ...reopen, reason: event.target.value })}
+            />
+          </Field>
+        )}
+      </ActionDialog>
       <ActionDialog
         open={assessmentDraft !== null}
         title="Set up assessment"

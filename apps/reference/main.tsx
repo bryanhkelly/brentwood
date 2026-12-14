@@ -1,3 +1,4 @@
+import { communityZoneName } from "./community-schedule";
 import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
 import { publicCommunitySearch, publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
@@ -18,13 +19,14 @@ import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teachin
 import { createLearnerAccount } from "./learner-account-state";
 import {
   attendanceCells,
-  learnerCompletion,
   classFull,
   classWaitlist,
+  acceptSeatOffer,
+  classSeatOffers,
+  declineSeatOffer,
   joinClassWaitlist,
   leaveClassWaitlist,
-  programClass,
-  promoteFromWaitlist,
+  offerWaitlistSeats,
 } from "./class-instruction-state";
 import {
   ReferenceEnvironmentNotice,
@@ -96,6 +98,7 @@ import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
 import { disconnectDevice } from "./classroom-evidence";
 import { assessmentTitle } from "./assessment-state";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
+import { findSite, institutionAuthority } from "./institution-state";
 import {
   accountSectionPath,
   assignmentPath,
@@ -106,9 +109,13 @@ import {
   enrollmentPath,
   learnerRecordPath,
   myLearningSectionPath,
+  curriculumLibraryPath,
   onboardingPaths,
+  organizationPath,
   resolveRoute,
   routes,
+  siteLaunchPath,
+  sitePath,
   staffClassPath,
 } from "./routes";
 import { ContextCalendar, HomeCalendar, projectCalendar } from "./calendar";
@@ -120,7 +127,7 @@ import {
   readAccountPreferences,
   type AccountValues,
 } from "./personal-account";
-import { practiceCurriculumVersion, practiceSiteName } from "./educator-state";
+import { practiceCurriculumVersion, affiliationAt } from "./educator-state";
 import {
   notificationItems,
   changeNotificationStatus,
@@ -211,8 +218,9 @@ import { CommunityEducationOperations, PublicCommunityEducation } from "./commun
 import { PersonalEnrollmentChange } from "./personal-enrollment-change";
 import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enrollment-change-state";
 import { enrollmentOperations } from "./enrollment-operations";
-import { personalReferenceOfferings, programRegistrationCount, referenceOfferings } from "./reference-offerings";
+import { personalReferenceOfferings, programSeatsTaken, referenceOfferings } from "./reference-offerings";
 import { SiteOperations } from "./site-operations";
+import { LearnerRecord } from "./learner-record";
 import {
   homeFor,
   isLearnerRecordId,
@@ -740,9 +748,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [path, setPath] = useState(currentPath);
   const [persona, setPersona] = useState<Persona>(() => {
     try {
-      return (
-        routePersona(resolveRoute(currentPath())) ?? readPersona(sessionStorage.getItem("brentwood-reference:persona"))
-      );
+      const stored = readPersona(sessionStorage.getItem("brentwood-reference:persona"));
+      return routePersona(resolveRoute(currentPath()), stored) ?? stored;
     } catch {
       return "dashboard";
     }
@@ -772,7 +779,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const initial = currentPath();
     const initialRoute = resolveRoute(initial);
     return initialRoute.kind !== "missing" && initialRoute.kind !== "assistant" && !initial.startsWith("/account")
-      ? { [routePersona(initialRoute) ?? persona]: initial }
+      ? { [routePersona(initialRoute, persona) ?? persona]: initial }
       : {};
   });
   const [pendingAccountAction, setPendingAccountAction] = useState<(() => void) | null>(null);
@@ -811,7 +818,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         return;
       }
       const nextRoute = resolveRoute(nextPath);
-      const nextPersona = routePersona(nextRoute);
+      const nextPersona = routePersona(nextRoute, persona);
       profileTrail.current = nextProfileTrail(profileTrail.current, path, nextPath);
       if (nextRoute.kind !== "missing" && nextRoute.kind !== "assistant" && !nextPath.startsWith("/account")) {
         setReturnPaths((previous) => ({ ...previous, [nextPersona ?? persona]: nextPath }));
@@ -861,6 +868,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   }
 
   const route = resolveRoute(path);
+  const launchSite =
+    route.kind === "launch" && "siteId" in route && route.siteId && route.organizationId
+      ? { siteId: route.siteId, organizationId: route.organizationId }
+      : undefined;
   const result = progress(state);
   const sessions = launchSchedule(state.launch);
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
@@ -919,15 +930,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const isAdmin = adminKinds.some((kind) => kind === route.kind);
   const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
-  const activeRole = routePersona(route) ?? persona;
+  const activeRole = routePersona(route, persona) ?? persona;
   /** The staff member acting in the instructor workspace; the seeded instructor when none is selected. */
-  const actingInstructor =
-    activeRole === "teaching" && actingStaff && state.staffInvitations.some((item) => item.id === actingStaff)
-      ? actingStaff
-      : null;
-  const instructorStaff = state.staffInvitations.filter(
-    (item) => item.role === "Instructor" && item.status === "active",
+  const actingRecord = state.staffInvitations.find((item) => item.id === actingStaff && item.status === "active");
+  const actingInstructor = activeRole === "teaching" && actingRecord?.role === "Instructor" ? actingRecord.id : null;
+  /** A created Site leader acting in site administration; their authority comes from their grants. */
+  const actingLeader = activeRole === "siteHome" && actingRecord?.role === "Site leader" ? actingRecord : undefined;
+  const actingLeaderOrganization = actingLeader
+    ? (findSite(state.institutions, actingLeader.site)?.organizationId ?? "")
+    : "";
+  /** Created staff who can act in a workspace: active Instructors and Site leaders. */
+  const workspaceStaff = state.staffInvitations.filter(
+    (item) => (item.role === "Instructor" || item.role === "Site leader") && item.status === "active",
   );
+  const authority = institutionAuthority(state.institutions, state.staffInvitations, {
+    persona: activeRole,
+    staffId: actingInstructor ?? actingLeader?.id,
+  });
   const learnerRecord =
     activeRole === "adult" && actingLearner && isLearnerRecordId(actingLearner)
       ? state.learnerAccounts.find((row) => row.id === actingLearner)
@@ -1127,7 +1146,15 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   // An acting staff member works only in their own teaching home and Classes.
   const primary = actingInstructor
     ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }]
-    : primaryNavigation(activeRole);
+    : actingLeader
+      ? [
+          { ...routes.organization, path: organizationPath(actingLeaderOrganization) },
+          { ...routes.people, path: organizationPath(actingLeaderOrganization) + "/people" },
+          { ...routes.curriculum, path: curriculumLibraryPath(actingLeaderOrganization) },
+          routes.programs,
+          routes.organizations,
+        ]
+      : primaryNavigation(activeRole);
   const destinations = [
     navEntries[0]!,
     routes.scopedReporting,
@@ -1579,7 +1606,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       href: "#" + classPath(offering.id),
       title: offering.title,
       description: "Teacher-authored curriculum · Version " + pinned.id,
-      organization: practiceSiteName(offering.site, siteProjection(state).site),
+      organization: siteLabel(state, offering.site),
       participation: "Noncredit learning",
       dates: "Starts " + offering.start,
       delivery: "Independent study",
@@ -1669,6 +1696,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   });
   const askProps = {
     persona: activeRole,
+    curriculumOrganizationId: actingLeader ? actingLeaderOrganization : "community",
     state,
     values: accountValues,
     onSave: saveAccountValues,
@@ -1871,7 +1899,47 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     });
   }
   let page: ReactNode;
-  if (route.kind === "communityEducation") {
+  /**
+   * A created Site leader works only in organization administration, within their grants: organization and
+   * site records, People directories, Launch Studio and faculty for sites they administer, and shared
+   * communications. Community pilot workspaces belong to the seeded site leader.
+   */
+  const leaderRouteAllowed =
+    !actingLeader ||
+    [
+      "organizations",
+      "organization",
+      "people",
+      "messages",
+      "notifications",
+      "calendar",
+      "personalAccount",
+      "faculty",
+    ].includes(route.kind) ||
+    (route.kind === "site" && "recordId" in route && !!route.recordId && authority.managesSite(route.recordId)) ||
+    (route.kind === "launch" && !!launchSite && authority.managesSite(launchSite.siteId)) ||
+    // Curriculum, Programs and Class setup are scoped by their own organization (CurriculumExperience,
+    // the Programs page and Class setup).
+    (route.kind === "curriculum" && "organizationId" in route && !!route.organizationId) ||
+    route.kind === "curriculumDetail" ||
+    route.kind === "programs" ||
+    (route.kind === "catalog" &&
+      route.setup &&
+      "programId" in route &&
+      state.programPlans.some((plan) => plan.id === route.programId && authority.manages(plan.organizationId))) ||
+    (route.kind === "personRecord" &&
+      state.staffInvitations.some((item) => item.id === route.personId && authority.managesSite(item.site)));
+  if (!leaderRouteAllowed) {
+    page = (
+      <PageFrame width="dashboard">
+        <PageHeader title="Not available" />
+        <Notice tone="attention">
+          {actingLeader!.name}&apos;s active role grants do not include this workspace.{" "}
+          <Link href={"#" + organizationPath(actingLeaderOrganization)}>Open your organization</Link>
+        </Notice>
+      </PageFrame>
+    );
+  } else if (route.kind === "communityEducation") {
     page = (
       <CommunityEducationOperations
         state={state}
@@ -1880,6 +1948,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           route.view as "demand" | "participation" | "support" | "schedule" | "delivery" | "outcomes" | "contribution"
         }
         persona={activeRole}
+        learnerId={learnerRecord?.id}
       />
     );
   } else if (route.kind === "communityEducationPublic") {
@@ -2200,7 +2269,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             enrollmentOperations.registerDirect,
             personalPlacements,
             { offeringId: offering.id },
-            { offerings: personalOfferings, registeredCount: (id) => programRegistrationCount(state, id) },
+            { offerings: personalOfferings, registeredCount: (id) => programSeatsTaken(state, id) },
           );
           if (result.status !== "applied") return;
           nextState = {
@@ -2242,16 +2311,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         registrationAction={
           !personal && activeRole !== "dashboard" ? (
             <Notice>Registration is unavailable for this account.</Notice>
-          ) : personal &&
-            !registered &&
-            classFull(state, offering.id) &&
-            programClass(state, offering.id)?.record.registrationOpen ? (
+          ) : personal && !registered && offering.registrationOpen === false ? (
+            <Notice>Registration is closed. Existing registrations are not affected.</Notice>
+          ) : personal && !registered && classSeatOffers(state, offering.id).includes(dataKey) ? (
+            <Stack>
+              <Notice tone="success">
+                A seat is held for you. Accept it to register, or decline it for the next learner.
+              </Notice>
+              <Inline>
+                <Button onClick={() => update(acceptSeatOffer(state, offering.id, dataKey))}>Accept seat</Button>
+                <Button variant="outline" onClick={() => update(declineSeatOffer(state, offering.id, dataKey))}>
+                  Decline seat
+                </Button>
+              </Inline>
+            </Stack>
+          ) : personal && !registered && classFull(state, offering.id) ? (
             classWaitlist(state, offering.id).includes(dataKey) ? (
               <Stack>
                 <Notice>
                   {"You are number " +
                     (classWaitlist(state, offering.id).indexOf(dataKey) + 1) +
-                    " on the waitlist. You are registered automatically when a seat opens."}
+                    " on the waitlist. When a seat opens, it is held for you to accept."}
                 </Notice>
                 <Button variant="outline" onClick={() => update(leaveClassWaitlist(state, offering.id, dataKey))}>
                   Leave waitlist
@@ -2315,9 +2395,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     state.personalEnrollmentHistory[dataKey] ?? [],
                     offering.id,
                   );
-                  // A freed seat goes to the first learner on the Class waitlist.
+                  // A freed seat is offered to the first learner on the Class waitlist.
                   update(
-                    promoteFromWaitlist(
+                    offerWaitlistSeats(
                       {
                         ...state,
                         personalLearning: { ...state.personalLearning, [dataKey]: change.placements },
@@ -3084,6 +3164,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         key={path + epoch}
         kind={route.kind}
         id={route.kind === "entrepreneurClass" ? route.offeringId : undefined}
+        managesSite={authority.managesSite}
         state={state}
         update={update}
         go={navigate}
@@ -3091,49 +3172,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (route.kind === "personRecord" && state.learnerAccounts.some((row) => row.id === route.personId)) {
     // A learner record created in the application: its own Classes and certificates.
-    const account = state.learnerAccounts.find((row) => row.id === route.personId)!;
-    const classes = state.programPlans.flatMap((plan) =>
-      plan.classRecords
-        .filter((record) => Object.hasOwn(state.personalLearning[account.id] ?? {}, record.id))
-        .map((record) => ({ plan, record })),
-    );
-    const certificates = visibleCredentialRecords(state, account.id);
-    const permitted = ["siteHome", "registrar", "teaching"].includes(activeRole);
     page = (
-      <PersonProfilePage
-        breadcrumbs={<Link href={"#" + homeFor(activeRole)}>Workspace home</Link>}
-        state={
-          permitted
-            ? {
-                kind: "ready",
-                profile: {
-                  name: account.name,
-                  subtitle: "Learner",
-                  headerMetadata: [{ label: "Email", value: account.email }],
-                  portfolio: classes.map(({ plan, record }) => ({
-                    id: record.id,
-                    title: record.title,
-                    detail: siteLabel(state, record.deployment.site ?? "center"),
-                    description: plan.description,
-                    imageSrc: exampleClassArtwork,
-                    facts: [
-                      {
-                        label: "Completion",
-                        value: learnerCompletion(state, record.id, account.id) ? "Completed" : "In progress",
-                      },
-                    ],
-                  })),
-                  facts: [
-                    { label: "Classes", value: String(classes.length) },
-                    {
-                      label: "Certificates",
-                      value: certificates.map((row) => row.title).join("; ") || "None yet",
-                    },
-                  ],
-                },
-              }
-            : { kind: "restricted", message: "This person profile is unavailable in your workspace." }
-        }
+      <LearnerRecord
+        key={route.personId + epoch}
+        state={state}
+        update={update}
+        account={state.learnerAccounts.find((row) => row.id === route.personId)!}
+        permitted={{
+          view: ["siteHome", "registrar", "teaching"].includes(activeRole),
+          edit: ["siteHome", "registrar"].includes(activeRole),
+        }}
+        homeHref={"#" + homeFor(activeRole)}
       />
     );
   } else if (
@@ -3141,7 +3190,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     !(
       (activeRole === "siteHome" || activeRole === "registrar") &&
       (route.personId === "teacher" ||
-        (route.personId === "independent-educator" && state.practice.affiliations.center === "active"))
+        (route.personId === "independent-educator" && affiliationAt(state.practice, "center") === "active"))
     )
   ) {
     const learner = enrolledPeople(state).find((person) => person.id === route.personId);
@@ -3352,7 +3401,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const publishedServices = state.professional.services.filter((item) => item.status === "published");
     const affiliations = Object.entries(state.practice.affiliations)
       .filter(([, status]) => status === "active")
-      .map(([id]) => practiceSiteName(id === "center" ? "center" : "east-bay", siteProjection(state).site));
+      .map(([id]) => siteLabel(state, id));
     page = (
       <PersonProfilePage
         state={{
@@ -3372,7 +3421,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
             portfolio: publishedOfferings.map((item) => ({
               id: item.id,
               title: item.title,
-              detail: practiceSiteName(item.site, siteProjection(state).site),
+              detail: siteLabel(state, item.site),
               facts: [
                 { label: "Starts", value: item.start },
                 { label: "Tuition", value: item.tuition === 0 ? "Free" : "$" + item.tuition.toLocaleString("en-US") },
@@ -3418,13 +3467,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         state={state}
         update={update}
         go={navigate}
-        organizationId={"organizationId" in route ? route.organizationId : undefined}
+        organizations={state.institutions.organizations.filter(
+          (row) => row.status === "active" && authority.manages(row.id),
+        )}
       />
     );
   } else if (isAdmin) {
     page = (
       <AdminExperience
         key={path + epoch}
+        authority={authority}
         kind={route.kind as AdminKind}
         recordId={"recordId" in route ? route.recordId : undefined}
         initialCreate={"create" in route && route.create}
@@ -3474,6 +3526,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
         assignmentLearnerId={route.kind === "assignments" && "learnerId" in route ? route.learnerId : undefined}
         learnerRecordId={"learnerRecordId" in route ? route.learnerRecordId : undefined}
+        credentialOwnerId={"credentialOwnerId" in route ? route.credentialOwnerId : undefined}
         threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
         fromLesson={"fromLesson" in route ? route.fromLesson : undefined}
         storageFailed={storageFailed}
@@ -3554,6 +3607,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     page = route.setup ? (
       <ProgramClassSetup
         key={epoch}
+        manages={authority.manages}
         programId={"programId" in route ? route.programId : undefined}
         classId={"classId" in route ? route.classId : undefined}
         state={state}
@@ -3570,6 +3624,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         kind={route.kind}
         leadership={"leadership" in route && route.leadership}
         offeringId={"offeringId" in route ? route.offeringId : undefined}
+        learnerId={"learnerId" in route ? route.learnerId : undefined}
         state={state}
         update={update}
         go={navigate}
@@ -3623,7 +3678,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={update}
         go={navigate}
         id={route.kind === "curriculumDetail" ? route.courseId : undefined}
-        organizationId={"organizationId" in route ? route.organizationId : undefined}
+        organizationId={route.kind === "curriculum" && "organizationId" in route ? route.organizationId : undefined}
+        manages={authority.manages}
       />
     );
   } else if (route.kind === "purchase" || route.kind === "procurement") {
@@ -3784,11 +3840,27 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
       />
     );
+  } else if (
+    route.kind === "launch" &&
+    launchSite &&
+    !state.institutions.sites.some(
+      (row) =>
+        row.id === launchSite.siteId && row.organizationId === launchSite.organizationId && row.status === "active",
+    )
+  ) {
+    page = <NotFoundPage message="Site unavailable." onReturn={() => navigate(routes.site.path)} />;
   } else if (route.kind === "launch" && (!("legacy" in route) || !route.legacy)) {
     page = (
       <LaunchConversation
-        key={epoch + ":" + (("section" in route ? route.section : undefined) ?? "overview")}
+        key={
+          epoch +
+          ":" +
+          ("siteId" in route ? route.siteId : "center") +
+          ":" +
+          (("section" in route ? route.section : undefined) ?? "overview")
+        }
         section={("section" in route ? route.section : undefined) ?? "overview"}
+        siteId={"siteId" in route ? route.siteId : "center"}
         state={state}
         update={update}
       />
@@ -3925,7 +3997,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           id: event.id,
           title: event.title,
           detail: event.description,
-          schedule: event.date + " · " + event.start + "–" + event.end + " Pacific",
+          schedule: event.date + " · " + event.start + "–" + event.end + " " + communityZoneName(),
           location: event.location,
           registrationLabel: eventCounts(event).available ? "Registration available" : "Waitlist available",
         }))}
@@ -3942,7 +4014,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           id: event.id,
           title: event.title,
           detail: event.description,
-          schedule: event.date + " · " + event.start + "–" + event.end + " Pacific",
+          schedule: event.date + " · " + event.start + "–" + event.end + " " + communityZoneName(),
           location: event.location,
           registrationLabel: eventCounts(event).available
             ? "Preview registration as learner"
@@ -4041,15 +4113,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     items: [
                       {
                         id: "back",
-                        label: "Site operations",
+                        label: launchSite ? "Site record" : "Site operations",
                         icon: <ProductIcon name="home" />,
-                        href: "#" + routes.siteHome.path,
+                        href:
+                          "#" +
+                          (launchSite ? sitePath(launchSite.siteId, launchSite.organizationId) : routes.siteHome.path),
                       },
                       ...launchSections.map((section) => ({
                         id: section.id,
                         label: section.label,
                         icon: <ProductIcon name="settings" />,
-                        href: "#" + routes.launch.path + "?section=" + section.id,
+                        href:
+                          "#" + siteLaunchPath(launchSite?.siteId ?? "center", launchSite?.organizationId, section.id),
                         current: section.id === ("section" in route ? route.section : "overview"),
                       })),
                     ],
@@ -4072,8 +4147,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <ProductContextSwitcher
             label="Switch workspace"
             value={
-              actingInstructor
-                ? "staff:" + actingInstructor
+              actingInstructor || actingLeader
+                ? "staff:" + (actingInstructor ?? actingLeader?.id)
                 : learnerRecord
                   ? "learner:" + learnerRecord.id
                   : activeRole
@@ -4103,10 +4178,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "shcuExecutive", label: "Bishop Macklin", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },
-              ...instructorStaff.map((item) => ({
+              ...workspaceStaff.map((item) => ({
                 id: "staff:" + item.id,
                 label: item.name,
-                detail: "Instructor · " + siteLabel(state, item.site),
+                detail: item.role + " · " + siteLabel(state, item.site),
               })),
               ...state.learnerAccounts.map((row) => ({ id: "learner:" + row.id, label: row.name, detail: "Learner" })),
             ]}
@@ -4127,16 +4202,24 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               }
               setActingLearner(null);
               const staffId = id.startsWith("staff:") ? id.slice("staff:".length) : null;
-              if (staffId && instructorStaff.some((item) => item.id === staffId)) {
+              const staffRecord = workspaceStaff.find((item) => item.id === staffId);
+              if (staffRecord) {
                 guardAccountAction(() => {
                   setAskOpen(false);
                   setInstructorMessageOpen(false);
                   setAskExpanded(false);
                   askScroll.current = null;
-                  setActingStaff(staffId);
+                  setActingStaff(staffRecord.id);
                   setActingLearner(null);
-                  setPersona("teaching");
-                  navigate(staffTeachingPath(staffId));
+                  if (staffRecord.role === "Site leader") {
+                    setPersona("siteHome");
+                    navigate(
+                      organizationPath(findSite(state.institutions, staffRecord.site)?.organizationId ?? "community"),
+                    );
+                  } else {
+                    setPersona("teaching");
+                    navigate(staffTeachingPath(staffRecord.id));
+                  }
                 });
                 return;
               }
@@ -4386,7 +4469,9 @@ function ReferenceGate() {
   const emailValid = /^[^@\s]+@example\.test$/.test(normalizedEmail);
   const identity = personas.find((item) => demoEmail(item) === normalizedEmail);
   /** A learner record created in the application that this email belongs to, if any. */
-  const learnerSignIn = readState().learnerAccounts.find((row) => row.email === normalizedEmail);
+  const learnerSignIn = normalizedEmail
+    ? readState().learnerAccounts.find((row) => row.email === normalizedEmail)
+    : undefined;
   function clearOutcome() {
     setInvalid(false);
     setFeedback(null);

@@ -191,6 +191,7 @@ test("community enrollment deep links retain workspace and only known review tar
 test("administrative record sections can be bookmarked and reopened", () => {
   for (const [path, tab, kind] of [
     [routes.organization.path, "sites", "organization"],
+    ["/organizations/local-congregation", "sites", "organization"],
     [routes.program.path, "faculty", "program"],
     [routes.deployment.path, "classes", "deployment"],
     [routes.classRecord.path, "roster", "classRecord"],
@@ -204,6 +205,14 @@ test("administrative record sections can be bookmarked and reopened", () => {
     assert.equal(recordTabPath(recordTabPath(path, tab), "overview"), path);
     assert.equal("tab" in resolveRoute(recordTabPath(path, "invalid")), false);
   }
+  assert.deepEqual(resolveRoute("/organizations/local-congregation/people"), {
+    kind: "people",
+    recordId: "local-congregation",
+  });
+  const seededOrganization = resolveRoute("/organizations/local-congregation?tab=sites");
+  assert.equal(routePersona(seededOrganization), "siteHome");
+  assert.equal(routePersona(seededOrganization, "platform"), "platform");
+  assert.equal(routePersona(seededOrganization, "adult"), "siteHome");
   const person = resolveRoute(personRecordPath("alex") + "?from=class-roster");
   assert.deepEqual(person, { kind: "personRecord", personId: "alex", from: "class-roster" });
   assert.equal(routePersona(person), undefined);
@@ -260,6 +269,11 @@ test("public institution and offering routes do not switch the active persona", 
   assert.deepEqual(institution, { kind: "publicInstitution", id: "shcu" });
   assert.equal(routePersona(institution), undefined);
   assert.equal(routePersona(resolveRoute("/community/classes/demo-shcu-digital")), undefined);
+  assert.deepEqual(resolveRoute("/community/classes/network-local"), {
+    kind: "publicLearning",
+    offeringId: "network-local",
+  });
+  assert.equal(routePersona(resolveRoute("/community/classes/network-local")), undefined);
   assert.equal(resolveRoute("/community/institutions/../shcu").kind, "missing");
 });
 

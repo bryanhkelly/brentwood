@@ -21,7 +21,7 @@ import {
   Textarea,
   Typography,
 } from "@becomuna/brentwood";
-import { money, practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
+import { money, type PracticeSite, practiceSitesIn } from "./educator-state";
 import {
   submitLicenseOrder,
   allocateLicensePayment,
@@ -37,7 +37,7 @@ import {
 } from "./licensing-state";
 import { curriculumListingPath, curriculumPurchasePath, routes, staffClassPath } from "./routes";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
-import { siteProjection, type PilotState } from "./state";
+import { siteLabel, type PilotState } from "./state";
 
 export function LicensingExperience({
   kind,
@@ -68,13 +68,13 @@ export function LicensingExperience({
   const publisher = kind === "publisherLicensing";
   const siteLibrary = kind === "siteLicensing";
   const detail = licensing.listings.find((item) => item.id === id);
-  const siteLabel = (key: PracticeSite) => practiceSiteName(key, siteProjection(state).site);
+  const practiceSiteLabel = (key: PracticeSite) => siteLabel(state, key);
   const siteFilter = (
     <Field label="Host site">
-      <Select value={site} onChange={(event) => setSite(event.target.value === "east-bay" ? "east-bay" : "center")}>
-        {practiceSites.map((key) => (
+      <Select value={site} onChange={(event) => setSite(event.target.value)}>
+        {practiceSitesIn(state.institutions).map((key) => (
           <option key={key} value={key}>
-            {siteLabel(key)}
+            {practiceSiteLabel(key)}
           </option>
         ))}
       </Select>
@@ -126,7 +126,7 @@ export function LicensingExperience({
             );
           },
         },
-        { id: "site", title: "Licensed site", render: (row) => siteLabel(row.site) },
+        { id: "site", title: "Licensed site", render: (row) => practiceSiteLabel(row.site) },
         { id: "version", title: "Version", render: (row) => String(lookup(row.listingId)?.version ?? "") },
         { id: "fee", title: "Fee", render: (row) => money(row.price * 100) },
         {
@@ -354,9 +354,10 @@ export function LicensingExperience({
               </Inline>
             </Panel>
           )}
-          {site === "east-bay" && (
+          {site !== "center" && (
             <Notice>
-              The second reference site supports acquisition but has no institutional class fixture to pin to yet.
+              This site supports acquisition. Pinning licensed curriculum to a Class is available at the community
+              learning center only.
             </Notice>
           )}
         </Stack>
@@ -575,7 +576,7 @@ export function CurriculumPurchase({
       </PageFrame>
     );
   }
-  const name = practiceSiteName(site, siteProjection(state).site);
+  const name = siteLabel(state, site);
   return (
     <InstitutionalPurchasingPage
       organization

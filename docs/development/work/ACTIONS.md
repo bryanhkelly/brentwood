@@ -4,9 +4,9 @@ Priority: P0. Coordination role: Control architecture. Actual assignment ownersh
 
 See the [assignment package](../intake/actions/README.md) for execution evidence and acceptance requirements. Dependencies in STATE gate dependent integration, not independent authorized work. Do not redefine another family's contract. Apply all seven governance gates and remove obsolete code with consumer migration. Record exact revisions, verification and independent acceptance before closure.
 
-## Active checkpoint: command focus semantics
+## Checkpoint: command focus semantics — 2026-12-09
 
-Source baseline: `a1249863c5f4f7b77ee62a15a3946582ba2bec77` on main. Owner explicitly dispatched ACTIONS. Registered FOUNDATIONS remains queued; the baseline commit integrated a development checkpoint, not accepted foundations. No dependent presentation changes are authorized against this checkpoint. Coordinator retains ownership of STATE and acceptance.
+Source baseline: `a1249863c5f4f7b77ee62a15a3946582ba2bec77` on main. Owner explicitly dispatched ACTIONS. At this baseline registered FOUNDATIONS was queued; the baseline commit integrated a development checkpoint, not accepted foundations. No dependent presentation changes are authorized against this checkpoint. Coordinator retains ownership of STATE and acceptance.
 
 Initial source inventory (not closure): `ui/button` owns command treatment and pending/disabled behavior; `ui/link` owns navigation; `ui/menu` owns command selection and delegates floating placement; `ui/toolbar` owns roving command focus; `workspace/action-footer` owns existing form/dialog/step arrangement; `workspace/create-action` owns existing creation composition; `workspace/action-state`, `action-dialog`, `dashboard-actions`, and `directory-bulk-actions` require reconciliation. Review the selection-chip and local-tab button variants with their owning controls, not as independent button contracts. Complete consumer and deletion inventory remains required.
 

@@ -5,7 +5,7 @@ import { changeEvent } from "./event-state.ts";
 import { restoreLearningShares, sendLearningShare, toggleSavedLearning } from "./ecosystem-state.ts";
 import { createLearnerAccount } from "./learner-account-state.ts";
 import { learnerNoteKey, restoreLearnerNotes, saveLearnerNote } from "./learner-notes-state.ts";
-import { initialState, restoreState } from "./state.ts";
+import { initialState, offeringCompletionKey, restoreOfferingCompletions, restoreState } from "./state.ts";
 
 function twoLearners() {
   const accounts = createLearnerAccount(
@@ -88,4 +88,24 @@ test("created learners keep their own calendar, invitations, event places, share
     orphaned.communityEvents.find((row) => row.id === "site-1")?.registrations.some((r) => r.person === "learner-1"),
     false,
   );
+});
+
+test("reviewed offering completions are kept per registered learner", () => {
+  const offerings = [{ id: "network-local", lessons: ["a"] }] as unknown as Parameters<
+    typeof restoreOfferingCompletions
+  >[1];
+  const snapshot = { decisions: [], awards: [] };
+  const restored = restoreOfferingCompletions(
+    {
+      "network-local": snapshot,
+      "network-local:learner-1": snapshot,
+      "network-local:learner-2": snapshot,
+    },
+    offerings,
+    { "network-local": [] },
+    { "learner-1": { "network-local": [] } },
+  );
+  assert.deepEqual(Object.keys(restored), ["dashboard:network-local", "learner-1:network-local"]);
+  assert.equal(offeringCompletionKey("dashboard", "network-local"), "dashboard:network-local");
+  assert.equal(offeringCompletionKey("learner-1", "network-local"), "learner-1:network-local");
 });

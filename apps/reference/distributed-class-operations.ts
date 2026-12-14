@@ -21,6 +21,12 @@ export type DistributionContext = {
   /** Currently published national curriculum version, if any. */
   publishedVersion: number | null;
   versions: CurriculumVersions;
+  /** Staff eligible to facilitate the selected local delivery site. */
+  facilitators?: readonly { id: string; name: string }[];
+  /** Registry sites available to the local organization. */
+  sites?: readonly { id: string; organizationId: string; status: string }[];
+  /** Current registrations, which capacity can never go below. */
+  registrationCount?: number;
 };
 
 export type EvidenceContext = {
@@ -28,6 +34,10 @@ export type EvidenceContext = {
   versions: CurriculumVersions;
   /** Learners registered for the Class, with the pinned activities each has completed. */
   roster: readonly { id: string; name: string; completed: readonly string[] }[];
+  /** Active facilitators; omitted only in isolated structural command tests. */
+  facilitators?: readonly { id: string; name: string }[];
+  /** Current registry state prevents new evidence after a site is archived. */
+  sites?: readonly { id: string; organizationId: string; status: string }[];
 };
 type EvidenceInput<Value> = { learnerId: string; value: Value };
 
@@ -103,10 +113,10 @@ const pinClassCurriculum: DistributionCommand = {
   apply: (state) => ({ ...state, classVersion: state.localVersion }),
 };
 
-const assignFacilitator: DistributionCommand = {
+const assignFacilitator: DistributionCommand<{ facilitatorId: string }> = {
   id: "distributed-class.assign-facilitator",
   kind: "command",
-  summary: "Assign Jordan Williams as the Class facilitator.",
+  summary: "Assign or replace the Class facilitator with an eligible active staff member.",
   roles: ["site-administrator"],
   sdk: {
     status: "mapped",
@@ -115,29 +125,56 @@ const assignFacilitator: DistributionCommand = {
     path: "/api/v1/classes/{classId}/staff-assignments",
   },
   effects: ["deployment", "facilitation", "calendar"],
-  satisfied: (state) => (state.facilitatorId !== null ? "Jordan Williams is already the facilitator." : null),
-  validate: (state) =>
-    state.classVersion === null ? precondition("Pin the Class curriculum before assigning a facilitator.") : null,
-  apply: (state) => ({ ...state, facilitatorId: "jordan" }),
+  satisfied: (state, { facilitatorId }, { facilitators = [] }) =>
+    state.facilitatorId === facilitatorId
+      ? (facilitators.find((person) => person.id === facilitatorId)?.name ?? "This facilitator") +
+        " is already assigned."
+      : null,
+  validate: (state, { facilitatorId }, { facilitators = [{ id: "jordan", name: "Jordan Williams" }] }) => {
+    if (state.classVersion === null) return precondition("Pin the Class curriculum before assigning a facilitator.");
+    if (!facilitators.some((person) => person.id === facilitatorId))
+      return precondition("Choose an active Instructor or Room facilitator for this Class.");
+    return null;
+  },
+  apply: (state, { facilitatorId }) => ({ ...state, facilitatorId }),
 };
 
-const confirmSiteReadiness: DistributionCommand = {
+const confirmSiteReadiness: DistributionCommand<{ siteId: string; capacity: number }> = {
   id: "distributed-class.confirm-site",
   kind: "command",
-  summary: "Confirm the Local Congregation delivery site for the Class.",
+  summary: "Confirm an active registry site and capacity for local Class delivery.",
   roles: ["site-administrator"],
   sdk: {
     status: "partial",
     operationId: "getLaunchReadiness",
     method: "GET",
     path: "/api/v1/organizations/{organizationId}/operations/{operationId}/sites/{siteId}/launches/{launchId}/readiness",
-    gap: "Readiness is readable but no command confirms a Class delivery site; confirmation is simulated.",
+    gap: "Readiness is readable but no command confirms a Class delivery site and capacity; confirmation is simulated.",
   },
   effects: ["deployment", "site-operations"],
-  satisfied: (state) => (state.siteReady ? "The delivery site is already confirmed." : null),
-  validate: (state) =>
-    state.classVersion === null ? precondition("Pin the Class curriculum before confirming its delivery site.") : null,
-  apply: (state) => ({ ...state, siteReady: true }),
+  satisfied: (state, { siteId, capacity }) =>
+    state.siteReady && state.siteId === siteId && state.capacity === capacity
+      ? "The delivery site and capacity are already confirmed."
+      : null,
+  validate: (state, { siteId, capacity }, { sites, registrationCount = 0 }) => {
+    if (state.classVersion === null)
+      return precondition("Pin the Class curriculum before confirming its delivery site.");
+    const site = sites?.find((row) => row.id === siteId);
+    if (sites && (!site || site.organizationId !== "local-congregation" || site.status !== "active"))
+      return precondition("Choose an active site belonging to the local organization.");
+    if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 10000)
+      return invalidInput("Choose a whole-number Class capacity from 1 to 10,000.");
+    if (capacity < registrationCount)
+      return precondition("Capacity cannot be lower than the current " + registrationCount + " registrations.");
+    return null;
+  },
+  apply: (state, { siteId, capacity }) => ({
+    ...state,
+    siteId,
+    capacity,
+    siteReady: true,
+    registrationOpen: state.siteId === siteId ? state.registrationOpen : false,
+  }),
 };
 
 const setRegistration: DistributionCommand<{ open: boolean }> = {
@@ -154,20 +191,27 @@ const setRegistration: DistributionCommand<{ open: boolean }> = {
   effects: ["discovery", "registration", "registrar", "intelligence"],
   satisfied: (state, { open }) =>
     state.registrationOpen === open ? "Registration is already " + (open ? "open." : "closed.") : null,
-  validate: (state, { open }) =>
-    open && !networkDeliveryReady(state)
+  validate: (state, { open }, { facilitators, sites }) =>
+    open && !networkDeliveryReady(state, facilitators)
       ? precondition(
           "Pin the curriculum, confirm the delivery site and assign the facilitator before opening registration.",
         )
-      : null,
+      : open && sites && !sites.some((site) => site.id === state.siteId && site.status === "active")
+        ? precondition("Reopen the delivery site or confirm another active site before opening registration.")
+        : null,
   apply: (state, { open }) => ({ ...state, registrationOpen: open }),
 };
 
 const attendanceValues: readonly NetworkAttendance[] = ["present", "late", "absent", "excused"];
 
-function evidencePrerequisite({ distribution, versions, roster }: EvidenceContext, learnerId: string) {
-  if (!networkDeliveryReady(distribution) || !networkOffering(distribution, versions))
+function evidencePrerequisite(
+  { distribution, versions, roster, facilitators, sites }: EvidenceContext,
+  learnerId: string,
+) {
+  if (!networkDeliveryReady(distribution, facilitators) || !networkOffering(distribution, versions, facilitators))
     return precondition("Prepare the Class before recording evidence.");
+  if (sites && !sites.some((site) => site.id === distribution.siteId && site.status === "active"))
+    return precondition("Reopen the delivery site or confirm another active site before recording evidence.");
   if (!roster.some((learner) => learner.id === learnerId))
     return precondition("Register the learner before recording Class evidence.");
   return null;

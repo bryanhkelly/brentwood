@@ -1,4 +1,5 @@
-import { visibleCredentialRecords } from "./record-access";
+import { distributedEvidence } from "./class-instruction-state.ts";
+import { credentialInForce, visibleCredentialRecords } from "./record-access";
 import { useState } from "react";
 import {
   DashboardLayout,
@@ -24,7 +25,6 @@ import {
   attendanceFor,
   enrolledPeople,
   leadershipConfirmed,
-  offeringCompletion,
   pilotCompletionConfirmed,
   pilotRegistered,
   pilotSessionCoverage,
@@ -144,7 +144,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
           m(
             "credentials",
             "Credentials earned",
-            visibleCredentialRecords(state, workspace).length,
+            visibleCredentialRecords(state, workspace).filter(credentialInForce).length,
             "Issued credentials, distinct from activity completion.",
             routes.learning.path,
           ),
@@ -441,7 +441,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
             "National initiative completions",
             Number(pilotCompletionConfirmed(state)) +
               Number(leadershipConfirmed(state)) +
-              Number(offeringCompletion(state, "network-local").confirmed),
+              distributedEvidence(state).completions,
             "Reviewed digital-skills, local delivery and leadership completions; activity progress alone does not count.",
             routes.geography.path,
           ),

@@ -7,6 +7,10 @@ import {
   assessmentChangeBlocked,
   defineClassAssessment,
   recordClassScore,
+  acceptSeatOffer,
+  classSeatOffers,
+  declineSeatOffer,
+  offerWaitlistSeats,
   addClassSession,
   cancelClassSession,
   classSessions,
@@ -21,8 +25,8 @@ import {
   joinClassWaitlist,
   learnerCompletion,
   leaveClassWaitlist,
-  promoteFromWaitlist,
   recordClassAttendance,
+  learnerCompletionHistory,
   restoreClassInstruction,
   setClassCompletion,
   substituteInstructor,
@@ -32,11 +36,14 @@ import { restoreProgramPlan } from "./program-plan-state.ts";
 import { inviteStaff, transitionStaff } from "./staff-state.ts";
 import { initialState, restoreState, type PilotState } from "./state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
-import { visibleCredentialRecords } from "./record-access.ts";
+import { credentialInForce, visibleCredentialRecords } from "./record-access.ts";
 import { executeCommand } from "./interaction-contract.ts";
 import { enrollmentOperations as enrollmentOps } from "./enrollment-operations.ts";
 import { createLearnerAccount } from "./learner-account-state.ts";
-import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
+import { programRegistrationCount, programSeatsTaken, referenceOfferings } from "./reference-offerings.ts";
+import { notificationItems } from "./notification-state.ts";
+
+const at = "2026-12-14T18:00:00.000Z";
 
 function harborClass(
   id: string,
@@ -73,7 +80,11 @@ function harborClass(
 
 function setup(): PilotState {
   const institutions = createSite(
-    createOrganization(initialState().institutions, { name: "Harbor", kind: "Nonprofit learning organization" }),
+    createOrganization(
+      initialState().institutions,
+      { name: "Harbor", kind: "Nonprofit learning organization" },
+      "siteHome",
+    ),
     { organizationId: "org-1", name: "Harbor Main", kind: "Campus", timezone: "America/Chicago" },
   );
   const sites = institutions.sites.map((row) => row.id);
@@ -140,17 +151,20 @@ test("only the active lead instructor records evidence for rostered learners", (
 
 test("completion follows attendance and persists; recorded completion blocks clearing attendance", () => {
   const state = setup();
-  assert.equal(setClassCompletion(state, "program-1", "adult", true, "staff-1"), state, "no attendance yet");
+  assert.equal(setClassCompletion(state, "program-1", "adult", true, "staff-1", { at }), state, "no attendance yet");
   const absent = recordClassAttendance(state, "program-1", "session-1", "adult", "absent", "staff-1");
-  assert.equal(setClassCompletion(absent, "program-1", "adult", true, "staff-1"), absent);
+  assert.equal(setClassCompletion(absent, "program-1", "adult", true, "staff-1", { at }), absent);
   const late = recordClassAttendance(absent, "program-1", "session-1", "adult", "late", "staff-1");
-  const complete = setClassCompletion(late, "program-1", "adult", true, "staff-1");
+  const complete = setClassCompletion(late, "program-1", "adult", true, "staff-1", { at });
   assert.equal(learnerCompletion(complete, "program-1", "adult"), true);
   assert.equal(learnerCompletion(complete, "program-1", "olderAdult"), false);
   assert.equal(recordClassAttendance(complete, "program-1", "session-1", "adult", null, "staff-1"), complete);
   const restored = restoreState(JSON.stringify(complete));
   assert.deepEqual(restored.classInstruction, complete.classInstruction);
-  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1");
+  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1", {
+    at,
+    reason: "Attendance was recorded in error.",
+  });
   assert.equal(learnerCompletion(reopened, "program-1", "adult"), false);
   assert.deepEqual(
     restoreClassInstruction(
@@ -179,7 +193,7 @@ test("credentials and site evidence derive from the same Class records", () => {
     "absent",
     "staff-1",
   );
-  const complete = setClassCompletion(attended, "program-1", "adult", true, "staff-1");
+  const complete = setClassCompletion(attended, "program-1", "adult", true, "staff-1", { at });
   assert.deepEqual(classEvidenceFacts(complete, harbor).slice(2), [
     { label: "Session attendance", value: "1 of 2 recorded attended" },
     { label: "Completions", value: "1" },
@@ -194,11 +208,65 @@ test("credentials and site evidence derive from the same Class records", () => {
   assert.equal(credential?.issuer, "Harbor");
   assert.deepEqual(classCompletionCredentials(complete, "olderAdult"), []);
   assert.ok(visibleCredentialRecords(complete, "adult").some((row) => row.id === "class-completion-program-1"));
-  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1");
+  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1", {
+    at,
+    reason: "Attendance was recorded in error.",
+  });
+  const revoked = visibleCredentialRecords(reopened, "adult").find((row) => row.id === "class-completion-program-1");
+  assert.deepEqual(
+    [revoked?.status.label, revoked?.detail],
+    ["Revoked", "Revoked: Attendance was recorded in error."],
+    "reopening revokes the certificate, which stays on the record with its reason",
+  );
+  assert.equal(credentialInForce(revoked!), false);
+  assert.equal(classEvidenceFacts(reopened, harbor).at(-1)?.value, "0", "a revoked completion is not counted");
+});
+
+test("completion decisions keep an ordered history; reopening needs a reason and a valid time", () => {
+  const state = setup();
+  const attended = recordClassAttendance(state, "program-1", "session-1", "adult", "present", "staff-1");
+  assert.equal(setClassCompletion(attended, "program-1", "adult", true, "staff-1", { at: "yesterday" }), attended);
+  const complete = setClassCompletion(attended, "program-1", "adult", true, "staff-1", { at });
+  assert.equal(setClassCompletion(complete, "program-1", "adult", false, "staff-1", { at }), complete, "no reason");
+  assert.equal(setClassCompletion(complete, "program-1", "adult", false, "staff-1", { at, reason: "   " }), complete);
+  const reopened = setClassCompletion(complete, "program-1", "adult", false, "staff-1", {
+    at: "2026-12-15T09:30:00.000Z",
+    reason: " Wrong learner marked present. ",
+  });
+  const again = setClassCompletion(reopened, "program-1", "adult", true, "staff-1", { at: "2026-12-16T10:00:00.000Z" });
+  assert.deepEqual(learnerCompletionHistory(again, "program-1", "adult"), [
+    { learnerId: "adult", action: "confirmed", actorId: "staff-1", at },
+    {
+      learnerId: "adult",
+      action: "reopened",
+      actorId: "staff-1",
+      at: "2026-12-15T09:30:00.000Z",
+      reason: "Wrong learner marked present.",
+    },
+    { learnerId: "adult", action: "confirmed", actorId: "staff-1", at: "2026-12-16T10:00:00.000Z" },
+  ]);
   assert.equal(
-    visibleCredentialRecords(reopened, "adult").some((row) => row.id === "class-completion-program-1"),
-    false,
-    "reopening the completion withdraws the credential",
+    visibleCredentialRecords(again, "adult").find((row) => row.id === "class-completion-program-1")?.status.label,
+    "Confirmed",
+    "confirming again reissues the certificate",
+  );
+  assert.deepEqual(learnerCompletionHistory(again, "program-2", "adult"), [], "other Classes are unaffected");
+  assert.deepEqual(learnerCompletionHistory(again, "program-1", "olderAdult"), [], "other learners are unaffected");
+  // History persists; a learner whose history disagrees with their completion, or malformed rows, are dropped.
+  const restored = restoreState(JSON.stringify(again));
+  assert.deepEqual(
+    restored.classInstruction["program-1"]?.completionHistory,
+    again.classInstruction["program-1"]?.completionHistory,
+  );
+  const tampered = JSON.parse(JSON.stringify(again));
+  tampered.classInstruction["program-1"].completionHistory.push(
+    { learnerId: "olderAdult", action: "confirmed", actorId: "staff-1", at },
+    { learnerId: "adult", action: "confirmed", actorId: "intruder", at },
+    { learnerId: "ghost", action: "confirmed", actorId: "staff-1", at },
+  );
+  assert.deepEqual(
+    restoreState(JSON.stringify(tampered)).classInstruction["program-1"]?.completionHistory,
+    again.classInstruction["program-1"]?.completionHistory,
   );
 });
 
@@ -226,7 +294,7 @@ test("instructors add and cancel sessions; completion requires every remaining s
   assert.equal(completionEligible(first, "program-1", "adult"), false, "second session still required");
   const both = recordClassAttendance(first, "program-1", "session-2", "adult", "late", "staff-1");
   assert.equal(cancelClassSession(both, "program-1", "session-2", "staff-1"), both, "attendance recorded");
-  const complete = setClassCompletion(both, "program-1", "adult", true, "staff-1");
+  const complete = setClassCompletion(both, "program-1", "adult", true, "staff-1", { at });
   assert.equal(
     scheduleChangeBlocked(complete, "program-1"),
     "Reopen confirmed completions before changing the schedule.",
@@ -247,14 +315,14 @@ test("instructors add and cancel sessions; completion requires every remaining s
 test("UI-created learners use the same enrollment, instruction, recognition and persistence lifecycle", () => {
   let state = setup();
   assert.equal(
-    createLearnerAccount(state.learnerAccounts, { firstName: "Amara", lastName: "Ellis", email: "invalid" }),
+    createLearnerAccount(state.learnerAccounts, { firstName: "Amara", lastName: "Ellis", email: "invalid" }, "org-1"),
     state.learnerAccounts,
   );
   for (const draft of [
     { firstName: "Amara", lastName: "Ellis", email: "amara@example.org" },
     { firstName: "Noah", lastName: "Bennett", email: "noah@example.org" },
   ]) {
-    const learnerAccounts = createLearnerAccount(state.learnerAccounts, draft);
+    const learnerAccounts = createLearnerAccount(state.learnerAccounts, draft, "org-1");
     assert.equal(learnerAccounts.length, state.learnerAccounts.length + 1);
     state = { ...state, learnerAccounts };
   }
@@ -263,12 +331,32 @@ test("UI-created learners use the same enrollment, instruction, recognition and 
     ["learner-1", "learner-2"],
   );
   assert.equal(
-    createLearnerAccount(state.learnerAccounts, {
-      firstName: "Amara",
-      lastName: "Ellis",
-      email: "amara@example.org",
-    }),
+    createLearnerAccount(
+      state.learnerAccounts,
+      {
+        firstName: "Amara",
+        lastName: "Ellis",
+        email: "amara@example.org",
+      },
+      "org-1",
+    ),
     state.learnerAccounts,
+  );
+  const otherOrganizationLearners = createLearnerAccount(
+    state.learnerAccounts,
+    { firstName: "Other", lastName: "Organization", email: "" },
+    "community",
+  );
+  const crossOrganization = executeCommand(
+    enrollmentOps.registerLearner,
+    { ...state, learnerAccounts: otherOrganizationLearners },
+    { classId: "program-1", learnerId: "learner-3" },
+    undefined,
+  );
+  assert.equal(crossOrganization.status, "rejected");
+  assert.equal(
+    crossOrganization.status === "rejected" && crossOrganization.error.message,
+    "This learner belongs to a different organization.",
   );
   for (const learnerId of ["learner-1", "learner-2"]) {
     const result = executeCommand(enrollmentOps.registerLearner, state, { classId: "program-1", learnerId }, undefined);
@@ -291,7 +379,7 @@ test("UI-created learners use the same enrollment, instruction, recognition and 
   state = recordClassAttendance(state, "program-1", "session-1", "learner-1", "present", "staff-1");
   state = recordClassAttendance(state, "program-1", "session-1", "learner-2", "absent", "staff-1");
   assert.equal(completionEligible(state, "program-1", "learner-2"), false);
-  state = setClassCompletion(state, "program-1", "learner-1", true, "staff-1");
+  state = setClassCompletion(state, "program-1", "learner-1", true, "staff-1", { at });
   assert.equal(learnerCompletion(state, "program-1", "learner-1"), true);
   assert.equal(learnerCompletion(state, "program-1", "learner-2"), false);
   assert.equal(classCompletionCredentials(state, "learner-1")[0]?.title, "Money matters · Certificate of completion");
@@ -317,7 +405,11 @@ test("UI-created learners use the same enrollment, instruction, recognition and 
         : plan,
     ),
   };
-  assert.equal(referenceOfferings(full).find((offering) => offering.id === "program-1")?.registrationOpen, false);
+  assert.equal(
+    referenceOfferings(full).find((offering) => offering.id === "program-1")?.registrationOpen,
+    true,
+    "a full Class stays open for its waitlist",
+  );
   assert.equal(
     executeCommand(enrollmentOps.registerLearner, full, { classId: "program-1", learnerId: "teaching" }, undefined)
       .status,
@@ -357,16 +449,41 @@ test("full Classes reject registration, keep an ordered waitlist and promote on 
     "adult",
     "dashboard",
   ]);
-  assert.equal(promoteFromWaitlist(waiting, "program-2"), waiting, "no seat yet");
+  assert.equal(offerWaitlistSeats(waiting, "program-2"), waiting, "no seat yet");
   const { "program-2": _left, ...evelyn } = waiting.personalLearning.olderAdult!;
-  const promoted = promoteFromWaitlist(
+  const offered = offerWaitlistSeats(
     { ...waiting, personalLearning: { ...waiting.personalLearning, olderAdult: evelyn } },
     "program-2",
   );
-  assert.ok(Object.hasOwn(promoted.personalLearning.adult!, "program-2"), "first in line is registered");
-  assert.deepEqual(classWaitlist(promoted, "program-2"), ["dashboard"]);
-  assert.equal(Object.hasOwn(promoted.ecosystem, "program-2"), false, "second in line keeps waiting");
-  assert.deepEqual(classWaitlist(leaveClassWaitlist(promoted, "program-2", "dashboard"), "program-2"), []);
+  // The freed seat is held for the first in line, not registered for them.
+  assert.deepEqual(classSeatOffers(offered, "program-2"), ["adult"]);
+  assert.equal(Object.hasOwn(offered.personalLearning.adult ?? {}, "program-2"), false);
+  assert.deepEqual(classWaitlist(offered, "program-2"), ["dashboard"]);
+  assert.equal(classFull(offered, "program-2"), true, "a held seat counts against capacity");
+  assert.equal(
+    executeCommand(
+      enrollmentOps.registerDirect,
+      offered.personalLearning.olderAdult ?? {},
+      { offeringId: "program-2" },
+      { offerings: referenceOfferings(offered), registeredCount: (id) => programSeatsTaken(offered, id) },
+    ).status,
+    "rejected",
+    "nobody else can take the held seat",
+  );
+  assert.deepEqual(restoreState(JSON.stringify(offered)).classInstruction["program-2"]?.seatOffers, ["adult"]);
+  assert.ok(
+    notificationItems("adult", offered).some((row) => row.id === "seat-offer:program-2"),
+    "the learner is notified",
+  );
+  const accepted = acceptSeatOffer(offered, "program-2", "adult");
+  assert.ok(Object.hasOwn(accepted.personalLearning.adult!, "program-2"), "accepting registers");
+  assert.deepEqual(classSeatOffers(accepted, "program-2"), []);
+  // Declining passes the held seat to the next learner.
+  const declined = declineSeatOffer(offered, "program-2", "adult");
+  assert.equal(Object.hasOwn(declined.personalLearning.adult ?? {}, "program-2"), false);
+  assert.deepEqual(classSeatOffers(declined, "program-2"), ["dashboard"]);
+  assert.deepEqual(classWaitlist(declined, "program-2"), []);
+  assert.deepEqual(classWaitlist(leaveClassWaitlist(offered, "program-2", "dashboard"), "program-2"), []);
 });
 
 test("substitution hands a published Class to another active Instructor and keeps history", () => {
@@ -429,7 +546,7 @@ test("an assessment adds a passing score to completion and locks once completion
   assert.equal(completionEligible(scored, "program-1", "olderAdult"), false);
   assert.equal(defineClassAssessment(scored, "program-1", { ...quiz, maxPoints: 5, passing: 3 }, "staff-1"), scored);
   assert.equal(scored.classInstruction["program-2"], undefined, "the other cohort has no assessment");
-  const complete = setClassCompletion(scored, "program-1", "adult", true, "staff-1");
+  const complete = setClassCompletion(scored, "program-1", "adult", true, "staff-1", { at });
   assert.equal(recordClassScore(complete, "program-1", "adult", 9, "staff-1"), complete, "completed learner locked");
   assert.equal(
     assessmentChangeBlocked(complete, "program-1"),
@@ -485,7 +602,7 @@ test("the pilot Class keeps session attendance in its Class records and migrates
   assert.equal(attendanceCells(recorded)["alex:m3"], "late");
   assert.deepEqual(restoreState(JSON.stringify(recorded)).classInstruction.digital, recorded.classInstruction.digital);
   assert.equal(
-    setClassCompletion(recorded, "digital", "alex", true, "teacher"),
+    setClassCompletion(recorded, "digital", "alex", true, "teacher", { at }),
     recorded,
     "pilot completion is separate",
   );
@@ -504,7 +621,11 @@ test("site staff register a created learner who then attends, completes and is r
   const base = setup();
   const state = {
     ...base,
-    learnerAccounts: createLearnerAccount([], { firstName: "Rosa", lastName: "Alvarez", email: "rosa@example.org" }),
+    learnerAccounts: createLearnerAccount(
+      [],
+      { firstName: "Rosa", lastName: "Alvarez", email: "rosa@example.org" },
+      "org-1",
+    ),
   };
   const registered = registerLearnerForClass(state, "program-1", "learner-1");
   assert.equal(registered.message, "Registered.");
@@ -535,10 +656,39 @@ test("site staff register a created learner who then attends, completes and is r
   };
   assert.equal(
     registerLearnerForClass(full, "program-2", "learner-1").message,
-    "Registration is closed for this Class.",
+    "This Class is full. Join the waitlist to be offered a seat.",
   );
+  const fullOpen = {
+    ...registered.state,
+    learnerAccounts: createLearnerAccount(
+      registered.state.learnerAccounts,
+      {
+        firstName: "Noah",
+        lastName: "Bennett",
+        email: "",
+      },
+      "org-1",
+    ),
+    programPlans: registered.state.programPlans.map((plan) =>
+      plan.id === "program-1"
+        ? {
+            ...plan,
+            classRecords: plan.classRecords.map((record) => ({
+              ...record,
+              deployment: { ...record.deployment, capacity: classRoster(registered.state, "program-1").length },
+            })),
+          }
+        : plan,
+    ),
+  };
+  const waiting = registerLearnerForClass(fullOpen, "program-1", "learner-2", true);
+  assert.equal(waiting.message, "Joined the waitlist.");
+  assert.deepEqual(classWaitlist(waiting.state, "program-1"), ["learner-2"]);
+  assert.equal(Object.hasOwn(waiting.state.personalLearning["learner-2"] ?? {}, "program-1"), false);
+  assert.equal(registerLearnerForClass(waiting.state, "program-1", "learner-2", true).state, waiting.state);
+  assert.deepEqual(classWaitlist(restoreState(JSON.stringify(waiting.state)), "program-1"), ["learner-2"]);
   const attended = recordClassAttendance(registered.state, "program-1", "session-1", "learner-1", "present", "staff-1");
-  const complete = setClassCompletion(attended, "program-1", "learner-1", true, "staff-1");
+  const complete = setClassCompletion(attended, "program-1", "learner-1", true, "staff-1", { at });
   assert.equal(learnerCompletion(complete, "program-1", "learner-1"), true);
   assert.equal(
     classCompletionCredentials(complete, "learner-1")[0]?.title,

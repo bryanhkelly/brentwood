@@ -1,13 +1,13 @@
 // Per-Class, per-learner instruction records for Program Classes: session attendance and completion.
 // Rosters derive from the same registration evidence discovery writes; nothing here is a pilot singleton.
-import { credentialProjection, eligibleFaculty, enrolledPeople, type PilotState } from "./state.ts";
+import { credentialProjection, eligibleFaculty, enrolledPeople, offeringCompletion, type PilotState } from "./state.ts";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { siteLocator } from "./institution-state.ts";
 import { networkDeliveryReady, networkOffering } from "./ecosystem-state.ts";
 import { executeCommand } from "./interaction-contract.ts";
 import { enrollmentOperations } from "./enrollment-operations.ts";
-import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
+import { programSeatsTaken, referenceOfferings } from "./reference-offerings.ts";
 import { restoreProgramClassSchedule } from "./program-plan-state.ts";
 
 export const attendanceCodes = ["present", "late", "absent", "excused"] as const;
@@ -21,13 +21,42 @@ export type ClassInstruction = {
   sessions?: ScheduledSession[];
   /** Learners waiting for a seat, in order. */
   waitlist?: string[];
+  /** Waitlisted learners offered a freed seat; an offer holds the seat until accepted or declined. */
+  seatOffers?: string[];
   /** Lead instructor changes after publication, oldest first. */
   instructorChanges?: { from: string; to: string }[];
   /** One instructor-defined assessment; when present, completion also requires a passing score. */
   assessment?: ClassAssessment;
   /** learnerId → points */
   scores?: Record<string, number>;
+  /**
+   * Every completion decision, oldest first. Reopening a confirmed completion revokes its certificate, so it
+   * records who reopened it and why; the revoked certificate stays visible with that reason.
+   */
+  completionHistory?: CompletionEvent[];
 };
+export type CompletionEvent =
+  | { learnerId: string; action: "confirmed"; actorId: string; at: string }
+  | { learnerId: string; action: "reopened"; actorId: string; at: string; reason: string };
+
+/** A UTC ISO instant, as recorded for completion decisions. */
+function validInstant(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value) &&
+    Number.isFinite(Date.parse(value))
+  );
+}
+
+/** Field error for the reason a confirmed completion is reopened; empty when valid. */
+export function completionReopenError(reason: string) {
+  const text = reason.trim();
+  return !text
+    ? "Enter why the completion is being reopened."
+    : text.length > 500
+      ? "Use 500 characters or fewer."
+      : "";
+}
 export type ClassAssessment = { title: string; maxPoints: number; passing: number };
 
 function validAssessment(value: unknown): ClassAssessment | null {
@@ -66,6 +95,18 @@ export function programClass(state: PilotState, classId: string) {
     if (record) return { planned, record };
   }
   return undefined;
+}
+
+export function classOrganizationId(state: PilotState, classId: string) {
+  if (classId === pilotClass.id) return "community";
+  if (classId === distributedClassId) return "local-congregation";
+  return programClass(state, classId)?.planned.organizationId;
+}
+
+/** Created people are operated by their owning organization; seeded public personas may self-register. */
+function learnerInClassOrganization(state: PilotState, classId: string, learnerId: string) {
+  const account = state.learnerAccounts.find((learner) => learner.id === learnerId);
+  return !account || account.organizationId === classOrganizationId(state, classId);
 }
 
 const sessionLabel = (row: { date: string; start: string; end: string }) =>
@@ -173,10 +214,17 @@ export function classWaitlist(state: PilotState, classId: string) {
   return instructionFor(state, classId).waitlist ?? [];
 }
 
-/** Seats are full when the roster reaches the Class capacity. */
+export function classSeatOffers(state: PilotState, classId: string) {
+  return instructionFor(state, classId).seatOffers ?? [];
+}
+
+/** Seats are full when registrations and open seat offers reach the Class capacity. */
 export function classFull(state: PilotState, classId: string) {
   const record = programClass(state, classId)?.record;
-  return !!record && classRoster(state, classId).length >= record.deployment.capacity;
+  return (
+    !!record &&
+    classRoster(state, classId).length + classSeatOffers(state, classId).length >= record.deployment.capacity
+  );
 }
 
 function withInstruction(state: PilotState, classId: string, change: Partial<ClassInstruction>): PilotState {
@@ -194,9 +242,11 @@ export function joinClassWaitlist(state: PilotState, classId: string, learnerId:
     !record?.published ||
     !record.registrationOpen ||
     !isLearner(state, learnerId) ||
+    !learnerInClassOrganization(state, classId, learnerId) ||
     !classFull(state, classId) ||
     classRoster(state, classId).some((learner) => learner.id === learnerId) ||
-    waitlist.includes(learnerId)
+    waitlist.includes(learnerId) ||
+    classSeatOffers(state, classId).includes(learnerId)
   )
     return state;
   return withInstruction(state, classId, { waitlist: [...waitlist, learnerId] });
@@ -208,25 +258,44 @@ export function leaveClassWaitlist(state: PilotState, classId: string, learnerId
   return withInstruction(state, classId, { waitlist: waitlist.filter((id) => id !== learnerId) });
 }
 
-/** Fills freed seats from the waitlist in order, registering each promoted learner. */
-export function promoteFromWaitlist(state: PilotState, classId: string): PilotState {
+/** Offers freed seats to the waitlist in order; each offer holds its seat until the learner answers. */
+export function offerWaitlistSeats(state: PilotState, classId: string): PilotState {
   let next = state;
   while (programClass(next, classId)?.record.published && !classFull(next, classId)) {
     const [learnerId, ...rest] = classWaitlist(next, classId);
     if (!learnerId) break;
-    next = withInstruction(next, classId, { waitlist: rest });
-    next =
-      learnerId === "dashboard"
-        ? { ...next, ecosystem: { ...next.ecosystem, [classId]: [] } }
-        : {
-            ...next,
-            personalLearning: {
-              ...next.personalLearning,
-              [learnerId]: { ...next.personalLearning[learnerId], [classId]: [] },
-            },
-          };
+    next = withInstruction(next, classId, {
+      waitlist: rest,
+      seatOffers: [...classSeatOffers(next, classId), learnerId],
+    });
   }
   return next;
+}
+
+/** The offered learner takes the held seat and is registered. */
+export function acceptSeatOffer(state: PilotState, classId: string, learnerId: string): PilotState {
+  const offers = classSeatOffers(state, classId);
+  if (!offers.includes(learnerId) || !programClass(state, classId)?.record.published) return state;
+  const next = withInstruction(state, classId, { seatOffers: offers.filter((id) => id !== learnerId) });
+  return learnerId === "dashboard"
+    ? { ...next, ecosystem: { ...next.ecosystem, [classId]: [] } }
+    : {
+        ...next,
+        personalLearning: {
+          ...next.personalLearning,
+          [learnerId]: { ...next.personalLearning[learnerId], [classId]: [] },
+        },
+      };
+}
+
+/** Declining releases the held seat to the next learner on the waitlist. */
+export function declineSeatOffer(state: PilotState, classId: string, learnerId: string): PilotState {
+  const offers = classSeatOffers(state, classId);
+  if (!offers.includes(learnerId)) return state;
+  return offerWaitlistSeats(
+    withInstruction(state, classId, { seatOffers: offers.filter((id) => id !== learnerId) }),
+    classId,
+  );
 }
 
 /** A site administrator replaces the lead instructor of a published Class with another active Instructor at its site. */
@@ -261,6 +330,7 @@ export function registerLearnerForClass(
   state: PilotState,
   classId: string,
   learnerId: string,
+  joinWaitlist = false,
 ): { state: PilotState; message: string } {
   if (
     (!programClass(state, classId) && classId !== distributedClassId) ||
@@ -268,12 +338,20 @@ export function registerLearnerForClass(
     learnerId === "dashboard"
   )
     return { state, message: "Choose a learner and a Program Class." };
+  if (!learnerInClassOrganization(state, classId, learnerId))
+    return { state, message: "This learner belongs to a different organization." };
+  if (joinWaitlist && classFull(state, classId)) {
+    const next = joinClassWaitlist(state, classId, learnerId);
+    return next === state
+      ? { state, message: "The learner is already registered or waiting, or registration is closed." }
+      : { state: next, message: "Joined the waitlist." };
+  }
   const placements = state.personalLearning[learnerId] ?? {};
   const result = executeCommand(
     enrollmentOperations.registerDirect,
     placements,
     { offeringId: classId },
-    { offerings: referenceOfferings(state), registeredCount: (id) => programRegistrationCount(state, id) },
+    { offerings: referenceOfferings(state), registeredCount: (id) => programSeatsTaken(state, id) },
   );
   if (result.status === "rejected") return { state, message: result.error.message };
   if (result.status === "unchanged") return { state, message: result.reason };
@@ -391,25 +469,48 @@ export function recordClassScore(
   return { ...state, classInstruction: { ...state.classInstruction, [classId]: { ...current, scores } } };
 }
 
+/**
+ * Confirms a learner's completion, or reopens a confirmed one with a reason (`reason`), which revokes the
+ * certificate. Both are appended to the Class's completion history. Invalid commands change nothing.
+ */
 export function setClassCompletion(
   state: PilotState,
   classId: string,
   learnerId: string,
   confirmed: boolean,
   actorId: string,
+  decision: { at: string; reason?: string },
 ): PilotState {
+  const reason = decision.reason ?? "";
   // The pilot Class keeps its own completion review and credential issuance.
   if (!programClass(state, classId) || !canInstruct(state, classId, actorId)) return state;
   const current = instructionFor(state, classId);
   if (Boolean(current.completions[learnerId]) === confirmed) return state;
   if (confirmed && !completionEligible(state, classId, learnerId)) return state;
+  if (!validInstant(decision.at) || (!confirmed && completionReopenError(reason))) return state;
   const completions = { ...current.completions };
   if (confirmed) completions[learnerId] = "confirmed";
   else delete completions[learnerId];
+  const at = decision.at;
+  const event: CompletionEvent = confirmed
+    ? { learnerId, action: "confirmed", actorId, at }
+    : { learnerId, action: "reopened", actorId, at, reason: reason.trim() };
   return {
     ...state,
-    classInstruction: { ...state.classInstruction, [classId]: { ...current, completions } },
+    classInstruction: {
+      ...state.classInstruction,
+      [classId]: { ...current, completions, completionHistory: [...(current.completionHistory ?? []), event] },
+    },
   };
+}
+
+/** One learner's completion decisions in a Class, oldest first. */
+export function learnerCompletionHistory(
+  state: Pick<PilotState, "classInstruction">,
+  classId: string,
+  learnerId: string,
+) {
+  return (instructionFor(state, classId).completionHistory ?? []).filter((row) => row.learnerId === learnerId);
 }
 
 /**
@@ -420,7 +521,11 @@ export function classCompletionCredentials(state: PilotState, learnerId: string)
   const locate = siteLocator(state.institutions, state.launch.savedName || "Community Learning Center");
   return state.programPlans.flatMap((plan) =>
     plan.classRecords.flatMap((record) => {
-      if (state.classInstruction[record.id]?.completions[learnerId] !== "confirmed") return [];
+      const confirmed = state.classInstruction[record.id]?.completions[learnerId] === "confirmed";
+      // A certificate that was issued and then reopened stays on the record as revoked, with its reason.
+      const last = learnerCompletionHistory(state, record.id, learnerId).at(-1);
+      const revoked = !confirmed && last?.action === "reopened" ? last : undefined;
+      if (!confirmed && !revoked) return [];
       const first = record.schedules[0];
       return [
         {
@@ -429,7 +534,7 @@ export function classCompletionCredentials(state: PilotState, learnerId: string)
           kind: "completion_certificate" as const,
           motif: "learning" as const,
           title: record.title + " · Certificate of completion",
-          detail: "Noncredit certificate",
+          detail: revoked ? "Revoked: " + revoked.reason : "Noncredit certificate",
           issuer: locate(record.deployment.site).organization,
           period: first
             ? new Date(first.date + "T12:00:00Z").toLocaleDateString("en-US", {
@@ -438,7 +543,9 @@ export function classCompletionCredentials(state: PilotState, learnerId: string)
                 timeZone: "UTC",
               })
             : "",
-          status: { label: "Confirmed", tone: "success" as const },
+          status: revoked
+            ? { label: "Revoked", tone: "attention" as const }
+            : { label: "Confirmed", tone: "success" as const },
         },
       ];
     }),
@@ -567,6 +674,8 @@ export function distributedEvidence(state: PilotState) {
     instruction.scores?.[learner.id] === undefined ? [] : [instruction.scores[learner.id]!],
   );
   return {
+    // Reviewed completions confirmed for each registered learner.
+    completions: roster.filter((learner) => offeringCompletion(state, distributedClassId, learner.id).confirmed).length,
     registrations: roster.length,
     attended: recorded.length
       ? recorded.filter((learner) => session[learner.id] === "present" || session[learner.id] === "late").length
@@ -618,6 +727,14 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
         ),
       ),
     ];
+    const seatOffers = [
+      ...new Set(
+        (Array.isArray(value.seatOffers) ? value.seatOffers : []).filter(
+          (id): id is string =>
+            typeof id === "string" && isLearner(state, id) && !roster.has(id) && !waitlist.includes(id),
+        ),
+      ),
+    ];
     const instructorChanges = (Array.isArray(value.instructorChanges) ? value.instructorChanges : []).filter(
       (row) =>
         row && /^(teacher|staff-[1-9]\d*)$/.test(String(row.from)) && /^(teacher|staff-[1-9]\d*)$/.test(String(row.to)),
@@ -627,6 +744,7 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       completions: {},
       ...(addedSessions.length ? { sessions: addedSessions } : {}),
       ...(waitlist.length ? { waitlist } : {}),
+      ...(seatOffers.length ? { seatOffers } : {}),
       ...(instructorChanges.length ? { instructorChanges } : {}),
     };
     const assessment = validAssessment(value.assessment);
@@ -646,8 +764,8 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       continue;
     }
     if (distributed) {
-      // Session attendance and the 0–5 local assessment per rostered learner, only once the Class is ready.
-      // A score needs recorded attendance and every pinned activity completed by that learner.
+      // Restore historical evidence from the structural Class record even when the assigned facilitator is
+      // currently inactive. Command validation separately prevents new evidence until active staff return.
       if (!networkDeliveryReady(state.networkDistribution)) continue;
       const lessons = networkOffering(state.networkDistribution, state.curriculum.versions)?.lessons ?? [];
       const completedBy = new Map(distributedEvidenceContext(state).roster.map((row) => [row.id, row.completed]));
@@ -675,13 +793,37 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
     for (const [learnerId, status] of Object.entries(value.completions ?? {})) {
       if (status === "confirmed" && completionEligible(probe, classId, learnerId)) next.completions[learnerId] = status;
     }
+    // History alternates confirmed → reopened per existing learner, by an instructor id, and must end in the
+    // learner's restored completion status; a learner whose history does not is dropped from it.
+    const history = (Array.isArray(value.completionHistory) ? value.completionHistory : []).flatMap(
+      (row): CompletionEvent[] => {
+        if (!row || typeof row.learnerId !== "string" || !isLearner(state, row.learnerId)) return [];
+        if (!/^(teacher|staff-[1-9]\d*)$/.test(String(row.actorId)) || !validInstant(row.at)) return [];
+        const base = { learnerId: row.learnerId, actorId: String(row.actorId), at: row.at };
+        if (row.action === "confirmed") return [{ ...base, action: "confirmed" }];
+        if (row.action === "reopened" && typeof row.reason === "string" && !completionReopenError(row.reason))
+          return [{ ...base, action: "reopened", reason: row.reason.trim() }];
+        return [];
+      },
+    );
+    const consistent = new Set(
+      [...new Set(history.map((row) => row.learnerId))].filter((learnerId) => {
+        const events = history.filter((row) => row.learnerId === learnerId);
+        const alternates = events.every((row, index) => row.action === (index % 2 ? "reopened" : "confirmed"));
+        return alternates && (events.at(-1)?.action === "confirmed") === Boolean(next.completions[learnerId]);
+      }),
+    );
+    const completionHistory = history.filter((row) => consistent.has(row.learnerId));
+    if (completionHistory.length) next.completionHistory = completionHistory;
     if (
       Object.keys(attendance).length ||
       Object.keys(next.completions).length ||
       addedSessions.length ||
       waitlist.length ||
+      seatOffers.length ||
       instructorChanges.length ||
-      next.assessment
+      next.assessment ||
+      next.completionHistory
     )
       restored[classId] = next;
   }

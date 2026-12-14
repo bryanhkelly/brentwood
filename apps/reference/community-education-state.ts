@@ -21,8 +21,13 @@ export type CommunityPerson = {
   contact: string;
   channel: "email" | "phone" | "none";
   account: "active" | "none" | "pending" | "verified";
+  /** Explicit local learner-workspace binding; never inferred from a name or contact detail. */
+  ownerId?: string;
   unrelated?: boolean;
 };
+
+const validCommunityOwnerId = (value: unknown): value is string =>
+  typeof value === "string" && /^(adult|olderAdult|learner-[1-9]\d*)$/.test(value);
 export type Occurrence = {
   id: string;
   offeringId: string;
@@ -183,8 +188,22 @@ const occurrence = (offeringId: string, count: number, capacity: number, reserve
 export function initialCommunityState(): CommunityState {
   return {
     people: [
-      { id: "P01", name: "Evelyn Brooks", contact: "Authorized phone only", channel: "phone", account: "none" },
-      { id: "P02", name: "Danielle Mitchell", contact: "p02@example.test", channel: "email", account: "active" },
+      {
+        id: "P01",
+        name: "Evelyn Brooks",
+        contact: "Authorized phone only",
+        channel: "phone",
+        account: "none",
+        ownerId: "olderAdult",
+      },
+      {
+        id: "P02",
+        name: "Danielle Mitchell",
+        contact: "p02@example.test",
+        channel: "email",
+        account: "active",
+        ownerId: "adult",
+      },
       { id: "P03", name: "Jordan Lee", contact: "p03@example.test", channel: "email", account: "active" },
       { id: "P04", name: "Casey Rivera", contact: "p04@example.test", channel: "email", account: "active" },
       { id: "P05", name: "Sam Patel", contact: "p05@example.test", channel: "email", account: "active" },
@@ -487,15 +506,43 @@ export function restoreCommunityState(value: unknown): CommunityState {
         !baseline.occurrences.some((seed) => seed.id === item.id),
     ),
   ];
-  const people = [
-    ...baseline.people.map((seed) => ({ ...seed, ...array("people").find((item) => item?.id === seed.id) })),
-    ...array("people").filter(
+  const savedPeople = array("people");
+  const seededPeople = baseline.people.map((seed) => {
+    const restored = { ...seed, ...savedPeople.find((item) => item?.id === seed.id) };
+    // Seeded workspace bindings are stable identities, not editable contact-based claims.
+    if (seed.ownerId) restored.ownerId = seed.ownerId;
+    else delete restored.ownerId;
+    return restored;
+  });
+  const dynamicPeople = savedPeople
+    .filter(
       (item) =>
         item &&
         typeof item.id === "string" &&
         typeof item.name === "string" &&
         !baseline.people.some((seed) => seed.id === item.id),
-    ),
+    )
+    .map((item) => {
+      const restored = { ...item };
+      if (item.ownerId !== undefined && !validCommunityOwnerId(item.ownerId)) delete restored.ownerId;
+      return restored;
+    });
+  const reservedOwnerIds = new Set(baseline.people.flatMap((item) => (item.ownerId ? [item.ownerId] : [])));
+  const dynamicOwnerCounts = new Map<string, number>();
+  for (const item of dynamicPeople) {
+    if (item.ownerId) dynamicOwnerCounts.set(item.ownerId, (dynamicOwnerCounts.get(item.ownerId) ?? 0) + 1);
+  }
+  const people = [
+    ...seededPeople,
+    ...dynamicPeople.map((item) => {
+      if (!item.ownerId || (!reservedOwnerIds.has(item.ownerId) && dynamicOwnerCounts.get(item.ownerId) === 1)) {
+        return item;
+      }
+      // Ambiguous or reserved ownership is withheld; staff history remains available without a learner binding.
+      const unbound = { ...item };
+      delete unbound.ownerId;
+      return unbound;
+    }),
   ];
   const downstreamWorkshops = array("downstreamWorkshops").filter(
     (item) =>
@@ -563,6 +610,7 @@ export type CommunityInput = {
   name?: string;
   contact?: string;
   contactChannel?: CommunityPerson["channel"];
+  ownerId?: string;
   channel?: Registration["channel"];
 };
 
@@ -617,13 +665,19 @@ const registrationOccurrenceIds = (state: CommunityState, input: CommunityInput)
 export const communityContracts = {
   participant: contract(
     "community.participant.create",
-    "Create a distinct consenting minimal participant without requiring an account.",
-    gap("Minimal staff-assisted participant creation and duplicate-review semantics require canonical reconciliation."),
+    "Create a distinct consenting minimal participant, optionally bound explicitly to the current learner workspace.",
+    gap(
+      "Minimal staff-assisted participant creation, explicit account binding and duplicate review require canonical reconciliation.",
+    ),
     (state, input) => {
       if (!input.name?.trim() || !input.contactChannel)
         return invalidInput("Enter a fictional name and contact channel.");
       if (input.contactChannel !== "none" && !input.contact?.trim())
         return invalidInput("Enter the authorized contact detail, or choose no digital contact.");
+      if (input.ownerId !== undefined && !validCommunityOwnerId(input.ownerId))
+        return invalidInput("Choose a valid local learner identity for this participant binding.");
+      if (input.ownerId && state.people.some((item) => item.ownerId === input.ownerId))
+        return precondition("This learner already has a bound participant profile.");
       return null;
     },
     (state, input) => ({
@@ -638,12 +692,18 @@ export const communityContracts = {
           name: input.name!.trim(),
           contact: input.contact?.trim() || "No digital contact · authorized staff channel only",
           channel: input.contactChannel!,
-          account: "none",
+          account: input.ownerId ? "active" : "none",
+          ...(input.ownerId ? { ownerId: input.ownerId } : {}),
         },
       ],
     }),
-    (state, input) =>
-      state.people.some(
+    (state, input) => {
+      if (input.ownerId !== undefined) {
+        return validCommunityOwnerId(input.ownerId) && state.people.some((item) => item.ownerId === input.ownerId)
+          ? "This learner already has a bound participant profile; no duplicate identity was created."
+          : null;
+      }
+      return state.people.some(
         (item) =>
           !item.unrelated &&
           item.name.trim().toLowerCase() === input.name?.trim().toLowerCase() &&
@@ -652,7 +712,8 @@ export const communityContracts = {
             input.contactChannel === "none"),
       )
         ? "A matching participant already exists. Review that identity instead of creating a duplicate."
-        : null,
+        : null;
+    },
   ),
   interest: contract(
     "community.interest.capture",

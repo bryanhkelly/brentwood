@@ -1,9 +1,15 @@
-import { personalCredentialProjection, personalLearningOfferings, personalSkillEvidence } from "./ecosystem-state.ts";
+import { personalCredentialProjection, personalSkillEvidence } from "./ecosystem-state.ts";
 import { referenceOfferings } from "./reference-offerings.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import type { Persona } from "./persona.ts";
 import { credentialProjection, offeringCompletion, type PilotState } from "./state.ts";
-import { classCompletionCredentials, classSessions, instructionFor, programClass } from "./class-instruction-state.ts";
+import {
+  classCompletionCredentials,
+  classLearners,
+  classSessions,
+  instructionFor,
+  programClass,
+} from "./class-instruction-state.ts";
 
 type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "motif"> & {
   motif: "finance" | "technology" | "community" | "learning";
@@ -12,17 +18,33 @@ type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "m
   openAllowed: true;
 };
 
+export function credentialLearnerName(state: PilotState, learnerId: string) {
+  return (
+    [...classLearners, ...state.learnerAccounts].find((learner) => learner.id === learnerId)?.name ?? "Selected learner"
+  );
+}
+
 /** The wallet, record detail and search must use exactly the same owner-scoped projection. */
-/** `persona` is a learner workspace or a learner record id created in the application. */
-export function visibleCredentialRecords(state: PilotState, persona: Persona | string): CredentialRecord[] {
+export function visibleCredentialRecords(
+  state: PilotState,
+  persona: Persona | string,
+  ownerId?: string,
+): CredentialRecord[] {
+  const learnerId = ownerId ?? (persona === "family" ? "dashboard" : persona);
   const rows = [
-    ...(persona === "dashboard" || persona === "family"
-      ? credentialProjection(state)
-      : personalCredentialProjection(persona, state.personalLearning[persona] ?? {})),
+    ...credentialProjection(state, learnerId),
+    ...(learnerId === "dashboard"
+      ? []
+      : personalCredentialProjection(learnerId, state.personalLearning[learnerId] ?? {})),
     // Program Class certificates belong to the learner who completed; a guardian sees the learner's.
-    ...classCompletionCredentials(state, persona === "family" ? "dashboard" : persona),
+    ...classCompletionCredentials(state, learnerId),
   ];
   return rows.map((row) => ({ ...row, openAllowed: true }));
+}
+
+/** Whether a credential record is in force: revoked certificates stay on the record but are not held. */
+export function credentialInForce(row: { status: { label: string } }) {
+  return row.status.label !== "Revoked";
 }
 
 /** Pilot conversations belong to the pilot learner and instructor only. */
@@ -31,22 +53,20 @@ export function pilotMessageActor(persona: Persona): "learner" | "instructor" | 
 }
 
 /** Details are derived only after resolving the same owner-scoped award used by the wallet. */
-export function visibleCredentialDetail(state: PilotState, persona: Persona | string, id: string) {
-  const records = visibleCredentialRecords(state, persona);
+export function visibleCredentialDetail(state: PilotState, persona: Persona | string, id: string, ownerId?: string) {
+  const learnerId = ownerId ?? (persona === "family" ? "dashboard" : persona);
+  const records = visibleCredentialRecords(state, persona, ownerId);
   const record = records.find((row) => row.id === id);
   if (!record) return undefined;
-  const student = persona === "dashboard" || persona === "family";
-  const placements = state.personalLearning[persona] ?? {};
-  const source = student
-    ? referenceOfferings(state).find((offering) => offering.id === record.offeringId)
-    : personalLearningOfferings.find(
-        (offering) => offering.id === record.offeringId && Object.hasOwn(placements, offering.id),
-      );
+  const student = learnerId === "dashboard";
+  const placements = learnerId === "dashboard" ? state.ecosystem : (state.personalLearning[learnerId] ?? {});
+  const source = referenceOfferings(state).find(
+    (offering) => offering.id === record.offeringId && (student || Object.hasOwn(placements, offering.id)),
+  );
   const related = records.filter((row) => row.id !== id && row.offeringId === record.offeringId);
   const classRecord = record.id.startsWith("class-completion-") ? programClass(state, record.offeringId) : undefined;
   if (classRecord) {
     const instruction = instructionFor(state, record.offeringId);
-    const learnerId = persona === "family" ? "dashboard" : persona;
     return {
       record,
       source: referenceOfferings(state).find((offering) => offering.id === record.offeringId),
@@ -80,17 +100,15 @@ export function visibleCredentialDetail(state: PilotState, persona: Persona | st
     };
   }
   const pilot = student && record.offeringId === pilotClass.id;
-  const snapshot = student
-    ? pilot
-      ? state.completion
-      : record.offeringId === "demo-leadership"
-        ? state.leadershipCompletion
-        : offeringCompletion(state, record.offeringId).current
-    : undefined;
+  const snapshot = pilot
+    ? state.completion
+    : student && record.offeringId === "demo-leadership"
+      ? state.leadershipCompletion
+      : offeringCompletion(state, record.offeringId, learnerId).current;
   const award = snapshot?.awards.find((row) => record.id.endsWith("-completion-" + row.id));
   const decision = snapshot?.decisions.find((row) => row.id === award?.decisionId);
-  const evidence = student
-    ? (decision?.evidence ?? []).map((value) =>
+  const evidence = decision
+    ? decision.evidence.map((value) =>
         pilot
           ? (pilotLessons.find((lesson) => lesson.id === value)?.title ?? value)
           : value === "leadership-assessment"

@@ -26,7 +26,7 @@ Priority: P1. Coordination role: Interaction architecture. Status: implementatio
 4. **Implementation — candidate.** Typed contracts, lazy formatted editing, safe serialization, boundary enforcement and browser interactions are present. `tests/communication-boundaries.test.mjs` includes positive and negative architecture checks and rejects transport, service and browser-storage dependencies.
 5. **Migration and deletion — candidate.** Affected reference consumers and stories were migrated in the same slice; the duplicate new-conversation composer was removed. No production application migration or package-pin change is claimed.
 6. **Independent verification — open.** A reviewer other than the implementing agent must attempt to disprove architecture, interaction, accessibility and rendered-quality closure against the exact candidate revision and record findings.
-7. **Integration acceptance — open.** Refresh and reconcile main, record exact-revision checks and unresolved gaps, and obtain integration-owner acceptance before retiring the intake or changing coordinated state.
+7. **Integration acceptance — open.** Refresh and reconcile main, record exact-revision checks and unresolved gaps, and obtain integration-owner acceptance before retiring the intake. STATE records the candidate (`75549cef`) as queued pending coordinator confirmation of ownership and review.
 
 ## Explicit exceptions, not replacement targets
 

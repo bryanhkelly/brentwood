@@ -161,14 +161,13 @@ export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCours
     typeof p.organizationId === "string" && /^[a-z][a-z0-9-]*$/.test(p.organizationId)
       ? p.organizationId
       : seededOrganizationId;
-  const scopedSources = sources?.filter((source) => (source.organizationId ?? seededOrganizationId) === organizationId);
   const legacy = p.classRecord === undefined ? [] : [p.classRecord];
   const values = Array.isArray(p.classRecords) ? p.classRecords : legacy;
   const seen = new Set<string>();
   const classRecords = values.slice(0, 100).flatMap((item, index) => {
     const record = restoreProgramClassRecord(
       item,
-      scopedSources,
+      sources,
       index === 0 ? p.id! : undefined,
       p.title! + (index ? " · Cohort " + (index + 1) : ""),
     );

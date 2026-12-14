@@ -30,7 +30,7 @@ const adminRouteKinds = new Set<string>([
   "classRecord",
 ]);
 
-export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | undefined {
+export function routePersona(route: ReturnType<typeof resolveRoute>, current?: Persona): Persona | undefined {
   if (route.kind === "communityEducation" || route.kind === "communityEducationPublic") return undefined;
   if (route.kind === "shcuExecutive") return "shcuExecutive";
   if (route.kind === "scopedReporting" && "organizationId" in route && route.organizationId === "shcu")
@@ -99,6 +99,8 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   if (route.kind === "serviceEngagement") return route.provider ? "practice" : "dashboard";
   if (route.kind === "educatorRegistration") return "dashboard";
   if (["faculty", "facultyReview", "entrepreneurClass", "siteAgreements"].includes(route.kind)) return "siteHome";
+  if (current === "platform" && ["organizations", "organization", "people", "site"].includes(route.kind))
+    return "platform";
   const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
   const platform = route.kind === "platform";
   return executive

@@ -230,6 +230,62 @@ try {
         await page.getByRole("table", { name: "People" }).waitFor();
         assert.equal(await page.getByText("Priya Natarajan").count(), 0, "Harbor staff are not community people");
 
+        // An independent educator can affiliate with the created site: invitation, onboarding and acceptance.
+        await page.goto(origin + "/#/organizations/community/sites/center/faculty");
+        await page.getByLabel("Host site").selectOption({ label: "Harbor Main Campus" });
+        await page.getByRole("button", { name: "Invite independent faculty" }).click();
+        const facultyIntake = async (title, label, note, checks) => {
+          const dialog = page.getByRole("dialog", { name: title });
+          await dialog.getByRole("textbox", { name: label }).fill(note);
+          for (const check of checks) await dialog.getByRole("checkbox", { name: check }).check();
+          await dialog.getByRole("button", { name: "Review details", exact: true }).click();
+        };
+        await facultyIntake("Faculty invitation", "Selection and interview notes", "Harbor interview", [
+          "Review role and delivery needs",
+          "Review candidate qualifications",
+          "Review interview and references",
+        ]);
+        await page.getByRole("button", { name: "Send faculty invitation" }).click();
+        await page.getByRole("button", { name: "Open educator view" }).click();
+        await page.getByRole("heading", { name: "My affiliations", exact: true, level: 1 }).waitFor();
+        await page.getByRole("button", { name: "Review faculty invitation" }).click();
+        await facultyIntake("Faculty onboarding", "Orientation and availability notes", "Harbor orientation", [
+          "Review faculty responsibilities",
+          "Acknowledge orientation and safeguarding requirements",
+        ]);
+        await page.getByRole("button", { name: "Accept faculty invitation" }).click();
+        await page.reload();
+        assert.equal(await page.getByText("active", { exact: true }).count(), 1, "active at Harbor Main Campus only");
+        await page.getByRole("button", { name: "Manage offerings", exact: true }).waitFor();
+        await page.goto(origin + "/#/teaching/offerings");
+        assert.ok(
+          (await page.getByLabel("Host site").locator("option").allTextContents()).includes("Harbor Main Campus"),
+        );
+
+        // The created site has its own Launch Studio conversation and site destinations.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("link", { name: "Launch Studio", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/sites/site-1/launch");
+        await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
+        await page.getByText("Harbor Main Campus", { exact: true }).first().waitFor();
+        await page.getByRole("textbox", { name: "Share your ideas, notes or links" }).fill("Harbor evening skills");
+        await page.getByRole("button", { name: "Send message", exact: true }).click();
+        await page.reload();
+        await page.getByText("Harbor evening skills", { exact: true }).first().waitFor();
+        await page.getByRole("link", { name: "People & hiring", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/sites/site-1/launch?section=people");
+        await page.getByRole("link", { name: "Site staff", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-1/sites/site-1?tab=staff");
+        await page.goto(origin + "/#/organizations/community/sites/center/launch");
+        await page.getByRole("heading", { name: "Let’s bring your vision to life." }).waitFor();
+        assert.equal(await page.getByText("Harbor evening skills").count(), 0, "each site has its own conversation");
+        await page.goto(origin + "/#/organizations/community/sites/site-1/launch");
+        await page
+          .getByRole("heading", { name: "Site unavailable." })
+          .or(page.getByText("Site unavailable."))
+          .first()
+          .waitFor();
+
         // A site with active staff keeps operating; once access ends it can be archived, then reopened.
         await page.goto(origin + "/#/organizations/org-1/sites/site-1?tab=staff");
         await page.getByRole("link", { name: "Priya Natarajan" }).waitFor();
@@ -272,17 +328,105 @@ try {
         }
         await page.getByRole("row", { name: /Mateo Reyes.*Instructor.*Harbor Annex.*Active/ }).waitFor();
 
-        // Establish original curriculum in the new organization, with no fixture record injection.
+        // Create an organization-owned assisted learner before the second institution exists.
+        await page.getByRole("button", { name: "Add learner", exact: true }).click();
+        const harborLearner = page.getByRole("dialog", { name: "Add learner", exact: true });
+        await harborLearner.getByRole("textbox", { name: "Full name" }).fill("Riley Harbor");
+        await harborLearner.getByRole("button", { name: "Add learner", exact: true }).click();
+        await page.getByRole("row", { name: /Riley Harbor.*Learner/ }).waitFor();
+        await page.reload();
+        await page.getByRole("row", { name: /Riley Harbor.*Learner/ }).waitFor();
+
+        // Sites are renamed within their organization; the rename reaches staffing choices after reload.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-2");
+        await page.getByRole("button", { name: "Edit site", exact: true }).click();
+        const editSite = page.getByRole("dialog", { name: "Edit site" });
+        await editSite.getByLabel("Site name").fill("harbor main campus");
+        await editSite.getByRole("button", { name: "Save site", exact: true }).click();
+        await editSite.getByText("This organization already has a site with this name.", { exact: true }).waitFor();
+        await editSite.getByLabel("Site name").fill("Harbor Waterfront Annex");
+        await editSite.getByLabel("Site type").selectOption("Community venue");
+        await editSite.getByRole("button", { name: "Save site", exact: true }).click();
+        await page.reload();
+        await page.getByRole("heading", { name: "Harbor Waterfront Annex", level: 1 }).waitFor();
+        await page.getByText("Community venue", { exact: true }).first().waitFor();
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        assert.deepEqual(await invite.getByLabel("Site").locator("option").allTextContents(), [
+          "Harbor Main Campus · Harbor Learning Collective",
+          "Harbor Waterfront Annex · Harbor Learning Collective",
+        ]);
+        await page.getByRole("button", { name: "Close Invite staff" }).click();
+
+        // A second organization is corrected, closed once its sites are archived, then reopened; Harbor is unaffected.
+        await page.goto(origin + "/#/organizations");
+        await page.getByRole("button", { name: "Create organization", exact: true }).click();
+        await createOrganization.getByLabel("Organization name").fill("Tidewater Learning Studio");
+        await createOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
+        await page.waitForURL("**/#/organizations/org-2");
+        await page.getByRole("button", { name: "Edit organization", exact: true }).click();
+        const editOrganization = page.getByRole("dialog", { name: "Edit organization" });
+        await editOrganization.getByLabel("Organization name").fill("harbor learning collective");
+        await editOrganization.getByRole("button", { name: "Save organization", exact: true }).click();
+        await editOrganization.getByText("An organization with this name already exists.", { exact: true }).waitFor();
+        await editOrganization.getByLabel("Organization name").fill("Tidewater Learning Cooperative");
+        await editOrganization.getByLabel("Organization type").selectOption("School or academy");
+        await editOrganization.getByRole("button", { name: "Save organization", exact: true }).click();
+        await page.getByRole("heading", { name: "Tidewater Learning Cooperative", level: 1 }).waitFor();
+        await page.goto(origin + "/#/organizations/org-2?tab=sites");
+        await page.getByRole("button", { name: "Add site", exact: true }).click();
+        await page.getByRole("dialog", { name: "Add site" }).getByLabel("Site name").fill("Tidewater Studio");
+        await page
+          .getByRole("dialog", { name: "Add site" })
+          .getByRole("button", { name: "Add site", exact: true })
+          .click();
+        await page.waitForURL("**/#/organizations/org-2/sites/site-3");
+        await page.goto(origin + "/#/organizations/org-2");
+        assert.equal(await page.getByRole("button", { name: "Archive organization", exact: true }).isDisabled(), true);
+        await page.getByText("Archive each active site before archiving the organization.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-2/sites/site-3");
+        await page.getByRole("button", { name: "Archive site", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Archive site" })
+          .getByRole("button", { name: "Archive site", exact: true })
+          .click();
+        await page.goto(origin + "/#/organizations/org-2");
+        await page.getByRole("button", { name: "Archive organization", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Archive organization" })
+          .getByRole("button", { name: "Archive organization", exact: true })
+          .click();
+        await page.reload();
+        await page.getByRole("button", { name: "Reopen organization", exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Edit organization" }).count(), 0);
+        await page.goto(origin + "/#/organizations/org-2/sites/site-3");
+        assert.equal(await page.getByRole("button", { name: "Reopen site", exact: true }).isDisabled(), true);
+        await page.goto(origin + "/#/organizations/org-2?tab=sites");
+        await page.getByRole("table", { name: "Sites" }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Add site", exact: true }).count(), 0);
+        await page.goto(origin + "/#/organizations");
+        await page.getByRole("row", { name: /Tidewater Learning Cooperative.*Archived/ }).waitFor();
+        await page.getByRole("row", { name: /Harbor Learning Collective.*Active/ }).waitFor();
+        await page.goto(origin + "/#/organizations/org-2");
+        await page.getByRole("button", { name: "Reopen organization", exact: true }).click();
+        await page.reload();
+        await page.getByRole("button", { name: "Edit organization", exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-2/sites/site-3");
+        await page.getByRole("button", { name: "Reopen site", exact: true }).waitFor();
+
+        // Curriculum, Program and Class at the new site, led by the organization's own instructor.
+        // Harbor owns its curriculum: it is authored in Harbor's own library.
         await page.goto(origin + "/#/organizations/org-1");
         await page.getByRole("link", { name: "Curriculum library", exact: true }).click();
-        await page.waitForURL("**/#/curriculum?organization=org-1");
+        await page.waitForURL("**/#/organizations/org-1/curriculum");
+        await page.getByText("No records yet", { exact: true }).waitFor();
+        assert.equal(await page.getByText("AI & Digital Skills").count(), 0, "the community course is not Harbor's");
         await page.getByRole("button", { name: "Create course", exact: true }).click();
         const harborCourse = page.getByRole("dialog", { name: "Create course" });
         await harborCourse.getByLabel(/Course code/).fill("HBR-101");
         await harborCourse.getByLabel(/Subject/).fill("Community education");
-        await harborCourse.getByLabel(/Course title/).fill("Harbor community foundations");
+        await harborCourse.getByLabel(/Course title/).fill("Harbor Financial Basics");
         await harborCourse.getByRole("button", { name: "Create course", exact: true }).click();
-        await page.getByRole("heading", { name: "Harbor community foundations", exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Harbor Financial Basics", exact: true }).waitFor();
         await page
           .getByRole("textbox", { name: "Learning content" })
           .fill("Build a welcoming community learning plan.");
@@ -290,27 +434,47 @@ try {
         await page.getByRole("button", { name: "Approve saved draft" }).click();
         await page.getByRole("button", { name: "Publish saved curriculum" }).click();
         await page.getByText("Published version 1", { exact: true }).waitFor();
-        await page.reload();
-        await page.getByText("Published version 1", { exact: true }).waitFor();
-
-        await page.goto(origin + "/#/organizations/org-1");
-        await page.getByRole("link", { name: "Create program", exact: true }).click();
-        await page.waitForURL("**/#/programs/create?organization=org-1");
-        await page.getByLabel("Program name").fill("Harbor learning studios");
-        await page.getByLabel("Purpose and learning outcomes").fill("Design inclusive neighborhood learning.");
-        await page.getByLabel("Intended audience").fill("Adult community learners");
+        await page.goto(origin + "/#/curriculum");
+        await page.getByRole("table", { name: "Curriculum library" }).waitFor();
+        assert.equal(await page.getByText("Harbor Financial Basics").count(), 0, "community library lists its own");
+        await page.goto(origin + "/#/programs");
+        await page.getByRole("button", { name: "Create program", exact: true }).click();
+        await page.getByLabel("Program name").fill("Harbor money matters");
+        await page.getByLabel("Organization", { exact: true }).selectOption({ label: "Harbor Learning Collective" });
+        await page.getByLabel("Purpose and learning outcomes").fill("Plan and track a household budget.");
+        await page.getByLabel("Intended audience").fill("Harbor adult learners");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByLabel("Learning experience").selectOption("workshop");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("button", { name: "Create program", exact: true }).click();
         await page.waitForURL(/#\/programs\?program=program-1(?:&class=program-1)?$/);
         await page.getByText("Planning · not configured", { exact: true }).waitFor();
+        const programUrl = page.url();
+        const programId = /program=(program-\d+)/.exec(programUrl)?.[1];
+        assert.ok(programId, programUrl);
+        await page.getByText("Harbor Learning Collective", { exact: true }).first().waitFor();
         await page.getByRole("button", { name: "Set up program and class", exact: true }).click();
-        assert.equal(await page.getByRole("combobox", { name: "Curriculum source" }).inputValue(), "course-1");
+        assert.deepEqual(
+          await page
+            .getByRole("combobox", { name: "Curriculum source", exact: true })
+            .locator("option")
+            .allTextContents(),
+          ["Harbor Financial Basics"],
+          "a Harbor Program uses Harbor's curriculum",
+        );
+        await page
+          .getByRole("combobox", { name: "Curriculum source", exact: true })
+          .selectOption({ label: "Harbor Financial Basics" });
         await page.getByRole("button", { name: "Continue", exact: true }).click();
-        await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("20");
-        assert.equal(await page.getByRole("combobox", { name: "Class site" }).inputValue(), "site-1");
-        assert.equal(await page.getByRole("combobox", { name: "Lead instructor" }).inputValue(), "staff-1");
+        await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("12");
+        const hostSite = page.getByRole("combobox", { name: "Class site", exact: true });
+        assert.deepEqual(await hostSite.locator("option").allTextContents(), [
+          "Harbor Main Campus · Harbor Learning Collective",
+          "Harbor Waterfront Annex · Harbor Learning Collective",
+        ]);
+        await hostSite.selectOption({ label: "Harbor Main Campus · Harbor Learning Collective" });
+        const lead = page.getByRole("combobox", { name: /Lead instructor/ });
+        assert.deepEqual(await lead.locator("option").allTextContents(), ["Priya Natarajan"]);
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("button", { name: "Create class and save deployment", exact: true }).click();
         await page.getByRole("button", { name: "Publish class", exact: true }).click();
@@ -353,7 +517,7 @@ try {
         await page.goto(origin + "/#/community/classes/class-1");
         await page.getByRole("heading", { name: "Harbor weekend workshop", exact: true, level: 1 }).waitFor();
         await page.getByText("By Harbor Learning Collective", { exact: true }).waitFor();
-        await page.getByText("Harbor Annex", { exact: true }).first().waitFor();
+        await page.getByText("Harbor Waterfront Annex", { exact: true }).first().waitFor();
         await page.getByRole("button", { name: "Continue to registration", exact: true }).click();
         await page
           .getByRole("dialog", { name: "Make learning personal" })
@@ -366,7 +530,7 @@ try {
         await page.goto(origin + "/#/programs?program=program-1&class=class-1");
         await page.getByText("1 / 12", { exact: true }).first().waitFor();
         await page.getByRole("combobox", { name: "Class", exact: true }).selectOption("program-1");
-        await page.getByText("0 / 20", { exact: true }).first().waitFor();
+        await page.getByText("0 / 12", { exact: true }).first().waitFor();
 
         await page.goto(origin + "/#/organizations");
         await page.getByRole("link", { name: "Harbor Learning Collective", exact: true }).waitFor();
@@ -378,15 +542,19 @@ try {
         await cedarOrganization.getByLabel("Organization name").fill("Cedar Community Workshop");
         await cedarOrganization.getByLabel("Organization type").selectOption("Community education network");
         await cedarOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
-        await page.waitForURL("**/#/organizations/org-2");
+        await page.waitForURL(/#\/organizations\/org-\d+$/);
+        const cedarOrganizationId = /\/organizations\/(org-\d+)$/.exec(page.url())?.[1];
+        assert.ok(cedarOrganizationId, page.url());
         await page.getByRole("heading", { name: "Cedar Community Workshop", level: 1 }).waitFor();
-        await page.goto(origin + "/#/organizations/org-2?tab=sites");
+        await page.goto(origin + "/#/organizations/" + cedarOrganizationId + "?tab=sites");
         await page.getByRole("button", { name: "Add site", exact: true }).click();
         const cedarSite = page.getByRole("dialog", { name: "Add site" });
         await cedarSite.getByLabel("Site name").fill("Cedar Neighborhood Center");
         await cedarSite.getByLabel("Time zone").selectOption("America/Denver");
         await cedarSite.getByRole("button", { name: "Add site", exact: true }).click();
-        await page.waitForURL("**/#/organizations/org-2/sites/site-3");
+        await page.waitForURL(/#\/organizations\/org-\d+\/sites\/site-\d+$/);
+        const cedarSiteId = /\/sites\/(site-\d+)$/.exec(page.url())?.[1];
+        assert.ok(cedarSiteId, page.url());
         await page.getByRole("button", { name: "Invite staff", exact: true }).click();
         await invite.getByRole("textbox", { name: "Full name" }).fill("Amina Okafor");
         await invite.getByRole("textbox", { name: "Email address" }).fill("amina@cedar.example.org");
@@ -395,14 +563,14 @@ try {
           "Cedar Neighborhood Center · Cedar Community Workshop",
         ]);
         await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
-        await page.goto(origin + "/#/organizations/org-2/people");
+        await page.goto(origin + "/#/organizations/" + cedarOrganizationId + "/people");
         for (const action of ["Record invitation acceptance", "Activate site access"]) {
           await page.getByRole("button", { name: "Actions for Amina Okafor", exact: true }).click();
           await page.getByRole("menuitem", { name: action, exact: true }).click();
         }
         await page.getByRole("row", { name: /Amina Okafor.*Instructor.*Cedar Neighborhood Center.*Active/ }).waitFor();
         assert.equal(await page.getByText("Priya Natarajan").count(), 0);
-        await page.goto(origin + "/#/organizations/org-2");
+        await page.goto(origin + "/#/organizations/" + cedarOrganizationId);
         await page.getByRole("link", { name: "Curriculum library", exact: true }).click();
         await page.getByRole("button", { name: "Create course", exact: true }).click();
         const cedarCourse = page.getByRole("dialog", { name: "Create course" });
@@ -415,8 +583,13 @@ try {
         await page.getByRole("button", { name: "Approve saved draft" }).click();
         await page.getByRole("button", { name: "Publish saved curriculum" }).click();
         await page.getByText("Published version 1", { exact: true }).waitFor();
-        await page.goto(origin + "/#/organizations/org-2");
-        await page.getByRole("link", { name: "Create program", exact: true }).click();
+        await page.goto(origin + "/#/organizations/" + cedarOrganizationId);
+        await page
+          .getByRole("group", { name: "Record actions" })
+          .getByRole("link", { name: "Programs", exact: true })
+          .click();
+        await page.getByRole("button", { name: "Create program", exact: true }).click();
+        await page.getByLabel("Organization", { exact: true }).selectOption(cedarOrganizationId);
         await page.getByLabel("Program name").fill("Cedar practical arts");
         await page.getByLabel("Purpose and learning outcomes").fill("Make useful objects with neighbors.");
         await page.getByLabel("Intended audience").fill("Adult community learners");
@@ -424,12 +597,14 @@ try {
         await page.getByLabel("Learning experience").selectOption("workshop");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("button", { name: "Create program", exact: true }).click();
-        await page.waitForURL("**/#/programs?program=program-2");
+        await page.waitForURL(/#\/programs\?program=program-\d+$/);
+        const cedarProgramId = /[?&]program=(program-\d+)/.exec(page.url())?.[1];
+        assert.ok(cedarProgramId, page.url());
         await page.getByRole("button", { name: "Set up program and class", exact: true }).click();
         assert.equal(await page.getByRole("combobox", { name: "Curriculum source" }).inputValue(), "course-2");
         assert.equal(await page.getByRole("combobox", { name: "Curriculum source" }).locator("option").count(), 1);
         await page.getByRole("button", { name: "Continue", exact: true }).click();
-        assert.equal(await page.getByRole("combobox", { name: "Class site" }).inputValue(), "site-3");
+        assert.equal(await page.getByRole("combobox", { name: "Class site" }).inputValue(), cedarSiteId);
         assert.equal(await page.getByRole("combobox", { name: "Lead instructor" }).inputValue(), "staff-3");
         await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("3");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -464,10 +639,10 @@ try {
         await page.getByRole("combobox", { name: "Class", exact: true }).selectOption("class-1");
         await page.getByText("1 / 12", { exact: true }).first().waitFor();
         await page.getByRole("combobox", { name: "Class", exact: true }).selectOption("program-1");
-        await page.getByText("0 / 20", { exact: true }).first().waitFor();
+        await page.getByText("0 / 12", { exact: true }).first().waitFor();
 
         // Organization staff create assisted and digital learners through the shared People workflow.
-        await page.goto(origin + "/#/organizations/org-2/people");
+        await page.goto(origin + "/#/organizations/" + cedarOrganizationId + "/people");
         for (const learner of [
           { name: "Rosa Delgado", email: "" },
           { name: "Sam Rivera", email: "sam@example.org" },
@@ -485,24 +660,202 @@ try {
         await page.reload();
         await page.getByRole("row", { name: /Rosa Delgado.*Learner/ }).waitFor();
         await page.getByRole("row", { name: /Sam Rivera.*Learner/ }).waitFor();
+        assert.equal(await page.getByText("Riley Harbor", { exact: true }).count(), 0);
+
+        // People and assisted registration are isolated in both directions, including after reload.
+        await page.goto(origin + "/#/organizations/org-1/people");
+        await page.getByRole("row", { name: /Riley Harbor.*Learner/ }).waitFor();
+        assert.equal(await page.getByText("Rosa Delgado", { exact: true }).count(), 0);
+        assert.equal(await page.getByText("Sam Rivera", { exact: true }).count(), 0);
+        await page.reload();
+        await page.getByRole("row", { name: /Riley Harbor.*Learner/ }).waitFor();
+        await verifySurface("blank-slate-organization-isolation-desktop");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("blank-slate-organization-isolation-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(origin + "/#/programs?program=program-1&class=class-1");
+        await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+        const harborRegistration = page.getByRole("dialog", { name: "Register a learner", exact: true });
+        assert.deepEqual(
+          await harborRegistration.getByLabel("Learner", { exact: true }).locator("option").allTextContents(),
+          ["Riley Harbor · No email", "New learner"],
+        );
+        await page.getByRole("button", { name: "Close Register a learner" }).click();
+
+        await page.goto(origin + "/#/organizations/" + cedarOrganizationId + "/people");
+        await page.getByRole("row", { name: /Rosa Delgado.*Learner/ }).waitFor();
+        await page.getByRole("row", { name: /Sam Rivera.*Learner/ }).waitFor();
+        assert.equal(await page.getByText("Riley Harbor", { exact: true }).count(), 0);
         await verifySurface("blank-slate-learners-desktop");
         await page.setViewportSize({ width: 390, height: 844 });
         await verifySurface("blank-slate-learners-mobile");
         await page.setViewportSize({ width: 1440, height: 900 });
 
-        // The same registration operation fills Cedar without changing Harbor's capacity or roster.
+        // Community participation is explicitly bound to each created learner, never inferred from the adult
+        // persona or contact details. Exercise two learners through the real UI and verify every personal readback.
+        const communityFact = (label) =>
+          page
+            .getByRole("main")
+            .locator("dl > div")
+            .filter({ has: page.getByText(label, { exact: true }) })
+            .locator("dd");
+        const expectCommunityFact = async (label, value) => {
+          const fact = communityFact(label);
+          await fact.getByText(value, { exact: true }).waitFor();
+          assert.equal((await fact.textContent())?.trim(), value);
+        };
+        const selectSubmittedService = async () => {
+          const select = page.getByRole("main").getByLabel("Service evidence record", { exact: true });
+          const value = await select.locator("option").filter({ hasText: " · Submitted" }).last().getAttribute("value");
+          assert.ok(value, "the learner's submitted service record is available");
+          await select.selectOption(value);
+        };
+        const openCommunity = async (view, title) => {
+          await page.goto(origin + "/#/operations/community-education/" + view);
+          await page.getByRole("heading", { name: title, exact: true, level: 1 }).waitFor();
+        };
+        const createCommunityRecords = async ({ name, occurrenceId, before, after, hours, reach, capture }) => {
+          await switchWorkspace(new RegExp(name));
+          await openCommunity("schedule", "Flexible learning & recovery");
+          const main = page.getByRole("main");
+          await main.getByText("Set up your community participant profile", { exact: true }).waitFor();
+          assert.equal(await main.getByText("Danielle Mitchell", { exact: true }).count(), 0);
+          assert.equal(await main.getByText("Rosa Delgado", { exact: true }).count(), name === "Rosa Delgado" ? 1 : 0);
+          if (capture) {
+            await verifySurface("blank-slate-community-learner-setup-desktop");
+            await page.setViewportSize({ width: 390, height: 844 });
+            await verifySurface("blank-slate-community-learner-setup-mobile");
+            await page.setViewportSize({ width: 1440, height: 900 });
+          }
+          await main.getByRole("button", { name: "Create my participant profile", exact: true }).click();
+          await expectCommunityFact("Your fictional identity", name);
+          await main.getByLabel("Occurrence", { exact: true }).selectOption(occurrenceId);
+          await main.getByRole("button", { name: "Confirm selected occurrence", exact: true }).click();
+          await main.getByRole("button", { name: "Check in selected occurrence", exact: true }).click();
+          await expectCommunityFact("Lab participation count", "1");
+
+          await openCommunity("outcomes", "Nonacademic outcomes & next steps");
+          await expectCommunityFact("Your fictional identity", name);
+          await main.getByLabel("Offering", { exact: true }).selectOption("ai-lab");
+          await main.getByLabel(/Optional confidence/).selectOption(String(before));
+          await main.getByRole("button", { name: "Save optional baseline response", exact: true }).click();
+          await main.getByLabel(/Optional confidence/).selectOption(String(after));
+          await main.getByRole("button", { name: "Save optional post response", exact: true }).click();
+          await expectMetric(main, "Baseline responses", "1");
+          await expectMetric(main, "Matched pairs", "1");
+          await expectMetric(main, "Attendance", "1");
+          assert.match(
+            (await communityFact("Matched calculation").textContent()) ?? "",
+            new RegExp(before + "→" + after),
+          );
+          if (capture) {
+            await verifySurface("blank-slate-community-learner-outcomes-desktop");
+            await page.setViewportSize({ width: 390, height: 844 });
+            await verifySurface("blank-slate-community-learner-outcomes-mobile");
+            await page.setViewportSize({ width: 1440, height: 900 });
+          }
+
+          await openCommunity("contribution", "Contribution & knowledge multiplication");
+          await expectCommunityFact("Your fictional identity", name);
+          await main.getByRole("button", { name: "Express volunteer interest", exact: true }).click();
+          await expectCommunityFact("Status", "Pending");
+          await main.getByLabel("Hours", { exact: true }).fill(String(hours));
+          await main.getByLabel("Reported residents", { exact: true }).fill(String(reach));
+          await main.getByRole("button", { name: "Submit service evidence", exact: true }).click();
+          await selectSubmittedService();
+          await expectCommunityFact("Self-reported", hours + " hours · " + reach + " residents");
+          await page.reload();
+          await expectCommunityFact("Your fictional identity", name);
+          await expectCommunityFact("Status", "Pending");
+          await selectSubmittedService();
+          await expectCommunityFact("Self-reported", hours + " hours · " + reach + " residents");
+          if (capture) {
+            await verifySurface("blank-slate-community-learner-records-desktop");
+            await page.setViewportSize({ width: 390, height: 844 });
+            await verifySurface("blank-slate-community-learner-records-mobile");
+            await page.setViewportSize({ width: 1440, height: 900 });
+          }
+        };
+        await createCommunityRecords({
+          name: "Rosa Delgado",
+          occurrenceId: "ai-lab-01",
+          before: 2,
+          after: 4,
+          hours: 1.5,
+          reach: 3,
+          capture: true,
+        });
+        await createCommunityRecords({
+          name: "Sam Rivera",
+          occurrenceId: "ai-lab-02",
+          before: 3,
+          after: 5,
+          hours: 2.5,
+          reach: 7,
+          capture: false,
+        });
+        assert.doesNotMatch((await communityFact("Self-reported").textContent()) ?? "", /1\.5 hours/);
+        await openCommunity("outcomes", "Nonacademic outcomes & next steps");
+        await page.getByRole("main").getByLabel("Offering", { exact: true }).selectOption("ai-lab");
+        assert.doesNotMatch((await communityFact("Matched calculation").textContent()) ?? "", /2→4/);
+
+        await switchWorkspace(/Rosa Delgado/);
+        await openCommunity("schedule", "Flexible learning & recovery");
+        await expectCommunityFact("Your fictional identity", "Rosa Delgado");
+        await expectCommunityFact("Lab participation count", "1");
+        await openCommunity("outcomes", "Nonacademic outcomes & next steps");
+        await page.getByRole("main").getByLabel("Offering", { exact: true }).selectOption("ai-lab");
+        assert.match((await communityFact("Matched calculation").textContent()) ?? "", /2→4/);
+        assert.doesNotMatch((await communityFact("Matched calculation").textContent()) ?? "", /3→5/);
+        await openCommunity("contribution", "Contribution & knowledge multiplication");
+        await selectSubmittedService();
+        await expectCommunityFact("Self-reported", "1.5 hours · 3 residents");
+        await switchWorkspace(/Site leader/);
+
+        // Cedar's picker excludes Harbor after reload. Even a DOM-injected cross-organization option
+        // cannot bypass the actual UI command's organization validation.
         await page.goto(origin + "/#/programs?program=program-2");
+        await page.reload();
+        await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+        const cedarIsolation = page.getByRole("dialog", { name: "Register a learner", exact: true });
+        assert.deepEqual(
+          await cedarIsolation.getByLabel("Learner", { exact: true }).locator("option").allTextContents(),
+          ["Rosa Delgado · No email", "Sam Rivera · sam@example.org", "New learner"],
+        );
+        assert.equal(
+          await cedarIsolation.getByLabel("Learner", { exact: true }).locator('option[value="learner-1"]').count(),
+          0,
+        );
+        await cedarIsolation.getByLabel("Learner", { exact: true }).evaluate((select) => {
+          const option = document.createElement("option");
+          option.value = "learner-1";
+          option.textContent = "Cross-organization bypass attempt";
+          select.append(option);
+        });
+        await cedarIsolation.getByLabel("Learner", { exact: true }).selectOption("learner-1");
+        await cedarIsolation.getByRole("button", { name: "Register learner", exact: true }).click();
+        await cedarIsolation.getByText("This learner belongs to a different organization.", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Close Register a learner" }).click();
+        await page.getByText("1 / 3", { exact: true }).first().waitFor();
+
+        // The same registration operation fills Cedar without changing Harbor's capacity or roster.
         for (const learnerName of ["Rosa Delgado", "Sam Rivera"]) {
-          await page.getByRole("button", { name: "Register learner", exact: true }).click();
-          const registrationDialog = page.getByRole("dialog", { name: "Register learner", exact: true });
-          await registrationDialog.getByRole("combobox", { name: "Learner" }).selectOption({ label: learnerName });
-          await registrationDialog.getByRole("button", { name: "Confirm registration", exact: true }).click();
+          await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+          const registrationDialog = page.getByRole("dialog", { name: "Register a learner", exact: true });
+          await registrationDialog.getByRole("combobox", { name: "Learner" }).selectOption({
+            label: learnerName + (learnerName === "Rosa Delgado" ? " · No email" : " · sam@example.org"),
+          });
+          await registrationDialog.getByRole("button", { name: "Register learner", exact: true }).click();
         }
         await page.getByText("3 / 3", { exact: true }).first().waitFor();
         await page.getByText("Published · Class full", { exact: true }).waitFor();
         await page.reload();
         await page.getByText("3 / 3", { exact: true }).first().waitFor();
-        assert.equal(await page.getByRole("button", { name: "Register learner", exact: true }).isDisabled(), true);
+        assert.equal(
+          await page.getByRole("button", { name: "Register a learner", exact: true }).isDisabled(),
+          false,
+          "staff can still add a person to the full Class waitlist",
+        );
 
         // A fourth person cannot register, while the selected instructor retains operational access.
         await switchWorkspace(/Evelyn Brooks/);
@@ -517,6 +870,13 @@ try {
         await page.waitForURL("**/#/teaching/staff/staff-3");
         await page.getByRole("link", { name: /Cedar practical arts/ }).click();
         await page.waitForURL("**/#/teaching/program-classes/program-2");
+        await page.getByRole("tab", { name: "Gradebook", exact: true }).click();
+        await page.getByRole("button", { name: "Set up assessment", exact: true }).click();
+        const cedarAssessment = page.getByRole("dialog", { name: "Set up assessment" });
+        await cedarAssessment.getByLabel("Assessment title").fill("Practical arts check");
+        await cedarAssessment.getByLabel("Maximum points").fill("10");
+        await cedarAssessment.getByLabel("Passing score").fill("7");
+        await cedarAssessment.getByRole("button", { name: "Save assessment", exact: true }).click();
         await page.getByRole("tab", { name: "Attendance", exact: true }).click();
         await page
           .getByRole("group", { name: /^Rosa Delgado/ })
@@ -526,6 +886,17 @@ try {
           .getByRole("group", { name: /^Sam Rivera/ })
           .getByRole("radio", { name: "Absent" })
           .check();
+        await page.getByRole("tab", { name: "Gradebook", exact: true }).click();
+        const rosaCedarScore = page.getByLabel("Rosa Delgado — Practical arts check");
+        await rosaCedarScore.fill("8");
+        await rosaCedarScore.blur();
+        const samCedarScore = page.getByLabel("Sam Rivera — Practical arts check");
+        await samCedarScore.fill("4");
+        await samCedarScore.blur();
+        await page.reload();
+        await page.getByRole("tab", { name: "Gradebook", exact: true }).click();
+        assert.equal(await rosaCedarScore.inputValue(), "8");
+        assert.equal(await samCedarScore.inputValue(), "4");
         await page.getByRole("tab", { name: "Roster", exact: true }).click();
         const cedarRoster = page.getByRole("table", { name: "Roster" });
         assert.equal(await cedarRoster.getByRole("button", { name: "Actions for Sam Rivera", exact: true }).count(), 0);
@@ -536,10 +907,15 @@ try {
         await page.reload();
         await page.getByRole("tab", { name: "Roster", exact: true }).click();
         await cedarRoster.getByRole("row", { name: /Rosa Delgado.*Completed/ }).waitFor();
+        await cedarRoster.getByRole("link", { name: "Rosa Delgado", exact: true }).click();
+        await page.getByRole("heading", { name: "Rosa Delgado", level: 1 }).waitFor();
+        await page.getByText("Cedar practical arts · Certificate of completion", { exact: false }).waitFor();
+        await page.reload();
+        await page.getByText("Cedar practical arts · Certificate of completion", { exact: false }).waitFor();
 
         // Site reporting is calculated from the new operational records, not fixture metrics.
         await switchWorkspace(/Site leader/);
-        await page.goto(origin + "/#/organizations/org-2/sites/site-3");
+        await page.goto(origin + "/#/organizations/" + cedarOrganizationId + "/sites/" + cedarSiteId);
         for (const [label, value] of [
           ["Published Classes", "1"],
           ["Enrolled learners", "3"],
@@ -552,8 +928,6 @@ try {
         await page.goto(origin + "/#/programs?program=program-1");
 
         // Reopen the first Harbor Class and use it for instruction, outcomes and reporting.
-        const programId = "program-1";
-        const hostSite = page.getByRole("combobox", { name: "Class site", exact: true });
         await page.getByRole("button", { name: "Open registration", exact: true }).click();
         await page.getByText("Published · registration open", { exact: true }).waitFor();
         await page.reload();
@@ -561,15 +935,11 @@ try {
         await page.goto(origin + "/#/organizations/org-1/sites/site-1?tab=programs");
         await page
           .getByRole("table", { name: "Programs" })
-          .getByRole("row", { name: /Harbor learning studios.*0 \/ 20.*Registration open/ })
+          .getByRole("row", { name: /Harbor money matters.*0 \/ 12.*Registration open/ })
           .waitFor();
         assert.equal(await page.getByRole("button", { name: "Archive site", exact: true }).isDisabled(), true);
         await page.goto(origin + "/#/organizations/community/sites/center?tab=programs");
-        assert.equal(
-          await page.getByText("Harbor learning studios").count(),
-          0,
-          "community site lists only its Classes",
-        );
+        assert.equal(await page.getByText("Harbor money matters").count(), 0, "community site lists only its Classes");
 
         // An independent learner discovers the Class under Harbor and registers.
         await page.getByRole("button", { name: /^Switch workspace:/ }).click();
@@ -579,14 +949,14 @@ try {
           .click();
         await page.waitForURL("**/#/adult");
         await page.goto(origin + "/#/community/classes/" + programId);
-        await page.getByRole("heading", { name: "Harbor learning studios", exact: true, level: 1 }).waitFor();
+        await page.getByRole("heading", { name: "Harbor money matters", exact: true, level: 1 }).waitFor();
         await page.getByText("Harbor Learning Collective", { exact: false }).first().waitFor();
         await page.getByText("Harbor Main Campus", { exact: false }).first().waitFor();
         await page.getByRole("button", { name: "Confirm free registration", exact: true }).click();
         await page.waitForURL("**/#/personal-learning/classes/" + programId);
-        await page.getByRole("heading", { name: "Harbor learning studios", exact: true, level: 1 }).waitFor();
+        await page.getByRole("heading", { name: "Harbor money matters", exact: true, level: 1 }).waitFor();
         await page.reload();
-        await page.getByRole("heading", { name: "Harbor learning studios", exact: true, level: 1 }).waitFor();
+        await page.getByRole("heading", { name: "Harbor money matters", exact: true, level: 1 }).waitFor();
         const switchTo = switchWorkspace;
         await switchTo(/Evelyn Brooks/);
         await page.goto(origin + "/#/community/classes/" + programId);
@@ -609,9 +979,9 @@ try {
           );
         await assertPattern("staffTeaching");
         await page.getByText(/Harbor Main Campus · 2 learners/).waitFor();
-        await page.getByRole("link", { name: /Harbor learning studios/ }).click();
+        await page.getByRole("link", { name: /Harbor money matters/ }).click();
         await page.waitForURL("**/#/teaching/program-classes/" + programId);
-        await page.getByRole("heading", { name: "Harbor learning studios", level: 1 }).waitFor();
+        await page.getByRole("heading", { name: "Harbor money matters", level: 1 }).waitFor();
         await assertPattern("programClassTeaching");
         await page.getByRole("tab", { name: "Attendance", exact: true }).click();
         await page
@@ -651,7 +1021,7 @@ try {
           .waitFor();
 
         // Each learner sees their own outcome; only the completed learner receives the credential.
-        const certificate = "Harbor learning studios · Certificate of completion";
+        const certificate = "Harbor money matters · Certificate of completion";
         await switchTo(/Danielle Mitchell/);
         await page.goto(origin + "/#/personal-learning/classes/" + programId);
         await page.getByText("1 of 1 session attended", { exact: true }).waitFor();
@@ -687,12 +1057,24 @@ try {
         await page.getByText("Session attendance", { exact: true }).waitFor();
         await page.getByText("Not recorded", { exact: true }).waitFor();
 
-        // Another cohort of the same Program keeps independent scheduling and outcome records.
-        await page.goto(origin + "/#/programs?program=" + programId);
-        await page.getByRole("button", { name: "Add cohort", exact: true }).click();
-        await page.waitForURL("**/#/catalog/setup?program=program-1&class=class-2");
-        const springId = "class-2";
-        await page.getByRole("textbox", { name: "Class name" }).fill("Harbor learning studios · Spring");
+        // A second cohort of the same curriculum, created through the same UI, keeps independent records.
+        await page.goto(origin + "/#/programs");
+        await page.getByRole("button", { name: "Create program", exact: true }).click();
+        await page.getByLabel("Program name").fill("Harbor money matters · Spring");
+        await page.getByLabel("Organization", { exact: true }).selectOption({ label: "Harbor Learning Collective" });
+        await page.getByLabel("Purpose and learning outcomes").fill("Plan and track a household budget.");
+        await page.getByLabel("Intended audience").fill("Harbor adult learners");
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByLabel("Learning experience").selectOption("workshop");
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("button", { name: "Create program", exact: true }).click();
+        await page.getByText("Planning · not configured", { exact: true }).waitFor();
+        const springId = /program=(program-\d+)/.exec(page.url())?.[1];
+        assert.ok(springId && springId !== programId, page.url());
+        await page.getByRole("button", { name: "Set up program and class", exact: true }).click();
+        await page
+          .getByRole("combobox", { name: "Curriculum source", exact: true })
+          .selectOption({ label: "Harbor Financial Basics" });
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("10");
         await hostSite.selectOption("site-1");
@@ -718,7 +1100,7 @@ try {
         await page.getByText("Reopen confirmed completions before changing the schedule.", { exact: true }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Add session", exact: true }).isDisabled(), true);
         await page.goto(origin + "/#/teaching/staff/staff-1");
-        await page.getByRole("link", { name: /Harbor learning studios · Spring/ }).click();
+        await page.getByRole("link", { name: /Harbor money matters · Spring/ }).click();
         await page.getByRole("tab", { name: "Schedule", exact: true }).click();
         const addSession = async (date, start, end) => {
           await page.getByRole("button", { name: "Add session", exact: true }).click();
@@ -778,7 +1160,7 @@ try {
         await page.goto(origin + "/#/learning/credentials");
         await page.getByText(certificate, { exact: true }).first().waitFor();
         await page
-          .getByText("Harbor learning studios · Spring · Certificate of completion", { exact: true })
+          .getByText("Harbor money matters · Spring · Certificate of completion", { exact: true })
           .first()
           .waitFor();
         await switchTo(/Site leader/);
@@ -800,6 +1182,7 @@ try {
           .getByRole("combobox", { name: "Organization" })
           .selectOption({ label: "Harbor Learning Collective" });
         await page.getByLabel("Program name").fill("Harbor money matters · Summer");
+        await page.getByLabel("Organization", { exact: true }).selectOption({ label: "Harbor Learning Collective" });
         await page.getByLabel("Purpose and learning outcomes").fill("Plan and track a household budget.");
         await page.getByLabel("Intended audience").fill("Harbor adult learners");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -811,7 +1194,7 @@ try {
         await page.getByRole("button", { name: "Set up program and class", exact: true }).click();
         await page
           .getByRole("combobox", { name: "Curriculum source", exact: true })
-          .selectOption({ label: "Harbor community foundations" });
+          .selectOption({ label: "Harbor Financial Basics" });
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("1");
         await hostSite.selectOption("site-1");
@@ -830,7 +1213,7 @@ try {
         await page.getByText("This Class is full.", { exact: true }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Confirm free registration", exact: true }).count(), 0);
         await page.getByRole("button", { name: "Join waitlist", exact: true }).click();
-        const waiting = "You are number 1 on the waitlist. You are registered automatically when a seat opens.";
+        const waiting = "You are number 1 on the waitlist. When a seat opens, it is held for you to accept.";
         await page.getByText(waiting, { exact: true }).waitFor();
         await page.reload();
         await page.getByText(waiting, { exact: true }).waitFor();
@@ -842,13 +1225,33 @@ try {
           .getByRole("button", { name: "Withdraw from class", exact: true })
           .click();
         await page.waitForURL("**/#/learning?section=history");
+        // The freed seat is held for Evelyn, who is notified and accepts it; it is not taken for her.
         await switchTo(/Evelyn Brooks/);
+        await page.goto(origin + "/#/notifications");
+        await page.getByText("A seat is available", { exact: true }).first().waitFor();
+        await page.goto(origin + "/#/community/classes/" + summerId);
+        await page
+          .getByText("A seat is held for you. Accept it to register, or decline it for the next learner.", {
+            exact: true,
+          })
+          .waitFor();
+        await page.reload();
+        await page.getByRole("button", { name: "Accept seat", exact: true }).click();
         await page.goto(origin + "/#/personal-learning/classes/" + summerId);
         await page.getByRole("heading", { name: "Harbor money matters · Summer", exact: true, level: 1 }).waitFor();
         await page.getByText("Not recorded yet", { exact: true }).waitFor();
 
         // Substitution: a second instructor takes over the Fall cohort; its records and history stay.
         await switchTo(/Site leader/);
+        // Capacity cannot drop below the Fall cohort's two registrations.
+        await page.goto(origin + "/#/catalog/setup?program=" + programId);
+        const capacityField = page.getByRole("spinbutton", { name: /Local class capacity/ });
+        if (!(await capacityField.isVisible()))
+          await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await capacityField.fill("1");
+        await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByText("Enter a whole number from 2 to 500.", { exact: true }).first().waitFor();
+        await capacityField.fill("12");
         await page.goto(origin + "/#/organizations/org-1/sites/site-1");
         await page.getByRole("button", { name: "Invite staff", exact: true }).click();
         await invite.getByRole("textbox", { name: "Full name" }).fill("Marco Diaz");
@@ -872,10 +1275,10 @@ try {
         await page.getByText("Priya Natarajan → Marco Diaz", { exact: true }).waitFor();
         await switchTo(/Priya Natarajan/);
         await page.getByRole("heading", { name: "Teaching · Priya Natarajan", level: 1 }).waitFor();
-        await page.getByRole("link", { name: /Harbor learning studios · Spring/ }).waitFor();
+        await page.getByRole("link", { name: /Harbor money matters · Spring/ }).waitFor();
         await page.getByRole("link", { name: /Harbor money matters · Summer/ }).waitFor();
         assert.equal(
-          await page.getByRole("link", { name: /^Harbor learning studios(?! ·)/ }).count(),
+          await page.getByRole("link", { name: /^Harbor money matters(?! ·)/ }).count(),
           0,
           "the substituted Fall cohort leaves Priya's Classes",
         );
@@ -885,7 +1288,7 @@ try {
           .waitFor();
         await switchTo(/Marco Diaz/);
         // The same pattern that found no Fall cohort for Priya finds it for Marco.
-        await page.getByRole("link", { name: /^Harbor learning studios(?! ·)/ }).click();
+        await page.getByRole("link", { name: /^Harbor money matters(?! ·)/ }).click();
         await page.waitForURL("**/#/teaching/program-classes/" + programId);
         await page.getByRole("tab", { name: "Roster", exact: true }).click();
         await page
@@ -963,9 +1366,10 @@ try {
         const assist = page.getByRole("dialog", { name: "Register a learner" });
         assert.equal(
           await assist.getByLabel("Learner", { exact: true }).inputValue(),
-          "",
-          "no learner records exist yet",
+          "learner-1",
+          "existing learner records are available",
         );
+        await assist.getByLabel("Learner", { exact: true }).selectOption("");
         await assist.getByRole("button", { name: "Register learner", exact: true }).click();
         await assist.getByText("Enter a first name.", { exact: true }).first().waitFor();
         await assist.getByLabel("First name").fill("Rosa");
@@ -978,10 +1382,8 @@ try {
         await assist
           .getByLabel("Learner", { exact: true })
           .selectOption({ label: "Rosa Alvarez · rosa@harbor.example.org" });
-        await assist.getByRole("button", { name: "Register learner", exact: true }).click();
-        await assist
-          .getByText("This Class is full. Join the waitlist to be offered a seat.", { exact: true })
-          .waitFor();
+        await assist.getByRole("button", { name: "Join waitlist", exact: true }).click();
+        await assist.getByText("Joined the waitlist.", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Close Register a learner" }).click();
         await switchTo(/Priya Natarajan/);
         await page.goto(origin + "/#/teaching/program-classes/" + springId);
@@ -995,11 +1397,141 @@ try {
         await springRoster.getByRole("button", { name: "Actions for Rosa Alvarez", exact: true }).click();
         await page.getByRole("menuitem", { name: "Confirm completion" }).click();
         await springRoster.getByRole("row", { name: /Rosa Alvarez.*Completed/ }).waitFor();
+        // Reopening revokes the certificate with a reason; the decision stays in the Class's history and on her record.
+        await springRoster.getByRole("button", { name: "Actions for Rosa Alvarez", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Reopen completion" }).click();
+        const reopenDialog = page.getByRole("dialog", { name: "Reopen completion" });
+        await reopenDialog.getByRole("button", { name: "Reopen completion", exact: true }).click();
+        await reopenDialog.getByText("Enter why the completion is being reopened.", { exact: true }).first().waitFor();
+        await reopenDialog.getByLabel("Reason").fill("Second session attendance belongs to another learner.");
+        await reopenDialog.getByRole("button", { name: "Reopen completion", exact: true }).click();
+        await springRoster.getByRole("row", { name: /Rosa Alvarez.*Enrolled/ }).waitFor();
+        const springClass = page.url();
+        await springRoster.getByRole("link", { name: "Rosa Alvarez", exact: true }).click();
+        await page.getByRole("heading", { name: "Rosa Alvarez", level: 1 }).waitFor();
+        await page.reload();
+        await page
+          .getByText("Revoked: Second session attendance belongs to another learner.", { exact: false })
+          .waitFor();
+        await page.goto(springClass);
+        await page.getByRole("tab", { name: "Completion history", exact: true }).click();
+        const history = page.getByRole("list", { name: "Completion history" });
+        await history.getByText("Completion reopened", { exact: true }).waitFor();
+        await history
+          .getByText(/Certificate revoked: Second session attendance belongs to another learner\./)
+          .waitFor();
+        // Rosa's and Danielle's confirmations.
+        assert.equal(await history.getByText("Completion confirmed", { exact: true }).count(), 2);
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await springRoster.getByRole("button", { name: "Actions for Rosa Alvarez", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Confirm completion" }).click();
+        await springRoster.getByRole("row", { name: /Rosa Alvarez.*Completed/ }).waitFor();
+        await page.getByRole("tab", { name: "Completion history", exact: true }).click();
+        await history.getByText("Completion reopened", { exact: true }).waitFor();
+        assert.equal(await history.getByText("Completion confirmed", { exact: true }).count(), 3);
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
         await springRoster.getByRole("link", { name: "Rosa Alvarez", exact: true }).click();
         await page.getByRole("heading", { name: "Rosa Alvarez", level: 1 }).waitFor();
         await page.reload();
         await page.getByText("Harbor money matters · Spring", { exact: true }).first().waitFor();
         await page.getByText("Harbor money matters · Spring · Certificate of completion", { exact: false }).waitFor();
+        // Instructors view the record; site staff correct it, and its Classes and certificate stay with it.
+        assert.equal(await page.getByRole("button", { name: "Edit learner record" }).count(), 0);
+        const rosaRecord = page.url();
+        await switchTo(/Site leader/);
+        await page.goto(rosaRecord);
+        await page.getByRole("button", { name: "Edit learner record", exact: true }).click();
+        const editLearner = page.getByRole("dialog", { name: "Edit learner record" });
+        await editLearner.getByLabel("Last name").fill("");
+        await editLearner.getByRole("button", { name: "Save learner record", exact: true }).click();
+        await editLearner.getByText("Enter a last name.", { exact: true }).first().waitFor();
+        await editLearner.getByLabel("Last name").fill("Alvarez-Reyes");
+        await editLearner.getByRole("button", { name: "Save learner record", exact: true }).click();
+        await page.reload();
+        await page.getByRole("heading", { name: "Rosa Alvarez-Reyes", level: 1 }).waitFor();
+        await page.getByText("Harbor money matters · Spring · Certificate of completion", { exact: false }).waitFor();
+
+        // Authority derives from grants: a created Site leader administers only the organization of their grant.
+        await page.goto(origin + "/#/organizations/org-1/sites/site-1");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        await invite.getByRole("textbox", { name: "Full name" }).fill("Lena Ortiz");
+        await invite.getByRole("textbox", { name: "Email address" }).fill("lena@harbor.example.org");
+        await invite.getByRole("combobox", { name: "Role" }).selectOption("Site leader");
+        await invite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        await page.goto(origin + "/#/organizations/org-1/people");
+        for (const action of ["Record invitation acceptance", "Activate site access"]) {
+          await people.getByRole("button", { name: "Actions for Lena Ortiz", exact: true }).click();
+          await page.getByRole("menuitem", { name: action, exact: true }).click();
+        }
+        await people.getByRole("row", { name: /Lena Ortiz.*Site leader.*Harbor Main Campus.*Active/ }).waitFor();
+        await switchTo(/Lena Ortiz/);
+        await page.waitForURL("**/#/organizations/org-1");
+        await page.reload();
+        await page.getByRole("heading", { name: "Harbor Learning Collective", level: 1 }).waitFor();
+        await page.getByRole("button", { name: "Edit organization", exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/org-1/sites/site-2");
+        await page.getByRole("button", { name: "Edit site", exact: true }).waitFor();
+        await page.goto(origin + "/#/organizations/community/sites/center/faculty");
+        assert.deepEqual(await page.getByLabel("Host site").locator("option").allTextContents(), [
+          "Harbor Main Campus",
+          "Harbor Waterfront Annex",
+        ]);
+        // Her organization's curriculum and Programs, and only those.
+        await page.goto(origin + "/#/organizations/org-1/curriculum");
+        await page.getByRole("table", { name: "Curriculum library" }).getByText("Harbor Financial Basics").waitFor();
+        await page.goto(origin + "/#/curriculum");
+        await page
+          .getByText("Lena Ortiz's active role grants do not include this workspace.", { exact: false })
+          .waitFor();
+        await page.goto(origin + "/#/curriculum/digital");
+        await page
+          .getByText("This curriculum belongs to an organization your active role grants do not administer.")
+          .waitFor();
+        await page.goto(origin + "/#/programs");
+        await page.getByText("Harbor Learning Collective", { exact: true }).first().waitFor();
+        const programChoices = await page.getByLabel("Program", { exact: true }).locator("option").allTextContents();
+        assert.ok(
+          programChoices.length >= 3 && programChoices.every((name) => name.startsWith("Harbor money matters")),
+          programChoices.join(),
+        );
+        // Records outside the grant are read-only or withheld.
+        await page.goto(origin + "/#/organizations/org-2");
+        await page.getByRole("heading", { name: "Tidewater Learning Cooperative", level: 1 }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Edit organization" }).count(), 0);
+        await page.goto(origin + "/#/organizations/org-2/people");
+        await page.getByText(/do not include administration of this organization/).waitFor();
+        await page.goto(origin + "/#/organizations/community");
+        await page.getByRole("heading", { name: "Community Learning Network", level: 1 }).waitFor();
+        assert.equal(await page.getByRole("link", { name: "People directory" }).count(), 0);
+        await page.goto(origin + "/#/site-overview");
+        await page
+          .getByText("Lena Ortiz's active role grants do not include this workspace.", { exact: false })
+          .waitFor();
+        // An organization Lena establishes is hers to administer, not the seeded site leader's.
+        await page.goto(origin + "/#/organizations");
+        await page.getByRole("button", { name: "Create organization", exact: true }).click();
+        await createOrganization.getByLabel("Organization name").fill("Ortiz Learning Lab");
+        await createOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
+        await page.waitForURL(/#\/organizations\/org-\d+$/);
+        const ortizOrganizationId = /\/organizations\/(org-\d+)$/.exec(page.url())?.[1];
+        assert.ok(ortizOrganizationId, page.url());
+        await page.getByRole("button", { name: "Edit organization", exact: true }).waitFor();
+        await switchTo(/^Site leader/);
+        await page.goto(origin + "/#/organizations/" + ortizOrganizationId);
+        await page.getByRole("heading", { name: "Ortiz Learning Lab", level: 1 }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Edit organization" }).count(), 0);
+        await page.goto(origin + "/#/organizations/org-1/people");
+        await people.getByRole("button", { name: "Actions for Lena Ortiz", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Deactivate site access", exact: true }).click();
+        await page.getByRole("button", { name: /^Switch workspace:/ }).click();
+        const switcher = page.getByRole("dialog", { name: "Switch workspace", exact: true });
+        await switcher.getByRole("button", { name: /Priya Natarajan/ }).waitFor();
+        assert.equal(
+          await switcher.getByRole("button", { name: /Lena Ortiz/ }).count(),
+          0,
+          "inactive access ends acting",
+        );
+        await page.keyboard.press("Escape");
       },
     },
     {
@@ -4400,6 +4932,33 @@ try {
         await page.getByRole("link", { name: "Regional distribution", exact: true }).click();
         await page.getByRole("button", { name: "Release published curriculum to region" }).click();
         await page.getByRole("link", { name: "Local congregation", exact: true }).click();
+        // The platform administers seeded network organization records; the local site workspace runs delivery.
+        await switchWorkspace(/Platform administrator/);
+        await page.waitForURL("**/#/platform/accounts");
+        await page.goto(origin + "/#/organizations/local-congregation?tab=sites");
+        await page.getByRole("button", { name: "Add site", exact: true }).click();
+        const localSite = page.getByRole("dialog", { name: "Add site" });
+        await localSite.getByLabel("Site name").fill("Local Congregation Learning Hall");
+        await localSite.getByRole("button", { name: "Add site", exact: true }).click();
+        await page.waitForURL("**/#/organizations/local-congregation/sites/site-1");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        const localInvite = page.getByRole("dialog", { name: "Invite staff" });
+        await localInvite.getByRole("textbox", { name: "Full name" }).fill("Riley Facilitator");
+        await localInvite.getByRole("textbox", { name: "Email address" }).fill("riley@congregation.example.org");
+        await localInvite.getByRole("combobox", { name: "Role" }).selectOption("Room facilitator");
+        await localInvite.getByRole("button", { name: "Send invitation", exact: true }).click();
+        await page.goto(origin + "/#/organizations/local-congregation");
+        await page.getByRole("link", { name: "People directory", exact: true }).click();
+        for (const action of ["Record invitation acceptance", "Activate site access"]) {
+          await page.getByRole("button", { name: "Actions for Riley Facilitator", exact: true }).click();
+          await page.getByRole("menuitem", { name: action, exact: true }).click();
+        }
+        await page.getByRole("row", { name: /Riley Facilitator.*Room facilitator.*Active/ }).waitFor();
+        await page.reload();
+        await page.getByRole("row", { name: /Riley Facilitator.*Room facilitator.*Active/ }).waitFor();
+        await switchWorkspace(/Site leader/);
+        await page.waitForURL("**/#/site-overview");
+        await page.goto(origin + "/#/organizations/local-congregation");
         await page.getByRole("link", { name: "Open local deployment", exact: true }).click();
         await page.getByRole("button", { name: "Adopt regional curriculum" }).click();
         await page.getByRole("button", { name: "Pin local version to class" }).click();
@@ -4420,18 +4979,24 @@ try {
         await page.goto(origin + "/#/register/network-local");
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
         await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Delivery site", { exact: true }).selectOption("site-1");
+        await page.getByLabel("Class capacity", { exact: true }).fill("7");
         await page.getByRole("button", { name: "Confirm local delivery readiness", exact: true }).click();
-        await page.getByText("Local Congregation · Confirmed", { exact: true }).first().waitFor();
-        assert.equal(await page.getByText("Jordan Williams", { exact: true }).count(), 0);
+        await page.getByText("Local Congregation Learning Hall · Confirmed", { exact: true }).first().waitFor();
+        await page.getByText("Not assigned", { exact: true }).waitFor();
         await page.reload();
         await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
         await page.goto(origin + "/#/register/network-local");
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
         await page.goto(origin + "/#/deployments/network-local");
-        await page.getByRole("button", { name: "Assign Jordan Williams as facilitator", exact: true }).click();
-        await page.getByText("Jordan Williams", { exact: true }).first().waitFor();
+        await page.getByLabel("Facilitator", { exact: true }).selectOption("staff-1");
+        await page.getByRole("button", { name: "Assign facilitator", exact: true }).click();
+        await page.getByText("Riley Facilitator", { exact: true }).first().waitFor();
+        await page.getByText("0 / 7", { exact: true }).waitFor({ state: "attached" });
         await page.reload();
-        await assertHeld(page.getByRole("button", { name: "Assign Jordan Williams as facilitator" }));
+        await page.getByText("Riley Facilitator", { exact: true }).first().waitFor();
+        await page.getByLabel("Facilitator", { exact: true }).selectOption("staff-1");
+        await assertHeld(page.getByRole("button", { name: "Assign facilitator", exact: true }));
         await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
         await page.goto(origin + "/#/register/network-local");
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
@@ -4470,9 +5035,10 @@ try {
           "1",
         );
         await page.goto(origin + "/#/deployments/network-local");
+        await page.getByText("2 / 7", { exact: true }).waitFor({ state: "attached" });
         await page.getByRole("button", { name: "Close local registration", exact: true }).click();
         await page
-          .getByText("Registration is closed. Alex Morgan retains Class access and existing evidence.", {
+          .getByText("Registration is closed. Existing learners retain Class access and evidence.", {
             exact: true,
           })
           .waitFor();
@@ -4491,7 +5057,9 @@ try {
         await switchWorkspace(/^Alex Morgan Learner$/);
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/learning");
-        await page.getByRole("button", { name: "Open class AI & Digital Skills · Local Congregation" }).waitFor();
+        await page
+          .getByRole("button", { name: "Open class AI & Digital Skills · Local Congregation Learning Hall" })
+          .waitFor();
         await page.goto(origin + "/#/classes/network-local");
         await page.getByRole("tab", { name: "Roster" }).click();
         await page.getByText("Alex Morgan", { exact: true }).first().waitFor();
@@ -4521,6 +5089,9 @@ try {
         await page.getByText("Noncredit ministry certificate", { exact: true }).waitFor();
         await page.goto(origin + "/#/completion/network-local");
         await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
+        await page.getByLabel("Learner", { exact: true }).selectOption({ label: "Sam Okoye" });
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
+        await page.getByLabel("Learner", { exact: true }).selectOption({ label: "Alex Morgan" });
         await page.goto(origin + "/#/learning/classes/network-local");
         await page.getByRole("button", { name: "Open Practice activity", exact: true }).click();
         await page.getByRole("heading", { name: "Practice activity", exact: true, level: 2 }).waitFor();
@@ -4528,8 +5099,45 @@ try {
         await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
         await page.goto(origin + "/#/deployments/network-local");
         await page.getByLabel("Local assessment points · Alex Morgan").selectOption("4");
+        assert.equal(await page.getByLabel("Local assessment points · Sam Okoye").isDisabled(), true);
         await page.reload();
         assert.equal(await page.getByLabel("Local assessment points · Alex Morgan").inputValue(), "4");
+        assert.equal(await page.getByLabel("Local assessment points · Sam Okoye").inputValue(), "");
+        await verifySurface("distributed-class-roster");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("distributed-class-roster-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        // A newly activated instructor at the delivery site takes over; delivery and evidence stay in place.
+        await switchWorkspace(/Platform administrator/);
+        await page.waitForURL("**/#/platform/accounts");
+        await page.goto(origin + "/#/organizations/local-congregation/people");
+        await page.getByRole("button", { name: "Invite staff", exact: true }).click();
+        const inviteFacilitator = page.getByRole("dialog", { name: "Invite staff" });
+        await inviteFacilitator.getByRole("textbox", { name: "Full name" }).fill("Kai Fernandez");
+        await inviteFacilitator.getByRole("textbox", { name: "Email address" }).fill("kai@example.org");
+        await inviteFacilitator.getByRole("combobox", { name: "Role" }).selectOption("Room facilitator");
+        await inviteFacilitator.getByRole("button", { name: "Send invitation", exact: true }).click();
+        for (const action of ["Record invitation acceptance", "Activate site access"]) {
+          await page.getByRole("button", { name: "Actions for Kai Fernandez", exact: true }).click();
+          await page.getByRole("menuitem", { name: action, exact: true }).click();
+        }
+        await switchWorkspace(/Site leader/);
+        await page.waitForURL("**/#/site-overview");
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Facilitator").selectOption({ label: "Kai Fernandez" });
+        await page.getByRole("button", { name: "Assign facilitator", exact: true }).click();
+        await page.reload();
+        assert.equal(await page.getByLabel("Facilitator").locator("option:checked").textContent(), "Kai Fernandez");
+        assert.equal(await page.getByLabel("Local assessment points · Alex Morgan").inputValue(), "4");
+        await page.goto(origin + "/#/classes/network-local");
+        await page.getByText("Kai Fernandez", { exact: true }).first().waitFor();
+        // Completion is reviewed per learner: Sam Okoye has no completed activities, so it is held.
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await page.getByRole("button", { name: "Actions for Sam Okoye", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Review completion for Sam Okoye", exact: true }).click();
+        await page.waitForURL("**/#/completion/network-local?learner=learner-*");
+        await page.getByText("Sam Okoye", { exact: true }).first().waitFor();
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
         await switchWorkspace(/^Alex Morgan Learner$/);
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/completion/network-local");
@@ -4538,6 +5146,26 @@ try {
         await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
         await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
         await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
+        const localAward = page
+          .locator("[data-credential-card]")
+          .filter({ hasText: "Local digital-skills achievement" });
+        await clickCredentialArtwork(localAward);
+        await page.getByText("Alex Morgan", { exact: true }).first().waitFor();
+        await page.getByRole("button", { name: "Back to My Learning", exact: true }).click();
+        // Sam's administrator-scoped wallet stays empty after Alex's award and survives persistence.
+        await page.goto(origin + "/#/completion/network-local");
+        await page.getByLabel("Learner", { exact: true }).selectOption({ label: "Sam Okoye" });
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
+        await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
+        await page.waitForURL(/#\/learning\/credentials\?workspace=siteHome&learner=learner-\d+/);
+        await page.getByRole("main").waitFor();
+        assert.equal(await page.getByText("Local digital-skills achievement", { exact: true }).count(), 0);
+        await page.reload();
+        assert.equal(await page.getByText("Local digital-skills achievement", { exact: true }).count(), 0);
+        await page.goto(origin + "/#/classes/network-local");
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await page.getByRole("row", { name: /Alex Morgan.*Completion confirmed/ }).waitFor();
+        assert.equal(await page.getByRole("row", { name: /Sam Okoye.*Completion confirmed/ }).count(), 0);
         await page.goto(origin + "/#/intelligence");
         await expectMetric(
           page.getByRole("region", { name: "Current participation" }),
@@ -4630,11 +5258,11 @@ try {
         await page.reload();
         await page.getByRole("link", { name: "Organization profile", exact: true }).waitFor();
         await page.goto(origin + "/#/workspace/reporting/national-denomination");
-        const assertDistributedEvidence = async () => {
+        const assertDistributedEvidence = async (operational = 1) => {
           const table = page.getByRole("table", { name: "Distributed Class evidence", exact: true });
           await table.waitFor();
           for (const [label, value] of [
-            ["Operational classes", "1"],
+            ["Operational classes", String(operational)],
             ["Class registrations", "2"],
             ["Attended session records", "1"],
             ["Assessed learners", "1"],
@@ -4657,6 +5285,73 @@ try {
         await page.getByRole("link", { name: "Local Congregation", exact: true }).click();
         await page.getByText("Local Congregation · Current reference snapshot", { exact: true }).waitFor();
         await assertDistributedEvidence();
+
+        // Deactivating the assigned facilitator closes registration and blocks new work without erasing history.
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByRole("button", { name: "Open local registration", exact: true }).click();
+        await page.getByRole("button", { name: "Close local registration", exact: true }).waitFor();
+        await switchWorkspace(/Platform administrator/);
+        await page.waitForURL("**/#/platform/accounts");
+        await page.goto(origin + "/#/organizations/local-congregation/people");
+        await page.getByRole("button", { name: "Actions for Kai Fernandez", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Deactivate site access", exact: true }).click();
+        await page.getByRole("row", { name: /Kai Fernandez.*Access inactive/ }).waitFor();
+        await switchWorkspace(/Site leader/);
+        await page.waitForURL("**/#/site-overview");
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByText("Kai Fernandez · Access inactive", { exact: true }).first().waitFor();
+        await assertHeld(page.getByRole("button", { name: "Open local registration", exact: true }));
+        assert.equal(await page.getByRole("button", { name: "Register a learner", exact: true }).count(), 0);
+        const deactivatedAlexAttendance = page.getByLabel("Local session attendance · Alex Morgan");
+        const deactivatedAlexScore = page.getByLabel("Local assessment points · Alex Morgan");
+        assert.equal(await deactivatedAlexAttendance.isDisabled(), true);
+        assert.equal(await deactivatedAlexAttendance.inputValue(), "present");
+        assert.equal(await deactivatedAlexScore.isDisabled(), true);
+        assert.equal(await deactivatedAlexScore.inputValue(), "4");
+        await page.reload();
+        await page.getByText("Kai Fernandez · Access inactive", { exact: true }).first().waitFor();
+        assert.equal(await deactivatedAlexAttendance.inputValue(), "present");
+        assert.equal(await deactivatedAlexScore.inputValue(), "4");
+        await verifySurface("distributed-class-facilitator-inactive-desktop");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("distributed-class-facilitator-inactive-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(origin + "/#/workspace/reporting/local-congregation");
+        await assertDistributedEvidence(0);
+
+        // A new public learner cannot bypass the closure, while an active reassignment restores operation.
+        await switchWorkspace(/Evelyn Brooks/);
+        await page.goto(origin + "/#/community/classes/network-local");
+        await page
+          .getByRole("heading", {
+            name: "AI & Digital Skills · Local Congregation Learning Hall",
+            exact: true,
+            level: 1,
+          })
+          .waitFor();
+        assert.equal(
+          await page
+            .getByRole("button", { name: /Confirm free registration|Continue to registration|Join waitlist/ })
+            .count(),
+          0,
+        );
+        await switchWorkspace(/Site leader/);
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Facilitator", { exact: true }).selectOption("jordan");
+        await page.getByRole("button", { name: "Assign facilitator", exact: true }).click();
+        await page.getByText("Jordan Williams", { exact: true }).first().waitFor();
+        await page.getByRole("button", { name: "Open local registration", exact: true }).click();
+        await page.getByRole("button", { name: "Close local registration", exact: true }).waitFor();
+        assert.equal(await deactivatedAlexAttendance.isDisabled(), false);
+        await page.getByLabel("Local session attendance · Sam Okoye").selectOption("late");
+        await page.reload();
+        assert.equal(await page.getByLabel("Local session attendance · Sam Okoye").inputValue(), "late");
+        assert.equal(await deactivatedAlexScore.inputValue(), "4");
+        await verifySurface("distributed-class-facilitator-restored-desktop");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("distributed-class-facilitator-restored-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
+
         // Conference actions are shared across guardian and teacher workspaces.
         await page.goto(origin + "/#/family");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
@@ -5368,6 +6063,8 @@ try {
         await page.getByRole("button", { name: "Pass on private reflection", exact: true }).click();
         await page.getByRole("button", { name: "Passed · no reflection stored", exact: true }).waitFor();
         await page.reload();
+        await page.getByRole("button", { name: "Pass on private reflection", exact: true }).waitFor();
+        await page.getByLabel("Fictional participant", { exact: true }).selectOption("P02");
         await page.getByRole("button", { name: "Passed · no reflection stored", exact: true }).waitFor();
         assert.equal(await page.getByLabel(/reflection narrative/i).count(), 0);
         await page.getByRole("button", { name: "Print synthetic handout", exact: true }).click();

@@ -1,4 +1,5 @@
-import { attendanceCells } from "./class-instruction-state.ts";
+import { communityZoneName } from "./community-schedule.ts";
+import { attendanceCells, classSeatOffers, programClass } from "./class-instruction-state.ts";
 import type { NotificationItem } from "@becomuna/brentwood";
 import { workspacePersona, type Persona, type Workspace } from "./persona.ts";
 import { instructorFor, pilotLearnerCandidates, pilotRegistered, type PilotState } from "./state.ts";
@@ -173,7 +174,7 @@ export function notificationItems(
           ...item(
             "community-event:" + event.id + ":schedule:" + event.scheduleRevision,
             "Event rescheduled",
-            event.title + " · " + event.date + " " + event.start + " Pacific",
+            event.title + " · " + event.date + " " + event.start + " " + communityZoneName(),
             communityEventPath(event.id),
           ),
           ...eventContext,
@@ -197,6 +198,19 @@ export function notificationItems(
         contextHref: "#" + routes.calendar.path,
       });
     }
+  }
+  // A held seat from the Class waitlist waits for the learner's answer.
+  for (const classId of Object.keys(state.classInstruction)) {
+    const found = classSeatOffers(state, classId).includes(persona) ? programClass(state, classId) : undefined;
+    if (found)
+      rows.push(
+        item(
+          "seat-offer:" + classId,
+          "A seat is available",
+          found.planned.title + " · Accept or decline the seat held for you.",
+          publicLearningPath(classId),
+        ),
+      );
   }
   if (values["Direct messages:In-app"] !== "off") {
     for (const share of receivedLearningShares(state.learningShares ?? [], persona)) {

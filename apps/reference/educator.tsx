@@ -36,11 +36,11 @@ import {
   approveOffering,
   inviteFaculty,
   practiceMeetings,
-  practiceSites,
-  practiceSiteName,
   tuitionLabel,
   type PracticeSite,
   publishOffering,
+  affiliationAt,
+  practiceSitesIn,
 } from "./educator-state";
 import { educatorClassPath, educatorCoursePath, routes } from "./routes";
 import { educatorCourses } from "./curriculum";
@@ -48,7 +48,7 @@ import { ClassProposalSetup } from "./class-proposal-setup";
 import { licensingTotals } from "./licensing-state";
 import { engagementLabels, professionalTotals } from "./professional-state";
 import { serviceEngagementPath } from "./routes";
-import { instructorFor, siteProjection, type PilotState } from "./state";
+import { instructorFor, siteLabel, type PilotState } from "./state";
 import { GuidedDecision } from "./guided-decision";
 import { intakeFacts } from "./intake-records";
 
@@ -60,16 +60,22 @@ export function EducatorExperience({
   state,
   update,
   go,
+  managesSite,
 }: {
   kind: Kind;
   id?: string;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  /** Site administration (faculty pages) is limited to sites the acting identity administers. */
+  managesSite: (siteId: string) => boolean;
 }) {
+  const operatorSites = practiceSitesIn(state.institutions).filter(managesSite);
   const [tab, setTab] = useState("overview");
   const [query, setQuery] = useState("");
-  const [siteId, setSiteId] = useState<PracticeSite>("center");
+  const [siteId, setSiteId] = useState<PracticeSite>(
+    kind === "faculty" || kind === "facultyReview" ? (operatorSites[0] ?? "") : "center",
+  );
   const [selectedId, setSelectedId] = useState("");
   const [facultyEvidenceOpen, setFacultyEvidenceOpen] = useState(false);
   const practice = state.practice;
@@ -77,20 +83,20 @@ export function EducatorExperience({
   const visible = practice.offerings.filter((item) => kind !== "facultyReview" || item.site === siteId);
   const proposal = visible.find((item) => item.id === (id ?? selectedId)) ?? (!id ? visible.at(-1) : undefined);
   const published = practice.offerings.filter((item) => item.status === "published");
-  const siteLabel = (key: PracticeSite) => practiceSiteName(key, siteProjection(state).site);
+  const practiceSiteLabel = (key: PracticeSite) => siteLabel(state, key);
   const siteSelect = (
     <Field label="Host site">
-      <Select value={siteId} onChange={(event) => setSiteId(event.target.value === "east-bay" ? "east-bay" : "center")}>
-        {practiceSites.map((key) => (
+      <Select value={siteId} onChange={(event) => setSiteId(event.target.value)}>
+        {operatorSites.map((key) => (
           <option key={key} value={key}>
-            {siteLabel(key)}
+            {practiceSiteLabel(key)}
           </option>
         ))}
       </Select>
     </Field>
   );
   const instructor = state.educatorPublicProfile.displayName;
-  const site = siteLabel(proposal?.site ?? siteId);
+  const site = practiceSiteLabel(proposal?.site ?? siteId);
   const set = (next: typeof practice) => update({ ...state, practice: next });
   const open = (key: keyof typeof routes) => () => go(routes[key].path);
   const titles = {
@@ -194,12 +200,12 @@ export function EducatorExperience({
             <DashboardPanel title="Next steps">
               <DashboardPreviewList
                 items={[
-                  ...practiceSites
-                    .filter((key) => practice.affiliations[key] === "invited")
+                  ...practiceSitesIn(state.institutions)
+                    .filter((key) => affiliationAt(practice, key) === "invited")
                     .map((key) => ({
                       id: "invite-" + key,
                       title: "Review faculty invitation",
-                      description: siteLabel(key),
+                      description: practiceSiteLabel(key),
                       href: "#" + routes.affiliations.path,
                     })),
                   ...courses
@@ -241,7 +247,7 @@ export function EducatorExperience({
                           (item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path)
                         }
                         leading={<Avatar name={item.title} shape="square" fallbackIcon="class" />}
-                        subtitle={siteLabel(item.site)}
+                        subtitle={practiceSiteLabel(item.site)}
                         status={
                           <StatusBadge tone={item.status === "published" ? "success" : "info"}>
                             {item.status}
@@ -300,7 +306,7 @@ export function EducatorExperience({
                       date: meeting.date,
                       timeLabel: meeting.label,
                       title: item.title + " · " + meeting.detail,
-                      description: siteLabel(item.site) + " · Room A",
+                      description: practiceSiteLabel(item.site) + " · Room A",
                       recordHref: "#" + educatorClassPath(item.id, "delivery"),
                     })),
                   )}
@@ -314,7 +320,9 @@ export function EducatorExperience({
                     items={[
                       {
                         label: "Accepted commercial terms",
-                        value: String(practiceSites.filter((key) => !!activeAgreement(practice, key)).length),
+                        value: String(
+                          practiceSitesIn(state.institutions).filter((key) => !!activeAgreement(practice, key)).length,
+                        ),
                       },
                       { label: "Curriculum licenses", value: String(licensingTotals(state.licensing).acquired) },
                       {
@@ -381,12 +389,12 @@ export function EducatorExperience({
               <RecordFacts
                 items={[
                   { label: "Educator", value: instructor },
-                  { label: "Host site", value: siteLabel(siteId) },
-                  { label: "Relationship", value: practice.affiliations[siteId] },
+                  { label: "Host site", value: practiceSiteLabel(siteId) },
+                  { label: "Relationship", value: affiliationAt(practice, siteId) },
                   ...intakeFacts(state.intakeRecords, `siteHome:faculty-invite:${siteId}`),
                 ]}
               />
-              {practice.affiliations[siteId] === "active" && (
+              {affiliationAt(practice, siteId) === "active" && (
                 <RecordFacts items={intakeFacts(state.intakeRecords, `practice:faculty-onboarding:${siteId}`)} />
               )}
             </Stack>
@@ -402,16 +410,16 @@ export function EducatorExperience({
               title="Faculty invitation"
               startLabel="Invite independent faculty"
               confirmLabel="Send faculty invitation"
-              disabled={practice.affiliations[siteId] !== "none"}
+              disabled={affiliationAt(practice, siteId) !== "none"}
               facts={[
                 { label: "Educator", value: instructor },
-                { label: "Host site", value: siteLabel(siteId) },
+                { label: "Host site", value: practiceSiteLabel(siteId) },
                 { label: "Relationship", value: "Independent faculty" },
               ]}
               consequence="Invite this educator to establish a faculty relationship. They must accept before it becomes active; commercial agreements remain separate."
               apply={(current) => ({ ...current, practice: inviteFaculty(current.practice, siteId) })}
             />
-            {practice.affiliations[siteId] !== "none" && (
+            {affiliationAt(practice, siteId) !== "none" && (
               <Button variant="outline" onClick={() => setFacultyEvidenceOpen(true)}>
                 Review recruitment record
               </Button>
@@ -437,7 +445,7 @@ export function EducatorExperience({
                     id: "teacher",
                     name: instructorFor(state).name,
                     role: "Classroom instructor",
-                    scope: siteLabel(siteId),
+                    scope: practiceSiteLabel(siteId),
                     status: { label: "Active", tone: "success" as const },
                   },
                 ]
@@ -446,15 +454,15 @@ export function EducatorExperience({
               id: "independent-educator",
               name: instructor,
               role: "Independent educator",
-              scope: siteLabel(siteId),
+              scope: practiceSiteLabel(siteId),
               status: {
                 label:
-                  practice.affiliations[siteId] === "none"
+                  affiliationAt(practice, siteId) === "none"
                     ? "Prospective"
-                    : practice.affiliations[siteId] === "invited"
+                    : affiliationAt(practice, siteId) === "invited"
                       ? "Invitation pending"
                       : "Active faculty",
-                tone: practice.affiliations[siteId] === "active" ? ("success" as const) : ("neutral" as const),
+                tone: affiliationAt(practice, siteId) === "active" ? ("success" as const) : ("neutral" as const),
               },
             },
           ].filter((row) => row.name.toLowerCase().includes(query.toLowerCase())),
@@ -476,11 +484,11 @@ export function EducatorExperience({
       <Stack gap="relaxed">
         {kind === "affiliations" ? (
           <Grid columns={2}>
-            {practiceSites.map((key) => (
-              <Panel key={key} title={siteLabel(key)} description="Independent faculty relationship">
+            {practiceSitesIn(state.institutions).map((key) => (
+              <Panel key={key} title={practiceSiteLabel(key)} description="Independent faculty relationship">
                 <Stack>
-                  <StatusBadge tone={practice.affiliations[key] === "active" ? "success" : "neutral"}>
-                    {practice.affiliations[key]}
+                  <StatusBadge tone={affiliationAt(practice, key) === "active" ? "success" : "neutral"}>
+                    {affiliationAt(practice, key)}
                   </StatusBadge>
                   <RecordFacts
                     items={[
@@ -497,7 +505,7 @@ export function EducatorExperience({
                       },
                     ]}
                   />
-                  {practice.affiliations[key] === "invited" && (
+                  {affiliationAt(practice, key) === "invited" && (
                     <GuidedDecision
                       state={state}
                       update={update}
@@ -507,14 +515,14 @@ export function EducatorExperience({
                       confirmLabel="Accept faculty invitation"
                       facts={[
                         { label: "Educator", value: instructor },
-                        { label: "Host site", value: siteLabel(key) },
+                        { label: "Host site", value: practiceSiteLabel(key) },
                         { label: "Relationship", value: "Independent faculty" },
                       ]}
                       consequence="Accept the faculty relationship. Manage your affiliations, offerings and commercial agreements in their existing workspaces."
                       apply={(current) => ({ ...current, practice: acceptFaculty(current.practice, key) })}
                     />
                   )}
-                  {practice.affiliations[key] === "active" && (
+                  {affiliationAt(practice, key) === "active" && (
                     <Button variant="outline" onClick={open("offerings")}>
                       Manage offerings
                     </Button>
@@ -547,7 +555,7 @@ export function EducatorExperience({
                     </Button>
                   ),
                 },
-                { id: "site", title: "Site", render: (row) => siteLabel(row.site) },
+                { id: "site", title: "Site", render: (row) => practiceSiteLabel(row.site) },
                 { id: "start", title: "Starts", render: (row) => row.start },
                 { id: "tuition", title: "Tuition", render: (row) => tuitionLabel(row.tuition) },
                 { id: "capacity", title: "Capacity", render: (row) => Number(row.registered) + " / " + row.capacity },
@@ -569,7 +577,7 @@ export function EducatorExperience({
                 <Stack>
                   <RecordFacts
                     items={[
-                      { label: "Site", value: siteLabel(proposal.site) },
+                      { label: "Site", value: practiceSiteLabel(proposal.site) },
                       {
                         label: "Curriculum",
                         value:

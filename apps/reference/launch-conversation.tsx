@@ -11,7 +11,7 @@ import {
   type AttachmentItem,
 } from "@becomuna/brentwood";
 import { launchSections, type LaunchSection } from "./launch-conversation-config";
-import { onboardingPaths, routes } from "./routes";
+import { onboardingPaths, organizationPath, routes, sitePath } from "./routes";
 import { writeWorkDraft } from "./work-drafts";
 import {
   choicesChanged,
@@ -21,19 +21,28 @@ import {
   sentChoices,
   turnText,
 } from "./launch-conversation-state";
-import type { PilotState } from "./state";
+import { siteLabel, type PilotState } from "./state";
+
+/** Conversation draft key: the community center keeps its original keys; other sites are suffixed. */
+export function launchConversationKey(section: LaunchSection, siteId = "center") {
+  return "siteHome:conversation:" + section + (siteId === "center" ? "" : ":" + siteId);
+}
 
 export function LaunchConversation({
   section,
   state,
   update,
+  siteId = "center",
 }: {
   section: LaunchSection;
   state: PilotState;
   update: (next: PilotState) => void;
+  /** The registry site being launched; the community center by default. */
+  siteId?: string;
 }) {
   const config = launchSections.find((entry) => entry.id === section)!;
-  const key = "siteHome:conversation:" + section;
+  const key = launchConversationKey(section, siteId);
+  const site = state.institutions.sites.find((row) => row.id === siteId);
   const saved = state.workDrafts[key] ?? {};
   const selected = (saved.profile ?? "").split("\n").filter(Boolean);
   const [limitReached, setLimitReached] = useState(false);
@@ -42,8 +51,8 @@ export function LaunchConversation({
   const selectionDirty = choicesChanged(selected, committed);
   const submitted = turns.map(turnText).join("\n\n");
   const files = (saved.evidence ?? "").split("\n").filter(Boolean);
-  const overview = state.workDrafts["siteHome:conversation:overview"];
-  const community = state.workDrafts["siteHome:conversation:community"];
+  const overview = state.workDrafts[launchConversationKey("overview", siteId)];
+  const community = state.workDrafts[launchConversationKey("community", siteId)];
   const context = [
     section !== "overview" && overview && restoreLaunchTurns(overview).map(turnText).join(" ").slice(0, 280),
     section !== "community" && community && sentChoices(restoreLaunchTurns(community)).join(", "),
@@ -59,7 +68,24 @@ export function LaunchConversation({
     state: { kind: "selected" },
     actions: { remove: true },
   }));
-  const destinations: Record<LaunchSection, { title: string; path: string }[]> = {
+  // A created or second site has its own records; community-wide workspaces stay with the community center.
+  const siteRecord = site ? sitePath(site.id, site.organizationId) : routes.site.path;
+  const siteDestinations: Record<LaunchSection, { title: string; path: string }[]> = {
+    overview: [{ title: "Site profile", path: siteRecord }],
+    community: [{ title: "Site and organization records", path: siteRecord }],
+    website: [{ title: "Site profile", path: siteRecord }],
+    programs: [{ title: "Site programs", path: siteRecord + "?tab=programs" }],
+    people: [
+      { title: "Site staff", path: siteRecord + "?tab=staff" },
+      { title: "Faculty recruitment and invitations", path: routes.faculty.path },
+    ],
+    spaces: [{ title: "Site profile", path: siteRecord }],
+    outreach: [{ title: "Organization record", path: organizationPath(site?.organizationId ?? "community") }],
+    enrollment: [{ title: "Classes and registrations", path: routes.classes.path }],
+    scheduling: [{ title: "Manage classes and schedules", path: routes.classes.path }],
+    opening: [{ title: "Site status and staff", path: siteRecord }],
+  };
+  const centerDestinations: Record<LaunchSection, { title: string; path: string }[]> = {
     overview: [{ title: "Site profile", path: routes.site.path }],
     community: [{ title: "Site and community records", path: routes.site.path }],
     website: [{ title: "Open website editor and preview", path: routes.websiteBrand.path }],
@@ -80,6 +106,7 @@ export function LaunchConversation({
     scheduling: [{ title: "Manage classes and schedules", path: routes.classes.path }],
     opening: [{ title: "Review operational authorization", path: routes.launch.path + "?legacy=1" }],
   };
+  const destinations = siteId === "center" ? centerDestinations : siteDestinations;
   const messages = turns.flatMap((turn, index) => [
     { id: "user-" + index, author: "user" as const, body: turnText(turn) },
     { id: "assistant-" + index, author: "assistant" as const, body: nextLaunchPrompt(section, index) },
@@ -146,7 +173,9 @@ export function LaunchConversation({
               <Notice tone="attention">This conversation is full. Your unsent message has been retained.</Notice>
             )}
             <Typography as="p" variant="body">
-              {state.launch.savedName || "Community learning initiative"}
+              {siteId === "center"
+                ? state.launch.savedName || "Community learning initiative"
+                : siteLabel(state, siteId)}
             </Typography>
             <Typography as="p" variant="reading">
               {submitted

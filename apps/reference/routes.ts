@@ -591,6 +591,12 @@ export function sitePath(id: string, organizationId = "community") {
   return id === "center" ? routes.site.path : organizationPath(organizationId) + "/sites/" + encodeURIComponent(id);
 }
 
+/** Launch Studio for a registry site; the community center keeps its original route. */
+export function siteLaunchPath(id: string, organizationId = "community", section?: string) {
+  const base = id === "center" ? routes.launch.path : sitePath(id, organizationId) + "/launch";
+  return section ? base + "?section=" + section : base;
+}
+
 export function siteTabPath(tab: (typeof siteTabs)[number] = "operations") {
   return tab === "overview" ? routes.site.path : routes.site.path + "?tab=" + tab;
 }
@@ -789,11 +795,23 @@ export function resolveRoute(path: string) {
   if (recordPath === routes.messages.path && messageThread && /^(welcome|thread-\d+)$/.test(messageThread))
     return { kind: "messages", threadId: messageThread, ...classContext } as const;
   if (recordPath === routes.assessmentAttempt.path) return { kind: "assessmentAttempt", ...classContext } as const;
-  const selectedRecord = new URLSearchParams(recordQuery).get("record");
-  if (recordPath === routes.credentials.path && new URLSearchParams(recordQuery).get("workspace") === "dashboard") {
+  const recordParams = new URLSearchParams(recordQuery);
+  const selectedRecord = recordParams.get("record");
+  const credentialWorkspace = recordParams.get("workspace");
+  const credentialOwner = recordParams.get("learner");
+  const learnerWorkspace = (["dashboard", "adult", "olderAdult", "teaching"] as const).find(
+    (workspace) => workspace === credentialWorkspace,
+  );
+  const administrativeCredentialWorkspace = (["siteHome", "registrar"] as const).find(
+    (workspace) => workspace === credentialWorkspace,
+  );
+  if (recordPath === routes.credentials.path && (learnerWorkspace || administrativeCredentialWorkspace)) {
     return {
       kind: "credentials",
-      workspace: "dashboard",
+      workspace: learnerWorkspace ?? administrativeCredentialWorkspace!,
+      ...(administrativeCredentialWorkspace && credentialOwner && /^[a-zA-Z0-9_-]{1,180}$/.test(credentialOwner)
+        ? { credentialOwnerId: credentialOwner }
+        : {}),
       ...(selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord) ? { learnerRecordId: selectedRecord } : {}),
     } as const;
   }
@@ -866,12 +884,14 @@ export function resolveRoute(path: string) {
   if (entrepreneurClass) return { kind: "entrepreneurClass", offeringId: entrepreneurClass[1]! } as const;
   if (path === routes.educatorAgreements.path) return { kind: "educatorAgreements" } as const;
   if (path === routes.siteAgreements.path) return { kind: "siteAgreements" } as const;
-  const curriculumPurchase = /^\/marketplace\/procurement\/(listing-[1-9]\d*)\/(center|east-bay)$/.exec(path);
+  const curriculumPurchase = /^\/marketplace\/procurement\/(listing-[1-9]\d*)\/(center|east-bay|site-[1-9]\d*)$/.exec(
+    path,
+  );
   if (curriculumPurchase)
     return {
       kind: "curriculumPurchase",
       listingId: curriculumPurchase[1]!,
-      siteId: curriculumPurchase[2] === "east-bay" ? ("east-bay" as const) : ("center" as const),
+      siteId: curriculumPurchase[2]!,
     } as const;
   if (path === routes.curriculumMarketplace.path) return { kind: "curriculumMarketplace" } as const;
   if (path === routes.publisherLicensing.path) return { kind: "publisherLicensing" } as const;
@@ -882,14 +902,14 @@ export function resolveRoute(path: string) {
   if (path === routes.siteOpportunities.path) return { kind: "siteOpportunities" } as const;
   if (path === routes.educatorOpportunities.path) return { kind: "educatorOpportunities" } as const;
   const opportunity =
-    /^\/teaching\/practice\/opportunities\/(openworks|community-skills|opportunity-[1-9]\d*)\/(center|east-bay)$/.exec(
+    /^\/teaching\/practice\/opportunities\/(openworks|community-skills|opportunity-[1-9]\d*)\/(center|east-bay|site-[1-9]\d*)$/.exec(
       path,
     );
   if (opportunity)
     return {
       kind: "opportunityDetail",
       opportunityId: opportunity[1]!,
-      siteId: opportunity[2] === "east-bay" ? ("east-bay" as const) : ("center" as const),
+      siteId: opportunity[2]!,
     } as const;
   if (path === routes.educatorServices.path) return { kind: "educatorServices" } as const;
   if (path === routes.serviceDiscovery.path) return { kind: "serviceDiscovery" } as const;
@@ -921,7 +941,7 @@ export function resolveRoute(path: string) {
   if (publicSite) return { kind: "publicLearningSite", id: publicSite[1]! } as const;
   const publicInstitution = /^\/community\/institutions\/([a-z0-9-]+)$/.exec(path);
   if (publicInstitution) return { kind: "publicInstitution", id: publicInstitution[1]! } as const;
-  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+|(?:program|class)-[1-9]\d*)$/.exec(path);
+  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+|network-local|(?:program|class)-[1-9]\d*)$/.exec(path);
   if (publicLearning) return { kind: "publicLearning", offeringId: publicLearning[1]! } as const;
   const personalClass =
     /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety|(?:program|class)-[1-9]\d*)(?:\?(.*))?$/.exec(
@@ -962,9 +982,14 @@ export function resolveRoute(path: string) {
     } as const;
   const demoOrganization =
     /^\/organizations\/(national-denomination|regional-jurisdiction|local-congregation|community-university|shcu|theological-institute|secondary-academy)$/.exec(
-      path,
+      recordPath ?? "",
     );
-  if (demoOrganization) return { kind: "organization", recordId: demoOrganization[1]! } as const;
+  if (demoOrganization)
+    return {
+      kind: "organization",
+      recordId: demoOrganization[1]!,
+      ...recordTab(recordQuery, ["overview", "sites"]),
+    } as const;
   const createdOrganization = /^\/organizations\/(org-[1-9]\d*)$/.exec(recordPath ?? "");
   if (createdOrganization)
     return {
@@ -973,8 +998,18 @@ export function resolveRoute(path: string) {
       ...recordTab(recordQuery, ["overview", "sites"]),
     } as const;
   if (path === routes.people.path) return { kind: "people" } as const;
-  const organizationPeople = /^\/organizations\/(org-[1-9]\d*)\/people$/.exec(recordPath);
+  const organizationPeople = /^\/organizations\/([a-z][a-z0-9-]*)\/people$/.exec(recordPath);
   if (organizationPeople) return { kind: "people", recordId: organizationPeople[1]! } as const;
+  const organizationSiteLaunch = /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(east-bay|site-[1-9]\d*)\/launch$/.exec(
+    recordPath ?? "",
+  );
+  if (organizationSiteLaunch)
+    return {
+      kind: "launch",
+      organizationId: organizationSiteLaunch[1]!,
+      siteId: organizationSiteLaunch[2]!,
+      section: launchSection(new URLSearchParams(recordQuery).get("section")),
+    } as const;
   // Every registry site except the Community Learning Center, seeded or created, uses this route.
   const organizationSite = /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(east-bay|site-[1-9]\d*)$/.exec(
     recordPath ?? "",
@@ -1109,15 +1144,10 @@ export function resolveRoute(path: string) {
       ...(organizationId && /^[a-z][a-z0-9-]*$/.test(organizationId) ? { organizationId } : {}),
     } as const;
   }
+  const organizationCurriculum = /^\/organizations\/(org-[1-9]\d*)\/curriculum$/.exec(path);
+  if (organizationCurriculum) return { kind: "curriculum", organizationId: organizationCurriculum[1]! } as const;
   const courseEditor = /^\/curriculum\/(digital|course-[1-9]\d*)$/.exec(recordPath!);
-  if (courseEditor) {
-    const organizationId = new URLSearchParams(recordQuery).get("organization");
-    return {
-      kind: "curriculumDetail",
-      courseId: courseEditor[1]!,
-      ...(organizationId && /^[a-z][a-z0-9-]*$/.test(organizationId) ? { organizationId } : {}),
-    } as const;
-  }
+  if (courseEditor) return { kind: "curriculumDetail", courseId: courseEditor[1]! } as const;
   if (path === routes.connect.path) return { kind: "connect" } as const;
   if (path === "/assessment-scoring/demo-secondary") return { kind: "academicScoring" } as const;
   if (path === "/academic-records/demo-secondary") return { kind: "academicIssuance" } as const;
@@ -1162,8 +1192,18 @@ export function resolveRoute(path: string) {
   if (path === routes.catalog.path) return { kind: "catalog", setup: false } as const;
   if (path === routes.completion.path) return { kind: "completion" } as const;
   if (path === "/completion/demo-leadership") return { kind: "completion", leadership: true } as const;
-  const offeringCompletion = /^\/completion\/(demo-ministry|network-local)$/.exec(path);
-  if (offeringCompletion) return { kind: "completion", offeringId: offeringCompletion[1]! } as const;
+  const offeringCompletion = /^\/completion\/([a-z][a-z0-9-]*)$/.exec(recordPath!);
+  if (offeringCompletion) {
+    // Reviewed completion is per learner: Alex Morgan by default, or a registered learner by id.
+    const learner = new URLSearchParams(recordQuery).get("learner");
+    if (learner !== null && !/^(adult|olderAdult|teaching|learner-[1-9]\d*)$/.test(learner))
+      return { kind: "missing" } as const;
+    return {
+      kind: "completion",
+      offeringId: offeringCompletion[1]!,
+      ...(learner ? { learnerId: learner } : {}),
+    } as const;
+  }
   if (path === routes.activity.path) return { kind: "activity" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
   if (path === routes.fieldTrips.path) return { kind: "fieldTrips" } as const;
@@ -1246,6 +1286,11 @@ export function campaignPath(id: number) {
   return routes.campaigns.path + "/" + id;
 }
 
+/** An organization's curriculum library. The community keeps its established path. */
+export function curriculumLibraryPath(organizationId: string) {
+  return organizationId === "community" ? routes.curriculum.path : organizationPath(organizationId) + "/curriculum";
+}
+
 export function curriculumPath(id: string) {
   return routes.curriculum.path + "/" + encodeURIComponent(id);
 }
@@ -1263,11 +1308,11 @@ export function curriculumListingPath(id: string) {
   return routes.curriculumMarketplace.path + "/" + encodeURIComponent(id);
 }
 
-export function curriculumPurchasePath(id: string, site: "center" | "east-bay") {
+export function curriculumPurchasePath(id: string, site: string) {
   return routes.procurement.path + "/" + encodeURIComponent(id) + "/" + site;
 }
 
-export function opportunityPath(id: string, site: "center" | "east-bay") {
+export function opportunityPath(id: string, site: string) {
   return routes.educatorOpportunities.path + "/" + encodeURIComponent(id) + "/" + site;
 }
 

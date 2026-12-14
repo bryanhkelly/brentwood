@@ -30,7 +30,7 @@ import {
 } from "./state";
 import { curriculumPath, routes } from "./routes";
 import { nextProgramClassId, restoreProgramClassSchedule } from "./program-plan-state";
-import { activeSites } from "./institution-state";
+import { activeSites, findOrganization } from "./institution-state";
 import { maximumLocalClassCapacity } from "./deployment-state";
 import { executeCommand } from "./interaction-contract";
 import { programClassOperations } from "./program-class-operations";
@@ -45,12 +45,15 @@ export function ProgramClassSetup({
   state,
   update,
   go,
+  manages,
 }: {
   programId?: string;
   classId?: string;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  /** Whether the acting identity administers an organization; a Program's Class is set up by its own. */
+  manages: (organizationId: string) => boolean;
 }) {
   const planned = programId ? state.programPlans.find((item) => item.id === programId) : undefined;
   const newClassId = planned && classId === nextProgramClassId(state.programPlans) ? classId : undefined;
@@ -239,6 +242,16 @@ export function ProgramClassSetup({
     go(routes.deployment.path);
   }
   const versionLabel = (value: number | null) => (value === null ? "Not published" : "Version " + value);
+  if (planned && !manages(planned.organizationId)) {
+    return (
+      <PageFrame width="reading">
+        <PageHeader title="Program unavailable" subtitle="Program and class setup" />
+        <Notice tone="attention">
+          This Program belongs to an organization your active role grants do not administer.
+        </Notice>
+      </PageFrame>
+    );
+  }
   if ((programId && !planned) || (classId && !existingRecord && !newClassId)) {
     return (
       <PageFrame width="reading">
@@ -384,9 +397,12 @@ export function ProgramClassSetup({
                         save({ site, facultyId: eligibleFaculty(state, site)[0]?.id ?? "" });
                       }}
                     >
-                      {siteChoices.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {siteLabel(state, item.id)}
+                      {siteChoices.map((row) => (
+                        <option key={row.id} value={row.id}>
+                          {siteLabel(state, row.id)}
+                          {row.organizationId === "community"
+                            ? ""
+                            : " · " + (findOrganization(state.institutions, row.organizationId)?.name ?? "")}
                         </option>
                       ))}
                     </Select>

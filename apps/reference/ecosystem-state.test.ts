@@ -64,6 +64,8 @@ test("local class uses only its pinned version and restores its own enrollment a
     regionalVersion: 2,
     localVersion: 2,
     classVersion: 1,
+    siteId: "site-1",
+    capacity: 7,
     siteReady: true,
     facilitatorId: "jordan" as const,
     registrationOpen: true,

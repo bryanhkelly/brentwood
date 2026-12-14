@@ -1,4 +1,4 @@
-import { visibleCredentialRecords } from "./record-access";
+import { credentialInForce, visibleCredentialRecords } from "./record-access";
 import {
   personalLearningOfferings,
   personalLearningRecommendations,
@@ -61,6 +61,8 @@ type History = { active: string; threads: Thread[]; watch?: Watch; weekly?: { la
 type Destination = { path: string; label: string; detail?: string };
 type AskProps = {
   persona: Persona;
+  /** The organization that owns curriculum Ask creates for site administration. */
+  curriculumOrganizationId: string;
   state: PilotState;
   values: AccountValues;
   onSave: (values: AccountValues) => void;
@@ -234,7 +236,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
   ) {
     const placements = state.personalLearning[persona] ?? {};
     const records = personalLearningOfferings.filter((offering) => Object.hasOwn(placements, offering.id));
-    const credentials = visibleCredentialRecords(state, persona);
+    const credentials = visibleCredentialRecords(state, persona).filter(credentialInForce);
     const evidence = records.map(
       (offering) =>
         offering.title +
@@ -466,6 +468,7 @@ export function ReferenceAsk(props: AskProps) {
           code: "AI-EVERYDAY-" + (owned.length + 1),
           title: courseTitle,
           subject: "Digital literacy",
+          ...(educator ? {} : { organizationId: props.curriculumOrganizationId }),
         });
         if (created) {
           const course = {

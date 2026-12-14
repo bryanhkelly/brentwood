@@ -49,7 +49,7 @@ const holdPilotSeat = (state: PilotState, source: "public" | "registrar") =>
     { source, learnerId: "applicant" },
     undefined,
   ).state;
-import { intakeRecord, intakeSpecifications } from "./intake-records.ts";
+import { intakeRecord, intakeSpec, intakeSpecifications } from "./intake-records.ts";
 import { restoreSchoolYear, defaultSchoolYear } from "./school-year-state.ts";
 import {
   personalProgramProjection,
@@ -109,7 +109,14 @@ import {
   routes,
   staffClassPath,
 } from "./routes.ts";
-import { acceptFaculty, approveOffering, inviteFaculty, publishOffering, submitOffering } from "./educator-state.ts";
+import {
+  acceptFaculty,
+  affiliationAt,
+  approveOffering,
+  inviteFaculty,
+  publishOffering,
+  submitOffering,
+} from "./educator-state.ts";
 import { confirmCompletion, issueCompletion } from "../../src/reference/fixtures/completion-state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
 import {
@@ -118,6 +125,8 @@ import {
   enrolledPeople,
   initialState,
   offeringCompletion,
+  offeringCompletionCount,
+  offeringCompletionKey,
   credentialProjection,
   pilotCompletionConfirmed,
   pilotRegistered,
@@ -188,7 +197,7 @@ test("structured intake evidence is complete, scoped and restored only with its 
   assert.deepEqual(restoreState(JSON.stringify(submitted)).intakeRecords, { [key]: record });
   assert.equal(Object.hasOwn(restoreState(JSON.stringify(submitted)).ecosystem, "demo-ministry"), false);
   const facultyKey = "siteHome:faculty-invite:east-bay";
-  const selection = intakeRecord(facultyKey, "Fictional interview", [...intakeSpecifications[facultyKey].checks]);
+  const selection = intakeRecord(facultyKey, "Fictional interview", [...intakeSpec(facultyKey)!.checks]);
   const invited = {
     ...seed,
     practice: inviteFaculty(seed.practice, "east-bay"),
@@ -196,7 +205,62 @@ test("structured intake evidence is complete, scoped and restored only with its 
   };
   assert.deepEqual(restoreState(JSON.stringify(invited)).intakeRecords, { [facultyKey]: selection });
   assert.equal(restoreState(JSON.stringify(invited)).practice.affiliations["east-bay"], "invited");
-  assert.equal(restoreState(JSON.stringify(invited)).practice.affiliations.center, "none");
+  assert.equal(affiliationAt(restoreState(JSON.stringify(invited)).practice, "center"), "none");
+});
+
+test("an independent educator works with any registry site, and records follow the site's existence", () => {
+  const seed = initialState();
+  const withSite = {
+    ...seed,
+    institutions: {
+      ...seed.institutions,
+      sites: [
+        ...seed.institutions.sites,
+        {
+          id: "site-1",
+          organizationId: "community",
+          name: "Harbor Room",
+          kind: seed.institutions.sites[0]!.kind,
+          timezone: "America/Chicago",
+          status: "active" as const,
+        },
+      ],
+    },
+  };
+  const facultyKey = "siteHome:faculty-invite:site-1";
+  const selection = intakeRecord(facultyKey, "Fictional interview", [...intakeSpec(facultyKey)!.checks]);
+  assert.ok(selection);
+  const practice = acceptFaculty(inviteFaculty(withSite.practice, "site-1"), "site-1");
+  assert.equal(affiliationAt(practice, "site-1"), "active");
+  assert.equal(inviteFaculty(withSite.practice, "elsewhere"), withSite.practice, "only registry site ids");
+  // A class is proposed, approved and published at the created site, and its record survives reload.
+  const curriculum = publishCurriculum(withSite.educatorCurriculum);
+  const draft = {
+    title: "Harbor workshop",
+    site: "site-1",
+    course: "ai-business-curriculum",
+    start: "2027-02-06",
+    capacity: 12,
+    tuition: 0,
+  };
+  const submitted = submitOffering(practice, curriculum, draft);
+  const offeringId = submitted.offerings[0]!.id;
+  const published = publishOffering(approveOffering(submitted, offeringId), offeringId);
+  assert.equal(published.offerings[0]?.site, "site-1");
+  assert.equal(published.offerings[0]?.status, "published");
+  assert.equal(submitOffering(practice, curriculum, { ...draft, site: "east-bay" }), practice, "no relationship there");
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...withSite, educatorCurriculum: curriculum, practice: published })).practice,
+    published,
+  );
+  const state = { ...withSite, practice, intakeRecords: { [facultyKey]: selection } };
+  const restored = restoreState(JSON.stringify(state));
+  assert.equal(affiliationAt(restored.practice, "site-1"), "active");
+  assert.deepEqual(restored.intakeRecords, { [facultyKey]: selection });
+  // Without the site, its faculty evidence is not kept.
+  const orphaned = restoreState(JSON.stringify({ ...state, institutions: seed.institutions }));
+  assert.deepEqual(orphaned.intakeRecords, {});
+  assert.equal(affiliationAt(orphaned.practice, "site-1"), "none");
 });
 
 test("workspace search indexes visible resources and conversations, not hidden posts or unauthorized drafts", () => {
@@ -951,6 +1015,7 @@ test("course creation isolates drafts and rejects duplicate course codes", async
     code: "WORK-101",
     title: "Workplace communication",
     subject: "Workforce",
+    organizationId: "community",
   })!;
   assert.equal(course.curriculum.published, null);
   assert.equal(
@@ -958,6 +1023,12 @@ test("course creation isolates drafts and rejects duplicate course codes", async
     undefined,
   );
   assert.deepEqual(restoreState(JSON.stringify({ ...seed, authoredCourses: [course] })).authoredCourses, [course]);
+  const orphan = { ...course, id: "course-2", code: "ORPHAN-1", organizationId: "org-9" };
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...seed, authoredCourses: [course, orphan] })).authoredCourses,
+    [course],
+    "a course whose organization no longer exists is dropped",
+  );
   assert.equal(seed.curriculum.published, null);
 });
 
@@ -1619,6 +1690,79 @@ test("ministry credentials require reviewed completion and separate issuance", (
   assert.equal(credentialProjection(withoutAdmission).length, 0);
 });
 
+test("offering completion and credentials remain independent for each registered learner", async () => {
+  const { credentialLearnerName, visibleCredentialDetail, visibleCredentialRecords } =
+    await import("./record-access.ts");
+  const seed = initialState();
+  const id = "demo-finance";
+  const required = offeringCompletion(seed, id).required;
+  const placements = {
+    ...seed,
+    ecosystem: { [id]: [...required] },
+    personalLearning: {
+      ...seed.personalLearning,
+      adult: { ...seed.personalLearning.adult, [id]: [...required] },
+    },
+  };
+  const alexConfirmed = confirmCompletion(offeringCompletion(placements, id).current, required, required);
+  const alexState = {
+    ...placements,
+    offeringCompletions: { [offeringCompletionKey("dashboard", id)]: alexConfirmed },
+  };
+  assert.equal(offeringCompletionCount(alexState, id), 1);
+  assert.equal(offeringCompletion(alexState, id, "adult").confirmed, false);
+  assert.equal(credentialProjection(alexState, "adult").length, 0);
+  const adultConfirmed = confirmCompletion(offeringCompletion(alexState, id, "adult").current, required, required);
+  const bothState = {
+    ...alexState,
+    offeringCompletions: {
+      ...alexState.offeringCompletions,
+      [offeringCompletionKey("adult", id)]: adultConfirmed,
+    },
+  };
+  assert.equal(offeringCompletionCount(bothState, id), 2);
+  const alexIssued = issueCompletion(alexConfirmed, required, required);
+  const issuedState = {
+    ...bothState,
+    offeringCompletions: {
+      ...bothState.offeringCompletions,
+      [offeringCompletionKey("dashboard", id)]: alexIssued,
+    },
+  };
+  assert.equal(credentialProjection(issuedState, "dashboard").length, 1);
+  assert.equal(credentialProjection(issuedState, "adult").length, 0);
+  const customIssued = issueCompletion(adultConfirmed, required, required);
+  const customState = {
+    ...issuedState,
+    learnerAccounts: [
+      { id: "learner-1", name: "Riley Created", email: "riley@example.org", organizationId: "community" },
+    ],
+    personalLearning: { ...issuedState.personalLearning, "learner-1": { [id]: [...required] } },
+    offeringCompletions: {
+      ...issuedState.offeringCompletions,
+      [offeringCompletionKey("learner-1", id)]: customIssued,
+    },
+  };
+  const administered = visibleCredentialRecords(customState, "siteHome", "learner-1");
+  assert.equal(administered.length, 1);
+  assert.equal(administered[0]?.offeringId, id);
+  assert.equal(credentialLearnerName(customState, "learner-1"), "Riley Created");
+  assert.equal(
+    visibleCredentialDetail(customState, "siteHome", administered[0]!.id, "learner-1")?.record.id,
+    administered[0]!.id,
+  );
+  assert.equal(visibleCredentialRecords(customState, "siteHome").length, 0);
+  const restored = restoreState(JSON.stringify(issuedState));
+  assert.deepEqual(restored.offeringCompletions, issuedState.offeringCompletions);
+  const legacy = restoreState(
+    JSON.stringify({
+      ...placements,
+      offeringCompletions: { [id]: alexConfirmed, "unknown:demo-finance": adultConfirmed },
+    }),
+  );
+  assert.deepEqual(legacy.offeringCompletions, { [offeringCompletionKey("dashboard", id)]: alexConfirmed });
+});
+
 test("academic records require independent adoption, credit and immutable issuance", () => {
   const lessons = ["Orientation", "Academic planning"];
   const seed = initialAcademicRecord;
@@ -1695,11 +1839,25 @@ test("organization reporting reconciles local evidence without including indepen
 });
 
 test("distributed Class readiness and evidence reconcile across national, regional and local reports", () => {
-  const seed = initialState();
+  const baseline = initialState();
+  const localSite = {
+    id: "site-1",
+    organizationId: "local-congregation",
+    name: "Local learning hall",
+    kind: "Community venue",
+    timezone: "America/Los_Angeles",
+    status: "active" as const,
+  };
+  const seed = {
+    ...baseline,
+    institutions: { ...baseline.institutions, sites: [...baseline.institutions.sites, localSite] },
+  };
   const distribution = {
     regionalVersion: 1,
     localVersion: 1,
     classVersion: 1,
+    siteId: "site-1",
+    capacity: 7,
     siteReady: true,
     facilitatorId: "jordan" as const,
     registrationOpen: true,
@@ -1745,6 +1903,55 @@ test("distributed Class readiness and evidence reconcile across national, region
     }),
   );
   assert.equal(malformed.classInstruction["network-local"], undefined);
+  const activeLocal = restoreState(
+    JSON.stringify({
+      ...state,
+      institutions: seed.institutions,
+      staffInvitations: [
+        {
+          id: "staff-1",
+          name: "Riley Facilitator",
+          email: "riley@example.org",
+          role: "Room facilitator",
+          site: "site-1",
+          status: "active",
+        },
+      ],
+      networkDistribution: { ...distribution, facilitatorId: "staff-1" },
+    }),
+  );
+  const inactiveLocal = restoreState(
+    JSON.stringify({
+      ...activeLocal,
+      staffInvitations: activeLocal.staffInvitations.map((person) => ({ ...person, status: "inactive" })),
+      networkDistribution: { ...activeLocal.networkDistribution, registrationOpen: false },
+    }),
+  );
+  assert.equal(inactiveLocal.networkDistribution.facilitatorId, "staff-1");
+  assert.deepEqual(inactiveLocal.classInstruction["network-local"], activeLocal.classInstruction["network-local"]);
+  assert.deepEqual(
+    scopedBreakdown("intelligence", inactiveLocal, "local-congregation")?.rows.map((row) => row.values.value),
+    [0, 1, 1, 1, 4, 0],
+  );
+  const archivedLocal = restoreState(
+    JSON.stringify({
+      ...activeLocal,
+      institutions: {
+        ...activeLocal.institutions,
+        sites: activeLocal.institutions.sites.map((site) =>
+          site.id === "site-1" ? { ...site, status: "archived" } : site,
+        ),
+      },
+      networkDistribution: { ...activeLocal.networkDistribution, registrationOpen: true },
+    }),
+  );
+  assert.equal(archivedLocal.networkDistribution.siteId, "site-1");
+  assert.equal(archivedLocal.networkDistribution.registrationOpen, false);
+  assert.deepEqual(archivedLocal.classInstruction["network-local"], activeLocal.classInstruction["network-local"]);
+  assert.deepEqual(
+    scopedBreakdown("intelligence", archivedLocal, "local-congregation")?.rows.map((row) => row.values.value),
+    [0, 1, 1, 1, 4, 0],
+  );
   const empty = scopedBreakdown("intelligence", initialState(), "national-denomination")!;
   assert.deepEqual(
     empty.rows.map((row) => row.values.value),
@@ -1796,6 +2003,7 @@ test("a new course cannot be approved or published until every section has learn
     code: "WORK-101",
     title: "Workplace communication",
     subject: "Workforce",
+    organizationId: "community",
   })!;
   const empty = course.curriculum;
   assert.equal(
@@ -2905,6 +3113,7 @@ test("a Program Class can be hosted at the partner site and projects that site t
   const { restoreLocalDeploymentPlan } = await import("./deployment-state.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
+    organizationId: "community",
     title: "East Bay workshop",
     description: "Practice digital skills",
     audience: "Adults",
@@ -2942,13 +3151,14 @@ test("a Program Class can be hosted at the partner site and projects that site t
 
 test("Program Classes run at any active registry site with an active Instructor there", async () => {
   const { restoreProgramPlan } = await import("./program-plan-state.ts");
-  const { configureProgramClass, eligibleFaculty } = await import("./state.ts");
+  const { configureProgramClass, eligibleFaculty, organizationCourses } = await import("./state.ts");
   const { createOrganization, createSite, setSiteStatus } = await import("./institution-state.ts");
   const { inviteStaff, transitionStaff } = await import("./staff-state.ts");
   const { restoreLocalDeploymentPlan } = await import("./deployment-state.ts");
   const { referenceOfferings } = await import("./reference-offerings.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
+    organizationId: "org-1",
     title: "Harbor money matters",
     description: "Plan a budget",
     audience: "Adults",
@@ -2957,7 +3167,11 @@ test("Program Classes run at any active registry site with an active Instructor 
     notes: "",
   })!;
   const institutions = createSite(
-    createOrganization(initialState().institutions, { name: "Harbor", kind: "Nonprofit learning organization" }),
+    createOrganization(
+      initialState().institutions,
+      { name: "Harbor", kind: "Nonprofit learning organization" },
+      "siteHome",
+    ),
     { organizationId: "org-1", name: "Harbor Main", kind: "Campus", timezone: "America/Chicago" },
   );
   const sites = institutions.sites.map((row) => row.id);
@@ -2969,25 +3183,33 @@ test("Program Classes run at any active registry site with an active Instructor 
   const seed = { ...initialState(), institutions, staffInvitations };
   assert.deepEqual(eligibleFaculty(seed, "site-1"), [], "an invited instructor cannot lead yet");
   staffInvitations = transitionStaff(transitionStaff(staffInvitations, "staff-1", "accepted"), "staff-1", "active");
-  const course: PilotState["authoredCourses"][number] = {
-    id: "course-1",
-    organizationId: "org-1",
-    code: "HBR-101",
-    title: "Harbor Financial Basics",
-    subject: "Financial literacy",
-    curriculum: publishCurriculum({
-      draft: [{ id: "intro", kind: "content", title: "Introduction", body: "Plan a budget.", points: "" }],
-      versions: [],
-      published: null,
-    }),
+  const { createAuthoredCourse } = await import("../../src/reference/fixtures/curriculum-state.ts");
+  const harborCourse = {
+    ...createAuthoredCourse([], {
+      code: "FIN-110",
+      title: "Harbor Financial Basics",
+      subject: "Financial literacy",
+      organizationId: "org-1",
+    })!,
+    curriculum: publishCurriculum(seed.curriculum),
   };
   const ready = {
     ...seed,
     staffInvitations,
-    authoredCourses: [course],
-    programPlans: [{ ...plan, organizationId: "org-1" }],
+    curriculum: publishCurriculum(seed.curriculum),
+    authoredCourses: [harborCourse],
+    programPlans: [plan],
   };
   assert.deepEqual(eligibleFaculty(ready, "site-1"), [{ id: "staff-1", name: "Priya Natarajan" }]);
+  assert.deepEqual(
+    organizationCourses(ready, "org-1").map((row) => row.id),
+    ["course-1"],
+  );
+  assert.deepEqual(
+    organizationCourses(ready, "community").map((row) => row.id),
+    ["digital"],
+    "each organization's library holds only its own courses",
+  );
   assert.deepEqual(
     eligibleFaculty(ready, "center").map((row) => row.id),
     ["teacher"],
@@ -3001,11 +3223,23 @@ test("Program Classes run at any active registry site with an active Instructor 
     facultyId: "anyone",
   });
   assert.equal(
-    configureProgramClass(ready, plan.id, course.id, { ...deployment, facultyId: "teacher" }, schedule),
+    configureProgramClass(ready, plan.id, "course-1", { ...deployment, facultyId: "teacher" }, schedule),
     ready,
   );
-  assert.equal(configureProgramClass(ready, plan.id, course.id, { ...deployment, site: "site-9" }, schedule), ready);
-  const configured = configureProgramClass(ready, plan.id, course.id, deployment, schedule);
+  assert.equal(configureProgramClass(ready, plan.id, "course-1", { ...deployment, site: "site-9" }, schedule), ready);
+  // A Harbor Program uses Harbor's curriculum at a Harbor site, not the community's course or center.
+  assert.equal(configureProgramClass(ready, plan.id, "digital", deployment, schedule), ready);
+  assert.equal(
+    configureProgramClass(
+      ready,
+      plan.id,
+      "course-1",
+      { ...deployment, site: undefined, facultyId: "teacher" },
+      schedule,
+    ),
+    ready,
+  );
+  const configured = configureProgramClass(ready, plan.id, "course-1", deployment, schedule);
   assert.equal(configured.programPlans[0]?.classRecords[0]?.deployment.facultyId, "staff-1");
   assert.deepEqual(restoreState(JSON.stringify(configured)).programPlans, configured.programPlans);
   const published = executeCommand(
@@ -3017,6 +3251,12 @@ test("Program Classes run at any active registry site with an active Instructor 
   const offering = referenceOfferings(published).find((item) => item.id === plan.id);
   assert.equal(offering?.organization, "Harbor");
   assert.equal(offering?.site, "Harbor Main");
+  // Restore keeps owned records and drops a Program whose organization or curriculum owner does not match.
+  const foreign = { ...configured.programPlans[0]!, id: "program-2", organizationId: "community" };
+  assert.deepEqual(
+    restoreState(JSON.stringify({ ...configured, programPlans: [...configured.programPlans, foreign] })).programPlans,
+    configured.programPlans,
+  );
   // Lost instructor access stops new registrations but never traps the Class open.
   const opened = executeCommand(
     programOps.setRegistration,
@@ -3051,6 +3291,7 @@ test("program planning and class records validate, persist and remain separate f
   const { referenceOfferings } = await import("./reference-offerings.ts");
   const plan = restoreProgramPlan({
     id: "program-1",
+    organizationId: "community",
     title: "Workshop",
     description: "Practice digital skills",
     audience: "Adults",
@@ -3297,10 +3538,14 @@ test("new organizations operate independent Classes through shared curriculum, s
   const { referenceOfferings, programRegistrationCount } = await import("./reference-offerings.ts");
 
   const seed = initialState();
-  let institutions = createOrganization(seed.institutions, {
-    name: "Harbor Learning Collective",
-    kind: "Nonprofit learning organization",
-  });
+  let institutions = createOrganization(
+    seed.institutions,
+    {
+      name: "Harbor Learning Collective",
+      kind: "Nonprofit learning organization",
+    },
+    "siteHome",
+  );
   institutions = createSite(institutions, {
     organizationId: "org-1",
     name: "Harbor Main Campus",

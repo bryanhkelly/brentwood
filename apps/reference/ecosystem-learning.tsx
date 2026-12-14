@@ -17,7 +17,7 @@ import {
   Typography,
 } from "@becomuna/brentwood";
 import { completeDemoLesson, demoLessonId, publicLearningSiteHref, demoRegistrationPath } from "./ecosystem-state";
-import { programRegistrationCount, referenceOfferings } from "./reference-offerings";
+import { programSeatsTaken, referenceOfferings } from "./reference-offerings";
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import { publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { classPath, routes } from "./routes";
@@ -119,7 +119,7 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                         enrollmentOperations.registerDirect,
                         state.ecosystem,
                         { offeringId: id },
-                        { offerings, registeredCount: (offeringId) => programRegistrationCount(state, offeringId) },
+                        { offerings, registeredCount: (offeringId) => programSeatsTaken(state, offeringId) },
                       );
                       if (result.status === "applied") update({ ...state, ecosystem: result.state });
                     }}

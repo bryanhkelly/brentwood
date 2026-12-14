@@ -1207,7 +1207,8 @@ function ScheduleWorkspace({
   ownPersonId?: string;
 }) {
   const [offeringId, setOfferingId] = useState("diabetes");
-  const [personId, setPersonId] = useState(ownPersonId ?? "P02");
+  const [selectedPersonId, setSelectedPersonId] = useState("P02");
+  const personId = ownPersonId ?? selectedPersonId;
   const [occurrenceId, setOccurrenceId] = useState("ai-02");
   const [participation, setParticipation] = useState("cohort");
   const [registration, setRegistration] = useState("whole-class");
@@ -1336,7 +1337,7 @@ function ScheduleWorkspace({
             {ownPersonId ? (
               <RecordFacts items={[{ label: "Your fictional identity", value: personName(state, ownPersonId) }]} />
             ) : (
-              <PeopleSelect state={state} value={personId} onChange={setPersonId} />
+              <PeopleSelect state={state} value={personId} onChange={setSelectedPersonId} />
             )}
             <Field label="Occurrence">
               <Select value={occurrenceId} onChange={(event) => setOccurrenceId(event.target.value)}>
@@ -1795,8 +1796,11 @@ function OutcomesWorkspace({
   ownPersonId?: string;
 }) {
   const [offeringId, setOfferingId] = useState("diabetes");
-  const scopedOutcomes = state.outcomes.filter((item) => item.offeringId === offeringId);
-  const summary = outcomeSummary(state, offeringId);
+  const evidenceState = ownPersonId
+    ? { ...state, outcomes: state.outcomes.filter((item) => item.personId === ownPersonId) }
+    : state;
+  const scopedOutcomes = evidenceState.outcomes.filter((item) => item.offeringId === offeringId);
+  const summary = outcomeSummary(evidenceState, offeringId);
   const matchedEvidence = scopedOutcomes
     .filter((before) => before.stage === "baseline" && before.status === "responded")
     .flatMap((before) => {
@@ -1810,7 +1814,8 @@ function OutcomesWorkspace({
   const followups = scopedOutcomes.filter((item) => item.stage === "30-day" && item.status !== "void");
   const followupDeclined = followups.filter((item) => item.status === "declined").length;
   const followupMissing = followups.filter((item) => item.status === "invited").length;
-  const [personId, setPersonId] = useState(ownPersonId ?? "P02");
+  const [selectedPersonId, setSelectedPersonId] = useState("P02");
+  const personId = ownPersonId ?? selectedPersonId;
   const [score, setScore] = useState("4");
   return (
     <Stack>
@@ -1869,7 +1874,7 @@ function OutcomesWorkspace({
               {ownPersonId ? (
                 <RecordFacts items={[{ label: "Your fictional identity", value: personName(state, ownPersonId) }]} />
               ) : (
-                <PeopleSelect state={state} value={personId} onChange={setPersonId} />
+                <PeopleSelect state={state} value={personId} onChange={setSelectedPersonId} />
               )}
               <Field label="Optional confidence · 1 low to 5 high">
                 <Select value={score} onChange={(event) => setScore(event.target.value)}>
@@ -1936,7 +1941,11 @@ function OutcomesWorkspace({
       </Grid>
       <Panel
         title="Evidence, denominators and correction"
-        description="Source: shared optional responses, fixed December 13, 2026 snapshot. Small public cells are suppressed; permitted staff see scoped aggregate detail."
+        description={
+          ownPersonId
+            ? "Source: only the current learner's optional responses. Missing responses stay missing; no cohort identity or score is shown."
+            : "Source: shared optional responses, fixed December 13, 2026 snapshot. Small public cells are suppressed; permitted staff see scoped aggregate detail."
+        }
       >
         <Stack>
           <RecordFacts
@@ -1967,7 +1976,9 @@ function OutcomesWorkspace({
               { label: "Missing values", value: "Not zero and not imputed; baseline n differs from paired n" },
               {
                 label: "Public reporting",
-                value: "Suppress small cells and all identities; reported reach remains separate from verified reach",
+                value: ownPersonId
+                  ? "This personal view contains only the current learner's responses; cohort reporting is separate"
+                  : "Suppress small cells and all identities; reported reach remains separate from verified reach",
               },
             ]}
           />
@@ -2004,7 +2015,8 @@ function ContributionWorkspace({
 }) {
   const [hours, setHours] = useState("2");
   const [reach, setReach] = useState("10");
-  const [personId, setPersonId] = useState(ownPersonId ?? "P07");
+  const [selectedPersonId, setSelectedPersonId] = useState("P07");
+  const personId = ownPersonId ?? selectedPersonId;
   const [attendeeId, setAttendeeId] = useState("P01");
   const [contributionId, setContributionId] = useState("");
   const [workshopId, setWorkshopId] = useState("WORKSHOP-P07-V1");
@@ -2049,7 +2061,12 @@ function ContributionWorkspace({
       {ownPersonId ? (
         <RecordFacts items={[{ label: "Your fictional identity", value: personName(state, ownPersonId) }]} />
       ) : (
-        <PeopleSelect state={state} value={personId} onChange={setPersonId} label="Participant and contributor" />
+        <PeopleSelect
+          state={state}
+          value={personId}
+          onChange={setSelectedPersonId}
+          label="Participant and contributor"
+        />
       )}
       <Grid columns={2}>
         <Panel
@@ -2502,11 +2519,13 @@ export function CommunityEducationOperations({
   update,
   view,
   persona,
+  learnerId,
 }: {
   state: PilotState;
   update: (state: PilotState) => void;
   view: CommunityView;
   persona: Persona;
+  learnerId?: string;
 }) {
   const [feedback, setFeedback] = useState("");
   const [feedbackTone, setFeedbackTone] = useState<"success" | "attention" | "info">("success");
@@ -2516,6 +2535,10 @@ export function CommunityEducationOperations({
   const partner = persona === "shcuExecutive";
   const facilitator = persona === "teaching" || persona === "facilitation";
   const learner = persona === "adult" || persona === "olderAdult";
+  const ownerId = learner ? (learnerId ?? persona) : undefined;
+  const ownPersonId = ownerId ? community.people.find((item) => item.ownerId === ownerId)?.id : undefined;
+  const learnerRecord = learnerId ? state.learnerAccounts.find((item) => item.id === learnerId) : undefined;
+  const needsParticipantSetup = learner && !ownPersonId;
   const unrelated = !coordinator && !registrar && !partner && !facilitator && !learner;
   function run(command: CommunityCommand, input: CommunityInput, success: string) {
     const allowed =
@@ -2538,6 +2561,44 @@ export function CommunityEducationOperations({
     setFeedbackTone(result.status === "applied" ? "success" : result.status === "unchanged" ? "info" : "attention");
     if (result.status === "applied") update({ ...state, communityEducation: result.state });
   }
+  const learnerSetup = (
+    <Panel
+      title="Set up your community participant profile"
+      description="Create a separate community record bound only to this signed-in learner identity. Matching names or contact details never claim or merge another participant's history."
+    >
+      <Stack>
+        <RecordFacts
+          items={[
+            { label: "Learner identity", value: learnerRecord?.name ?? "Current learner record unavailable" },
+            {
+              label: "Initial records",
+              value: "No registrations, attendance, outcome responses, service or contributor history",
+            },
+          ]}
+        />
+        {learnerRecord ? (
+          <Button
+            onClick={() =>
+              run(
+                "participant",
+                {
+                  name: learnerRecord.name,
+                  contact: learnerRecord.email || undefined,
+                  contactChannel: learnerRecord.email ? "email" : "none",
+                  ownerId: learnerRecord.id,
+                },
+                "Your own minimal participant profile was created. No existing participant was claimed or merged.",
+              )
+            }
+          >
+            Create my participant profile
+          </Button>
+        ) : (
+          <Notice tone="attention">The current learner record is unavailable. No community history is shown.</Notice>
+        )}
+      </Stack>
+    </Panel>
+  );
   return (
     <PageFrame width="wide">
       <Stack>
@@ -2601,12 +2662,16 @@ export function CommunityEducationOperations({
         {!unrelated &&
           view === "schedule" &&
           (coordinator || registrar || learner ? (
-            <ScheduleWorkspace
-              state={community}
-              run={run}
-              role={coordinator ? "coordinator" : registrar ? "registrar" : "learner"}
-              ownPersonId={learner ? (persona === "olderAdult" ? "P01" : "P02") : undefined}
-            />
+            needsParticipantSetup ? (
+              learnerSetup
+            ) : (
+              <ScheduleWorkspace
+                state={community}
+                run={run}
+                role={coordinator ? "coordinator" : registrar ? "registrar" : "learner"}
+                ownPersonId={ownPersonId}
+              />
+            )
           ) : (
             <Notice>
               Schedule management and personal recovery are limited to the authorized staff or learner scope.
@@ -2618,24 +2683,27 @@ export function CommunityEducationOperations({
         {!unrelated &&
           view === "outcomes" &&
           (coordinator || registrar || partner || learner ? (
-            <OutcomesWorkspace
-              state={community}
-              run={run}
-              aggregateOnly={partner || registrar}
-              ownPersonId={learner ? (persona === "olderAdult" ? "P01" : "P02") : undefined}
-            />
+            needsParticipantSetup ? (
+              learnerSetup
+            ) : (
+              <OutcomesWorkspace
+                state={community}
+                run={run}
+                aggregateOnly={partner || registrar}
+                ownPersonId={ownPersonId}
+              />
+            )
           ) : (
             <Notice>Outcome responses and aggregates are restricted to authorized scopes.</Notice>
           ))}
         {!unrelated &&
           view === "contribution" &&
           (coordinator || learner ? (
-            <ContributionWorkspace
-              state={community}
-              run={run}
-              canReview={coordinator}
-              ownPersonId={learner ? (persona === "olderAdult" ? "P01" : "P02") : undefined}
-            />
+            needsParticipantSetup ? (
+              learnerSetup
+            ) : (
+              <ContributionWorkspace state={community} run={run} canReview={coordinator} ownPersonId={ownPersonId} />
+            )
           ) : (
             <Notice>Contributor and service evidence are limited to the same learner and assigned reviewer.</Notice>
           ))}

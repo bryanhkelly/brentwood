@@ -4,7 +4,7 @@ Priority: P1. Intended coordination role: Content architecture; confirm actual o
 
 ## Scope and required outcome
 
-Audit terminology, redundant eyebrows, environment disclosure, internal/demo copy. Preserve validation, permission, capability limitations, provenance and honest state. Coordinate PR 44 copy work; no misleading operational claims.
+Audit terminology, redundant eyebrows, environment disclosure, internal/demo copy. Preserve validation, permission, capability limitations, provenance and honest state. The calendar/copy checkpoint from former PR 44 is on main at `a1249863` and is audited with the rest of the product copy; no misleading operational claims.
 
 ## Delivery gates
 

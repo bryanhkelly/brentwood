@@ -156,18 +156,20 @@ export function restoreCurriculum(raw: unknown): CurriculumSnapshot {
 
 export type AuthoredCourse = {
   id: string;
-  organizationId: string;
   code: string;
   title: string;
   subject: string;
   curriculum: CurriculumSnapshot;
+  /** The owning organization of an institutional course; an independent educator's courses have none. */
+  organizationId?: string;
 };
+
+const organizationIdPattern = /^[a-z][a-z0-9-]*$/;
 
 export function createAuthoredCourse(
   courses: readonly AuthoredCourse[],
   details: { code: string; title: string; subject: string; organizationId?: string },
 ): AuthoredCourse | undefined {
-  const organizationId = details.organizationId ?? "community";
   const code = details.code.trim().slice(0, 32);
   const title = details.title.trim().slice(0, 160);
   const subject = details.subject.trim().slice(0, 80);
@@ -176,19 +178,17 @@ export function createAuthoredCourse(
     !title ||
     !subject ||
     code.toLowerCase() === "digital" ||
-    !/^[a-z][a-z0-9-]*$/.test(organizationId) ||
-    courses.some(
-      (course) => course.organizationId === organizationId && course.code.toLowerCase() === code.toLowerCase(),
-    )
+    courses.some((course) => course.code.toLowerCase() === code.toLowerCase()) ||
+    (details.organizationId !== undefined && !organizationIdPattern.test(details.organizationId))
   )
     return undefined;
   const id = "course-" + (Math.max(0, ...courses.map((course) => Number(course.id.slice(7)))) + 1);
   return {
     id,
-    organizationId,
     code,
     title,
     subject,
+    ...(details.organizationId !== undefined ? { organizationId: details.organizationId } : {}),
     curriculum: {
       draft: [{ id: "intro", kind: "content", title: "Introduction", body: "", points: "" }],
       versions: [],
@@ -205,17 +205,13 @@ export function restoreAuthoredCourses(raw: unknown): AuthoredCourse[] {
     if (result.some((item) => item.id === course.id)) continue;
     if (typeof course.code !== "string" || typeof course.title !== "string" || typeof course.subject !== "string")
       continue;
-    const created = createAuthoredCourse(result, course);
-    if (created)
-      result.push({
-        ...created,
-        id: course.id,
-        organizationId:
-          typeof course.organizationId === "string" && /^[a-z][a-z0-9-]*$/.test(course.organizationId)
-            ? course.organizationId
-            : "community",
-        curriculum: restoreCurriculum(course.curriculum),
-      });
+    const created = createAuthoredCourse(result, {
+      code: course.code,
+      title: course.title,
+      subject: course.subject,
+      ...(typeof course.organizationId === "string" ? { organizationId: course.organizationId } : {}),
+    });
+    if (created) result.push({ ...created, id: course.id, curriculum: restoreCurriculum(course.curriculum) });
   }
   return result.sort((a, b) => Number(a.id.slice(7)) - Number(b.id.slice(7)));
 }

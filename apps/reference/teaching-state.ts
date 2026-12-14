@@ -3,7 +3,7 @@ import { assessmentTitle } from "./assessment-state.ts";
 import { assignmentSubmission } from "./assignment-state.ts";
 import { demoOfferings, publicLearningPath } from "./ecosystem-state.ts";
 import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
-import { practiceSiteName } from "./educator-state.ts";
+
 import {
   educatorClassPath,
   messageThreadPath,
@@ -13,7 +13,7 @@ import {
   teacherAssignmentPath,
 } from "./routes.ts";
 import { conversationRecords } from "./workspace-record-index.ts";
-import { enrolledPeople, pilotSessionCoverage, siteProjection, type PilotState } from "./state.ts";
+import { enrolledPeople, pilotSessionCoverage, siteLabel, siteProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 
 export type TeachingRole = "teaching" | "practice";
@@ -31,7 +31,7 @@ export function teachingPortfolio(state: PilotState, role: TeachingRole): Teachi
     return state.practice.offerings.map((item) => ({
       id: item.id,
       title: item.title,
-      description: practiceSiteName(item.site, siteProjection(state).site) + " · Curriculum version " + item.version,
+      description: siteLabel(state, item.site) + " · Curriculum version " + item.version,
       path: item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path,
       learners: Number(item.registered),
       status: item.status,

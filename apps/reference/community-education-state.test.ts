@@ -523,18 +523,47 @@ test("X persistence restoration preserves valid dynamic community records and re
 
 test("Generalized operations create and isolate fresh people, participation, outcomes and evidence", () => {
   let state = initialCommunityState();
-  state = apply(state, "participant", { name: "Fresh Learner One", contactChannel: "none" });
+  assert.equal(state.people.find((item) => item.id === "P01")?.ownerId, "olderAdult");
+  assert.equal(state.people.find((item) => item.id === "P02")?.ownerId, "adult");
+  state = apply(state, "participant", {
+    name: "Fresh Learner One",
+    contactChannel: "none",
+    ownerId: "learner-1",
+  });
   state = apply(state, "participant", {
     name: "Fresh Learner Two",
     contactChannel: "phone",
     contact: "Authorized fictional phone",
+    ownerId: "learner-2",
   });
   const [first, second] = state.people.slice(-2);
-  assert.equal(first?.account, "none");
+  assert.equal(first?.account, "active");
+  assert.equal(first?.ownerId, "learner-1");
   assert.equal(second?.channel, "phone");
+  assert.equal(second?.ownerId, "learner-2");
+  assert.equal(
+    state.people.find((item) => item.ownerId === "learner-3"),
+    undefined,
+  );
   assert.equal(
     runCommunityCommand(state, "participant", { name: " fresh learner one ", contactChannel: "none" }).status,
     "unchanged",
+  );
+  assert.equal(
+    runCommunityCommand(state, "participant", {
+      name: "Different Name",
+      contactChannel: "none",
+      ownerId: "learner-1",
+    }).status,
+    "unchanged",
+  );
+  assert.equal(
+    runCommunityCommand(state, "participant", {
+      name: "Invalid Binding",
+      contactChannel: "none",
+      ownerId: "P02",
+    }).status,
+    "rejected",
   );
   for (const [index, who] of [first!, second!].entries()) {
     const occurrenceId = index === 0 ? "ai-lab-01" : "ai-lab-02";
@@ -568,6 +597,41 @@ test("Generalized operations create and isolate fresh people, participation, out
   assert.equal(state.contributions.find((item) => item.personId === first!.id)?.status, "submitted");
   assert.equal(state.contributions.find((item) => item.personId === second!.id)?.verifiedReach, 1);
   assert.deepEqual(restoreCommunityState(JSON.parse(JSON.stringify(state))), state);
+});
+
+test("Community restoration preserves stable seed owners and withholds ambiguous dynamic bindings", () => {
+  let state = apply(initialCommunityState(), "participant", {
+    name: "Owned Community Learner",
+    contactChannel: "none",
+    ownerId: "learner-1",
+  });
+  state = apply(state, "register", {
+    personId: state.people.at(-1)!.id,
+    offeringId: "ai-lab",
+    occurrenceId: "ai-lab-01",
+  });
+  const changedSeed = restoreCommunityState({
+    ...state,
+    people: state.people.map((item) => (item.id === "P02" ? { ...item, ownerId: "learner-9" } : item)),
+  });
+  assert.equal(changedSeed.people.find((item) => item.id === "P02")?.ownerId, "adult");
+
+  const duplicate = {
+    id: "P-DUPLICATE",
+    name: "Unverified Duplicate",
+    contact: "No digital contact",
+    channel: "none" as const,
+    account: "active" as const,
+    ownerId: "learner-1",
+  };
+  const ambiguous = restoreCommunityState({ ...state, people: [...state.people, duplicate] });
+  assert.equal(ambiguous.people.filter((item) => item.ownerId === "learner-1").length, 0);
+  assert.equal(ambiguous.people.find((item) => item.id === "P-DUPLICATE")?.name, "Unverified Duplicate");
+  assert.equal(ambiguous.registrations.length, state.registrations.length);
+
+  const reserved = restoreCommunityState({ ...state, people: [...state.people, { ...duplicate, ownerId: "adult" }] });
+  assert.equal(reserved.people.find((item) => item.id === "P-DUPLICATE")?.ownerId, undefined);
+  assert.equal(reserved.people.find((item) => item.id === "P02")?.ownerId, "adult");
 });
 
 test("X-06 every community adapter declares SDK mapping or exact gap", () => {

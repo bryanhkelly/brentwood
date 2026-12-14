@@ -1,3 +1,4 @@
+import { distributedEvidence } from "./class-instruction-state.ts";
 import { useState } from "react";
 import {
   DashboardPanel,
@@ -14,13 +15,7 @@ import {
 } from "@becomuna/brentwood";
 import { currentIntelligence, type IntelligenceKind, type ReportingMeasure } from "./reporting-state";
 import { referenceOfferings } from "./reference-offerings";
-import {
-  enrolledPeople,
-  leadershipConfirmed,
-  offeringCompletion,
-  pilotCompletionConfirmed,
-  type PilotState,
-} from "./state";
+import { enrolledPeople, leadershipConfirmed, pilotCompletionConfirmed, type PilotState } from "./state";
 import { routes } from "./routes";
 import { HistoricalIntelligence } from "./historical-intelligence";
 import { ExecutiveIntelligenceOverview } from "./executive-intelligence-overview";
@@ -78,7 +73,7 @@ export function CurrentIntelligence({
         row.id === "demo-leadership"
           ? Number(leadershipConfirmed(state))
           : row.id === "network-local"
-            ? Number(offeringCompletion(state, "network-local").confirmed)
+            ? distributedEvidence(state).completions
             : null,
     })),
   ];
