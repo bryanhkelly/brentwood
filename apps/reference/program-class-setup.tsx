@@ -19,8 +19,10 @@ import {
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
 import {
   configureProgramClass,
+  eligibleFaculty,
   enrolledPeople,
-  instructorFor,
+  facultyName,
+  siteLabel,
   restoreLocalDeploymentPlan,
   saveLocalDeploymentPlan,
   siteProjection,
@@ -28,7 +30,7 @@ import {
 } from "./state";
 import { curriculumPath, routes } from "./routes";
 import { restoreProgramClassSchedule } from "./program-plan-state";
-import { practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
+import { activeSites, findOrganization } from "./institution-state";
 import { executeCommand } from "./interaction-contract";
 import { programClassOperations } from "./program-class-operations";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
@@ -76,11 +78,18 @@ export function ProgramClassSetup({
   const capacity =
     draft?.capacity ?? String(existingRecord?.deployment.capacity ?? state.deploymentPlan?.capacity ?? 24);
   const notes = draft?.notes ?? existingRecord?.deployment.notes ?? state.deploymentPlan?.notes ?? "";
-  const classSite: PracticeSite = planned
-    ? draft?.site === "east-bay" || draft?.site === "center"
+  const siteChoices = activeSites(state.institutions);
+  const classSite = planned
+    ? draft?.site && siteChoices.some((row) => row.id === draft.site)
       ? draft.site
       : (existingRecord?.deployment.site ?? "center")
     : "center";
+  const faculty = eligibleFaculty(state, classSite);
+  const facultyId = faculty.some((row) => row.id === draft?.facultyId)
+    ? draft!.facultyId!
+    : faculty.some((row) => row.id === existingRecord?.deployment.facultyId)
+      ? existingRecord!.deployment.facultyId
+      : (faculty[0]?.id ?? "");
   const date = draft?.date ?? existingRecord?.schedule?.date ?? "2026-12-19";
   const start = draft?.start ?? existingRecord?.schedule?.start ?? "18:00";
   const end = draft?.end ?? existingRecord?.schedule?.end ?? "19:30";
@@ -90,9 +99,9 @@ export function ProgramClassSetup({
     {
       delivery,
       capacity: Number(capacity),
-      facultyId: "teacher",
+      facultyId,
       notes,
-      ...(classSite === "east-bay" ? { site: "east-bay" } : {}),
+      ...(classSite === "center" ? {} : { site: classSite }),
     },
     minimumCapacity,
   );
@@ -100,7 +109,7 @@ export function ProgramClassSetup({
   const compatible = planned
     ? delivery === preference
     : !preference || preference === "both" || preference === delivery;
-  const ready = curriculumAvailable && !!plan && compatible && (!planned || !!schedule);
+  const ready = curriculumAvailable && !!plan && !!facultyId && compatible && (!planned || !!schedule);
   const reviewedVersion = draft?.version === (planned ? courseId + ":" + String(version) : String(version));
   const deploymentCheck = useFormValidation([
     ...(!delivery
@@ -126,6 +135,15 @@ export function ProgramClassSetup({
             id: "deployment-capacity",
             label: "Local class capacity",
             message: "Enter a whole number from " + Math.max(1, minimumCapacity) + " to 24.",
+          },
+        ]),
+    ...(facultyId
+      ? []
+      : [
+          {
+            id: "class-faculty",
+            label: "Lead instructor",
+            message: "Invite and activate an Instructor at this site before setting up the Class.",
           },
         ]),
     ...(planned && !schedule
@@ -156,6 +174,7 @@ export function ProgramClassSetup({
         capacity,
         notes,
         site: classSite,
+        facultyId,
         date,
         start,
         end,
@@ -308,11 +327,14 @@ export function ProgramClassSetup({
                     <Select
                       value={classSite}
                       disabled={!!existingRecord?.published}
-                      onChange={(event) => save({ site: event.target.value === "east-bay" ? "east-bay" : "center" })}
+                      onChange={(event) => save({ site: event.target.value, facultyId: "" })}
                     >
-                      {practiceSites.map((id) => (
-                        <option key={id} value={id}>
-                          {practiceSiteName(id, siteProjection(state).site)}
+                      {siteChoices.map((row) => (
+                        <option key={row.id} value={row.id}>
+                          {siteLabel(state, row.id)}
+                          {row.organizationId === "community"
+                            ? ""
+                            : " · " + (findOrganization(state.institutions, row.organizationId)?.name ?? "")}
                         </option>
                       ))}
                     </Select>
@@ -336,12 +358,30 @@ export function ProgramClassSetup({
                     </Field>
                   </Grid>
                 )}
-                <RecordFacts
-                  items={[
-                    { label: "Assigned lead instructor", value: instructorFor(state).name },
-                    { label: "Minimum capacity", value: String(minimumCapacity) },
-                  ]}
-                />
+                {planned ? (
+                  <Field
+                    label="Lead instructor"
+                    description="Active Instructors at the Class site."
+                    error={deploymentCheck.error("class-faculty")}
+                  >
+                    <Select
+                      id="class-faculty"
+                      value={facultyId}
+                      disabled={!!existingRecord?.published}
+                      onChange={(event) => save({ facultyId: event.target.value })}
+                    >
+                      {!faculty.length && <option value="">No active Instructor at this site</option>}
+                      {faculty.map((row) => (
+                        <option key={row.id} value={row.id}>
+                          {row.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                ) : (
+                  <RecordFacts items={[{ label: "Assigned lead instructor", value: facultyName(state, facultyId) }]} />
+                )}
+                <RecordFacts items={[{ label: "Minimum capacity", value: String(minimumCapacity) }]} />
                 <Field label="Local delivery notes">
                   <Textarea
                     rows={3}
@@ -361,12 +401,10 @@ export function ProgramClassSetup({
                     label: "Delivery",
                     value: delivery === "physical" ? "In person" : delivery === "digital" ? "Online" : "Hybrid",
                   },
-                  ...(planned
-                    ? [{ label: "Class site", value: practiceSiteName(classSite, siteProjection(state).site) }]
-                    : []),
+                  ...(planned ? [{ label: "Class site", value: siteLabel(state, classSite) }] : []),
                   { label: "Capacity", value: capacity },
                   ...(planned ? [{ label: "First session", value: date + " · " + start + "–" + end }] : []),
-                  { label: "Lead instructor", value: instructorFor(state).name },
+                  { label: "Lead instructor", value: facultyName(state, facultyId) },
                   { label: "Planning notes", value: notes || "None recorded" },
                 ]}
               />

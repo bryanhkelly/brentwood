@@ -382,7 +382,7 @@ export function restoreNetworkClassEvidence(
 export function programOfferings(
   plans: readonly ProgramPlan[],
   sources: readonly ProgramCourseSource[],
-  site: string,
+  locate: (siteId?: string) => { site: string; organization: string },
 ): readonly DemoOffering[] {
   const profiles = {
     workshop: "community-workshop",
@@ -407,8 +407,8 @@ export function programOfferings(
       {
         id: planned.id,
         title: planned.title,
-        organization: "Community Learning Network",
-        site: record.deployment.site === "east-bay" ? "East Bay Learning Center" : site,
+        organization: locate(record.deployment.site).organization,
+        site: locate(record.deployment.site).site,
         delivery: planned.delivery,
         capacity: record.deployment.capacity,
         admission: "direct",

@@ -118,6 +118,7 @@ import {
   siteProjection,
   siteLabel,
   siteRecordPath,
+  facultyName,
   type PilotState,
 } from "./state";
 
@@ -1565,7 +1566,7 @@ export function AdminExperience({
                     openAllowed: true,
                   },
                   ...state.programPlans
-                    .filter((planned) => planned.classRecord?.deployment.site !== "east-bay")
+                    .filter((planned) => (planned.classRecord?.deployment.site ?? "center") === "center")
                     .map((planned) => ({
                       id: planned.id,
                       name: planned.title,
@@ -1687,6 +1688,14 @@ export function AdminExperience({
                           },
                           { label: "Class capacity", value: String(planned.classRecord.deployment.capacity) },
                           {
+                            label: "Class site",
+                            value: siteLabel(state, planned.classRecord.deployment.site ?? "center"),
+                          },
+                          {
+                            label: "Lead instructor",
+                            value: facultyName(state, planned.classRecord.deployment.facultyId),
+                          },
+                          {
                             label: "First session",
                             value: planned.classRecord.schedule
                               ? planned.classRecord.schedule.date +
@@ -1725,7 +1734,7 @@ export function AdminExperience({
                     {
                       id: planned.id,
                       name: planned.title,
-                      site,
+                      site: siteLabel(state, planned.classRecord.deployment.site ?? "center"),
                       delivery: planned.delivery,
                       capacity:
                         programRegistrationCount(state, planned.id) + " / " + planned.classRecord.deployment.capacity,

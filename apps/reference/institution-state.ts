@@ -140,6 +140,18 @@ export function setSiteStatus(
   return { ...registry, sites: registry.sites.map((row) => (row.id === id ? { ...row, status } : row)) };
 }
 
+/** Resolves a Class host site id (absent means the Community Learning Center) to its display names. */
+export function siteLocator(registry: InstitutionRegistry, centerName: string) {
+  return (siteId = "center") => {
+    const site = registry.sites.find((row) => row.id === siteId);
+    const organization = registry.organizations.find((row) => row.id === site?.organizationId);
+    return {
+      site: siteId === "center" ? centerName : (site?.name ?? "Unknown site"),
+      organization: organization?.name ?? "Unknown organization",
+    };
+  };
+}
+
 export function activeSites(registry: InstitutionRegistry, organizationId?: string) {
   return registry.sites.filter(
     (row) => row.status === "active" && (organizationId === undefined || row.organizationId === organizationId),

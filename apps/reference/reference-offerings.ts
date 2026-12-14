@@ -1,12 +1,13 @@
 import { ecosystemOfferings, personalLearningOfferings, programOfferings } from "./ecosystem-state.ts";
 import { siteProjection, type PilotState } from "./state.ts";
+import { siteLocator } from "./institution-state.ts";
 
 /** Shared read projection for fixed, national and explicitly published Program Classes. */
 export function referenceOfferings(state: PilotState) {
   const programs = programOfferings(
     state.programPlans,
     [{ id: "digital", curriculum: state.curriculum }, ...state.authoredCourses],
-    siteProjection(state).site,
+    siteLocator(state.institutions, siteProjection(state).site),
   );
   return ecosystemOfferings(state.networkDistribution, state.curriculum.versions, programs);
 }

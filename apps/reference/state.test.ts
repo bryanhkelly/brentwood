@@ -2914,6 +2914,73 @@ test("a Program Class can be hosted at the partner site and projects that site t
   assert.equal(restoreState(JSON.stringify(published)).programPlans[0]?.classRecord?.deployment.site, "east-bay");
 });
 
+test("Program Classes run at any active registry site with an active Instructor there", async () => {
+  const { restoreProgramPlan } = await import("./program-plan-state.ts");
+  const { configureProgramClass, eligibleFaculty } = await import("./state.ts");
+  const { createOrganization, createSite, setSiteStatus } = await import("./institution-state.ts");
+  const { inviteStaff, transitionStaff } = await import("./staff-state.ts");
+  const { restoreLocalDeploymentPlan } = await import("./deployment-state.ts");
+  const { referenceOfferings } = await import("./reference-offerings.ts");
+  const plan = restoreProgramPlan({
+    id: "program-1",
+    title: "Harbor money matters",
+    description: "Plan a budget",
+    audience: "Adults",
+    profile: "workshop",
+    delivery: "Online",
+    notes: "",
+  })!;
+  const institutions = createSite(
+    createOrganization(initialState().institutions, { name: "Harbor", kind: "Nonprofit learning organization" }),
+    { organizationId: "org-1", name: "Harbor Main", kind: "Campus", timezone: "America/Chicago" },
+  );
+  const sites = institutions.sites.map((row) => row.id);
+  let staffInvitations = inviteStaff(
+    [],
+    { name: "Priya Natarajan", email: "priya@example.org", role: "Instructor", site: "site-1" },
+    sites,
+  );
+  const seed = { ...initialState(), institutions, staffInvitations };
+  assert.deepEqual(eligibleFaculty(seed, "site-1"), [], "an invited instructor cannot lead yet");
+  staffInvitations = transitionStaff(transitionStaff(staffInvitations, "staff-1", "accepted"), "staff-1", "active");
+  const ready = {
+    ...seed,
+    staffInvitations,
+    curriculum: publishCurriculum(seed.curriculum),
+    programPlans: [plan],
+  };
+  assert.deepEqual(eligibleFaculty(ready, "site-1"), [{ id: "staff-1", name: "Priya Natarajan" }]);
+  assert.deepEqual(
+    eligibleFaculty(ready, "center").map((row) => row.id),
+    ["teacher"],
+    "the community instructor does not teach at another organization's site",
+  );
+  const deployment = { delivery: "digital", capacity: 12, facultyId: "staff-1", notes: "", site: "site-1" } as const;
+  const schedule = { date: "2026-12-19", start: "18:00", end: "19:30" } as const;
+  assert.equal(restoreLocalDeploymentPlan({ ...deployment, site: "../x" }, 0), null);
+  assert.equal(restoreLocalDeploymentPlan({ ...deployment, facultyId: "anyone" }, 0), null);
+  assert.equal(
+    configureProgramClass(ready, plan.id, "digital", { ...deployment, facultyId: "teacher" }, schedule),
+    ready,
+  );
+  assert.equal(configureProgramClass(ready, plan.id, "digital", { ...deployment, site: "site-9" }, schedule), ready);
+  const configured = configureProgramClass(ready, plan.id, "digital", deployment, schedule);
+  assert.equal(configured.programPlans[0]?.classRecord?.deployment.facultyId, "staff-1");
+  assert.deepEqual(restoreState(JSON.stringify(configured)).programPlans, configured.programPlans);
+  const published = executeCommand(programOps.publish, configured, { programId: plan.id }, undefined).state;
+  const offering = referenceOfferings(published).find((item) => item.id === plan.id);
+  assert.equal(offering?.organization, "Harbor");
+  assert.equal(offering?.site, "Harbor Main");
+  // Lost instructor access or an archived site stops further operations on the Class.
+  const lost = { ...published, staffInvitations: transitionStaff(published.staffInvitations, "staff-1", "inactive") };
+  assert.equal(
+    executeCommand(programOps.setRegistration, lost, { programId: plan.id, open: true }, undefined).status,
+    "rejected",
+  );
+  const archived = { ...configured, institutions: setSiteStatus(configured.institutions, "site-1", "archived") };
+  assert.equal(executeCommand(programOps.publish, archived, { programId: plan.id }, undefined).status, "rejected");
+});
+
 test("program planning and class records validate, persist and remain separate from the pilot", async () => {
   const { restoreProgramPlan } = await import("./program-plan-state.ts");
   const { configureProgramClass } = await import("./state.ts");

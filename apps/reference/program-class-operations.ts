@@ -1,6 +1,6 @@
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state.ts";
 import { precondition, type CommandContract, type RegisteredContract } from "./interaction-contract.ts";
-import type { PilotState } from "./state.ts";
+import { eligibleFaculty, type PilotState } from "./state.ts";
 
 /**
  * Program Class publication and registration, and the pilot deployment's curriculum adoption and
@@ -22,6 +22,13 @@ function programPrerequisite(state: PilotState, programId: string) {
   if (planned.admission !== "Direct registration")
     return precondition(
       "This setup publishes direct-registration Classes only. Use the guardian or institutional admission journey for this Program profile.",
+    );
+  const siteId = record.deployment.site ?? "center";
+  if (state.institutions.sites.find((row) => row.id === siteId)?.status !== "active")
+    return precondition("The Class site is archived. Reopen the site or move the Class before changing it.");
+  if (!eligibleFaculty(state, siteId).some((row) => row.id === record.deployment.facultyId))
+    return precondition(
+      "The lead instructor no longer has active Instructor access at this site. Assign an active Instructor.",
     );
   return null;
 }

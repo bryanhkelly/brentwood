@@ -5,6 +5,7 @@ import { sitePath } from "./routes.ts";
 import {
   initialRegistry as initialInstitutions,
   restoreInstitutions,
+  siteLocator,
   type InstitutionRegistry,
 } from "./institution-state.ts";
 import { restoreFieldTripConsent, type FieldTripConsent } from "./field-trip-state.ts";
@@ -483,7 +484,11 @@ export function restoreState(raw: string | null): PilotState {
     const availableOfferings = ecosystemOfferings(
       networkDistribution,
       curriculum.versions,
-      programOfferings(programPlans, programCourses, launch.savedName || "Community Learning Center"),
+      programOfferings(
+        programPlans,
+        programCourses,
+        siteLocator(institutions, launch.savedName || "Community Learning Center"),
+      ),
     );
     const ecosystem = restoreEcosystem(
       value.ecosystem,
@@ -784,7 +789,7 @@ export function websiteProgramProjection(state: PilotState) {
     ...programOfferings(
       state.programPlans,
       [{ id: "digital", curriculum: state.curriculum }, ...state.authoredCourses],
-      site.site,
+      siteLocator(state.institutions, site.site),
     ),
   ]
     .filter((offering) => offering.site === "Community Learning Center")
@@ -833,6 +838,23 @@ export function invitedStaffProjection(state: Pick<PilotState, "staffInvitations
 export function siteLabel(state: Pick<PilotState, "institutions" | "launch">, id: string) {
   if (id === "center") return state.launch.savedName || "Community Learning Center";
   return state.institutions.sites.find((row) => row.id === id)?.name ?? "Unknown site";
+}
+
+/** Lead instructor name: the seeded community instructor or an Instructor staff record. */
+export function facultyName(state: Pick<PilotState, "staffInvitations" | "launch" | "classroom">, id: string) {
+  if (id === "teacher") return instructorFor(state as PilotState).name;
+  return state.staffInvitations.find((item) => item.id === id)?.name ?? "Unassigned instructor";
+}
+
+/** Instructors who can lead a Class at a site: active Instructor staff there, plus the seeded instructor at community sites. */
+export function eligibleFaculty(state: PilotState, siteId = "center") {
+  const site = state.institutions.sites.find((row) => row.id === siteId);
+  return [
+    ...(site?.organizationId === "community" ? [{ id: "teacher", name: facultyName(state, "teacher") }] : []),
+    ...state.staffInvitations
+      .filter((item) => item.site === siteId && item.role === "Instructor" && item.status === "active")
+      .map((item) => ({ id: item.id, name: item.name })),
+  ];
 }
 
 export function siteRecordPath(state: Pick<PilotState, "institutions">, id: string) {
@@ -1207,6 +1229,12 @@ export function configureProgramClass(
     return state;
   const intendedDelivery = { "In person": "physical", Online: "digital", Hybrid: "both" }[planned.delivery];
   if (plan.delivery !== intendedDelivery || !restoreProgramClassSchedule(schedule)) return state;
+  // The host site must be an active registry site and the lead instructor active there. A published Class
+  // keeps its site; configuring cannot move it.
+  const siteId = plan.site ?? "center";
+  if (state.institutions.sites.find((row) => row.id === siteId)?.status !== "active") return state;
+  if (!eligibleFaculty(state, siteId).some((row) => row.id === plan.facultyId)) return state;
+  if (existing?.published && (existing.deployment.site ?? "center") !== siteId) return state;
   const classRecord = {
     courseId,
     curriculumVersion: version,
