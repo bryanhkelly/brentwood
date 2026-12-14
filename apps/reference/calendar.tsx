@@ -34,7 +34,7 @@ import {
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
-import { personas, type Persona } from "./persona";
+import { isLearnerRecordId, personas, workspacePersona, type Persona, type Workspace } from "./persona";
 import {
   calendarOccurrences,
   commonAvailability,
@@ -197,7 +197,7 @@ function monthCells(date: string) {
 }
 
 /** Home uses the same date cells, scoped entries, and record links as the full calendar. */
-export function HomeCalendar({ state, persona }: { state: PilotState; persona: Persona }) {
+export function HomeCalendar({ state, persona }: { state: PilotState; persona: Workspace }) {
   const [date, setDate] = useState(demoToday);
   const entries = projectCalendar(state, persona)
     .filter((entry) => !entry.cancelled)
@@ -238,20 +238,26 @@ function newDraft(owner: Persona, date: string): PersonalCalendarEvent {
   };
 }
 
-export function projectCalendar(state: PilotState, persona: Persona, includeDiscovery = false): Entry[] {
+export function projectCalendar(state: PilotState, workspace: Workspace, includeDiscovery = false): Entry[] {
+  const persona = workspacePersona(workspace);
   const learning = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const academic = ["dashboard", "family", "teaching", "registrar", "siteHome"].includes(persona);
   const rows: Entry[] = [];
   if (persona === "adult" || persona === "olderAdult" || persona === "teaching") {
-    const placements = state.personalLearning[persona] ?? {};
+    const placements = state.personalLearning[workspace] ?? {};
     for (const offering of personalReferenceOfferings(state)) {
       if (!offering.schedule) continue;
       const registered = Object.hasOwn(placements, offering.id);
       if (!registered && !includeDiscovery) continue;
-      const reason = learningRecommendationReason(offering, placements, state.participantIntelligence[persona]?.goals, {
-        ...state.participantIntelligence[persona],
-        followedInstitutionIds: (state.institutionFollows?.[persona] ?? []).map((item) => item.id),
-      });
+      const reason = learningRecommendationReason(
+        offering,
+        placements,
+        state.participantIntelligence[workspace]?.goals,
+        {
+          ...state.participantIntelligence[workspace],
+          followedInstitutionIds: (state.institutionFollows?.[workspace] ?? []).map((item) => item.id),
+        },
+      );
       const attribution = offeringAttribution(offering, state.website);
       const { date, start, end } = offering.schedule;
       rows.push({
@@ -278,6 +284,8 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
       });
     }
   }
+  // A created learner's calendar is their own Classes; personal and community events are not yet keyed to them.
+  if (isLearnerRecordId(workspace)) return rows;
   if (persona === "facilitation")
     rows.push(
       ...roomAssignments.map((a): Entry => ({

@@ -943,9 +943,36 @@ try {
         await page.getByRole("heading", { name: "Confirm access", exact: true }).waitFor();
         await verifySurface("access-confirmation", false);
         await page.getByRole("button", { name: "Sign in securely", exact: true }).click();
-        await page.getByRole("heading", { name: "Welcome, Riley.", exact: true }).waitFor();
+        await page.getByRole("heading", { name: /, Riley\.$/, level: 1 }).waitFor();
         await page.reload();
-        await page.getByRole("heading", { name: "Welcome, Riley.", exact: true }).waitFor();
+        await page.getByRole("heading", { name: /, Riley\.$/, level: 1 }).waitFor();
+        // The new account is its own learner record: none of the seeded adult learner's records appear, and
+        // features still keyed to seeded workspaces are unavailable rather than shared.
+        await page
+          .getByRole("button", { name: /^Switch workspace:/ })
+          .getByText("Riley Morgan")
+          .waitFor();
+        assert.equal(
+          await page
+            .getByRole("button", { name: /Account menu/ })
+            .locator("img")
+            .count(),
+          0,
+          "a new learner shows initials, not another learner's portrait",
+        );
+        await page.goto(origin + "/#/learning");
+        await page.getByRole("heading", { name: "My Learning", level: 1 }).waitFor();
+        // The seeded adult learner's enrollments, program membership and badge are not this learner's.
+        await page.getByText("Total classes", { exact: true }).waitFor();
+        assert.equal(await page.getByText("Community Wellness Pathway").count(), 0, "another learner's program");
+        assert.equal(await page.getByText("Budgeting and saving").count(), 0, "another learner's badge");
+        await page.goto(origin + "/#/calendar");
+        await page.getByRole("heading", { name: "Not available yet", level: 1 }).waitFor();
+        await signOut();
+        await page.getByRole("textbox", { name: "Email address" }).fill("riley@example.test");
+        await page.getByLabel("Access code").fill("000000");
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.getByRole("heading", { name: /, Riley\.$/, level: 1 }).waitFor();
         await signOut();
         await page.getByRole("textbox", { name: "Email address" }).fill("visitor@example.test");
         await page.getByRole("button", { name: "Email me an access link", exact: true }).click();

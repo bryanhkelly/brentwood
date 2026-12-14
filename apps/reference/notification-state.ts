@@ -1,6 +1,6 @@
 import { attendanceCells } from "./class-instruction-state.ts";
 import type { NotificationItem } from "@becomuna/brentwood";
-import type { Persona } from "./persona.ts";
+import { isLearnerRecordId, workspacePersona, type Persona, type Workspace } from "./persona.ts";
 import { instructorFor, type PilotState } from "./state.ts";
 import { calendarPath, communityEventPath, personRecordPath, routes } from "./routes.ts";
 import { canViewEvent } from "./event-state.ts";
@@ -39,7 +39,7 @@ const siteMembers = new Set<Persona>(["dashboard", "teaching", "registrar", "sit
 
 /** Synthetic, role-scoped projections. Destinations are existing reference routes, not access grants. */
 export function notificationItems(
-  persona: Persona,
+  persona: Workspace,
   state: PilotState,
   values: Record<string, string> = {},
   now = new Date().toISOString(),
@@ -93,9 +93,15 @@ export function notificationItems(
             ? [item("enrollment", "Enrollment review", "Review the enrollment queue.", routes.enrollment.path)]
             : [];
   if (values.homeEditorialNotifications === "on") {
-    for (const editorial of homeEditorial(persona, state, values, now)) {
+    for (const editorial of homeEditorial(workspacePersona(persona), state, values, now)) {
       rows.push(
-        item("editorial:" + editorial.id, editorial.title, editorial.subtitle ?? "", routes[persona].path, now),
+        item(
+          "editorial:" + editorial.id,
+          editorial.title,
+          editorial.subtitle ?? "",
+          routes[workspacePersona(persona)].path,
+          now,
+        ),
       );
     }
   }
@@ -105,7 +111,7 @@ export function notificationItems(
       const shown = campaign.status === "scheduled" ? campaign.snapshot : null;
       if (
         shown?.placement !== "dashboard" ||
-        !(shown.audience === "All site members" ? siteMembers : activeLearners).has(persona) ||
+        !(shown.audience === "All site members" ? siteMembers : activeLearners).has(workspacePersona(persona)) ||
         shown.date > today ||
         (shown.endDate ?? "") < today
       )
@@ -143,7 +149,7 @@ export function notificationItems(
   // In-app invitation projection; no external delivery is implied.
   if (values["Calendar & scheduling:In-app"] !== "off") {
     for (const event of state.communityEvents) {
-      if (!canViewEvent(event, persona)) continue;
+      if (!canViewEvent(event, workspacePersona(persona))) continue;
       const registration = event.registrations.find((r) => r.person === persona);
       if (!registration || registration.status === "cancelled") continue;
       const site = siteAttribution(event.publicSiteId, state.website);
@@ -184,7 +190,14 @@ export function notificationItems(
         });
     }
     for (const event of state.calendarEvents ?? []) {
-      if (!event.invitees.includes(persona) || event.cancelled || event.responses?.[persona]) continue;
+      // Personal calendar invitations address seeded workspaces; created learners have none yet.
+      if (
+        isLearnerRecordId(persona) ||
+        !event.invitees.includes(persona) ||
+        event.cancelled ||
+        event.responses?.[persona]
+      )
+        continue;
       rows.push({
         ...item("calendar-invite:" + event.id, "Calendar invitation", event.title, calendarPath(event.date, event.id)),
         context: "Personal calendar",
@@ -229,7 +242,7 @@ export function notificationItems(
 
 export function changeNotificationStatus(
   state: PilotState,
-  persona: Persona,
+  persona: Workspace,
   id: string,
   status: NotificationItem["status"],
   offerings: readonly DemoOffering[] = personalLearningOfferings,
@@ -249,7 +262,7 @@ export function changeNotificationStatus(
 
 export function markNotificationsRead(
   state: PilotState,
-  persona: Persona,
+  persona: Workspace,
   values: Record<string, string> = {},
   now?: string,
   offerings: readonly DemoOffering[] = personalLearningOfferings,
@@ -418,7 +431,7 @@ export function notificationDeliveryHistory(persona: Persona, state: PilotState)
 
 function notificationMetadata(
   row: NotificationItem,
-  persona: Persona,
+  persona: Workspace,
   values: Record<string, string>,
   now: string,
   instructorName: string,
@@ -515,7 +528,7 @@ export function manageNotification(
 /** Apply a batch as one owner state transition, preserving recipient checks. */
 export function changeNotificationStatuses(
   state: PilotState,
-  persona: Persona,
+  persona: Workspace,
   ids: readonly string[],
   status: NotificationItem["status"],
   offerings: readonly DemoOffering[] = personalLearningOfferings,

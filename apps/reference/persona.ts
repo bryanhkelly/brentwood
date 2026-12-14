@@ -152,6 +152,22 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
                 : undefined;
 }
 
+/** A learner record created in the application. */
+export type LearnerRecordId = `learner-${number}`;
+/**
+ * Whose workspace is open: a persona, or a created learner using the adult learner workspace. Per-learner data
+ * is keyed by this value; workspace behavior follows `workspacePersona`.
+ */
+export type Workspace = Persona | LearnerRecordId;
+
+export function isLearnerRecordId(value: string): value is LearnerRecordId {
+  return /^learner-[1-9]\d*$/.test(value);
+}
+
+export function workspacePersona(workspace: Workspace): Persona {
+  return isLearnerRecordId(workspace) ? "adult" : workspace;
+}
+
 export function homeFor(persona: Persona) {
   return routes[persona].path;
 }

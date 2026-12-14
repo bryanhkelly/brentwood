@@ -31,7 +31,7 @@ export function pilotMessageActor(persona: Persona): "learner" | "instructor" | 
 }
 
 /** Details are derived only after resolving the same owner-scoped award used by the wallet. */
-export function visibleCredentialDetail(state: PilotState, persona: Persona, id: string) {
+export function visibleCredentialDetail(state: PilotState, persona: Persona | string, id: string) {
   const records = visibleCredentialRecords(state, persona);
   const record = records.find((row) => row.id === id);
   if (!record) return undefined;

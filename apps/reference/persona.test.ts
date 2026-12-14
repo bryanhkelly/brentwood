@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation.ts";
-import { homeFor, personas, readPersona, routePersona } from "./persona.ts";
+import { homeFor, isLearnerRecordId, personas, readPersona, routePersona, workspacePersona } from "./persona.ts";
 import { pageArrivalKey } from "./page-arrival-key.ts";
 import {
   enrollmentPath,
@@ -342,4 +342,13 @@ test("My Learning section URLs preserve role context and reject unknown sections
   assert.equal(currentPrimaryPath("adult", path), routes.learning.path);
   assert.deepEqual(resolveRoute("/learning?section=unknown"), { kind: "learning" });
   assert.equal(pageArrivalKey(path), pageArrivalKey(routes.learning.path));
+});
+
+test("a created learner uses the adult learner workspace while keeping its own data key", () => {
+  assert.equal(isLearnerRecordId("learner-1"), true);
+  assert.equal(isLearnerRecordId("learner-0"), false);
+  assert.equal(isLearnerRecordId("adult"), false);
+  assert.equal(workspacePersona("learner-12"), "adult");
+  assert.equal(workspacePersona("olderAdult"), "olderAdult");
+  assert.equal(readPersona("learner-1"), "dashboard", "a learner id is not a persona");
 });

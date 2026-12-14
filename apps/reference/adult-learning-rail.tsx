@@ -5,7 +5,7 @@ import { assignmentStatus } from "./assignment-state";
 import { LearningActions, type InternalLearningShare } from "./learning-discovery";
 import { discoverCommunityEvents } from "./community-discovery";
 import { learningRecommendationReason, personalLearningRecommendations, publicLearningPath } from "./ecosystem-state";
-import type { Persona } from "./persona";
+import { isLearnerRecordId, type Workspace } from "./persona";
 import { offeringProfileBrand } from "./profile-brand";
 import {
   accountSectionPath,
@@ -28,7 +28,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 const shortDate = (date: string) => dateFormat.format(new Date(date + "T12:00:00Z"));
 
 /** Shared reference projection for the learner agenda and task-queue deduplication. */
-export function learnerAgendaEntries(state: PilotState, persona: Persona, asOfDate = referenceDate) {
+export function learnerAgendaEntries(state: PilotState, persona: Workspace, asOfDate = referenceDate) {
   return projectCalendar(state, persona)
     .filter(
       (entry) =>
@@ -57,7 +57,7 @@ export function AdultLearningRail({
   asOfDate,
 }: {
   state: PilotState;
-  persona: Persona;
+  persona: Workspace;
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
   section: "schedule" | "discovery";
@@ -129,7 +129,10 @@ export function AdultLearningRail({
         />
       ),
     }));
-  const events = discoverCommunityEvents(state.communityEvents, persona, referenceDate, profile)
+  // Community event registrations are keyed to seeded workspaces; created learners see none yet.
+  const events = (
+    isLearnerRecordId(persona) ? [] : discoverCommunityEvents(state.communityEvents, persona, referenceDate, profile)
+  )
     .slice(0, 1)
     .map(({ event, reason }) => ({
       id: event.id,

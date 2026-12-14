@@ -34,7 +34,7 @@ import {
   PageSection,
 } from "@becomuna/brentwood";
 import { accountSectionPath, accountSections, classPath, routes, type AccountSection } from "./routes";
-import { type Persona, homeFor } from "./persona";
+import { isLearnerRecordId, personas, workspacePersona, type Persona, type Workspace, homeFor } from "./persona";
 import type { PilotState } from "./state";
 import { personalReferenceOfferings } from "./reference-offerings";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
@@ -48,21 +48,23 @@ export type AccountValues = Record<string, string>;
 export function displayDensity(value: string | undefined) {
   return value === "Compact" ? "compact" : value === "Comfortable" ? "comfortable" : "standard";
 }
-export type AccountPreferences = Partial<Record<Persona, AccountValues>>;
+export type AccountPreferences = Partial<Record<Workspace, AccountValues>>;
 export const accountStorageKey = "brentwood-reference:account:v1";
 
 export function readAccountPreferences(): AccountPreferences {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(accountStorageKey) ?? "{}");
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-    return Object.fromEntries(
-      Object.entries(raw)
-        .filter(([, value]) => value && typeof value === "object" && !Array.isArray(value))
-        .map(([key, value]) => [
-          key,
-          Object.fromEntries(Object.entries(value).filter(([, field]) => typeof field === "string")),
-        ]),
-    );
+    // Preferences belong to a persona workspace or a created learner; other keys are ignored.
+    const preferences: AccountPreferences = {};
+    for (const [key, value] of Object.entries(raw)) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+      if (!personas.some((persona) => persona === key) && !isLearnerRecordId(key)) continue;
+      preferences[key as Workspace] = Object.fromEntries(
+        Object.entries(value).filter(([, field]) => typeof field === "string"),
+      ) as AccountValues;
+    }
+    return preferences;
   } catch {
     return {};
   }
@@ -348,7 +350,7 @@ const notificationChannels = ["In-app", "Email", "SMS", "Push"];
 
 export function AccountExperience({
   section,
-  persona,
+  persona: workspace,
   state,
   values,
   onSave,
@@ -361,7 +363,8 @@ export function AccountExperience({
   returnPath,
 }: {
   section: AccountSection;
-  persona: Persona;
+  /** A persona or a created learner; settings, learning profile and records belong to the workspace. */
+  persona: Workspace;
   state: PilotState;
   values: AccountValues;
   onSave: (values: AccountValues) => void;
@@ -373,6 +376,7 @@ export function AccountExperience({
   onDirtyChange: (dirty: boolean) => void;
   returnPath: string;
 }) {
+  const persona = workspacePersona(workspace);
   const [draft, setDraft] = useState(values);
   const [saved, setSaved] = useState(false);
   const [query, setQuery] = useState("");
@@ -389,7 +393,7 @@ export function AccountExperience({
   } | null>(null);
   const structuredLearning =
     section === "learning" && ["adult", "olderAdult", "teaching"].includes(persona) && !!onSaveLearningProfile;
-  const learningBaseline = learningPreferenceDraft(state.participantIntelligence[persona], values);
+  const learningBaseline = learningPreferenceDraft(state.participantIntelligence[workspace], values);
   const [learningDraft, setLearningDraft] = useState(learningBaseline);
   const learningDirty = structuredLearning && JSON.stringify(learningDraft) !== JSON.stringify(learningBaseline);
   const dirty = JSON.stringify(draft) !== JSON.stringify(values) || photoPending || learningDirty;
@@ -400,7 +404,17 @@ export function AccountExperience({
   useEffect(() => {
     if (section === "overview") window.scrollTo({ top: 0, behavior: "instant" });
   }, [section]);
-  const identity = accountIdentity(persona, state, values);
+  const learnerRecord = state.learnerAccounts.find((row) => row.id === workspace);
+  const identity = learnerRecord
+    ? {
+        ...accountIdentity(persona, state, values),
+        name: learnerRecord.name,
+        email: learnerRecord.email,
+        photoSrc: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(values.photo ?? "")
+          ? values.photo
+          : undefined,
+      }
+    : accountIdentity(persona, state, values);
   const label = accountSections.find((item) => item.id === section)!.label;
   const set = (id: string, value: string) => {
     setDraft((current) => ({ ...current, [id]: value }));
@@ -454,7 +468,7 @@ export function AccountExperience({
   const professional = persona === "practice" || persona === "teaching";
 
   if (section === "profile") {
-    const placements = state.personalLearning[persona] ?? {};
+    const placements = state.personalLearning[workspace] ?? {};
     const personalClasses = personalReferenceOfferings(state).filter((item) => Object.hasOwn(placements, item.id));
     const student = persona === "dashboard";
     const personalLearner = ["adult", "olderAdult", "teaching"].includes(persona);
@@ -1166,7 +1180,7 @@ export function AccountExperience({
                 Export preferences
               </Button>
             </Inline>
-            {(persona === "dashboard" || Object.hasOwn(state.personalLearning, persona)) && (
+            {(persona === "dashboard" || Object.hasOwn(state.personalLearning, workspace)) && (
               <Panel
                 title="My learning data"
                 description="Export your own learning history and available personal learning evidence."
@@ -1184,7 +1198,7 @@ export function AccountExperience({
                             JSON.stringify(
                               persona === "dashboard"
                                 ? learnerDataExport(state)
-                                : personalLearnerDataExport(state, persona),
+                                : personalLearnerDataExport(state, workspace),
                               null,
                               2,
                             ),

@@ -25,7 +25,7 @@ import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import { classPath, learnerRecordPath, routes } from "./routes";
 import { personalLearningPath } from "./ecosystem-state";
 import type { PilotState } from "./state";
-import type { Persona } from "./persona";
+import { isLearnerRecordId, type Workspace } from "./persona";
 
 /** Reference route composition: all facts come from the authorized credential projection. */
 export function CredentialProfile({
@@ -35,7 +35,7 @@ export function CredentialProfile({
   go,
 }: {
   state: PilotState;
-  persona: Persona;
+  persona: Workspace;
   id: string;
   go: (path: string) => void;
 }) {
@@ -54,7 +54,9 @@ export function CredentialProfile({
   const { record, source, sourceTitle, pilot, evidence, skills, criteria, related } = detail;
   const kind = record.kind === "digital_badge" ? "Digital badge" : "Certificate";
   const issuer = record.issuer ? institutionAttribution(record.issuer) : undefined;
-  const recipient = accountIdentity(family ? "dashboard" : persona, state, {}).name;
+  const recipient = isLearnerRecordId(persona)
+    ? (state.learnerAccounts.find((row) => row.id === persona)?.name ?? "Learner")
+    : accountIdentity(family ? "dashboard" : persona, state, {}).name;
   const sourceHref =
     family || !sourceTitle
       ? undefined

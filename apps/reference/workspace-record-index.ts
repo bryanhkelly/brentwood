@@ -8,7 +8,7 @@ import {
   personalLearningPath,
   publicLearningPath,
 } from "./ecosystem-state.ts";
-import type { Persona } from "./persona.ts";
+import { workspacePersona, type Persona, type Workspace } from "./persona.ts";
 import { lessonResources } from "./resource-state.ts";
 import {
   classPath,
@@ -67,7 +67,8 @@ export function learnerResourceRecords(state: PilotState): WorkspaceRecord[] {
   });
 }
 
-export function additionalWorkspaceRecords(state: PilotState, persona: Persona): WorkspaceRecordGroup[] {
+export function additionalWorkspaceRecords(state: PilotState, workspace: Workspace): WorkspaceRecordGroup[] {
+  const persona = workspacePersona(workspace);
   const groups: WorkspaceRecordGroup[] = [
     {
       id: "event-records",
@@ -82,7 +83,7 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
         })),
     },
   ];
-  const placements = state.personalLearning[persona] ?? {};
+  const placements = state.personalLearning[workspace] ?? {};
   if (["adult", "olderAdult", "teaching"].includes(persona)) {
     groups.push({
       id: "public-learning-opportunities",
@@ -140,7 +141,7 @@ export function additionalWorkspaceRecords(state: PilotState, persona: Persona):
   groups.push({
     id: "credential-records",
     label: "Credentials",
-    items: visibleCredentialRecords(state, persona).map((record) => ({
+    items: visibleCredentialRecords(state, workspace).map((record) => ({
       path: learnerRecordPath("credentials", record.id),
       label: record.title,
       detail: [record.detail, record.issuer].filter(Boolean).join(" · "),
