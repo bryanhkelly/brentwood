@@ -21,27 +21,37 @@ import { initialState, restoreState, type PilotState } from "./state.ts";
 import { publishCurriculum } from "../../src/reference/fixtures/curriculum-state.ts";
 import { visibleCredentialRecords } from "./record-access.ts";
 
-function harborClass(id: string, title: string): PilotState["programPlans"][number] {
-  return {
-    ...restoreProgramPlan({
+function harborClass(
+  id: string,
+  title: string,
+  course: PilotState["authoredCourses"][number],
+): PilotState["programPlans"][number] {
+  return restoreProgramPlan(
+    {
       id,
+      organizationId: "org-1",
       title,
       description: "Plan a budget",
       audience: "Adults",
       profile: "workshop",
       delivery: "Online",
       notes: "",
-    })!,
-    classRecord: {
-      courseId: "digital",
-      curriculumVersion: 1,
-      classCurriculumVersion: 1,
-      deployment: { delivery: "digital", capacity: 12, facultyId: "staff-1", notes: "", site: "site-1" },
-      schedule: { date: "2026-12-19", start: "18:00", end: "19:30" },
-      published: true,
-      registrationOpen: true,
+      classRecords: [
+        {
+          id,
+          title,
+          courseId: course.id,
+          curriculumVersion: 1,
+          classCurriculumVersion: 1,
+          deployment: { delivery: "digital", capacity: 12, facultyId: "staff-1", notes: "", site: "site-1" },
+          schedules: [{ date: "2026-12-19", start: "18:00", end: "19:30" }],
+          published: true,
+          registrationOpen: true,
+        },
+      ],
     },
-  };
+    [course],
+  )!;
 }
 
 function setup(): PilotState {
@@ -57,12 +67,27 @@ function setup(): PilotState {
   );
   staffInvitations = transitionStaff(transitionStaff(staffInvitations, "staff-1", "accepted"), "staff-1", "active");
   const seed = initialState();
+  const course: PilotState["authoredCourses"][number] = {
+    id: "course-1",
+    organizationId: "org-1",
+    code: "HBR-101",
+    title: "Harbor Financial Basics",
+    subject: "Financial literacy",
+    curriculum: publishCurriculum({
+      draft: [{ id: "intro", kind: "content", title: "Introduction", body: "Plan a budget.", points: "" }],
+      versions: [],
+      published: null,
+    }),
+  };
   return {
     ...seed,
-    curriculum: publishCurriculum(seed.curriculum),
     institutions,
     staffInvitations,
-    programPlans: [harborClass("program-1", "Money matters"), harborClass("program-2", "Money matters · Spring")],
+    authoredCourses: [course],
+    programPlans: [
+      harborClass("program-1", "Money matters", course),
+      harborClass("program-2", "Money matters · Spring", course),
+    ],
     personalLearning: {
       ...seed.personalLearning,
       adult: { ...seed.personalLearning.adult, "program-1": [] },

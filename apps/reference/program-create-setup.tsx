@@ -20,17 +20,22 @@ import type { PilotState } from "./state";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { routes } from "./routes";
 
-const key = "siteHome:program-create:community";
 const labels = ["Purpose and audience", "Experience and delivery", "Review"] as const;
 export function ProgramCreateSetup({
   state,
   update,
   go,
+  organizationId = "community",
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
+  organizationId?: string;
 }) {
+  const organization = state.institutions.organizations.find(
+    (item) => item.id === organizationId && item.status === "active",
+  );
+  const key = "siteHome:program-create:" + organizationId;
   const draft = state.workDrafts[key];
   const title = draft?.title ?? "";
   const description = draft?.description ?? "";
@@ -77,12 +82,14 @@ export function ProgramCreateSetup({
   ]);
   const plan = restoreProgramPlan({
     id: nextProgramId(state.programPlans),
+    organizationId,
     title,
     description,
     audience,
     profile,
     delivery,
     notes,
+    classRecords: [],
   });
   const step = !detailsReady ? 0 : draft?.step === "2" && plan ? 2 : draft?.step === "1" || draft?.step === "2" ? 1 : 0;
   function save(fields: Record<string, string>) {
@@ -100,7 +107,7 @@ export function ProgramCreateSetup({
     });
   }
   function finish() {
-    if (!plan) return;
+    if (!plan || !organization) return;
     update({
       ...state,
       programPlans: [...state.programPlans, plan],
@@ -110,7 +117,10 @@ export function ProgramCreateSetup({
   }
   return (
     <PageFrame width="reading">
-      <PageHeader title="Create program" subtitle="Programs · Establish a new learning initiative" />
+      <PageHeader
+        title="Create program"
+        subtitle={(organization?.name ?? "Unavailable organization") + " · Establish a new learning initiative"}
+      />
       <Stack gap="relaxed">
         <GuidedSetupShell
           title="Program setup"
@@ -227,6 +237,7 @@ export function ProgramCreateSetup({
                 </Button>
               )}
               <Button
+                disabled={!organization}
                 onClick={() => {
                   if (!programCheck.check()) return;
                   if (step === 2) finish();

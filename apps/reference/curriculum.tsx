@@ -26,6 +26,7 @@ export function CurriculumExperience({
   go,
   id,
   educator = false,
+  organizationId = "community",
   paneSize,
   onPaneSizeChange,
 }: {
@@ -34,30 +35,41 @@ export function CurriculumExperience({
   go: (path: string) => void;
   id?: string;
   educator?: boolean;
+  organizationId?: string;
   paneSize?: "compact" | "standard" | "wide";
   onPaneSizeChange?: (size: "compact" | "standard" | "wide") => void;
 }) {
   const [query, setQuery] = useState("");
-  const libraryPath = educator ? routes.educatorCurriculum.path : routes.curriculum.path;
-  const detailPath = educator ? educatorCoursePath : curriculumPath;
-  const owned = educator ? state.educatorAuthoredCourses : state.authoredCourses;
+  const organizationQuery = !educator && organizationId !== "community" ? "?organization=" + organizationId : "";
+  const libraryPath = educator ? routes.educatorCurriculum.path : routes.curriculum.path + organizationQuery;
+  const detailPath = educator ? educatorCoursePath : (id: string) => curriculumPath(id) + organizationQuery;
+  const owned = educator
+    ? state.educatorAuthoredCourses
+    : state.authoredCourses.filter((item) => item.organizationId === organizationId);
   const courses = educator
     ? educatorCourses(state)
     : [
-        {
-          id: "digital",
-          code: "DIGITAL",
-          title: "AI & Digital Skills",
-          subject: "Digital literacy",
-          curriculum: state.curriculum,
-        },
+        ...(organizationId === "community"
+          ? [
+              {
+                id: "digital",
+                organizationId: "community",
+                code: "DIGITAL",
+                title: "AI & Digital Skills",
+                subject: "Digital literacy",
+                curriculum: state.curriculum,
+              },
+            ]
+          : []),
         ...owned,
       ];
   function save(curriculum: CurriculumSnapshot) {
     if (educator && id === primaryEducatorCourse) update({ ...state, educatorCurriculum: curriculum });
     else if (!educator && id === "digital") update({ ...state, curriculum });
     else {
-      const next = owned.map((item) => (item.id === id ? { ...item, curriculum } : item));
+      const next = (educator ? state.educatorAuthoredCourses : state.authoredCourses).map((item) =>
+        item.id === id ? { ...item, curriculum } : item,
+      );
       update(educator ? { ...state, educatorAuthoredCourses: next } : { ...state, authoredCourses: next });
     }
   }
@@ -106,12 +118,15 @@ export function CurriculumExperience({
       onOpen={(id) => go(detailPath(id))}
       onCreate={(details) => {
         if (courses.some((item) => item.code.toLowerCase() === details.code.trim().toLowerCase())) return;
-        const course = createAuthoredCourse(owned, details);
+        const course = createAuthoredCourse(educator ? owned : state.authoredCourses, {
+          ...details,
+          organizationId,
+        });
         if (!course) return;
         update(
           educator
             ? { ...state, educatorAuthoredCourses: [...owned, course] }
-            : { ...state, authoredCourses: [...owned, course] },
+            : { ...state, authoredCourses: [...state.authoredCourses, course] },
         );
         go(detailPath(course.id));
       }}

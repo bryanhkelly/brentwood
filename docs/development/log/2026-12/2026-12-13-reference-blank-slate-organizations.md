@@ -18,7 +18,7 @@ Classified as operational defects unless noted. "Fixed" means fixed in this slic
 | People directory mixed every organization; no per-organization directory                                                                                                          | `admin.tsx`, `routes.ts`                                                 | Fixed: `/organizations/:org/people`                                                      |
 | Community Learning Center keeps its established route and launch-driven name                                                                                                      | `routes.ts`, `state.ts`                                                  | Seed, retained                                                                           |
 | Independent educator affiliations, agreements, offerings, licenses and opportunities typed to `center`/`east-bay`                                                                 | `educator-state.ts`, `licensing-state.ts`, `opportunity-state.ts`        | Open                                                                                     |
-| Program Class deployment site limited to center or `east-bay`; instructor fixed to `facultyId: "teacher"`                                                                         | `deployment-state.ts`                                                    | Open                                                                                     |
+| Program Class deployment site limited to center or `east-bay`; instructor fixed to `facultyId: "teacher"`                                                                         | `deployment-state.ts`                                                    | Fixed in slice 2: stable registry site/staff IDs                                         |
 | Pilot Class singleton state (`completed`, `attendance` keyed `alex:<meeting>`, `completionAwarded`, `applicantEnrolled`, `assessment`) rather than per-Class, per-learner records | `state.ts`                                                               | Open                                                                                     |
 | Learner and guardian identities fixed (`Alex Morgan`, field trip learner, guardian-managed offering)                                                                              | `field-trip-state.ts`, `guardian-change-state.ts`                        | Open                                                                                     |
 | Seeded route regexes for demo offerings and organizations                                                                                                                         | `routes.ts`                                                              | Seed routes, retained; created records use generic routes                                |
@@ -55,3 +55,36 @@ New `blank-slate-institution` browser journey, using the UI only:
 - Everything marked Open above. Later slices continue `blank-slate-institution` through curriculum, Programs and Classes at created sites, discovery, registration, instruction, attendance, assessment, completion, recognition and reporting, and then a second cohort.
 - Organization archive, organization editing and site renaming are not implemented.
 - Simulated permissions do not yet derive from grants. Any signed-in administrative persona can create organizations.
+
+## Slice 2: independent organizations, curriculum and multi-Class Programs
+
+### Implemented and corrected
+
+- Programs and authored curriculum now have explicit organization ownership. Program creation, curriculum libraries, setup drafts and restoration preserve that scope. The seeded digital course is available only to its owning community organization.
+- A Program owns multiple independently identified Classes. Each Class has its own title, curriculum pin, delivery record, schedule, capacity, publication and registration state. The first Class retains its Program ID for existing links; later cohorts use global `class-N` IDs.
+- Class setup selects only active sites and active Instructors belonging to the Program organization. Capacity is validated against current registrations. Publication and registration commands require both Program and Class IDs; closing registration remains available when operating readiness is lost.
+- Instructor revocation closes discovery registration without deleting the Class, enrollment or learning history. Restoration applies the same rule. Publication, discovery, calendars and personal/public Class routes consume every configured Class.
+- Program selection is route-backed, including independent Class selection and cohort creation. Creating or editing curriculum in one organization no longer replaces or removes other organizations' courses.
+- Unit coverage creates a new organization, site, Instructor and original course, configures two Classes, verifies independent discovery/registration and persistence, and rejects reopening registration after Instructor revocation.
+
+### Actual browser proof
+
+`blank-slate-institution` now establishes **two** independent institutions through the UI without record injection:
+
+1. Harbor Learning Collective: two sites, two active Instructors, original approved/published curriculum, one Program and three cohorts. The first two cohorts use different sites and capacities, and registration closes/opens independently. Danielle Mitchell registers for the Annex cohort; its capacity becomes `1 / 12` while the first remains `0 / 20` after reload.
+2. Cedar Community Workshop: a separate site, active Instructor, original approved/published curriculum, Program and Class. Its setup cannot select Harbor curriculum, sites or staff. Danielle registers through the same public flow; Cedar becomes `1 / 8` while both Harbor cohort counts remain unchanged.
+3. Harbor's first Main Campus cohort then registers Danielle and Evelyn Brooks. Priya Natarajan records Danielle present and Evelyn absent, confirms only Danielle's completion, and cannot be replaced by the seeded community instructor. Learner outcome and credential readback, site reporting and organization reporting reconcile with those operations.
+4. A third Harbor cohort at Main Campus uses the same Add cohort workflow. Danielle registers; Priya adds valid sessions, rejects an invalid time range, cancels a session, and records attendance across both remaining sessions before completion. Main Campus finishes with two published Classes, three enrollments, `3 of 4 recorded attended`, and two completions; the Annex remains without attendance evidence.
+5. The journey includes validation, staff/site lifecycle exceptions, direct public routes, reload persistence and cross-organization readback. Desktop and mobile captures were inspected at `artifacts/reference-application/blank-slate-two-cohorts-desktop.png` and `blank-slate-two-cohorts-mobile.png`; no consumer styling override was introduced.
+
+### Integrated verification for this slice
+
+- Integrated the incoming organization Instructor, per-Class instruction, learner credential/reporting and multi-session work before verification. The instructor route now accepts both first-Class `program-N` and later-cohort `class-N` IDs, with regression coverage.
+- `npm run reference:test`: 226/226 passed.
+- `npm run reference:build`: passed, 2,458 modules transformed. The existing bundle-size warning remains within the authorized performance deferral.
+- `npm run reference:design`: 0 direct violations; 0 inherited fixture findings.
+- `BRENTWOOD_REFERENCE_JOURNEYS=blank-slate-institution,administration-routes,community-education-connected-operations,community-education-fresh-records,community-education-exceptional-states node apps/reference/browser-test.mjs`: all five passed against the integrated working revision.
+
+### Remaining foundation work
+
+This slice does not generalize the seeded pilot's per-person attendance, assessment, completion, recognition or reporting records. Those operations, scoped permissions and their fresh-record browser lifecycles remain mandatory later slices. Independent acceptance and production authorization are not claimed.

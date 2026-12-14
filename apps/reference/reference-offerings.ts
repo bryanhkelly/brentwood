@@ -9,6 +9,7 @@ export function referenceOfferings(state: PilotState) {
     [{ id: "digital", curriculum: state.curriculum }, ...state.authoredCourses],
     siteLocator(state.institutions, siteProjection(state).site),
     (id) => facultyName(state, id),
+    state.staffInvitations,
   );
   return ecosystemOfferings(state.networkDistribution, state.curriculum.versions, programs);
 }
@@ -18,7 +19,8 @@ export function personalReferenceOfferings(state: PilotState) {
   const personalIds = new Set(personalLearningOfferings.map((offering) => offering.id));
   return referenceOfferings(state).filter(
     (offering) =>
-      offering.admission === "direct" && (personalIds.has(offering.id) || offering.id.startsWith("program-")),
+      offering.admission === "direct" &&
+      (personalIds.has(offering.id) || /^(program|class)-[1-9]\d*$/.test(offering.id)),
   );
 }
 

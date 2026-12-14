@@ -43,7 +43,9 @@ const codeLabels: Record<AttendanceCode, string> = {
 /** Teaching home for an acting staff member: the Program Classes they lead, from shared Class records. */
 export function StaffTeachingHome({ state, staffId }: { state: PilotState; staffId: string }) {
   const staff = state.staffInvitations.find((item) => item.id === staffId);
-  const led = state.programPlans.filter((plan) => plan.classRecord?.deployment.facultyId === staffId);
+  const led = state.programPlans.flatMap((plan) =>
+    plan.classRecords.filter((record) => record.deployment.facultyId === staffId),
+  );
   const active = staff?.status === "active" && staff.role === "Instructor";
   return (
     <PageFrame width="dashboard">
@@ -60,16 +62,16 @@ export function StaffTeachingHome({ state, staffId }: { state: PilotState; staff
         <DashboardPanel title="My classes">
           <DashboardPreviewList
             emptyMessage="No Classes are assigned to you yet."
-            items={led.map((plan) => ({
-              id: plan.id,
-              title: plan.title,
+            items={led.map((record) => ({
+              id: record.id,
+              title: record.title,
               description:
-                siteLabel(state, plan.classRecord!.deployment.site ?? "center") +
+                siteLabel(state, record.deployment.site ?? "center") +
                 " · " +
-                classRoster(state, plan.id).length +
+                classRoster(state, record.id).length +
                 " learners",
-              meta: plan.classRecord!.published ? "Published" : "Not published",
-              href: "#" + programClassTeachingPath(plan.id),
+              meta: record.published ? "Published" : "Not published",
+              href: "#" + programClassTeachingPath(record.id),
             }))}
           />
         </DashboardPanel>
@@ -119,7 +121,7 @@ export function ProgramClassTeaching({
         onTabChange={setTab}
       />
     );
-  const { planned, record } = found;
+  const { record } = found;
   const roster = classRoster(state, classId);
   const sessions = classSessions(state, classId);
   const instruction = instructionFor(state, classId);
@@ -131,7 +133,7 @@ export function ProgramClassTeaching({
         state={{
           kind: "ready",
           record: {
-            name: planned.title,
+            name: record.title,
             subtitle: "Instructor · " + siteLabel(state, record.deployment.site ?? "center"),
             status: { label: record.registrationOpen ? "Registration open" : "Published", tone: "success" },
             facts: [

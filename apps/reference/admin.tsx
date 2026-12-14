@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { intakeFacts, type IntakeKey } from "./intake-records";
-import { programProfiles } from "./program-plan-state";
+import { nextProgramClassId, programProfiles } from "./program-plan-state";
 import {
   Button,
   Link,
@@ -215,8 +215,8 @@ export function AdminExperience({
     state.staffInvitations.some(
       (item) => item.site === id && ["invited", "accepted", "active"].includes(item.status),
     ) ||
-    state.programPlans.some(
-      (plan) => plan.classRecord?.published && (plan.classRecord.deployment.site ?? "center") === id,
+    state.programPlans.some((plan) =>
+      plan.classRecords.some((record) => record.published && (record.deployment.site ?? "center") === id),
     );
   const organizationRows = (organizationId: string) =>
     registry.sites
@@ -387,7 +387,7 @@ export function AdminExperience({
     tone: "success" | "danger" | "info";
     text: string;
   } | null>(null);
-  const [selectedProgram, setSelectedProgram] = useState(recordId ?? "digital");
+  const selectedProgram = recordId ?? "digital";
   const [tab, setTab] = useState(siteTab ?? "overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
   const [review, setReview] = useState<string | null>(initialReview ?? null);
@@ -600,16 +600,17 @@ export function AdminExperience({
     openAllowed: true,
     href: "#" + routes.classRecord.path,
   };
-  const configuredPrograms = state.programPlans.flatMap((planned) => {
-    const classRecord = planned.classRecord;
-    const course =
-      classRecord?.courseId === "digital"
-        ? { title: program, curriculum: state.curriculum }
-        : state.authoredCourses.find((item) => item.id === classRecord?.courseId);
-    const version = course?.curriculum.versions.find((item) => item.id === classRecord?.classCurriculumVersion);
-    if (!classRecord || !course || !version) return [];
-    return [{ planned, classRecord, courseTitle: course.title, version }];
-  });
+  const configuredPrograms = state.programPlans.flatMap((planned) =>
+    planned.classRecords.flatMap((classRecord) => {
+      const course =
+        classRecord.courseId === "digital"
+          ? { title: program, curriculum: state.curriculum }
+          : state.authoredCourses.find((item) => item.id === classRecord.courseId);
+      const version = course?.curriculum.versions.find((item) => item.id === classRecord.classCurriculumVersion);
+      if (!course || !version) return [];
+      return [{ planned, classRecord, courseTitle: course.title, version }];
+    }),
+  );
   const distribution = state.networkDistribution;
   const networkReady = networkDeliveryReady(distribution);
   const networkRegistered = Object.hasOwn(state.ecosystem, "network-local");
@@ -1084,9 +1085,19 @@ export function AdminExperience({
               breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
               actions={
                 created && (
-                  <Button asChild variant="outline">
-                    <Link href={"#" + organizationPath(created.id) + "/people"}>People directory</Link>
-                  </Button>
+                  <Inline>
+                    <Button asChild variant="outline">
+                      <Link href={"#" + organizationPath(created.id) + "/people"}>People directory</Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href={"#" + routes.curriculum.path + "?organization=" + created.id}>
+                        Curriculum library
+                      </Link>
+                    </Button>
+                    <Button asChild>
+                      <Link href={"#/programs/create?organization=" + created.id}>Create program</Link>
+                    </Button>
+                  </Inline>
                 )
               }
             />
@@ -1382,28 +1393,33 @@ export function AdminExperience({
                   ],
                   programs: {
                     onOpen: (id) => {
-                      if (id.startsWith("program-")) go(routes.programs.path + "?program=" + id);
+                      const planned = state.programPlans.find((item) =>
+                        item.classRecords.some((record) => record.id === id),
+                      );
+                      if (planned) go(routes.programs.path + "?program=" + planned.id + "&class=" + id);
                     },
                     rows: [
-                      ...state.programPlans
-                        .filter((planned) => (planned.classRecord?.deployment.site ?? "center") === recordId)
-                        .map((planned) => ({
-                          id: planned.id,
-                          name: planned.title,
-                          href: "#" + routes.programs.path + "?program=" + planned.id,
-                          openAllowed: true,
-                          audience: planned.audience,
-                          enrollment:
-                            programRegistrationCount(state, planned.id) +
-                            " / " +
-                            planned.classRecord!.deployment.capacity +
-                            " · " +
-                            (planned.classRecord!.published
-                              ? planned.classRecord!.registrationOpen
-                                ? "Registration open"
-                                : "Published"
-                              : "Configured"),
-                        })),
+                      ...state.programPlans.flatMap((planned) =>
+                        planned.classRecords
+                          .filter((classRecord) => (classRecord.deployment.site ?? "center") === recordId)
+                          .map((classRecord) => ({
+                            id: classRecord.id,
+                            name: classRecord.title,
+                            href: "#" + routes.programs.path + "?program=" + planned.id + "&class=" + classRecord.id,
+                            openAllowed: true,
+                            audience: planned.audience,
+                            enrollment:
+                              programRegistrationCount(state, classRecord.id) +
+                              " / " +
+                              classRecord.deployment.capacity +
+                              " · " +
+                              (classRecord.published
+                                ? classRecord.registrationOpen
+                                  ? "Registration open"
+                                  : "Published"
+                                : "Configured"),
+                          })),
+                      ),
                       ...hosted.map((item) => ({
                         id: item.id,
                         name: item.title,
@@ -1573,28 +1589,35 @@ export function AdminExperience({
                     enrollment: capacity,
                     openAllowed: true,
                   },
-                  ...state.programPlans
-                    .filter((planned) => (planned.classRecord?.deployment.site ?? "center") === "center")
-                    .map((planned) => ({
-                      id: planned.id,
-                      name: planned.title,
-                      href: "#" + routes.programs.path + "?program=" + planned.id,
-                      audience: planned.audience,
-                      enrollment: planned.classRecord
-                        ? programRegistrationCount(state, planned.id) +
+                  ...state.programPlans.flatMap((planned) =>
+                    planned.classRecords
+                      .filter((classRecord) => (classRecord.deployment.site ?? "center") === "center")
+                      .map((classRecord) => ({
+                        id: classRecord.id,
+                        name: classRecord.title,
+                        href: "#" + routes.programs.path + "?program=" + planned.id + "&class=" + classRecord.id,
+                        audience: planned.audience,
+                        enrollment:
+                          programRegistrationCount(state, classRecord.id) +
                           " / " +
-                          planned.classRecord.deployment.capacity +
+                          classRecord.deployment.capacity +
                           " · " +
-                          (planned.classRecord.published
-                            ? planned.classRecord.registrationOpen
+                          (classRecord.published
+                            ? classRecord.registrationOpen
                               ? "Registration open"
                               : "Published"
-                            : "Configured")
-                        : "Planning",
-                      openAllowed: true,
-                    })),
+                            : "Configured"),
+                        openAllowed: true,
+                      })),
+                  ),
                 ],
-                onOpen: (id) => go(id === "digital" ? routes.program.path : routes.programs.path + "?program=" + id),
+                onOpen: (id) => {
+                  if (id === "digital") return go(routes.program.path);
+                  const planned = state.programPlans.find((item) =>
+                    item.classRecords.some((record) => record.id === id),
+                  );
+                  if (planned) go(routes.programs.path + "?program=" + planned.id + "&class=" + id);
+                },
               },
               spaces: {
                 rows: launchRooms(state.launch).map((room) => ({
@@ -1655,6 +1678,9 @@ export function AdminExperience({
       );
     case "programs": {
       const planned = state.programPlans.find((item) => item.id === selectedProgram);
+      const requestedClassId = new URLSearchParams(recordPath?.split("?")[1]).get("class");
+      const classRecord =
+        planned?.classRecords.find((item) => item.id === requestedClassId) ?? planned?.classRecords[0];
       return (
         <ProgramAdministrationPage
           programs={[
@@ -1662,7 +1688,7 @@ export function AdminExperience({
             ...state.programPlans.map((item) => ({ id: item.id, name: item.title })),
           ]}
           selectedProgramId={planned?.id ?? "digital"}
-          onProgramChange={setSelectedProgram}
+          onProgramChange={(programId) => go(routes.programs.path + "?program=" + programId)}
           program={
             planned
               ? {
@@ -1671,9 +1697,9 @@ export function AdminExperience({
                   facts: [
                     {
                       label: "Status",
-                      value: planned.classRecord
-                        ? planned.classRecord.published
-                          ? planned.classRecord.registrationOpen
+                      value: classRecord
+                        ? classRecord.published
+                          ? classRecord.registrationOpen
                             ? "Published · registration open"
                             : "Published · registration closed"
                           : "Configured · registration closed"
@@ -1684,38 +1710,38 @@ export function AdminExperience({
                     { label: "Delivery", value: planned.delivery },
                     { label: "Intended audience", value: planned.audience },
                     { label: "Planning notes", value: planned.notes || "None recorded" },
-                    ...(planned.classRecord
+                    ...(classRecord
                       ? [
                           {
                             label: "Class curriculum",
                             value:
-                              (configuredPrograms.find((item) => item.planned.id === planned.id)?.courseTitle ??
-                                planned.classRecord.courseId) +
+                              (configuredPrograms.find((item) => item.classRecord.id === classRecord.id)?.courseTitle ??
+                                classRecord.courseId) +
                               " · Version " +
-                              planned.classRecord.classCurriculumVersion,
+                              classRecord.classCurriculumVersion,
                           },
-                          { label: "Class capacity", value: String(planned.classRecord.deployment.capacity) },
+                          { label: "Class capacity", value: String(classRecord.deployment.capacity) },
                           {
                             label: "Class site",
-                            value: siteLabel(state, planned.classRecord.deployment.site ?? "center"),
+                            value: siteLabel(state, classRecord.deployment.site ?? "center"),
                           },
                           {
                             label: "Lead instructor",
-                            value: facultyName(state, planned.classRecord.deployment.facultyId),
+                            value: facultyName(state, classRecord.deployment.facultyId),
                           },
                           {
                             label: "First session",
-                            value: planned.classRecord.schedule
-                              ? planned.classRecord.schedule.date +
+                            value: classRecord.schedules[0]
+                              ? classRecord.schedules[0].date +
                                 " · " +
-                                planned.classRecord.schedule.start +
+                                classRecord.schedules[0].start +
                                 "–" +
-                                planned.classRecord.schedule.end
+                                classRecord.schedules[0].end
                               : "Not scheduled",
                           },
                           {
                             label: "Class delivery notes",
-                            value: planned.classRecord.deployment.notes || "None recorded",
+                            value: classRecord.deployment.notes || "None recorded",
                           },
                         ]
                       : []),
@@ -1737,20 +1763,18 @@ export function AdminExperience({
                     editAllowed: false,
                   },
                 ]
-              : planned?.classRecord
-                ? [
-                    {
-                      id: planned.id,
-                      name: planned.title,
-                      site: siteLabel(state, planned.classRecord.deployment.site ?? "center"),
-                      delivery: planned.delivery,
-                      capacity:
-                        programRegistrationCount(state, planned.id) + " / " + planned.classRecord.deployment.capacity,
-                      state: planned.classRecord.published ? "Published" : "Configured",
-                      tone: planned.classRecord.published ? "success" : "info",
-                      editAllowed: false,
-                    },
-                  ]
+              : planned
+                ? planned.classRecords.map((offeringClass) => ({
+                    id: offeringClass.id,
+                    name: offeringClass.title,
+                    site: siteLabel(state, offeringClass.deployment.site ?? "center"),
+                    delivery: planned.delivery,
+                    capacity:
+                      programRegistrationCount(state, offeringClass.id) + " / " + offeringClass.deployment.capacity,
+                    state: offeringClass.published ? "Published" : "Configured",
+                    tone: offeringClass.published ? ("success" as const) : ("info" as const),
+                    editAllowed: false,
+                  }))
                 : []
           }
           query={query}
@@ -1763,9 +1787,9 @@ export function AdminExperience({
                   <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
                 )}
                 <Notice>
-                  {planned.classRecord
-                    ? planned.classRecord.published
-                      ? planned.classRecord.registrationOpen
+                  {classRecord
+                    ? classRecord.published
+                      ? classRecord.registrationOpen
                         ? "The published Class appears in discovery and accepts direct registrations. Operating authorization remains separate."
                         : "The published Class appears in discovery. Registration is closed; existing placements are retained."
                       : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then explicitly open registration."
@@ -1778,45 +1802,92 @@ export function AdminExperience({
             <Inline>
               {planned ? (
                 <>
-                  {planned.classRecord && !planned.classRecord.published && (
+                  {planned.classRecords.length > 0 && (
+                    <Select
+                      aria-label="Class"
+                      value={classRecord?.id}
+                      onChange={(event) =>
+                        go(routes.programs.path + "?program=" + planned.id + "&class=" + event.target.value)
+                      }
+                    >
+                      {planned.classRecords.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.title}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                  {classRecord && !classRecord.published && (
                     <Button
                       disabled={
-                        !commandAvailability(programOps.publish, state, { programId: planned.id }, undefined).available
+                        !commandAvailability(
+                          programOps.publish,
+                          state,
+                          { programId: planned.id, classId: classRecord.id },
+                          undefined,
+                        ).available
                       }
-                      onClick={() => runPilot(programOps.publish, { programId: planned.id }, "Class published.")}
+                      onClick={() =>
+                        runPilot(
+                          programOps.publish,
+                          { programId: planned.id, classId: classRecord.id },
+                          "Class published.",
+                        )
+                      }
                     >
                       Publish class
                     </Button>
                   )}
-                  {planned.classRecord?.published && (
+                  {classRecord?.published && (
                     <Button
                       variant="outline"
                       onClick={() =>
                         runPilot(
                           programOps.setRegistration,
-                          { programId: planned.id, open: !planned.classRecord!.registrationOpen },
-                          planned.classRecord!.registrationOpen ? "Registration closed." : "Registration opened.",
+                          { programId: planned.id, classId: classRecord.id, open: !classRecord.registrationOpen },
+                          classRecord!.registrationOpen ? "Registration closed." : "Registration opened.",
                         )
                       }
                     >
-                      {planned.classRecord.registrationOpen ? "Close registration" : "Open registration"}
+                      {classRecord.registrationOpen ? "Close registration" : "Open registration"}
                     </Button>
                   )}
-                  {planned.classRecord && planned.admission !== "Direct registration" && (
+                  {classRecord && planned.admission !== "Direct registration" && (
                     <Notice tone="attention">
                       This setup publishes direct-registration Classes only. Use the existing guardian or institutional
                       admission journey for this Program profile.
                     </Notice>
                   )}
                   <Button
-                    variant={planned.classRecord && !planned.classRecord.published ? "outline" : undefined}
-                    onClick={() => go("/catalog/setup?program=" + planned.id)}
+                    variant={classRecord && !classRecord.published ? "outline" : undefined}
+                    onClick={() =>
+                      go(
+                        "/catalog/setup?program=" +
+                          planned.id +
+                          (classRecord && classRecord.id !== planned.id ? "&class=" + classRecord.id : ""),
+                      )
+                    }
                   >
-                    {planned.classRecord ? "Edit class setup" : "Set up program and class"}
+                    {classRecord ? "Edit class setup" : "Set up program and class"}
                   </Button>
+                  {planned.classRecords.length > 0 && (
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        go("/catalog/setup?program=" + planned.id + "&class=" + nextProgramClassId(state.programPlans))
+                      }
+                    >
+                      Add cohort
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
-                    onClick={() => go(curriculumPath(planned.classRecord?.courseId ?? "digital"))}
+                    onClick={() =>
+                      go(
+                        curriculumPath(classRecord?.courseId ?? "digital") +
+                          (planned.organizationId !== "community" ? "?organization=" + planned.organizationId : ""),
+                      )
+                    }
                   >
                     Open curriculum
                   </Button>
@@ -1934,10 +2005,10 @@ export function AdminExperience({
                 openAllowed: true,
               },
               ...configuredPrograms.map(({ planned, classRecord, courseTitle }) => ({
-                id: planned.id,
-                name: planned.title + " deployment",
+                id: classRecord.id,
+                name: classRecord.title + " deployment",
                 offering: courseTitle + " · Version " + classRecord.curriculumVersion,
-                operation: site,
+                operation: siteLabel(state, classRecord.deployment.site ?? "center"),
                 classes: "1",
                 status: {
                   label: classRecord.published ? "Published" : "Configured",
@@ -1947,14 +2018,17 @@ export function AdminExperience({
               })),
             ]),
           }}
-          recordHref={(id) =>
-            "#" +
-            (id === "network-local"
-              ? "/deployments/network-local"
-              : id.startsWith("program-")
-                ? routes.programs.path + "?program=" + id
-                : routes.deployment.path)
-          }
+          recordHref={(id) => {
+            const planned = state.programPlans.find((item) => item.classRecords.some((record) => record.id === id));
+            return (
+              "#" +
+              (id === "network-local"
+                ? "/deployments/network-local"
+                : planned
+                  ? routes.programs.path + "?program=" + planned.id + "&class=" + id
+                  : routes.deployment.path)
+            );
+          }}
           onOpen={(id) =>
             go(
               id === "network-local"
@@ -2188,17 +2262,17 @@ export function AdminExperience({
               ...(distribution.classVersion === null ? [] : [networkClass]),
               ...configuredPrograms.map(({ planned, classRecord, version }) => ({
                 ...classRow,
-                id: planned.id,
-                name: planned.title,
+                id: classRecord.id,
+                name: classRecord.title,
                 delivery: planned.delivery,
                 sessions: String(version.items.length),
-                capacity: programRegistrationCount(state, planned.id) + " / " + classRecord.deployment.capacity,
+                capacity: programRegistrationCount(state, classRecord.id) + " / " + classRecord.deployment.capacity,
                 deployment: planned.title + " deployment",
                 status: {
                   label: classRecord.published ? "Published" : "Configured",
                   tone: classRecord.published ? "success" : "info",
                 } as const,
-                href: "#" + routes.programs.path + "?program=" + planned.id,
+                href: "#" + routes.programs.path + "?program=" + planned.id + "&class=" + classRecord.id,
               })),
               ...centerOfferings.map((offering) => ({
                 ...classRow,

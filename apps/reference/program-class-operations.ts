@@ -1,47 +1,73 @@
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state.ts";
 import { precondition, type CommandContract, type RegisteredContract } from "./interaction-contract.ts";
-import { eligibleFaculty, type PilotState } from "./state.ts";
+import { type PilotState } from "./state.ts";
 
 /**
  * Program Class publication and registration, and the pilot deployment's curriculum adoption and
  * immutable Class pin. Configuration (`configureProgramClass`) remains a draft save in `state.ts`.
  */
 
-type ProgramInput = { programId: string };
+type ProgramInput = { programId: string; classId: string };
 type PilotCommand<Input> = CommandContract<PilotState, Input, void>;
 
-function programClass(state: PilotState, programId: string) {
+function programClass(state: PilotState, programId: string, classId: string) {
   const planned = state.programPlans.find((item) => item.id === programId);
-  return { planned, record: planned?.classRecord };
+  return { planned, record: planned?.classRecords.find((item) => item.id === classId) };
 }
 
-function programPrerequisite(state: PilotState, programId: string) {
-  const { planned, record } = programClass(state, programId);
-  if (!planned) return precondition("This Program is not available.");
-  if (!record?.schedule) return precondition("Set up the Program's Class and schedule before publishing it.");
+function programPrerequisite(state: PilotState, programId: string, classId: string) {
+  const { planned, record } = programClass(state, programId, classId);
+  if (!planned || !record) return precondition("This Program Class is not available.");
+  if (!record.schedules.length) return precondition("Set up the Program's Class and schedule before publishing it.");
   if (planned.admission !== "Direct registration")
     return precondition(
       "This setup publishes direct-registration Classes only. Use the guardian or institutional admission journey for this Program profile.",
     );
-  const siteId = record.deployment.site ?? "center";
-  if (state.institutions.sites.find((row) => row.id === siteId)?.status !== "active")
-    return precondition("The Class site is archived. Reopen the site or move the Class before changing it.");
-  if (!eligibleFaculty(state, siteId).some((row) => row.id === record.deployment.facultyId))
-    return precondition(
-      "The lead instructor no longer has active Instructor access at this site. Assign an active Instructor.",
-    );
   return null;
+}
+
+function programOperationReadiness(state: PilotState, programId: string, classId: string) {
+  const { planned, record } = programClass(state, programId, classId);
+  if (!planned || !record) return precondition("This Program Class is not available.");
+  const siteId = record.deployment.site ?? "center";
+  const organization = state.institutions.organizations.find(
+    (item) => item.id === planned.organizationId && item.status === "active",
+  );
+  const site = state.institutions.sites.find(
+    (item) => item.id === siteId && item.organizationId === planned.organizationId && item.status === "active",
+  );
+  if (!organization || !site)
+    return precondition("Reopen the Program's organization and Class site before registration.");
+  const faculty =
+    planned.organizationId === "community" && record.deployment.facultyId === "teacher"
+      ? true
+      : state.staffInvitations.some(
+          (item) =>
+            item.id === record.deployment.facultyId &&
+            item.site === siteId &&
+            item.role === "Instructor" &&
+            item.status === "active",
+        );
+  return faculty ? null : precondition("Assign an active Instructor at the Class site before registration.");
 }
 
 function updateProgramClass(
   state: PilotState,
   programId: string,
+  classId: string,
   change: { published?: boolean; registrationOpen?: boolean },
 ): PilotState {
   return {
     ...state,
     programPlans: state.programPlans.map((item) =>
-      item.id === programId && item.classRecord ? { ...item, classRecord: { ...item.classRecord, ...change } } : item,
+      item.id === programId
+        ? {
+            ...item,
+            classRecords: item.classRecords.map((record) =>
+              record.id === classId ? { ...record, ...change } : record,
+            ),
+          }
+        : item,
     ),
   };
 }
@@ -58,10 +84,11 @@ const publish: PilotCommand<ProgramInput> = {
     path: "/api/v1/offerings/publications",
   },
   effects: ["discovery", "deployment", "calendar", "facilitation", "intelligence"],
-  satisfied: (state, { programId }) =>
-    programClass(state, programId).record?.published ? "The Class is already published." : null,
-  validate: (state, { programId }) => programPrerequisite(state, programId),
-  apply: (state, { programId }) => updateProgramClass(state, programId, { published: true }),
+  satisfied: (state, { programId, classId }) =>
+    programClass(state, programId, classId).record?.published ? "The Class is already published." : null,
+  validate: (state, { programId, classId }) =>
+    programPrerequisite(state, programId, classId) ?? programOperationReadiness(state, programId, classId),
+  apply: (state, { programId, classId }) => updateProgramClass(state, programId, classId, { published: true }),
 };
 
 const setRegistration: PilotCommand<ProgramInput & { open: boolean }> = {
@@ -76,18 +103,23 @@ const setRegistration: PilotCommand<ProgramInput & { open: boolean }> = {
     path: "/api/v1/classes/{classId}/registration",
   },
   effects: ["discovery", "registration", "registrar", "intelligence"],
-  satisfied: (state, { programId, open }) => {
-    const record = programClass(state, programId).record;
-    return record?.published && record.registrationOpen === open
+  satisfied: (state, { programId, classId, open }) => {
+    const record = programClass(state, programId, classId).record;
+    return record?.published &&
+      record.registrationOpen === open &&
+      (!open || !programOperationReadiness(state, programId, classId))
       ? "Registration is already " + (open ? "open." : "closed.")
       : null;
   },
-  validate: (state, { programId }) =>
-    programPrerequisite(state, programId) ??
-    (programClass(state, programId).record?.published
-      ? null
+  validate: (state, { programId, classId, open }) =>
+    programPrerequisite(state, programId, classId) ??
+    (programClass(state, programId, classId).record?.published
+      ? open
+        ? programOperationReadiness(state, programId, classId)
+        : null
       : precondition("Publish the Class before changing registration.")),
-  apply: (state, { programId, open }) => updateProgramClass(state, programId, { registrationOpen: open }),
+  apply: (state, { programId, classId, open }) =>
+    updateProgramClass(state, programId, classId, { registrationOpen: open }),
 };
 
 const adoptForDeployment: PilotCommand<void> = {

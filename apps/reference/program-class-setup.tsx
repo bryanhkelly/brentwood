@@ -29,34 +29,43 @@ import {
   type PilotState,
 } from "./state";
 import { curriculumPath, routes } from "./routes";
-import { restoreProgramClassSchedule } from "./program-plan-state";
-import { activeSites, findOrganization } from "./institution-state";
+import { nextProgramClassId, restoreProgramClassSchedule } from "./program-plan-state";
+import { activeSites } from "./institution-state";
+import { maximumLocalClassCapacity } from "./deployment-state";
 import { executeCommand } from "./interaction-contract";
 import { programClassOperations } from "./program-class-operations";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
+import { programRegistrationCount } from "./reference-offerings";
 
 const pilotKey = "siteHome:program-setup:community";
 const labels = ["Curriculum", "Delivery and capacity", "Review"] as const;
 export function ProgramClassSetup({
   programId,
+  classId,
   state,
   update,
   go,
 }: {
   programId?: string;
+  classId?: string;
   state: PilotState;
   update: (next: PilotState) => void;
   go: (path: string) => void;
 }) {
   const planned = programId ? state.programPlans.find((item) => item.id === programId) : undefined;
-  const existingRecord = planned?.classRecord;
-  const key = planned ? "siteHome:program-setup:" + planned.id : pilotKey;
+  const newClassId = planned && classId === nextProgramClassId(state.programPlans) ? classId : undefined;
+  const existingRecord = classId ? planned?.classRecords.find((item) => item.id === classId) : planned?.classRecords[0];
+  const selectedClassId =
+    existingRecord?.id ?? newClassId ?? (planned && !planned.classRecords.length ? planned.id : undefined);
+  const key = planned ? "siteHome:program-setup:" + planned.id + ":" + (selectedClassId ?? "primary") : pilotKey;
   const draft = state.workDrafts[key];
   const courses = [
-    { id: "digital", title: "AI & Digital Skills", curriculum: state.curriculum },
-    ...state.authoredCourses,
+    ...(!planned || planned.organizationId === "community"
+      ? [{ id: "digital", organizationId: "community", title: "AI & Digital Skills", curriculum: state.curriculum }]
+      : []),
+    ...state.authoredCourses.filter((item) => !planned || item.organizationId === planned.organizationId),
   ];
-  const courseId = planned ? (draft?.courseId ?? existingRecord?.courseId ?? "digital") : "digital";
+  const courseId = planned ? (draft?.courseId ?? existingRecord?.courseId ?? courses[0]?.id ?? "") : "digital";
   const course = courses.find((item) => item.id === courseId);
   const curriculum = planned ? course?.curriculum : state.curriculum;
   const version = curriculum?.published ?? null;
@@ -78,11 +87,11 @@ export function ProgramClassSetup({
   const capacity =
     draft?.capacity ?? String(existingRecord?.deployment.capacity ?? state.deploymentPlan?.capacity ?? 24);
   const notes = draft?.notes ?? existingRecord?.deployment.notes ?? state.deploymentPlan?.notes ?? "";
-  const siteChoices = activeSites(state.institutions);
+  const siteChoices = activeSites(state.institutions, planned?.organizationId ?? "community");
   const classSite = planned
     ? draft?.site && siteChoices.some((row) => row.id === draft.site)
       ? draft.site
-      : (existingRecord?.deployment.site ?? "center")
+      : (existingRecord?.deployment.site ?? siteChoices[0]?.id ?? "center")
     : "center";
   const faculty = eligibleFaculty(state, classSite);
   const facultyId = faculty.some((row) => row.id === draft?.facultyId)
@@ -90,18 +99,29 @@ export function ProgramClassSetup({
     : faculty.some((row) => row.id === existingRecord?.deployment.facultyId)
       ? existingRecord!.deployment.facultyId
       : (faculty[0]?.id ?? "");
-  const date = draft?.date ?? existingRecord?.schedule?.date ?? "2026-12-19";
-  const start = draft?.start ?? existingRecord?.schedule?.start ?? "18:00";
-  const end = draft?.end ?? existingRecord?.schedule?.end ?? "19:30";
+  const classTitle =
+    existingRecord?.title ??
+    draft?.classTitle ??
+    (planned
+      ? planned.classRecords.length
+        ? planned.title + " · Cohort " + (planned.classRecords.length + 1)
+        : planned.title
+      : "");
+  const firstSchedule = existingRecord?.schedules[0];
+  const date = draft?.date ?? firstSchedule?.date ?? "2026-12-19";
+  const start = draft?.start ?? firstSchedule?.start ?? "18:00";
+  const end = draft?.end ?? firstSchedule?.end ?? "19:30";
   const schedule = restoreProgramClassSchedule({ date, start, end });
-  const minimumCapacity = planned ? 1 : enrolledPeople(state).length + siteProjection(state).held;
+  const minimumCapacity = planned
+    ? Math.max(1, existingRecord ? programRegistrationCount(state, existingRecord.id) : 0)
+    : enrolledPeople(state).length + siteProjection(state).held;
   const plan = restoreLocalDeploymentPlan(
     {
       delivery,
       capacity: Number(capacity),
       facultyId,
       notes,
-      ...(classSite === "center" ? {} : { site: classSite }),
+      ...(planned ? { site: classSite } : {}),
     },
     minimumCapacity,
   );
@@ -109,7 +129,12 @@ export function ProgramClassSetup({
   const compatible = planned
     ? delivery === preference
     : !preference || preference === "both" || preference === delivery;
-  const ready = curriculumAvailable && !!plan && !!facultyId && compatible && (!planned || !!schedule);
+  const ready =
+    curriculumAvailable &&
+    !!plan &&
+    !!facultyId &&
+    compatible &&
+    (!planned || (!!schedule && !!selectedClassId && !!classTitle.trim()));
   const reviewedVersion = draft?.version === (planned ? courseId + ":" + String(version) : String(version));
   const deploymentCheck = useFormValidation([
     ...(!delivery
@@ -128,13 +153,14 @@ export function ProgramClassSetup({
     ...(Number.isSafeInteger(Number(capacity)) &&
     capacity.trim() &&
     Number(capacity) >= Math.max(1, minimumCapacity) &&
-    Number(capacity) <= 24
+    Number(capacity) <= maximumLocalClassCapacity
       ? []
       : [
           {
             id: "deployment-capacity",
             label: "Local class capacity",
-            message: "Enter a whole number from " + Math.max(1, minimumCapacity) + " to 24.",
+            message:
+              "Enter a whole number from " + Math.max(1, minimumCapacity) + " to " + maximumLocalClassCapacity + ".",
           },
         ]),
     ...(facultyId
@@ -175,6 +201,7 @@ export function ProgramClassSetup({
         notes,
         site: classSite,
         facultyId,
+        classTitle,
         date,
         start,
         end,
@@ -185,18 +212,20 @@ export function ProgramClassSetup({
   function finish() {
     if (!ready || !plan || !reviewedVersion || (planned && !schedule)) return;
     if (planned) {
-      const next = configureProgramClass(state, planned.id, courseId, plan, schedule);
-      const saved = next.programPlans.find((item) => item.id === planned.id)?.classRecord;
+      const next = configureProgramClass(state, planned.id, courseId, plan, schedule, selectedClassId, classTitle);
+      const saved = next.programPlans
+        .find((item) => item.id === planned.id)
+        ?.classRecords.find((item) => item.id === selectedClassId);
       if (
         !saved ||
         saved.courseId !== courseId ||
         saved.curriculumVersion !== version ||
         JSON.stringify(saved.deployment) !== JSON.stringify(plan) ||
-        JSON.stringify(saved.schedule) !== JSON.stringify(schedule)
+        JSON.stringify(saved.schedules[0]) !== JSON.stringify(schedule)
       )
         return;
       update({ ...next, workDrafts: clearWorkDraft(next.workDrafts, key) });
-      go(programPath);
+      go(programPath + (selectedClassId && selectedClassId !== planned.id ? "&class=" + selectedClassId : ""));
       return;
     }
     // Compose canonical transitions without committing any partial setup.
@@ -210,7 +239,7 @@ export function ProgramClassSetup({
     go(routes.deployment.path);
   }
   const versionLabel = (value: number | null) => (value === null ? "Not published" : "Version " + value);
-  if (programId && !planned) {
+  if ((programId && !planned) || (classId && !existingRecord && !newClassId)) {
     return (
       <PageFrame width="reading">
         <PageHeader title="Program not found" subtitle="Program and class setup" />
@@ -225,7 +254,12 @@ export function ProgramClassSetup({
     <PageFrame width="reading">
       <PageHeader
         title={planned ? "Set up program and class" : "Set up local program and class"}
-        subtitle={(planned?.title ?? "AI & Digital Skills") + " · Community learning"}
+        subtitle={
+          (existingRecord?.title ?? planned?.title ?? "AI & Digital Skills") +
+          " · " +
+          (state.institutions.organizations.find((item) => item.id === planned?.organizationId)?.name ??
+            "Community learning")
+        }
       />
       <Stack gap="relaxed">
         <Notice>
@@ -245,6 +279,16 @@ export function ProgramClassSetup({
           <PageSection title={labels[step]} gap="relaxed">
             {step === 0 && (
               <Stack>
+                {planned && !existingRecord && newClassId && (
+                  <Field label="Class name" required>
+                    <Input
+                      aria-label="Class name"
+                      maxLength={160}
+                      value={classTitle}
+                      onChange={(event) => save({ classTitle: event.target.value })}
+                    />
+                  </Field>
+                )}
                 {planned && (
                   <Field label="Curriculum source" required>
                     <Select
@@ -285,7 +329,15 @@ export function ProgramClassSetup({
                     Publish eligible curriculum and resolve any withdrawn class pin before setup.
                   </Notice>
                 )}
-                <Link href={"#" + curriculumPath(courseId)}>Open curriculum</Link>
+                <Link
+                  href={
+                    "#" +
+                    curriculumPath(courseId) +
+                    (planned && planned.organizationId !== "community" ? "?organization=" + planned.organizationId : "")
+                  }
+                >
+                  Open curriculum
+                </Link>
               </Stack>
             )}
             {step === 1 && (
@@ -309,7 +361,7 @@ export function ProgramClassSetup({
                       type="number"
                       inputMode="numeric"
                       min={minimumCapacity}
-                      max={24}
+                      max={maximumLocalClassCapacity}
                       value={capacity}
                       onChange={(event) => save({ capacity: event.target.value })}
                     />
@@ -327,14 +379,14 @@ export function ProgramClassSetup({
                     <Select
                       value={classSite}
                       disabled={!!existingRecord?.published}
-                      onChange={(event) => save({ site: event.target.value, facultyId: "" })}
+                      onChange={(event) => {
+                        const site = event.target.value;
+                        save({ site, facultyId: eligibleFaculty(state, site)[0]?.id ?? "" });
+                      }}
                     >
-                      {siteChoices.map((row) => (
-                        <option key={row.id} value={row.id}>
-                          {siteLabel(state, row.id)}
-                          {row.organizationId === "community"
-                            ? ""
-                            : " · " + (findOrganization(state.institutions, row.organizationId)?.name ?? "")}
+                      {siteChoices.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {siteLabel(state, item.id)}
                         </option>
                       ))}
                     </Select>
@@ -361,11 +413,13 @@ export function ProgramClassSetup({
                 {planned ? (
                   <Field
                     label="Lead instructor"
+                    required
                     description="Active Instructors at the Class site."
                     error={deploymentCheck.error("class-faculty")}
                   >
                     <Select
                       id="class-faculty"
+                      aria-label="Lead instructor"
                       value={facultyId}
                       disabled={!!existingRecord?.published}
                       onChange={(event) => save({ facultyId: event.target.value })}

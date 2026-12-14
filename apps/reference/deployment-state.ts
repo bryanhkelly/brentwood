@@ -4,12 +4,11 @@ export type LocalDeploymentPlan = {
   /** Lead instructor: `teacher` (the seeded community instructor) or an active Instructor staff record id. */
   facultyId: string;
   notes: string;
-  /** Registry site hosting a Program Class. Absent means the Community Learning Center. */
+  /** Registry site hosting the Class. Legacy records without a site use the Community Learning Center. */
   site?: string;
 };
 
-const facultyIdPattern = /^(teacher|staff-[1-9]\d*)$/;
-const sitePattern = /^(east-bay|site-[1-9]\d*)$/;
+export const maximumLocalClassCapacity = 500;
 
 export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): LocalDeploymentPlan | null {
   if (!raw || typeof raw !== "object") return null;
@@ -18,19 +17,19 @@ export function restoreLocalDeploymentPlan(raw: unknown, enrolled: number): Loca
     (value.delivery !== "physical" && value.delivery !== "digital" && value.delivery !== "both") ||
     !Number.isSafeInteger(value.capacity) ||
     value.capacity! < Math.max(1, enrolled) ||
-    value.capacity! > 24 ||
+    value.capacity! > maximumLocalClassCapacity ||
     typeof value.facultyId !== "string" ||
-    !facultyIdPattern.test(value.facultyId) ||
-    (value.site !== undefined && (typeof value.site !== "string" || !sitePattern.test(value.site))) ||
+    !/^[a-z][a-z0-9-]*$/.test(value.facultyId) ||
     typeof value.notes !== "string" ||
-    value.notes.length > 1000
+    value.notes.length > 1000 ||
+    (value.site !== undefined && (typeof value.site !== "string" || !/^[a-z][a-z0-9-]*$/.test(value.site)))
   ) {
     return null;
   }
   return {
     delivery: value.delivery,
     capacity: value.capacity!,
-    facultyId: value.facultyId!,
+    facultyId: value.facultyId,
     notes: value.notes.trim(),
     ...(value.site ? { site: value.site } : {}),
   };

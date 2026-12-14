@@ -321,7 +321,7 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
                   : undefined,
       })),
       ...referenceOfferings(state).flatMap((offering): Entry[] => {
-        if (!offering.id.startsWith("program-") || !offering.schedule) return [];
+        if (!/^(program|class)-[1-9]\d*$/.test(offering.id) || !offering.schedule) return [];
         const registered = Object.hasOwn(state.ecosystem, offering.id);
         if (persona === "dashboard" && !registered) return [];
         const { date, start, end } = offering.schedule;
@@ -341,7 +341,12 @@ export function projectCalendar(state: PilotState, persona: Persona, includeDisc
             activity: offering.experienceProfile === "community-workshop" ? "workshop" : "class-session",
             destination:
               persona === "siteHome"
-                ? routes.programs.path + "?program=" + offering.id
+                ? routes.programs.path +
+                  "?program=" +
+                  state.programPlans.find((planned) => planned.classRecords.some((record) => record.id === offering.id))
+                    ?.id +
+                  "&class=" +
+                  offering.id
                 : persona === "dashboard" && registered
                   ? classPath(offering.id)
                   : publicLearningPath(offering.id),

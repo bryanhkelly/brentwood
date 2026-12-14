@@ -921,10 +921,10 @@ export function resolveRoute(path: string) {
   if (publicSite) return { kind: "publicLearningSite", id: publicSite[1]! } as const;
   const publicInstitution = /^\/community\/institutions\/([a-z0-9-]+)$/.exec(path);
   if (publicInstitution) return { kind: "publicInstitution", id: publicInstitution[1]! } as const;
-  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+|program-[1-9]\d*)$/.exec(path);
+  const publicLearning = /^\/community\/classes\/(demo-[a-z-]+|(?:program|class)-[1-9]\d*)$/.exec(path);
   if (publicLearning) return { kind: "publicLearning", offeringId: publicLearning[1]! } as const;
   const personalClass =
-    /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety|program-[1-9]\d*)(?:\?(.*))?$/.exec(
+    /^\/personal-learning\/classes\/(demo-finance|demo-technology|demo-community|demo-shcu-digital|demo-ira-rollovers|demo-social-security|demo-online-safety|(?:program|class)-[1-9]\d*)(?:\?(.*))?$/.exec(
       path,
     );
   if (personalClass)
@@ -992,7 +992,14 @@ export function resolveRoute(path: string) {
     if (siteTabs.some((item) => item === tab)) return { kind: "site", tab } as const;
     return { kind: "missing" } as const;
   }
-  if (path === "/programs/create") return { kind: "programs", create: true } as const;
+  if (recordPath === "/programs/create") {
+    const organizationId = new URLSearchParams(recordQuery).get("organization");
+    return {
+      kind: "programs",
+      create: true,
+      ...(organizationId && /^[a-z][a-z0-9-]*$/.test(organizationId) ? { organizationId } : {}),
+    } as const;
+  }
   if (recordPath === routes.programs.path) {
     const id = new URLSearchParams(recordQuery).get("program");
     return {
@@ -1095,9 +1102,22 @@ export function resolveRoute(path: string) {
   if (campaign) return { kind: "campaignDetail", campaignId: Number(campaign[1]) } as const;
   if (path === routes.services.path) return { kind: "services" } as const;
   if (path === routes.assistant.path) return { kind: "assistant" } as const;
-  if (path === routes.curriculum.path) return { kind: "curriculum" } as const;
-  const courseEditor = /^\/curriculum\/(digital|course-[1-9]\d*)$/.exec(path);
-  if (courseEditor) return { kind: "curriculumDetail", courseId: courseEditor[1]! } as const;
+  if (recordPath === routes.curriculum.path) {
+    const organizationId = new URLSearchParams(recordQuery).get("organization");
+    return {
+      kind: "curriculum",
+      ...(organizationId && /^[a-z][a-z0-9-]*$/.test(organizationId) ? { organizationId } : {}),
+    } as const;
+  }
+  const courseEditor = /^\/curriculum\/(digital|course-[1-9]\d*)$/.exec(recordPath!);
+  if (courseEditor) {
+    const organizationId = new URLSearchParams(recordQuery).get("organization");
+    return {
+      kind: "curriculumDetail",
+      courseId: courseEditor[1]!,
+      ...(organizationId && /^[a-z][a-z0-9-]*$/.test(organizationId) ? { organizationId } : {}),
+    } as const;
+  }
   if (path === routes.connect.path) return { kind: "connect" } as const;
   if (path === "/assessment-scoring/demo-secondary") return { kind: "academicScoring" } as const;
   if (path === "/academic-records/demo-secondary") return { kind: "academicIssuance" } as const;
@@ -1129,11 +1149,14 @@ export function resolveRoute(path: string) {
   if (path === routes.safeguarding.path) return { kind: "safeguarding" } as const;
   if (path === routes.studentCare.path) return { kind: "studentCare" } as const;
   if (recordPath === "/catalog/setup") {
-    const programId = new URLSearchParams(recordQuery).get("program");
+    const params = new URLSearchParams(recordQuery);
+    const programId = params.get("program");
+    const classId = params.get("class");
     return {
       kind: "catalog",
       setup: true,
       ...(programId && /^program-[1-9]\d*$/.test(programId) ? { programId } : {}),
+      ...(classId && /^class-[1-9]\d*$/.test(classId) ? { classId } : {}),
     } as const;
   }
   if (path === routes.catalog.path) return { kind: "catalog", setup: false } as const;
@@ -1149,7 +1172,7 @@ export function resolveRoute(path: string) {
   if (path === routes.goLinks.path) return { kind: "goLinks" } as const;
   if (path === routes.enrichment.path) return { kind: "enrichment" } as const;
   if (path === routes.workflows.path) return { kind: "workflows" } as const;
-  const programTeaching = /^\/teaching\/program-classes\/(program-[1-9]\d*)$/.exec(recordPath!);
+  const programTeaching = /^\/teaching\/program-classes\/((?:program|class)-[1-9]\d*)$/.exec(recordPath!);
   if (programTeaching) return { kind: "programClassTeaching", programId: programTeaching[1]! } as const;
   const staffTeaching = /^\/teaching\/staff\/(staff-[1-9]\d*)$/.exec(recordPath!);
   if (staffTeaching) return { kind: "staffTeaching", staffId: staffTeaching[1]! } as const;

@@ -3266,7 +3266,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "programs" && route.create) {
-    page = <ProgramCreateSetup state={state} update={update} go={navigate} />;
+    page = (
+      <ProgramCreateSetup
+        state={state}
+        update={update}
+        go={navigate}
+        organizationId={"organizationId" in route ? route.organizationId : undefined}
+      />
+    );
   } else if (isAdmin) {
     page = (
       <AdminExperience
@@ -3401,6 +3408,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <ProgramClassSetup
         key={epoch}
         programId={"programId" in route ? route.programId : undefined}
+        classId={"classId" in route ? route.classId : undefined}
         state={state}
         update={update}
         go={navigate}
@@ -3468,6 +3476,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={update}
         go={navigate}
         id={route.kind === "curriculumDetail" ? route.courseId : undefined}
+        organizationId={"organizationId" in route ? route.organizationId : undefined}
       />
     );
   } else if (route.kind === "purchase" || route.kind === "procurement") {

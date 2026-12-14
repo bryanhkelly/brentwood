@@ -485,7 +485,36 @@ export function restoreState(raw: string | null): PilotState {
       value.networkDistribution,
       curriculum.versions.map((v) => v.id),
     );
-    const programPlans = restoreProgramPlans(value.programPlans, programCourses);
+    const staffInvitations = restoreStaffInvitations(
+      value.staffInvitations,
+      institutions.sites.map((site) => site.id),
+    );
+    const programPlans = restoreProgramPlans(value.programPlans, programCourses).flatMap((planned) => {
+      const organization = institutions.organizations.find(
+        (item) => item.id === planned.organizationId && item.status === "active",
+      );
+      if (!organization) return [];
+      const classRecords = planned.classRecords.flatMap((record) => {
+        const siteId = record.deployment.site ?? "center";
+        const site = institutions.sites.find(
+          (item) => item.id === siteId && item.organizationId === planned.organizationId,
+        );
+        if (!site) return [];
+        const faculty =
+          planned.organizationId === "community" && record.deployment.facultyId === "teacher"
+            ? true
+            : staffInvitations.some(
+                (item) =>
+                  item.id === record.deployment.facultyId &&
+                  item.site === siteId &&
+                  item.role === "Instructor" &&
+                  item.status === "active",
+              );
+        const operational = site.status === "active" && faculty;
+        return [{ ...record, registrationOpen: record.registrationOpen && operational }];
+      });
+      return [{ ...planned, classRecords }];
+    });
     const launch = restoreLaunch(value.launch, website.published !== null);
     const availableOfferings = ecosystemOfferings(
       networkDistribution,
@@ -494,6 +523,8 @@ export function restoreState(raw: string | null): PilotState {
         programPlans,
         programCourses,
         siteLocator(institutions, launch.savedName || "Community Learning Center"),
+        (id) => facultyName({ ...baseline, staffInvitations, launch }, id),
+        staffInvitations,
       ),
     );
     const ecosystem = restoreEcosystem(
@@ -567,10 +598,7 @@ export function restoreState(raw: string | null): PilotState {
       campaigns: restoreCampaigns(value.campaigns),
       programPlans,
       institutions,
-      staffInvitations: restoreStaffInvitations(
-        value.staffInvitations,
-        institutions.sites.map((site) => site.id),
-      ),
+      staffInvitations,
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),
@@ -800,6 +828,8 @@ export function websiteProgramProjection(state: PilotState) {
       state.programPlans,
       [{ id: "digital", curriculum: state.curriculum }, ...state.authoredCourses],
       siteLocator(state.institutions, site.site),
+      (id) => facultyName(state, id),
+      state.staffInvitations,
     ),
   ]
     .filter((offering) => offering.site === "Community Learning Center")
@@ -1218,16 +1248,57 @@ export function configureProgramClass(
   courseId: string,
   draft: LocalDeploymentPlan,
   schedule?: ProgramClassSchedule,
+  classId?: string,
+  classTitle?: string,
 ): PilotState {
   const planned = state.programPlans.find((item) => item.id === programId);
   const course =
     courseId === "digital"
-      ? { id: "digital", curriculum: state.curriculum }
+      ? { id: "digital", organizationId: "community", curriculum: state.curriculum }
       : state.authoredCourses.find((item) => item.id === courseId);
-  const plan = restoreLocalDeploymentPlan(draft, 0);
+  const existing = classId ? planned?.classRecords.find((item) => item.id === classId) : planned?.classRecords[0];
+  const id = existing?.id ?? classId ?? (planned?.classRecords.length ? undefined : planned?.id);
+  const registered = existing
+    ? Number(Object.hasOwn(state.ecosystem, existing.id)) +
+      Object.values(state.personalLearning).filter((placements) => Object.hasOwn(placements, existing.id)).length
+    : 0;
+  const plan = restoreLocalDeploymentPlan(draft, registered);
   const version = course?.curriculum.published;
-  const existing = planned?.classRecord;
-  if (!planned || !course || !plan || version === null || version === undefined) return state;
+  const siteId = draft.site ?? "center";
+  const organization = state.institutions.organizations.find(
+    (item) => item.id === planned?.organizationId && item.status === "active",
+  );
+  const site = state.institutions.sites.find(
+    (item) => item.id === siteId && item.organizationId === planned?.organizationId && item.status === "active",
+  );
+  const facultyAvailable =
+    planned?.organizationId === "community" && draft.facultyId === "teacher"
+      ? true
+      : state.staffInvitations.some(
+          (item) =>
+            item.id === draft.facultyId &&
+            item.site === siteId &&
+            item.role === "Instructor" &&
+            item.status === "active",
+        );
+  if (
+    !planned ||
+    !organization ||
+    !site ||
+    !facultyAvailable ||
+    !course ||
+    course.organizationId !== planned.organizationId ||
+    !id ||
+    !/^(class|program)-[1-9]\d*$/.test(id) ||
+    state.programPlans.some((item) =>
+      item.classRecords.some((record) => record.id === id && record.id !== existing?.id),
+    ) ||
+    !plan ||
+    version === null ||
+    version === undefined ||
+    (existing?.published && (existing.courseId !== courseId || (existing.deployment.site ?? "center") !== siteId))
+  )
+    return state;
   if (existing?.courseId && existing.courseId !== courseId) return state;
   if (
     !course.curriculum.versions.some((item) => item.id === version) ||
@@ -1238,26 +1309,37 @@ export function configureProgramClass(
   )
     return state;
   const intendedDelivery = { "In person": "physical", Online: "digital", Hybrid: "both" }[planned.delivery];
-  if (plan.delivery !== intendedDelivery || !restoreProgramClassSchedule(schedule)) return state;
-  // The host site must be an active registry site and the lead instructor active there. A published Class
-  // keeps its site; configuring cannot move it.
-  const siteId = plan.site ?? "center";
-  if (state.institutions.sites.find((row) => row.id === siteId)?.status !== "active") return state;
-  if (!eligibleFaculty(state, siteId).some((row) => row.id === plan.facultyId)) return state;
-  if (existing?.published && (existing.deployment.site ?? "center") !== siteId) return state;
+  const restoredSchedule = restoreProgramClassSchedule(schedule);
+  if (plan.delivery !== intendedDelivery || !restoredSchedule) return state;
+  const title =
+    existing?.title ??
+    (classTitle?.trim() ||
+      (planned.classRecords.length ? planned.title + " · Cohort " + (planned.classRecords.length + 1) : planned.title));
+  if (!title || title.length > 160) return state;
   const classRecord = {
+    id,
+    title,
     courseId,
     curriculumVersion: version,
     classCurriculumVersion: existing?.classCurriculumVersion ?? version,
     deployment: plan,
-    schedule: restoreProgramClassSchedule(schedule)!,
+    schedules: [restoredSchedule, ...(existing?.schedules.slice(1) ?? [])],
     published: existing?.published ?? false,
     registrationOpen: existing?.registrationOpen ?? false,
   };
   if (JSON.stringify(existing) === JSON.stringify(classRecord)) return state;
   return {
     ...state,
-    programPlans: state.programPlans.map((item) => (item.id === programId ? { ...item, classRecord } : item)),
+    programPlans: state.programPlans.map((item) =>
+      item.id === programId
+        ? {
+            ...item,
+            classRecords: existing
+              ? item.classRecords.map((record) => (record.id === id ? classRecord : record))
+              : [...item.classRecords, classRecord],
+          }
+        : item,
+    ),
   };
 }
 

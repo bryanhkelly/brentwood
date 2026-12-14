@@ -1,14 +1,17 @@
 import { isCurriculumWithdrawn, type CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state.ts";
 import { restoreLocalDeploymentPlan, type LocalDeploymentPlan } from "./deployment-state.ts";
+import { seededOrganizationId } from "./institution-state.ts";
 
-export type ProgramCourseSource = { id: string; curriculum: CurriculumSnapshot };
+export type ProgramCourseSource = { id: string; curriculum: CurriculumSnapshot; organizationId?: string };
 export type ProgramClassSchedule = { date: string; start: string; end: string };
 export type ProgramClassRecord = {
+  id: string;
+  title: string;
   courseId: string;
   curriculumVersion: number;
   classCurriculumVersion: number;
   deployment: LocalDeploymentPlan;
-  schedule?: ProgramClassSchedule;
+  schedules: ProgramClassSchedule[];
   published: boolean;
   registrationOpen: boolean;
 };
@@ -31,16 +34,36 @@ export function restoreProgramClassSchedule(raw: unknown): ProgramClassSchedule 
   return { date: value.date, start: value.start, end: value.end };
 }
 
+export function restoreProgramClassSchedules(raw: unknown, legacy?: unknown): ProgramClassSchedule[] {
+  const values = Array.isArray(raw) ? raw : legacy === undefined ? [] : [legacy];
+  const seen = new Set<string>();
+  return values.slice(0, 100).flatMap((item) => {
+    const schedule = restoreProgramClassSchedule(item);
+    if (!schedule) return [];
+    const key = JSON.stringify(schedule);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [schedule];
+  });
+}
+
 function restoreProgramClassRecord(
   raw: unknown,
-  sources?: readonly ProgramCourseSource[],
+  sources: readonly ProgramCourseSource[] | undefined,
+  fallbackId: string | undefined,
+  fallbackTitle: string,
 ): ProgramClassRecord | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-  const value = raw as Partial<ProgramClassRecord>;
+  const value = raw as Partial<ProgramClassRecord> & { schedule?: unknown };
   const deployment = restoreLocalDeploymentPlan(value.deployment, 0);
-  const schedule = restoreProgramClassSchedule(value.schedule);
-  const published = value.published === true && !!schedule;
+  const schedules = restoreProgramClassSchedules(value.schedules, value.schedule);
+  const published = value.published === true && schedules.length > 0;
+  const id = typeof value.id === "string" && /^(class|program)-[1-9]\d*$/.test(value.id) ? value.id : fallbackId;
+  if (typeof id !== "string") return undefined;
+  const title =
+    typeof value.title === "string" && value.title.trim() ? value.title.trim().slice(0, 160) : fallbackTitle;
   if (
+    !/^(class|program)-[1-9]\d*$/.test(id) ||
     typeof value.courseId !== "string" ||
     !/^(digital|course-[1-9]\d*)$/.test(value.courseId) ||
     !Number.isSafeInteger(value.curriculumVersion) ||
@@ -60,11 +83,13 @@ function restoreProgramClassRecord(
   )
     return undefined;
   return {
+    id,
+    title,
     courseId: value.courseId,
     curriculumVersion: value.curriculumVersion!,
     classCurriculumVersion: value.classCurriculumVersion!,
     deployment,
-    ...(schedule ? { schedule } : {}),
+    schedules,
     published,
     registrationOpen: published && value.registrationOpen === true,
   };
@@ -100,6 +125,7 @@ export const programProfiles = {
 export type ProgramProfile = keyof typeof programProfiles;
 export type ProgramPlan = {
   id: string;
+  organizationId: string;
   title: string;
   description: string;
   profile: ProgramProfile;
@@ -107,11 +133,11 @@ export type ProgramPlan = {
   audience: string;
   delivery: "In person" | "Online" | "Hybrid";
   notes: string;
-  classRecord?: ProgramClassRecord;
+  classRecords: ProgramClassRecord[];
 };
 export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCourseSource[]): ProgramPlan | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-  const p = raw as Partial<ProgramPlan>;
+  const p = raw as Partial<ProgramPlan> & { classRecord?: unknown; organizationId?: unknown };
   if (
     typeof p.id !== "string" ||
     !/^program-[1-9]\d*$/.test(p.id) ||
@@ -131,9 +157,28 @@ export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCours
     p.notes.length > 2000
   )
     return undefined;
-  const classRecord = restoreProgramClassRecord(p.classRecord, sources);
+  const organizationId =
+    typeof p.organizationId === "string" && /^[a-z][a-z0-9-]*$/.test(p.organizationId)
+      ? p.organizationId
+      : seededOrganizationId;
+  const scopedSources = sources?.filter((source) => (source.organizationId ?? seededOrganizationId) === organizationId);
+  const legacy = p.classRecord === undefined ? [] : [p.classRecord];
+  const values = Array.isArray(p.classRecords) ? p.classRecords : legacy;
+  const seen = new Set<string>();
+  const classRecords = values.slice(0, 100).flatMap((item, index) => {
+    const record = restoreProgramClassRecord(
+      item,
+      scopedSources,
+      index === 0 ? p.id! : undefined,
+      p.title! + (index ? " · Cohort " + (index + 1) : ""),
+    );
+    if (!record || seen.has(record.id)) return [];
+    seen.add(record.id);
+    return [record];
+  });
   return {
     id: p.id,
+    organizationId,
     title: p.title.trim(),
     description: p.description.trim(),
     profile: p.profile,
@@ -141,7 +186,7 @@ export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCours
     audience: p.audience.trim(),
     delivery: p.delivery,
     notes: p.notes.trim(),
-    ...(classRecord ? { classRecord } : {}),
+    classRecords,
   };
 }
 export function restoreProgramPlans(raw: unknown, sources?: readonly ProgramCourseSource[]): ProgramPlan[] {
@@ -156,4 +201,9 @@ export function restoreProgramPlans(raw: unknown, sources?: readonly ProgramCour
 }
 export function nextProgramId(plans: readonly ProgramPlan[]) {
   return "program-" + (Math.max(0, ...plans.map((p) => Number(p.id.slice(8)))) + 1);
+}
+
+export function nextProgramClassId(plans: readonly ProgramPlan[]) {
+  const ids = plans.flatMap((plan) => plan.classRecords.map((record) => record.id));
+  return "class-" + (Math.max(0, ...ids.map((id) => (/^class-[1-9]\d*$/.test(id) ? Number(id.slice(6)) : 0))) + 1);
 }

@@ -28,8 +28,11 @@ export const classLearners = [
 const empty = (): ClassInstruction => ({ attendance: {}, completions: {} });
 
 export function programClass(state: PilotState, classId: string) {
-  const planned = state.programPlans.find((item) => item.id === classId);
-  return planned?.classRecord ? { planned, record: planned.classRecord } : undefined;
+  for (const planned of state.programPlans) {
+    const record = planned.classRecords.find((item) => item.id === classId);
+    if (record) return { planned, record };
+  }
+  return undefined;
 }
 
 const sessionLabel = (row: { date: string; start: string; end: string }) =>
@@ -37,10 +40,10 @@ const sessionLabel = (row: { date: string; start: string; end: string }) =>
 
 /** The full schedule: the first session from Class setup, then added sessions (including cancelled ones). */
 export function scheduledSessions(state: PilotState, classId: string) {
-  const record = programClass(state, classId)?.record;
-  if (!record?.schedule) return [];
+  const first = programClass(state, classId)?.record.schedules[0];
+  if (!first) return [];
   return [
-    { id: "session-1", ...record.schedule, label: sessionLabel(record.schedule), cancelled: false },
+    { id: "session-1", ...first, label: sessionLabel(first), cancelled: false },
     ...(state.classInstruction[classId]?.sessions ?? []).map((row) => ({
       ...row,
       label: sessionLabel(row),
@@ -197,43 +200,45 @@ export function setClassCompletion(
  */
 export function classCompletionCredentials(state: PilotState, learnerId: string) {
   const locate = siteLocator(state.institutions, state.launch.savedName || "Community Learning Center");
-  return state.programPlans.flatMap((plan) => {
-    if (!plan.classRecord || state.classInstruction[plan.id]?.completions[learnerId] !== "confirmed") return [];
-    const issuer = locate(plan.classRecord.deployment.site).organization;
-    return [
-      {
-        id: "class-completion-" + plan.id,
-        offeringId: plan.id,
-        kind: "completion_certificate" as const,
-        motif: "learning" as const,
-        title: plan.title + " · Certificate of completion",
-        detail: "Noncredit certificate",
-        issuer,
-        period: plan.classRecord.schedule
-          ? new Date(plan.classRecord.schedule.date + "T12:00:00Z").toLocaleDateString("en-US", {
-              month: "long",
-              year: "numeric",
-              timeZone: "UTC",
-            })
-          : "",
-        status: { label: "Confirmed", tone: "success" as const },
-      },
-    ];
-  });
+  return state.programPlans.flatMap((plan) =>
+    plan.classRecords.flatMap((record) => {
+      if (state.classInstruction[record.id]?.completions[learnerId] !== "confirmed") return [];
+      const first = record.schedules[0];
+      return [
+        {
+          id: "class-completion-" + record.id,
+          offeringId: record.id,
+          kind: "completion_certificate" as const,
+          motif: "learning" as const,
+          title: record.title + " · Certificate of completion",
+          detail: "Noncredit certificate",
+          issuer: locate(record.deployment.site).organization,
+          period: first
+            ? new Date(first.date + "T12:00:00Z").toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC",
+              })
+            : "",
+          status: { label: "Confirmed", tone: "success" as const },
+        },
+      ];
+    }),
+  );
 }
 
 /** Evidence-backed totals for the Program Classes hosted at the given sites. */
 export function classEvidence(state: PilotState, siteIds: ReadonlySet<string>) {
-  const classes = state.programPlans.filter(
-    (plan) => plan.classRecord?.published && siteIds.has(plan.classRecord.deployment.site ?? "center"),
+  const classes = state.programPlans.flatMap((plan) =>
+    plan.classRecords.filter((record) => record.published && siteIds.has(record.deployment.site ?? "center")),
   );
   let enrolled = 0;
   let attendanceRecords = 0;
   let attended = 0;
   let completions = 0;
-  for (const plan of classes) {
-    const roster = classRoster(state, plan.id);
-    const instruction = instructionFor(state, plan.id);
+  for (const record of classes) {
+    const roster = classRoster(state, record.id);
+    const instruction = instructionFor(state, record.id);
     enrolled += roster.length;
     for (const rows of Object.values(instruction.attendance)) {
       for (const learner of roster) {

@@ -388,6 +388,7 @@ export function programOfferings(
   sources: readonly ProgramCourseSource[],
   locate: (siteId?: string) => { site: string; organization: string; timezone: string },
   instructorName?: (facultyId: string) => string,
+  staffInvitations?: readonly { id: string; role: string; site: string; status: string }[],
 ): readonly DemoOffering[] {
   const profiles = {
     workshop: "community-workshop",
@@ -396,39 +397,54 @@ export function programOfferings(
     youth: "youth-enrichment",
     academic: "academic",
   } as const;
-  return plans.flatMap((planned) => {
-    const record = planned.classRecord;
-    const course = sources.find((item) => item.id === record?.courseId);
-    const version = course?.curriculum.versions.find((item) => item.id === record?.classCurriculumVersion);
-    if (!record?.published || !record.schedule || !version?.items.length) return [];
-    const used = new Set<string>();
-    const entries = version.items.map((item, index) => {
-      let title = item.title;
-      while (!demoLessonId(title) || used.has(demoLessonId(title))) title += " " + (index + 1);
-      used.add(demoLessonId(title));
-      return { title, body: item.body };
-    });
-    return [
-      {
-        id: planned.id,
-        title: planned.title,
-        organization: locate(record.deployment.site).organization,
-        site: locate(record.deployment.site).site,
-        timezone: locate(record.deployment.site).timezone,
-        ...(instructorName ? { leadInstructor: instructorName(record.deployment.facultyId) } : {}),
-        delivery: planned.delivery,
-        capacity: record.deployment.capacity,
-        admission: "direct",
-        description: planned.description,
-        lessons: entries.map((item) => item.title),
-        lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
-        curriculumVersion: version.id,
-        experienceProfile: profiles[planned.profile],
-        schedule: record.schedule,
-        registrationOpen: record.registrationOpen,
-      },
-    ];
-  });
+  return plans.flatMap((planned) =>
+    planned.classRecords.flatMap((record) => {
+      const course = sources.find((item) => item.id === record.courseId);
+      const version = course?.curriculum.versions.find((item) => item.id === record.classCurriculumVersion);
+      const schedule = record.schedules[0];
+      if (!record.published || !schedule || !version?.items.length) return [];
+      const location = locate(record.deployment.site);
+      const siteId = record.deployment.site ?? "center";
+      const facultyActive =
+        planned.organizationId === "community" && record.deployment.facultyId === "teacher"
+          ? true
+          : !staffInvitations ||
+            staffInvitations.some(
+              (item) =>
+                item.id === record.deployment.facultyId &&
+                item.site === siteId &&
+                item.role === "Instructor" &&
+                item.status === "active",
+            );
+      const used = new Set<string>();
+      const entries = version.items.map((item, index) => {
+        let title = item.title;
+        while (!demoLessonId(title) || used.has(demoLessonId(title))) title += " " + (index + 1);
+        used.add(demoLessonId(title));
+        return { title, body: item.body };
+      });
+      return [
+        {
+          id: record.id,
+          title: record.title,
+          organization: location.organization,
+          site: location.site,
+          timezone: location.timezone,
+          ...(instructorName ? { leadInstructor: instructorName(record.deployment.facultyId) } : {}),
+          delivery: planned.delivery,
+          capacity: record.deployment.capacity,
+          admission: "direct" as const,
+          description: planned.description,
+          lessons: entries.map((item) => item.title),
+          lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
+          curriculumVersion: version.id,
+          experienceProfile: profiles[planned.profile],
+          schedule,
+          registrationOpen: record.registrationOpen && facultyActive,
+        },
+      ];
+    }),
+  );
 }
 
 export function ecosystemOfferings(
