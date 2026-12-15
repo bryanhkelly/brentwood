@@ -197,7 +197,7 @@ export function ownsInstitutionClassRoute(
 }
 
 /** Preserve the existing Class resolution order: pilot, distributed, independent educator, registration. */
-export function renderInstitutionClassRoute({
+export function InstitutionClassRoute({
   route,
   state,
   update,
@@ -269,5 +269,5 @@ export function renderInstitutionClassRoute({
       />
     );
   }
-  return undefined;
+  return null;
 }
