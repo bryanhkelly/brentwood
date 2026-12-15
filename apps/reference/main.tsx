@@ -1,3 +1,4 @@
+import { referenceStorage } from "./reference-storage";
 import { communityZoneName } from "./community-schedule";
 import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
 import { publicCommunitySearch, publicFacultyHref, publicOfferingRelationships } from "./public-community";
@@ -335,7 +336,7 @@ function learnerMomentum({
 
 function readState() {
   try {
-    return restoreState(localStorage.getItem(storageKey));
+    return restoreState(referenceStorage.local.getItem(storageKey));
   } catch {
     return initialState();
   }
@@ -764,7 +765,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [persona, setPersona] = useState<Persona>(() => {
     try {
       return (
-        routePersona(resolveRoute(currentPath())) ?? readPersona(sessionStorage.getItem("brentwood-reference:persona"))
+        routePersona(resolveRoute(currentPath())) ?? readPersona(referenceStorage.session.getItem("brentwood-reference:persona"))
       );
     } catch {
       return "dashboard";
@@ -774,7 +775,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   /** Test-persona selection of a specific staff member in the instructor workspace; not an authorization grant. */
   const [actingStaff, setActingStaff] = useState<string | null>(() => {
     try {
-      return sessionStorage.getItem("brentwood-reference:acting-staff");
+      return referenceStorage.session.getItem("brentwood-reference:acting-staff");
     } catch {
       return null;
     }
@@ -782,7 +783,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   /** A created learner signed in to the adult learner workspace; their own data is shown. */
   const [actingLearner, setActingLearner] = useState<string | null>(() => {
     try {
-      return sessionStorage.getItem("brentwood-reference:acting-learner");
+      return referenceStorage.session.getItem("brentwood-reference:acting-learner");
     } catch {
       return null;
     }
@@ -876,7 +877,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       : reconcileNotificationEvents(state, reconciled, accountPreferences, new Date().toISOString());
     setState(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      referenceStorage.local.setItem(storageKey, JSON.stringify(next));
       setStorageFailed(false);
     } catch {
       setStorageFailed(true);
@@ -893,23 +894,23 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   useEffect(() => {
     try {
-      sessionStorage.setItem("brentwood-reference:persona", persona);
+      referenceStorage.session.setItem("brentwood-reference:persona", persona);
     } catch {
       // Persona continuity remains available in memory.
     }
   }, [persona]);
   useEffect(() => {
     try {
-      if (actingLearner) sessionStorage.setItem("brentwood-reference:acting-learner", actingLearner);
-      else sessionStorage.removeItem("brentwood-reference:acting-learner");
+      if (actingLearner) referenceStorage.session.setItem("brentwood-reference:acting-learner", actingLearner);
+      else referenceStorage.session.removeItem("brentwood-reference:acting-learner");
     } catch {
       // Acting identity remains available in memory.
     }
   }, [actingLearner]);
   useEffect(() => {
     try {
-      if (actingStaff) sessionStorage.setItem("brentwood-reference:acting-staff", actingStaff);
-      else sessionStorage.removeItem("brentwood-reference:acting-staff");
+      if (actingStaff) referenceStorage.session.setItem("brentwood-reference:acting-staff", actingStaff);
+      else referenceStorage.session.removeItem("brentwood-reference:acting-staff");
     } catch {
       // Acting identity remains available in memory.
     }
@@ -1006,7 +1007,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const next = { ...accountPreferences, [dataKey]: values };
     setAccountPreferences(next);
     try {
-      localStorage.setItem(accountStorageKey, JSON.stringify(next));
+      referenceStorage.local.setItem(accountStorageKey, JSON.stringify(next));
       setAccountStorageFailed(false);
     } catch {
       setAccountStorageFailed(true);
@@ -1344,7 +1345,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     const timer = window.setTimeout(() => {
       setAccountPreferences(next);
       try {
-        localStorage.setItem(accountStorageKey, JSON.stringify(next));
+        referenceStorage.local.setItem(accountStorageKey, JSON.stringify(next));
         setAccountStorageFailed(false);
       } catch {
         setAccountStorageFailed(true);
@@ -4471,7 +4472,7 @@ type AccessView = "sign-in" | "registration" | "verification";
 function ReferenceGate() {
   const [signedIn, setSignedIn] = useState(() => {
     try {
-      return sessionStorage.getItem(sessionKey) === "active";
+      return referenceStorage.session.getItem(sessionKey) === "active";
     } catch {
       return false;
     }
@@ -4537,22 +4538,22 @@ function ReferenceGate() {
       });
       learnerId = accounts.at(-1)?.email === normalizedEmail ? accounts.at(-1)!.id : null;
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ ...current, learnerAccounts: accounts }));
+        referenceStorage.local.setItem(storageKey, JSON.stringify({ ...current, learnerAccounts: accounts }));
       } catch {
         // The fictional account remains available for this session.
       }
     }
     const nextIdentity = learnerId ? "adult" : (identity ?? "dashboard");
     try {
-      if (learnerId) sessionStorage.setItem("brentwood-reference:acting-learner", learnerId);
-      else sessionStorage.removeItem("brentwood-reference:acting-learner");
+      if (learnerId) referenceStorage.session.setItem("brentwood-reference:acting-learner", learnerId);
+      else referenceStorage.session.removeItem("brentwood-reference:acting-learner");
     } catch {
       // The acting learner applies for this session in memory.
     }
     const intended = currentPath();
     try {
-      sessionStorage.setItem(sessionKey, "active");
-      sessionStorage.setItem("brentwood-reference:persona", nextIdentity);
+      referenceStorage.session.setItem(sessionKey, "active");
+      referenceStorage.session.setItem("brentwood-reference:persona", nextIdentity);
     } catch {
       // The fictional session works until refresh.
     }
@@ -4616,8 +4617,8 @@ function ReferenceGate() {
   }
   function signOut() {
     try {
-      sessionStorage.removeItem(sessionKey);
-      sessionStorage.removeItem("brentwood-reference:persona");
+      referenceStorage.session.removeItem(sessionKey);
+      referenceStorage.session.removeItem("brentwood-reference:persona");
     } catch {
       // In-memory session still ends.
     }

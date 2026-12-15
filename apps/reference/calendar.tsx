@@ -1,3 +1,4 @@
+import { referenceStorage } from "./reference-storage";
 import { workspaceName } from "./learner-account-state";
 import { useEffect, useState } from "react";
 import {
@@ -561,7 +562,7 @@ export function ReferenceCalendar({
   const [discoveryMode, setDiscoveryMode] = useState<"schedule" | "recommended" | "all">("schedule");
   const [preferences] = useState(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem(preferenceKey) ?? "{}");
+      const raw = JSON.parse(referenceStorage.local.getItem(preferenceKey) ?? "{}");
       const view: CalendarPageProps["view"] = ["month", "week", "day", "agenda"].includes(raw.view)
         ? raw.view
         : defaultView();
@@ -579,7 +580,7 @@ export function ReferenceCalendar({
   const [activeSources, setActiveSources] = useState<Source[]>(preferences.active);
   useEffect(() => {
     try {
-      localStorage.setItem(preferenceKey, JSON.stringify({ view, sources: activeSources, query }));
+      referenceStorage.local.setItem(preferenceKey, JSON.stringify({ view, sources: activeSources, query }));
     } catch {
       // The calendar remains usable if storage is unavailable.
     }

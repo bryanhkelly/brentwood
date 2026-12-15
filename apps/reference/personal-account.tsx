@@ -1,3 +1,4 @@
+import { referenceStorage } from "./reference-storage";
 import { useEffect, useRef, useState } from "react";
 import {
   AccountAppearancePreview,
@@ -61,7 +62,7 @@ export const accountStorageKey = "brentwood-reference:account:v1";
 
 export function readAccountPreferences(): AccountPreferences {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(accountStorageKey) ?? "{}");
+    const raw: unknown = JSON.parse(referenceStorage.local.getItem(accountStorageKey) ?? "{}");
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
     // Preferences belong to a persona workspace, a created learner or a created staff member; others are ignored.
     const preferences: AccountPreferences = {};

@@ -1,3 +1,4 @@
+import { referenceStorage } from "./reference-storage";
 import { useState } from "react";
 import {
   GuidedExperience,
@@ -151,8 +152,8 @@ function guideLibrary(persona: Persona, pilot: PilotState): GuideDefinition[] {
 
 function readState(key: string, preferenceKey: string, announcementKey: string, steps: number): GuidedExperienceState {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
-    const preferences: unknown = JSON.parse(localStorage.getItem(preferenceKey) ?? "null");
+    const value: unknown = JSON.parse(referenceStorage.local.getItem(key) ?? "null");
+    const preferences: unknown = JSON.parse(referenceStorage.local.getItem(preferenceKey) ?? "null");
     const data = (value && typeof value === "object" ? value : {}) as Partial<GuidedExperienceState>;
     const settings = (
       preferences && typeof preferences === "object" ? preferences : {}
@@ -166,7 +167,7 @@ function readState(key: string, preferenceKey: string, announcementKey: string, 
           : 0,
       completed: data.completed === true,
       dismissed: data.dismissed === true,
-      announcementRead: localStorage.getItem(announcementKey) === "read",
+      announcementRead: referenceStorage.local.getItem(announcementKey) === "read",
     };
   } catch {
     return { ...initialGuidedExperienceState };
@@ -177,13 +178,13 @@ function readState(key: string, preferenceKey: string, announcementKey: string, 
 export function resetReferenceGuidance() {
   sessionFallback = null;
   try {
-    sessionStorage.removeItem(prefix + "session");
+    referenceStorage.session.removeItem(prefix + "session");
   } catch {
     // The in-memory suggestion is reset independently.
   }
   try {
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(prefix)) localStorage.removeItem(key);
+    for (const key of referenceStorage.local.keys()) {
+      if (key.startsWith(prefix)) referenceStorage.local.removeItem(key);
     }
   } catch {
     // The reference remains usable when browser storage is unavailable.
@@ -202,8 +203,8 @@ function claimSuggestion(
   const requested = persona + ":" + candidate;
   let claimed = sessionFallback;
   try {
-    claimed = sessionStorage.getItem(prefix + "session") ?? claimed;
-    if (!claimed) sessionStorage.setItem(prefix + "session", requested);
+    claimed = referenceStorage.session.getItem(prefix + "session") ?? claimed;
+    if (!claimed) referenceStorage.session.setItem(prefix + "session", requested);
   } catch {
     // A single in-memory suggestion remains available.
   }
@@ -272,15 +273,15 @@ export function ReferenceGuidance({
       onChange={(next) => {
         setState(next);
         try {
-          localStorage.setItem(
+          referenceStorage.local.setItem(
             preferenceKey,
             JSON.stringify({ showTours: next.showTours, showAnnouncements: next.showAnnouncements }),
           );
-          localStorage.setItem(
+          referenceStorage.local.setItem(
             key,
             JSON.stringify({ step: next.step, completed: next.completed, dismissed: next.dismissed }),
           );
-          if (next.announcementRead) localStorage.setItem(announcementKey, "read");
+          if (next.announcementRead) referenceStorage.local.setItem(announcementKey, "read");
         } catch {
           // Preferences still apply during this session.
         }
