@@ -253,9 +253,7 @@ export function renderPersonalLearning({
                     <Stack key={change.offeringId + ":" + index}>
                       <Typography as="p">{left?.title ?? change.offeringId}</Typography>
                       <Typography as="p">
-                        {change.kind === "withdrawn"
-                          ? "Withdrawn"
-                          : "Transferred to " + (to?.title ?? "another class")}{" "}
+                        {change.kind === "withdrawn" ? "Withdrawn" : "Transferred to " + (to?.title ?? "another class")}{" "}
                         · {change.completed.length} of {left?.lessons.length ?? change.completed.length} activities
                         completed before the change
                       </Typography>
