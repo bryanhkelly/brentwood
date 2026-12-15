@@ -136,7 +136,7 @@ import {
 } from "../../src/reference/fixtures/example-record-images";
 import { instructorFor, progress, siteLabel, type PilotState } from "./state";
 import { resetReferenceSimulation } from "./reference-reset";
-import { seededStaffForPersona } from "./seeded-staff";
+import { seededPilotStaffHiddenFromSwitcher, seededStaffForPersona } from "./seeded-staff";
 
 function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [path, setPath] = useState(currentPath);
@@ -1292,11 +1292,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "shcuExecutive", label: "Bishop Macklin", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },
-              ...workspaceStaff.map((item) => ({
-                id: "staff:" + item.id,
-                label: item.name,
-                detail: item.role + " · " + siteLabel(state, item.site),
-              })),
+              ...workspaceStaff
+                .filter((item) => !seededPilotStaffHiddenFromSwitcher.has(item.id))
+                .map((item) => ({
+                  id: "staff:" + item.id,
+                  label: item.name,
+                  detail: item.role + " · " + siteLabel(state, item.site),
+                })),
               ...state.learnerAccounts.map((row) => ({ id: "learner:" + row.id, label: row.name, detail: "Learner" })),
             ]}
             onChange={(id) => {
@@ -1344,8 +1346,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 });
                 return;
               }
-              const seededStaff = seededStaffForPersona(id) ?? null;
-              setActingStaff(seededStaff);
               if (
                 id === "dashboard" ||
                 id === "adult" ||
@@ -1365,8 +1365,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   setInstructorMessageOpen(false);
                   setAskExpanded(false);
                   askScroll.current = null;
+                  const pilotGrant =
+                    id === "siteHome" || id === "registrar" || id === "facilitation"
+                      ? (seededStaffForPersona(id) ?? null)
+                      : null;
+                  setActingStaff(pilotGrant);
                   try {
-                    referenceSession.writeStaff(seededStaff ?? null);
+                    referenceSession.writeStaff(pilotGrant);
                   } catch {
                     // Staff continuity remains in memory.
                   }

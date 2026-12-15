@@ -67,3 +67,9 @@ export function mergeSeededStaff(invitations: readonly StaffInvitation[]) {
   const ids = new Set(invitations.map((row) => row.id));
   return [...invitations, ...seededCommunityStaff.filter((row) => !ids.has(row.id))];
 }
+
+/** Seeded grants that already have a matching persona row in the workspace switcher. */
+const switcherPersonaRoles = ["Site leader", "Registrar", "Instructor", "Room facilitator"];
+export const seededPilotStaffHiddenFromSwitcher = new Set(
+  seededCommunityStaff.filter((row) => switcherPersonaRoles.includes(row.role)).map((row) => row.id),
+);
