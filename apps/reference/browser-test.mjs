@@ -5662,7 +5662,7 @@ try {
         await page.goto(origin + "/");
         await page.getByRole("heading", { name: "Suggested demo paths", exact: true }).waitFor();
         await page.getByRole("button", { name: "Start path", exact: true }).nth(4).click();
-        await page.waitForURL(/#\/class/);
+        await page.waitForURL(/#\/learning\/classes\//);
         await page.getByRole("heading", { level: 1 }).first().waitFor();
       },
     },

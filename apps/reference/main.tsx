@@ -236,7 +236,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     (item) => item.id === actingStaff && item.status === "active" && !!staffRoleWorkspaces[item.role],
   );
   const actingWorkspace = actingRecord ? staffRoleWorkspaces[actingRecord.role] : undefined;
-  const activeRole = actingWorkspace ?? routePersona(route) ?? persona;
+  const routeRole = routePersona(route);
+  /** Independent educator routes keep Marcus's workspace even when a staff grant stays in session. */
+  const activeRole =
+    routeRole === "practice" ? "practice" : actingWorkspace ?? routeRole ?? persona;
+  const staffRouteActor = routeRole === "practice" ? undefined : actingRecord;
   const actingInstructor = actingRecord?.role === "Instructor" ? actingRecord.id : null;
   const actingLeader = actingRecord?.role === "Site leader" ? actingRecord : undefined;
   const actingRegistrar = actingRecord?.role === "Registrar" ? actingRecord : undefined;
@@ -249,7 +253,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   );
   const authority = institutionAuthority(state.institutions, state.staffInvitations, {
     persona: activeRole,
-    staffId: actingRecord?.id,
+    staffId: staffRouteActor?.id,
   });
   const learnerRecord =
     activeRole === "adult" && actingLearner && isLearnerRecordId(actingLearner)
@@ -759,7 +763,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const eventRoutes = ["events", "communityEvents", "communityEvent"];
   const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
   const staffRouteAllowed =
-    !actingRecord ||
+    !staffRouteActor ||
     sharedStaffRoutes.includes(route.kind) ||
     learnerRecordRoute ||
     (actingLeader &&
@@ -790,7 +794,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <PageFrame width="dashboard">
         <PageHeader title="Not available" />
         <Notice tone="attention">
-          {actingRecord!.name}&apos;s active role grants do not include this workspace.{" "}
+          {staffRouteActor!.name}&apos;s active role grants do not include this workspace.{" "}
           <Link href={"#" + actingHome}>Open your workspace</Link>
         </Notice>
       </PageFrame>
@@ -1270,16 +1274,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   activeRole === "teaching" && !actingInstructor
                     ? identity.name
                     : accountIdentity("teaching", state, accountPreferences.teaching ?? {}).name,
-                detail: "Classroom instructor",
+                detail: "Seeded instructor persona",
               },
               {
                 id: "practice",
                 label: activeRole === "practice" ? identity.name : state.educatorPublicProfile.displayName,
                 detail: "Independent educator",
               },
-              { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
-              { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
-              { id: "siteHome", label: "Site leader", detail: "Site administration" },
+              { id: "facilitation", label: "Room support", detail: "Seeded facilitator persona" },
+              { id: "registrar", label: "Enrollment desk", detail: "Seeded registrar persona" },
+              { id: "siteHome", label: "Site administration", detail: "Seeded site leader persona" },
               { id: "shcuExecutive", label: "Bishop Macklin", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },

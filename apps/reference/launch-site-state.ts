@@ -14,7 +14,7 @@ export function setLaunchForSite(state: PilotState, siteId: string, launch: Laun
   return { ...state, siteLaunches: { ...state.siteLaunches, [siteId]: launch } };
 }
 
-export function restoreSiteLaunches(raw: unknown, centerLaunch: LaunchSnapshot): Record<string, LaunchSnapshot> {
+export function restoreSiteLaunches(raw: unknown, _centerLaunch: LaunchSnapshot): Record<string, LaunchSnapshot> {
   if (!raw || typeof raw !== "object") return {};
   const entries = Object.entries(raw as Record<string, unknown>).filter(
     ([key, value]) => key !== "center" && key.length <= 80 && value && typeof value === "object",
