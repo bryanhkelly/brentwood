@@ -10,12 +10,14 @@ import {
   PageFrame,
   PageHeader,
   PersonalActivityPage,
+  Select,
   Stack,
   StatusBadge,
   Typography,
 } from "@becomuna/brentwood";
 import { LearningOfferingCard } from "./community-cards";
 import { LearningActions } from "./learning-discovery";
+import { classRoster } from "./class-instruction-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, routes } from "./routes";
 import { demoRegistrationPath, toggleSavedLearning, type DemoOffering } from "./ecosystem-state";
@@ -24,6 +26,7 @@ import {
   leadershipEvidence,
   leadershipRequirements,
   offeringCompletion,
+  offeringCompletionKey,
   pilotCompletionConfirmed,
   updateCompletion,
   type PilotState,
@@ -50,8 +53,11 @@ export function LearningOperations({ state, update, go, kind, leadership = false
   const [prior, selectPrior] = useState<number | undefined>();
   const [actor, setActor] = useState("reference-issuer");
   const [query, setQuery] = useState("");
+  const [completionLearnerChoice, setCompletionLearnerChoice] = useState("");
   if (kind === "completion") {
-    const scoped = offeringId ? offeringCompletion(state, offeringId) : undefined;
+    const roster = offeringId ? classRoster(state, offeringId) : [];
+    const completionLearnerId = completionLearnerChoice || roster[0]?.id || "dashboard";
+    const scoped = offeringId ? offeringCompletion(state, offeringId, completionLearnerId) : undefined;
     if (scoped && !scoped.offering)
       return <NotFoundPage message="Completion offering unavailable." onReturn={() => go(routes.learning.path)} />;
     const required =
@@ -61,7 +67,13 @@ export function LearningOperations({ state, update, go, kind, leadership = false
     const save = (next: typeof current) =>
       update(
         offeringId
-          ? { ...state, offeringCompletions: { ...state.offeringCompletions, [offeringId]: next } }
+          ? {
+              ...state,
+              offeringCompletions: {
+                ...state.offeringCompletions,
+                [offeringCompletionKey(completionLearnerId, offeringId)]: next,
+              },
+            }
           : leadership
             ? { ...state, leadershipCompletion: next }
             : updateCompletion(state, next),
@@ -71,11 +83,12 @@ export function LearningOperations({ state, update, go, kind, leadership = false
       actor === "reference-issuer" ? issueCompletion(current, required, completed, versionId, prior) : current;
     return (
       <CompletionPage
-        learner="Alex Morgan"
+        key={(offeringId ?? (leadership ? "leadership" : "digital")) + ":" + completionLearnerId}
+        learner={roster.find((learner) => learner.id === completionLearnerId)?.name ?? "Alex Morgan"}
         offering={scoped?.offering?.title ?? (leadership ? "National Leadership Initiative" : "AI & Digital Skills")}
         registration={
           offeringId
-            ? Object.hasOwn(state.ecosystem, offeringId)
+            ? roster.some((learner) => learner.id === completionLearnerId)
               ? "Confirmed registration"
               : "Not enrolled"
             : leadership
@@ -105,21 +118,49 @@ export function LearningOperations({ state, update, go, kind, leadership = false
           selectPrior(undefined);
         }}
         credentialControls={
-          <CredentialControls
-            state={current}
-            save={save}
-            versionId={versionId}
-            selectVersion={selectVersion}
-            prior={prior}
-            selectPrior={selectPrior}
-            actor={actor}
-            setActor={setActor}
-          />
+          <>
+            {scoped && (
+              <Field
+                label="Learner"
+                description="Completion decisions and achievements are independent for each person."
+              >
+                <Select
+                  value={completionLearnerId}
+                  onChange={(event) => setCompletionLearnerChoice(event.target.value)}
+                >
+                  {roster.length === 0 && <option value="dashboard">No registered learners</option>}
+                  {roster.map((learner) => (
+                    <option key={learner.id} value={learner.id}>
+                      {learner.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
+            <CredentialControls
+              state={current}
+              save={save}
+              versionId={versionId}
+              selectVersion={selectVersion}
+              prior={prior}
+              selectPrior={selectPrior}
+              actor={actor}
+              setActor={setActor}
+            />
+          </>
         }
         onRequestCorrection={(reason) => save(requestCompletionCorrection(current, reason))}
         onApproveCorrection={() => save(approveCompletionCorrection(current))}
         onApplyCorrection={() => save(applyCompletionCorrection(current, completed))}
-        onOpenWallet={() => go(routes.credentials.path + "?workspace=dashboard")}
+        onOpenWallet={() => {
+          const learnerWorkspace = ["dashboard", "adult", "olderAdult", "teaching"].includes(completionLearnerId);
+          const params = new URLSearchParams(
+            learnerWorkspace
+              ? { workspace: completionLearnerId }
+              : { workspace: "siteHome", learner: completionLearnerId },
+          );
+          go(routes.credentials.path + "?" + params.toString());
+        }}
       />
     );
   }

@@ -31,7 +31,10 @@ function learnerName(state: PilotState, learnerId: string) {
 }
 
 function validPilotLearner(state: PilotState, learnerId: string) {
-  return pilotLearner(state, learnerId) ? null : precondition("This learner is not available for pilot registration.");
+  const account = state.learnerAccounts.find((learner) => learner.id === learnerId);
+  return pilotLearner(state, learnerId) && (!account || account.organizationId === "community")
+    ? null
+    : precondition("This learner is not available for pilot registration.");
 }
 
 function setPilotSeatRequest(state: PilotState, learnerId: string, status: PilotSeatRequest["status"]): PilotState {
@@ -305,7 +308,10 @@ const registerLearner: PilotCommand<RegisterLearnerInput> = {
   validate: (state, { classId, learnerId }) => {
     const found = programClass(state, classId);
     const learner = [...classLearners, ...state.learnerAccounts].find((record) => record.id === learnerId);
+    const account = state.learnerAccounts.find((record) => record.id === learnerId);
     if (!found || !learner) return precondition("This Class or learner is not available.");
+    if (account && account.organizationId !== found.planned.organizationId)
+      return precondition("This learner belongs to a different organization.");
     if (found.planned.admission !== "Direct registration")
       return precondition("This Class uses an admission or guardian journey.");
     if (programRegistrationCount(state, classId) >= found.record.deployment.capacity)

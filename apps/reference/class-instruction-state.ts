@@ -4,10 +4,15 @@ import { credentialProjection, eligibleFaculty, enrolledPeople, type PilotState 
 import { meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { siteLocator } from "./institution-state.ts";
-import { networkDeliveryReady, networkOffering } from "./ecosystem-state.ts";
+import { networkOffering } from "./ecosystem-state.ts";
 import { executeCommand } from "./interaction-contract.ts";
 import { enrollmentOperations } from "./enrollment-operations.ts";
-import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
+import {
+  availableNetworkFacilitators,
+  networkOperationallyReady,
+  programRegistrationCount,
+  referenceOfferings,
+} from "./reference-offerings.ts";
 import { restoreProgramClassSchedule } from "./program-plan-state.ts";
 
 export const attendanceCodes = ["present", "late", "absent", "excused"] as const;
@@ -66,6 +71,18 @@ export function programClass(state: PilotState, classId: string) {
     if (record) return { planned, record };
   }
   return undefined;
+}
+
+export function classOrganizationId(state: PilotState, classId: string) {
+  if (classId === pilotClass.id) return "community";
+  if (classId === distributedClassId) return "local-congregation";
+  return programClass(state, classId)?.planned.organizationId;
+}
+
+/** Created people are operated by their owning organization; seeded public personas may self-register. */
+function learnerInClassOrganization(state: PilotState, classId: string, learnerId: string) {
+  const account = state.learnerAccounts.find((learner) => learner.id === learnerId);
+  return !account || account.organizationId === classOrganizationId(state, classId);
 }
 
 const sessionLabel = (row: { date: string; start: string; end: string }) =>
@@ -194,6 +211,7 @@ export function joinClassWaitlist(state: PilotState, classId: string, learnerId:
     !record?.published ||
     !record.registrationOpen ||
     !isLearner(state, learnerId) ||
+    !learnerInClassOrganization(state, classId, learnerId) ||
     !classFull(state, classId) ||
     classRoster(state, classId).some((learner) => learner.id === learnerId) ||
     waitlist.includes(learnerId)
@@ -261,13 +279,21 @@ export function registerLearnerForClass(
   state: PilotState,
   classId: string,
   learnerId: string,
+  joinWaitlist = false,
 ): { state: PilotState; message: string } {
   if (
     (!programClass(state, classId) && classId !== distributedClassId) ||
     !isLearner(state, learnerId) ||
+    !learnerInClassOrganization(state, classId, learnerId) ||
     learnerId === "dashboard"
   )
     return { state, message: "Choose a learner and a Program Class." };
+  if (joinWaitlist && classFull(state, classId)) {
+    const next = joinClassWaitlist(state, classId, learnerId);
+    return next === state
+      ? { state, message: "The learner is already registered or waiting, or registration is closed." }
+      : { state: next, message: "Joined the waitlist." };
+  }
   const placements = state.personalLearning[learnerId] ?? {};
   const result = executeCommand(
     enrollmentOperations.registerDirect,
@@ -648,8 +674,10 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
     if (distributed) {
       // Session attendance and the 0–5 local assessment per rostered learner, only once the Class is ready.
       // A score needs recorded attendance and every pinned activity completed by that learner.
-      if (!networkDeliveryReady(state.networkDistribution)) continue;
-      const lessons = networkOffering(state.networkDistribution, state.curriculum.versions)?.lessons ?? [];
+      if (!networkOperationallyReady(state)) continue;
+      const lessons =
+        networkOffering(state.networkDistribution, state.curriculum.versions, availableNetworkFacilitators(state))
+          ?.lessons ?? [];
       const completedBy = new Map(distributedEvidenceContext(state).roster.map((row) => [row.id, row.completed]));
       const scores = Object.fromEntries(
         Object.entries(value.scores ?? {}).filter(

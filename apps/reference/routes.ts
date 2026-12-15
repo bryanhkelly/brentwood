@@ -789,11 +789,23 @@ export function resolveRoute(path: string) {
   if (recordPath === routes.messages.path && messageThread && /^(welcome|thread-\d+)$/.test(messageThread))
     return { kind: "messages", threadId: messageThread, ...classContext } as const;
   if (recordPath === routes.assessmentAttempt.path) return { kind: "assessmentAttempt", ...classContext } as const;
-  const selectedRecord = new URLSearchParams(recordQuery).get("record");
-  if (recordPath === routes.credentials.path && new URLSearchParams(recordQuery).get("workspace") === "dashboard") {
+  const recordParams = new URLSearchParams(recordQuery);
+  const selectedRecord = recordParams.get("record");
+  const credentialWorkspace = recordParams.get("workspace");
+  const credentialOwner = recordParams.get("learner");
+  const learnerWorkspace = (["dashboard", "adult", "olderAdult", "teaching"] as const).find(
+    (workspace) => workspace === credentialWorkspace,
+  );
+  const administrativeCredentialWorkspace = (["siteHome", "registrar"] as const).find(
+    (workspace) => workspace === credentialWorkspace,
+  );
+  if (recordPath === routes.credentials.path && (learnerWorkspace || administrativeCredentialWorkspace)) {
     return {
       kind: "credentials",
-      workspace: "dashboard",
+      workspace: learnerWorkspace ?? administrativeCredentialWorkspace!,
+      ...(administrativeCredentialWorkspace && credentialOwner && /^[a-zA-Z0-9_-]{1,180}$/.test(credentialOwner)
+        ? { credentialOwnerId: credentialOwner }
+        : {}),
       ...(selectedRecord && /^[a-zA-Z0-9_-]{1,180}$/.test(selectedRecord) ? { learnerRecordId: selectedRecord } : {}),
     } as const;
   }
@@ -1162,7 +1174,7 @@ export function resolveRoute(path: string) {
   if (path === routes.catalog.path) return { kind: "catalog", setup: false } as const;
   if (path === routes.completion.path) return { kind: "completion" } as const;
   if (path === "/completion/demo-leadership") return { kind: "completion", leadership: true } as const;
-  const offeringCompletion = /^\/completion\/(demo-ministry|network-local)$/.exec(path);
+  const offeringCompletion = /^\/completion\/([a-z][a-z0-9-]*)$/.exec(path);
   if (offeringCompletion) return { kind: "completion", offeringId: offeringCompletion[1]! } as const;
   if (path === routes.activity.path) return { kind: "activity" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;

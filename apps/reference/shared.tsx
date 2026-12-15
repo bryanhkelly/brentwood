@@ -76,7 +76,7 @@ import {
   hideDiscussionPost,
   type ReferenceThread,
 } from "./message-state";
-import { pilotMessageActor, visibleCredentialRecords } from "./record-access";
+import { credentialLearnerName, pilotMessageActor, visibleCredentialRecords } from "./record-access";
 import { institutionAttribution, siteAttribution } from "./profile-brand";
 
 export type SharedKind =
@@ -222,6 +222,7 @@ export function SharedExperience({
   assignmentId,
   assignmentLearnerId,
   learnerRecordId,
+  credentialOwnerId,
   threadId,
   fromLesson,
   notificationValues = {},
@@ -248,6 +249,7 @@ export function SharedExperience({
   assignmentId?: string;
   assignmentLearnerId?: string;
   learnerRecordId?: string;
+  credentialOwnerId?: string;
   threadId?: string;
   fromLesson?: string;
   notificationValues?: Record<string, string>;
@@ -286,8 +288,20 @@ export function SharedExperience({
     body: drafts.values[composeKey]?.body ?? "",
   };
 
+  const administeredCredentialOwner =
+    kind === "credentials" && credentialOwnerId && ["siteHome", "registrar"].includes(persona)
+      ? credentialOwnerId
+      : undefined;
   if (kind === "credentials" && learnerRecordId) {
-    return <CredentialProfile state={state} persona={workspace} id={learnerRecordId} go={go} />;
+    return (
+      <CredentialProfile
+        state={state}
+        persona={workspace}
+        id={learnerRecordId}
+        credentialOwnerId={administeredCredentialOwner}
+        go={go}
+      />
+    );
   }
   if (learnerRecordId && (kind === "grades" || kind === "records" || kind === "reportCards")) {
     const family = persona === "family";
@@ -644,7 +658,7 @@ export function SharedExperience({
           kind === "credentials"
             ? {
                 kind: "ready",
-                rows: visibleCredentialRecords(state, workspace).map((row) => ({
+                rows: visibleCredentialRecords(state, workspace, administeredCredentialOwner).map((row) => ({
                   ...row,
                   issuerImageSrc: row.issuer ? institutionAttribution(row.issuer).imageSrc : undefined,
                 })),
@@ -659,11 +673,24 @@ export function SharedExperience({
         }
         recordHref={(id) =>
           kind === "records" || kind === "reportCards" || kind === "credentials"
-            ? "#" + learnerRecordPath(kind, id, persona === "family")
+            ? "#" +
+              learnerRecordPath(kind, id, persona === "family") +
+              (administeredCredentialOwner
+                ? "&" + new URLSearchParams({ workspace: persona, learner: administeredCredentialOwner }).toString()
+                : "")
             : undefined
         }
         navigation={
-          <Link href={"#" + (persona === "family" ? routes.family.path : routes.learning.path)}>Back to overview</Link>
+          administeredCredentialOwner ? (
+            <Notice tone="info">
+              Administrator view · {credentialLearnerName(state, administeredCredentialOwner)}. Only this learner’s
+              issued credentials are shown; the active workspace has not changed.
+            </Notice>
+          ) : (
+            <Link href={"#" + (persona === "family" ? routes.family.path : routes.learning.path)}>
+              Back to overview
+            </Link>
+          )
         }
       />
     );

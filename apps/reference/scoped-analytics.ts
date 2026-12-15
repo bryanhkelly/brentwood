@@ -1,8 +1,8 @@
 import { distributedEvidence } from "./class-instruction-state.ts";
 import { shcuParticipation } from "./organization-reporting.ts";
 import { familyStudentEvidence } from "./family-state.ts";
-import { demoOfferings, networkDeliveryReady, personalLearningOfferings } from "./ecosystem-state.ts";
-import { referenceOfferings } from "./reference-offerings.ts";
+import { demoOfferings, personalLearningOfferings } from "./ecosystem-state.ts";
+import { networkOperationallyReady, referenceOfferings } from "./reference-offerings.ts";
 import type { Persona } from "./persona.ts";
 import { nextRoom, presenceChoices, roomLearners } from "./room-supervision.ts";
 import { routes } from "./routes.ts";
@@ -60,7 +60,7 @@ export function scopedBreakdown(
         {
           id: "network-local-ready",
           label: "Operational classes",
-          values: { value: local ? Number(networkDeliveryReady(state.networkDistribution)) : null },
+          values: { value: local ? Number(networkOperationallyReady(state)) : null },
           path: "/deployments/network-local",
         },
         {

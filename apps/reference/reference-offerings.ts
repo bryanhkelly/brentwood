@@ -1,6 +1,30 @@
-import { ecosystemOfferings, personalLearningOfferings, programOfferings } from "./ecosystem-state.ts";
+import {
+  ecosystemOfferings,
+  networkDeliveryReady,
+  personalLearningOfferings,
+  programOfferings,
+} from "./ecosystem-state.ts";
 import { facultyName, siteProjection, type PilotState } from "./state.ts";
 import { siteLocator } from "./institution-state.ts";
+import { activeFacilitators } from "./staff-state.ts";
+
+export function availableNetworkFacilitators(
+  state: Pick<PilotState, "staffInvitations" | "institutions">,
+): readonly { id: string; name: string }[] {
+  return [
+    { id: "jordan", name: "Jordan Williams" },
+    ...activeFacilitators(state.staffInvitations, state.institutions.sites, "local-congregation").map((person) => ({
+      id: person.id,
+      name: person.name,
+    })),
+  ];
+}
+
+export function networkOperationallyReady(
+  state: Pick<PilotState, "networkDistribution" | "staffInvitations" | "institutions">,
+) {
+  return networkDeliveryReady(state.networkDistribution, availableNetworkFacilitators(state));
+}
 
 /** Shared read projection for fixed, national and explicitly published Program Classes. */
 export function referenceOfferings(state: PilotState) {
@@ -15,7 +39,12 @@ export function referenceOfferings(state: PilotState) {
     registrationOpen:
       offering.registrationOpen && programRegistrationCount(state, offering.id) < (offering.capacity ?? Infinity),
   }));
-  return ecosystemOfferings(state.networkDistribution, state.curriculum.versions, programs);
+  return ecosystemOfferings(
+    state.networkDistribution,
+    state.curriculum.versions,
+    programs,
+    availableNetworkFacilitators(state),
+  );
 }
 
 /** Direct-admission Classes available to the independent adult and teacher learning workspaces. */

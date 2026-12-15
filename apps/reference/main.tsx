@@ -3474,6 +3474,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
         assignmentLearnerId={route.kind === "assignments" && "learnerId" in route ? route.learnerId : undefined}
         learnerRecordId={"learnerRecordId" in route ? route.learnerRecordId : undefined}
+        credentialOwnerId={"credentialOwnerId" in route ? route.credentialOwnerId : undefined}
         threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
         fromLesson={"fromLesson" in route ? route.fromLesson : undefined}
         storageFailed={storageFailed}
@@ -4386,7 +4387,9 @@ function ReferenceGate() {
   const emailValid = /^[^@\s]+@example\.test$/.test(normalizedEmail);
   const identity = personas.find((item) => demoEmail(item) === normalizedEmail);
   /** A learner record created in the application that this email belongs to, if any. */
-  const learnerSignIn = readState().learnerAccounts.find((row) => row.email === normalizedEmail);
+  const learnerSignIn = normalizedEmail
+    ? readState().learnerAccounts.find((row) => row.email === normalizedEmail)
+    : undefined;
   function clearOutcome() {
     setInvalid(false);
     setFeedback(null);

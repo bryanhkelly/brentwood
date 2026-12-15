@@ -93,16 +93,16 @@ This slice does not generalize the seeded pilot's per-person attendance, assessm
 
 ### Implemented and corrected
 
-- Organization People directories now create organization-owned learners through a shared **Add learner** workflow. Email is optional for assisted and non-digital participation; no account, invitation or invented contact address is created. Restoration validates identifiers, organization ownership and record shape.
-- Program administration registers any eligible learner in the owning organization into a selected Class. The operation validates organization ownership, publication, registration readiness, admission, capacity and replay safety. Seeded ecosystem learners and UI-created learners use the same placement, roster, attendance, completion, credential and persistence operations.
-- Discovery derives availability from current placements and closes registration at capacity. Program administration distinguishes **Published · Class full** from an operator-closed Class; existing placements and instruction continue. Public registration for created Classes uses the same capacity-checked operation.
+- Organization People directories now create learner records through a shared **Add learner** workflow. Email is optional for assisted and non-digital participation; no account, invitation or invented contact address is created. Restoration validates identifiers and record shape. Organization ownership was not yet persisted in this slice and is corrected in Slice 7.
+- Program administration registers eligible learners into a selected Class. The operation validates publication, registration readiness, admission, capacity and replay safety. Seeded ecosystem learners and UI-created learners use the same placement, roster, attendance, completion, credential and persistence operations. Cross-organization learner isolation remained open in this slice.
+- Discovery derives availability from current placements and closes new confirmed registration at capacity. Program administration distinguishes **Published · Class full** from an operator-closed Class; existing placements and instruction continue. Full Classes offer assisted **Join waitlist** and public waitlist participation while operator-controlled registration remains open. Public registration for created Classes uses the same capacity-checked operation.
 - SDK reconciliation records a genuine contract gap: no canonical operation creates an organization-scoped learner independently of staff invitation or enrollment, while `enrollInClass` requires an existing learner. The new contracts remain in the browser-local simulation layer and do not add an API client or service.
 
 ### Actual browser proof
 
 The `blank-slate-institution` journey now adds Rosa Delgado without an email address and Sam Rivera with an email address through Cedar's People directory. Both persist after reload and Harbor staff remain absent. Staff register both into Cedar practical arts, whose capacity is `3 / 3` after Danielle's existing public registration. Registration then disables in administration; public discovery explains that the Class is full and offers Evelyn Brooks a waitlist instead of registration.
 
-Amina Okafor teaches her own Cedar Class, records Rosa present and Sam absent, and can confirm only Rosa's completion. The outcome survives reload. Cedar site reporting derives one published Class, three enrolled learners, `1 of 2 recorded attended`, and one completion from those operations. Harbor's independent capacities and subsequent multi-cohort lifecycle remain unchanged.
+Amina Okafor teaches her own Cedar Class, records Rosa present and Sam absent, and can confirm only Rosa's completion. The outcome survives reload. Cedar site reporting derives one published Class, three enrolled learners, `1 of 2 recorded attended`, and one completion from those operations. Harbor's independent capacities and subsequent multi-cohort lifecycle remain unchanged. The original full-Class evidence in this slice concerned public registration; current assisted administration also offers **Join waitlist** at capacity.
 
 Desktop and mobile evidence was inspected at `artifacts/reference-application/blank-slate-learners-desktop.png` and `blank-slate-learners-mobile.png`. Both use the canonical People composition without consumer styling overrides or horizontal overflow.
 
@@ -161,3 +161,35 @@ The final integration incorporates upstream per-Class attendance records and cen
 - Regenerated desktop and mobile roster captures were reinspected after integration; both show all six independent placements and preserve the canonical responsive composition.
 
 Per-learner pilot completion/recognition, distributed-Class singleton evidence, generalized offering completion and scoped-permission defects remain open. Independent acceptance and production authorization are not claimed.
+
+## Slice 6: distributed-Class rosters and learner-scoped outcomes
+
+### Implemented and corrected
+
+- Distributed community Classes now select and reassign any eligible active facilitator instead of depending on one fixture identity. Registration, roster, attendance and assessment use the shared Class roster and independent per-learner instruction records.
+- Offering completion and credential projection are scoped by learner and offering. Legacy unscoped distributed completion migrates only to its established Alex Morgan demonstration identity; current operations no longer write or consume a singleton completion value.
+- Administrator credential wallets and details follow the selected learner, including recipient identity, return navigation and related-credential links. Blank-email assisted learners work through shared creation, validation, restoration and credential readback without being treated as digital sign-in identities.
+- Full Program Classes offer assisted **Join waitlist** through the existing ordered waitlist operation. The shared dialog still permits creating a new learner when every existing learner is registered.
+- Regression coverage verifies active-facilitator reassignment, separate learner attendance and assessment, learner/offering-scoped completion, legacy migration, blank-email handling, waitlist admission and administrator credential isolation.
+
+### Actual browser proof
+
+The distributed-Class journey records Alex Morgan present with a 4/5 assessment while Sam Rivera remains absent and unassessed. Alex receives reviewed completion and a credential; Sam remains incomplete with an empty administrator-scoped wallet after reload. National, regional and local evidence reconciles to two registrations, one attended record, one assessed learner, four assessment points and one reviewed completion.
+
+The selected six-journey browser run also exercised cross-workspace learner access, blank-slate institutions, administration routes, connected community education, fresh records and exceptional states. Desktop and mobile captures were inspected for the distributed Class ready state, roster, national evidence and blank-slate learner directory:
+
+- `artifacts/reference-application/distributed-class-ready.png` and `distributed-class-ready-mobile.png`
+- `artifacts/reference-application/distributed-class-roster.png` and `distributed-class-roster-mobile.png`
+- `artifacts/reference-application/distributed-class-national-evidence.png` and `distributed-class-national-evidence-mobile.png`
+- `artifacts/reference-application/blank-slate-learners-desktop.png` and `blank-slate-learners-mobile.png`
+
+These captures preserve the canonical responsive compositions without consumer styling overrides or observed page-level horizontal overflow. They are rendered evidence, not a complete accessibility or independent-acceptance claim.
+
+### Verification for this slice
+
+- `npm run reference:test`: 239/239 passed.
+- `npm run reference:build`: passed, 2,459 modules transformed. The existing bundle-size warning remains within the authorized performance deferral.
+- `npm run reference:design`: 0 direct violations; 0 inherited fixture findings.
+- `BRENTWOOD_REFERENCE_JOURNEYS=cross-workspace-learner-journey,blank-slate-institution,administration-routes,community-education-connected-operations,community-education-fresh-records,community-education-exceptional-states npm run reference:browser`: all six selected journeys passed against the production build.
+
+Learner organization ownership, facilitator-deactivation readiness, remaining fixed hierarchy/site/capacity assumptions, scoped permissions, hardcoded metrics, complete regression and exact-revision independent acceptance remain open. No production authorization or live Becomuna service integration is claimed.

@@ -272,7 +272,7 @@ export type NetworkDistribution = {
   localVersion: number | null;
   classVersion: number | null;
   siteReady: boolean;
-  facilitatorId: "jordan" | null;
+  facilitatorId: string | null;
   registrationOpen: boolean;
 };
 
@@ -296,7 +296,11 @@ export const initialNetworkDistribution: NetworkDistribution = {
   registrationOpen: false,
 };
 
-export function restoreNetworkDistribution(raw: unknown, versions: readonly number[]): NetworkDistribution {
+export function restoreNetworkDistribution(
+  raw: unknown,
+  versions: readonly number[],
+  facilitatorIds: readonly string[] = ["jordan"],
+): NetworkDistribution {
   if (!raw || typeof raw !== "object") return initialNetworkDistribution;
   const value = raw as Partial<NetworkDistribution>;
   const valid = (id: unknown): id is number => typeof id === "number" && versions.includes(id);
@@ -310,24 +314,36 @@ export function restoreNetworkDistribution(raw: unknown, versions: readonly numb
       ? value.classVersion
       : null;
   const siteReady = classVersion !== null && value.siteReady === true;
-  const facilitatorId = classVersion !== null && value.facilitatorId === "jordan" ? "jordan" : null;
+  const facilitatorId =
+    classVersion !== null && typeof value.facilitatorId === "string" && facilitatorIds.includes(value.facilitatorId)
+      ? value.facilitatorId
+      : null;
   return {
     regionalVersion,
     localVersion,
     classVersion,
     siteReady,
     facilitatorId,
-    registrationOpen: siteReady && facilitatorId === "jordan" && value.registrationOpen === true,
+    registrationOpen: siteReady && facilitatorId !== null && value.registrationOpen === true,
   };
 }
 
-export function networkDeliveryReady(distribution: NetworkDistribution) {
-  return distribution.classVersion !== null && distribution.siteReady && distribution.facilitatorId === "jordan";
+export function networkDeliveryReady(
+  distribution: NetworkDistribution,
+  facilitators?: readonly { id: string }[],
+) {
+  return (
+    distribution.classVersion !== null &&
+    distribution.siteReady &&
+    distribution.facilitatorId !== null &&
+    (!facilitators || facilitators.some((person) => person.id === distribution.facilitatorId))
+  );
 }
 
 export function networkOffering(
   distribution: NetworkDistribution,
   versions: readonly { id: number; items: readonly { id: string; title: string; body: string }[] }[],
+  facilitators?: readonly { id: string }[],
 ): DemoOffering | undefined {
   const version = versions.find((item) => item.id === distribution.classVersion);
   if (!version?.items.length) return undefined;
@@ -351,7 +367,7 @@ export function networkOffering(
     lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
     curriculumVersion: version.id,
     national: true,
-    registrationOpen: networkDeliveryReady(distribution) && distribution.registrationOpen,
+    registrationOpen: networkDeliveryReady(distribution, facilitators) && distribution.registrationOpen,
   };
 }
 
@@ -452,8 +468,9 @@ export function ecosystemOfferings(
   distribution: NetworkDistribution,
   versions: Parameters<typeof networkOffering>[1],
   programs: readonly DemoOffering[] = [],
+  facilitators?: readonly { id: string }[],
 ): readonly DemoOffering[] {
-  const local = networkOffering(distribution, versions);
+  const local = networkOffering(distribution, versions, facilitators);
   return [...demoOfferings, ...programs, ...(local ? [local] : [])];
 }
 

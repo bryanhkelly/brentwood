@@ -66,7 +66,7 @@ import {
   siteTabPath,
   siteTabs,
 } from "./routes";
-import { demoOfferings, demoOrganizations, networkDeliveryReady, type NetworkAttendance } from "./ecosystem-state";
+import { demoOfferings, demoOrganizations, type NetworkAttendance } from "./ecosystem-state";
 import { distributedClassOperations as networkOps } from "./distributed-class-operations";
 import { programClassOperations as programOps } from "./program-class-operations";
 import { enrollmentOperations as enrollmentOps } from "./enrollment-operations";
@@ -80,7 +80,11 @@ import {
   type CommandResult,
 } from "./interaction-contract";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
-import { programRegistrationCount } from "./reference-offerings";
+import {
+  availableNetworkFacilitators,
+  networkOperationallyReady,
+  programRegistrationCount,
+} from "./reference-offerings";
 import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
@@ -108,7 +112,9 @@ import {
   instructionFor,
   classEvidence,
   classEvidenceFacts,
+  classFull as classAtCapacity,
   classLearners,
+  classOrganizationId,
   classRoster,
   programClass,
   registerLearnerForClass,
@@ -146,9 +152,16 @@ const active = { label: "Active", tone: "success" } as const;
 const enrolled = { label: "Enrolled", tone: "success" } as const;
 const pending = { label: "Awaiting review", tone: "attention" } as const;
 
-function registrableLearners(state: PilotState, _organizationId: string, classId: string) {
+function organizationLearners(state: PilotState, organizationId: string) {
+  return state.learnerAccounts.filter((learner) => learner.organizationId === organizationId);
+}
+
+function registrableLearners(state: PilotState, organizationId: string, classId: string) {
   const roster = new Set(classRoster(state, classId).map((learner) => learner.id));
-  return [...classLearners, ...state.learnerAccounts].filter((learner) => !roster.has(learner.id));
+  return [
+    ...(organizationId === "community" ? classLearners : []),
+    ...organizationLearners(state, organizationId),
+  ].filter((learner) => !roster.has(learner.id));
 }
 
 type NewLearnerDraft = { name: string; email: string };
@@ -222,6 +235,8 @@ export function AdminExperience({
     draft: LearnerAccountDraft;
     message: string;
   } | null>(null);
+  const assistFull = assist ? classAtCapacity(state, assist.classId) : false;
+  const assistOrganizationId = assist ? (classOrganizationId(state, assist.classId) ?? "community") : "community";
   const assistErrors = assist && !assist.learnerId ? learnerAccountErrors(state.learnerAccounts, assist.draft) : {};
   const assistCheck = useFormValidation([
     ...(assistErrors.firstName
@@ -472,7 +487,12 @@ export function AdminExperience({
   const registrationOptions =
     registrationTarget?.classId === pilotClass.id
       ? pilotLearnerCandidates(state)
-          .filter((learner) => !pilotRegistered(state, learner.id))
+          .filter(
+            (learner) =>
+              !pilotRegistered(state, learner.id) &&
+              (!learner.id.startsWith("learner-") ||
+                organizationLearners(state, "community").some((account) => account.id === learner.id)),
+          )
           .map((learner) => ({ id: learner.id, name: learner.label }))
       : registrationTarget
         ? registrableLearners(state, registrationTarget.organizationId, registrationTarget.classId)
@@ -710,12 +730,23 @@ export function AdminExperience({
     }),
   );
   const distribution = state.networkDistribution;
-  const networkReady = networkDeliveryReady(distribution);
-  const networkRegistered = Object.hasOwn(state.ecosystem, "network-local");
+  const networkFacilitators = availableNetworkFacilitators(state);
+  const networkReady = networkOperationallyReady(state);
+  const networkRoster = classRoster(state, distributedClassId);
+  const networkRegistered = networkRoster.length > 0;
+  const [networkFacilitatorChoice, setNetworkFacilitatorChoice] = useState("jordan");
   const networkVersion = state.curriculum.versions.find((version) => version.id === distribution.classVersion);
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
-  const distributionContext = { publishedVersion: state.curriculum.published, versions: state.curriculum.versions };
-  const evidenceContext = distributedEvidenceContext(state);
+  const facilitatorName = (id: string | null) =>
+    id
+      ? (networkFacilitators.find((person) => person.id === id)?.name ?? "Previously assigned facilitator")
+      : "Not assigned";
+  const distributionContext = {
+    publishedVersion: state.curriculum.published,
+    versions: state.curriculum.versions,
+    facilitators: networkFacilitators,
+  };
+  const evidenceContext = { ...distributedEvidenceContext(state), facilitators: networkFacilitators };
   const distributedRecords = instructionFor(state, distributedClassId);
   const report = (result: CommandResult<unknown>, success: string) =>
     setOperationFeedback({
@@ -772,7 +803,7 @@ export function AdminExperience({
     deployment: "Local Congregation",
     delivery: "Facilitated",
     sessions: String(networkVersion?.items.length ?? 0),
-    capacity: Number(networkRegistered) + " / 24",
+    capacity: networkRoster.length + " / 24",
     status: networkReady ? active : { label: "Preparation required", tone: "attention" as const },
   };
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
@@ -856,7 +887,7 @@ export function AdminExperience({
       open={assist !== null}
       title="Register a learner"
       description="Register an existing learner or create a learner record. Capacity and registration rules apply. No email is sent."
-      confirmLabel="Register learner"
+      confirmLabel={assistFull ? "Join waitlist" : "Register learner"}
       onClose={() => setAssist(null)}
       onConfirm={() => {
         if (!assist) return;
@@ -864,17 +895,18 @@ export function AdminExperience({
         let learnerId = assist.learnerId;
         if (!learnerId) {
           if (!assistCheck.check()) return;
-          const accounts = createLearnerAccount(state.learnerAccounts, assist.draft);
+          const accounts = createLearnerAccount(state.learnerAccounts, assist.draft, assistOrganizationId);
           learnerId = accounts.at(-1)!.id;
           next = { ...state, learnerAccounts: accounts };
         }
-        const result = registerLearnerForClass(next, assist.classId, learnerId);
+        const result = registerLearnerForClass(next, assist.classId, learnerId, assistFull);
         if (result.state === next) {
           setAssist({ ...assist, message: result.message });
           return;
         }
         update(result.state);
-        setAssist(null);
+        if (assistFull) setAssist({ ...assist, learnerId, message: result.message });
+        else setAssist(null);
       }}
     >
       {assist && (
@@ -885,9 +917,9 @@ export function AdminExperience({
               value={assist.learnerId}
               onChange={(event) => setAssist({ ...assist, learnerId: event.target.value, message: "" })}
             >
-              {state.learnerAccounts.map((row) => (
+              {organizationLearners(state, assistOrganizationId).map((row) => (
                 <option key={row.id} value={row.id}>
-                  {row.name + " · " + row.email}
+                  {row.name + (row.email ? " · " + row.email : " · No email")}
                 </option>
               ))}
               <option value="">New learner</option>
@@ -915,7 +947,11 @@ export function AdminExperience({
                   }
                 />
               </Field>
-              <Field label="Learner email" description="Required." error={assistCheck.error("learner-email")}>
+              <Field
+                label="Learner email"
+                description="Optional for assisted participation. No email is sent."
+                error={assistCheck.error("learner-email")}
+              >
                 <Input
                   id="learner-email"
                   type="email"
@@ -930,6 +966,18 @@ export function AdminExperience({
     </ActionDialog>
   );
   // Staff lifecycle commands and dialogs shared by the People directory and every site record.
+  const changeStaffStatus = (id: string, status: Parameters<typeof transitionStaff>[2]) => {
+    const staffInvitations = transitionStaff(state.staffInvitations, id, status);
+    if (staffInvitations === state.staffInvitations) return;
+    const losesAssignedFacilitator = status === "inactive" && state.networkDistribution.facilitatorId === id;
+    update({
+      ...state,
+      staffInvitations,
+      networkDistribution: losesAssignedFacilitator
+        ? { ...state.networkDistribution, registrationOpen: false }
+        : state.networkDistribution,
+    });
+  };
   const staffRowActions = [
     ...(
       [
@@ -943,8 +991,7 @@ export function AdminExperience({
       label,
       allowed: (row: { id: string }) =>
         state.staffInvitations.some((item) => item.id === row.id && item.status === from),
-      onClick: (row: { id: string }) =>
-        update({ ...state, staffInvitations: transitionStaff(state.staffInvitations, row.id, to) }),
+      onClick: (row: { id: string }) => changeStaffStatus(row.id, to),
     })),
     {
       id: "withdraw",
@@ -1063,7 +1110,11 @@ export function AdminExperience({
         onClose={() => setLearnerDraft(null)}
         onConfirm={() => {
           if (!learnerCheck.check()) return;
-          const learnerAccounts = createLearnerAccount(state.learnerAccounts, learnerAccountDraft(activeLearnerDraft));
+          const learnerAccounts = createLearnerAccount(
+            state.learnerAccounts,
+            learnerAccountDraft(activeLearnerDraft),
+            staffOrganizationId,
+          );
           if (learnerAccounts === state.learnerAccounts) return;
           update({ ...state, learnerAccounts });
           setOperationFeedback({
@@ -1089,7 +1140,7 @@ export function AdminExperience({
           </Field>
           <Field
             label="Email address"
-            description="Required for this learner record. No email is sent."
+            description="Optional for assisted participation. No email is sent."
             error={learnerCheck.error("learner-create-email")}
           >
             <Input
@@ -1587,7 +1638,7 @@ export function AdminExperience({
                     scopePath: siteRecordPath(state, person.site),
                     status: person.status,
                   })),
-                ...state.learnerAccounts.map((person) => ({
+                ...organizationLearners(state, staffOrganizationId).map((person) => ({
                   id: person.id,
                   name: person.name,
                   role: "Learner",
@@ -2231,16 +2282,12 @@ export function AdminExperience({
                     {classRecord?.published && planned.admission === "Direct registration" && (
                       <Button
                         variant="outline"
-                        disabled={
-                          !classRecord.registrationOpen ||
-                          classFull ||
-                          registrableLearners(state, planned.organizationId, classRecord.id).length === 0
-                        }
+                        disabled={!classRecord.registrationOpen}
                         onClick={() => {
                           assistCheck.reset();
                           setAssist({
                             classId: classRecord.id,
-                            learnerId: state.learnerAccounts[0]?.id ?? "",
+                            learnerId: organizationLearners(state, planned.organizationId)[0]?.id ?? "",
                             draft: { firstName: "", lastName: "", email: "" },
                             message: "",
                           });
@@ -2455,7 +2502,7 @@ export function AdminExperience({
                   },
                   {
                     label: "Facilitator",
-                    value: distribution.facilitatorId === "jordan" ? "Jordan Williams" : "Not assigned",
+                    value: facilitatorName(distribution.facilitatorId),
                   },
                 ],
                 classes: {
@@ -2467,7 +2514,7 @@ export function AdminExperience({
             overviewContent={
               <Panel
                 title="Local Class evidence"
-                description="One fictional facilitated session and one assessment for the represented local learner."
+                description="Each registered learner has an independent facilitated-session attendance and assessment record."
               >
                 <Stack>
                   {operationFeedback &&
@@ -2477,19 +2524,31 @@ export function AdminExperience({
                     )}
                   {!networkReady && (
                     <Notice>
-                      Pin the local curriculum, confirm the delivery site and assign Jordan Williams before opening
-                      registration or recording evidence.
+                      Pin the local curriculum, confirm the delivery site and assign an active facilitator before
+                      opening registration or recording evidence.
                     </Notice>
                   )}
                   {networkReady && !distribution.registrationOpen && !networkRegistered && (
-                    <Notice>Open registration before registering Alex Morgan or recording Class evidence.</Notice>
+                    <Notice>Open registration before registering learners or recording Class evidence.</Notice>
                   )}
                   {networkReady && distribution.registrationOpen && !networkRegistered && (
-                    <Notice>Register Alex Morgan before recording Class evidence.</Notice>
+                    <Notice>Register a learner before recording Class evidence.</Notice>
                   )}
                   {networkReady && !distribution.registrationOpen && networkRegistered && (
-                    <Notice>Registration is closed. Alex Morgan retains Class access and existing evidence.</Notice>
+                    <Notice>Registration is closed. Existing learners retain Class access and evidence.</Notice>
                   )}
+                  <Field label="Facilitator" description="Active instructional staff at the local organization.">
+                    <Select
+                      value={networkFacilitatorChoice}
+                      onChange={(event) => setNetworkFacilitatorChoice(event.target.value)}
+                    >
+                      {networkFacilitators.map((person) => (
+                        <option key={person.id} value={person.id}>
+                          {person.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
                   {/* One row per registered learner; before registration, Alex Morgan's controls stay held. */}
                   {(evidenceContext.roster.length
                     ? evidenceContext.roster
@@ -2561,7 +2620,7 @@ export function AdminExperience({
                         assistCheck.reset();
                         setAssist({
                           classId: distributedClassId,
-                          learnerId: state.learnerAccounts[0]?.id ?? "",
+                          learnerId: organizationLearners(state, "local-congregation")[0]?.id ?? "",
                           draft: { firstName: "", lastName: "", email: "" },
                           message: "",
                         });
@@ -2596,12 +2655,18 @@ export function AdminExperience({
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={!distributionAvailable(networkOps.assignFacilitator, undefined)}
+                  disabled={
+                    !distributionAvailable(networkOps.assignFacilitator, { facilitatorId: networkFacilitatorChoice })
+                  }
                   onClick={() =>
-                    runDistribution(networkOps.assignFacilitator, undefined, "Jordan Williams assigned as facilitator.")
+                    runDistribution(
+                      networkOps.assignFacilitator,
+                      { facilitatorId: networkFacilitatorChoice },
+                      facilitatorName(networkFacilitatorChoice) + " assigned as facilitator.",
+                    )
                   }
                 >
-                  Assign Jordan Williams as facilitator
+                  Assign facilitator
                 </Button>
                 <Button
                   variant="outline"
@@ -2753,69 +2818,97 @@ export function AdminExperience({
       if (recordId === "network-local") {
         const version = state.curriculum.versions.find((v) => v.id === distribution.classVersion);
         return (
-          <ClassAdministrationPage
-            {...tabProps}
-            state={{
-              kind: "ready",
-              record: {
-                name: networkClass.name,
-                status: networkClass.status,
-                facts: [
-                  { label: "Site", value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed" },
-                  {
-                    label: "Facilitator",
-                    value: distribution.facilitatorId === "jordan" ? "Jordan Williams" : "Not assigned",
+          <>
+            <ClassAdministrationPage
+              {...tabProps}
+              state={{
+                kind: "ready",
+                record: {
+                  name: networkClass.name,
+                  status: networkClass.status,
+                  facts: [
+                    {
+                      label: "Site",
+                      value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed",
+                    },
+                    {
+                      label: "Facilitator",
+                      value: facilitatorName(distribution.facilitatorId),
+                    },
+                    { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
+                    { label: "Capacity", value: "24" },
+                  ],
+                  summary: [
+                    {
+                      id: "enrolled",
+                      label: "Enrolled",
+                      value: String(networkRoster.length),
+                    },
+                  ],
+                  roster: {
+                    rows: networkRoster.map((learner) => ({
+                      id: learner.id,
+                      name: learner.name,
+                      mode: "Noncredit",
+                      status: enrolled,
+                    })),
                   },
-                  { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
-                  { label: "Capacity", value: "24" },
-                ],
-                summary: [
-                  {
-                    id: "enrolled",
-                    label: "Enrolled",
-                    value: String(Number(Object.hasOwn(state.ecosystem, "network-local"))),
+                  curriculum: {
+                    rows: (version?.items ?? []).map((item) => ({
+                      id: item.id,
+                      name: item.title,
+                      version: versionLabel(distribution.classVersion),
+                      adoption: "Pinned",
+                    })),
                   },
-                ],
-                roster: {
-                  rows: Object.hasOwn(state.ecosystem, "network-local")
-                    ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }]
-                    : [],
                 },
-                curriculum: {
-                  rows: (version?.items ?? []).map((item) => ({
-                    id: item.id,
-                    name: item.title,
-                    version: versionLabel(distribution.classVersion),
-                    adoption: "Pinned",
-                  })),
-                },
-              },
-            }}
-            breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
-            actions={
-              version && networkReady ? (
-                <Button onClick={() => go("/completion/network-local")}>Review local completion</Button>
-              ) : (
-                <Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>
-              )
-            }
-            overviewContent={
-              <Panel title="Related operations">
-                <Stack>
-                  <Link href="#/deployments/network-local">Open deployment</Link>
-                  {version && (distribution.registrationOpen || networkRegistered) && (
-                    <Link href="#/register/network-local">View registration</Link>
+              }}
+              breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
+              actions={
+                <Inline>
+                  <Button variant="outline" onClick={() => go("/deployments/network-local")}>
+                    Open deployment
+                  </Button>
+                  {version && networkReady && (
+                    <Button variant="outline" onClick={() => go("/completion/network-local")}>
+                      Review local completion
+                    </Button>
                   )}
-                  {!networkReady && (
-                    <Notice>Registration can open after the delivery site and facilitator are confirmed.</Notice>
-                  )}
-                  {networkReady && !distribution.registrationOpen && !networkRegistered && (
-                    <Notice>Registration is closed. Open it from the deployment.</Notice>
-                  )}
-                </Stack>
-              </Panel>
-            }
-          />
+                  <Button
+                    disabled={!distribution.registrationOpen || networkRoster.length >= 24}
+                    onClick={() => {
+                      assistCheck.reset();
+                      setAssist({
+                        classId: distributedClassId,
+                        learnerId: organizationLearners(state, "local-congregation")[0]?.id ?? "",
+                        draft: { firstName: "", lastName: "", email: "" },
+                        message: "",
+                      });
+                    }}
+                  >
+                    Register a learner
+                  </Button>
+                </Inline>
+              }
+              overviewContent={
+                <Panel title="Related operations">
+                  <Stack>
+                    <Link href="#/deployments/network-local">Open deployment</Link>
+                    {version && (distribution.registrationOpen || networkRegistered) && (
+                      <Link href="#/register/network-local">View registration</Link>
+                    )}
+                    {!networkReady && (
+                      <Notice>Registration can open after the delivery site and facilitator are confirmed.</Notice>
+                    )}
+                    {networkReady && !distribution.registrationOpen && !networkRegistered && (
+                      <Notice>Registration is closed. Open it from the deployment.</Notice>
+                    )}
+                  </Stack>
+                </Panel>
+              }
+            />
+            {assistDialog}
+          </>
         );
       }
       const offering = centerOfferings.find((item) => item.id === recordId);

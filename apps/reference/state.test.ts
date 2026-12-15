@@ -118,6 +118,8 @@ import {
   enrolledPeople,
   initialState,
   offeringCompletion,
+  offeringCompletionCount,
+  offeringCompletionKey,
   credentialProjection,
   pilotCompletionConfirmed,
   pilotRegistered,
@@ -1617,6 +1619,79 @@ test("ministry credentials require reviewed completion and separate issuance", (
   assert.equal(offeringCompletion(restored, id).confirmed, true);
   const withoutAdmission = restoreState(JSON.stringify({ ...restored, academicAdmissions: {} }));
   assert.equal(credentialProjection(withoutAdmission).length, 0);
+});
+
+test("offering completion and credentials remain independent for each registered learner", async () => {
+  const { credentialLearnerName, visibleCredentialDetail, visibleCredentialRecords } =
+    await import("./record-access.ts");
+  const seed = initialState();
+  const id = "demo-finance";
+  const required = offeringCompletion(seed, id).required;
+  const placements = {
+    ...seed,
+    ecosystem: { [id]: [...required] },
+    personalLearning: {
+      ...seed.personalLearning,
+      adult: { ...seed.personalLearning.adult, [id]: [...required] },
+    },
+  };
+  const alexConfirmed = confirmCompletion(offeringCompletion(placements, id).current, required, required);
+  const alexState = {
+    ...placements,
+    offeringCompletions: { [offeringCompletionKey("dashboard", id)]: alexConfirmed },
+  };
+  assert.equal(offeringCompletionCount(alexState, id), 1);
+  assert.equal(offeringCompletion(alexState, id, "adult").confirmed, false);
+  assert.equal(credentialProjection(alexState, "adult").length, 0);
+  const adultConfirmed = confirmCompletion(offeringCompletion(alexState, id, "adult").current, required, required);
+  const bothState = {
+    ...alexState,
+    offeringCompletions: {
+      ...alexState.offeringCompletions,
+      [offeringCompletionKey("adult", id)]: adultConfirmed,
+    },
+  };
+  assert.equal(offeringCompletionCount(bothState, id), 2);
+  const alexIssued = issueCompletion(alexConfirmed, required, required);
+  const issuedState = {
+    ...bothState,
+    offeringCompletions: {
+      ...bothState.offeringCompletions,
+      [offeringCompletionKey("dashboard", id)]: alexIssued,
+    },
+  };
+  assert.equal(credentialProjection(issuedState, "dashboard").length, 1);
+  assert.equal(credentialProjection(issuedState, "adult").length, 0);
+  const customIssued = issueCompletion(adultConfirmed, required, required);
+  const customState = {
+    ...issuedState,
+    learnerAccounts: [
+      { id: "learner-1", name: "Riley Created", email: "riley@example.org", organizationId: "community" },
+    ],
+    personalLearning: { ...issuedState.personalLearning, "learner-1": { [id]: [...required] } },
+    offeringCompletions: {
+      ...issuedState.offeringCompletions,
+      [offeringCompletionKey("learner-1", id)]: customIssued,
+    },
+  };
+  const administered = visibleCredentialRecords(customState, "siteHome", "learner-1");
+  assert.equal(administered.length, 1);
+  assert.equal(administered[0]?.offeringId, id);
+  assert.equal(credentialLearnerName(customState, "learner-1"), "Riley Created");
+  assert.equal(
+    visibleCredentialDetail(customState, "siteHome", administered[0]!.id, "learner-1")?.record.id,
+    administered[0]!.id,
+  );
+  assert.equal(visibleCredentialRecords(customState, "siteHome").length, 0);
+  const restored = restoreState(JSON.stringify(issuedState));
+  assert.deepEqual(restored.offeringCompletions, issuedState.offeringCompletions);
+  const legacy = restoreState(
+    JSON.stringify({
+      ...placements,
+      offeringCompletions: { [id]: alexConfirmed, "unknown:demo-finance": adultConfirmed },
+    }),
+  );
+  assert.deepEqual(legacy.offeringCompletions, { [offeringCompletionKey("dashboard", id)]: alexConfirmed });
 });
 
 test("academic records require independent adoption, credit and immutable issuance", () => {

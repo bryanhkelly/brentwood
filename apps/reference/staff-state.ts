@@ -97,6 +97,23 @@ export function transitionStaff(
   return invitations.map((item) => (item.id === id ? { ...item, status } : item));
 }
 
+/** Active instructional staff who may facilitate a Class at an organization's sites. */
+export function activeFacilitators(
+  invitations: readonly StaffInvitation[],
+  sites: readonly { id: string; organizationId: string; status?: string }[],
+  organizationId: string,
+) {
+  const siteIds = new Set(
+    sites.filter((site) => site.organizationId === organizationId && site.status !== "archived").map((site) => site.id),
+  );
+  return invitations.filter(
+    (person) =>
+      person.status === "active" &&
+      siteIds.has(person.site) &&
+      (person.role === "Instructor" || person.role === "Room facilitator"),
+  );
+}
+
 export function restoreStaffInvitations(raw: unknown, sites: readonly string[] = practiceSites): StaffInvitation[] {
   if (!Array.isArray(raw)) return [];
   const restored: StaffInvitation[] = [];

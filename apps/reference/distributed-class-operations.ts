@@ -21,6 +21,8 @@ export type DistributionContext = {
   /** Currently published national curriculum version, if any. */
   publishedVersion: number | null;
   versions: CurriculumVersions;
+  /** Active facilitators available to the local organization. */
+  facilitators?: readonly { id: string; name: string }[];
 };
 
 export type EvidenceContext = {
@@ -28,6 +30,8 @@ export type EvidenceContext = {
   versions: CurriculumVersions;
   /** Learners registered for the Class, with the pinned activities each has completed. */
   roster: readonly { id: string; name: string; completed: readonly string[] }[];
+  /** Active facilitators; omitted only in isolated structural command tests. */
+  facilitators?: readonly { id: string; name: string }[];
 };
 type EvidenceInput<Value> = { learnerId: string; value: Value };
 
@@ -103,10 +107,10 @@ const pinClassCurriculum: DistributionCommand = {
   apply: (state) => ({ ...state, classVersion: state.localVersion }),
 };
 
-const assignFacilitator: DistributionCommand = {
+const assignFacilitator: DistributionCommand<{ facilitatorId: string }> = {
   id: "distributed-class.assign-facilitator",
   kind: "command",
-  summary: "Assign Jordan Williams as the Class facilitator.",
+  summary: "Assign an active facilitator to the Class.",
   roles: ["site-administrator"],
   sdk: {
     status: "mapped",
@@ -115,10 +119,18 @@ const assignFacilitator: DistributionCommand = {
     path: "/api/v1/classes/{classId}/staff-assignments",
   },
   effects: ["deployment", "facilitation", "calendar"],
-  satisfied: (state) => (state.facilitatorId !== null ? "Jordan Williams is already the facilitator." : null),
-  validate: (state) =>
-    state.classVersion === null ? precondition("Pin the Class curriculum before assigning a facilitator.") : null,
-  apply: (state) => ({ ...state, facilitatorId: "jordan" }),
+  satisfied: (state, { facilitatorId }, { facilitators = [] }) =>
+    state.facilitatorId === facilitatorId
+      ? (facilitators.find((person) => person.id === facilitatorId)?.name ?? "This facilitator") +
+        " is already assigned."
+      : null,
+  validate: (state, { facilitatorId }, { facilitators = [{ id: "jordan", name: "Jordan Williams" }] }) => {
+    if (state.classVersion === null) return precondition("Pin the Class curriculum before assigning a facilitator.");
+    if (!facilitators.some((person) => person.id === facilitatorId))
+      return precondition("Choose an active facilitator at the local organization.");
+    return null;
+  },
+  apply: (state, { facilitatorId }) => ({ ...state, facilitatorId }),
 };
 
 const confirmSiteReadiness: DistributionCommand = {
@@ -154,8 +166,8 @@ const setRegistration: DistributionCommand<{ open: boolean }> = {
   effects: ["discovery", "registration", "registrar", "intelligence"],
   satisfied: (state, { open }) =>
     state.registrationOpen === open ? "Registration is already " + (open ? "open." : "closed.") : null,
-  validate: (state, { open }) =>
-    open && !networkDeliveryReady(state)
+  validate: (state, { open }, { facilitators }) =>
+    open && !networkDeliveryReady(state, facilitators)
       ? precondition(
           "Pin the curriculum, confirm the delivery site and assign the facilitator before opening registration.",
         )
@@ -165,8 +177,8 @@ const setRegistration: DistributionCommand<{ open: boolean }> = {
 
 const attendanceValues: readonly NetworkAttendance[] = ["present", "late", "absent", "excused"];
 
-function evidencePrerequisite({ distribution, versions, roster }: EvidenceContext, learnerId: string) {
-  if (!networkDeliveryReady(distribution) || !networkOffering(distribution, versions))
+function evidencePrerequisite({ distribution, versions, roster, facilitators }: EvidenceContext, learnerId: string) {
+  if (!networkDeliveryReady(distribution, facilitators) || !networkOffering(distribution, versions, facilitators))
     return precondition("Prepare the Class before recording evidence.");
   if (!roster.some((learner) => learner.id === learnerId))
     return precondition("Register the learner before recording Class evidence.");

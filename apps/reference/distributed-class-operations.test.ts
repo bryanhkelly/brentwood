@@ -85,14 +85,17 @@ test("distributed Class readiness gates registration and evidence follows attend
   ) => executeCommand(contract, state, input, ctx);
   const local = { ...initialNetworkDistribution, regionalVersion: 1, localVersion: 1 };
   const pinned = { ...local, classVersion: 1 };
-  for (const contract of [ops.confirmSiteReadiness, ops.assignFacilitator]) {
-    const result = run(contract, local, undefined);
+  for (const result of [
+    run(ops.confirmSiteReadiness, local, undefined),
+    run(ops.assignFacilitator, local, { facilitatorId: "jordan" }),
+  ]) {
     assert.equal(result.status, "rejected");
     assert.equal(result.state, local);
-    assert.equal(commandAvailability(contract, local, undefined, ctx).available, false);
   }
+  assert.equal(commandAvailability(ops.confirmSiteReadiness, local, undefined, ctx).available, false);
+  assert.equal(commandAvailability(ops.assignFacilitator, local, { facilitatorId: "jordan" }, ctx).available, false);
   const confirmed = applied(run(ops.confirmSiteReadiness, pinned, undefined));
-  const assigned = applied(run(ops.assignFacilitator, pinned, undefined));
+  const assigned = applied(run(ops.assignFacilitator, pinned, { facilitatorId: "jordan" }));
   assert.deepEqual(confirmed, { ...pinned, siteReady: true });
   assert.deepEqual(assigned, { ...pinned, facilitatorId: "jordan" });
   for (const partial of [pinned, confirmed, assigned]) {
@@ -103,11 +106,11 @@ test("distributed Class readiness gates registration and evidence follows attend
     assert.deepEqual(restoreNetworkDistribution({ ...partial, registrationOpen: true }, [1]), partial);
     assert.equal(run(ops.setRegistration, partial, { open: true }).status, "rejected");
   }
-  const ready = applied(run(ops.assignFacilitator, confirmed, undefined));
+  const ready = applied(run(ops.assignFacilitator, confirmed, { facilitatorId: "jordan" }));
   assert.deepEqual(applied(run(ops.confirmSiteReadiness, assigned, undefined)), ready);
   assert.equal(networkDeliveryReady(ready), true);
   assert.equal(run(ops.confirmSiteReadiness, ready, undefined).status, "unchanged");
-  assert.equal(run(ops.assignFacilitator, ready, undefined).status, "unchanged");
+  assert.equal(run(ops.assignFacilitator, ready, { facilitatorId: "jordan" }).status, "unchanged");
   assert.equal(networkOffering(ready, versions)?.registrationOpen, false);
   assert.equal(run(ops.setRegistration, ready, { open: false }).status, "unchanged");
   const openResult = run(ops.setRegistration, ready, { open: true });
@@ -206,4 +209,37 @@ test("distributed Class readiness gates registration and evidence follows attend
     ...ready,
     facilitatorId: null,
   });
+  const reassigned = applied(
+    executeCommand(
+      ops.assignFacilitator,
+      ready,
+      { facilitatorId: "staff-2" },
+      { ...ctx, facilitators: [{ id: "staff-2", name: "Morgan Facilitator" }] },
+    ),
+  );
+  assert.equal(reassigned.facilitatorId, "staff-2");
+  assert.equal(networkDeliveryReady(reassigned), true);
+  assert.equal(restoreNetworkDistribution(reassigned, [1], ["staff-2"]).facilitatorId, "staff-2");
+  assert.equal(restoreNetworkDistribution(reassigned, [1], ["jordan"]).registrationOpen, false);
+  const reopened = applied(run(ops.setRegistration, reassigned, { open: true }));
+  const deactivated = { ...ctx, facilitators: [{ id: "jordan", name: "Jordan Williams" }] };
+  assert.equal(networkDeliveryReady(reopened, deactivated.facilitators), false);
+  assert.equal(networkOffering(reopened, versions, deactivated.facilitators)?.registrationOpen, false);
+  const closedAfterDeactivation = applied(
+    executeCommand(ops.setRegistration, reopened, { open: false }, deactivated),
+  );
+  const reopenBlocked = executeCommand(ops.setRegistration, closedAfterDeactivation, { open: true }, deactivated);
+  assert.equal(reopenBlocked.status, "rejected");
+  assert.equal(reopenBlocked.state, closedAfterDeactivation);
+  const deactivatedEvidence = executeCommand(
+    ops.recordAttendance,
+    scored,
+    { learnerId: "dashboard", value: "absent" },
+    { distribution: reopened, versions, roster: completedRoster, facilitators: deactivated.facilitators },
+  );
+  assert.equal(deactivatedEvidence.status, "rejected");
+  assert.equal(deactivatedEvidence.state, scored, "deactivation preserves existing evidence");
+  const unavailable = executeCommand(ops.assignFacilitator, ready, { facilitatorId: "staff-2" }, ctx);
+  assert.equal(unavailable.status, "rejected");
+  assert.equal(unavailable.state, ready);
 });

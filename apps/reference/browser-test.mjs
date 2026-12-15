@@ -493,16 +493,22 @@ try {
         // The same registration operation fills Cedar without changing Harbor's capacity or roster.
         await page.goto(origin + "/#/programs?program=program-2");
         for (const learnerName of ["Rosa Delgado", "Sam Rivera"]) {
-          await page.getByRole("button", { name: "Register learner", exact: true }).click();
-          const registrationDialog = page.getByRole("dialog", { name: "Register learner", exact: true });
-          await registrationDialog.getByRole("combobox", { name: "Learner" }).selectOption({ label: learnerName });
-          await registrationDialog.getByRole("button", { name: "Confirm registration", exact: true }).click();
+          await page.getByRole("button", { name: "Register a learner", exact: true }).click();
+          const registrationDialog = page.getByRole("dialog", { name: "Register a learner", exact: true });
+          await registrationDialog.getByRole("combobox", { name: "Learner" }).selectOption({
+            label: learnerName + (learnerName === "Rosa Delgado" ? " · No email" : " · sam@example.org"),
+          });
+          await registrationDialog.getByRole("button", { name: "Register learner", exact: true }).click();
         }
         await page.getByText("3 / 3", { exact: true }).first().waitFor();
         await page.getByText("Published · Class full", { exact: true }).waitFor();
         await page.reload();
         await page.getByText("3 / 3", { exact: true }).first().waitFor();
-        assert.equal(await page.getByRole("button", { name: "Register learner", exact: true }).isDisabled(), true);
+        assert.equal(
+          await page.getByRole("button", { name: "Register a learner", exact: true }).isDisabled(),
+          false,
+          "staff can still add a person to the full Class waitlist",
+        );
 
         // A fourth person cannot register, while the selected instructor retains operational access.
         await switchWorkspace(/Evelyn Brooks/);
@@ -958,14 +964,15 @@ try {
         // Assisted registration: site staff create a new learner record and register it; the learner is
         // taught, completes and is recognized like any other.
         await switchTo(/Site leader/);
-        await page.goto(origin + "/#/programs?program=" + springId);
+        await page.goto(origin + "/#/programs?program=" + programId + "&class=" + springId);
         await page.getByRole("button", { name: "Register a learner", exact: true }).click();
         const assist = page.getByRole("dialog", { name: "Register a learner" });
         assert.equal(
           await assist.getByLabel("Learner", { exact: true }).inputValue(),
-          "",
-          "no learner records exist yet",
+          "learner-1",
+          "existing learner records are available",
         );
+        await assist.getByLabel("Learner", { exact: true }).selectOption("");
         await assist.getByRole("button", { name: "Register learner", exact: true }).click();
         await assist.getByText("Enter a first name.", { exact: true }).first().waitFor();
         await assist.getByLabel("First name").fill("Rosa");
@@ -978,10 +985,8 @@ try {
         await assist
           .getByLabel("Learner", { exact: true })
           .selectOption({ label: "Rosa Alvarez · rosa@harbor.example.org" });
-        await assist.getByRole("button", { name: "Register learner", exact: true }).click();
-        await assist
-          .getByText("This Class is full. Join the waitlist to be offered a seat.", { exact: true })
-          .waitFor();
+        await assist.getByRole("button", { name: "Join waitlist", exact: true }).click();
+        await assist.getByText("Joined the waitlist.", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Close Register a learner" }).click();
         await switchTo(/Priya Natarajan/);
         await page.goto(origin + "/#/teaching/program-classes/" + springId);
@@ -998,8 +1003,8 @@ try {
         await springRoster.getByRole("link", { name: "Rosa Alvarez", exact: true }).click();
         await page.getByRole("heading", { name: "Rosa Alvarez", level: 1 }).waitFor();
         await page.reload();
-        await page.getByText("Harbor money matters · Spring", { exact: true }).first().waitFor();
-        await page.getByText("Harbor money matters · Spring · Certificate of completion", { exact: false }).waitFor();
+        await page.getByText("Harbor learning studios · Spring", { exact: true }).first().waitFor();
+        await page.getByText("Harbor learning studios · Spring · Certificate of completion", { exact: false }).waitFor();
       },
     },
     {
@@ -4422,16 +4427,16 @@ try {
         await page.goto(origin + "/#/deployments/network-local");
         await page.getByRole("button", { name: "Confirm local delivery readiness", exact: true }).click();
         await page.getByText("Local Congregation · Confirmed", { exact: true }).first().waitFor();
-        assert.equal(await page.getByText("Jordan Williams", { exact: true }).count(), 0);
+        await page.getByText("Not assigned", { exact: true }).waitFor();
         await page.reload();
         await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
         await page.goto(origin + "/#/register/network-local");
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
         await page.goto(origin + "/#/deployments/network-local");
-        await page.getByRole("button", { name: "Assign Jordan Williams as facilitator", exact: true }).click();
+        await page.getByRole("button", { name: "Assign facilitator", exact: true }).click();
         await page.getByText("Jordan Williams", { exact: true }).first().waitFor();
         await page.reload();
-        await assertHeld(page.getByRole("button", { name: "Assign Jordan Williams as facilitator" }));
+        await assertHeld(page.getByRole("button", { name: "Assign facilitator", exact: true }));
         await assertHeld(page.getByRole("button", { name: "Confirm local delivery readiness" }));
         await page.goto(origin + "/#/register/network-local");
         assert.equal(await page.getByRole("button", { name: "Confirm registration", exact: true }).count(), 0);
@@ -4472,7 +4477,7 @@ try {
         await page.goto(origin + "/#/deployments/network-local");
         await page.getByRole("button", { name: "Close local registration", exact: true }).click();
         await page
-          .getByText("Registration is closed. Alex Morgan retains Class access and existing evidence.", {
+          .getByText("Registration is closed. Existing learners retain Class access and evidence.", {
             exact: true,
           })
           .waitFor();
@@ -4521,6 +4526,9 @@ try {
         await page.getByText("Noncredit ministry certificate", { exact: true }).waitFor();
         await page.goto(origin + "/#/completion/network-local");
         await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
+        await page.getByLabel("Learner", { exact: true }).selectOption({ label: "Sam Okoye" });
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
+        await page.getByLabel("Learner", { exact: true }).selectOption({ label: "Alex Morgan" });
         await page.goto(origin + "/#/learning/classes/network-local");
         await page.getByRole("button", { name: "Open Practice activity", exact: true }).click();
         await page.getByRole("heading", { name: "Practice activity", exact: true, level: 2 }).waitFor();
@@ -4528,8 +4536,14 @@ try {
         await page.getByRole("button", { name: "Activity completed", exact: true }).waitFor();
         await page.goto(origin + "/#/deployments/network-local");
         await page.getByLabel("Local assessment points · Alex Morgan").selectOption("4");
+        assert.equal(await page.getByLabel("Local assessment points · Sam Okoye").isDisabled(), true);
         await page.reload();
         assert.equal(await page.getByLabel("Local assessment points · Alex Morgan").inputValue(), "4");
+        assert.equal(await page.getByLabel("Local assessment points · Sam Okoye").inputValue(), "");
+        await verifySurface("distributed-class-roster");
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verifySurface("distributed-class-roster-mobile");
+        await page.setViewportSize({ width: 1440, height: 900 });
         await switchWorkspace(/^Alex Morgan Learner$/);
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "dashboard");
         await page.goto(origin + "/#/completion/network-local");
@@ -4538,6 +4552,22 @@ try {
         await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
         await page.waitForURL("**/#/learning/credentials?workspace=dashboard");
         await page.getByText("Local digital-skills achievement", { exact: true }).waitFor();
+        const localAward = page
+          .locator("[data-credential-card]")
+          .filter({ hasText: "Local digital-skills achievement" });
+        await clickCredentialArtwork(localAward);
+        await page.getByText("Alex Morgan", { exact: true }).first().waitFor();
+        await page.getByRole("button", { name: "Back to My Learning", exact: true }).click();
+        // Sam's administrator-scoped wallet stays empty after Alex's award and survives persistence.
+        await page.goto(origin + "/#/completion/network-local");
+        await page.getByLabel("Learner", { exact: true }).selectOption({ label: "Sam Okoye" });
+        await assertHeld(page.getByRole("button", { name: "Confirm noncredit completion" }));
+        await page.getByRole("button", { name: "Learner credentials", exact: true }).click();
+        await page.waitForURL(/#\/learning\/credentials\?workspace=siteHome&learner=learner-\d+/);
+        await page.getByRole("main").waitFor();
+        assert.equal(await page.getByText("Local digital-skills achievement", { exact: true }).count(), 0);
+        await page.reload();
+        assert.equal(await page.getByText("Local digital-skills achievement", { exact: true }).count(), 0);
         await page.goto(origin + "/#/intelligence");
         await expectMetric(
           page.getByRole("region", { name: "Current participation" }),

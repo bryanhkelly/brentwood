@@ -1,6 +1,6 @@
 import { restoreParticipantIntelligence, type ParticipantIntelligenceState } from "./participant-intelligence.ts";
 import { restoreWorkDrafts, type WorkDrafts } from "./work-drafts.ts";
-import { restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
+import { activeFacilitators, restoreStaffInvitations, staffStatusLabel, type StaffInvitation } from "./staff-state.ts";
 import { sitePath } from "./routes.ts";
 import { restoreLearnerAccounts, type LearnerAccount } from "./learner-account-state.ts";
 import {
@@ -474,13 +474,20 @@ export function restoreState(raw: string | null): PilotState {
     const practice = restorePractice(value.practice, educatorCurriculum, educatorAuthoredCourses);
     const afterSchoolAdmission = restoreAfterSchoolAdmission(value.afterSchoolAdmission);
     const academicAdmissions = restoreAcademicAdmissions(value.academicAdmissions);
-    const networkDistribution = restoreNetworkDistribution(
-      value.networkDistribution,
-      curriculum.versions.map((v) => v.id),
-    );
     const staffInvitations = restoreStaffInvitations(
       value.staffInvitations,
       institutions.sites.map((site) => site.id),
+    );
+    const networkFacilitators = [
+      { id: "jordan" },
+      ...activeFacilitators(staffInvitations, institutions.sites, "local-congregation").map((person) => ({
+        id: person.id,
+      })),
+    ];
+    const networkDistribution = restoreNetworkDistribution(
+      value.networkDistribution,
+      curriculum.versions.map((v) => v.id),
+      networkFacilitators.map((person) => person.id),
     );
     const programPlans = restoreProgramPlans(value.programPlans, programCourses).flatMap((planned) => {
       const organization = institutions.organizations.find(
@@ -519,6 +526,7 @@ export function restoreState(raw: string | null): PilotState {
         (id) => facultyName({ ...baseline, staffInvitations, launch }, id),
         staffInvitations,
       ),
+      networkFacilitators,
     );
     const ecosystem = restoreEcosystem(
       value.ecosystem,
@@ -526,7 +534,30 @@ export function restoreState(raw: string | null): PilotState {
       academicAdmissions,
       availableOfferings,
     );
-    const learnerAccounts = restoreLearnerAccounts(value.learnerAccounts);
+    // Older learner records had no organization field. Infer an owner only when existing placements
+    // identify exactly one; otherwise retain an unassigned record rather than guessing an institution.
+    const legacyLearnerOwnership: Record<string, string> = {};
+    if (Array.isArray(value.learnerAccounts) && value.personalLearning && typeof value.personalLearning === "object") {
+      for (const learner of value.learnerAccounts) {
+        if (!learner || typeof learner !== "object" || typeof learner.id !== "string" || learner.organizationId !== undefined)
+          continue;
+        const placements = (value.personalLearning as Record<string, unknown>)[learner.id];
+        if (!placements || typeof placements !== "object" || Array.isArray(placements)) continue;
+        const owners = new Set<string>();
+        if (Object.hasOwn(placements, pilotClass.id)) owners.add("community");
+        if (Object.hasOwn(placements, distributedClassId)) owners.add("local-congregation");
+        for (const planned of programPlans) {
+          if (planned.classRecords.some((record) => Object.hasOwn(placements, record.id)))
+            owners.add(planned.organizationId);
+        }
+        if (owners.size === 1) legacyLearnerOwnership[learner.id] = [...owners][0]!;
+      }
+    }
+    const learnerAccounts = restoreLearnerAccounts(
+      value.learnerAccounts,
+      institutions.organizations.filter((organization) => organization.status === "active").map((organization) => organization.id),
+      legacyLearnerOwnership,
+    );
     const personalOfferings = [pilotPersonalOffering, ...availableOfferings];
     const personalLearning = restorePersonalLearning(value.personalLearning, personalOfferings, [
       ...((value.personalLearning &&
@@ -602,7 +633,12 @@ export function restoreState(raw: string | null): PilotState {
       leadershipAssessmentPassed:
         Object.hasOwn(ecosystem, "demo-leadership") && value.leadershipAssessmentPassed === true,
       leadershipCompletion: restoreCompletion(value.leadershipCompletion, leadershipRequirements),
-      offeringCompletions: restoreOfferingCompletions(value.offeringCompletions, availableOfferings, ecosystem),
+      offeringCompletions: restoreOfferingCompletions(
+        value.offeringCompletions,
+        availableOfferings,
+        ecosystem,
+        personalLearning,
+      ),
       afterSchoolAdmission,
       guardianEnrollmentChanges: restoreGuardianChanges(
         value.guardianEnrollmentChanges,
@@ -1034,46 +1070,96 @@ export function leadershipConfirmed(state: PilotState) {
   return completionConfirmed(state.leadershipCompletion, leadershipRequirements, leadershipEvidence(state));
 }
 
-export const reviewedOfferingIds = ["demo-ministry", "network-local"] as const;
+function reviewedOffering(offerings: ReturnType<typeof ecosystemOfferings>, id: string) {
+  return offerings.find(
+    (offering) =>
+      offering.id === id &&
+      offering.id !== "demo-leadership" &&
+      offering.id !== "demo-secondary" &&
+      (offering.id === "network-local" || demoOfferings.some((fixed) => fixed.id === offering.id)),
+  );
+}
+
+/** Completion decisions are scoped to both the learner and the offering; legacy keys belong to Alex. */
+export function offeringCompletionKey(learnerId: string, offeringId: string) {
+  return learnerId + ":" + offeringId;
+}
+
+function completionOwner(key: string) {
+  const separator = key.indexOf(":");
+  return separator < 0
+    ? { learnerId: "dashboard", offeringId: key }
+    : { learnerId: key.slice(0, separator), offeringId: key.slice(separator + 1) };
+}
+
+function ownerPlacements(
+  state: Pick<PilotState, "ecosystem" | "personalLearning">,
+  learnerId: string,
+): EcosystemState | undefined {
+  return learnerId === "dashboard" ? state.ecosystem : state.personalLearning[learnerId];
+}
 
 export function restoreOfferingCompletions(
   raw: unknown,
   offerings: ReturnType<typeof ecosystemOfferings>,
   ecosystem: EcosystemState,
+  personalLearning: PersonalLearningState = {},
 ): Record<string, CompletionSnapshot> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  const entries = raw as Record<string, unknown>;
-  return Object.fromEntries(
-    offerings
-      .filter(
-        (offering) => reviewedOfferingIds.some((id) => id === offering.id) && Object.hasOwn(ecosystem, offering.id),
-      )
-      .filter((offering) => Object.hasOwn(entries, offering.id))
-      .map((offering) => [offering.id, restoreCompletion(entries[offering.id], offering.lessons)]),
-  );
+  const restored: Record<string, CompletionSnapshot> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const { learnerId, offeringId } = completionOwner(key);
+    const offering = reviewedOffering(offerings, offeringId);
+    const placements = learnerId === "dashboard" ? ecosystem : personalLearning[learnerId];
+    if (!offering || !learnerId || !placements || !Object.hasOwn(placements, offeringId)) continue;
+    restored[offeringCompletionKey(learnerId, offeringId)] = restoreCompletion(value, offering.lessons);
+  }
+  return restored;
 }
 
-export function offeringCompletion(state: PilotState, id: string) {
-  const offering = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).find(
-    (item) => item.id === id && reviewedOfferingIds.some((key) => key === id),
-  );
+export function offeringCompletion(state: PilotState, id: string, learnerId = "dashboard") {
+  const offering = reviewedOffering(ecosystemOfferings(state.networkDistribution, state.curriculum.versions), id);
   const required = offering?.lessons ?? [];
-  const completed = offering ? (state.ecosystem[id] ?? []) : [];
-  const current = state.offeringCompletions[id] ?? initialCompletion;
-  return { offering, required, completed, current, confirmed: completionConfirmed(current, required, completed) };
+  const completed = offering ? (ownerPlacements(state, learnerId)?.[id] ?? []) : [];
+  const current =
+    state.offeringCompletions[offeringCompletionKey(learnerId, id)] ??
+    (learnerId === "dashboard" ? state.offeringCompletions[id] : undefined) ??
+    initialCompletion;
+  return {
+    learnerId,
+    offering,
+    required,
+    completed,
+    current,
+    confirmed: completionConfirmed(current, required, completed),
+  };
 }
 
-export function credentialProjection(state: PilotState) {
-  const project = (snapshot: CompletionSnapshot, confirmed: boolean, prefix: string, title: string, detail: string) =>
+export function offeringCompletionCount(state: PilotState, id: string) {
+  return Object.keys(state.offeringCompletions).filter((key) => {
+    const owner = completionOwner(key);
+    return owner.offeringId === id && offeringCompletion(state, id, owner.learnerId).confirmed;
+  }).length;
+}
+
+export function credentialProjection(state: PilotState, learnerId = "dashboard") {
+  const project = (
+    snapshot: CompletionSnapshot,
+    confirmed: boolean,
+    prefix: string,
+    title: string,
+    detail: string,
+    offeringId = prefix,
+  ) =>
     snapshot.awards.map((award) => {
       const label = credentialAwardStatus(snapshot, award, confirmed);
       const custom = award.definitionId && award.definitionId !== "completion";
       return {
         id: prefix + "-completion-" + award.id,
-        offeringId: prefix === "digital" ? pilotClass.id : prefix === "leadership" ? "demo-leadership" : prefix,
+        offeringId: prefix === "digital" ? pilotClass.id : prefix === "leadership" ? "demo-leadership" : offeringId,
         kind: award.kind ?? ("completion_certificate" as const),
         motif:
-          prefix === "digital" || prefix === "demo-technology" || prefix === "network-local"
+          offeringId === "digital" || offeringId === "demo-technology" || offeringId === "network-local"
             ? ("technology" as const)
             : ("learning" as const),
         title: custom ? (award.title ?? title) : title,
@@ -1087,36 +1173,48 @@ export function credentialProjection(state: PilotState) {
       };
     });
   return [
-    ...reviewedOfferingIds.flatMap((id) => {
-      const { offering, current, confirmed } = offeringCompletion(state, id);
+    ...Object.keys(state.offeringCompletions).flatMap((key) => {
+      const owner = completionOwner(key);
+      if (owner.learnerId !== learnerId) return [];
+      const { offering, current, confirmed } = offeringCompletion(state, owner.offeringId, owner.learnerId);
+      const prefix = learnerId === "dashboard" ? owner.offeringId : learnerId + "-" + owner.offeringId;
       return offering
         ? project(
             current,
             confirmed,
-            id,
+            prefix,
             offering.title,
-            id === "demo-ministry" ? "Noncredit ministry certificate" : "Local digital-skills achievement",
+            owner.offeringId === "demo-ministry"
+              ? "Noncredit ministry certificate"
+              : owner.offeringId === "network-local"
+                ? "Local digital-skills achievement"
+                : "Noncredit learning achievement",
+            owner.offeringId,
           )
         : [];
     }),
-    ...project(
-      state.completion,
-      completionConfirmed(
-        state.completion,
-        pilotLessons.map((lesson) => lesson.id),
-        state.completed,
-      ),
-      "digital",
-      "AI & Digital Skills",
-      "Noncredit workshop completion",
-    ),
-    ...project(
-      state.leadershipCompletion,
-      leadershipConfirmed(state),
-      "leadership",
-      "National Leadership Initiative",
-      "National leadership training completion",
-    ),
+    ...(learnerId === "dashboard"
+      ? [
+          ...project(
+            state.completion,
+            completionConfirmed(
+              state.completion,
+              pilotLessons.map((lesson) => lesson.id),
+              state.completed,
+            ),
+            "digital",
+            "AI & Digital Skills",
+            "Noncredit workshop completion",
+          ),
+          ...project(
+            state.leadershipCompletion,
+            leadershipConfirmed(state),
+            "leadership",
+            "National Leadership Initiative",
+            "National leadership training completion",
+          ),
+        ]
+      : []),
   ];
 }
 
