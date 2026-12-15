@@ -213,7 +213,11 @@ export function AssessmentExperience({
                 state.attempt === "in_progress"
                   ? () => {
                       if (!response.trim() || drafts.storageFailed) return;
-                      run(assessmentOperations.saveResponse, { revision: state.responseRevision, response }, responseKey);
+                      run(
+                        assessmentOperations.saveResponse,
+                        { revision: state.responseRevision, response },
+                        responseKey,
+                      );
                     }
                   : undefined
               }
@@ -449,13 +453,17 @@ export function AssessmentExperience({
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={() => reasonCheck.check() && run(assessmentOperations.review, { decision: "returned", reason })}
+                    onClick={() =>
+                      reasonCheck.check() && run(assessmentOperations.review, { decision: "returned", reason })
+                    }
                   >
                     Return for scoring
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={() => reasonCheck.check() && run(assessmentOperations.review, { decision: "rejected", reason })}
+                    onClick={() =>
+                      reasonCheck.check() && run(assessmentOperations.review, { decision: "rejected", reason })
+                    }
                   >
                     Reject result
                   </Button>

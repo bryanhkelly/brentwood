@@ -3916,3 +3916,59 @@ test("registered assessment commands preserve access, revision and grade release
   assert.equal(released.status, "applied");
   assert.equal(released.state.released, true);
 });
+
+test("registered daily attendance commands keep notices and official revisions independent", async () => {
+  const { dailyAttendanceOperations: operations } = await import("./daily-attendance-operations.ts");
+  const { executeCommand } = await import("./interaction-contract.ts");
+  const seed = initialState().dailyAttendance;
+  const notice = executeCommand(operations.submitNotice, seed, { date: "2026-12-07", reason: "Appointment" }, undefined);
+  assert.equal(notice.status, "applied");
+  assert.equal(notice.state.records, seed.records);
+  const acknowledged = executeCommand(
+    operations.resolveNotice,
+    notice.state,
+    { index: 0, resolution: "acknowledged" },
+    undefined,
+  );
+  assert.equal(acknowledged.status, "applied");
+  assert.equal(acknowledged.state.records, seed.records);
+  const input = { person: "alex", date: "2026-12-07", status: "absent", evidence: "Observation" } as const;
+  const recorded = executeCommand(operations.record, acknowledged.state, input, undefined);
+  assert.equal(recorded.status, "applied");
+  const stale = executeCommand(operations.record, recorded.state, input, undefined);
+  assert.equal(stale.status, "rejected");
+  assert.equal(stale.state, recorded.state);
+  const attendanceId = recorded.state.records.at(-1)!.id;
+  const requested = executeCommand(
+    operations.requestExcuse,
+    recorded.state,
+    { attendanceId, reason: "Appointment" },
+    undefined,
+  );
+  assert.equal(requested.status, "applied");
+  const id = requested.state.excuses[0]!.id;
+  const corrected = executeCommand(
+    operations.record,
+    requested.state,
+    { ...input, status: "present", priorId: attendanceId },
+    undefined,
+  );
+  assert.equal(corrected.status, "applied");
+  const obsolete = executeCommand(
+    operations.reviewExcuse,
+    corrected.state,
+    { id, decision: "approved", reason: "Late review" },
+    undefined,
+  );
+  assert.equal(obsolete.status, "rejected");
+  assert.equal(obsolete.state, corrected.state);
+  const closed = executeCommand(
+    operations.closeObsolete,
+    corrected.state,
+    { id, reason: "Corrected attendance" },
+    undefined,
+  );
+  assert.equal(closed.status, "applied");
+  assert.equal(closed.state.records, corrected.state.records);
+  assert.equal(closed.state.excuses[0]!.decision, "closed");
+});

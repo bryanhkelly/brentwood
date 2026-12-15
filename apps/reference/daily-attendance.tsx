@@ -15,20 +15,16 @@ import {
   useFormValidation,
 } from "@becomuna/brentwood";
 import {
-  closeObsoleteExcuse,
   currentDailyRecords,
   dailyDate,
   dailyLabel,
   dailyPeople,
   dailyStates,
-  recordDaily,
-  requestExcuse,
-  resolveAbsenceNotice,
-  reviewExcuse,
-  submitAbsenceNotice,
   type DailyAttendanceState,
   type DailyStatus,
 } from "./daily-attendance-state";
+import { dailyAttendanceOperations as operations } from "./daily-attendance-operations";
+import { executeCommand, type CommandContract } from "./interaction-contract";
 
 function status(value: DailyStatus) {
   return { label: dailyLabel(value), tone: value === "present" ? ("success" as const) : ("attention" as const) };
@@ -87,13 +83,25 @@ export function DailyAttendanceExperience({
       ? []
       : [{ id: "absence-reason", label: "Absence notice reason", message: "Enter the reason for the absence." }],
   );
+  function run<Input>(contract: CommandContract<DailyAttendanceState, Input, void>, input: Input) {
+    const result = executeCommand(contract, state, input, undefined);
+    if (result.status !== "applied") return false;
+    update(result.state);
+    return true;
+  }
   const current = currentDailyRecords(state);
   const record = current.find((item) => item.id === selected);
   const records = staff ? current : current.filter((item) => item.person === "alex");
   const save = () => {
-    const next = recordDaily(state, record?.person ?? person, record?.date ?? day, value, evidence, record?.id);
-    if (next !== state) {
-      update(next);
+    if (
+      run(operations.record, {
+        person: record?.person ?? person,
+        date: record?.date ?? day,
+        status: value,
+        evidence,
+        priorId: record?.id,
+      })
+    ) {
       setSelected("");
     }
   };
@@ -110,12 +118,15 @@ export function DailyAttendanceExperience({
                 ]}
               />
               {staff && notice.state === "submitted" && (
-                <Button onClick={() => update(resolveAbsenceNotice(state, index, "acknowledged"))}>
+                <Button onClick={() => run(operations.resolveNotice, { index, resolution: "acknowledged" })}>
                   Acknowledge absence notice
                 </Button>
               )}
               {!staff && notice.state !== "withdrawn" && (
-                <Button variant="outline" onClick={() => update(resolveAbsenceNotice(state, index, "withdrawn"))}>
+                <Button
+                  variant="outline"
+                  onClick={() => run(operations.resolveNotice, { index, resolution: "withdrawn" })}
+                >
                   Withdraw absence notice
                 </Button>
               )}
@@ -127,7 +138,9 @@ export function DailyAttendanceExperience({
             <Field label="Absence notice reason" required error={reasonCheck.error("absence-reason")}>
               <Textarea id="absence-reason" value={reason} onChange={(event) => setReason(event.target.value)} />
             </Field>
-            <Button onClick={() => reasonCheck.check() && update(submitAbsenceNotice(state, "2026-12-07", reason))}>
+            <Button
+              onClick={() => reasonCheck.check() && run(operations.submitNotice, { date: "2026-12-07", reason })}
+            >
               Report absence for Dec 7
             </Button>
           </>
@@ -177,7 +190,8 @@ export function DailyAttendanceExperience({
                   <Inline>
                     <Button
                       onClick={() =>
-                        reviewCheck.check() && update(reviewExcuse(state, request.id, "approved", reviewReason))
+                        reviewCheck.check() &&
+                        run(operations.reviewExcuse, { id: request.id, decision: "approved", reason: reviewReason })
                       }
                     >
                       Approve excuse
@@ -185,7 +199,8 @@ export function DailyAttendanceExperience({
                     <Button
                       variant="outline"
                       onClick={() =>
-                        reviewCheck.check() && update(reviewExcuse(state, request.id, "denied", reviewReason))
+                        reviewCheck.check() &&
+                        run(operations.reviewExcuse, { id: request.id, decision: "denied", reason: reviewReason })
                       }
                     >
                       Deny excuse
@@ -213,7 +228,7 @@ export function DailyAttendanceExperience({
                   <Button
                     variant="outline"
                     onClick={() =>
-                      closureCheck.check() && update(closeObsoleteExcuse(state, request.id, closureReason))
+                      closureCheck.check() && run(operations.closeObsolete, { id: request.id, reason: closureReason })
                     }
                   >
                     Close obsolete excuse
@@ -277,8 +292,8 @@ export function DailyAttendanceExperience({
                     <Button
                       onClick={() => {
                         if (!evidenceCheck.check()) return;
-                        update(requestExcuse(state, record.id, evidence));
-                        setSelected("");
+                        if (run(operations.requestExcuse, { attendanceId: record.id, reason: evidence }))
+                          setSelected("");
                       }}
                     >
                       Submit excuse request

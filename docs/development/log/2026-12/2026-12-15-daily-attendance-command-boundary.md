@@ -1,0 +1,3 @@
+# Daily attendance command boundary — 2026-12-15
+
+Register six daily attendance, excuse and absence notice commands in the existing reference registry. Use the existing immutable reducers and preserve correction history, learner/staff presentation and notice independence. Verify five partial bindings against the pinned Becomuna OpenAPI; obsolete excuse closure is explicitly a gap because review supports approved/denied only. Add regression coverage for stale revisions and obsolete requests. Apply the exact assessment formatting remediation from CI run 49535365483. No production authorization changes, new dependencies, overrides or waived budgets. Local full-suite execution unavailable; exact-revision CI and independent acceptance required.
