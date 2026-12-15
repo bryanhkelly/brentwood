@@ -1,3 +1,5 @@
+import { ownsAdminRoute, ownsInstitutionOperationsRoute, renderInstitutionRoute } from "./institution-routes";
+import { ownsSharedRoute, renderSharedRoute } from "./shared-routes";
 import { ownsTeachingRoute, renderTeachingRoute } from "./teaching-routes";
 import { ownsEducatorRoute, renderEducatorRoute } from "./educator-routes";
 import { renderLaunchRoute } from "./launch-routes";
@@ -141,15 +143,11 @@ import { Purchase } from "../../src/reference/fixtures/purchase-example";
 import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
 import { EducatorLearnerClass } from "./educator-delivery";
-import { CatalogExperience } from "./catalog";
-import { ProgramClassSetup } from "./program-class-setup";
-import { ProgramCreateSetup } from "./program-create-setup";
 import { CampaignExperience } from "./campaigns";
 import {
   ClassroomDisplayExample,
   FacilitatorSessionExample,
 } from "../../src/reference/fixtures/facilitated-learning-example";
-import { InstitutionalSettings } from "./settings";
 import { ReferenceGuidance } from "./guidance";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
@@ -189,7 +187,6 @@ import { PersonalEnrollmentChange } from "./personal-enrollment-change";
 import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enrollment-change-state";
 import { enrollmentOperations } from "./enrollment-operations";
 import { personalReferenceOfferings, programSeatsTaken, referenceOfferings } from "./reference-offerings";
-import { SiteOperations } from "./site-operations";
 import { LearnerRecord } from "./learner-record";
 import {
   homeFor,
@@ -203,10 +200,7 @@ import {
   type Persona,
   type Workspace,
 } from "./persona";
-import { EnrollmentPolicy } from "./enrollment-policy";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
-import { AdminExperience, type AdminKind } from "./admin";
-import { SharedExperience, type SharedKind } from "./shared";
 import { launchSections } from "./launch-conversation-config";
 import {
   demoPortrait,
@@ -379,37 +373,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const result = progress(state);
   const sessions = launchSchedule(state.launch);
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
-  const adminKinds = [
-    "registrar",
-    "siteHome",
-    "organizations",
-    "organization",
-    "people",
-    "site",
-    "programs",
-    "program",
-    "deployments",
-    "deployment",
-    "classes",
-    "classRecord",
-    "enrollment",
-    "registration",
-  ] as const;
-  const sharedKinds = [
-    "assignments",
-    "grades",
-    "attendance",
-    "records",
-    "reportCards",
-    "credentials",
-    "familyRecords",
-    "messages",
-    "notifications",
-    "calendar",
-    "event",
-  ] as const;
-  const isAdmin = adminKinds.some((kind) => kind === route.kind);
-  const isShared = sharedKinds.some((kind) => kind === route.kind);
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   /**
    * A created staff member acting in their role's workspace. Their role, not the route, defines the workspace
@@ -2810,82 +2773,35 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         onOpenPortfolioItem={(id) => navigate(educatorClassPath(id, "registration"))}
       />
     );
-  } else if (route.kind === "programs" && route.create) {
-    page = (
-      <ProgramCreateSetup
-        state={state}
-        update={update}
-        go={navigate}
-        organizations={state.institutions.organizations.filter(
-          (row) => row.status === "active" && authority.manages(row.id),
-        )}
-      />
-    );
-  } else if (isAdmin) {
-    page = (
-      <AdminExperience
-        key={path + epoch}
-        authority={authority}
-        kind={route.kind as AdminKind}
-        recordId={"recordId" in route ? route.recordId : undefined}
-        initialCreate={"create" in route && route.create}
-        siteTab={"tab" in route ? route.tab : undefined}
-        recordPath={path}
-        workspace={activeRole === "siteHome" ? "siteHome" : "registrar"}
-        initialReview={
-          route.kind === "enrollment" &&
-          "review" in route &&
-          (route.review === "applicant" || route.review === "demo-after-school")
-            ? route.review
-            : undefined
-        }
-        state={state}
-        update={update}
-        go={navigate}
-        showGuidanceChecklist={accountValues.guidanceLevel === "Enhanced" && accountValues.guidanceChecklist !== "Hide"}
-        onDismissGuidance={() => saveAccountValues({ ...accountValues, guidanceChecklist: "Hide" })}
-        peopleConfiguration={
-          accountValues[route.kind === "people" ? "peopleConfiguration" : route.kind + "DirectoryConfiguration"]
-        }
-        onPeopleConfigurationChange={(value) =>
-          saveAccountValues({
-            ...accountValues,
-            [route.kind === "people" ? "peopleConfiguration" : route.kind + "DirectoryConfiguration"]: value,
-          })
-        }
-      />
-    );
-  } else if (isShared) {
-    page = (
-      <SharedExperience
-        queueSize={paneSize(accountValues.messageQueueSize)}
-        onQueueSizeChange={(size) => saveAccountValues({ ...accountValues, messageQueueSize: size })}
-        notificationValues={accountValues}
-        notificationClock={notificationClock}
-        onManageNotification={(item, action) =>
-          saveAccountValues(manageNotification(accountValues, item, action, new Date().toISOString()))
-        }
-        key={route.kind + activeRole + epoch + (route.kind === "messages" || route.kind === "assignments" ? path : "")}
-        kind={route.kind as SharedKind}
-        calendarDate={route.kind === "calendar" && "date" in route ? route.date : undefined}
-        calendarScope={"scope" in route ? route.scope : undefined}
-        eventId={
-          (route.kind === "calendar" || route.kind === "event") && "eventId" in route ? route.eventId : undefined
-        }
-        assignmentId={route.kind === "assignments" && "assignmentId" in route ? route.assignmentId : undefined}
-        assignmentLearnerId={route.kind === "assignments" && "learnerId" in route ? route.learnerId : undefined}
-        learnerRecordId={"learnerRecordId" in route ? route.learnerRecordId : undefined}
-        threadId={route.kind === "messages" && "threadId" in route ? route.threadId : undefined}
-        fromLesson={"fromLesson" in route ? route.fromLesson : undefined}
-        storageFailed={storageFailed}
-        focusMode={focusMode}
-        onFocusModeChange={setFocusMode}
-        persona={dataKey}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
+  } else if (ownsAdminRoute(route)) {
+    page = renderInstitutionRoute({
+      route,
+      state,
+      update,
+      path,
+      epoch,
+      authority,
+      activeRole,
+      accountValues,
+      saveAccountValues,
+    });
+  } else if (ownsSharedRoute(route)) {
+    page = renderSharedRoute({
+      route,
+      state,
+      update,
+      path,
+      epoch,
+      activeRole,
+      dataKey,
+      accountValues,
+      saveAccountValues,
+      notificationClock,
+      storageFailed,
+      focusMode,
+      setFocusMode,
+      queueSize: paneSize(accountValues.messageQueueSize),
+    });
   } else if (route.kind === "educatorProfile") {
     page = (
       <ProfessionalExample
@@ -2934,36 +2850,18 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }
       />
     );
-  } else if (
-    route.kind === "fieldTrips" ||
-    route.kind === "schoolYears" ||
-    route.kind === "goLinks" ||
-    route.kind === "enrichment" ||
-    route.kind === "workflows"
-  ) {
-    page = (
-      <SiteOperations
-        key={path + epoch}
-        kind={route.kind}
-        setup={route.kind === "schoolYears" && route.setup}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "catalog") {
-    page = route.setup ? (
-      <ProgramClassSetup
-        key={epoch}
-        manages={authority.manages}
-        programId={"programId" in route ? route.programId : undefined}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    ) : (
-      <CatalogExperience key={epoch} state={state} update={update} go={navigate} />
-    );
+  } else if (ownsInstitutionOperationsRoute(route)) {
+    page = renderInstitutionRoute({
+      route,
+      state,
+      update,
+      path,
+      epoch,
+      authority,
+      activeRole,
+      accountValues,
+      saveAccountValues,
+    });
   } else if (route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
     page = (
       <LearningOperations
@@ -2984,7 +2882,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   } else if (route.kind === "guardianGroups" || route.kind === "surveys" || route.kind === "surveyResponse") {
     page = <Participation key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
   } else if (route.kind === "settings") {
-    page = <InstitutionalSettings key={epoch} state={state} update={update} />;
+    page = renderInstitutionRoute({
+      route,
+      state,
+      update,
+      path,
+      epoch,
+      authority,
+      activeRole,
+      accountValues,
+      saveAccountValues,
+    });
   } else if (route.kind === "connect") {
     page = <ClassroomConnectExperience key={epoch} state={state} update={update} go={navigate} />;
   } else if (route.kind === "roomHelp") {
@@ -3147,22 +3055,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "enrollmentPolicy") {
-    page =
-      activeRole === "registrar" || activeRole === "siteHome" ? (
-        <EnrollmentPolicy
-          key={activeRole + path}
-          state={state}
-          setup={route.setup}
-          update={update}
-          go={navigate}
-          returnPath={activeRole === "siteHome" ? enrollmentPath("siteHome") : routes.enrollment.path}
-        />
-      ) : (
-        <NotFoundPage
-          message="Enrollment configuration is unavailable in this workspace."
-          onReturn={() => navigate(homeFor(activeRole))}
-        />
-      );
+    page = renderInstitutionRoute({
+      route,
+      state,
+      update,
+      path,
+      epoch,
+      authority,
+      activeRole,
+      accountValues,
+      saveAccountValues,
+    });
   } else {
     page = renderLaunchRoute({ route, state, update, path, epoch, launchSite }) ?? (
       <NotFoundPage
