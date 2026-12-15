@@ -198,9 +198,6 @@ export function institutionAuthority(registry: InstitutionRegistry, grants: read
       return active.some(
         (row) => row.site === siteId && (roleCapabilities[row.role] ?? []).some((item) => item === capability),
       );
-    if (actor.persona === "registrar") return capability === "register" && site.organizationId === seededOrganizationId;
-    if (actor.persona === "teaching" || actor.persona === "facilitation")
-      return capability === "instruct" && site.id === "center";
     return false;
   };
   return {
@@ -221,6 +218,13 @@ const roleCapabilities: Partial<Record<string, readonly SiteCapability[]>> = {
   Registrar: ["register"],
   Instructor: ["instruct"],
   "Room facilitator": ["instruct"],
+  Specialist: ["register"],
+  Counselor: ["register"],
+  "Site staff": ["administer", "register"],
+  Paraeducator: ["instruct"],
+  "Safeguarding responder": ["administer"],
+  "Safeguarding lead": ["administer"],
+  "Website editor": ["administer"],
 };
 
 /** Adds a site to an active organization; invalid or duplicate drafts leave the registry unchanged. */

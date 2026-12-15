@@ -5655,6 +5655,39 @@ try {
         }
       },
     },
+    {
+      name: "demo-entry-paths",
+      signedIn: false,
+      run: async () => {
+        await page.goto(origin + "/");
+        await page.getByRole("heading", { name: "Suggested demo paths", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Start path", exact: true }).nth(4).click();
+        await page.waitForURL(/#\/class/);
+        await page.getByRole("heading", { level: 1 }).first().waitFor();
+      },
+    },
+    {
+      name: "archetype-routes-smoke",
+      signedIn: true,
+      run: async () => {
+        const smoke = [
+          ["registrar", "/enrollment"],
+          ["siteHome", "/campaigns"],
+          ["intelligence", "/intelligence"],
+          ["family", "/family"],
+        ];
+        for (const [persona, path] of smoke) {
+          await page.evaluate((value) => {
+            sessionStorage.setItem("brentwood-reference:persona", value);
+            sessionStorage.setItem("brentwood-reference:active-session", "active");
+          }, persona);
+          await page.goto(origin + "/#" + path);
+          await page.reload();
+          await page.locator("main").first().waitFor();
+          assert.equal(await page.locator("main h1").count(), 1, path + " renders a page header");
+        }
+      },
+    },
   ];
   const unknown = (requestedJourneys ?? []).filter((name) => !journeys.some((journey) => journey.name === name));
   assert.deepEqual(unknown, [], "Unknown reference journeys");

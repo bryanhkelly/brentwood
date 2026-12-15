@@ -155,13 +155,21 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
 /** A learner record created in the application. */
 export type LearnerRecordId = `learner-${number}`;
 /** Workspaces a created staff member can act in, by their role grant. */
-export const staffWorkspacePersonas = ["teaching", "siteHome", "registrar"] as const;
+export const staffWorkspacePersonas = ["teaching", "siteHome", "registrar", "facilitation"] as const;
 
 /** The workspace each actable staff role works in. */
 export const staffRoleWorkspaces: Partial<Record<string, (typeof staffWorkspacePersonas)[number]>> = {
   Instructor: "teaching",
   "Site leader": "siteHome",
   Registrar: "registrar",
+  "Room facilitator": "facilitation",
+  Specialist: "siteHome",
+  Counselor: "siteHome",
+  "Site staff": "siteHome",
+  Paraeducator: "teaching",
+  "Safeguarding responder": "siteHome",
+  "Safeguarding lead": "siteHome",
+  "Website editor": "siteHome",
 };
 /**
  * A created staff member acting in their workspace: the workspace persona and their staff record id, for

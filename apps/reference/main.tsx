@@ -23,6 +23,7 @@ import { ownsEducatorRoute, renderEducatorRoute } from "./educator-routes";
 import { renderLaunchRoute } from "./launch-routes";
 import { ClassExperience } from "./learner-class-experience";
 import { ReferenceGate } from "./reference-gate";
+import { referenceSession } from "./reference-session";
 import { currentPath, navigate, pathFromHash } from "./reference-navigation";
 import { useReferenceIdentity } from "./use-reference-identity";
 import { useReferenceState } from "./use-reference-state";
@@ -134,6 +135,8 @@ import {
   examplePortrait,
 } from "../../src/reference/fixtures/example-record-images";
 import { instructorFor, progress, siteLabel, type PilotState } from "./state";
+import { resetReferenceSimulation } from "./reference-reset";
+import { seededStaffForPersona } from "./seeded-staff";
 
 function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [path, setPath] = useState(currentPath);
@@ -1328,7 +1331,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 });
                 return;
               }
-              setActingStaff(null);
+              const seededStaff = seededStaffForPersona(id) ?? null;
+              setActingStaff(seededStaff);
               if (
                 id === "dashboard" ||
                 id === "adult" ||
@@ -1348,6 +1352,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   setInstructorMessageOpen(false);
                   setAskExpanded(false);
                   askScroll.current = null;
+                  try {
+                    referenceSession.writeStaff(seededStaff ?? null);
+                  } catch {
+                    // Staff continuity remains in memory.
+                  }
                   setPersona(id);
                   navigate(homeFor(id));
                 });
@@ -1417,10 +1426,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "settings", label: "Settings", icon: <ProductIcon name="settings" /> },
               { id: "organizations", label: "My organizations", icon: <ProductIcon name="organization" /> },
               { id: "learning", label: "My Learning", icon: <ProductIcon name="class" /> },
-              { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" />, separatorBefore: true },
+              {
+                id: "reset-simulation",
+                label: "Reset simulation data",
+                icon: <ProductIcon name="reset" />,
+                separatorBefore: true,
+              },
+              { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" /> },
             ]}
             onSelect={(id) =>
               guardAccountAction(() => {
+                if (id === "reset-simulation") {
+                  resetReferenceSimulation();
+                  onSignOut();
+                  return;
+                }
                 if (id === "signout") onSignOut();
                 else if (id === "settings") navigate(routes.account.path);
                 else if (id === "learning") navigate(routes.learning.path);

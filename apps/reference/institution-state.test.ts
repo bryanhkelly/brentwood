@@ -309,10 +309,10 @@ test("site capabilities derive from each grant's role and site", () => {
     "a Site leader administers every site of the organization",
   );
   assert.deepEqual(can({ persona: "registrar", staffId: "staff-4" }, "site-2"), [], "inactive access holds nothing");
-  // Seeded personas hold the community's seeded grants; the seeded site leader also administers what it founded.
-  assert.deepEqual(can({ persona: "registrar" }, "east-bay"), ["register"]);
+  // Operational capability is grant-driven; persona labels alone do not confer access.
+  assert.deepEqual(can({ persona: "registrar" }, "east-bay"), []);
   assert.deepEqual(can({ persona: "registrar" }, "site-1"), []);
-  assert.deepEqual(can({ persona: "teaching" }, "center"), ["instruct"]);
+  assert.deepEqual(can({ persona: "teaching" }, "center"), []);
   assert.deepEqual(can({ persona: "teaching" }, "site-1"), []);
   assert.deepEqual(can({ persona: "siteHome" }, "site-1"), ["administer", "register"]);
   assert.deepEqual(can({ persona: "platform" }, "site-2"), ["administer", "register"]);

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "intentionalGaps": [
+    "distributed-class.release-to-region",
+    "distributed-class.adopt-locally",
+    "distributed-class.confirm-site",
+    "distributed-class.record-assessment",
+    "pilot-deployment.adopt-curriculum",
+    "pilot-enrollment.leave-waitlist",
+    "after-school.approve-placement"
+  ],
+  "notes": "Recorded simulation adapters awaiting Becomuna product decisions. See apps/reference/README.md reconciliation table."
+}

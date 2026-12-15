@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { AccountAccessPage, Button, Field, Notice, NotFoundPage, Select } from "@becomuna/brentwood";
+import {
+  AccountAccessPage,
+  Button,
+  Field,
+  Grid,
+  Notice,
+  NotFoundPage,
+  Panel,
+  Select,
+  Stack,
+  Typography,
+} from "@becomuna/brentwood";
 import { referenceSession } from "./reference-session";
 import { readState, writeReferenceState } from "./reference-snapshot";
 import { currentPath, navigate } from "./reference-navigation";
@@ -16,6 +27,9 @@ import {
 import { publicLearningOffering } from "./ecosystem-state";
 import { referenceOfferings } from "./reference-offerings";
 import { ReferenceEnvironmentNotice } from "./system-announcements";
+import { demoPaths } from "./demo-paths";
+import { resetReferenceSimulation } from "./reference-reset";
+import { seededStaffForPersona } from "./seeded-staff";
 
 const demoLabels: Record<Persona, string> = {
   dashboard: "Learner",
@@ -121,6 +135,7 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
     const intended = currentPath();
     try {
       referenceSession.start(nextIdentity);
+      referenceSession.writeStaff(seededStaffForPersona(nextIdentity) ?? null);
     } catch {
       // The fictional session works until refresh.
     }
@@ -185,6 +200,8 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
   function signOut() {
     try {
       referenceSession.end();
+      referenceSession.writeStaff(null);
+      referenceSession.writeLearner(null);
     } catch {
       // In-memory session still ends.
     }
@@ -310,6 +327,36 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
           <>
             {accessView === "sign-in" && (identity || learnerSignIn) && <Notice>Access code: 000000.</Notice>}
             {feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}
+            {accessView === "sign-in" && (
+              <Panel title="Suggested demo paths" description="Each path signs in with a fictional account and opens a starting destination.">
+                <Grid columns={2}>
+                  {demoPaths.map((item) => (
+                    <Stack key={item.id} gap="compact">
+                      <Typography as="p" variant="subheading">
+                        {item.title}
+                      </Typography>
+                      <Typography tone="muted" variant="caption">
+                        {item.detail} · {item.minutes}
+                      </Typography>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          updateEmail(demoEmail(item.persona));
+                          setCode("000000");
+                          setAccessView("sign-in");
+                          setShowSignIn(true);
+                          clearOutcome();
+                          beginSession();
+                          navigate(item.path);
+                        }}
+                      >
+                        Start path
+                      </Button>
+                    </Stack>
+                  ))}
+                </Grid>
+              </Panel>
+            )}
           </>
         }
         secondaryActions={
@@ -381,6 +428,19 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
                 }}
               >
                 Preview missing access link
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  resetReferenceSimulation();
+                  setSignedIn(false);
+                  setFeedback({
+                    text: "Fictional data and session cleared. Sign in again to continue.",
+                    tone: "success",
+                  });
+                }}
+              >
+                Reset simulation data
               </Button>
             </>
           ) : (

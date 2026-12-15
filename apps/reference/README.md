@@ -2,6 +2,10 @@
 
 This private app is a thin, static consumer of the same exported React pages that Storybook and Becomuna use. The Vite alias resolves the public root export to its source for hot reload; it is not an alternate component entrypoint. The library's package-consumption tests remain independent. No runtime server, database, live API, credentials or real users. The demo only changes browser-local fictional data.
 
+## Demo entry
+
+The account gate lists **Suggested demo paths** (blank institution, distributed Class, independent educator, family, learner pilot, Launch Studio, public registration). Each signs in with a fictional account and opens a starting hash route. **Reset simulation data** clears browser-local fictional state and the simulated session.
+
 ## Run
 
 From the repository root with the pinned Node version and installed dependencies:
