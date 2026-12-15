@@ -1,16 +1,9 @@
 import { Button, Inline, Notice, NotFoundPage, Stack } from "@becomuna/brentwood";
-import {
-  acceptSeatOffer,
-  classFull,
-  classSeatOffers,
-  classWaitlist,
-  declineSeatOffer,
-  joinClassWaitlist,
-  leaveClassWaitlist,
-} from "./class-instruction-state";
+import { classFull, classSeatOffers, classWaitlist } from "./class-instruction-state";
+import { seatOperations } from "./seat-operations";
 import { demoRegistrationPath, personalLearningPath, publicLearningOffering } from "./ecosystem-state";
 import { enrollmentOperations } from "./enrollment-operations";
-import { executeCommand } from "./interaction-contract";
+import { executeCommand, type CommandContract } from "./interaction-contract";
 import {
   LearningActions,
   PublicCommunityRelatedProfile,
@@ -102,6 +95,11 @@ export function renderPublicDiscoveryRoute({
     // Personal learning belongs to persona learners and created learners; created staff act only in their role.
     const personal = ["adult", "olderAdult", "teaching"].includes(activeRole) && !isStaffWorkspace(dataKey);
     const registered = personal && Object.hasOwn(personalPlacements, route.offeringId);
+    function changeSeat(contract: CommandContract<PilotState, { classId: string; learnerId: string }, void>) {
+      if (!offering) return;
+      const result = executeCommand(contract, state, { classId: offering.id, learnerId: dataKey }, undefined);
+      if (result.status === "applied") update(result.state);
+    }
     function registerPersonal(profile?: ParticipantProfile) {
       if (!offering) return;
       if (!registered) {
@@ -160,8 +158,8 @@ export function renderPublicDiscoveryRoute({
                 A seat is held for you. Accept it to register, or decline it for the next learner.
               </Notice>
               <Inline>
-                <Button onClick={() => update(acceptSeatOffer(state, offering.id, dataKey))}>Accept seat</Button>
-                <Button variant="outline" onClick={() => update(declineSeatOffer(state, offering.id, dataKey))}>
+                <Button onClick={() => changeSeat(seatOperations.accept)}>Accept seat</Button>
+                <Button variant="outline" onClick={() => changeSeat(seatOperations.decline)}>
                   Decline seat
                 </Button>
               </Inline>
@@ -174,14 +172,14 @@ export function renderPublicDiscoveryRoute({
                     (classWaitlist(state, offering.id).indexOf(dataKey) + 1) +
                     " on the waitlist. When a seat opens, it is held for you to accept."}
                 </Notice>
-                <Button variant="outline" onClick={() => update(leaveClassWaitlist(state, offering.id, dataKey))}>
+                <Button variant="outline" onClick={() => changeSeat(seatOperations.leave)}>
                   Leave waitlist
                 </Button>
               </Stack>
             ) : (
               <Stack>
                 <Notice tone="attention">This Class is full.</Notice>
-                <Button onClick={() => update(joinClassWaitlist(state, offering.id, dataKey))}>Join waitlist</Button>
+                <Button onClick={() => changeSeat(seatOperations.join)}>Join waitlist</Button>
               </Stack>
             )
           ) : personal && !registered ? (

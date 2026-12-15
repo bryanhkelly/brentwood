@@ -647,3 +647,44 @@ test("personal Class transfer promotes the source waitlist and preserves held de
   assert.equal(blocked.status, "rejected");
   assert.equal(blocked.state, result.state);
 });
+
+test("seat commands preserve ordered offers, reject invalid claims and report replay", async () => {
+  const { executeCommand } = await import("./interaction-contract.ts");
+  const { seatOperations } = await import("./seat-operations.ts");
+  const base = setup();
+  const state = {
+    ...base,
+    programPlans: base.programPlans.map((plan) =>
+      plan.id === "program-2"
+        ? {
+            ...plan,
+            classRecord: { ...plan.classRecord!, deployment: { ...plan.classRecord!.deployment, capacity: 1 } },
+          }
+        : plan,
+    ),
+  };
+  const adult = { classId: "program-2", learnerId: "adult" };
+  const student = { classId: "program-2", learnerId: "dashboard" };
+  const rejected = executeCommand(seatOperations.accept, state, adult, undefined);
+  assert.equal(rejected.status, "rejected");
+  assert.equal(rejected.state, state);
+  const joined = executeCommand(seatOperations.join, state, adult, undefined);
+  assert.equal(joined.status, "applied");
+  assert.equal(executeCommand(seatOperations.join, joined.state, adult, undefined).status, "unchanged");
+  const second = executeCommand(seatOperations.join, joined.state, student, undefined);
+  assert.deepEqual(classWaitlist(second.state, adult.classId), ["adult", "dashboard"]);
+  const { "program-2": _left, ...remaining } = second.state.personalLearning.olderAdult!;
+  const held = offerWaitlistSeats(
+    { ...second.state, personalLearning: { ...second.state.personalLearning, olderAdult: remaining } },
+    adult.classId,
+  );
+  assert.deepEqual(classSeatOffers(held, adult.classId), ["adult"]);
+  assert.equal(executeCommand(seatOperations.leave, held, adult, undefined).status, "rejected");
+  const declined = executeCommand(seatOperations.decline, held, adult, undefined);
+  assert.equal(declined.status, "applied");
+  assert.deepEqual(classSeatOffers(declined.state, adult.classId), ["dashboard"]);
+  const claimed = executeCommand(seatOperations.accept, declined.state, student, undefined);
+  assert.equal(claimed.status, "applied");
+  assert.ok(Object.hasOwn(claimed.state.ecosystem, adult.classId));
+  assert.equal(executeCommand(seatOperations.accept, claimed.state, student, undefined).status, "unchanged");
+});

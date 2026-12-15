@@ -1,6 +1,7 @@
 import { distributedClassContracts } from "./distributed-class-operations.ts";
 import { enrollmentContracts } from "./enrollment-operations.ts";
 import { personalEnrollmentContracts } from "./personal-enrollment-operations.ts";
+import { seatContracts } from "./seat-operations.ts";
 import { programClassContracts } from "./program-class-operations.ts";
 import type { RegisteredContract } from "./interaction-contract.ts";
 
@@ -10,6 +11,7 @@ export const referenceContractFamilies: Record<string, readonly RegisteredContra
   "program-class": programClassContracts,
   enrollment: enrollmentContracts,
   "personal-enrollment": personalEnrollmentContracts,
+  "class-seats": seatContracts,
 };
 
 export const referenceContracts: readonly RegisteredContract[] = Object.values(referenceContractFamilies).flat();
