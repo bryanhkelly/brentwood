@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { AccountAccessPage, Button, Field, Notice, NotFoundPage, Select } from "@becomuna/brentwood";
-import { referenceStorage } from "./reference-storage";
+import { referenceSession } from "./reference-session";
 import { readState, writeReferenceState } from "./reference-snapshot";
 import { currentPath, navigate } from "./reference-navigation";
 import { returnToVisitedPage, useManualRouteScrollRestoration, usePageArrival } from "./page-arrival";
@@ -17,7 +17,6 @@ import { publicLearningOffering } from "./ecosystem-state";
 import { referenceOfferings } from "./reference-offerings";
 import { ReferenceEnvironmentNotice } from "./system-announcements";
 
-const sessionKey = "brentwood-reference:active-session";
 const demoLabels: Record<Persona, string> = {
   dashboard: "Learner",
   adult: "Adult learner · Danielle Mitchell",
@@ -42,7 +41,7 @@ type AccessView = "sign-in" | "registration" | "verification";
 export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => void }> }) {
   const [signedIn, setSignedIn] = useState(() => {
     try {
-      return referenceStorage.session.getItem(sessionKey) === "active";
+      return referenceSession.isActive();
     } catch {
       return false;
     }
@@ -115,15 +114,13 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
     }
     const nextIdentity = learnerId ? "adult" : (identity ?? "dashboard");
     try {
-      if (learnerId) referenceStorage.session.setItem("brentwood-reference:acting-learner", learnerId);
-      else referenceStorage.session.removeItem("brentwood-reference:acting-learner");
+      referenceSession.writeLearner(learnerId);
     } catch {
       // The acting learner applies for this session in memory.
     }
     const intended = currentPath();
     try {
-      referenceStorage.session.setItem(sessionKey, "active");
-      referenceStorage.session.setItem("brentwood-reference:persona", nextIdentity);
+      referenceSession.start(nextIdentity);
     } catch {
       // The fictional session works until refresh.
     }
@@ -187,8 +184,7 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
   }
   function signOut() {
     try {
-      referenceStorage.session.removeItem(sessionKey);
-      referenceStorage.session.removeItem("brentwood-reference:persona");
+      referenceSession.end();
     } catch {
       // In-memory session still ends.
     }

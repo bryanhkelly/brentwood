@@ -1,7 +1,7 @@
 import { ReferenceGate } from "./reference-gate";
 import { currentPath, navigate, pathFromHash } from "./reference-navigation";
-import { readState, writeReferenceState } from "./reference-snapshot";
-import { referenceStorage } from "./reference-storage";
+import { useReferenceIdentity } from "./use-reference-identity";
+import { useReferenceState } from "./use-reference-state";
 import { communityZoneName } from "./community-schedule";
 import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
 import { publicCommunitySearch, publicFacultyHref, publicOfferingRelationships } from "./public-community";
@@ -32,10 +32,7 @@ import {
   offerWaitlistSeats,
   programClass,
 } from "./class-instruction-state";
-import {
-  useDemoSystemAnnouncements,
-  SystemAnnouncementManager,
-} from "./system-announcements";
+import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
 import {
   ProductAccountMenu,
   Inline,
@@ -120,20 +117,12 @@ import {
   staffClassPath,
 } from "./routes";
 import { ContextCalendar, HomeCalendar, projectCalendar } from "./calendar";
-import {
-  AccountExperience,
-  accountIdentity,
-  displayDensity,
-  accountStorageKey,
-  readAccountPreferences,
-  type AccountValues,
-} from "./personal-account";
+import { AccountExperience, accountIdentity, displayDensity, type AccountValues } from "./personal-account";
 import { practiceCurriculumVersion, affiliationAt } from "./educator-state";
 import {
   notificationItems,
   changeNotificationStatus,
   markNotificationsRead,
-  reconcileNotificationEvents,
   manageNotification,
 } from "./notification-state";
 import { StaffClass, StaffHome } from "./staff";
@@ -226,8 +215,6 @@ import {
   isStaffWorkspace,
   staffRoleWorkspaces,
   staffWorkspace,
-  personas,
-  readPersona,
   routePersona,
   nextProfileTrail,
   type LearnerRecordId,
@@ -259,7 +246,6 @@ import {
   invitedStaffProjection,
   launchPreparationEvidence,
   recordLaunchPreparation,
-  reconcileLaunchReadiness,
   publishProfile,
   saveProfile,
   publishEducatorProfile,
@@ -737,36 +723,10 @@ function ClassExperience({
 
 function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [path, setPath] = useState(currentPath);
-  const [persona, setPersona] = useState<Persona>(() => {
-    try {
-      return (
-        routePersona(resolveRoute(currentPath())) ??
-        readPersona(referenceStorage.session.getItem("brentwood-reference:persona"))
-      );
-    } catch {
-      return "dashboard";
-    }
-  });
+  const { persona, setPersona, actingStaff, setActingStaff, actingLearner, setActingLearner } = useReferenceIdentity();
   const profileTrail = useRef<string[]>([]);
-  /** Test-persona selection of a specific staff member in the instructor workspace; not an authorization grant. */
-  const [actingStaff, setActingStaff] = useState<string | null>(() => {
-    try {
-      return referenceStorage.session.getItem("brentwood-reference:acting-staff");
-    } catch {
-      return null;
-    }
-  });
-  /** A created learner signed in to the adult learner workspace; their own data is shown. */
-  const [actingLearner, setActingLearner] = useState<string | null>(() => {
-    try {
-      return referenceStorage.session.getItem("brentwood-reference:acting-learner");
-    } catch {
-      return null;
-    }
-  });
-  const [state, setState] = useState(readState);
-  const [accountPreferences, setAccountPreferences] = useState(readAccountPreferences);
-  const [accountStorageFailed, setAccountStorageFailed] = useState(false);
+  const { state, accountPreferences, accountStorageFailed, storageFailed, update, persistAccountPreferences } =
+    useReferenceState();
   const [accountDirty, setAccountDirty] = useState(false);
   const [returnPaths, setReturnPaths] = useState<Partial<Record<Persona, string>>>(() => {
     const initial = currentPath();
@@ -778,7 +738,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [pendingAccountAction, setPendingAccountAction] = useState<(() => void) | null>(null);
   const [epoch] = useState(0);
   const [guidancePanelTarget, setGuidancePanelTarget] = useState<HTMLDivElement | null>(null);
-  const [storageFailed, setStorageFailed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchOrigin = useRef<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -846,20 +805,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     else action();
   }
 
-  function update(candidate: PilotState, reset = false) {
-    const reconciled = reconcileLaunchReadiness(candidate);
-    const next = reset
-      ? reconciled
-      : reconcileNotificationEvents(state, reconciled, accountPreferences, new Date().toISOString());
-    setState(next);
-    try {
-      writeReferenceState(next);
-      setStorageFailed(false);
-    } catch {
-      setStorageFailed(true);
-    }
-  }
-
   const route = resolveRoute(path);
   const launchSite =
     route.kind === "launch" && "siteId" in route && route.siteId && route.organizationId
@@ -868,29 +813,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const result = progress(state);
   const sessions = launchSchedule(state.launch);
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
-  useEffect(() => {
-    try {
-      referenceStorage.session.setItem("brentwood-reference:persona", persona);
-    } catch {
-      // Persona continuity remains available in memory.
-    }
-  }, [persona]);
-  useEffect(() => {
-    try {
-      if (actingLearner) referenceStorage.session.setItem("brentwood-reference:acting-learner", actingLearner);
-      else referenceStorage.session.removeItem("brentwood-reference:acting-learner");
-    } catch {
-      // Acting identity remains available in memory.
-    }
-  }, [actingLearner]);
-  useEffect(() => {
-    try {
-      if (actingStaff) referenceStorage.session.setItem("brentwood-reference:acting-staff", actingStaff);
-      else referenceStorage.session.removeItem("brentwood-reference:acting-staff");
-    } catch {
-      // Acting identity remains available in memory.
-    }
-  }, [actingStaff]);
   const adminKinds = [
     "registrar",
     "siteHome",
@@ -981,13 +903,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     : accountIdentity(activeRole, state, accountValues);
   function saveAccountValues(values: AccountValues) {
     const next = { ...accountPreferences, [dataKey]: values };
-    setAccountPreferences(next);
-    try {
-      referenceStorage.local.setItem(accountStorageKey, JSON.stringify(next));
-      setAccountStorageFailed(false);
-    } catch {
-      setAccountStorageFailed(true);
-    }
+    persistAccountPreferences(next);
   }
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -1319,16 +1235,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     };
     // Persist after the current render; cancel superseded navigation or preference updates.
     const timer = window.setTimeout(() => {
-      setAccountPreferences(next);
-      try {
-        referenceStorage.local.setItem(accountStorageKey, JSON.stringify(next));
-        setAccountStorageFailed(false);
-      } catch {
-        setAccountStorageFailed(true);
-      }
+      persistAccountPreferences(next);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [path, dataKey, recentEligible, accountPreferences]);
+  }, [path, dataKey, recentEligible, accountPreferences, persistAccountPreferences]);
   const showSearch = () => {
     searchOrigin.current = currentPath();
     setSearchQuery("");

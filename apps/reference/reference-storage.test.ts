@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import { createReferenceStorage } from "./reference-storage.ts";
+import { createReferenceSession } from "./reference-session.ts";
 
 function memoryStorage() {
   const values: Record<string, string> = {};
@@ -72,4 +73,28 @@ test("reference application code reaches browser storage only through its privat
     visit(source);
   }
   assert.deepEqual(violations, []);
+});
+
+test("synthetic session keeps legacy keys and actor selections", () => {
+  const storage = memoryStorage();
+  const session = createReferenceSession(storage);
+  assert.equal(session.isActive(), false);
+  assert.equal(session.readPersona(), null);
+  session.start("adult");
+  assert.equal(session.isActive(), true);
+  assert.equal(storage.getItem("brentwood-reference:active-session"), "active");
+  assert.equal(session.readPersona(), "adult");
+  session.writeLearner("learner-1");
+  session.writeStaff("staff-2");
+  assert.equal(session.readLearner(), "learner-1");
+  assert.equal(session.readStaff(), "staff-2");
+  session.writeLearner(null);
+  session.writeStaff(null);
+  assert.equal(session.readLearner(), null);
+  assert.equal(session.readStaff(), null);
+  session.writePersona("teaching");
+  assert.equal(session.readPersona(), "teaching");
+  session.end();
+  assert.equal(session.isActive(), false);
+  assert.equal(session.readPersona(), null);
 });
