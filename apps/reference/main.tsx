@@ -1,3 +1,8 @@
+import {
+  ownsInstitutionClassRoute,
+  renderInstitutionClassRoute,
+  renderPersonalClassRoute,
+} from "./learner-class-routes";
 import { projectWorkspaceNavigation } from "./workspace-navigation";
 import {
   projectEnrolledPracticeClasses,
@@ -32,7 +37,6 @@ import { ReferenceAsk } from "./ask";
 import { returnToVisitedPage, usePageArrival } from "./page-arrival";
 import { VirtualMeeting } from "./virtual-meeting";
 import { recordTabPath, staffTeachingPath } from "./routes";
-import { offerWaitlistSeats, programClass } from "./class-instruction-state";
 import { useDemoSystemAnnouncements, SystemAnnouncementManager } from "./system-announcements";
 import {
   ProductAccountMenu,
@@ -63,7 +67,6 @@ import "../../src/fonts.css";
 import { restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { InstructorMessagePanel } from "./instructor-message-panel";
-import { ClassDiscussionThreads } from "./class-discussion-threads";
 import { markWelcomeRead } from "./message-state";
 import { assignmentStatus } from "./assignment-state";
 import { AssessmentExperience } from "./assessment-workflow";
@@ -79,7 +82,6 @@ import {
   classPath,
   educatorClassPath,
   learnerRecordPath,
-  myLearningSectionPath,
   organizationPath,
   resolveRoute,
   routes,
@@ -107,7 +109,6 @@ import {
 } from "./home-intelligence";
 import { extendedPages } from "./extended";
 import { CurrentIntelligence } from "./current-intelligence";
-import { ProgramClassCurriculum } from "./class-materials";
 import { ConferenceExperience } from "./conferences";
 import { CommunityEventsExperience } from "./events";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
@@ -115,7 +116,6 @@ import { Billing } from "../../src/reference/fixtures/billing-example";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
 import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
-import { EducatorLearnerClass } from "./educator-delivery";
 import { CampaignExperience } from "./campaigns";
 import {
   ClassroomDisplayExample,
@@ -125,25 +125,16 @@ import { ReferenceGuidance } from "./guidance";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
-import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
-import {
-  LearningActions,
-  LearningDiscovery,
-  InstitutionRelationships,
-  learningScheduleLabel,
-} from "./learning-discovery";
+import { LearningActions, InstitutionRelationships, learningScheduleLabel } from "./learning-discovery";
 import {
   demoLessonId,
   personalLearningPath,
-  nextLearningAfterClass,
   toggleSavedLearning,
   updateInstitutionFollow,
   sendLearningShare,
   learningSharePeople,
   publicInstitutionHref,
 } from "./ecosystem-state";
-import { PersonalEnrollmentChange } from "./personal-enrollment-change";
-import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enrollment-change-state";
 import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
 import { LearnerRecord } from "./learner-record";
 import {
@@ -979,122 +970,22 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       onReturn: () => returnToVisitedPage(profileTrail.current.at(-1) ?? homeFor(activeRole)),
     });
   } else if (route.kind === "personalLearningClass") {
-    const offering = personalOfferings.find((entry) => entry.id === route.classId);
-    page =
-      offering && Object.hasOwn(personalPlacements, offering.id) ? (
-        <DemoOfferingClass
-          noteOwner={dataKey}
-          materials={
-            programClass(state, route.classId) ? (
-              <ProgramClassCurriculum state={state} classId={route.classId} />
-            ) : undefined
-          }
-          discussions={
-            programClass(state, route.classId) ? (
-              <ClassDiscussionThreads
-                state={state}
-                update={update}
-                storageFailed={storageFailed}
-                classId={route.classId}
-                workspace={dataKey}
-              />
-            ) : undefined
-          }
-          key={activeRole + route.classId + epoch}
-          focused={focusMode}
-          id={route.classId}
-          lessonId={route.lesson}
-          enrollmentActions={
-            // Completed Classes are final; only active enrollments can be withdrawn or transferred.
-            offering.lessons.every((lesson) => personalPlacements[offering.id]?.includes(lesson)) ? undefined : (
-              <PersonalEnrollmentChange
-                offering={offering}
-                placements={personalPlacements}
-                offerings={personalOfferings}
-                onWithdraw={() => {
-                  const change = withdrawPersonalEnrollment(
-                    personalPlacements,
-                    state.personalEnrollmentHistory[dataKey] ?? [],
-                    offering.id,
-                  );
-                  // A freed seat is offered to the first learner on the Class waitlist.
-                  update(
-                    offerWaitlistSeats(
-                      {
-                        ...state,
-                        personalLearning: { ...state.personalLearning, [dataKey]: change.placements },
-                        personalEnrollmentHistory: {
-                          ...state.personalEnrollmentHistory,
-                          [dataKey]: change.history,
-                        },
-                      },
-                      offering.id,
-                    ),
-                  );
-                  navigate(myLearningSectionPath("history"));
-                }}
-                onTransfer={(toOfferingId) => {
-                  const change = transferPersonalEnrollment(
-                    personalPlacements,
-                    state.personalEnrollmentHistory[dataKey] ?? [],
-                    offering.id,
-                    toOfferingId,
-                    personalOfferings,
-                  );
-                  if (!Object.hasOwn(change.placements, toOfferingId)) return;
-                  update({
-                    ...state,
-                    personalLearning: { ...state.personalLearning, [dataKey]: change.placements },
-                    personalEnrollmentHistory: { ...state.personalEnrollmentHistory, [dataKey]: change.history },
-                  });
-                  navigate(personalLearningPath(toOfferingId));
-                }}
-              />
-            )
-          }
-          learningActions={
-            <LearningActions
-              id={offering.id}
-              offering={offering}
-              saved={savedLearning.includes(offering.id)}
-              onToggle={toggleSaved}
-              internal={internalShare}
-              iconOnly
-              outlined
-              showDetails={false}
-            />
-          }
-          nextLearning={
-            <LearningDiscovery
-              {...discoveryProps}
-              title={
-                offering.lessons.every((lesson) => personalPlacements[offering.id]?.includes(lesson))
-                  ? "Continue your learning journey"
-                  : "Related classes"
-              }
-              offerings={nextLearningAfterClass(offering.id, personalPlacements, learningGoals, discoveryPreferences)}
-              empty="No additional related classes are available yet."
-            />
-          }
-          state={{ ...state, ecosystem: personalPlacements }}
-          update={(candidate) =>
-            update({
-              ...state,
-              personalLearning: { ...state.personalLearning, [dataKey]: candidate.ecosystem },
-              learnerNotes: candidate.learnerNotes,
-            })
-          }
-          go={(destination) =>
-            navigate(
-              destination.startsWith("/learning/classes/")
-                ? destination.replace("/learning/classes/", "/personal-learning/classes/")
-                : routes.learning.path,
-            )
-          }
-        />
-      ) : (
-        <NotFoundPage message="No personal enrollment in this class." onReturn={() => navigate(routes.learning.path)} />
-      );
+    page = renderPersonalClassRoute({
+      route,
+      state,
+      update,
+      activeRole,
+      dataKey,
+      epoch,
+      focusMode,
+      storageFailed,
+      personalOfferings,
+      personalPlacements,
+      savedLearning,
+      toggleSaved,
+      internalShare,
+      discoveryProps,
+    });
   } else if (route.kind === "adult" || route.kind === "olderAdult") {
     page = renderAdultDashboard({
       state,
@@ -1135,60 +1026,19 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       practiceClasses,
       open,
     });
-  } else if (
-    route.kind === "class" &&
-    route.classId === pilotClass.id &&
-    (!route.lesson || pilotLessons.some((lesson) => lesson.id === route.lesson))
-  ) {
-    page = (
-      <ClassExperience
-        key={epoch}
-        state={state}
-        update={update}
-        lessonId={route.lesson}
-        tab={route.tab}
-        storageFailed={storageFailed}
-        focused={focusMode}
-        onMessageInstructor={openInstructorMessage}
-        workspace={dataKey}
-        onGetHelp={openClassHelp}
-      />
-    );
-  } else if (route.kind === "class" && demoOfferings.some((offering) => offering.id === route.classId)) {
-    page = (
-      <DemoOfferingClass
-        noteOwner={dataKey}
-        key={route.classId + epoch}
-        focused={focusMode}
-        id={route.classId}
-        lessonId={route.lesson}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "class" && state.practice.offerings.some((offering) => offering.id === route.classId)) {
-    page = (
-      <EducatorLearnerClass
-        key={route.classId + epoch}
-        focused={focusMode}
-        id={route.classId}
-        lessonId={route.lesson}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "demoRegistration") {
-    page = (
-      <DemoOfferingRegistration
-        id={route.offeringId}
-        guardian={route.guardian}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
+  } else if (ownsInstitutionClassRoute(route, state, demoOfferings)) {
+    page = renderInstitutionClassRoute({
+      route,
+      state,
+      update,
+      dataKey,
+      epoch,
+      focusMode,
+      storageFailed,
+      demoOfferings,
+      openInstructorMessage,
+      openClassHelp,
+    });
   } else if (route.kind === "family" || route.kind === "familyMembers") {
     page = renderGuardianRoute({ route, state, name: identity.name });
   } else if (ownsTeachingRoute(route)) {
