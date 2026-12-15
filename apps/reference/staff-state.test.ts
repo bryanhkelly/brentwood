@@ -6,6 +6,11 @@ import { initialState, invitedStaffProjection, restoreState } from "./state.ts";
 
 const draft = { name: " Priya Raman ", email: "Priya.Raman@example.org", role: "Registrar", site: "east-bay" } as const;
 
+test("created staff ids ignore seeded pilot grants in the 9000 range", () => {
+  const invited = inviteStaff(mergeSeededStaff([]), draft);
+  assert.equal(invited.at(-1)?.id, "staff-1");
+});
+
 test("staff invitations validate identity and prevent duplicate access at one site", () => {
   assert.deepEqual(staffInvitationErrors([], { ...draft, name: " ", email: "nope" }), {
     name: "Enter the staff member's name.",
