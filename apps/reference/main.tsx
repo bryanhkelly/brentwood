@@ -238,8 +238,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const actingWorkspace = actingRecord ? staffRoleWorkspaces[actingRecord.role] : undefined;
   const routeRole = routePersona(route);
   /** Independent educator routes keep Marcus's workspace even when a staff grant stays in session. */
-  const activeRole =
-    routeRole === "practice" ? "practice" : actingWorkspace ?? routeRole ?? persona;
+  const activeRole = routeRole === "practice" ? "practice" : (actingWorkspace ?? routeRole ?? persona);
   const staffRouteActor = routeRole === "practice" ? undefined : actingRecord;
   const actingInstructor = actingRecord?.role === "Instructor" ? actingRecord.id : null;
   const actingLeader = actingRecord?.role === "Site leader" ? actingRecord : undefined;
@@ -1323,7 +1322,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   if (staffRecord.role === "Site leader") {
                     setPersona("siteHome");
                     navigate(
-                      organizationPath(findSite(state.institutions, staffRecord.site)?.organizationId ?? "community"),
+                      staffRecord.site === "center"
+                        ? homeFor("siteHome")
+                        : organizationPath(
+                            findSite(state.institutions, staffRecord.site)?.organizationId ?? "community",
+                          ),
                     );
                   } else if (staffRecord.role === "Registrar") {
                     setPersona("registrar");

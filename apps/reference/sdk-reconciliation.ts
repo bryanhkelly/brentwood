@@ -75,15 +75,14 @@ for (const contract of referenceContracts) {
     );
 }
 
-const dispositions = JSON.parse(
-  readFileSync(new URL("./sdk-gap-dispositions.json", import.meta.url), "utf8"),
-) as { intentionalGaps?: string[] };
+const dispositions = JSON.parse(readFileSync(new URL("./sdk-gap-dispositions.json", import.meta.url), "utf8")) as {
+  intentionalGaps?: string[];
+};
 const intentional = new Set(dispositions.intentionalGaps ?? []);
 const gaps = referenceContracts.filter((contract) => contract.sdk.status === "gap").length;
 const partial = referenceContracts.filter((contract) => contract.sdk.status === "partial").length;
 const undocumentedGaps = referenceContracts.filter(
-  (contract) =>
-    (contract.sdk.status === "gap" || contract.sdk.status === "partial") && !intentional.has(contract.id),
+  (contract) => (contract.sdk.status === "gap" || contract.sdk.status === "partial") && !intentional.has(contract.id),
 );
 const undisposed = [...current.values()].filter((operation) => !bound.has(operation.operationId));
 const byTag = new Map<string, number>();

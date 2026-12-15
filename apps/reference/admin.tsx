@@ -399,11 +399,7 @@ export function AdminExperience({
           if (next === registry) return;
           const siteId = next.sites.at(-1)!.id;
           const institutions = next;
-          const draft = launchForSite(
-            { ...state, institutions },
-            siteId,
-            state.website.published !== null,
-          );
+          const draft = launchForSite({ ...state, institutions }, siteId, state.website.published !== null);
           update(setLaunchForSite({ ...state, institutions }, siteId, { ...draft, savedName: siteDraft.name.trim() }));
           setSiteDraft(null);
           go(sitePath(siteId, siteDraft.organizationId));

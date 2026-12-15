@@ -328,7 +328,10 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
             {accessView === "sign-in" && (identity || learnerSignIn) && <Notice>Access code: 000000.</Notice>}
             {feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}
             {accessView === "sign-in" && (
-              <Panel title="Suggested demo paths" description="Each path signs in with a fictional account and opens a starting destination.">
+              <Panel
+                title="Suggested demo paths"
+                description="Each path signs in with a fictional account and opens a starting destination."
+              >
                 <Grid columns={2}>
                   {demoPaths.map((item) => (
                     <Stack key={item.id} gap="compact">

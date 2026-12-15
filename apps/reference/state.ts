@@ -546,7 +546,10 @@ export function restoreState(raw: string | null): PilotState {
     if (afterSchoolAdmission === "approved" && !Object.hasOwn(ecosystem, "demo-after-school"))
       ecosystem["demo-after-school"] = [];
     const staffInvitations = mergeSeededStaff(
-      restoreStaffInvitations(value.staffInvitations, institutions.sites.map((site) => site.id)),
+      restoreStaffInvitations(
+        value.staffInvitations,
+        institutions.sites.map((site) => site.id),
+      ),
     );
     const restored = reconcileLaunchReadiness({
       ecosystem,

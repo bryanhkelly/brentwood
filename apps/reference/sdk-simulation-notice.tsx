@@ -22,7 +22,5 @@ export function SdkSimulationNotice({ operationId }: { operationId: string }) {
   const contract = contractById(operationId);
   if (!contract) return null;
   const text = sdkBindingNotice(contract.sdk);
-  return text ? (
-    <Notice tone="attention">{text}</Notice>
-  ) : null;
+  return text ? <Notice tone="attention">{text}</Notice> : null;
 }

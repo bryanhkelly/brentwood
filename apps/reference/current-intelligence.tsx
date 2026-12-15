@@ -221,8 +221,7 @@ export function CurrentIntelligence({
       {kind !== "funding" && (
         <Notice>
           Headline measures use the current browser-local pilot and national offerings. Closed-cohort archive evidence
-          is on{" "}
-          <Link href={"#" + routes.analysis.path}>Participation analysis</Link>; funding uses live opportunity and
+          is on <Link href={"#" + routes.analysis.path}>Participation analysis</Link>; funding uses live opportunity and
           licensing records in this browser.
         </Notice>
       )}
