@@ -85,6 +85,7 @@ import {
 } from "./interaction-contract";
 import { SdkSimulationNotice } from "./sdk-simulation-notice";
 import { launchForSite, setLaunchForSite } from "./launch-site-state";
+import { seededCommunityStaff } from "./seeded-staff";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
 import { programRegistrationCount } from "./reference-offerings";
 import { aggregateLearningDemand } from "./participant-intelligence";
@@ -851,10 +852,16 @@ export function AdminExperience({
    * The seeded instructor, or any active Instructor or Room facilitator in the institution registry.
    * The Local Congregation is a demonstration organization outside the registry, so it has no staff of its own.
    */
+  const seededPilotStaffIds = new Set(seededCommunityStaff.map((row) => row.id));
   const facilitators = [
     { id: "jordan", name: facultyName(state, "teacher") },
     ...state.staffInvitations
-      .filter((item) => item.status === "active" && (item.role === "Instructor" || item.role === "Room facilitator"))
+      .filter(
+        (item) =>
+          item.status === "active" &&
+          (item.role === "Instructor" || item.role === "Room facilitator") &&
+          !seededPilotStaffIds.has(item.id),
+      )
       .map((item) => ({ id: item.id, name: item.name })),
   ];
   const facilitatorName = (id: string | null) =>

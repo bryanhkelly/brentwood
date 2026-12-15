@@ -3825,8 +3825,14 @@ try {
         await page.getByRole("heading", { name: "Campaign operations" }).waitFor();
         assert.equal(await page.getByLabel("Campaign name").inputValue(), "Reference dashboard announcement");
         await page.getByRole("button", { name: "Schedule campaign" }).click();
-        const sitePersona = await page.evaluate(() => sessionStorage.getItem("brentwood-reference:persona"));
-        await page.evaluate(() => sessionStorage.setItem("brentwood-reference:persona", "dashboard"));
+        const siteSession = await page.evaluate(() => ({
+          persona: sessionStorage.getItem("brentwood-reference:persona"),
+          staff: sessionStorage.getItem("brentwood-reference:acting-staff"),
+        }));
+        await page.evaluate(() => {
+          sessionStorage.setItem("brentwood-reference:persona", "dashboard");
+          sessionStorage.removeItem("brentwood-reference:acting-staff");
+        });
         await page.goto(origin + "/#/");
         await page.reload();
         await page
@@ -3835,7 +3841,10 @@ try {
           .waitFor();
         await page.goto(origin + "/#/notifications");
         await page.getByText("A fictional community announcement.", { exact: true }).first().waitFor();
-        await page.evaluate((value) => sessionStorage.setItem("brentwood-reference:persona", value), sitePersona);
+        await page.evaluate((value) => {
+          if (value.persona) sessionStorage.setItem("brentwood-reference:persona", value.persona);
+          sessionStorage.removeItem("brentwood-reference:acting-staff");
+        }, siteSession);
         await page.goto(origin + "/#/organizations/community/campaigns");
         await page.reload();
         await page.goto(origin + "/#/operations/school-years");

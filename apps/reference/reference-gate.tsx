@@ -29,7 +29,6 @@ import { referenceOfferings } from "./reference-offerings";
 import { ReferenceEnvironmentNotice } from "./system-announcements";
 import { demoPaths } from "./demo-paths";
 import { resetReferenceSimulation } from "./reference-reset";
-import { seededStaffForPersona } from "./seeded-staff";
 
 const demoLabels: Record<Persona, string> = {
   dashboard: "Learner",
@@ -135,7 +134,7 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
     const intended = currentPath();
     try {
       referenceSession.start(nextIdentity);
-      referenceSession.writeStaff(seededStaffForPersona(nextIdentity) ?? null);
+      referenceSession.writeStaff(null);
     } catch {
       // The fictional session works until refresh.
     }

@@ -138,6 +138,12 @@ import { instructorFor, progress, siteLabel, type PilotState } from "./state";
 import { resetReferenceSimulation } from "./reference-reset";
 import { seededPilotStaffHiddenFromSwitcher, seededStaffForPersona } from "./seeded-staff";
 
+function pilotGrantStaffId(persona: Persona) {
+  return persona === "siteHome" || persona === "registrar" || persona === "facilitation"
+    ? seededStaffForPersona(persona)
+    : null;
+}
+
 function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [path, setPath] = useState(currentPath);
   const { persona, setPersona, actingStaff, setActingStaff, actingLearner, setActingLearner } = useReferenceIdentity();
@@ -250,9 +256,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const workspaceStaff = state.staffInvitations.filter(
     (item) => !!staffRoleWorkspaces[item.role] && item.status === "active",
   );
+  const grantStaffId =
+    actingStaff ?? (routeRole ? pilotGrantStaffId(routeRole) : null) ?? pilotGrantStaffId(persona);
   const authority = institutionAuthority(state.institutions, state.staffInvitations, {
     persona: activeRole,
-    staffId: staffRouteActor?.id,
+    staffId: grantStaffId ?? undefined,
   });
   const learnerRecord =
     activeRole === "adult" && actingLearner && isLearnerRecordId(actingLearner)
@@ -762,8 +770,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const eventRoutes = ["events", "communityEvents", "communityEvent"];
   const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
   /** Seeded community site leaders retain the pilot siteHome routes their grants replace. */
+  const communitySiteLeaderGrant =
+    grantStaffId && state.staffInvitations.find((item) => item.id === grantStaffId)?.role === "Site leader";
   const communitySiteLeaderRoute =
-    actingLeader &&
+    !!communitySiteLeaderGrant &&
     authority.manages(seededOrganizationId) &&
     (routePersona(route) === "siteHome" || route.kind === "publicLearning");
   const staffRouteAllowed =
@@ -1371,13 +1381,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   setInstructorMessageOpen(false);
                   setAskExpanded(false);
                   askScroll.current = null;
-                  const pilotGrant =
-                    id === "siteHome" || id === "registrar" || id === "facilitation"
-                      ? (seededStaffForPersona(id) ?? null)
-                      : null;
-                  setActingStaff(pilotGrant);
+                  setActingStaff(null);
                   try {
-                    referenceSession.writeStaff(pilotGrant);
+                    referenceSession.writeStaff(null);
                   } catch {
                     // Staff continuity remains in memory.
                   }
