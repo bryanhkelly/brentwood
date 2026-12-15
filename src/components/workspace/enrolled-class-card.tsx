@@ -15,9 +15,19 @@ type EnrollmentCardItem = Omit<LearnerDashboardClass, "description"> & {
   organizationImageSrc?: string;
   dates?: string;
   participation?: string;
-  status?: { label: string; tone: StatusTone };
+  status?: { label: string; tone: StatusTone; category?: "active" | "completed" | "other" };
   relatedActions?: ReactNode;
 };
+
+/** The production adapter supplies a semantic category from authoritative learner
+ * placement state. Legacy reference labels remain compatible until migrated.
+ */
+export function learningStatusCategory(status: EnrollmentCardItem["status"]): "active" | "completed" | "other" {
+  if (status?.category) return status.category;
+  if (status?.label === "In progress") return "active";
+  if (status?.label === "Completed") return "completed";
+  return "other";
+}
 
 /** Shared enrolled-class presentation. The caller owns access, progress and next-activity destinations. */
 export function EnrolledClassCard({
@@ -33,7 +43,8 @@ export function EnrolledClassCard({
   openLabel?: string;
   headingLevel?: "h2" | "h3";
 }) {
-  const active = !!item.next && item.status?.label !== "Completed";
+  const category = learningStatusCategory(item.status);
+  const active = !!item.next && category !== "completed" && (item.status?.category === undefined || category === "active");
   const destination = item.openAllowed
     ? presentation === "resume" && active
       ? (item.resumeHref ?? item.href)
@@ -69,7 +80,7 @@ export function EnrolledClassCard({
         ))
       }
       status={
-        item.status && item.status.label !== "In progress" ? (
+        item.status && category !== "active" ? (
           <StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>
         ) : undefined
       }
