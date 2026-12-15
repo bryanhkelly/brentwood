@@ -1,12 +1,13 @@
 import { NotFoundPage } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { ClassDiscussionThreads } from "./class-discussion-threads";
-import { offerWaitlistSeats, programClass } from "./class-instruction-state";
+import { programClass } from "./class-instruction-state";
 import { ProgramClassCurriculum } from "./class-materials";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
 import { nextLearningAfterClass, personalLearningPath } from "./ecosystem-state";
 import { EducatorLearnerClass } from "./educator-delivery";
-import { transferPersonalEnrollment, withdrawPersonalEnrollment } from "./enrollment-change-state";
+import { executeCommand } from "./interaction-contract";
+import { personalEnrollmentOperations } from "./personal-enrollment-operations";
 import { ClassExperience } from "./learner-class-experience";
 import { LearningActions, LearningDiscovery, type InternalLearningShare } from "./learning-discovery";
 import { PersonalEnrollmentChange } from "./personal-enrollment-change";
@@ -85,41 +86,25 @@ export function renderPersonalClassRoute({
             placements={personalPlacements}
             offerings={personalOfferings}
             onWithdraw={() => {
-              const change = withdrawPersonalEnrollment(
-                personalPlacements,
-                state.personalEnrollmentHistory[dataKey] ?? [],
-                offering.id,
+              const result = executeCommand(
+                personalEnrollmentOperations.withdraw,
+                state,
+                { owner: dataKey, offeringId: offering.id },
+                { offerings: personalOfferings },
               );
-              // A freed seat is offered to the first learner on the Class waitlist.
-              update(
-                offerWaitlistSeats(
-                  {
-                    ...state,
-                    personalLearning: { ...state.personalLearning, [dataKey]: change.placements },
-                    personalEnrollmentHistory: {
-                      ...state.personalEnrollmentHistory,
-                      [dataKey]: change.history,
-                    },
-                  },
-                  offering.id,
-                ),
-              );
+              if (result.status === "rejected") return result.error.message;
+              if (result.status === "applied") update(result.state);
               navigate(myLearningSectionPath("history"));
             }}
             onTransfer={(toOfferingId) => {
-              const change = transferPersonalEnrollment(
-                personalPlacements,
-                state.personalEnrollmentHistory[dataKey] ?? [],
-                offering.id,
-                toOfferingId,
-                personalOfferings,
+              const result = executeCommand(
+                personalEnrollmentOperations.transfer,
+                state,
+                { owner: dataKey, offeringId: offering.id, toOfferingId },
+                { offerings: personalOfferings },
               );
-              if (!Object.hasOwn(change.placements, toOfferingId)) return;
-              update({
-                ...state,
-                personalLearning: { ...state.personalLearning, [dataKey]: change.placements },
-                personalEnrollmentHistory: { ...state.personalEnrollmentHistory, [dataKey]: change.history },
-              });
+              if (result.status === "rejected") return result.error.message;
+              if (result.status === "applied") update(result.state);
               navigate(personalLearningPath(toOfferingId));
             }}
           />

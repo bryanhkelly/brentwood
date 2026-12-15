@@ -608,3 +608,42 @@ test("a created learner's record belongs to the sites of their Classes", async (
   const registered = registerLearnerForClass(state, "program-1", "learner-1").state;
   assert.deepEqual(learnerRecordSites(registered, "learner-1"), ["site-1"]);
 });
+
+test("personal Class transfer promotes the source waitlist and preserves held destination seats", async () => {
+  const { executeCommand } = await import("./interaction-contract.ts");
+  const { personalEnrollmentOperations } = await import("./personal-enrollment-operations.ts");
+  const { personalReferenceOfferings } = await import("./reference-offerings.ts");
+  const base = setup();
+  const state = {
+    ...base,
+    programPlans: base.programPlans.map((plan) =>
+      plan.id === "program-2"
+        ? {
+            ...plan,
+            classRecord: { ...plan.classRecord!, deployment: { ...plan.classRecord!.deployment, capacity: 1 } },
+          }
+        : plan,
+    ),
+  };
+  const waiting = joinClassWaitlist(state, "program-2", "dashboard");
+  assert.deepEqual(classWaitlist(waiting, "program-2"), ["dashboard"]);
+  const context = { offerings: personalReferenceOfferings(waiting) };
+  const result = executeCommand(
+    personalEnrollmentOperations.transfer,
+    waiting,
+    { owner: "olderAdult", offeringId: "program-2", toOfferingId: "demo-ira-rollovers" },
+    context,
+  );
+  assert.equal(result.status, "applied");
+  assert.equal(Object.hasOwn(result.state.personalLearning.olderAdult ?? {}, "program-2"), false);
+  assert.deepEqual(classSeatOffers(result.state, "program-2"), ["dashboard"]);
+  assert.deepEqual(classWaitlist(result.state, "program-2"), []);
+  const blocked = executeCommand(
+    personalEnrollmentOperations.transfer,
+    result.state,
+    { owner: "adult", offeringId: "program-1", toOfferingId: "program-2" },
+    { offerings: personalReferenceOfferings(result.state) },
+  );
+  assert.equal(blocked.status, "rejected");
+  assert.equal(blocked.state, result.state);
+});

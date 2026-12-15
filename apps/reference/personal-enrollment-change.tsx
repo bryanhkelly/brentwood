@@ -16,12 +16,13 @@ export function PersonalEnrollmentChange({
   offering: DemoOffering;
   placements: Record<string, string[]>;
   offerings: readonly DemoOffering[];
-  onWithdraw: () => void;
-  onTransfer: (toOfferingId: string) => void;
+  onWithdraw: () => string | void;
+  onTransfer: (toOfferingId: string) => string | void;
 }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind>("withdraw");
   const [destination, setDestination] = useState("");
+  const [operationError, setOperationError] = useState<string>();
   const destinations = transferDestinations(placements, offering.id, offerings);
   const check = useFormValidation(
     kind === "transfer" && !destinations.some((item) => item.id === destination)
@@ -36,6 +37,7 @@ export function PersonalEnrollmentChange({
         onClick={() => {
           setKind("withdraw");
           setDestination("");
+          setOperationError(undefined);
           check.reset();
           setOpen(true);
         }}
@@ -60,16 +62,23 @@ export function PersonalEnrollmentChange({
         onClose={() => setOpen(false)}
         onConfirm={() => {
           if (!check.check()) return;
-          if (kind === "withdraw") onWithdraw();
-          else onTransfer(destination);
+          const error = kind === "withdraw" ? onWithdraw() : onTransfer(destination);
+          if (error) {
+            setOperationError(error);
+            return;
+          }
           setOpen(false);
         }}
       >
         <Stack>
+          {operationError && <Notice tone="attention">{operationError}</Notice>}
           <Field label="Change">
             <Select
               value={kind}
-              onChange={(event) => setKind(event.target.value === "transfer" ? "transfer" : "withdraw")}
+              onChange={(event) => {
+                setOperationError(undefined);
+                setKind(event.target.value === "transfer" ? "transfer" : "withdraw");
+              }}
             >
               <option value="withdraw">Withdraw from this class</option>
               <option value="transfer" disabled={!destinations.length}>
@@ -86,7 +95,10 @@ export function PersonalEnrollmentChange({
               <Select
                 id="enrollment-change-destination"
                 value={destination}
-                onChange={(event) => setDestination(event.target.value)}
+                onChange={(event) => {
+                  setOperationError(undefined);
+                  setDestination(event.target.value);
+                }}
               >
                 <option value="">Select a class</option>
                 {destinations.map((item) => (

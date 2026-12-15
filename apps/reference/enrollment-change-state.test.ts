@@ -8,6 +8,8 @@ import {
   withdrawPersonalEnrollment,
 } from "./enrollment-change-state.ts";
 import { initialState, restoreState } from "./state.ts";
+import { executeCommand } from "./interaction-contract.ts";
+import { personalEnrollmentOperations } from "./personal-enrollment-operations.ts";
 
 const placements = { "demo-community": ["Healthy habits"], "demo-finance": [] };
 
@@ -77,4 +79,67 @@ test("enrollment history restores defensively and persists with the learner stat
   );
   const state = { ...initialState(), personalEnrollmentHistory: { adult: history } };
   assert.deepEqual(restoreState(JSON.stringify(state)).personalEnrollmentHistory, { adult: history });
+});
+
+test("personal withdrawal command preserves history and reports replay without a second mutation", () => {
+  const state = { ...initialState(), personalLearning: { adult: placements } };
+  const input = { owner: "adult", offeringId: "demo-community" };
+  const context = { offerings: demoOfferings };
+  const result = executeCommand(personalEnrollmentOperations.withdraw, state, input, context);
+  assert.equal(result.status, "applied");
+  assert.deepEqual(result.state.personalLearning.adult, { "demo-finance": [] });
+  assert.deepEqual(result.state.personalEnrollmentHistory.adult, [
+    { offeringId: "demo-community", kind: "withdrawn", completed: ["Healthy habits"] },
+  ]);
+  const replay = executeCommand(personalEnrollmentOperations.withdraw, result.state, input, context);
+  assert.equal(replay.status, "unchanged");
+  assert.equal(replay.state, result.state);
+  assert.deepEqual(state.personalLearning.adult, placements);
+});
+
+test("personal transfer command rejects full and invalid targets without changing the source enrollment", () => {
+  const state = {
+    ...initialState(),
+    personalLearning: { adult: placements, olderAdult: { "demo-ira-rollovers": [] } },
+  };
+  const input = { owner: "adult", offeringId: "demo-community", toOfferingId: "demo-ira-rollovers" };
+  const full = demoOfferings.map((item) => (item.id === input.toOfferingId ? { ...item, capacity: 1 } : item));
+  const blocked = executeCommand(personalEnrollmentOperations.transfer, state, input, { offerings: full });
+  assert.equal(blocked.status, "rejected");
+  assert.equal(blocked.state, state);
+  const invalid = executeCommand(
+    personalEnrollmentOperations.transfer,
+    state,
+    { ...input, toOfferingId: "unknown" },
+    { offerings: demoOfferings },
+  );
+  assert.equal(invalid.status, "rejected");
+  assert.equal(invalid.state, state);
+  const available = full.map((item) => (item.id === input.toOfferingId ? { ...item, capacity: 10 } : item));
+  const result = executeCommand(personalEnrollmentOperations.transfer, state, input, { offerings: available });
+  assert.equal(result.status, "applied");
+  assert.deepEqual(result.state.personalLearning.adult, { "demo-finance": [], "demo-ira-rollovers": [] });
+  assert.deepEqual(result.state.personalLearning.olderAdult, state.personalLearning.olderAdult);
+  const replay = executeCommand(personalEnrollmentOperations.transfer, result.state, input, { offerings: available });
+  assert.equal(replay.status, "unchanged");
+  assert.equal(replay.state, result.state);
+});
+
+test("completed personal Class enrollments cannot be changed through the command boundary", () => {
+  const offering = demoOfferings.find((item) => item.id === "demo-community")!;
+  const state = { ...initialState(), personalLearning: { adult: { [offering.id]: [...offering.lessons] } } };
+  const input = { owner: "adult", offeringId: offering.id };
+  const context = { offerings: demoOfferings };
+  for (const result of [
+    executeCommand(personalEnrollmentOperations.withdraw, state, input, context),
+    executeCommand(
+      personalEnrollmentOperations.transfer,
+      state,
+      { ...input, toOfferingId: "demo-ira-rollovers" },
+      context,
+    ),
+  ]) {
+    assert.equal(result.status, "rejected");
+    assert.equal(result.state, state);
+  }
 });
