@@ -70,7 +70,7 @@ import { markWelcomeRead } from "./message-state";
 import { assignmentStatus } from "./assignment-state";
 import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
 import { disconnectDevice } from "./classroom-evidence";
-import { findSite, institutionAuthority } from "./institution-state";
+import { findSite, institutionAuthority, seededOrganizationId } from "./institution-state";
 import {
   accountSectionPath,
   assignmentPath,
@@ -761,8 +761,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   /** Organizers (Instructors and Site leaders) run their own community events. */
   const eventRoutes = ["events", "communityEvents", "communityEvent"];
   const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
+  /** Seeded community site leaders retain the pilot siteHome routes their grants replace. */
+  const communitySiteLeaderRoute =
+    actingLeader &&
+    authority.manages(seededOrganizationId) &&
+    (routePersona(route) === "siteHome" || route.kind === "publicLearning");
   const staffRouteAllowed =
     !staffRouteActor ||
+    communitySiteLeaderRoute ||
     sharedStaffRoutes.includes(route.kind) ||
     learnerRecordRoute ||
     (actingLeader &&
