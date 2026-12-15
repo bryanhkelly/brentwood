@@ -1,9 +1,9 @@
+import { BusinessOperationsRoute, ownsBusinessOperationsRoute } from "./business-operations-routes";
+import { ClassroomRoute, ownsClassroomRoute } from "./classroom-routes";
+import { LearnerSupportRoute, ownsLearnerSupportRoute } from "./learner-support-routes";
+import { ReportingOperationsRoute, ownsReportingOperationsRoute } from "./reporting-operations-routes";
 import { ownsPersonProfileRoute, PersonProfileRoute, ProfessionalProfileRoute } from "./profile-routes";
-import {
-  ownsInstitutionClassRoute,
-  InstitutionClassRoute,
-  renderPersonalClassRoute,
-} from "./learner-class-routes";
+import { ownsInstitutionClassRoute, InstitutionClassRoute, renderPersonalClassRoute } from "./learner-class-routes";
 import { projectWorkspaceNavigation } from "./workspace-navigation";
 import {
   projectEnrolledPracticeClasses,
@@ -30,7 +30,6 @@ import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import { publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { saveParticipantProfile } from "./participant-intelligence";
 import { learnerAgendaEntries } from "./adult-learning-rail";
-import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -68,9 +67,6 @@ import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-lea
 import { InstructorMessagePanel } from "./instructor-message-panel";
 import { markWelcomeRead } from "./message-state";
 import { assignmentStatus } from "./assignment-state";
-import { AssessmentExperience } from "./assessment-workflow";
-import { DailyAttendanceExperience } from "./daily-attendance";
-import { GuardianFieldTrips } from "./guardian-field-trips";
 import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
 import { disconnectDevice } from "./classroom-evidence";
 import { findSite, institutionAuthority } from "./institution-state";
@@ -95,7 +91,7 @@ import {
   manageNotification,
 } from "./notification-state";
 import { visibleCredentialRecords } from "./record-access";
-import { ActiveRoomContext, LearnerRoomHelp, LiveRoom } from "./live-room";
+import { ActiveRoomContext } from "./live-room";
 import {
   homeGreeting,
   scopeMeasures,
@@ -103,24 +99,12 @@ import {
   ShcuExecutiveHome,
   WorkspaceIntelligenceSummary,
 } from "./home-intelligence";
-import { extendedPages } from "./extended";
-import { CurrentIntelligence } from "./current-intelligence";
-import { ConferenceExperience } from "./conferences";
-import { CommunityEventsExperience } from "./events";
-import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
-import { Billing } from "../../src/reference/fixtures/billing-example";
-import { Purchase } from "../../src/reference/fixtures/purchase-example";
-import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
-import { CampaignExperience } from "./campaigns";
 import {
   ClassroomDisplayExample,
   FacilitatorSessionExample,
 } from "../../src/reference/fixtures/facilitated-learning-example";
 import { ReferenceGuidance } from "./guidance";
-import { Participation } from "./participation";
-import { StudentCare } from "./student-care";
-import { LearningOperations } from "./learning-operations";
 import { LearningActions, InstitutionRelationships, learningScheduleLabel } from "./learning-discovery";
 import {
   demoLessonId,
@@ -241,7 +225,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       ? { siteId: route.siteId, organizationId: route.organizationId }
       : undefined;
   const result = progress(state);
-  const isExtended = Object.hasOwn(extendedPages, route.kind);
   /**
    * A created staff member acting in their role's workspace. Their role, not the route, defines the workspace
    * on every route, and their authority comes from their own grants; access that is no longer active ends it.
@@ -1090,25 +1073,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       accountValues,
       saveAccountValues,
     });
-  } else if (route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
-    page = (
-      <LearningOperations
-        key={path + epoch}
-        kind={route.kind}
-        leadership={"leadership" in route && route.leadership}
-        offeringId={"offeringId" in route ? route.offeringId : undefined}
-        learnerId={"learnerId" in route ? route.learnerId : undefined}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "studentServices" || route.kind === "safeguarding" || route.kind === "studentCare") {
-    page = <StudentCare key={route.kind + epoch} kind={route.kind} state={state} update={update} />;
-  } else if (route.kind === "guardianFieldTrips") {
-    page = <GuardianFieldTrips key={epoch} state={state} update={update} />;
-  } else if (route.kind === "guardianGroups" || route.kind === "surveys" || route.kind === "surveyResponse") {
-    page = <Participation key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
+  } else if (ownsLearnerSupportRoute(route)) {
+    page = <LearnerSupportRoute route={route} state={state} update={update} path={path} epoch={epoch} />;
   } else if (route.kind === "settings") {
     page = renderInstitutionRoute({
       route,
@@ -1121,165 +1087,40 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       accountValues,
       saveAccountValues,
     });
-  } else if (route.kind === "connect") {
-    page = <ClassroomConnectExperience key={epoch} state={state} update={update} go={navigate} />;
-  } else if (route.kind === "roomHelp") {
-    page = <LearnerRoomHelp state={state} update={update} />;
-  } else if (route.kind === "liveRoom") {
-    page = <LiveRoom id={route.id} mode={route.mode} state={state} update={update} />;
-  } else if (route.kind === "session") {
+  } else if (ownsClassroomRoute(route)) {
     page = (
-      <FacilitatorSessionExample
-        key={epoch}
-        projection={state.classroom}
-        onProjectionChange={updateClassroomProjection}
-        participation={
-          <ClassroomEvidencePanel
-            state={state.classroomEvidence}
-            update={(classroomEvidence) => update({ ...state, classroomEvidence })}
-          />
-        }
-        onOpenDisplay={() => navigate(routes.display.path)}
-      />
-    );
-  } else if (route.kind === "campaigns" || route.kind === "campaignDetail") {
-    page = (
-      <CampaignExperience
+      <ClassroomRoute
+        route={route}
         state={state}
         update={update}
-        go={navigate}
-        id={route.kind === "campaignDetail" ? route.campaignId : undefined}
-        setup={route.kind === "campaigns" && route.setup}
+        epoch={epoch}
+        updateClassroomProjection={updateClassroomProjection}
       />
     );
-  } else if (route.kind === "curriculum" || route.kind === "curriculumDetail") {
+  } else if (ownsBusinessOperationsRoute(route)) {
     page = (
-      <CurriculumExperience
+      <BusinessOperationsRoute
+        route={route}
+        state={state}
+        update={update}
+        path={path}
+        epoch={epoch}
+        dataKey={dataKey}
         paneSize={paneSize(accountValues.editorPaneSize)}
         onPaneSizeChange={(size) => saveAccountValues({ ...accountValues, editorPaneSize: size })}
-        state={state}
-        update={update}
-        go={navigate}
-        id={route.kind === "curriculumDetail" ? route.courseId : undefined}
-        organizationId={route.kind === "curriculum" && "organizationId" in route ? route.organizationId : undefined}
         manages={authority.manages}
       />
     );
-  } else if (route.kind === "purchase" || route.kind === "procurement") {
-    const kind = route.kind;
+  } else if (ownsReportingOperationsRoute(route)) {
     page = (
-      <Purchase
-        key={kind + epoch}
-        organization={kind === "procurement"}
-        record={state.commerce[kind]}
-        onChange={(record) => update({ ...state, commerce: { ...state.commerce, [kind]: record } })}
-      />
-    );
-  } else if (route.kind === "billing") {
-    page = (
-      <Billing
-        key={epoch}
-        status={state.commerce.billing}
-        onChange={(billing) => update({ ...state, commerce: { ...state.commerce, billing } })}
-      />
-    );
-  } else if (route.kind === "services") {
-    page = (
-      <ProfessionalServices
-        key={epoch}
-        record={state.engagement}
-        onChange={(engagement) => update({ ...state, engagement })}
-      />
-    );
-  } else if (route.kind === "platform") {
-    page = (
-      <PlatformAdministration
-        key={epoch}
-        registry={state.grantRegistry}
-        onChange={(grantRegistry) => update({ ...state, grantRegistry })}
-      />
-    );
-  } else if (
-    route.kind === "events" ||
-    route.kind === "communityEvents" ||
-    route.kind === "communityEvent" ||
-    route.kind === "publicEvent"
-  ) {
-    page = (
-      <CommunityEventsExperience
-        key={path + epoch}
-        id={route.kind === "communityEvent" || route.kind === "publicEvent" ? route.id : undefined}
-        publicOnly={route.kind === "publicEvent"}
-        scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined}
+      <ReportingOperationsRoute
+        route={route}
         state={state}
-        persona={dataKey}
         update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "conferences") {
-    page = (
-      <ConferenceExperience
-        key={epoch + activeRole}
-        state={state.conferences}
-        persona={activeRole}
-        update={(conferences) => update({ ...state, conferences })}
-      />
-    );
-  } else if (route.kind === "scoring" || route.kind === "assessmentAttempt") {
-    page = (
-      <AssessmentExperience
-        key={route.kind + epoch}
-        learner={route.kind === "assessmentAttempt"}
-        returnHref={
-          route.kind === "assessmentAttempt" && "fromLesson" in route && route.fromLesson
-            ? "#" + classPath(pilotClass.id, { lesson: route.fromLesson, tab: "assessments" })
-            : undefined
-        }
-        state={state.assessment}
-        drafts={{
-          values: state.workDrafts,
-          storageFailed,
-          write: (id, fields) => update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, id, fields) }),
-          retry: () => update(state),
-        }}
-        update={(assessment, clearDraft) =>
-          update({ ...state, assessment, workDrafts: clearWorkDraft(state.workDrafts, clearDraft) })
-        }
-      />
-    );
-  } else if (route.kind === "staffAttendance") {
-    page = (
-      <DailyAttendanceExperience
-        key={epoch}
-        staff
-        state={state.dailyAttendance}
-        update={(dailyAttendance) => update({ ...state, dailyAttendance })}
-      />
-    );
-  } else if (
-    route.kind === "intelligence" ||
-    route.kind === "geography" ||
-    route.kind === "funding" ||
-    route.kind === "impact" ||
-    route.kind === "reports" ||
-    route.kind === "analysis"
-  ) {
-    page = (
-      <CurrentIntelligence
-        key={"intelligence:" + activeRole + ":" + epoch}
-        kind={route.kind}
-        state={state}
-        asOf={notificationClock}
-        go={navigate}
-      />
-    );
-  } else if (isExtended) {
-    const Experience = extendedPages[route.kind as keyof typeof extendedPages];
-    page = (
-      <Experience
-        key={route.kind + epoch + ":" + state.groupPermission}
-        awaitingGuardianPermission={activeRole === "dashboard" && !state.groupPermission}
+        epoch={epoch}
+        activeRole={activeRole}
+        storageFailed={storageFailed}
+        notificationClock={notificationClock}
       />
     );
   } else if (route.kind === "enrollmentPolicy") {
