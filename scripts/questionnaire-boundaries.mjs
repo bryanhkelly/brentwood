@@ -19,7 +19,7 @@ export const QUESTIONNAIRE_DELEGATES = {
   "apps/reference/ecosystem-learning.tsx": ["Questionnaire"],
   "apps/reference/launch-qualification.tsx": ["Questionnaire"],
   "src/reference/assessment.stories.tsx": ["Questionnaire"],
-  "apps/reference/main.tsx": ["Questionnaire"],
+  "apps/reference/learner-class-experience.tsx": ["Questionnaire"],
 };
 
 export function checkQuestionnairePractices(source, file, addViolation) {

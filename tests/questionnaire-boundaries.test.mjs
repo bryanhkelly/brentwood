@@ -45,3 +45,13 @@ test("migrated consumers must retain canonical delegation", () => {
   );
   assert.equal(found.length, 2);
 });
+
+test("the extracted learner Class retains canonical questionnaire delegation", () => {
+  const found = [];
+  const add = (...violation) => found.push(violation);
+  const file = "apps/reference/learner-class-experience.tsx";
+  checkQuestionnaireDelegates(file, "<Questionnaire />", add);
+  assert.deepEqual(found, []);
+  checkQuestionnaireDelegates(file, "<Textarea />", add);
+  assert.equal(found.length, 1);
+});
