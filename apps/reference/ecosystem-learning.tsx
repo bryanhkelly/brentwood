@@ -215,6 +215,7 @@ export function DemoOfferingClass({
   nextLearning,
   noteOwner,
   discussions,
+  materials,
 }: Props & {
   /** Learner workspace whose private notes this page reads and writes. */
   noteOwner: string;
@@ -223,6 +224,8 @@ export function DemoOfferingClass({
    * projection of the learner's own placements).
    */
   discussions?: ReactNode;
+  /** The Class's pinned curriculum and licensed supplements, built by the caller from the full state. */
+  materials?: ReactNode;
   lessonId?: string;
   focused?: boolean;
   learningActions?: ReactNode;
@@ -408,7 +411,7 @@ export function DemoOfferingClass({
             {
               id: "resources",
               label: "Materials",
-              content: (
+              content: materials ?? (
                 <EmptyState
                   kind="records"
                   title="No materials shared"

@@ -29,11 +29,13 @@ export type LicenseOrder = {
   paymentReference?: string;
   licenseId?: string;
 };
+/** A licensed version adopted as supplemental curriculum by one Class at the license's site. */
+export type ClassPin = { licenseId: string; classId: string };
 export type LicensingState = {
   orders?: LicenseOrder[];
   listings: Listing[];
   licenses: License[];
-  classPins: string[];
+  classPins: ClassPin[];
 };
 type Courses = readonly { id: string; title: string; subject: string; curriculum: CurriculumSnapshot }[];
 
@@ -231,15 +233,32 @@ export function licenseForListing(state: LicensingState, listing: Listing, site:
   );
 }
 
-export function pinLicensedCurriculum(state: LicensingState, id: string): LicensingState {
-  if (state.classPins.includes(id) || !state.licenses.some((item) => item.id === id && item.site === "center"))
-    return state;
-  return { ...state, classPins: [...state.classPins, id] };
+/**
+ * Pins a license to a Class held at the license's own site (`classSite`, from the Class's record). A license
+ * may supplement several Classes at its site; each pin is kept once.
+ */
+export function pinLicensedCurriculum(
+  state: LicensingState,
+  licenseId: string,
+  classId: string,
+  classSite: string | undefined,
+): LicensingState {
+  const license = state.licenses.find((item) => item.id === licenseId);
+  if (!license || !classSite || license.site !== classSite) return state;
+  if (state.classPins.some((pin) => pin.licenseId === licenseId && pin.classId === classId)) return state;
+  return { ...state, classPins: [...state.classPins, { licenseId, classId }] };
 }
 
-export function licensedMaterials(state: LicensingState, courses: Courses) {
-  return state.classPins.flatMap((id) => {
-    const license = state.licenses.find((item) => item.id === id && item.site === "center");
+/** The Classes a license supplements. */
+export function licensePins(state: LicensingState, licenseId: string) {
+  return state.classPins.filter((pin) => pin.licenseId === licenseId).map((pin) => pin.classId);
+}
+
+/** A Class's licensed supplements with their pinned version's items. */
+export function licensedMaterials(state: LicensingState, courses: Courses, classId: string) {
+  return state.classPins.flatMap(({ licenseId, classId: pinned }) => {
+    if (pinned !== classId) return [];
+    const license = state.licenses.find((item) => item.id === licenseId);
     const listing = state.listings.find((item) => item.id === license?.listingId);
     const version = courses
       .find((item) => item.id === listing?.courseId)
@@ -257,7 +276,12 @@ export function licensingTotals(state: LicensingState, site?: PracticeSite) {
   };
 }
 
-export function restoreLicensing(raw: unknown, courses: Courses): LicensingState {
+/** `classSites` maps each existing Class to its site; pins must match their license's site. */
+export function restoreLicensing(
+  raw: unknown,
+  courses: Courses,
+  classSites: Readonly<Record<string, string>> = {},
+): LicensingState {
   if (!raw || typeof raw !== "object") return initialLicensing();
   const value = raw as Partial<LicensingState>;
   const listings: Listing[] = [];
@@ -319,9 +343,15 @@ export function restoreLicensing(raw: unknown, courses: Courses): LicensingState
       status: item.price > 0 ? item.status : "acquired",
     });
   }
-  const classPins = Array.isArray(value.classPins)
-    ? [...new Set(value.classPins.filter((id) => licenses.some((item) => item.id === id && item.site === "center")))]
-    : [];
+  const classPins: ClassPin[] = [];
+  for (const pin of Array.isArray(value.classPins) ? (value.classPins as unknown[]) : []) {
+    const row = pin as Partial<ClassPin> | null;
+    if (!row || typeof row.licenseId !== "string" || typeof row.classId !== "string") continue;
+    const license = licenses.find((item) => item.id === row.licenseId);
+    if (!license || classSites[row.classId] !== license.site) continue;
+    if (classPins.some((item) => item.licenseId === row.licenseId && item.classId === row.classId)) continue;
+    classPins.push({ licenseId: row.licenseId, classId: row.classId });
+  }
   const orders: LicenseOrder[] = [];
   for (const row of Array.isArray(value.orders) ? value.orders : []) {
     const listing = listings.find((item) => item.id === row?.listingId);

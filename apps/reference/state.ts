@@ -587,7 +587,15 @@ export function restoreState(raw: string | null): PilotState {
       practice,
       professional: restoreProfessional(value.professional),
       opportunities: restoreOpportunities(value.opportunities, practice),
-      licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses)),
+      // Licensed supplements pin to the pilot Class (at the center) or a Program Class at the license's site.
+      licensing: restoreLicensing(value.licensing, licensingCourses(educatorCurriculum, educatorAuthoredCourses), {
+        [pilotClass.id]: "center",
+        ...Object.fromEntries(
+          programPlans.flatMap((plan) =>
+            plan.classRecord ? [[plan.id, plan.classRecord.deployment.site ?? "center"]] : [],
+          ),
+        ),
+      }),
       resources: seedPilotResources(restoreResources(value.resources)),
       educatorCurriculum,
       educatorAuthoredCourses,

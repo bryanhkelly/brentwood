@@ -152,7 +152,7 @@ import {
 import { extendedPages } from "./extended";
 import { CurrentIntelligence } from "./current-intelligence";
 import { LearnerResources } from "./resources";
-import { InstitutionalCurriculum } from "./class-materials";
+import { InstitutionalCurriculum, ProgramClassCurriculum } from "./class-materials";
 import { ConferenceExperience } from "./conferences";
 import { CommunityEventsExperience } from "./events";
 import { eventCounts, publicEvents } from "./event-state";
@@ -2400,6 +2400,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       offering && Object.hasOwn(personalPlacements, offering.id) ? (
         <DemoOfferingClass
           noteOwner={dataKey}
+          materials={
+            programClass(state, route.classId) ? (
+              <ProgramClassCurriculum state={state} classId={route.classId} />
+            ) : undefined
+          }
           discussions={
             programClass(state, route.classId) ? (
               <ClassDiscussionThreads

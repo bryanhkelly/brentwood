@@ -39,6 +39,7 @@ import {
 } from "./class-instruction-state";
 import { facultyName, siteLabel, type PilotState } from "./state";
 import { ClassDiscussionThreads } from "./class-discussion-threads";
+import { ProgramClassCurriculum } from "./class-materials";
 import { personRecordPath, programClassTeachingPath } from "./routes";
 
 const codeLabels: Record<AttendanceCode, string> = {
@@ -269,6 +270,7 @@ export function ProgramClassTeaching({
         }}
         selectedTab={tab}
         onTabChange={setTab}
+        resources={<ProgramClassCurriculum state={state} classId={classId} />}
         discussions={
           <ClassDiscussionThreads
             state={state}

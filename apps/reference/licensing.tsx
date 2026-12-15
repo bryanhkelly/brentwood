@@ -31,6 +31,7 @@ import {
   licensingCourses,
   licensingTotals,
   listCurriculum,
+  licensePins,
   pinLicensedCurriculum,
   settleLicense,
   withdrawListing,
@@ -61,7 +62,26 @@ export function LicensingExperience({
     "Practical, reusable instruction for adult learners and small business owners.",
   );
   const [confirm, setConfirm] = useState<{ kind: "withdraw" | "settle" | "pin"; id: string } | null>(null);
+  const [pinClassId, setPinClassId] = useState("");
   const licensing = state.licensing;
+  /** Classes held at a site, which its licenses may supplement: the pilot at the center, and Program Classes. */
+  const classesAt = (siteId: string) => [
+    ...(siteId === "center" ? [{ id: pilotClass.id, title: pilotClass.title }] : []),
+    ...state.programPlans.flatMap((plan) =>
+      plan.classRecord && (plan.classRecord.deployment.site ?? "center") === siteId
+        ? [{ id: plan.id, title: plan.title }]
+        : [],
+    ),
+  ];
+  const classSite = (classId: string) => {
+    if (classId === pilotClass.id) return "center";
+    const record = state.programPlans.find((plan) => plan.id === classId)?.classRecord;
+    return record ? (record.deployment.site ?? "center") : undefined;
+  };
+  const classTitle = (classId: string) =>
+    classId === pilotClass.id
+      ? pilotClass.title
+      : (state.programPlans.find((plan) => plan.id === classId)?.title ?? "");
   const courses = licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses);
   const course = courses.find((item) => item.id === courseId);
   const chosenVersion = Number(version || course?.curriculum.published || 0);
@@ -139,7 +159,7 @@ export function LicensingExperience({
         {
           id: "adoption",
           title: "Class adoption",
-          render: (row) => (licensing.classPins.includes(row.id) ? "Pinned to pilot class" : "Not pinned"),
+          render: (row) => licensePins(licensing, row.id).map(classTitle).join(", ") || "Not pinned",
         },
       ]}
       rowActionsPresentation="menu"
@@ -152,9 +172,13 @@ export function LicensingExperience({
         },
         {
           id: "pin",
-          label: "Pin to institutional class",
-          allowed: (row) => siteLibrary && row.site === "center" && !licensing.classPins.includes(row.id),
-          onClick: (row) => setConfirm({ kind: "pin", id: row.id }),
+          label: "Pin to a Class",
+          allowed: (row) =>
+            siteLibrary && classesAt(row.site).some((item) => !licensePins(licensing, row.id).includes(item.id)),
+          onClick: (row) => {
+            setPinClassId(classesAt(row.site).find((item) => !licensePins(licensing, row.id).includes(item.id))!.id);
+            setConfirm({ kind: "pin", id: row.id });
+          },
         },
         {
           id: "settle",
@@ -179,7 +203,7 @@ export function LicensingExperience({
         confirm?.kind === "withdraw"
           ? "Remove this listing from discovery. Existing licenses and class pins remain intact."
           : confirm?.kind === "pin"
-            ? "Add this licensed version as supplemental material to Jordan's existing institutional class. Its original curriculum stays unchanged."
+            ? "Add this licensed version as supplemental material to a Class at the licensed site. The Class's own curriculum stays unchanged."
             : selectedLicense
               ? "Record a publisher settlement of " +
                 money(selectedLicense.price * 100) +
@@ -200,12 +224,26 @@ export function LicensingExperience({
           confirm.kind === "withdraw"
             ? withdrawListing(licensing, confirm.id)
             : confirm.kind === "pin"
-              ? pinLicensedCurriculum(licensing, confirm.id)
+              ? pinLicensedCurriculum(licensing, confirm.id, pinClassId, classSite(pinClassId))
               : settleLicense(licensing, confirm.id);
         update({ ...state, licensing: next });
         setConfirm(null);
       }}
-    />
+    >
+      {confirm?.kind === "pin" && selectedLicense && (
+        <Field label="Class" description="Classes at the licensed site.">
+          <Select value={pinClassId} onChange={(event) => setPinClassId(event.target.value)}>
+            {classesAt(selectedLicense.site)
+              .filter((item) => !licensePins(licensing, selectedLicense.id).includes(item.id))
+              .map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+          </Select>
+        </Field>
+      )}
+    </ActionDialog>
   );
   if (kind === "curriculumListing") {
     if (!detail)
@@ -341,25 +379,40 @@ export function LicensingExperience({
             />
           </Panel>
           {ledger}
-          {site === "center" && licensing.classPins.length > 0 && (
-            <Panel
-              title="Institutional class adoption"
-              description="Licensed supplemental content is available in the existing instructor workspace."
-            >
-              <Inline>
-                <Button onClick={() => go(staffClassPath(pilotClass.id, "instructor"))}>Open Jordan's class</Button>
-                <Button variant="outline" onClick={() => go(routes.classRecord.path)}>
-                  Class administration
-                </Button>
-              </Inline>
-            </Panel>
-          )}
-          {site !== "center" && (
-            <Notice>
-              This site supports acquisition. Pinning licensed curriculum to a Class is available at the community
-              learning center only.
-            </Notice>
-          )}
+          {(() => {
+            // The Classes at this site that adopted licensed supplements.
+            const adopted = classesAt(site).filter((item) =>
+              licensing.classPins.some(
+                (pin) =>
+                  pin.classId === item.id &&
+                  licensing.licenses.some((license) => license.id === pin.licenseId && license.site === site),
+              ),
+            );
+            return adopted.length ? (
+              <Panel
+                title="Class adoption"
+                description="Licensed supplemental content appears in each Class's curriculum for its instructor and learners."
+              >
+                <Inline>
+                  {adopted.map((item) => (
+                    <Button
+                      key={item.id}
+                      variant="outline"
+                      onClick={() =>
+                        go(
+                          item.id === pilotClass.id
+                            ? staffClassPath(pilotClass.id, "instructor")
+                            : routes.programs.path + "?program=" + item.id,
+                        )
+                      }
+                    >
+                      {item.title}
+                    </Button>
+                  ))}
+                </Inline>
+              </Panel>
+            ) : null;
+          })()}
         </Stack>
         {dialog}
       </PageFrame>

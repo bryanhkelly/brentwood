@@ -1306,6 +1306,58 @@ try {
         await page.goto(harborEvent);
         await page.getByText("Harbor budgeting night", { exact: true }).first().waitFor();
         assert.equal(await page.getByRole("button", { name: "Cancel event" }).count(), 0);
+
+        // Marketplace curriculum for a created organization: Harbor licenses a listed version for Harbor Main
+        // Campus and pins it to one of its own Classes; instructor and learners see the supplement there.
+        await switchTo(/Marcus Johnson/);
+        await page.goto(origin + "/#/teaching/curriculum/ai-business-curriculum");
+        await page.getByRole("button", { name: "Approve saved draft" }).click();
+        await page.getByRole("button", { name: "Publish saved curriculum" }).click();
+        await page.getByText(/^Published version \d+$/).waitFor();
+        await page.goto(origin + "/#/teaching/practice/licensing");
+        await page.getByRole("spinbutton", { name: /Site license fee/ }).fill("90");
+        await page
+          .getByRole("textbox", { name: /Listing description/ })
+          .fill("Practical AI workflows for small teams.");
+        await page.getByRole("button", { name: "Publish marketplace listing", exact: true }).click();
+        await switchTo(/^Site leader/);
+        await page.goto(origin + "/#/marketplace/curriculum");
+        await page.getByRole("link", { name: "AI for Small Business", exact: true }).first().click();
+        // The marketplace list has its own Host site choice; choose on the listing itself.
+        await page.waitForURL("**/#/marketplace/curriculum/listing-*");
+        await page.getByRole("button", { name: "Acquire site license", exact: true }).waitFor();
+        await page.getByLabel("Host site").selectOption({ label: "Harbor Main Campus" });
+        await page.getByRole("button", { name: "Acquire site license", exact: true }).click();
+        await page.waitForURL("**/#/marketplace/procurement/*/site-1");
+        await page.getByRole("button", { name: "Review purchase", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Confirm purchase" })
+          .getByRole("button", { name: "Submit payment", exact: true })
+          .click();
+        await page.getByRole("button", { name: "Record simulated seller payment allocation", exact: true }).click();
+        await page.getByRole("button", { name: "Refresh access status", exact: true }).click();
+        await page.getByText("License active. Adoption is a separate action.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/operations/curriculum/licenses");
+        await page.getByRole("heading", { name: "Licensed curriculum", level: 1 }).waitFor();
+        await page.getByLabel("Host site").selectOption({ label: "Harbor Main Campus" });
+        const licenses = page.getByRole("table").filter({ hasText: "Class adoption" });
+        await licenses.getByRole("button", { name: /^Actions for/ }).click();
+        await page.getByRole("menuitem", { name: "Pin to a Class", exact: true }).click();
+        const pin = page.getByRole("dialog", { name: "Pin licensed curriculum" });
+        await pin.getByLabel("Class").selectOption({ label: "Harbor money matters · Spring" });
+        await pin.getByRole("button", { name: "Pin curriculum", exact: true }).click();
+        await page.reload();
+        await page.getByLabel("Host site").selectOption({ label: "Harbor Main Campus" });
+        await page.getByText("Harbor money matters · Spring", { exact: true }).first().waitFor();
+        await switchTo(/Priya Natarajan/);
+        await page.goto(origin + "/#/teaching/program-classes/" + springId);
+        await page.getByRole("tab", { name: "Resources", exact: true }).click();
+        await page.getByText("AI for Small Business · Licensed supplement", { exact: true }).waitFor();
+        await page.getByText("Harbor Financial Basics curriculum", { exact: true }).waitFor();
+        await switchTo(/Danielle Mitchell/);
+        await page.goto(origin + "/#/personal-learning/classes/" + springId);
+        await page.getByRole("tab", { name: "Materials", exact: true }).click();
+        await page.getByText("AI for Small Business · Licensed supplement", { exact: true }).waitFor();
       },
     },
     {

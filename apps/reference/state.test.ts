@@ -2357,9 +2357,27 @@ test("curriculum order, seller payment allocation, license fulfillment and adopt
   assert.equal(fulfilled.orders?.[0]?.licenseId, "license-1");
   assert.equal(fulfilled.listings[0]?.status, "withdrawn");
   assert.equal(fulfillLicenseOrder(fulfilled, "order-1", "center"), fulfilled);
-  const adopted = pinLicensedCurriculum(fulfilled, "license-1");
-  assert.deepEqual(adopted.classPins, ["license-1"]);
-  assert.deepEqual(restoreLicensing(adopted, courses), adopted);
+  // A license supplements Classes at its own site only: the pilot and a center Program Class, not East Bay's.
+  assert.equal(pinLicensedCurriculum(fulfilled, "license-1", "program-9", "east-bay"), fulfilled);
+  assert.equal(pinLicensedCurriculum(fulfilled, "license-1", "program-9", undefined), fulfilled);
+  const adopted = pinLicensedCurriculum(fulfilled, "license-1", pilotClass.id, "center");
+  const twice = pinLicensedCurriculum(adopted, "license-1", "program-2", "center");
+  assert.equal(pinLicensedCurriculum(twice, "license-1", "program-2", "center"), twice, "pinned once per Class");
+  assert.deepEqual(twice.classPins, [
+    { licenseId: "license-1", classId: pilotClass.id },
+    { licenseId: "license-1", classId: "program-2" },
+  ]);
+  const sites = { [pilotClass.id]: "center", "program-2": "center" };
+  assert.deepEqual(restoreLicensing(twice, courses, sites), twice);
+  assert.deepEqual(
+    restoreLicensing(twice, courses, { [pilotClass.id]: "center", "program-2": "east-bay" }).classPins,
+    [{ licenseId: "license-1", classId: pilotClass.id }],
+    "a pin whose Class moved off the licensed site, or no longer exists, is dropped",
+  );
+  const { licensedMaterials, licensePins } = await import("./licensing-state.ts");
+  assert.deepEqual(licensePins(twice, "license-1"), [pilotClass.id, "program-2"]);
+  assert.equal(licensedMaterials(twice, courses, "program-2").length, 1);
+  assert.equal(licensedMaterials(twice, courses, "program-3").length, 0);
 });
 
 test("sponsored funding separates commitment, scoped claims and reconciled disbursements", async () => {

@@ -3018,6 +3018,7 @@ export function AdminExperience({
                   ...licensedMaterials(
                     state.licensing,
                     licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
+                    pilotClass.id,
                   ).map(({ license, listing }) => ({
                     id: license.id,
                     name: listing.title,
