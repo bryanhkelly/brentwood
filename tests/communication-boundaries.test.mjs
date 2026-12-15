@@ -89,11 +89,43 @@ test("service boundary checks reject network, browser storage and service module
   assert.deepEqual(violations, ["./services/messages", "fetch", "localStorage", "WebSocket"]);
 });
 
+function hasLabeledComposer(sourceText, label) {
+  const source = ts.createSourceFile("reference.tsx", sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let found = false;
+  function visit(node) {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      ts.isIdentifier(node.tagName) &&
+      node.tagName.text === "MessageComposer"
+    ) {
+      found ||= node.attributes.properties.some(
+        (attribute) =>
+          ts.isJsxAttribute(attribute) &&
+          ts.isIdentifier(attribute.name) &&
+          attribute.name.text === "label" &&
+          attribute.initializer &&
+          ts.isStringLiteral(attribute.initializer) &&
+          attribute.initializer.text === label,
+      );
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  return found;
+}
+
+test("composer boundary is independent of formatting and rejects competing elements", () => {
+  assert.ok(hasLabeledComposer('<MessageComposer label="New conversation" />', "New conversation"));
+  assert.ok(hasLabeledComposer('<MessageComposer\n  label="New conversation" />', "New conversation"));
+  assert.ok(!hasLabeledComposer('<OtherComposer label="New conversation" />', "New conversation"));
+  assert.ok(!hasLabeledComposer('<MessageComposer label="Reply" />', "New conversation"));
+});
+
 test("reference composition uses canonical drawers, composers and formatted discussions", () => {
   const shared = read("apps/reference/shared.tsx").replaceAll("\r\n", "\n");
   const discussions = read("apps/reference/class-discussion-threads.tsx");
   assert.ok(shared.includes("<Drawer"));
-  assert.ok(shared.includes('<MessageComposer\n              label="New conversation"'));
+  assert.ok(hasLabeledComposer(shared, "New conversation"));
   assert.ok(!shared.includes("<ActionDialog"));
   assert.ok(!shared.includes("value={newDraft.body}"));
   assert.ok(discussions.includes("<DiscussionPanel"));
