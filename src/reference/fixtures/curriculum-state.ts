@@ -17,6 +17,12 @@ export const initialCurriculum: CurriculumContent[] = [
   },
 ];
 
+export type CurriculumEditorAction =
+  | { kind: "save"; items: CurriculumContent[] }
+  | { kind: "review"; decision: "approved" | "rejected" }
+  | { kind: "publish" }
+  | { kind: "withdraw"; reason: string };
+
 export type CurriculumVersion = { id: number; items: CurriculumContent[] };
 export type CurriculumSnapshot = {
   draft: CurriculumContent[];
@@ -54,6 +60,14 @@ export function curriculumApprovalBlocker(items: readonly CurriculumContent[]): 
   if (!validCurriculum(items)) return "Complete every section title and assessment before review.";
   const empty = items.find((item) => !item.body.trim());
   return empty ? "Add learning content to “" + empty.title.trim() + "” before approving this draft." : undefined;
+}
+
+/** Saving an edited draft invalidates approval; published versions remain immutable. */
+export function saveCurriculumDraft(state: CurriculumSnapshot, items: CurriculumContent[]): CurriculumSnapshot {
+  if (!validCurriculum(items)) return state;
+  const next = { ...state, draft: items.map((item) => ({ ...item })) };
+  delete next.review;
+  return next;
 }
 
 export function reviewCurriculum(state: CurriculumSnapshot, decision: "approved" | "rejected"): CurriculumSnapshot {

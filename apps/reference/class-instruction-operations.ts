@@ -6,7 +6,12 @@ import {
   recordClassScore,
   setClassCompletion,
 } from "./class-instruction-state.ts";
-import { precondition, type CommandContract, type RegisteredContract, type SdkBinding } from "./interaction-contract.ts";
+import {
+  precondition,
+  type CommandContract,
+  type RegisteredContract,
+  type SdkBinding,
+} from "./interaction-contract.ts";
 import type { PilotState } from "./state.ts";
 
 type ClassInput = { classId: string; actorId: string };
@@ -108,8 +113,7 @@ export const classInstructionOperations = {
       "/api/v1/class-enrollments/{classEnrollmentId}/completion",
       "Map enrollment and adopted completion policy, evidence and idempotency key; award issuance is separate.",
     ),
-    (state, input) =>
-      setClassCompletion(state, input.classId, input.learnerId, true, input.actorId, { at: input.at }),
+    (state, input) => setClassCompletion(state, input.classId, input.learnerId, true, input.actorId, { at: input.at }),
     "Completion requires an active instructor and all required evidence.",
   ),
   reopenCompletion: command<LearnerInput & { at: string; reason: string }>(

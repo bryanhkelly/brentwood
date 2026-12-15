@@ -13,6 +13,7 @@ import {
 } from "../../index";
 import {
   initialCurriculumSnapshot,
+  saveCurriculumDraft,
   invalidCurriculumPoints,
   curriculumApprovalBlocker,
   curriculumReviewDecision,
@@ -20,11 +21,13 @@ import {
   reviewCurriculum,
   withdrawCurriculum,
   type CurriculumSnapshot,
+  type CurriculumEditorAction,
 } from "./curriculum-state";
 
 export function Editor({
   snapshot,
   onSnapshotChange,
+  onCommand,
   courseTitle,
   onBack,
   paneSize,
@@ -32,6 +35,7 @@ export function Editor({
 }: {
   snapshot?: CurriculumSnapshot;
   onSnapshotChange?: (next: CurriculumSnapshot) => void;
+  onCommand?: (action: CurriculumEditorAction) => string | undefined;
   courseTitle?: string;
   onBack?: () => void;
   paneSize?: import("react").ComponentProps<typeof CurriculumPage>["paneSize"];
@@ -55,6 +59,28 @@ export function Editor({
   const [withdrawalReason, setWithdrawalReason] = useState("");
   const decision = curriculumReviewDecision(current);
   const alreadyPublished = JSON.stringify(current.versions.at(-1)?.items) === JSON.stringify(saved);
+  function run(action: CurriculumEditorAction) {
+    if (onCommand) {
+      const error = onCommand(action);
+      if (error) {
+        setNotice(error);
+        return false;
+      }
+      return true;
+    }
+    // Standalone Storybook examples retain their local reducer path; application commands are injected.
+    const next =
+      action.kind === "save"
+        ? saveCurriculumDraft(current, action.items)
+        : action.kind === "review"
+          ? reviewCurriculum(current, action.decision)
+          : action.kind === "publish"
+            ? publishReviewedCurriculum(current)
+            : withdrawCurriculum(current, action.reason);
+    if (next === current) return false;
+    persist(next);
+    return true;
+  }
   const [focusRequest, setFocusRequest] = useState<{ field: "title" | "body" | "points" } | null>(null);
   const setFocusField = (field: "title" | "body" | "points") => setFocusRequest({ field });
   function update(field: "title" | "body" | "points", value: string) {
@@ -81,9 +107,7 @@ export function Editor({
       setFocusField(!bad.title.trim() ? "title" : !bad.body.trim() ? "body" : "points");
       return;
     }
-    const next = { ...current, draft: items };
-    delete next.review;
-    persist(next);
+    if (!run({ kind: "save", items })) return;
     setInvalid(false);
     setNotice("Example content draft saved.");
   }
@@ -146,14 +170,14 @@ export function Editor({
               disabled={
                 dirty || alreadyPublished || decision === "approved" || !!curriculumApprovalBlocker(current.draft)
               }
-              onClick={() => persist(reviewCurriculum(current, "approved"))}
+              onClick={() => run({ kind: "review", decision: "approved" })}
             >
               Approve saved draft
             </Button>
             <Button
               variant="outline"
               disabled={dirty || alreadyPublished || decision === "rejected"}
-              onClick={() => persist(reviewCurriculum(current, "rejected"))}
+              onClick={() => run({ kind: "review", decision: "rejected" })}
             >
               Reject saved draft
             </Button>
@@ -161,7 +185,7 @@ export function Editor({
               disabled={
                 dirty || alreadyPublished || decision !== "approved" || !!curriculumApprovalBlocker(current.draft)
               }
-              onClick={() => persist(publishReviewedCurriculum(current))}
+              onClick={() => run({ kind: "publish" })}
             >
               Publish saved curriculum
             </Button>
@@ -185,8 +209,7 @@ export function Editor({
               confirmDisabled={!withdrawalReason.trim()}
               destructive
               onConfirm={() => {
-                persist(withdrawCurriculum(current, withdrawalReason));
-                setWithdrawing(false);
+                if (run({ kind: "withdraw", reason: withdrawalReason })) setWithdrawing(false);
               }}
             >
               <Field label="Withdrawal reason" required>

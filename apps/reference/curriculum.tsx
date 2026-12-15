@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Button, CurriculumLibraryPage, Notice, PageFrame, PageHeader } from "@becomuna/brentwood";
 import { Editor } from "../../src/reference/fixtures/editor-studio-example";
-import { createAuthoredCourse, type CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state";
+import {
+  createAuthoredCourse,
+  type CurriculumEditorAction,
+  type CurriculumSnapshot,
+} from "../../src/reference/fixtures/curriculum-state";
+import { curriculumOperations as operations } from "./curriculum-operations";
+import { executeCommand } from "./interaction-contract";
 import { curriculumLibraryPath, curriculumPath, educatorCoursePath, routes } from "./routes";
 import { courseOrganization, organizationCourses, type PilotState } from "./state";
 import { findOrganization } from "./institution-state";
@@ -88,7 +94,18 @@ export function CurriculumExperience({
         paneSize={paneSize}
         onPaneSizeChange={onPaneSizeChange}
         onBack={() => go(libraryPath)}
-        onSnapshotChange={save}
+        onCommand={(action: CurriculumEditorAction) => {
+          const result =
+            action.kind === "save"
+              ? executeCommand(operations.saveDraft, course.curriculum, { items: action.items }, undefined)
+              : action.kind === "review"
+                ? executeCommand(operations.review, course.curriculum, { decision: action.decision }, undefined)
+                : action.kind === "publish"
+                  ? executeCommand(operations.publish, course.curriculum, undefined, undefined)
+                  : executeCommand(operations.withdraw, course.curriculum, { reason: action.reason }, undefined);
+          if (result.status === "rejected") return result.error.message;
+          if (result.status === "applied") save(result.state);
+        }}
       />
     );
   }

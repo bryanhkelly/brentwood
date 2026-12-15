@@ -695,12 +695,7 @@ test("registered instruction commands preserve instructor authority and completi
   const state = setup();
   const input = { classId: "program-1", actorId: "staff-1", learnerId: "adult" };
   const attendance = { ...input, sessionId: "session-1", code: "present" } as const;
-  const rejected = executeCommand(
-    operations.recordAttendance,
-    state,
-    { ...attendance, actorId: "teacher" },
-    undefined,
-  );
+  const rejected = executeCommand(operations.recordAttendance, state, { ...attendance, actorId: "teacher" }, undefined);
   assert.equal(rejected.status, "rejected");
   assert.equal(rejected.state, state);
   const early = executeCommand(operations.confirmCompletion, state, { ...input, at }, undefined);

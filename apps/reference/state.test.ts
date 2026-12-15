@@ -3977,3 +3977,28 @@ test("registered daily attendance commands keep notices and official revisions i
   assert.equal(closed.state.records, corrected.state.records);
   assert.equal(closed.state.excuses[0]!.decision, "closed");
 });
+
+test("registered curriculum commands require current approval and retain withdrawn published versions", async () => {
+  const { curriculumOperations: operations } = await import("./curriculum-operations.ts");
+  const { executeCommand } = await import("./interaction-contract.ts");
+  const { initialCurriculumSnapshot: seed } = await import("../../src/reference/fixtures/curriculum-state.ts");
+  const unapproved = executeCommand(operations.publish, seed, undefined, undefined);
+  assert.equal(unapproved.status, "rejected");
+  assert.equal(unapproved.state, seed);
+  const reviewed = executeCommand(operations.review, seed, { decision: "approved" }, undefined);
+  assert.equal(reviewed.status, "applied");
+  const items = seed.draft.map((item) => ({ ...item, body: item.body + " Revised." }));
+  const saved = executeCommand(operations.saveDraft, reviewed.state, { items }, undefined);
+  assert.equal(saved.status, "applied");
+  assert.equal(saved.state.review, undefined);
+  assert.equal(executeCommand(operations.publish, saved.state, undefined, undefined).status, "rejected");
+  const approved = executeCommand(operations.review, saved.state, { decision: "approved" }, undefined);
+  const published = executeCommand(operations.publish, approved.state, undefined, undefined);
+  assert.equal(published.status, "applied");
+  const versions = published.state.versions;
+  const withdrawn = executeCommand(operations.withdraw, published.state, { reason: "Retired version" }, undefined);
+  assert.equal(withdrawn.status, "applied");
+  assert.equal(withdrawn.state.published, null);
+  assert.equal(withdrawn.state.versions, versions);
+  assert.equal(withdrawn.state.withdrawals?.at(-1)?.version, published.state.published);
+});
