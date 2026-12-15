@@ -127,8 +127,7 @@ export function renderStudentDashboard({
         value:
           result.value +
           [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.value, 0),
-        max:
-          result.max + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.max, 0),
+        max: result.max + [...ecosystemClasses, ...practiceClasses].reduce((sum, entry) => sum + entry.progress.max, 0),
       }}
       welcome={{
         title: "Welcome, " + name.split(" ")[0] + ".",

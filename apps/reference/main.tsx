@@ -1,3 +1,5 @@
+import { renderPersonalLearning, renderStudentLearning } from "./my-learning-routes";
+import { renderGuardianRoute } from "./guardian-routes";
 import { renderAdultDashboard, renderStudentDashboard } from "./learner-dashboard-routes";
 import { ownsPublicDiscoveryRoute, renderPublicDiscoveryRoute } from "./public-discovery-routes";
 import { ownsAdminRoute, ownsInstitutionOperationsRoute, renderInstitutionRoute } from "./institution-routes";
@@ -12,7 +14,6 @@ import { useReferenceIdentity } from "./use-reference-identity";
 import { useReferenceState } from "./use-reference-state";
 import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
 import { publicCommunitySearch, publicFacultyHref, publicOfferingRelationships } from "./public-community";
-import { ParticipantLearningProfile } from "./participant-learning-profile";
 import { saveParticipantProfile } from "./participant-intelligence";
 import { learnerAgendaEntries } from "./adult-learning-rail";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
@@ -32,23 +33,14 @@ import {
   ProductNotificationLink,
   BrentwoodProvider,
   Button,
-  GuardianDashboardPage,
-  BackNavigation,
-  DashboardPanel,
-  DashboardPreviewList,
   Link,
-  MyLearningPage,
   CredentialCollection,
   EntityCard,
-  Avatar,
-  Grid,
-  DashboardProgress,
   PageFrame,
   PageHeader,
   Notice,
   NotFoundPage,
   PersonProfilePage,
-  RecordAttribution,
   Panel,
   ProductContextSwitcher,
   ProductIcon,
@@ -59,7 +51,6 @@ import {
   UnsavedChangesDialog,
   WorkspaceSearchDialog,
   type WorkspaceSearchResult,
-  PageSection,
 } from "@becomuna/brentwood";
 import "../../src/library.css";
 import "../../src/fonts.css";
@@ -71,13 +62,9 @@ import { markWelcomeRead } from "./message-state";
 import { assignmentStatus } from "./assignment-state";
 import { AssessmentExperience } from "./assessment-workflow";
 import { DailyAttendanceExperience } from "./daily-attendance";
-import { familyStudentEvidence } from "./family-state";
 import { GuardianFieldTrips } from "./guardian-field-trips";
-import { guardianRegistrationStatus } from "./guardian-change-state";
-import { dailyDate, dailyLabel } from "./daily-attendance-state";
 import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
 import { disconnectDevice } from "./classroom-evidence";
-import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
 import { findSite, institutionAuthority } from "./institution-state";
 import {
   accountSectionPath,
@@ -89,7 +76,6 @@ import {
   learnerRecordPath,
   myLearningSectionPath,
   curriculumLibraryPath,
-  onboardingPaths,
   organizationPath,
   resolveRoute,
   routes,
@@ -97,7 +83,7 @@ import {
   sitePath,
   staffClassPath,
 } from "./routes";
-import { HomeCalendar, projectCalendar } from "./calendar";
+import { HomeCalendar } from "./calendar";
 import { AccountExperience, accountIdentity, displayDensity, type AccountValues } from "./personal-account";
 import { practiceCurriculumVersion, affiliationAt } from "./educator-state";
 import {
@@ -139,8 +125,6 @@ import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
 import {
-  CommunityDiscovery,
-  LearningCollections,
   LearningActions,
   LearningDiscovery,
   InstitutionRelationships,
@@ -149,18 +133,12 @@ import {
 import {
   demoLessonId,
   personalLearningPath,
-  personalProgramProjection,
-  personalSkillEvidence,
-  personalLearningRecommendations,
   nextLearningAfterClass,
   publicLearningOffering,
-  learningRecommendationReason,
   toggleSavedLearning,
   updateInstitutionFollow,
   sendLearningShare,
   learningSharePeople,
-  receivedLearningShares,
-  publicLearningPath,
   publicInstitutionHref,
 } from "./ecosystem-state";
 import { PersonalEnrollmentChange } from "./personal-enrollment-change";
@@ -293,8 +271,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       ? { siteId: route.siteId, organizationId: route.organizationId }
       : undefined;
   const result = progress(state);
-  const sessions = launchSchedule(state.launch);
-  const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   const isExtended = Object.hasOwn(extendedPages, route.kind);
   /**
    * A created staff member acting in their role's workspace. Their role, not the route, defines the workspace
@@ -1117,8 +1093,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <CredentialCollection records={personalCredentials} recordHref={credentialHref} />
     </Panel>
   );
-  const personalPrograms = personalProgramProjection(dataKey, personalPlacements);
-  const personalSkills = personalSkillEvidence(personalPlacements);
   const learningPreferences = state.participantIntelligence[dataKey];
   const institutionFollows = state.institutionFollows?.[dataKey] ?? [];
   const changeFollow = (id: string, action: "follow" | "unfollow" | "enable-announcements" | "disable-announcements") =>
@@ -1131,15 +1105,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     followedInstitutionIds: institutionFollows.map((item) => item.id),
   };
   const learningGoals = learningPreferences?.goals ?? [];
-  const recommendations = personalLearningRecommendations(
-    personalPlacements,
-    learningGoals,
-    discoveryPreferences,
-    personalOfferings,
-  );
-  const personalizedRecommendations = recommendations.filter((offering) =>
-    learningRecommendationReason(offering, personalPlacements, learningGoals, discoveryPreferences),
-  );
   const savedLearning = state.savedLearning?.[dataKey] ?? [];
   const toggleSaved = (id: string) =>
     update({
@@ -1179,9 +1144,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     goals: learningGoals,
     preferences: discoveryPreferences,
   };
-  const upcomingLearning = personalOfferings
-    .filter((offering) => offering.schedule && offering.schedule.date >= "2026-12-06")
-    .sort((a, b) => a.schedule!.date.localeCompare(b.schedule!.date));
   const personalClasses = personalOfferings
     .filter((offering) => Object.hasOwn(personalPlacements, offering.id))
     .map((offering) => {
@@ -1592,282 +1554,32 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       personalResume,
     });
   } else if (route.kind === "learning" && activeRole !== "dashboard") {
-    page = (
-      <MyLearningPage
-        key={activeRole}
-        learnerName={identity.name}
-        section={route.section ?? "overview"}
-        onSectionChange={(section) => navigate(myLearningSectionPath(section))}
-        classes={personalClasses}
-        resume={personalResume}
-        achievements={achievementCollection}
-        onOpen={(id) => navigate(personalLearningPath(id))}
-        overview={
-          <Stack gap="relaxed">
-            <LearningDiscovery {...discoveryProps} title="Upcoming classes" offerings={upcomingLearning} />
-            <Link href={"#" + routes.calendar.path}>View learning opportunities on your calendar</Link>
-            <Link href={"#" + accountSectionPath("learning")}>Edit my goals, interests and hobbies</Link>
-            <LearningDiscovery
-              {...discoveryProps}
-              title="Recommended for you"
-              offerings={personalizedRecommendations.slice(0, 3)}
-              empty="Explore upcoming classes to discover something new."
-            />
-          </Stack>
-        }
-        sections={[
-          { id: "achievements", label: "Achievements", content: achievementCollection },
-          ...(["adult", "olderAdult", "teaching"].includes(activeRole)
-            ? [
-                {
-                  id: "goals",
-                  label: "Goals & feedback",
-                  content: (
-                    <ParticipantLearningProfile
-                      key={activeRole}
-                      profile={state.participantIntelligence[dataKey]}
-                      placements={personalPlacements}
-                      onSave={(profile) =>
-                        update({
-                          ...state,
-                          participantIntelligence: saveParticipantProfile(
-                            state.participantIntelligence,
-                            state.personalLearning,
-                            activeRole,
-                            profile,
-                          ),
-                        })
-                      }
-                    />
-                  ),
-                },
-              ]
-            : []),
-          {
-            id: "programs",
-            label: "Programs",
-            content: (
-              <Panel title="My programs">
-                <Stack>
-                  {personalPrograms.length === 0 && (
-                    <Typography as="p" tone="muted">
-                      No program memberships recorded.
-                    </Typography>
-                  )}
-                  <Grid columns={2}>
-                    {personalPrograms.map((program) => (
-                      <EntityCard
-                        key={program.id}
-                        eyebrow="Learning pathway"
-                        title={program.title}
-                        leading={<Avatar name={program.title} shape="square" fallbackIcon="program" />}
-                        meta={program.completed + " of " + program.classes.length + " required classes completed"}
-                      >
-                        <Stack>
-                          <DashboardProgress
-                            label={program.title + " progress"}
-                            value={program.completed}
-                            max={program.classes.length}
-                          />
-                          {program.classes.map((offering) => (
-                            <Link
-                              key={offering.id}
-                              href={
-                                "#" +
-                                (Object.hasOwn(personalPlacements, offering.id)
-                                  ? personalLearningPath(offering.id)
-                                  : publicLearningPath(offering.id))
-                              }
-                            >
-                              {offering.title}
-                            </Link>
-                          ))}
-                        </Stack>
-                      </EntityCard>
-                    ))}
-                  </Grid>
-                </Stack>
-              </Panel>
-            ),
-          },
-          {
-            id: "skills",
-            label: "Skills",
-            content: (
-              <Panel title="Skills and learning evidence">
-                <Stack>
-                  {personalSkills.length === 0 && (
-                    <Typography as="p" tone="muted">
-                      No mapped learning evidence yet.
-                    </Typography>
-                  )}
-                  {personalSkills.map((skill) => (
-                    <PageSection title={skill.skill} key={skill.skill} headingLevel="h3">
-                      <Link href={"#" + personalLearningPath(skill.classId)}>View supporting class</Link>
-                    </PageSection>
-                  ))}
-                  <Typography as="p" tone="muted">
-                    Completed activities provide learning evidence, not independent competency certification.
-                  </Typography>
-                </Stack>
-              </Panel>
-            ),
-          },
-          {
-            id: "portfolio",
-            label: "Portfolio",
-            content: (
-              <Panel title="Learning portfolio">
-                <Stack>
-                  <Typography as="p" tone="muted">
-                    Private collection of completed learning evidence. Public sharing is not enabled.
-                  </Typography>
-                  {personalSkills.map((skill) => (
-                    <PageSection title={skill.skill} key={skill.skill} headingLevel="h3">
-                      <Typography as="p">{skill.lessons.join(" · ")}</Typography>
-                      <Link href={"#" + personalLearningPath(skill.classId)}>Open source evidence</Link>
-                    </PageSection>
-                  ))}
-                  {!personalSkills.length && <Typography as="p">No portfolio evidence recorded.</Typography>}
-                </Stack>
-              </Panel>
-            ),
-          },
-          {
-            id: "history",
-            label: "History",
-            content: (
-              <Panel title="Learning record">
-                <Stack>
-                  <Typography as="p" tone="muted">
-                    Records grouped by class. Individual activity completion dates are unavailable.
-                  </Typography>
-                  {personalClasses.map((entry) => (
-                    <Stack key={entry.id}>
-                      <Link href={"#" + personalLearningPath(entry.id)}>{entry.title}</Link>
-                      <Typography as="p">
-                        <RecordAttribution {...institutionAttribution(entry.organization)} /> · {entry.status.label} ·{" "}
-                        {entry.progress.value} of {entry.progress.max} activities
-                      </Typography>
-                    </Stack>
-                  ))}
-                  {(state.personalEnrollmentHistory[dataKey] ?? []).map((change, index) => {
-                    const left = personalOfferings.find((item) => item.id === change.offeringId);
-                    const to = personalOfferings.find((item) => item.id === change.toOfferingId);
-                    return (
-                      <Stack key={change.offeringId + ":" + index}>
-                        <Typography as="p">{left?.title ?? change.offeringId}</Typography>
-                        <Typography as="p">
-                          {change.kind === "withdrawn"
-                            ? "Withdrawn"
-                            : "Transferred to " + (to?.title ?? "another class")}{" "}
-                          · {change.completed.length} of {left?.lessons.length ?? change.completed.length} activities
-                          completed before the change
-                        </Typography>
-                      </Stack>
-                    );
-                  })}
-                </Stack>
-              </Panel>
-            ),
-          },
-          {
-            id: "discover",
-            label: "Explore",
-            content: (
-              <Stack gap="relaxed">
-                <LearningCollections {...discoveryProps} profile={learningPreferences} />
-                <LearningDiscovery
-                  {...discoveryProps}
-                  offerings={[
-                    ...recommendations,
-                    ...personalOfferings.filter((offering) => Object.hasOwn(personalPlacements, offering.id)),
-                  ]}
-                  searchable
-                />
-                {["adult", "olderAdult", "teaching"].includes(activeRole) && (
-                  <CommunityDiscovery
-                    events={state.communityEvents}
-                    persona={dataKey}
-                    profile={learningPreferences}
-                    date="2026-12-06"
-                  />
-                )}
-              </Stack>
-            ),
-          },
-          {
-            id: "shared-with-me",
-            label: "Shared with me",
-            content: (
-              <LearningDiscovery
-                {...discoveryProps}
-                title="Classes recommended by other learners"
-                offerings={personalOfferings.filter((offering) =>
-                  receivedLearningShares(state.learningShares ?? [], dataKey).some(
-                    (share) => share.offeringId === offering.id,
-                  ),
-                )}
-                empty="Recommendations from other learners will appear here."
-              />
-            ),
-          },
-          {
-            id: "saved",
-            label: "Saved",
-            content: (
-              <LearningDiscovery
-                {...discoveryProps}
-                title="Saved for later"
-                offerings={personalOfferings.filter((item) => savedLearning.includes(item.id))}
-                empty="Save a class to return to it later."
-              />
-            ),
-          },
-        ]}
-      />
-    );
+    page = renderPersonalLearning({
+      state,
+      update,
+      activeRole,
+      dataKey,
+      name: identity.name,
+      section: route.section,
+      personalClasses,
+      personalResume,
+      achievementCollection,
+      personalOfferings,
+      personalPlacements,
+      discoveryProps,
+    });
   } else if (route.kind === "learning") {
-    page = (
-      <MyLearningPage
-        learnerName={identity.name}
-        resume={studentResume}
-        achievements={
-          <Stack gap="relaxed">
-            {achievementCollection}
-            <Panel title="Academic records">
-              <Inline>
-                <Link href={"#" + routes.records.path}>Open transcripts</Link>
-                <Link href={"#" + routes.reportCards.path}>Open report cards</Link>
-              </Inline>
-            </Panel>
-          </Stack>
-        }
-        relatedNavigation={
-          <Inline>
-            <Link href={"#" + routes.activity.path}>Learning activity</Link>
-            <Link href={"#" + routes.discovery.path}>Discover learning</Link>
-            <Link href={"#" + onboardingPaths.student}>Student onboarding</Link>
-          </Inline>
-        }
-        classes={[
-          {
-            ...item,
-            organization: "Community Learning Network",
-            participation: "Noncredit learning",
-            dates: scheduleRange,
-            delivery: pilotClass.delivery,
-            status:
-              result.value === result.max
-                ? { label: "Completed", tone: "success" }
-                : { label: "In progress", tone: "info" },
-          },
-          ...ecosystemClasses,
-          ...practiceClasses,
-        ]}
-        onOpen={open}
-      />
-    );
+    page = renderStudentLearning({
+      state,
+      name: identity.name,
+      studentResume,
+      achievementCollection,
+      item,
+      result,
+      ecosystemClasses,
+      practiceClasses,
+      open,
+    });
   } else if (
     route.kind === "class" &&
     route.classId === pilotClass.id &&
@@ -1923,185 +1635,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       />
     );
   } else if (route.kind === "family" || route.kind === "familyMembers") {
-    const evidence = familyStudentEvidence(state);
-    const calendar = projectCalendar(state, "family").filter(
-      (entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled,
-    );
-    const timeline = (entries: typeof calendar) =>
-      entries.slice(0, 4).map((entry) => ({ ...entry, timeLabel: entry.date + " · " + entry.timeLabel }));
-    const familyLearners = evidence.map((student) => ({
-      id: student.id,
-      name: student.name,
-      detail: student.detail,
-      classes: 1,
-      progress: student.progress,
-      currentLearning: pilotClass.title,
-      attendance: student.attendance.attended + " of " + student.attendance.recorded,
-      upcoming: timeline(
-        student.id === "alex" ? calendar : calendar.filter((entry) => entry.record?.kind === "session"),
-      ),
-      href: "#" + routes.familyMembers.path + "?learner=" + student.id,
-      update: student.progress ? undefined : "Individual lesson completion has not been published.",
-    }));
-    const selected = route.kind === "familyMembers" ? route.learnerId : undefined;
-    const selectedLearner = familyLearners.find((student) => student.id === selected);
-    const selectedEvidence = evidence.find((student) => student.id === selected);
-    const totals = evidence.reduce(
-      (sum, student) => ({
-        attended: sum.attended + student.attendance.attended,
-        recorded: sum.recorded + student.attendance.recorded,
-      }),
-      { attended: 0, recorded: 0 },
-    );
-    const familyLearner = {
-      name: "Your family",
-      classes: familyLearners.length,
-      attendance: totals.attended + " of " + totals.recorded,
-      upcoming: timeline(calendar),
-    };
-    const authorized = selected === undefined || !!selectedLearner;
-    page = !authorized ? (
-      <NotFoundPage
-        message="This student is not available in your family workspace."
-        onReturn={() => navigate(routes.familyMembers.path)}
-      />
-    ) : (
-      <GuardianDashboardPage
-        welcome={
-          route.kind === "family"
-            ? {
-                title: "Welcome, " + identity.name.split(" ")[0] + ".",
-                context: "Family workspace · December 2026",
-              }
-            : undefined
-        }
-        heading={route.kind === "familyMembers" && !selected ? "My Family" : undefined}
-        profile={!!selected}
-        learners={selected ? undefined : familyLearners}
-        directory={route.kind === "familyMembers" && !selected}
-        navigation={
-          selected ? (
-            <BackNavigation label="Back to My Family" onBack={() => navigate(routes.familyMembers.path)} />
-          ) : undefined
-        }
-        onViewDetails={undefined}
-        related={
-          selectedEvidence ? (
-            <Stack gap="relaxed">
-              <DashboardPanel title="Released assignment results">
-                <Stack gap="compact">
-                  {selectedEvidence.results.map((record) => (
-                    <EntityCard
-                      key={record.id}
-                      size="sm"
-                      title={record.title}
-                      subtitle={record.points + " / " + record.max + " points"}
-                    >
-                      {record.feedback || "No written feedback released."}
-                    </EntityCard>
-                  ))}
-                  {selectedEvidence.results.length === 0 && <Notice>No assignment results have been released.</Notice>}
-                </Stack>
-              </DashboardPanel>
-              {selected === "alex" ? (
-                <DashboardPanel title="Student records">
-                  <DashboardPreviewList
-                    items={[
-                      { id: "attendance", title: "Attendance", href: "#" + routes.familyRecords.path },
-                      { id: "report-cards", title: "Report cards", href: "#/family/report-cards" },
-                      { id: "transcripts", title: "Transcripts", href: "#/family/transcripts" },
-                      { id: "credentials", title: "Credentials", href: "#" + routes.credentials.path },
-                    ]}
-                  />
-                </DashboardPanel>
-              ) : (
-                <DashboardPanel title="Attendance records">
-                  <Stack gap="compact">
-                    {selectedEvidence.daily.map((record) => (
-                      <Typography as="p" key={record.id}>
-                        {dailyDate(record.date)} · {dailyLabel(record.state)}
-                      </Typography>
-                    ))}
-                    {selectedEvidence.daily.length === 0 && <Notice>No official daily attendance recorded.</Notice>}
-                  </Stack>
-                </DashboardPanel>
-              )}
-            </Stack>
-          ) : undefined
-        }
-        metricsAction={!selected && <Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
-        tasks={
-          selected && selected !== "alex" ? undefined : (
-            <Stack gap="relaxed">
-              <DashboardPanel title="Enrollment applications">
-                <DashboardPreviewList
-                  items={[
-                    {
-                      id: "after-school",
-                      title: "After-School Learning",
-                      description: "Alex Morgan · " + guardianRegistrationStatus(state),
-                      href: "#/family/registration/demo-after-school",
-                    },
-                  ]}
-                />
-              </DashboardPanel>
-              <DashboardPanel title="Supporting your learner">
-                <DashboardPreviewList
-                  items={[
-                    {
-                      id: "attendance",
-                      title: "Attendance",
-                      description: "Review attendance or report an absence",
-                      href: "#" + routes.familyRecords.path,
-                    },
-                    {
-                      id: "onboarding",
-                      title: "Family onboarding",
-                      description: "Prepare application and participation requirements",
-                      href: "#" + onboardingPaths.family,
-                    },
-                    {
-                      id: "records",
-                      title: "Report cards",
-                      description: "Review released academic results",
-                      href: "#/family/report-cards",
-                    },
-                    {
-                      id: "transcripts",
-                      title: "Transcripts",
-                      description: "View issued records",
-                      href: "#/family/transcripts",
-                    },
-                    {
-                      id: "groups",
-                      title: "Study groups",
-                      description: "Manage participation permissions",
-                      href: "#" + routes.guardianGroups.path,
-                    },
-                    {
-                      id: "field-trips",
-                      title: "Field trips",
-                      description: "Sign or decline trip permissions",
-                      href: "#" + routes.guardianFieldTrips.path,
-                    },
-                    {
-                      id: "conferences",
-                      title: "Teacher conferences",
-                      description: "Meet with educators",
-                      href: "#" + routes.conferences.path,
-                    },
-                  ]}
-                />
-              </DashboardPanel>
-            </Stack>
-          )
-        }
-        state={{
-          kind: "ready",
-          learner: selectedLearner ?? familyLearner,
-        }}
-      />
-    );
+    page = renderGuardianRoute({ route, state, name: identity.name });
   } else if (ownsTeachingRoute(route)) {
     page = renderTeachingRoute({ route, state, update, path, epoch, actingInstructor, storageFailed });
   } else if (ownsEducatorRoute(route)) {
