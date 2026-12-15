@@ -5,9 +5,9 @@ import { seededPilotStaffHiddenFromSwitcher, seededStaffForPersona } from "./see
 /** Personas backed by a seeded community-center grant when no explicit acting staff is selected. */
 const pilotGrantPersonas = new Set<Persona>(["siteHome", "registrar", "facilitation"]);
 
-export function pilotGrantStaffIdForPersona(persona: Persona | undefined) {
+export function pilotGrantStaffIdForPersona(persona: Persona | undefined): string | null {
   if (!persona || !pilotGrantPersonas.has(persona)) return null;
-  return seededStaffForPersona(persona);
+  return seededStaffForPersona(persona) ?? null;
 }
 
 /**
@@ -22,7 +22,7 @@ export function resolveGrantStaffId({
   explicitActingStaff: string | null;
   routePersona: Persona | undefined;
   storedPersona: Persona;
-}) {
+}): string | null {
   if (explicitActingStaff) return explicitActingStaff;
   if (routePersona !== undefined) return pilotGrantStaffIdForPersona(routePersona);
   return pilotGrantStaffIdForPersona(storedPersona);
