@@ -44,7 +44,8 @@ export function EnrolledClassCard({
   headingLevel?: "h2" | "h3";
 }) {
   const category = learningStatusCategory(item.status);
-  const active = !!item.next && category !== "completed" && (item.status?.category === undefined || category === "active");
+  const active =
+    !!item.next && category !== "completed" && (item.status?.category === undefined || category === "active");
   const destination = item.openAllowed
     ? presentation === "resume" && active
       ? (item.resumeHref ?? item.href)

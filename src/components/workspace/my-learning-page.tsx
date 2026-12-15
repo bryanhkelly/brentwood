@@ -149,7 +149,9 @@ export function MyLearningPage({
         <>
           <h2 className="sr-only">Learning progress and achievements</h2>
           {partial && (
-            <Notice tone="attention">These counts describe returned classes only, not your complete learning record.</Notice>
+            <Notice tone="attention">
+              These counts describe returned classes only, not your complete learning record.
+            </Notice>
           )}
           <CardCollection arrangement="fill" size="sm" label="Learning progress">
             {[
