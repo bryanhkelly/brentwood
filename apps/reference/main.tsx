@@ -1261,7 +1261,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <ProductContextSwitcher
             label="Switch workspace"
             value={
-              actingRecord ? "staff:" + actingRecord.id : learnerRecord ? "learner:" + learnerRecord.id : activeRole
+              actingRecord
+                ? seededPilotStaffHiddenFromSwitcher.has(actingRecord.id)
+                  ? (staffRoleWorkspaces[actingRecord.role] ?? "staff:" + actingRecord.id)
+                  : "staff:" + actingRecord.id
+                : learnerRecord
+                  ? "learner:" + learnerRecord.id
+                  : activeRole
             }
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },

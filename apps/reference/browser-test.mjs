@@ -560,7 +560,7 @@ try {
         await page.goto(origin + "/#/messages");
         await page.getByRole("heading", { name: "Messages", level: 1 }).first().waitFor();
         assert.equal(await page.getByText("Welcome to AI & Digital Skills").count(), 0, "no seeded instructor threads");
-        await switchTo(/Jordan M/);
+        await switchTo(/Seeded instructor persona/);
         await page.getByRole("button", { name: /Account menu for Jordan Williams/ }).waitFor();
         await page.goto(origin + "/#/messages");
         await page.getByText("Welcome to AI & Digital Skills").first().waitFor();
@@ -609,7 +609,7 @@ try {
         await roster.getByRole("row", { name: /Danielle Mitchell.*Completed/ }).waitFor();
 
         // The seeded community instructor cannot teach another organization's Class.
-        await switchTo(/Jordan M/);
+        await switchTo(/Seeded instructor persona/);
         await page.goto(origin + "/#/teaching/program-classes/" + programId);
         await page
           .getByText("Only the Class's lead instructor, with active access at its site, can teach a published Class.")
@@ -1302,7 +1302,7 @@ try {
         await page.getByRole("button", { name: "Register", exact: true }).click();
         await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
         // The seeded instructor cannot manage another organizer's event.
-        await switchTo(/Jordan M/);
+        await switchTo(/Seeded instructor persona/);
         await page.goto(harborEvent);
         await page.getByText("Harbor budgeting night", { exact: true }).first().waitFor();
         assert.equal(await page.getByRole("button", { name: "Cancel event" }).count(), 0);
@@ -3727,7 +3727,7 @@ try {
         await recommendationActivity.getByText("Class recommended to you", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Notification inbox", exact: true }).waitFor();
 
-        await switchWorkspace(/Jordan M/);
+        await switchWorkspace(/Seeded instructor persona/);
         await page.waitForURL("**/#/teaching");
         await page.getByText("Community digital confidence", { exact: true }).first().waitFor();
         await page.getByText(/Curriculum version 2/).waitFor();
