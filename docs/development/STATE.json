@@ -289,7 +289,7 @@
       "intake": "intake/ecosystem-stabilization/README.md",
       "note": "Owner-authorized 2026-12-15; actual single implementing agent recorded on dispatch. Preserve domain ownership and verification gates.",
       "owner": "Claude Code cloud session (claude/clever-euler-r6p0z4), dispatched 2026-12-15",
-      "blocker": "Main red: performance gzip budgets (whole 208.2/150, core 51.3/49.5, patterns 174.5/160, domain 83.5/68 kB) remain; formatting and reference TS2345 repaired."
+      "blocker": "Main c5c853b (run 49638774862): reference-application and all cross-browser jobs pass; verify passes every step through Storybook and captures. Remaining: (1) visual gate - 700 of 846 views changed since baseline run 48595057394 without reviewed approval in scripts/baselines/approved-visual-changes.json (owner or independent reviewer action; implementers cannot self-approve); (2) performance budgets, owned by this workstream: whole 208.2/150, core 51.3/49.5, patterns 174.5/160, domain 83.5/68 kB gzip. Measured causes: tailwind-merge 11.3 kB in every entry (642 distinct cn inputs rely on its conflict resolution, so removal needs a proven-equivalent reduced config), full pattern dictionary 8.9 kB inside core, and a long tail of 290 page-composition modules in the root aggregate that needs deferral at composition boundaries."
     }
   ],
   "deferred": [
