@@ -1,3 +1,5 @@
+import { ownsTeachingRoute, renderTeachingRoute } from "./teaching-routes";
+import { ownsEducatorRoute, renderEducatorRoute } from "./educator-routes";
 import { renderLaunchRoute } from "./launch-routes";
 import { ClassExperience } from "./learner-class-experience";
 import { ReferenceGate } from "./reference-gate";
@@ -20,7 +22,6 @@ import { returnToVisitedPage, usePageArrival } from "./page-arrival";
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
 import { recordTabPath, staffTeachingPath } from "./routes";
-import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teaching";
 import {
   attendanceCells,
   classFull,
@@ -118,8 +119,6 @@ import {
   markNotificationsRead,
   manageNotification,
 } from "./notification-state";
-import { StaffClass, StaffHome } from "./staff";
-import { SecondaryTeachingClass, TeachingWorkspace } from "./teaching";
 import { teachingSearch } from "./teaching-state";
 import { additionalWorkspaceRecords, conversationRecords, learnerResourceRecords } from "./workspace-record-index";
 import { visibleCredentialRecords } from "./record-access";
@@ -141,12 +140,7 @@ import { Billing } from "../../src/reference/fixtures/billing-example";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
 import { CurriculumExperience } from "./curriculum";
 import { ClassroomConnectExperience } from "./classroom-connect";
-import { EducatorExperience } from "./educator";
-import { EducatorCommerce } from "./educator-commerce";
-import { ProfessionalPractice } from "./professional-practice";
-import { OpportunityExperience } from "./opportunities";
-import { LicensingExperience, CurriculumPurchase } from "./licensing";
-import { EducatorDelivery, EducatorLearnerClass, EducatorRegistration } from "./educator-delivery";
+import { EducatorLearnerClass } from "./educator-delivery";
 import { CatalogExperience } from "./catalog";
 import { ProgramClassSetup } from "./program-class-setup";
 import { ProgramCreateSetup } from "./program-create-setup";
@@ -160,7 +154,6 @@ import { ReferenceGuidance } from "./guidance";
 import { Participation } from "./participation";
 import { StudentCare } from "./student-care";
 import { LearningOperations } from "./learning-operations";
-import { AcademicRecordExperience } from "./academic-records";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
 import {
   CommunityDiscovery,
@@ -2510,166 +2503,19 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         }}
       />
     );
-  } else if (route.kind === "academicScoring" || route.kind === "academicIssuance") {
-    page = (
-      <AcademicRecordExperience
-        key={route.kind + epoch}
-        mode={route.kind === "academicScoring" ? "teacher" : "registrar"}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "teachingWorkspace") {
-    page = <TeachingWorkspace key={path + epoch} state={state} teachingRole={route.role} queue={route.queue} />;
-  } else if (route.kind === "programClassTeaching") {
-    page = (
-      <ProgramClassTeaching
-        key={route.programId + epoch}
-        state={state}
-        update={update}
-        classId={route.programId}
-        actorId={actingInstructor ?? "teacher"}
-        storageFailed={storageFailed}
-      />
-    );
-  } else if (route.kind === "staffTeaching") {
-    page =
-      actingInstructor === route.staffId ? (
-        <StaffTeachingHome key={epoch} state={state} staffId={route.staffId} />
-      ) : (
-        <PageFrame width="dashboard">
-          <PageHeader title="Teaching" />
-          <Notice tone="attention">Switch to this staff member's workspace to view their teaching.</Notice>
-        </PageFrame>
-      );
-  } else if (route.kind === "staffClass" && route.classId === "demo-secondary" && route.mode === "instructor") {
-    page = <SecondaryTeachingClass key={epoch} state={state} go={navigate} />;
-  } else if (route.kind === "teaching" || route.kind === "facilitation") {
-    const mode = route.kind === "teaching" ? "instructor" : "facilitator";
-    page = (
-      <StaffHome state={state} mode={mode} open={() => navigate(staffClassPath(pilotClass.id, mode))} go={navigate} />
-    );
-  } else if (route.kind === "staffClass" && route.classId === pilotClass.id) {
-    page = (
-      <StaffClass
-        key={path + epoch}
-        mode={route.mode}
-        initialTab={route.tab}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (
-    route.kind === "educatorServices" ||
-    route.kind === "serviceDiscovery" ||
-    route.kind === "serviceEngagement"
-  ) {
-    page = (
-      <ProfessionalPractice
-        key={path + epoch}
-        provider={route.kind === "educatorServices" || (route.kind === "serviceEngagement" && route.provider)}
-        id={route.kind === "serviceEngagement" ? route.engagementId : undefined}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "educatorDelivery") {
-    page = (
-      <EducatorDelivery
-        key={route.offeringId + epoch}
-        id={route.offeringId}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "educatorRegistration") {
-    page = <EducatorRegistration id={route.offeringId} state={state} update={update} go={navigate} />;
-  } else if (route.kind === "educatorCurriculum" || route.kind === "educatorCurriculumDetail") {
-    page = (
-      <CurriculumExperience
-        paneSize={paneSize(accountValues.editorPaneSize)}
-        onPaneSizeChange={(size) => saveAccountValues({ ...accountValues, editorPaneSize: size })}
-        key={route.kind + epoch}
-        educator
-        id={route.kind === "educatorCurriculumDetail" ? route.courseId : undefined}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (
-    route.kind === "networkOpportunities" ||
-    route.kind === "siteOpportunities" ||
-    route.kind === "educatorOpportunities" ||
-    route.kind === "opportunityDetail"
-  ) {
-    page = (
-      <OpportunityExperience
-        key={path + epoch}
-        kind={route.kind}
-        id={route.kind === "opportunityDetail" ? route.opportunityId : undefined}
-        initialSite={route.kind === "opportunityDetail" ? route.siteId : undefined}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (route.kind === "curriculumPurchase") {
-    page = (
-      <CurriculumPurchase
-        key={path + epoch}
-        id={route.listingId}
-        site={route.siteId}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (
-    route.kind === "curriculumMarketplace" ||
-    route.kind === "curriculumListing" ||
-    route.kind === "publisherLicensing" ||
-    route.kind === "siteLicensing"
-  ) {
-    page = (
-      <LicensingExperience
-        key={path + epoch}
-        kind={route.kind}
-        id={route.kind === "curriculumListing" ? route.listingId : undefined}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
-  } else if (
-    route.kind === "educatorAgreements" ||
-    route.kind === "siteAgreements" ||
-    route.kind === "educatorEarnings"
-  ) {
-    page = <EducatorCommerce key={route.kind + epoch} kind={route.kind} state={state} update={update} go={navigate} />;
-  } else if (
-    route.kind === "practice" ||
-    route.kind === "affiliations" ||
-    route.kind === "offerings" ||
-    route.kind === "faculty" ||
-    route.kind === "facultyReview" ||
-    route.kind === "entrepreneurClass"
-  ) {
-    page = (
-      <EducatorExperience
-        key={path + epoch}
-        kind={route.kind}
-        id={route.kind === "entrepreneurClass" ? route.offeringId : undefined}
-        managesSite={authority.managesSite}
-        state={state}
-        update={update}
-        go={navigate}
-      />
-    );
+  } else if (ownsTeachingRoute(route)) {
+    page = renderTeachingRoute({ route, state, update, path, epoch, actingInstructor, storageFailed });
+  } else if (ownsEducatorRoute(route)) {
+    page = renderEducatorRoute({
+      route,
+      state,
+      update,
+      path,
+      epoch,
+      managesSite: authority.managesSite,
+      paneSize: paneSize(accountValues.editorPaneSize),
+      onPaneSizeChange: (size) => saveAccountValues({ ...accountValues, editorPaneSize: size }),
+    });
   } else if (route.kind === "personRecord" && state.learnerAccounts.some((row) => row.id === route.personId)) {
     // A learner record created in the application: its own Classes and certificates.
     page = (
