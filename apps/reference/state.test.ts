@@ -3875,3 +3875,44 @@ test("created staff organize community events under their own key", async () => 
   assert.deepEqual(restoreEvents(JSON.parse(JSON.stringify(published.rows)), [], ["staff-1"]), published.rows);
   assert.deepEqual(restoreEvents(JSON.parse(JSON.stringify(published.rows)), [], []), []);
 });
+
+test("registered assessment commands preserve access, revision and grade release gates", async () => {
+  const { assessmentOperations: operations } = await import("./assessment-operations.ts");
+  const { executeCommand } = await import("./interaction-contract.ts");
+  let record = initialState().assessment;
+  const blocked = executeCommand(operations.start, record, undefined, undefined);
+  assert.equal(blocked.status, "rejected");
+  assert.equal(blocked.state, record);
+  const authored = executeCommand(operations.authorItem, record, { prompt: "Prompt", key: "Key" }, undefined);
+  assert.equal(authored.status, "applied");
+  record = authored.state;
+  for (const operation of [
+    operations.publishItem,
+    operations.authorForm,
+    operations.publishForm,
+    operations.createAdministration,
+    operations.openAdministration,
+    operations.grantAccess,
+    operations.appointScorer,
+    operations.start,
+  ]) {
+    const result = executeCommand(operation, record, undefined, undefined);
+    assert.equal(result.status, "applied", operation.id);
+    record = result.state;
+  }
+  const saved = executeCommand(operations.saveResponse, record, { revision: 0, response: "Response" }, undefined);
+  assert.equal(saved.status, "applied");
+  record = saved.state;
+  const stale = executeCommand(operations.saveResponse, record, { revision: 0, response: "Stale" }, undefined);
+  assert.equal(stale.status, "rejected");
+  assert.equal(stale.state, record);
+  record = executeCommand(operations.submit, record, undefined, undefined).state;
+  record = executeCommand(operations.score, record, { revision: 0, score: "4" }, undefined).state;
+  record = executeCommand(operations.finalize, record, undefined, undefined).state;
+  assert.equal(executeCommand(operations.release, record, undefined, undefined).status, "rejected");
+  record = executeCommand(operations.review, record, { decision: "accepted", reason: "" }, undefined).state;
+  record = executeCommand(operations.adopt, record, undefined, undefined).state;
+  const released = executeCommand(operations.release, record, undefined, undefined);
+  assert.equal(released.status, "applied");
+  assert.equal(released.state.released, true);
+});

@@ -24,20 +24,9 @@ import {
   type QuestionResponseValue,
   type QuestionnaireSection,
 } from "@becomuna/brentwood";
-import {
-  adoptAssessment,
-  advanceAssessment,
-  assessmentTitle,
-  configureAssessment,
-  finalizeAssessment,
-  releaseAssessment,
-  reviewAssessment,
-  saveAssessmentResponse,
-  scoreAssessment,
-  startAssessment,
-  submitAssessment,
-  type AssessmentState,
-} from "./assessment-state";
+import { assessmentTitle, type AssessmentState } from "./assessment-state";
+import { assessmentOperations } from "./assessment-operations";
+import { executeCommand, type CommandContract } from "./interaction-contract";
 import { validPoints } from "./assignment-state";
 import { routes } from "./routes";
 
@@ -117,6 +106,26 @@ export function AssessmentExperience({
   const [reason, setReason] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [review, setReview] = useState(false);
+  function run<Input>(contract: CommandContract<AssessmentState, Input, void>, input: Input, clearDraft?: string) {
+    const result = executeCommand(contract, state, input, undefined);
+    if (result.status === "applied") update(result.state, clearDraft);
+  }
+  function advance() {
+    switch (state.stage) {
+      case "none":
+        return run(assessmentOperations.authorItem, { prompt, key });
+      case "item":
+        return run(assessmentOperations.publishItem, undefined);
+      case "itemPublished":
+        return run(assessmentOperations.authorForm, undefined);
+      case "form":
+        return run(assessmentOperations.publishForm, undefined);
+      case "formPublished":
+        return run(assessmentOperations.createAdministration, undefined);
+      case "administration":
+        return run(assessmentOperations.openAdministration, undefined);
+    }
+  }
   const participationQuestions = [
     {
       id: "assessment-response",
@@ -177,7 +186,7 @@ export function AssessmentExperience({
                 <Notice>
                   {state.access ? "Your access grant is active." : "Waiting for an authorized access grant."}
                 </Notice>
-                <Button disabled={!state.access} onClick={() => update(startAssessment(state))}>
+                <Button disabled={!state.access} onClick={() => run(assessmentOperations.start, undefined)}>
                   Start assessment
                 </Button>
               </Stack>
@@ -204,8 +213,7 @@ export function AssessmentExperience({
                 state.attempt === "in_progress"
                   ? () => {
                       if (!response.trim() || drafts.storageFailed) return;
-                      const next = saveAssessmentResponse(state, state.responseRevision, response);
-                      if (next !== state) update(next, responseKey);
+                      run(assessmentOperations.saveResponse, { revision: state.responseRevision, response }, responseKey);
                     }
                   : undefined
               }
@@ -248,7 +256,7 @@ export function AssessmentExperience({
             confirmLabel="Submit assessment"
             onClose={() => setConfirm(false)}
             onConfirm={() => {
-              if (!drafts.storageFailed) update(submitAssessment(state), responseKey);
+              if (!drafts.storageFailed) run(assessmentOperations.submit, undefined, responseKey);
               setConfirm(false);
             }}
           />
@@ -355,20 +363,15 @@ export function AssessmentExperience({
                 />
               )}
               {state.stage !== "open" ? (
-                <Button
-                  onClick={() =>
-                    (state.stage !== "none" || authoringCheck.check()) &&
-                    update(advanceAssessment(state, state.stage, prompt, key))
-                  }
-                >
+                <Button onClick={() => (state.stage !== "none" || authoringCheck.check()) && advance()}>
                   {stages[state.stage]}
                 </Button>
               ) : (
                 <Inline>
-                  <Button disabled={state.scorer} onClick={() => update(configureAssessment(state, "scorer"))}>
+                  <Button disabled={state.scorer} onClick={() => run(assessmentOperations.appointScorer, undefined)}>
                     Appoint scorer
                   </Button>
-                  <Button disabled={state.access} onClick={() => update(configureAssessment(state, "access"))}>
+                  <Button disabled={state.access} onClick={() => run(assessmentOperations.grantAccess, undefined)}>
                     Grant assessment access
                   </Button>
                 </Inline>
@@ -406,7 +409,7 @@ export function AssessmentExperience({
         ],
       }}
       onPointsChange={(_, value) => setPoints(value)}
-      onRecordScore={() => update(scoreAssessment(state, state.scoreRevision, points))}
+      onRecordScore={() => run(assessmentOperations.score, { revision: state.scoreRevision, score: points })}
       attempts={[
         {
           id: "attempt-1",
@@ -415,7 +418,7 @@ export function AssessmentExperience({
           finalizeAllowed: !!state.scoreRevision && !state.finalized && points === state.score,
         },
       ]}
-      onFinalize={() => update(finalizeAssessment(state))}
+      onFinalize={() => run(assessmentOperations.finalize, undefined)}
       notice={
         <Panel title="Result governance" description="Review, gradebook adoption and release are separate commands.">
           <Stack>
@@ -441,16 +444,18 @@ export function AssessmentExperience({
                   />
                 </Field>
                 <Inline>
-                  <Button onClick={() => update(reviewAssessment(state, "accepted", reason))}>Accept result</Button>
+                  <Button onClick={() => run(assessmentOperations.review, { decision: "accepted", reason })}>
+                    Accept result
+                  </Button>
                   <Button
                     variant="outline"
-                    onClick={() => reasonCheck.check() && update(reviewAssessment(state, "returned", reason))}
+                    onClick={() => reasonCheck.check() && run(assessmentOperations.review, { decision: "returned", reason })}
                   >
                     Return for scoring
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={() => reasonCheck.check() && update(reviewAssessment(state, "rejected", reason))}
+                    onClick={() => reasonCheck.check() && run(assessmentOperations.review, { decision: "rejected", reason })}
                   >
                     Reject result
                   </Button>
@@ -458,10 +463,10 @@ export function AssessmentExperience({
               </>
             )}
             {state.review === "accepted" && !state.adopted && (
-              <Button onClick={() => update(adoptAssessment(state))}>Adopt into gradebook</Button>
+              <Button onClick={() => run(assessmentOperations.adopt, undefined)}>Adopt into gradebook</Button>
             )}
             {state.adopted && !state.released && (
-              <Button onClick={() => update(releaseAssessment(state))}>Release assessment grade</Button>
+              <Button onClick={() => run(assessmentOperations.release, undefined)}>Release assessment grade</Button>
             )}
             <Link href={"#" + routes.assessmentAttempt.path}>Open learner assessment</Link>
           </Stack>
