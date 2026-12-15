@@ -256,8 +256,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const workspaceStaff = state.staffInvitations.filter(
     (item) => !!staffRoleWorkspaces[item.role] && item.status === "active",
   );
-  const grantStaffId =
-    actingStaff ?? (routeRole ? pilotGrantStaffId(routeRole) : null) ?? pilotGrantStaffId(persona);
+  const grantStaffId = actingStaff ?? (routeRole ? pilotGrantStaffId(routeRole) : null) ?? pilotGrantStaffId(persona);
   const authority = institutionAuthority(state.institutions, state.staffInvitations, {
     persona: activeRole,
     staffId: grantStaffId ?? undefined,
