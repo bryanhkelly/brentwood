@@ -94,6 +94,11 @@ test("synthetic session keeps legacy keys and actor selections", () => {
   assert.equal(session.readStaff(), null);
   session.writePersona("teaching");
   assert.equal(session.readPersona(), "teaching");
+  session.writeStaff("staff-2");
+  session.selectPersona("siteHome");
+  assert.equal(session.readStaff(), null);
+  assert.equal(session.readLearner(), null);
+  assert.equal(session.readPersona(), "siteHome");
   session.end();
   assert.equal(session.isActive(), false);
   assert.equal(session.readPersona(), null);

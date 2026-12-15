@@ -150,6 +150,7 @@ export function projectWorkspaceNavigation({
                         ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
                         : [routes[activeRole], routes.calendar];
   // An acting staff member works only in their own teaching home and Classes.
+  // Site leaders always work in the siteHome workspace; the org-admin primary strip applies only off siteHome.
   const primary = actingInstructor
     ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }, routes.communityEvents]
     : actingLeader && activeRole !== "siteHome"

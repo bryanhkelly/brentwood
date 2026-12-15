@@ -19,6 +19,12 @@ Implemented owner-requested demo app improvements except social/Open Graph cards
 - `npm run reference:test` — 235 pass on merged main (local).
 - `reference-application` (full `reference:browser` suite) passed on PR head `cc64bfdc` in GitHub Actions; full `verify` / performance / Netlify gates remain owned by the design-system workflow.
 
+## Follow-up (same day, main)
+
+- Extracted `reference-identity.ts` (grant resolution, switcher value, site-leader grant detection) with unit tests; `referenceSession.selectPersona` clears acting staff without binding pilot grants.
+- Corrected implicit grant resolution: a defined route persona never falls back to stored persona (learner/guardian routes stay free of site-leader grants).
+- Documented identity model in `apps/reference/README.md` and `OPEN-GAPS.md` §9.
+
 ## Limitations
 
 - Catalog journey completion (196 legacy rows) remains incremental; this slice improves entry, grants, launch linkage, and regression coverage only.

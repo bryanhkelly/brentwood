@@ -6,6 +6,16 @@ This private app is a thin, static consumer of the same exported React pages tha
 
 The account gate lists **Suggested demo paths** (blank institution, distributed Class, independent educator, family, learner pilot, Launch Studio, public registration). Each signs in with a fictional account and opens a starting hash route. **Reset simulation data** clears browser-local fictional state and the simulated session.
 
+### Workspace and grant identity
+
+The demo uses three related ideas; do not conflate them:
+
+1. **Persona row** (for example Site administration, Enrollment desk): fictional workspace label. Choosing a persona clears `acting-staff` in session storage and navigates to that workspace home. Authority for **siteHome**, **registrar**, and **facilitation** may still use the matching seeded center grant (`staff-9001`, `9002`, `9004`) while you are on routes that belong to that workspace.
+2. **`staff:<id>` row**: a created or visible staff member acting in their grant workspace. Their grant defines route access on every path until cleared.
+3. **Implicit pilot grant** (`reference-identity.ts`): resolves which seeded grant backs `institutionAuthority` from explicit acting staff, else the **current route persona**, else the stored persona. Cross-persona journeys (for example family onboarding while the stored persona is still siteHome) rely on the route winning over stored persona so no site-leader grant blocks learner surfaces.
+
+The seeded instructor (**teaching**) uses the canonical Jordan M. Williams fixture; it is not auto-bound to `staff-9003` in session. Seeded Specialist and Counselor grants exist in state but do not yet have dedicated persona rows.
+
 ## Run
 
 From the repository root with the pinned Node version and installed dependencies:

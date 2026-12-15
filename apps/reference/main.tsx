@@ -136,13 +136,8 @@ import {
 } from "../../src/reference/fixtures/example-record-images";
 import { instructorFor, progress, siteLabel, type PilotState } from "./state";
 import { resetReferenceSimulation } from "./reference-reset";
-import { seededPilotStaffHiddenFromSwitcher, seededStaffForPersona } from "./seeded-staff";
-
-function pilotGrantStaffId(persona: Persona) {
-  return persona === "siteHome" || persona === "registrar" || persona === "facilitation"
-    ? seededStaffForPersona(persona)
-    : null;
-}
+import { seededPilotStaffHiddenFromSwitcher } from "./seeded-staff";
+import { communitySiteLeaderGrantId, contextSwitcherValue, resolveGrantStaffId } from "./reference-identity";
 
 function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [path, setPath] = useState(currentPath);
@@ -256,7 +251,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const workspaceStaff = state.staffInvitations.filter(
     (item) => !!staffRoleWorkspaces[item.role] && item.status === "active",
   );
-  const grantStaffId = actingStaff ?? (routeRole ? pilotGrantStaffId(routeRole) : null) ?? pilotGrantStaffId(persona);
+  const grantStaffId = resolveGrantStaffId({
+    explicitActingStaff: actingStaff,
+    routePersona: routeRole,
+    storedPersona: persona,
+  });
   const authority = institutionAuthority(state.institutions, state.staffInvitations, {
     persona: activeRole,
     staffId: grantStaffId ?? undefined,
@@ -769,10 +768,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const eventRoutes = ["events", "communityEvents", "communityEvent"];
   const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
   /** Seeded community site leaders retain the pilot siteHome routes their grants replace. */
-  const communitySiteLeaderGrant =
-    grantStaffId && state.staffInvitations.find((item) => item.id === grantStaffId)?.role === "Site leader";
   const communitySiteLeaderRoute =
-    !!communitySiteLeaderGrant &&
+    communitySiteLeaderGrantId(grantStaffId, state.staffInvitations) &&
     authority.manages(seededOrganizationId) &&
     (routePersona(route) === "siteHome" || route.kind === "publicLearning");
   const staffRouteAllowed =
@@ -1269,15 +1266,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         context={
           <ProductContextSwitcher
             label="Switch workspace"
-            value={
-              actingRecord
-                ? seededPilotStaffHiddenFromSwitcher.has(actingRecord.id)
-                  ? (staffRoleWorkspaces[actingRecord.role] ?? "staff:" + actingRecord.id)
-                  : "staff:" + actingRecord.id
-                : learnerRecord
-                  ? "learner:" + learnerRecord.id
-                  : activeRole
-            }
+            value={contextSwitcherValue({
+              actingRecord,
+              learnerRecordId: learnerRecord?.id ?? null,
+              activeRole,
+            })}
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
               { id: "adult", label: "Danielle Mitchell", detail: "Adult learner" },
@@ -1381,12 +1374,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   setAskExpanded(false);
                   askScroll.current = null;
                   setActingStaff(null);
-                  try {
-                    referenceSession.writeStaff(null);
-                  } catch {
-                    // Staff continuity remains in memory.
-                  }
                   setPersona(id);
+                  try {
+                    referenceSession.selectPersona(id);
+                  } catch {
+                    // Persona continuity remains in memory.
+                  }
                   navigate(homeFor(id));
                 });
               }
