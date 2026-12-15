@@ -408,7 +408,8 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
           event.owner === workspace ||
           event.registrations.some((r) => r.person === workspace && r.status === "confirmed"),
         location: event.location,
-        organizer: siteAttribution(event.publicSiteId, state.website)?.name ?? personaNames[event.owner],
+        organizer:
+          siteAttribution(event.publicSiteId, state.website)?.name ?? workspaceName(state, event.owner, personaNames),
         organizerHref: siteAttribution(event.publicSiteId, state.website)?.href,
         organizerImageSrc: siteAttribution(event.publicSiteId, state.website)?.imageSrc,
         organizerLabel: event.publicSiteId ? "Hosting site" : "Organizer",
@@ -630,7 +631,7 @@ export function ReferenceCalendar({
   const participants = visibleDraft
     ? [workspace, ...visibleDraft.invitees].map((participant) => ({
         id: participant,
-        name: workspaceName(state.learnerAccounts, participant, personaNames),
+        name: workspaceName(state, participant, personaNames),
         busy: projectCalendar(state, participant).flatMap((entry) => {
           const interval = calendarBusyInterval(entry, visibleDraft.date, visibleDraft.id);
           return interval ? [interval] : [];
@@ -1082,7 +1083,7 @@ export function ReferenceCalendar({
                     ? [
                         {
                           label: "Organizer",
-                          value: workspaceName(state.learnerAccounts, related.owner, personaNames),
+                          value: workspaceName(state, related.owner, personaNames),
                         },
                         {
                           label: "Invited",
@@ -1090,7 +1091,7 @@ export function ReferenceCalendar({
                             related.invitees
                               .map(
                                 (invitee) =>
-                                  workspaceName(state.learnerAccounts, invitee, personaNames) +
+                                  workspaceName(state, invitee, personaNames) +
                                   " (" +
                                   (related.responses?.[invitee] ?? "Awaiting response") +
                                   ")",
@@ -1316,7 +1317,7 @@ export function ReferenceCalendar({
                             })
                           }
                         >
-                          {workspaceName(state.learnerAccounts, item, personaNames)}
+                          {workspaceName(state, item, personaNames)}
                         </Button>
                       ))}
                   </Stack>
@@ -1517,7 +1518,7 @@ export function CalendarRecordExperience({
                     ? [
                         {
                           label: "Organizer",
-                          value: workspaceName(state.learnerAccounts, personal.owner, personaNames),
+                          value: workspaceName(state, personal.owner, personaNames),
                         },
                         {
                           label: "Your response",

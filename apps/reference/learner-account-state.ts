@@ -16,13 +16,21 @@ function issuedIds(accounts: readonly LearnerAccount[]) {
   return accounts.flatMap((row) => [row.id, ...(row.mergedFrom ?? []).map((item) => item.id)]);
 }
 
-/** Display name for a workspace: a created learner's own name, otherwise the persona's label. */
+/**
+ * Display name for a workspace: a created learner's or created staff member's own name (staff workspaces are
+ * `role:staff-N`), otherwise the persona's label.
+ */
 export function workspaceName<Labels extends Record<string, string>>(
-  accounts: readonly LearnerAccount[],
+  people: {
+    learnerAccounts: readonly LearnerAccount[];
+    staffInvitations?: readonly { id: string; name: string }[];
+  },
   workspace: string,
   labels: Labels,
 ) {
-  return accounts.find((row) => row.id === workspace)?.name ?? labels[workspace] ?? "Learner";
+  const staffId = /^[a-zA-Z]+:(staff-[1-9]\d*)$/.exec(workspace)?.[1];
+  if (staffId) return people.staffInvitations?.find((row) => row.id === staffId)?.name ?? "Former staff member";
+  return people.learnerAccounts.find((row) => row.id === workspace)?.name ?? labels[workspace] ?? "Learner";
 }
 export type LearnerAccountDraft = { firstName: string; lastName: string; email: string };
 

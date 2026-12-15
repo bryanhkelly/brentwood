@@ -1281,6 +1281,31 @@ try {
         await page.getByText("New instructor message", { exact: true }).first().waitFor();
         await page.goto(origin + "/#/messages");
         await page.getByRole("button", { name: /Priya Natarajan.*Missed session.*1 unread/ }).waitFor();
+
+        // A created Instructor organizes a community event under her own name; learners register for it.
+        await switchTo(/Priya Natarajan/);
+        await page.goto(origin + "/#/community/events");
+        await page.getByRole("button", { name: "Create event", exact: true }).click();
+        await page.getByLabel("Event title", { exact: false }).fill("Harbor budgeting night");
+        await page.getByLabel("Location or online meeting").fill("Harbor Main Campus");
+        await page.getByLabel("Capacity", { exact: false }).fill("12");
+        await page.getByLabel("Audience").selectOption("public");
+        await page.getByRole("button", { name: "Save draft" }).click();
+        await page.waitForURL("**/#/events/event-*");
+        const harborEvent = page.url();
+        await page.getByRole("button", { name: "Publish event" }).click();
+        await page.reload();
+        await page.getByText("Priya Natarajan", { exact: true }).first().waitFor();
+        await page.getByRole("button", { name: "Cancel event" }).waitFor();
+        await switchTo(/Danielle Mitchell/);
+        await page.goto(harborEvent);
+        await page.getByRole("button", { name: "Register", exact: true }).click();
+        await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
+        // The seeded instructor cannot manage another organizer's event.
+        await switchTo(/Classroom instructor/);
+        await page.goto(harborEvent);
+        await page.getByText("Harbor budgeting night", { exact: true }).first().waitFor();
+        assert.equal(await page.getByRole("button", { name: "Cancel event" }).count(), 0);
       },
     },
     {

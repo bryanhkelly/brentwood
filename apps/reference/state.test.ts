@@ -3823,3 +3823,37 @@ test("personal learners can register themselves for the distributed Class under 
     "the Class is not offered before it is pinned and ready",
   );
 });
+
+test("created staff organize community events under their own key", async () => {
+  const { changeEvent, blankEvent, restoreEvents, canManageEvents, publicEvents } = await import("./event-state.ts");
+  const draft = {
+    ...blankEvent(),
+    title: "Harbor budgeting night",
+    description: "Bring receipts from one week.",
+    date: "2027-01-14",
+    start: "18:00",
+    end: "19:30",
+    location: "Harbor Main Campus",
+    capacity: 12,
+    audience: "public" as const,
+  };
+  assert.equal(canManageEvents("teaching:staff-1"), true);
+  assert.equal(canManageEvents("siteHome:staff-2"), true);
+  assert.equal(canManageEvents("registrar:staff-3"), false, "registrars do not organize events");
+  assert.equal(canManageEvents("learner-1"), false);
+  assert.ok(changeEvent([], "registrar:staff-3", { kind: "create", id: "event-x", draft }).error);
+  const created = changeEvent([], "teaching:staff-1", { kind: "create", id: "event-harbor", draft });
+  assert.equal(created.error, undefined);
+  assert.equal(created.rows[0]?.owner, "teaching:staff-1");
+  assert.equal(created.rows[0]?.publicSiteId, undefined, "not published on the community's public site");
+  const published = changeEvent(created.rows, "teaching:staff-1", { kind: "publish", id: "event-harbor" });
+  assert.equal(published.error, undefined);
+  assert.ok(
+    changeEvent(published.rows, "teaching", { kind: "cancel", id: "event-harbor" }).error,
+    "only the organizer",
+  );
+  assert.equal(publicEvents(published.rows).length, 0);
+  // Events persist while their organizer's record exists.
+  assert.deepEqual(restoreEvents(JSON.parse(JSON.stringify(published.rows)), [], ["staff-1"]), published.rows);
+  assert.deepEqual(restoreEvents(JSON.parse(JSON.stringify(published.rows)), [], []), []);
+});

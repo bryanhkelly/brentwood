@@ -1179,13 +1179,14 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                         : [routes[activeRole], routes.calendar];
   // An acting staff member works only in their own teaching home and Classes.
   const primary = actingInstructor
-    ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }]
+    ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }, routes.communityEvents]
     : actingLeader
       ? [
           { ...routes.organization, path: organizationPath(actingOrganization) },
           { ...routes.people, path: organizationPath(actingOrganization) + "/people" },
           { ...routes.curriculum, path: curriculumLibraryPath(actingOrganization) },
           routes.programs,
+          routes.events,
           routes.organizations,
         ]
       : actingRegistrar
@@ -1944,6 +1945,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
    * Community pilot workspaces belong to the seeded personas.
    */
   const sharedStaffRoutes = ["messages", "notifications", "calendar", "personalAccount"];
+  /** Organizers (Instructors and Site leaders) run their own community events. */
+  const eventRoutes = ["events", "communityEvents", "communityEvent"];
   const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
   const staffRouteAllowed =
     !actingRecord ||
@@ -1961,6 +1964,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         (route.kind === "personRecord" &&
           state.staffInvitations.some((item) => item.id === route.personId && authority.managesSite(item.site))))) ||
     (actingRegistrar && route.kind === "programs") ||
+    (!!(actingLeader || actingInstructor) && eventRoutes.includes(route.kind)) ||
     (actingInstructor &&
       ((route.kind === "staffTeaching" && route.staffId === actingInstructor) ||
         route.kind === "programClassTeaching"));

@@ -539,6 +539,10 @@ export function restoreState(raw: string | null): PilotState {
     }
     if (afterSchoolAdmission === "approved" && !Object.hasOwn(ecosystem, "demo-after-school"))
       ecosystem["demo-after-school"] = [];
+    const staffInvitations = restoreStaffInvitations(
+      value.staffInvitations,
+      institutions.sites.map((site) => site.id),
+    );
     const restored = reconcileLaunchReadiness({
       ecosystem,
       personalLearning,
@@ -575,6 +579,7 @@ export function restoreState(raw: string | null): PilotState {
       communityEvents: restoreEvents(
         value.communityEvents,
         learnerAccounts.map((row) => row.id),
+        staffInvitations.map((row) => row.id),
       ),
       commerce: restoreCommerce(value.commerce),
       engagement: restoreEngagement(value.engagement),
@@ -603,10 +608,7 @@ export function restoreState(raw: string | null): PilotState {
       programPlans,
       institutions,
       learnerAccounts,
-      staffInvitations: restoreStaffInvitations(
-        value.staffInvitations,
-        institutions.sites.map((site) => site.id),
-      ),
+      staffInvitations,
       outreachPlans,
       outreachHandoff: eligibleCampaign(outreachPlans, value.outreachHandoff)?.id ?? null,
       classroom: restoreClassroom(value.classroom),

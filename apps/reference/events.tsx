@@ -32,7 +32,7 @@ import {
   type EventDraft,
 } from "./event-state";
 import { calendarPath, communityEventPath, publicEventPath, routes, type CalendarScope } from "./routes";
-import { workspacePersona, type Persona, type Workspace } from "./persona";
+import { isStaffWorkspace, workspacePersona, type Persona, type Workspace } from "./persona";
 import type { PilotState } from "./state";
 import { AddToCalendar, downloadCalendar } from "./calendar";
 import { SharePublicProfile } from "./learning-discovery";
@@ -94,6 +94,8 @@ export function CommunityEventsExperience({
   go: (path: string) => void;
 }) {
   const persona = workspacePersona(workspace);
+  /** A seeded persona, a created learner, or a created staff member by their own record. */
+  const personName = (key: string) => workspaceName(state, key, names);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [tab, setTab] = useState("overview");
@@ -111,9 +113,10 @@ export function CommunityEventsExperience({
   const owner = event?.owner === workspace && !publicOnly;
   const scheduling = event?.status === "published";
   const visible = state.communityEvents.filter((row) => canViewEvent(row, workspace));
-  const rooms = launchRooms(state.launch);
+  // The community's rooms and public site belong to its seeded organizers; created staff name their location.
+  const rooms = isStaffWorkspace(workspace) ? [] : launchRooms(state.launch);
   const resources = {
-    ...(persona === "siteHome" ? { publicSiteId: "community-learning-center" as const } : {}),
+    ...(workspace === "siteHome" ? { publicSiteId: "community-learning-center" as const } : {}),
     rooms: rooms.map((r) => ({ id: r.id, capacity: Number(r.occupancy) })),
     bookings: launchSchedule(state.launch).flatMap((s) => {
       const room = launchSessionRoom(state.launch, s.id);
@@ -267,7 +270,7 @@ export function CommunityEventsExperience({
             </Field>
           }
           actions={
-            canManageEvents(persona) && (
+            canManageEvents(workspace) && (
               <Button
                 onClick={() => {
                   setError("");
@@ -295,7 +298,7 @@ export function CommunityEventsExperience({
                 title: row.title,
                 href: "#" + communityEventPath(row.id),
                 detail: row.type,
-                person: names[row.owner],
+                person: personName(row.owner),
                 date: schedule(row),
                 context: row.location,
                 status: status(row),
@@ -338,7 +341,7 @@ export function CommunityEventsExperience({
             description: event.description,
             status: status(event),
             headerMetadata: [
-              { label: "Organizer", value: names[event.owner] },
+              { label: "Organizer", value: personName(event.owner) },
               ...(hostSite ? [{ label: "Hosting site", value: <RecordAttribution {...hostSite} /> }] : []),
               { label: "Location", value: event.location },
             ],
@@ -358,15 +361,13 @@ export function CommunityEventsExperience({
               ...(own ? [{ label: "Your registration", value: own.status }] : []),
             ],
             hosts: {
-              rows: [
-                { id: event.owner, name: workspaceName(state.learnerAccounts, event.owner, names), role: "Organizer" },
-              ],
+              rows: [{ id: event.owner, name: personName(event.owner), role: "Organizer" }],
             },
             registrations: owner
               ? {
                   rows: event.registrations.map((r) => ({
                     id: r.person,
-                    name: workspaceName(state.learnerAccounts, r.person, names),
+                    name: personName(r.person),
                     response: r.status,
                     attendance: r.attendance,
                   })),
@@ -519,7 +520,7 @@ export function CommunityEventsExperience({
                         {event.registrations
                           .filter((r) => r.status === "confirmed")
                           .map((r) => (
-                            <Panel key={r.person} title={workspaceName(state.learnerAccounts, r.person, names)}>
+                            <Panel key={r.person} title={personName(r.person)}>
                               <Inline>
                                 <Typography>{r.attendance}</Typography>
                                 {event.status === "in-progress" && (

@@ -4,7 +4,7 @@ import {
   isStaffWorkspace,
   personas,
   workspacePersona,
-  type Persona,
+  workspaceStaffId,
   type Workspace,
 } from "./persona.ts";
 
@@ -41,7 +41,8 @@ export type EventDraft = {
 };
 export type CommunityEvent = EventDraft & {
   id: string;
-  owner: Persona;
+  /** The organizing workspace: a seeded organizer persona or a created staff member acting in their role. */
+  owner: Workspace;
   /** Explicit publishing site, independent of the organizer persona. */
   publicSiteId?: "community-learning-center";
   status: EventStatus;
@@ -56,7 +57,9 @@ export type EventResources = {
   bookings: readonly { roomId: string; date: string; start: string; end: string }[];
 };
 export const eventStatuses = ["draft", "published", "in-progress", "completed", "cancelled"] as const;
-export const canManageEvents = (actor: Persona) => ["siteHome", "teaching", "practice"].includes(actor);
+/** Site leaders, instructors and independent educators organize events, seeded or created. */
+export const canManageEvents = (actor: Workspace) =>
+  !isLearnerRecordId(actor) && ["siteHome", "teaching", "practice"].includes(workspacePersona(actor));
 export const canViewEvent = (e: CommunityEvent, actor: Workspace) =>
   e.owner === actor ||
   (e.status !== "draft" &&
@@ -143,8 +146,15 @@ function draftFields(d: EventDraft): EventDraft {
     audience: d.audience,
   };
 }
-/** `learnerIds` are the created learners that exist; their registrations are kept. */
-export function restoreEvents(raw: unknown, learnerIds: readonly string[] = []): CommunityEvent[] {
+/**
+ * `learnerIds` are the created learners that exist; their registrations are kept. `staffIds` are the created
+ * staff records that exist; events they organized are kept.
+ */
+export function restoreEvents(
+  raw: unknown,
+  learnerIds: readonly string[] = [],
+  staffIds: readonly string[] = [],
+): CommunityEvent[] {
   if (!Array.isArray(raw)) return initialEvents();
   const rows: CommunityEvent[] = [];
   for (const e of raw.slice(0, 200)) {
@@ -154,6 +164,11 @@ export function restoreEvents(raw: unknown, learnerIds: readonly string[] = []):
       typeof e.id !== "string" ||
       !/^(site-1|event-[a-z0-9-]{1,80})$/.test(e.id) ||
       rows.some((r) => r.id === e.id) ||
+      typeof e.owner !== "string" ||
+      !(
+        personas.some((persona) => persona === e.owner) ||
+        (isStaffWorkspace(e.owner) && staffIds.includes(workspaceStaffId(e.owner)))
+      ) ||
       !canManageEvents(e.owner) ||
       !validDraft(e) ||
       !eventStatuses.includes(e.status)
@@ -226,9 +241,7 @@ export function changeEvent(
 ): { rows: CommunityEvent[]; error?: string } {
   const fail = (error: string) => ({ rows: [...rows], error });
   if (command.kind === "create") {
-    // Created learners attend events. Created staff do not yet own community events: events record a
-    // persona owner, so organizing them stays with the site's persona workspaces.
-    if (isStaffWorkspace(actor)) return fail("Community events are organized from the site's event workspace.");
+    // Created learners attend events; organizers (seeded or created staff) create them under their own key.
     if (
       isLearnerRecordId(actor) ||
       !canManageEvents(actor) ||
