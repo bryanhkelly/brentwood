@@ -9,7 +9,7 @@ import {
   type ConversationMessage,
 } from "@becomuna/brentwood";
 import { instructorFor, sendPilotMessage, type PilotState } from "./state";
-import { markThreadRead } from "./message-state";
+import { markWelcomeRead } from "./message-state";
 import { messageThreadPath, personRecordPath } from "./routes";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 
@@ -83,7 +83,7 @@ export function InstructorMessagePanel({
               const next = sendPilotMessage(state, "learner", body);
               update({
                 ...next,
-                messageWorkspace: markThreadRead(next.messageWorkspace, "learner", "welcome", next.replies.length + 1),
+                messageWorkspace: markWelcomeRead(next.messageWorkspace, "learner", next.replies.length + 1),
                 workDrafts: clearWorkDraft(next.workDrafts, key),
               });
             }}

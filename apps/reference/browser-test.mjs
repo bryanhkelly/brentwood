@@ -430,6 +430,8 @@ try {
         assert.ok(programId, programUrl);
         await page.getByText("Harbor Learning Collective", { exact: true }).first().waitFor();
         await page.getByRole("button", { name: "Set up program and class", exact: true }).click();
+        // Wait for the setup page before reading its choices.
+        await page.getByRole("heading", { name: "Set up program and class", level: 1 }).waitFor();
         assert.deepEqual(
           await page
             .getByRole("combobox", { name: "Curriculum source", exact: true })
@@ -444,6 +446,7 @@ try {
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByRole("spinbutton", { name: /Local class capacity/ }).fill("12");
         const hostSite = page.getByRole("combobox", { name: "Class site", exact: true });
+        await hostSite.waitFor();
         assert.deepEqual(await hostSite.locator("option").allTextContents(), [
           "Harbor Main Campus · Harbor Learning Collective",
           "Harbor Waterfront Annex · Harbor Learning Collective",
@@ -1227,6 +1230,57 @@ try {
           .getByText("Priya Natarajan's active role grants do not include this workspace.", { exact: false })
           .waitFor();
         assert.equal(await page.getByRole("button", { name: "Invite staff" }).count(), 0);
+
+        // Program Class conversations: the lead instructor opens a discussion for the roster; a learner replies
+        // and writes to her privately; another learner sees the discussion but not the private conversation.
+        await page.goto(origin + "/#/teaching/program-classes/" + springId);
+        await page.getByRole("tab", { name: "Discussions", exact: true }).click();
+        await page.getByRole("button", { name: "Start a discussion", exact: true }).click();
+        const startDiscussion = page.getByRole("dialog", { name: "Start a discussion" });
+        await startDiscussion.getByRole("button", { name: "Start discussion", exact: true }).click();
+        await startDiscussion
+          .getByText("Enter a title and a prompt of at least three characters.", { exact: true })
+          .first()
+          .waitFor();
+        await startDiscussion.getByLabel("Discussion title").fill("Budget check-in");
+        await startDiscussion.getByLabel("Prompt").fill("Share one expense you will track this week.");
+        await startDiscussion.getByRole("button", { name: "Start discussion", exact: true }).click();
+        await page.getByRole("button", { name: "Budget check-in", exact: true }).waitFor();
+        await switchTo(/Danielle Mitchell/);
+        await page.goto(origin + "/#/personal-learning/classes/" + springId);
+        await page.getByRole("tab", { name: "Discussions", exact: true }).click();
+        const budgetTopic = page.getByRole("button", { name: "Budget check-in", exact: true });
+        if ((await budgetTopic.getAttribute("aria-expanded")) !== "true") await budgetTopic.click();
+        await page.getByRole("textbox", { name: /^Message(?:\s|$)/ }).fill("I will track groceries.");
+        await page.getByRole("button", { name: "Post reply", exact: true }).click();
+        await page.getByText("I will track groceries.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/messages");
+        await page.getByRole("button", { name: "New message" }).click();
+        const compose = page.getByRole("dialog", { name: "Start a conversation" });
+        await compose.getByLabel("Class", { exact: true }).selectOption({ label: "Harbor money matters · Spring" });
+        await compose.getByText("Priya Natarajan", { exact: true }).waitFor();
+        await compose.getByLabel("Subject").fill("Missed session");
+        await compose.getByRole("textbox", { name: /^Message(?:\s|$)/ }).fill("Can I catch up on the second session?");
+        await compose.getByRole("button", { name: "Create conversation", exact: true }).click();
+        await page.getByText("Can I catch up on the second session?", { exact: true }).first().waitFor();
+        await page.reload();
+        await page.getByText("Can I catch up on the second session?", { exact: true }).first().waitFor();
+        await switchTo(/Rosa Alvarez-Reyes/);
+        await page.goto(origin + "/#/messages");
+        await page.getByText("Budget check-in", { exact: true }).first().waitFor();
+        assert.equal(await page.getByText("Missed session").count(), 0, "another learner's private conversation");
+        await switchTo(/Priya Natarajan/);
+        await page.goto(origin + "/#/messages");
+        const fromDanielle = page.getByRole("button", { name: /Danielle Mitchell.*Missed session.*1 unread/ });
+        await fromDanielle.click();
+        await page.getByRole("textbox", { name: /^Message(?:\s|$)/ }).fill("Yes, bring your notes on Thursday.");
+        await page.getByRole("button", { name: "Send message", exact: true }).click();
+        await page.getByText("Yes, bring your notes on Thursday.", { exact: true }).first().waitFor();
+        await switchTo(/Danielle Mitchell/);
+        await page.goto(origin + "/#/notifications");
+        await page.getByText("New instructor message", { exact: true }).first().waitFor();
+        await page.goto(origin + "/#/messages");
+        await page.getByRole("button", { name: /Priya Natarajan.*Missed session.*1 unread/ }).waitFor();
       },
     },
     {

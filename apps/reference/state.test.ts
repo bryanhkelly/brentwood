@@ -263,14 +263,20 @@ test("workspace search indexes visible resources and conversations, not hidden p
       threads: [
         {
           id: "thread-1",
+          classId: pilotClass.id,
           kind: "class_discussion" as const,
           subject: "Study discussion",
-          creator: "instructor" as const,
+          creator: { role: "instructor" as const, id: "teacher" },
           locked: false,
-          read: { learner: 0, instructor: 0 },
+          read: {},
           posts: [
-            { id: "thread-1-1", sender: "instructor" as const, body: "Visible explanation" },
-            { id: "thread-1-2", sender: "learner" as const, body: "Hidden text", hiddenReason: "Moderated" },
+            { id: "thread-1-1", sender: { role: "instructor" as const, id: "teacher" }, body: "Visible explanation" },
+            {
+              id: "thread-1-2",
+              sender: { role: "learner" as const, id: "dashboard" },
+              body: "Hidden text",
+              hiddenReason: "Moderated",
+            },
           ],
         },
       ],
@@ -2168,7 +2174,7 @@ test("guardian authority is purpose-bound, scoped, and independently revocable",
   assert.deepEqual(restoreRegistry(revoked), revoked);
 });
 
-test("private threads and class discussion commands preserve author, read state, and moderation", async () => {
+test("Class conversations follow the Class's lead instructor and roster", async () => {
   const {
     initialMessages,
     createThread,
@@ -2176,30 +2182,68 @@ test("private threads and class discussion commands preserve author, read state,
     markThreadRead,
     lockDiscussion,
     hideDiscussionPost,
+    unreadPosts,
+    canAccessThread,
     restoreMessageWorkspace,
   } = await import("./message-state.ts");
+  const scope = { classId: "program-1", instructorId: "staff-1", learnerIds: ["adult", "learner-1"] };
+  const priya = { role: "instructor", id: "staff-1" } as const;
+  const danielle = { role: "learner", id: "adult" } as const;
+  const rosa = { role: "learner", id: "learner-1" } as const;
+  const outsider = { role: "learner", id: "olderAdult" } as const;
+  // Only the Class's instructor and rostered learners take part; a learner writes privately to the instructor.
+  assert.equal(createThread(initialMessages, scope, outsider, "private", "Question", "Help please"), initialMessages);
   assert.equal(
-    createThread(initialMessages, "learner", "private", "Question", "Help please", "unrelated"),
+    createThread(initialMessages, scope, danielle, "class_discussion", "Question", "Help please"),
     initialMessages,
   );
   assert.equal(
-    createThread(initialMessages, "learner", "class_discussion", "Question", "Help please", ""),
+    createThread(initialMessages, scope, priya, "private", "Check-in", "How is it going?", "olderAdult"),
     initialMessages,
+    "the instructor writes only to rostered learners",
   );
-  const privateThread = createThread(initialMessages, "learner", "private", "Question", "Help please", "instructor");
-  assert.equal(privateThread.threads[0]?.read.instructor, 0);
-  const read = markThreadRead(privateThread, "instructor", "thread-1", 1);
-  assert.equal(read.threads[0]?.read.instructor, 1);
-  assert.equal(hideDiscussionPost(read, "instructor", "thread-1", "thread-1-1", "reason"), read);
-  const discussion = createThread(read, "instructor", "class_discussion", "Sources", "Evaluate the evidence", "");
-  const replied = postThread(discussion, "learner", "thread-2", "Compare sources");
-  assert.equal(lockDiscussion(replied, "learner", "thread-2", true), replied);
-  const locked = lockDiscussion(replied, "instructor", "thread-2", true);
-  assert.equal(postThread(locked, "learner", "thread-2", "Another reply"), locked);
-  const moderated = hideDiscussionPost(locked, "instructor", "thread-2", "thread-2-2", "Moderation review");
+  const asked = createThread(initialMessages, scope, danielle, "private", "Question", "Help please");
+  assert.equal(asked.threads[0]?.learnerId, "adult");
+  assert.equal(unreadPosts(asked.threads[0]!, priya), 1);
+  assert.equal(canAccessThread(asked.threads[0]!, scope, rosa), false, "another learner cannot read it");
+  assert.equal(postThread(asked, scope, rosa, "thread-1", "Me too"), asked);
+  const read = markThreadRead(asked, scope, priya, "thread-1");
+  assert.equal(unreadPosts(read.threads[0]!, priya), 0);
+  const answered = postThread(read, scope, priya, "thread-1", "Bring your notes.");
+  assert.equal(unreadPosts(answered.threads[0]!, danielle), 1);
+  assert.equal(hideDiscussionPost(answered, scope, priya, "thread-1", "thread-1-1", "reason"), answered);
+  // A Class discussion for the whole roster, moderated by the instructor.
+  const discussion = createThread(answered, scope, priya, "class_discussion", "Sources", "Evaluate the evidence");
+  const replied = postThread(discussion, scope, rosa, "thread-2", "Compare sources");
+  assert.equal(canAccessThread(replied.threads[1]!, scope, danielle), true);
+  assert.equal(lockDiscussion(replied, scope, rosa, "thread-2", true), replied);
+  const locked = lockDiscussion(replied, scope, priya, "thread-2", true);
+  assert.equal(postThread(locked, scope, danielle, "thread-2", "Another reply"), locked);
+  const moderated = hideDiscussionPost(locked, scope, priya, "thread-2", "thread-2-2", "Moderation review");
   assert.equal(moderated.threads[1]?.posts[1]?.hiddenReason, "Moderation review");
   assert.equal(moderated.threads[1]?.posts[1]?.body, "Compare sources");
+  // A substitution hands the conversations to the new lead instructor.
+  const substituted = { ...scope, instructorId: "staff-2" };
+  assert.equal(canAccessThread(moderated.threads[0]!, substituted, priya), false);
+  assert.equal(canAccessThread(moderated.threads[0]!, substituted, { role: "instructor", id: "staff-2" }), true);
+  // Conversations persist; ids stay unique after a removed Class's threads are dropped.
   assert.deepEqual(restoreMessageWorkspace(moderated, 1), moderated);
+  const gap = restoreMessageWorkspace({ ...moderated, threads: [moderated.threads[1]] }, 1);
+  assert.deepEqual(
+    gap.threads.map((thread) => thread.id),
+    ["thread-2"],
+  );
+  assert.equal(
+    createThread(gap, scope, danielle, "private", "Next", "Another question").threads.at(-1)?.id,
+    "thread-3",
+  );
+  const forged = JSON.parse(JSON.stringify(moderated));
+  forged.threads[0].posts[1].sender = { role: "learner", id: "learner-1" };
+  assert.deepEqual(
+    restoreMessageWorkspace(forged, 1).threads[0]?.posts.map((post) => post.id),
+    ["thread-1-1"],
+    "a private thread holds only its own learner and the instructor",
+  );
 
   const body = "@Jordan Lee Compare evidence";
   const content = JSON.stringify([
@@ -2210,10 +2254,10 @@ test("private threads and class discussion commands preserve author, read state,
       marks: [{ start: 0, end: 11, quote: "@Jordan Lee", kind: "mention", mentionId: "jordan" }],
     },
   ]);
-  const formattedReply = postThread(discussion, "learner", "thread-2", body, content);
+  const formattedReply = postThread(discussion, scope, danielle, "thread-2", body, content);
   assert.equal(formattedReply.threads[1]?.posts[1]?.content, content);
   assert.deepEqual(restoreMessageWorkspace(formattedReply, 1), formattedReply);
-  const mismatched = postThread(discussion, "learner", "thread-2", "Plain projection retained", content);
+  const mismatched = postThread(discussion, scope, danielle, "thread-2", "Plain projection retained", content);
   assert.equal(mismatched.threads[1]?.posts[1]?.body, "Plain projection retained");
   assert.equal(mismatched.threads[1]?.posts[1]?.content, undefined);
 });
@@ -3509,7 +3553,7 @@ test("calendar conflicts use commitment status, all-day blocks and recurrence co
 });
 
 test("credential list, direct detail and search share the owner-scoped projection", async () => {
-  const { visibleCredentialRecords, visibleCredentialDetail, pilotMessageActor } = await import("./record-access.ts");
+  const { visibleCredentialRecords, visibleCredentialDetail } = await import("./record-access.ts");
   const { personalLearningOfferings } = await import("./ecosystem-state.ts");
   const { additionalWorkspaceRecords } = await import("./workspace-record-index.ts");
   const seed = initialState();
@@ -3538,15 +3582,12 @@ test("credential list, direct detail and search share the owner-scoped projectio
     rows.map((row) => row.title),
   );
   assert.ok(!visibleCredentialRecords(state, "olderAdult").some((row) => rows.some((award) => award.id === row.id)));
-  assert.equal(pilotMessageActor("adult"), undefined);
-  assert.equal(pilotMessageActor("dashboard"), "learner");
-  assert.equal(pilotMessageActor("teaching"), "instructor");
-  assert.equal(
-    pilotMessageActor("teaching:staff-1"),
-    undefined,
-    "created staff never hold the seeded instructor's threads",
-  );
-  assert.equal(pilotMessageActor("learner-1"), undefined);
+  // Conversation identities: created staff never act as the seeded instructor.
+  const { workspaceParticipants } = await import("./class-instruction-state.ts");
+  assert.deepEqual(workspaceParticipants("dashboard"), [{ role: "learner", id: "dashboard" }]);
+  assert.deepEqual(workspaceParticipants("teaching:staff-1"), [{ role: "instructor", id: "staff-1" }]);
+  assert.deepEqual(workspaceParticipants("learner-1"), [{ role: "learner", id: "learner-1" }]);
+  assert.deepEqual(workspaceParticipants("registrar"), []);
 });
 
 test("instructional evidence reconciles attendance and stays in the assigned portfolio", () => {
@@ -3673,7 +3714,14 @@ test("pilot learning content is published, lesson-scoped and survives restore wi
   const { initialResources, lessonResources } = await import("./resource-state.ts");
   const messages = seedPilotDiscussions(initialMessages);
   assert.equal(messages.threads.length, 3);
-  const replied = postThread(messages, "learner", messages.threads[0]!.id, "My own example");
+  const pilotScope = { classId: pilotClass.id, instructorId: "teacher", learnerIds: ["dashboard"] };
+  const replied = postThread(
+    messages,
+    pilotScope,
+    { role: "learner", id: "dashboard" },
+    messages.threads[0]!.id,
+    "My own example",
+  );
   assert.deepEqual(seedPilotDiscussions(replied), replied);
   const resources = seedPilotResources(initialResources());
   assert.deepEqual(seedPilotResources(resources), resources);

@@ -671,8 +671,12 @@ export function restoreState(raw: string | null): PilotState {
         ? { applicantSeat: value.applicantSeat as NonNullable<PilotState["applicantSeat"]> }
         : {}),
       replies: restorePilotMessages(value.replies),
+      // Conversations belong to the pilot Class or an existing Program Class; others are dropped.
       messageWorkspace: seedPilotDiscussions(
-        restoreMessageWorkspace(value.messageWorkspace, restorePilotMessages(value.replies).length + 1),
+        withoutRemovedClasses(
+          restoreMessageWorkspace(value.messageWorkspace, restorePilotMessages(value.replies).length + 1),
+          new Set([pilotClass.id, ...programPlans.flatMap((plan) => (plan.classRecord ? [plan.id] : []))]),
+        ),
       ),
       noticeRead: value.noticeRead === true,
       notificationStatuses: Object.fromEntries(
@@ -1385,6 +1389,10 @@ export function recordLaunchPreparation(state: PilotState, id: LaunchPreparation
     ...state,
     launch: { ...state.launch, preparation: { ...state.launch.preparation, [id]: item.fingerprint } },
   };
+}
+
+function withoutRemovedClasses(workspace: MessageWorkspace, classIds: ReadonlySet<string>): MessageWorkspace {
+  return { ...workspace, threads: workspace.threads.filter((thread) => classIds.has(thread.classId)) };
 }
 
 export function reconcileLaunchReadiness(state: PilotState): PilotState {

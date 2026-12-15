@@ -1,7 +1,7 @@
 import { personalCredentialProjection, personalLearningOfferings, personalSkillEvidence } from "./ecosystem-state.ts";
 import { referenceOfferings } from "./reference-offerings.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
-import type { Persona, Workspace } from "./persona.ts";
+import type { Persona } from "./persona.ts";
 import {
   credentialProjection,
   offeringCompletion,
@@ -36,14 +36,6 @@ export function visibleCredentialRecords(state: PilotState, persona: Persona | s
 /** Whether a credential record is in force: revoked certificates stay on the record but are not held. */
 export function credentialInForce(row: { status: { label: string } }) {
   return row.status.label !== "Revoked";
-}
-
-/**
- * Pilot conversations belong to the pilot learner and the seeded instructor only: a created learner or staff
- * member acting in those workspaces (their own workspace key) has none of them.
- */
-export function pilotMessageActor(workspace: Workspace): "learner" | "instructor" | undefined {
-  return workspace === "dashboard" ? "learner" : workspace === "teaching" ? "instructor" : undefined;
 }
 
 /** Details are derived only after resolving the same owner-scoped award used by the wallet. */

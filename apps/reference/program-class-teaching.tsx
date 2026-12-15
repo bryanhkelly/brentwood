@@ -29,6 +29,7 @@ import {
   classRoster,
   classSessions,
   completionEligible,
+  conversationWorkspace,
   completionReopenError,
   instructionFor,
   programClass,
@@ -37,6 +38,7 @@ import {
   type AttendanceCode,
 } from "./class-instruction-state";
 import { facultyName, siteLabel, type PilotState } from "./state";
+import { ClassDiscussionThreads } from "./class-discussion-threads";
 import { personRecordPath, programClassTeachingPath } from "./routes";
 
 const codeLabels: Record<AttendanceCode, string> = {
@@ -90,11 +92,13 @@ export function ProgramClassTeaching({
   update,
   classId,
   actorId,
+  storageFailed = false,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
   classId: string;
   actorId: string;
+  storageFailed?: boolean;
 }) {
   const [tab, setTab] = useState("overview");
   const [reopen, setReopen] = useState<{ learnerId: string; reason: string } | null>(null);
@@ -265,6 +269,15 @@ export function ProgramClassTeaching({
         }}
         selectedTab={tab}
         onTabChange={setTab}
+        discussions={
+          <ClassDiscussionThreads
+            state={state}
+            update={update}
+            storageFailed={storageFailed}
+            classId={classId}
+            workspace={conversationWorkspace({ role: "instructor", id: actorId })}
+          />
+        }
         additionalTabs={[
           {
             id: "completion-history",

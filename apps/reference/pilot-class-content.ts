@@ -1,4 +1,11 @@
-import { createThread, markThreadRead, postThread, type MessageWorkspace } from "./message-state.ts";
+import {
+  createThread,
+  markThreadRead,
+  postThread,
+  type ConversationScope,
+  type MessageWorkspace,
+} from "./message-state.ts";
+import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import {
   beginResourceUpload,
   createDocumentVersion,
@@ -29,15 +36,25 @@ const discussions = [
   },
 ];
 
+/** The pilot Class's seeded discussions: its seeded instructor's prompts and an example learner reply. */
 export function seedPilotDiscussions(workspace: MessageWorkspace): MessageWorkspace {
+  const scope: ConversationScope = { classId: pilotClass.id, instructorId: "teacher", learnerIds: ["dashboard"] };
+  const instructor = { role: "instructor", id: "teacher" } as const;
+  const learner = { role: "learner", id: "dashboard" } as const;
   let next = workspace;
   for (const item of discussions) {
-    if (next.threads.some((thread) => thread.kind === "class_discussion" && thread.subject === item.title)) continue;
-    next = createThread(next, "instructor", "class_discussion", item.title, item.prompt, "");
+    if (
+      next.threads.some(
+        (thread) =>
+          thread.classId === pilotClass.id && thread.kind === "class_discussion" && thread.subject === item.title,
+      )
+    )
+      continue;
+    next = createThread(next, scope, instructor, "class_discussion", item.title, item.prompt);
     const id = next.threads.at(-1)!.id;
-    if (item.example) next = postThread(next, "learner", id, item.example);
-    next = markThreadRead(next, "learner", id, 0);
-    next = markThreadRead(next, "instructor", id, 0);
+    if (item.example) next = postThread(next, scope, learner, id, item.example);
+    next = markThreadRead(next, scope, learner, id);
+    next = markThreadRead(next, scope, instructor, id);
   }
   return next;
 }

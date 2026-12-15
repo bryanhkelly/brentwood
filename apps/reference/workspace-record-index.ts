@@ -1,6 +1,12 @@
 import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
 import { canViewEvent } from "./event-state.ts";
-import { pilotMessageActor, visibleCredentialRecords } from "./record-access.ts";
+import { visibleCredentialRecords } from "./record-access.ts";
+import {
+  conversationClassTitle,
+  conversationScopes,
+  participantName,
+  visibleConversations,
+} from "./class-instruction-state.ts";
 import {
   demoLessonId,
   demoOrganizations,
@@ -25,20 +31,31 @@ export type WorkspaceRecord = { path: string; label: string; detail: string; key
 export type WorkspaceRecordGroup = { id: string; label: string; items: WorkspaceRecord[] };
 
 /** Reuse the same fictional visibility boundaries as the destination pages. */
-export function conversationRecords(state: PilotState, persona: Workspace): WorkspaceRecord[] {
-  if (!pilotMessageActor(persona)) return [];
-  const counterpart = persona === "dashboard" ? instructorFor(state).name : "Alex Morgan";
+export function conversationRecords(state: PilotState, workspace: Workspace): WorkspaceRecord[] {
+  const pilotRole = conversationScopes(state, workspace).find((item) => item.scope.classId === pilotClass.id)?.actor
+    .role;
   return [
-    {
-      path: messageThreadPath(),
-      label: "Welcome to AI & Digital Skills",
-      detail: counterpart,
-      keywords: ["Bring your questions to our next session.", ...state.replies.map((reply) => reply.body)].join(" "),
-    },
-    ...state.messageWorkspace.threads.map((thread) => ({
+    ...(pilotRole
+      ? [
+          {
+            path: messageThreadPath(),
+            label: "Welcome to AI & Digital Skills",
+            detail: pilotRole === "learner" ? instructorFor(state).name : "Alex Morgan",
+            keywords: ["Bring your questions to our next session.", ...state.replies.map((reply) => reply.body)].join(
+              " ",
+            ),
+          },
+        ]
+      : []),
+    ...visibleConversations(state, workspace).map(({ thread, scope, actor }) => ({
       path: messageThreadPath(thread.id),
       label: thread.subject,
-      detail: thread.kind === "private" ? counterpart : pilotClass.title + " · Class discussion",
+      detail:
+        thread.kind === "private"
+          ? actor.role === "instructor"
+            ? participantName(state, { role: "learner", id: thread.learnerId! })
+            : participantName(state, { role: "instructor", id: scope.instructorId })
+          : conversationClassTitle(state, thread.classId) + " · Class discussion",
       keywords: thread.posts
         .filter((post) => !post.hiddenReason)
         .map((post) => post.body)

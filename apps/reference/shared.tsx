@@ -53,6 +53,7 @@ import {
   personRecordPath,
   learnerRecordPath,
   messageThreadPath,
+  programClassTeachingPath,
   type CalendarScope,
 } from "./routes";
 import {
@@ -73,11 +74,23 @@ import {
   createThread,
   postThread,
   markThreadRead,
+  markWelcomeRead,
   lockDiscussion,
   hideDiscussionPost,
+  participantKey,
+  unreadPosts,
+  type MessageParticipant,
+  type MessageRole,
   type ReferenceThread,
 } from "./message-state";
-import { pilotMessageActor, visibleCredentialRecords } from "./record-access";
+import {
+  conversationClassTitle,
+  conversationScopes,
+  participantName,
+  visibleConversations,
+} from "./class-instruction-state";
+import { personalLearningPath } from "./ecosystem-state";
+import { visibleCredentialRecords } from "./record-access";
 import { institutionAttribution, siteAttribution } from "./profile-brand";
 
 export type SharedKind =
@@ -265,6 +278,8 @@ export function SharedExperience({
   const [selected, setSelected] = useState(threadId ?? "");
   const [newThread, setNewThread] = useState(false);
   const [threadKind, setThreadKind] = useState<ReferenceThread["kind"]>("private");
+  const [composeClass, setComposeClass] = useState("");
+  const [composeLearner, setComposeLearner] = useState("");
   const [view, setView] = useState("all");
   const [moderationReason, setModerationReason] = useState("");
   const moderationCheck = useFormValidation(
@@ -280,13 +295,6 @@ export function SharedExperience({
     storageFailed,
     write: (id, fields) => update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, id, fields) }),
     retry: () => update(state),
-  };
-  const replyKey = workspace + ":message-reply:" + selected;
-  const composeKey = workspace + ":message-compose:" + threadKind;
-  const draft = { subject: "", body: drafts.values[replyKey]?.body ?? "" };
-  const newDraft = {
-    subject: drafts.values[composeKey]?.subject ?? "",
-    body: drafts.values[composeKey]?.body ?? "",
   };
 
   if (kind === "credentials" && learnerRecordId) {
@@ -672,86 +680,147 @@ export function SharedExperience({
     );
   }
   if (kind === "messages") {
-    const subject = "Welcome to AI & Digital Skills";
-    const actor = pilotMessageActor(messageOwner);
-    const authorized = actor !== undefined;
-    const sender = actor ?? "learner";
-    const counterpart = sender === "instructor" ? "Alex Morgan" : instructorFor(state).name;
-    const name = (actor: "learner" | "instructor") => (actor === "learner" ? "Alex Morgan" : instructorFor(state).name);
-    const workspace = state.messageWorkspace;
+    // Every Class conversation this workspace takes part in, as the identity it holds in that Class.
+    const scopes = conversationScopes(state, messageOwner);
+    const conversations = visibleConversations(state, messageOwner);
+    const pilotEntry = scopes.find((item) => item.scope.classId === pilotClass.id);
+    // The pilot's seeded welcome conversation is starting content between its seeded learner and instructor.
+    const welcomeRole = pilotEntry?.actor.role;
+    const welcome = welcomeRole ? pilotWelcomeMessages(state, welcomeRole) : [];
+    const authorized = scopes.length > 0;
+    const workspaceState = state.messageWorkspace;
     const learningSite = siteAttribution("community-learning-center", state.website);
-    const welcome = pilotWelcomeMessages(state, sender);
-    const thread = workspace.threads.find((row) => row.id === selected);
-    const active = selected === "welcome" || !!thread;
+    const entry = conversations.find((item) => item.thread.id === selected);
+    const thread = entry?.thread;
+    const active = (selected === "welcome" && !!welcomeRole) || !!entry;
+    const counterpartOf = (item: (typeof conversations)[number]) =>
+      item.thread.kind === "class_discussion"
+        ? item.thread.subject
+        : item.actor.role === "instructor"
+          ? participantName(state, { role: "learner", id: item.thread.learnerId! })
+          : participantName(state, { role: "instructor", id: item.scope.instructorId });
+    const draftPrefix = (role: MessageRole) => (role === "instructor" ? "teaching" : "dashboard");
+    const replyDraftKey = entry
+      ? draftPrefix(entry.actor.role) + ":message-reply:" + selected + ":" + entry.actor.id
+      : draftPrefix(welcomeRole ?? "learner") + ":message-reply:welcome";
+    const replyDraft = { subject: "", body: drafts.values[replyDraftKey]?.body ?? "" };
+    const personHref = (participant: MessageParticipant) =>
+      participant.role === "instructor" || participant.id.startsWith("learner-")
+        ? "#" + personRecordPath(participant.id)
+        : undefined;
     const messages: ConversationMessage[] =
       selected === "welcome"
         ? welcome
         : (thread?.posts ?? []).map((post) => ({
             id: post.id,
-            author: name(post.sender),
-            authorHref:
-              post.sender === "instructor"
-                ? "#/people/teacher"
-                : persona === "teaching"
-                  ? "#" + personRecordPath("alex")
-                  : undefined,
+            author: participantName(state, post.sender),
+            authorHref: personHref(post.sender),
             body: post.hiddenReason ? "Message hidden by a moderator." : post.body,
             timeLabel: "Date unavailable",
-            own: post.sender === sender,
+            own: !!entry && participantKey(post.sender) === participantKey(entry.actor),
           }));
-    const unread = (row: ReferenceThread) =>
-      row.posts.slice(row.read[sender]).filter((post) => post.sender !== sender && !post.hiddenReason).length;
-    const welcomeUnread = welcome.slice(workspace.welcomeRead[sender]).filter((post) => !post.own).length;
+    const welcomeUnread = welcomeRole
+      ? welcome.slice(workspaceState.welcomeRead[welcomeRole]).filter((post) => !post.own).length
+      : 0;
     const rows = [
-      {
-        id: "welcome",
-        title: counterpart,
-        subject,
-        context: pilotClass.title,
-        preview: welcome.at(-1)?.body,
-        time: "Dec 6",
-        unread: welcomeUnread ? String(welcomeUnread) + " unread" : undefined,
-        kind: "private" as const,
-      },
-      ...workspace.threads.map((row) => ({
-        id: row.id,
-        title: row.kind === "private" ? counterpart : row.subject,
-        subject: row.subject,
-        context: pilotClass.title,
-        preview: row.posts.filter((post) => !post.hiddenReason).at(-1)?.body,
-        time: "Date unavailable",
-        unread: unread(row) ? String(unread(row)) + " unread" : undefined,
-        kind: row.kind,
-      })),
+      ...(welcomeRole
+        ? [
+            {
+              id: "welcome",
+              title: welcomeRole === "instructor" ? "Alex Morgan" : instructorFor(state).name,
+              subject: "Welcome to AI & Digital Skills",
+              context: pilotClass.title,
+              preview: welcome.at(-1)?.body,
+              time: "Dec 6",
+              unread: welcomeUnread ? String(welcomeUnread) + " unread" : undefined,
+              kind: "private" as const,
+            },
+          ]
+        : []),
+      ...conversations.map((item) => {
+        const unread = unreadPosts(item.thread, item.actor);
+        return {
+          id: item.thread.id,
+          title: counterpartOf(item),
+          subject: item.thread.subject,
+          context: conversationClassTitle(state, item.thread.classId),
+          preview: item.thread.posts.filter((post) => !post.hiddenReason).at(-1)?.body,
+          time: "Date unavailable",
+          unread: unread ? String(unread) + " unread" : undefined,
+          kind: item.thread.kind,
+        };
+      }),
     ];
-    const save = (next: typeof workspace) => update({ ...state, messageWorkspace: next });
-    const newState = authorized
+    const save = (next: typeof workspaceState) => {
+      if (next !== workspaceState) update({ ...state, messageWorkspace: next });
+    };
+    const read = (id: string) => {
+      if (id === "welcome")
+        return welcomeRole ? markWelcomeRead(workspaceState, welcomeRole, welcome.length) : undefined;
+      const item = conversations.find((row) => row.thread.id === id);
+      return item ? markThreadRead(workspaceState, item.scope, item.actor, id) : undefined;
+    };
+    // Starting a conversation: the chosen Class, then (for its instructor) a learner or a Class discussion.
+    const composeEntry = scopes.find((item) => item.scope.classId === composeClass) ?? scopes[0];
+    const composeInstructor = composeEntry?.actor.role === "instructor";
+    const composeKind = composeInstructor ? threadKind : "private";
+    const composeLearnerId = composeInstructor
+      ? composeEntry!.scope.learnerIds.includes(composeLearner)
+        ? composeLearner
+        : composeEntry!.scope.learnerIds[0]
+      : undefined;
+    const composeDraftKey = composeEntry
+      ? draftPrefix(composeEntry.actor.role) +
+        ":message-compose:" +
+        composeEntry.scope.classId +
+        ":" +
+        composeKind +
+        ":" +
+        composeEntry.actor.id
+      : "";
+    const composeDraft = {
+      subject: drafts.values[composeDraftKey]?.subject ?? "",
+      body: drafts.values[composeDraftKey]?.body ?? "",
+    };
+    const newState = composeEntry
       ? createThread(
-          workspace,
-          sender,
-          threadKind,
-          newDraft.subject,
-          newDraft.body,
-          sender === "learner" ? "instructor" : "learner",
+          workspaceState,
+          composeEntry.scope,
+          composeEntry.actor,
+          composeKind,
+          composeDraft.subject,
+          composeDraft.body,
+          composeLearnerId,
         )
-      : workspace;
+      : workspaceState;
     const open = (id: string) => {
       if (!authorized || !rows.some((row) => row.id === id)) return;
       setSelected(id);
       setModerationReason("");
-      save(markThreadRead(workspace, sender, id, welcome.length));
+      const next = read(id);
+      if (next) save(next);
       go(
         fromLesson && persona === "dashboard"
           ? classWorkPath(messageThreadPath(id), fromLesson)
           : messageThreadPath(id),
       );
     };
+    const contextHref = (classId: string, role: MessageRole) =>
+      "#" +
+      (classId === pilotClass.id
+        ? role === "instructor"
+          ? staffClassPath(pilotClass.id, "instructor")
+          : classPath(pilotClass.id)
+        : role === "instructor"
+          ? programClassTeachingPath(classId)
+          : personalLearningPath(classId));
+    const instructorEntry = entry?.actor.role === "instructor" ? entry : undefined;
     return (
       <>
         <CommunicationsPage
           queueSize={queueSize}
           onQueueSizeChange={onQueueSizeChange}
-          context="Community learning"
+          context="Class conversations"
           actions={
             fromLesson && persona === "dashboard" ? (
               <Link href={"#" + classPath(pilotClass.id, { lesson: fromLesson, tab: "discussions" })}>
@@ -777,22 +846,38 @@ export function SharedExperience({
                   kind: "ready",
                   value: {
                     id: selected,
-                    title: thread?.kind === "class_discussion" ? "Class discussion" : counterpart,
-                    subject: thread?.subject ?? subject,
+                    title:
+                      selected === "welcome"
+                        ? rows[0]!.title
+                        : thread?.kind === "class_discussion"
+                          ? "Class discussion"
+                          : counterpartOf(entry!),
+                    subject: selected === "welcome" ? rows[0]!.subject : thread!.subject,
                     participant:
-                      thread?.kind === "class_discussion"
-                        ? undefined
-                        : {
-                            name: counterpart,
-                            href: "#" + personRecordPath(sender === "instructor" ? "alex" : "teacher"),
-                          },
-                    context: pilotClass.title,
-                    facts: learningSite
-                      ? [{ label: "Learning site", value: <RecordAttribution {...learningSite} /> }]
-                      : undefined,
+                      selected === "welcome"
+                        ? {
+                            name: rows[0]!.title,
+                            href: "#" + personRecordPath(welcomeRole === "instructor" ? "alex" : "teacher"),
+                          }
+                        : thread?.kind === "class_discussion"
+                          ? undefined
+                          : {
+                              name: counterpartOf(entry!),
+                              href: personHref(
+                                entry!.actor.role === "instructor"
+                                  ? { role: "learner", id: thread!.learnerId! }
+                                  : { role: "instructor", id: entry!.scope.instructorId },
+                              ),
+                            },
+                    context: conversationClassTitle(state, selected === "welcome" ? pilotClass.id : thread!.classId),
+                    facts:
+                      learningSite && (selected === "welcome" || thread?.classId === pilotClass.id)
+                        ? [{ label: "Learning site", value: <RecordAttribution {...learningSite} /> }]
+                        : undefined,
                     contextHref:
-                      "#" +
-                      (persona === "teaching" ? staffClassPath(pilotClass.id, "instructor") : classPath(pilotClass.id)),
+                      selected === "welcome"
+                        ? contextHref(pilotClass.id, welcomeRole!)
+                        : contextHref(thread!.classId, entry!.actor.role),
                     messages,
                     presentation: thread?.kind === "class_discussion" ? "reading" : "chat",
                     status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
@@ -800,14 +885,27 @@ export function SharedExperience({
                       <>
                         <Button
                           variant="outline"
-                          onClick={() => save(markThreadRead(workspace, sender, selected, welcome.length))}
+                          onClick={() => {
+                            const next = read(selected);
+                            if (next) save(next);
+                          }}
                         >
                           Mark conversation read
                         </Button>
-                        {sender === "instructor" && thread?.kind === "class_discussion" && (
+                        {instructorEntry && thread?.kind === "class_discussion" && (
                           <Button
                             variant="outline"
-                            onClick={() => save(lockDiscussion(workspace, sender, thread.id, !thread.locked))}
+                            onClick={() =>
+                              save(
+                                lockDiscussion(
+                                  workspaceState,
+                                  instructorEntry.scope,
+                                  instructorEntry.actor,
+                                  thread.id,
+                                  !thread.locked,
+                                ),
+                              )
+                            }
                           >
                             {thread.locked ? "Unlock discussion" : "Lock discussion"}
                           </Button>
@@ -815,7 +913,7 @@ export function SharedExperience({
                       </>
                     ),
                     messageControls:
-                      sender === "instructor" && thread?.kind === "class_discussion" ? (
+                      instructorEntry && thread?.kind === "class_discussion" ? (
                         <Panel title="Discussion moderation">
                           <Stack>
                             <Field
@@ -838,11 +936,20 @@ export function SharedExperience({
                                   variant="outline"
                                   onClick={() => {
                                     if (!moderationCheck.check()) return;
-                                    save(hideDiscussionPost(workspace, sender, thread.id, post.id, moderationReason));
+                                    save(
+                                      hideDiscussionPost(
+                                        workspaceState,
+                                        instructorEntry.scope,
+                                        instructorEntry.actor,
+                                        thread.id,
+                                        post.id,
+                                        moderationReason,
+                                      ),
+                                    );
                                     setModerationReason("");
                                   }}
                                 >
-                                  Hide post {index + 1} · {name(post.sender)}
+                                  Hide post {index + 1} · {participantName(state, post.sender)}
                                 </Button>
                               ))}
                           </Stack>
@@ -851,17 +958,27 @@ export function SharedExperience({
                     composer: thread?.locked
                       ? undefined
                       : {
-                          value: draft,
-                          onChange: (value) => drafts.write(replyKey, { body: value.body }),
+                          value: replyDraft,
+                          onChange: (value) => drafts.write(replyDraftKey, { body: value.body }),
                           state: { kind: "editing" },
                           onSend: () => {
-                            if (!draft.body.trim() || storageFailed) return;
+                            if (!replyDraft.body.trim() || storageFailed) return;
                             const next =
                               selected === "welcome"
-                                ? sendPilotMessage(state, sender, draft.body)
-                                : { ...state, messageWorkspace: postThread(workspace, sender, selected, draft.body) };
-                            if (selected === "welcome" ? next === state : next.messageWorkspace === workspace) return;
-                            update({ ...next, workDrafts: clearWorkDraft(state.workDrafts, replyKey) });
+                                ? sendPilotMessage(state, welcomeRole!, replyDraft.body)
+                                : {
+                                    ...state,
+                                    messageWorkspace: postThread(
+                                      workspaceState,
+                                      entry!.scope,
+                                      entry!.actor,
+                                      selected,
+                                      replyDraft.body,
+                                    ),
+                                  };
+                            if (selected === "welcome" ? next === state : next.messageWorkspace === workspaceState)
+                              return;
+                            update({ ...next, workDrafts: clearWorkDraft(state.workDrafts, replyDraftKey) });
                           },
                         },
                   },
@@ -896,50 +1013,88 @@ export function SharedExperience({
               ? () => {
                   setNewThread(true);
                   setThreadKind("private");
+                  setComposeClass(scopes[0]!.scope.classId);
+                  setComposeLearner("");
                 }
               : undefined
           }
         />
-        {authorized && active && !thread?.locked && <DraftFeedback drafts={drafts} draftKey={replyKey} />}
+        {authorized && active && !thread?.locked && <DraftFeedback drafts={drafts} draftKey={replyDraftKey} />}
         <Drawer open={newThread && authorized} title="Start a conversation" onClose={() => setNewThread(false)}>
-          <Stack>
-            <Field label="Conversation type">
-              <Select
-                value={threadKind}
-                onChange={(event) => setThreadKind(event.target.value as ReferenceThread["kind"])}
-              >
-                <option value="private">Private message</option>
-                {sender === "instructor" && <option value="class_discussion">Class discussion</option>}
-              </Select>
-            </Field>
-            <MessageComposer
-              label="New conversation"
-              value={newDraft}
-              onChange={(value) => drafts.write(composeKey, { subject: value.subject, body: value.body })}
-              state={{ kind: "editing" }}
-              showSubject
-              canSend={newState !== workspace && !storageFailed}
-              sendLabel="Create conversation"
-              recipients={
-                <RecordFacts
-                  items={[{ label: "Recipient", value: threadKind === "private" ? counterpart : pilotClass.title }]}
-                />
-              }
-              onSend={() => {
-                if (newState === workspace || storageFailed) return;
-                update({
-                  ...state,
-                  messageWorkspace: newState,
-                  workDrafts: clearWorkDraft(state.workDrafts, composeKey),
-                });
-                setSelected(newState.threads.at(-1)!.id);
-                go(messageThreadPath(newState.threads.at(-1)!.id));
-                setNewThread(false);
-              }}
-            />
-            <DraftFeedback drafts={drafts} draftKey={composeKey} />
-            {newState === workspace && <Notice>Enter a subject and message of at least three characters.</Notice>}
-          </Stack>
+          {composeEntry && (
+            <Stack>
+              <Field label="Class">
+                <Select value={composeEntry.scope.classId} onChange={(event) => setComposeClass(event.target.value)}>
+                  {scopes.map((item) => (
+                    <option key={item.scope.classId} value={item.scope.classId}>
+                      {conversationClassTitle(state, item.scope.classId)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              {composeInstructor && (
+                <Field label="Conversation type">
+                  <Select
+                    value={composeKind}
+                    onChange={(event) => setThreadKind(event.target.value as ReferenceThread["kind"])}
+                  >
+                    <option value="private">Private message</option>
+                    <option value="class_discussion">Class discussion</option>
+                  </Select>
+                </Field>
+              )}
+              {composeInstructor && composeKind === "private" && (
+                <Field label="Learner">
+                  <Select value={composeLearnerId ?? ""} onChange={(event) => setComposeLearner(event.target.value)}>
+                    {composeEntry.scope.learnerIds.map((id) => (
+                      <option key={id} value={id}>
+                        {participantName(state, { role: "learner", id })}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+              <MessageComposer
+                label="New conversation"
+                value={composeDraft}
+                onChange={(value) => drafts.write(composeDraftKey, { subject: value.subject, body: value.body })}
+                state={{ kind: "editing" }}
+                showSubject
+                canSend={newState !== workspaceState && !storageFailed}
+                sendLabel="Create conversation"
+                recipients={
+                  <RecordFacts
+                    items={[
+                      {
+                        label: "Recipient",
+                        value:
+                          composeKind === "class_discussion"
+                            ? conversationClassTitle(state, composeEntry.scope.classId)
+                            : composeInstructor
+                              ? participantName(state, { role: "learner", id: composeLearnerId ?? "" })
+                              : participantName(state, { role: "instructor", id: composeEntry.scope.instructorId }),
+                      },
+                    ]}
+                  />
+                }
+                onSend={() => {
+                  if (newState === workspaceState || storageFailed) return;
+                  update({
+                    ...state,
+                    messageWorkspace: newState,
+                    workDrafts: clearWorkDraft(state.workDrafts, composeDraftKey),
+                  });
+                  setSelected(newState.threads.at(-1)!.id);
+                  go(messageThreadPath(newState.threads.at(-1)!.id));
+                  setNewThread(false);
+                }}
+              />
+              <DraftFeedback drafts={drafts} draftKey={composeDraftKey} />
+              {newState === workspaceState && (
+                <Notice>Enter a subject and message of at least three characters.</Notice>
+              )}
+            </Stack>
+          )}
         </Drawer>
       </>
     );

@@ -1,7 +1,20 @@
 import { communityZoneName } from "./community-schedule.ts";
-import { attendanceCells, classSeatOffers, programClass } from "./class-instruction-state.ts";
+import {
+  attendanceCells,
+  classConversationScope,
+  classSeatOffers,
+  conversationWorkspace,
+  programClass,
+} from "./class-instruction-state.ts";
 import type { NotificationItem } from "@becomuna/brentwood";
-import { workspacePersona, type Persona, type Workspace } from "./persona.ts";
+import {
+  isLearnerRecordId,
+  isStaffWorkspace,
+  personas,
+  workspacePersona,
+  type Persona,
+  type Workspace,
+} from "./persona.ts";
 import { instructorFor, type PilotState } from "./state.ts";
 import { calendarPath, communityEventPath, personRecordPath, routes } from "./routes.ts";
 import { canViewEvent } from "./event-state.ts";
@@ -238,7 +251,7 @@ export function notificationItems(
   }
   for (const event of state.notificationEvents) {
     const definition = eventDefinitions[event.kind];
-    if (definition.persona === persona && event.channels.includes("In-app")) {
+    if ((event.recipient ?? definition.persona) === persona && event.channels.includes("In-app")) {
       rows.push(item(event.id, definition.title, definition.body, definition.path, event.occurredAt));
     }
   }
@@ -332,6 +345,8 @@ type Channel = (typeof channels)[number];
 export type DemoNotificationEvent = {
   id: string;
   kind: EventKind;
+  /** The workspace notified, when it is not the event kind's seeded persona (for example a Class message). */
+  recipient?: Workspace;
   occurredAt: string;
   channels: Channel[];
   digest: string;
@@ -357,6 +372,12 @@ export function restoreNotificationEvents(raw: unknown): DemoNotificationEvent[]
       {
         id: value.id,
         kind: value.kind as EventKind,
+        ...(typeof value.recipient === "string" &&
+        (personas.some((persona) => persona === value.recipient) ||
+          isLearnerRecordId(value.recipient) ||
+          isStaffWorkspace(value.recipient))
+          ? { recipient: value.recipient as Workspace }
+          : {}),
         occurredAt: new Date(value.occurredAt).toISOString(),
         channels: channels.filter((channel) => Array.isArray(value.channels) && value.channels.includes(channel)),
         digest: ["Immediately", "Daily", "Weekly", "Never"].includes(value.digest) ? value.digest : "Daily",
@@ -370,14 +391,14 @@ export function restoreNotificationEvents(raw: unknown): DemoNotificationEvent[]
 export function reconcileNotificationEvents(
   previous: PilotState,
   next: PilotState,
-  preferences: Partial<Record<Persona, Record<string, string>>>,
+  preferences: Partial<Record<string, Record<string, string>>>,
   occurredAt: string,
 ): PilotState {
   const events = [...next.notificationEvents];
-  const add = (id: string, kind: EventKind) => {
+  const add = (id: string, kind: EventKind, recipient?: Workspace) => {
     if (events.some((event) => event.id === id)) return;
     const definition = eventDefinitions[kind];
-    const values = preferences[definition.persona] ?? {};
+    const values = preferences[recipient ?? definition.persona] ?? {};
     const topic = kind.endsWith("Message")
       ? "digital:messages"
       : kind === "credential"
@@ -387,6 +408,7 @@ export function reconcileNotificationEvents(
     events.push({
       id,
       kind,
+      ...(recipient ? { recipient } : {}),
       occurredAt,
       channels: muted
         ? []
@@ -402,10 +424,25 @@ export function reconcileNotificationEvents(
     const reply = next.replies[index]!;
     add("event:reply:" + index, reply.sender === "learner" ? "learnerMessage" : "instructorMessage");
   }
+  // Each new Class message notifies the other participants: the instructor, or the learner (all rostered
+  // learners for a discussion).
   for (const thread of next.messageWorkspace.threads) {
     const previousCount = previous.messageWorkspace.threads.find((item) => item.id === thread.id)?.posts.length ?? 0;
+    const scope = classConversationScope(next, thread.classId);
+    if (!scope) continue;
     for (const post of thread.posts.slice(previousCount)) {
-      add("event:message:" + post.id, post.sender === "learner" ? "learnerMessage" : "instructorMessage");
+      const recipients =
+        post.sender.role === "learner"
+          ? [conversationWorkspace({ role: "instructor", id: scope.instructorId })]
+          : (thread.kind === "private" ? [thread.learnerId!] : scope.learnerIds).map((id) =>
+              conversationWorkspace({ role: "learner", id }),
+            );
+      for (const recipient of recipients)
+        add(
+          "event:message:" + post.id + ":" + recipient,
+          post.sender.role === "learner" ? "learnerMessage" : "instructorMessage",
+          recipient,
+        );
     }
   }
   for (const award of next.completion.awards) {
@@ -421,9 +458,9 @@ export function reconcileNotificationEvents(
 }
 
 /** Local audit evidence: no external provider was contacted and no send is represented as successful. */
-export function notificationDeliveryHistory(persona: Persona, state: PilotState) {
+export function notificationDeliveryHistory(persona: Workspace, state: PilotState) {
   return state.notificationEvents
-    .filter((event) => eventDefinitions[event.kind].persona === persona)
+    .filter((event) => (event.recipient ?? eventDefinitions[event.kind].persona) === persona)
     .map((event) => ({
       id: event.id,
       title: eventDefinitions[event.kind].title,

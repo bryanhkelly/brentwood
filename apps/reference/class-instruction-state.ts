@@ -1,9 +1,23 @@
 // Per-Class, per-learner instruction records for Program Classes: session attendance and completion.
 // Rosters derive from the same registration evidence discovery writes; nothing here is a pilot singleton.
-import { credentialProjection, eligibleFaculty, enrolledPeople, offeringCompletion, type PilotState } from "./state.ts";
+import {
+  credentialProjection,
+  eligibleFaculty,
+  enrolledPeople,
+  facultyName,
+  offeringCompletion,
+  type PilotState,
+} from "./state.ts";
+import {
+  canAccessThread,
+  conversationMember,
+  type ConversationScope,
+  type MessageParticipant,
+} from "./message-state.ts";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { siteLocator } from "./institution-state.ts";
+import { staffWorkspace, type Workspace } from "./persona.ts";
 import { networkDeliveryReady, networkOffering } from "./ecosystem-state.ts";
 import { executeCommand } from "./interaction-contract.ts";
 import { enrollmentOperations } from "./enrollment-operations.ts";
@@ -801,4 +815,76 @@ export function restoreClassInstruction(raw: unknown, state: PilotState): ClassI
       restored[classId] = next;
   }
   return restored;
+}
+
+/** A learner's display name: a seeded learner workspace or a created learner record. */
+export function learnerName(state: PilotState, id: string) {
+  return (
+    classLearners.find((learner) => learner.id === id)?.name ??
+    state.learnerAccounts.find((row) => row.id === id)?.name ??
+    "Former learner"
+  );
+}
+
+/**
+ * A Class's conversation scope from shared records: the pilot's seeded learner and instructor, or a published
+ * Program Class's current lead instructor and roster. A substitution hands its conversations to the new lead.
+ */
+export function classConversationScope(state: PilotState, classId: string): ConversationScope | undefined {
+  if (classId === pilotClass.id) return { classId, instructorId: "teacher", learnerIds: ["dashboard"] };
+  const found = programClass(state, classId);
+  if (!found?.record.published) return undefined;
+  return {
+    classId,
+    instructorId: found.record.deployment.facultyId,
+    learnerIds: classRoster(state, classId).map((learner) => learner.id),
+  };
+}
+
+export function conversationClassTitle(state: PilotState, classId: string) {
+  return classId === pilotClass.id ? pilotClass.title : (programClass(state, classId)?.planned.title ?? "Class");
+}
+
+/** The identities a workspace takes part in Class conversations as. */
+export function workspaceParticipants(workspace: string): MessageParticipant[] {
+  if (workspace === "teaching")
+    return [
+      { role: "instructor", id: "teacher" },
+      { role: "learner", id: "teaching" },
+    ];
+  const staff = /^teaching:(staff-[1-9]\d*)$/.exec(workspace);
+  if (staff) return [{ role: "instructor", id: staff[1]! }];
+  return /^(?:dashboard|adult|olderAdult|learner-[1-9]\d*)$/.test(workspace)
+    ? [{ role: "learner", id: workspace }]
+    : [];
+}
+
+/** Every Class whose conversations the workspace takes part in, with the identity it acts as there. */
+export function conversationScopes(state: PilotState, workspace: string) {
+  const participants = workspaceParticipants(workspace);
+  return [pilotClass.id, ...state.programPlans.map((plan) => plan.id)].flatMap((classId) => {
+    const scope = classConversationScope(state, classId);
+    const actor = scope && participants.find((participant) => conversationMember(scope, participant));
+    return scope && actor ? [{ scope, actor }] : [];
+  });
+}
+
+/** The conversations a workspace can open, oldest first. */
+export function visibleConversations(state: PilotState, workspace: string) {
+  const scopes = conversationScopes(state, workspace);
+  return state.messageWorkspace.threads.flatMap((thread) => {
+    const entry = scopes.find(({ scope, actor }) => canAccessThread(thread, scope, actor));
+    return entry ? [{ thread, ...entry }] : [];
+  });
+}
+
+export function participantName(state: PilotState, participant: MessageParticipant) {
+  return participant.role === "instructor" ? facultyName(state, participant.id) : learnerName(state, participant.id);
+}
+
+/** The workspace a conversation participant reads in: the seeded instructor's, a staff member's or a learner's. */
+export function conversationWorkspace(participant: MessageParticipant): Workspace {
+  if (participant.role === "instructor")
+    return participant.id === "teacher" ? "teaching" : staffWorkspace("teaching", participant.id);
+  return participant.id as Workspace;
 }

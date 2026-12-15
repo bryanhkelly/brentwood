@@ -214,9 +214,15 @@ export function DemoOfferingClass({
   enrollmentActions,
   nextLearning,
   noteOwner,
+  discussions,
 }: Props & {
   /** Learner workspace whose private notes this page reads and writes. */
   noteOwner: string;
+  /**
+   * The Class's discussions, built by the caller from the full application state (this page receives a
+   * projection of the learner's own placements).
+   */
+  discussions?: ReactNode;
   lessonId?: string;
   focused?: boolean;
   learningActions?: ReactNode;
@@ -248,6 +254,7 @@ export function DemoOfferingClass({
     offering.experienceProfile === "community-workshop" ? "workshop" : demoLessonId(selected),
   );
   const note = state.learnerNotes[noteOwner]?.[noteKey] ?? "";
+  const discussionsTab = discussions ? [{ id: "discussions", label: "Discussions", content: discussions }] : [];
   const notesTab = {
     id: "notes",
     label: "My notes",
@@ -409,6 +416,7 @@ export function DemoOfferingClass({
                 />
               ),
             },
+            ...discussionsTab,
             notesTab,
           ],
           actions: (
@@ -558,6 +566,7 @@ export function DemoOfferingClass({
               </Stack>
             ),
           },
+          ...discussionsTab,
           notesTab,
         ],
       }}

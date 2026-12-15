@@ -13,6 +13,8 @@ import {
   teacherAssignmentPath,
 } from "./routes.ts";
 import { conversationRecords } from "./workspace-record-index.ts";
+import { visibleConversations } from "./class-instruction-state.ts";
+import { unreadPosts } from "./message-state.ts";
 import { enrolledPeople, pilotSessionCoverage, siteLabel, siteProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 
@@ -187,17 +189,17 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
       path: routes.conferences.path,
     });
   }
-  for (const thread of state.messageWorkspace.threads) {
-    const unread = thread.posts
-      .slice(thread.read.instructor)
-      .filter((post) => post.sender === "learner" && !post.hiddenReason).length;
+  // Unread learner messages in the Classes this workspace leads.
+  for (const { thread, actor } of visibleConversations(state, role)) {
+    if (actor.role !== "instructor") continue;
+    const unread = unreadPosts(thread, actor);
     if (!unread) continue;
     work.push({
       id: thread.id,
       title: thread.subject,
       detail: unread + " unread learner messages",
       category: "Communication",
-      classId: pilotClass.id,
+      classId: thread.classId,
       path: messageThreadPath(thread.id),
     });
   }

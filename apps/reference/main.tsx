@@ -27,6 +27,7 @@ import {
   joinClassWaitlist,
   leaveClassWaitlist,
   offerWaitlistSeats,
+  programClass,
 } from "./class-instruction-state";
 import {
   ReferenceEnvironmentNotice,
@@ -84,7 +85,7 @@ import { exampleRecording } from "../../src/reference/fixtures/example-media";
 import { pilotKnowledgeChecks } from "./pilot-class-content";
 import { InstructorMessagePanel } from "./instructor-message-panel";
 import { ClassDiscussionThreads } from "./class-discussion-threads";
-import { markThreadRead } from "./message-state";
+import { markWelcomeRead } from "./message-state";
 import { meetings } from "../../src/reference/fixtures/pilot-teaching";
 import { credentialVersions } from "../../src/reference/fixtures/completion-state";
 import { assignmentStatus, releasedGrade } from "./assignment-state";
@@ -379,9 +380,12 @@ function ClassExperience({
   onMessageInstructor,
   onGetHelp,
   virtualSession,
+  workspace,
 }: {
   state: PilotState;
   update: (next: PilotState) => void;
+  /** Whose Class page this is; discussions take part as this workspace. */
+  workspace: string;
   virtualSession?: { stage: ReactNode; tools: ReactNode };
   lessonId?: string;
   tab?: string;
@@ -686,7 +690,15 @@ function ClassExperience({
           {
             id: "discussions",
             label: "Discussions",
-            content: <ClassDiscussionThreads state={state} update={update} storageFailed={storageFailed} />,
+            content: (
+              <ClassDiscussionThreads
+                state={state}
+                update={update}
+                storageFailed={storageFailed}
+                classId={pilotClass.id}
+                workspace={workspace}
+              />
+            ),
           },
           {
             id: "resources",
@@ -1680,7 +1692,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     setInstructorMessageOpen(true);
     update({
       ...state,
-      messageWorkspace: markThreadRead(state.messageWorkspace, "learner", "welcome", state.replies.length + 1),
+      messageWorkspace: markWelcomeRead(state.messageWorkspace, "learner", state.replies.length + 1),
     });
   }
   function openClassHelp() {
@@ -2005,6 +2017,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                     storageFailed={storageFailed}
                     focused={focusMode}
                     onMessageInstructor={openInstructorMessage}
+                    workspace={dataKey}
                     onGetHelp={openClassHelp}
                     virtualSession={{ stage, tools }}
                   />
@@ -2383,6 +2396,17 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       offering && Object.hasOwn(personalPlacements, offering.id) ? (
         <DemoOfferingClass
           noteOwner={dataKey}
+          discussions={
+            programClass(state, route.classId) ? (
+              <ClassDiscussionThreads
+                state={state}
+                update={update}
+                storageFailed={storageFailed}
+                classId={route.classId}
+                workspace={dataKey}
+              />
+            ) : undefined
+          }
           key={activeRole + route.classId + epoch}
           focused={focusMode}
           id={route.classId}
@@ -2798,6 +2822,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         storageFailed={storageFailed}
         focused={focusMode}
         onMessageInstructor={openInstructorMessage}
+        workspace={dataKey}
         onGetHelp={openClassHelp}
       />
     );
@@ -3036,6 +3061,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         update={update}
         classId={route.programId}
         actorId={actingInstructor ?? "teacher"}
+        storageFailed={storageFailed}
       />
     );
   } else if (route.kind === "staffTeaching") {
