@@ -688,3 +688,42 @@ test("seat commands preserve ordered offers, reject invalid claims and report re
   assert.ok(Object.hasOwn(claimed.state.ecosystem, adult.classId));
   assert.equal(executeCommand(seatOperations.accept, claimed.state, student, undefined).status, "unchanged");
 });
+
+test("registered instruction commands preserve instructor authority and completion evidence", async () => {
+  const { classInstructionOperations: operations } = await import("./class-instruction-operations.ts");
+  const { executeCommand } = await import("./interaction-contract.ts");
+  const state = setup();
+  const input = { classId: "program-1", actorId: "staff-1", learnerId: "adult" };
+  const attendance = { ...input, sessionId: "session-1", code: "present" } as const;
+  const rejected = executeCommand(
+    operations.recordAttendance,
+    state,
+    { ...attendance, actorId: "teacher" },
+    undefined,
+  );
+  assert.equal(rejected.status, "rejected");
+  assert.equal(rejected.state, state);
+  const early = executeCommand(operations.confirmCompletion, state, { ...input, at }, undefined);
+  assert.equal(early.status, "rejected");
+  const attended = executeCommand(operations.recordAttendance, state, attendance, undefined);
+  assert.equal(attended.status, "applied");
+  const confirmed = executeCommand(operations.confirmCompletion, attended.state, { ...input, at }, undefined);
+  assert.equal(confirmed.status, "applied");
+  const blocked = executeCommand(
+    operations.clearAttendance,
+    confirmed.state,
+    { ...input, sessionId: "session-1" },
+    undefined,
+  );
+  assert.equal(blocked.status, "rejected");
+  assert.equal(blocked.state, confirmed.state);
+  const reopened = executeCommand(
+    operations.reopenCompletion,
+    confirmed.state,
+    { ...input, at, reason: "Correct recorded evidence" },
+    undefined,
+  );
+  assert.equal(reopened.status, "applied");
+  assert.equal(learnerCompletion(reopened.state, input.classId, input.learnerId), false);
+  assert.equal(learnerCompletionHistory(reopened.state, input.classId, input.learnerId).length, 2);
+});

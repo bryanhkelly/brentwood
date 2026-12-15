@@ -3921,7 +3921,12 @@ test("registered daily attendance commands keep notices and official revisions i
   const { dailyAttendanceOperations: operations } = await import("./daily-attendance-operations.ts");
   const { executeCommand } = await import("./interaction-contract.ts");
   const seed = initialState().dailyAttendance;
-  const notice = executeCommand(operations.submitNotice, seed, { date: "2026-12-07", reason: "Appointment" }, undefined);
+  const notice = executeCommand(
+    operations.submitNotice,
+    seed,
+    { date: "2026-12-07", reason: "Appointment" },
+    undefined,
+  );
   assert.equal(notice.status, "applied");
   assert.equal(notice.state.records, seed.records);
   const acknowledged = executeCommand(

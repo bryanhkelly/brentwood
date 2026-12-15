@@ -1,4 +1,6 @@
-import { attendanceCells, attendanceCodes, recordClassAttendance } from "./class-instruction-state";
+import { attendanceCells, attendanceCodes } from "./class-instruction-state";
+import { classInstructionOperations as operations } from "./class-instruction-operations";
+import { executeCommand } from "./interaction-contract";
 import { StaffResources } from "./resources";
 import { InstitutionalCurriculum } from "./class-materials";
 import { TeachingBreadcrumb, TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
@@ -393,14 +395,21 @@ export function StaffClass({
               for (const [key, value] of Object.entries(attendance)) {
                 if ((saved[key] ?? "") === value) continue;
                 const [learnerId, meetingId] = key.split(":");
-                next = recordClassAttendance(
-                  next,
-                  pilotClass.id,
-                  meetingId!,
-                  learnerId!,
-                  attendanceCodes.find((code) => code === value) ?? null,
-                  "teacher",
-                );
+                const input = {
+                  classId: pilotClass.id,
+                  actorId: "teacher",
+                  sessionId: meetingId!,
+                  learnerId: learnerId!,
+                };
+                const code = attendanceCodes.find((entry) => entry === value);
+                const result = code
+                  ? executeCommand(operations.recordAttendance, next, { ...input, code }, undefined)
+                  : executeCommand(operations.clearAttendance, next, input, undefined);
+                if (result.status === "rejected") {
+                  setNotice(result.error.message);
+                  return;
+                }
+                next = result.state;
               }
               update(next);
               setNotice("Attendance saved.");

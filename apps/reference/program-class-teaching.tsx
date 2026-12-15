@@ -16,11 +16,7 @@ import {
   StatusTimeline,
 } from "@becomuna/brentwood";
 import {
-  addClassSession,
   assessmentChangeBlocked,
-  defineClassAssessment,
-  recordClassScore,
-  cancelClassSession,
   scheduleChangeBlocked,
   scheduledSessions,
   attendanceCodes,
@@ -33,10 +29,10 @@ import {
   completionReopenError,
   instructionFor,
   programClass,
-  recordClassAttendance,
-  setClassCompletion,
   type AttendanceCode,
 } from "./class-instruction-state";
+import { classInstructionOperations as operations } from "./class-instruction-operations";
+import { commandAvailability, executeCommand, type CommandContract } from "./interaction-contract";
 import { facultyName, siteLabel, type PilotState } from "./state";
 import { ClassDiscussionThreads } from "./class-discussion-threads";
 import { ProgramClassCurriculum } from "./class-materials";
@@ -113,20 +109,25 @@ export function ProgramClassTeaching({
   );
   const found = programClass(state, classId);
   const allowed = canInstruct(state, classId, actorId);
-  const assessmentResult = assessmentDraft
-    ? defineClassAssessment(
-        state,
+  function run<Input>(contract: CommandContract<PilotState, Input, void>, input: Input) {
+    const result = executeCommand(contract, state, input, undefined);
+    if (result.status !== "applied") return false;
+    update(result.state);
+    return true;
+  }
+  const assessmentInput = assessmentDraft
+    ? {
         classId,
-        {
+        actorId,
+        draft: {
           title: assessmentDraft.title,
           maxPoints: Number(assessmentDraft.maxPoints),
           passing: Number(assessmentDraft.passing),
         },
-        actorId,
-      )
-    : state;
+      }
+    : null;
   const assessmentCheck = useFormValidation(
-    assessmentDraft && assessmentResult === state
+    assessmentInput && !commandAvailability(operations.defineAssessment, state, assessmentInput, undefined).available
       ? [
           {
             id: "assessment-title",
@@ -137,9 +138,9 @@ export function ProgramClassTeaching({
         ]
       : [],
   );
-  const sessionResult = sessionDraft ? addClassSession(state, classId, sessionDraft, actorId) : state;
+  const sessionInput = sessionDraft ? { classId, actorId, draft: sessionDraft } : null;
   const sessionCheck = useFormValidation(
-    sessionDraft && sessionResult === state
+    sessionInput && !commandAvailability(operations.addSession, state, sessionInput, undefined).available
       ? [
           {
             id: "session-date",
@@ -220,7 +221,12 @@ export function ProgramClassTeaching({
                   allowed: (row: { id: string }) =>
                     !instruction.completions[row.id] && completionEligible(state, classId, row.id),
                   onClick: (row: { id: string }) =>
-                    update(setClassCompletion(state, classId, row.id, true, actorId, { at: new Date().toISOString() })),
+                    run(operations.confirmCompletion, {
+                      classId,
+                      actorId,
+                      learnerId: row.id,
+                      at: new Date().toISOString(),
+                    }),
                 },
                 {
                   id: "reopen",
@@ -261,8 +267,15 @@ export function ProgramClassTeaching({
                 {
                   id: "cancel",
                   label: "Cancel session",
-                  allowed: (row: { id: string }) => cancelClassSession(state, classId, row.id, actorId) !== state,
-                  onClick: (row: { id: string }) => update(cancelClassSession(state, classId, row.id, actorId)),
+                  allowed: (row: { id: string }) =>
+                    commandAvailability(
+                      operations.cancelSession,
+                      state,
+                      { classId, actorId, sessionId: row.id },
+                      undefined,
+                    ).available,
+                  onClick: (row: { id: string }) =>
+                    run(operations.cancelSession, { classId, actorId, sessionId: row.id }),
                 },
               ],
             },
@@ -335,7 +348,7 @@ export function ProgramClassTeaching({
             onChange: (learnerId, _activity, value) => {
               const points = value.trim() === "" ? null : Number(value);
               if (points !== null && !Number.isSafeInteger(points)) return;
-              update(recordClassScore(state, classId, learnerId, points, actorId));
+              run(operations.recordScore, { classId, actorId, learnerId, points });
             },
           },
           actions: (
@@ -375,17 +388,12 @@ export function ProgramClassTeaching({
               ]),
             ),
             options: attendanceCodes.map((code) => ({ id: code, label: codeLabels[code] })),
-            onChange: (learnerId, sessionId, value) =>
-              update(
-                recordClassAttendance(
-                  state,
-                  classId,
-                  sessionId,
-                  learnerId,
-                  attendanceCodes.find((code) => code === value) ?? null,
-                  actorId,
-                ),
-              ),
+            onChange: (learnerId, sessionId, value) => {
+              const code = attendanceCodes.find((entry) => entry === value);
+              const input = { classId, actorId, learnerId, sessionId };
+              if (code) run(operations.recordAttendance, { ...input, code });
+              else run(operations.clearAttendance, input);
+            },
           },
         }}
       />
@@ -401,13 +409,17 @@ export function ProgramClassTeaching({
         onClose={() => setReopen(null)}
         onConfirm={() => {
           if (!reopen || !reopenCheck.check()) return;
-          update(
-            setClassCompletion(state, classId, reopen.learnerId, false, actorId, {
+          if (
+            run(operations.reopenCompletion, {
+              classId,
+              actorId,
+              learnerId: reopen.learnerId,
               at: new Date().toISOString(),
               reason: reopen.reason,
-            }),
-          );
-          setReopen(null);
+            })
+          ) {
+            setReopen(null);
+          }
         }}
       >
         {reopen && (
@@ -429,9 +441,8 @@ export function ProgramClassTeaching({
         confirmLabel="Save assessment"
         onClose={() => setAssessmentDraft(null)}
         onConfirm={() => {
-          if (!assessmentCheck.check()) return;
-          update(assessmentResult);
-          setAssessmentDraft(null);
+          if (!assessmentInput || !assessmentCheck.check()) return;
+          if (run(operations.defineAssessment, assessmentInput)) setAssessmentDraft(null);
         }}
       >
         {assessmentDraft && (
@@ -472,9 +483,8 @@ export function ProgramClassTeaching({
         confirmLabel="Add session"
         onClose={() => setSessionDraft(null)}
         onConfirm={() => {
-          if (!sessionCheck.check()) return;
-          update(sessionResult);
-          setSessionDraft(null);
+          if (!sessionInput || !sessionCheck.check()) return;
+          if (run(operations.addSession, sessionInput)) setSessionDraft(null);
         }}
       >
         {sessionDraft && (

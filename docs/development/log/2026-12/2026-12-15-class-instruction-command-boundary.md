@@ -1,0 +1,5 @@
+# Class instruction command boundary — 2026-12-15
+
+Register eight instruction commands for session attendance, schedules, local assessment scores and completion decisions. Preserve existing pure reducer guards and use command availability for schedule/assessment draft validation. Route Program Class teaching and pilot attendance through the command executor. Pilot attendance batches now avoid committing a partially rejected batch. Four bindings are partial against the pinned Becomuna contract; four are explicit gaps. Clearing attendance, local assessment definition and score, and reopening completion are not represented as equivalent production operations. Add regression coverage for instructor authority and completion evidence. Correct exact formatting failures from CI run 49535803393, whose reference application and five cross-browser jobs passed.
+
+Local full-suite execution unavailable; exact-revision CI and independent acceptance required. No production authorization changes, new dependencies, design overrides or waived size budgets.

@@ -138,9 +138,7 @@ export function DailyAttendanceExperience({
             <Field label="Absence notice reason" required error={reasonCheck.error("absence-reason")}>
               <Textarea id="absence-reason" value={reason} onChange={(event) => setReason(event.target.value)} />
             </Field>
-            <Button
-              onClick={() => reasonCheck.check() && run(operations.submitNotice, { date: "2026-12-07", reason })}
-            >
+            <Button onClick={() => reasonCheck.check() && run(operations.submitNotice, { date: "2026-12-07", reason })}>
               Report absence for Dec 7
             </Button>
           </>
