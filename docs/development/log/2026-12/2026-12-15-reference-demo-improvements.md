@@ -8,15 +8,16 @@ Implemented owner-requested demo app improvements except social/Open Graph cards
 
 - Suggested demo paths on the Level 0 account gate with one-click sign-in and deep links.
 - In-app and gate **Reset simulation data** clearing local/session fictional state.
-- Seeded community center staff grants (`staff-9001`–`9006`) and grant-driven site capability; persona labels no longer imply registrar/instructor access without a staff grant.
+- Seeded community center staff grants (`staff-9001`–`9006`); site/registrar/facilitation personas receive grant-backed authority from the matching seeded grant on the active route, without persisting a duplicate staff actor when choosing persona rows in the workspace switcher.
 - Per-site Launch Studio snapshots (`siteLaunches`) initialized when adding a site.
 - SDK simulation notices on distributed-class and program-class command feedback; `sdk-gap-dispositions.json` documents intentional partial/gap adapters.
 - Live-vs-archive notice on intelligence report pages; browser journeys `demo-entry-paths` and `archetype-routes-smoke`.
 
 ## Verification
 
-- `npm run reference:test` (229 pass; `reference-storage.test.ts` still requires full install typescript resolution in isolated runs).
-- Not run locally: `npm run reference:browser`, full `npm run check` (pending CI).
+- Integrated on **main** at merge `33df5aff7d17a16bea5e5ff0a17b687100671782` (PR #57).
+- `npm run reference:test` — 235 pass on merged main (local).
+- `reference-application` (full `reference:browser` suite) passed on PR head `cc64bfdc` in GitHub Actions; full `verify` / performance / Netlify gates remain owned by the design-system workflow.
 
 ## Limitations
 
