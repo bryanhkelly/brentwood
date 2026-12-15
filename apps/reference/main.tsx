@@ -1,9 +1,9 @@
+import { renderLaunchRoute } from "./launch-routes";
 import { ClassExperience } from "./learner-class-experience";
 import { ReferenceGate } from "./reference-gate";
 import { currentPath, navigate, pathFromHash } from "./reference-navigation";
 import { useReferenceIdentity } from "./use-reference-identity";
 import { useReferenceState } from "./use-reference-state";
-import { communityZoneName } from "./community-schedule";
 import { institutionAttribution, offeringProfileBrand, siteAttribution } from "./profile-brand";
 import { publicCommunitySearch, publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { ParticipantLearningProfile } from "./participant-learning-profile";
@@ -19,7 +19,7 @@ import { ReferenceAsk } from "./ask";
 import { returnToVisitedPage, usePageArrival } from "./page-arrival";
 import { VirtualMeeting } from "./virtual-meeting";
 import { currentPrimaryPath, primaryNavigation } from "./primary-navigation";
-import { recordTabPath, siteTabPath, staffTeachingPath } from "./routes";
+import { recordTabPath, staffTeachingPath } from "./routes";
 import { ProgramClassTeaching, StaffTeachingHome } from "./program-class-teaching";
 import {
   attendanceCells,
@@ -136,8 +136,6 @@ import { CurrentIntelligence } from "./current-intelligence";
 import { ProgramClassCurriculum } from "./class-materials";
 import { ConferenceExperience } from "./conferences";
 import { CommunityEventsExperience } from "./events";
-import { eventCounts, publicEvents } from "./event-state";
-import { publicEventPath } from "./routes";
 import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
 import { Billing } from "../../src/reference/fixtures/billing-example";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
@@ -152,7 +150,6 @@ import { EducatorDelivery, EducatorLearnerClass, EducatorRegistration } from "./
 import { CatalogExperience } from "./catalog";
 import { ProgramClassSetup } from "./program-class-setup";
 import { ProgramCreateSetup } from "./program-create-setup";
-import { OutreachExperience } from "./outreach";
 import { CampaignExperience } from "./campaigns";
 import {
   ClassroomDisplayExample,
@@ -213,16 +210,11 @@ import {
   type Persona,
   type Workspace,
 } from "./persona";
-import { LaunchAudienceReview, LaunchOnboarding } from "./launch-onboarding";
-import { LaunchQualification } from "./launch-qualification";
 import { EnrollmentPolicy } from "./enrollment-policy";
 import { ProfessionalExample } from "../../src/reference/fixtures/professional-profile-page-example";
 import { AdminExperience, type AdminKind } from "./admin";
 import { SharedExperience, type SharedKind } from "./shared";
-import { WebsiteBrandExample, PublishedWebsiteExample } from "../../src/reference/fixtures/website-brand-example";
-import { LaunchConversation } from "./launch-conversation";
 import { launchSections } from "./launch-conversation-config";
-import { LaunchExample } from "../../src/reference/fixtures/launch-example";
 import {
   demoPortrait,
   exampleClassArtwork,
@@ -235,8 +227,6 @@ import {
   enrolledPeople,
   launchTeamProjection,
   invitedStaffProjection,
-  launchPreparationEvidence,
-  recordLaunchPreparation,
   publishProfile,
   saveProfile,
   publishEducatorProfile,
@@ -245,7 +235,6 @@ import {
   siteProjection,
   siteLabel,
   siteRecordPath,
-  websiteProgramProjection,
   type PilotState,
 } from "./state";
 
@@ -303,23 +292,6 @@ function learnerMomentum({
       ...milestones,
     ],
   };
-}
-
-function LaunchDestinations({ items }: { items: readonly { label: string; path: string; detail: string }[] }) {
-  return (
-    <Panel title="Related launch workspaces" description="Continue planning in the existing product workspace.">
-      <Stack gap="relaxed">
-        {items.map((item) => (
-          <Stack key={item.path} gap="compact">
-            <Link href={"#" + item.path}>{item.label}</Link>
-            <Typography as="p" tone="muted" variant="caption">
-              {item.detail}
-            </Typography>
-          </Stack>
-        ))}
-      </Stack>
-    </Panel>
-  );
 }
 
 function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
@@ -3345,225 +3317,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           onReturn={() => navigate(homeFor(activeRole))}
         />
       );
-  } else if (route.kind === "onboardingReview") {
-    page = (
-      <PageFrame width="reading">
-        <PageHeader title={route.staff ? "Staff onboarding review" : "Enrollment onboarding review"} />
-        <Stack gap="relaxed">
-          <LaunchAudienceReview
-            key={path + epoch}
-            include={route.staff ? ["staff"] : ["family", "student"]}
-            drafts={state.launch.audienceDrafts ?? {}}
-            update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
-          />
-          <Link href={"#" + (route.staff ? routes.people.path : routes.enrollment.path)}>Return to operations</Link>
-        </Stack>
-      </PageFrame>
-    );
-  } else if (route.kind === "launchOnboarding") {
-    page = (
-      <LaunchOnboarding
-        key={route.audience + epoch}
-        audience={route.audience}
-        drafts={state.launch.audienceDrafts ?? {}}
-        update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
-      />
-    );
-  } else if (
-    route.kind === "launch" &&
-    launchSite &&
-    !state.institutions.sites.some(
-      (row) =>
-        row.id === launchSite.siteId && row.organizationId === launchSite.organizationId && row.status === "active",
-    )
-  ) {
-    page = <NotFoundPage message="Site unavailable." onReturn={() => navigate(routes.site.path)} />;
-  } else if (route.kind === "launch" && (!("legacy" in route) || !route.legacy)) {
-    page = (
-      <LaunchConversation
-        key={
-          epoch +
-          ":" +
-          ("siteId" in route ? route.siteId : "center") +
-          ":" +
-          (("section" in route ? route.section : undefined) ?? "overview")
-        }
-        section={("section" in route ? route.section : undefined) ?? "overview"}
-        siteId={"siteId" in route ? route.siteId : "center"}
-        state={state}
-        update={update}
-      />
-    );
-  } else if (route.kind === "launch") {
-    page = (
-      <LaunchExample
-        key={epoch}
-        snapshot={state.launch}
-        onSnapshotChange={(launch) => update({ ...state, launch })}
-        websitePublished={state.website.published !== null}
-        instructorName={state.publicProfile.displayName}
-        instructorHref="#/people/teacher"
-        classHref={"#" + routes.classRecord.path}
-        scheduleSummary={
-          siteProjection(state).capacity +
-          " seats · " +
-          siteProjection(state).available +
-          " available. Review dates and sessions in the existing Class record."
-        }
-        onOpenWebsite={() => navigate(routes.websiteBrand.path)}
-        outreachMaterialsReady={state.outreachPlans.some((item) => item.reviewed && !item.archived)}
-        readiness={launchPreparationEvidence(state).map((item) => ({
-          ...item,
-          href:
-            "#" +
-            {
-              catalog: routes.catalog.path,
-              facilities: routes.site.path,
-              team: routes.people.path,
-              schedule: routes.classes.path,
-              funding: routes.enrollment.path,
-              safety: routes.safeguarding.path,
-            }[item.id],
-          onReview: () => update(recordLaunchPreparation(state, item.id)),
-        }))}
-        onReadinessReview={() => update({ ...state, launch: { ...state.launch, review: true } })}
-        stageContent={{
-          Overview: (
-            <Stack gap="relaxed">
-              <LaunchDestinations
-                items={[
-                  {
-                    label: "Family onboarding",
-                    path: onboardingPaths.family,
-                    detail: "Application and document preparation.",
-                  },
-                  {
-                    label: "Student onboarding",
-                    path: onboardingPaths.student,
-                    detail: "Profile and learning choices.",
-                  },
-                  {
-                    label: "Staff onboarding",
-                    path: onboardingPaths.staff,
-                    detail: "Responsibilities and qualifications.",
-                  },
-                ]}
-              />
-              <LaunchAudienceReview
-                drafts={state.launch.audienceDrafts ?? {}}
-                update={(audienceDrafts) => update({ ...state, launch: { ...state.launch, audienceDrafts } })}
-              />
-            </Stack>
-          ),
-          Establish: (
-            <LaunchDestinations
-              items={[
-                {
-                  label: "Site profile and spaces",
-                  path: routes.site.path,
-                  detail: "Review site identity and spaces.",
-                },
-                { label: "Programs and audiences", path: routes.programs.path, detail: "Review available programs." },
-                {
-                  label: "Website & Brand",
-                  path: routes.websiteBrand.path,
-                  detail: "Prepare the site's public identity.",
-                },
-              ]}
-            />
-          ),
-          Introduce: <OutreachExperience state={state} update={update} go={navigate} />,
-          Prepare: (
-            <LaunchQualification
-              key={state.deploymentPlan?.delivery ?? state.launch.planning.site.delivery}
-              delivery={state.deploymentPlan?.delivery ?? state.launch.planning.site.delivery}
-              saved={state.launch.qualification}
-              update={(qualification) => update({ ...state, launch: { ...state.launch, qualification } })}
-            />
-          ),
-          Open: (
-            <LaunchDestinations
-              items={[
-                ...(state.launch.enrollment
-                  ? [
-                      {
-                        label: "Continue to site operations",
-                        path: routes.siteHome.path,
-                        detail: "Run the operating site using the existing site leader dashboard.",
-                      },
-                    ]
-                  : []),
-                {
-                  label: "Published website preview",
-                  path: routes.websitePreview.path,
-                  detail: "Inspect the published revision.",
-                },
-                { label: "Managed Go Links", path: routes.goLinks.path, detail: "Review the site's friendly links." },
-              ]}
-            />
-          ),
-        }}
-      />
-    );
-  } else if (route.kind === "websiteBrand") {
-    page = (
-      <WebsiteBrandExample
-        key={epoch}
-        state={state.website}
-        update={(website) =>
-          update({
-            ...state,
-            website,
-            goLinkActive: website.published !== null && state.goLinkActive,
-            launch: website.published === null ? { ...state.launch, enrollment: false } : state.launch,
-          })
-        }
-        siteName={siteProjection(state).site}
-        faculty={state.publicProfile.displayName}
-        siteStory={state.launch.planning.site}
-        programs={websiteProgramProjection(state)}
-        events={publicEvents(state.communityEvents).map((event) => ({
-          id: event.id,
-          title: event.title,
-          detail: event.description,
-          schedule: event.date + " · " + event.start + "–" + event.end + " " + communityZoneName(),
-          location: event.location,
-          registrationLabel: eventCounts(event).available ? "Registration available" : "Waitlist available",
-        }))}
-        onReturn={() => navigate(state.launch.opened ? siteTabPath() : routes.launch.path)}
-        onPublicPreview={() => navigate(routes.websitePreview.path)}
-      />
-    );
-  } else if (route.kind === "websitePreview") {
-    page = (
-      <PublishedWebsiteExample
-        state={state.website}
-        programs={websiteProgramProjection(state)}
-        events={publicEvents(state.communityEvents).map((event) => ({
-          id: event.id,
-          title: event.title,
-          detail: event.description,
-          schedule: event.date + " · " + event.start + "–" + event.end + " " + communityZoneName(),
-          location: event.location,
-          registrationLabel: eventCounts(event).available
-            ? "Preview registration as learner"
-            : "Preview waitlist as learner",
-          href: "#" + publicEventPath(event.id) + "?preview=learner",
-        }))}
-        onReturn={() => navigate(routes.websiteBrand.path)}
-        onRegistration={(id) =>
-          navigate(
-            id === "digital"
-              ? routes.registration.path
-              : id.startsWith("demo-")
-                ? demoRegistrationPath(id)
-                : educatorClassPath(id, "registration"),
-          )
-        }
-      />
-    );
   } else {
-    page = (
+    page = renderLaunchRoute({ route, state, update, path, epoch, launchSite }) ?? (
       <NotFoundPage
         message="This destination is not included in the current reference scenario."
         onReturn={() => navigate(homeFor(activeRole))}
