@@ -218,6 +218,13 @@ export function CurrentIntelligence({
   }
   return (
     <>
+      {kind !== "funding" && (
+        <Notice>
+          Headline measures use the current browser-local pilot and national offerings. Closed-cohort archive evidence
+          is on <Link href={"#" + routes.analysis.path}>Participation analysis</Link>; funding uses live opportunity and
+          licensing records in this browser.
+        </Notice>
+      )}
       <ReportWorkspace
         key={kind}
         title={kind === "analysis" ? "Current participation" : titles[kind]}

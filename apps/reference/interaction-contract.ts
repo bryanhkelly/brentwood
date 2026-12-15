@@ -130,6 +130,13 @@ const workspaceLabels: Record<ReferenceWorkspace, string> = {
 };
 
 /** Plain-language outcome for an operation result, used for polite or assertive feedback. */
+/** Short label for UI when a command uses a partial or gap SDK binding. */
+export function sdkSimulationLabel(binding: SdkBinding) {
+  if (binding.status === "mapped") return null;
+  if (binding.status === "partial") return "Partial Becomuna binding (" + binding.operationId + ")";
+  return "No Becomuna operation bound";
+}
+
 export function describeCommandResult(result: CommandResult<unknown>, success: string) {
   if (result.status === "rejected") return result.error.message;
   if (result.status === "unchanged") return result.reason;

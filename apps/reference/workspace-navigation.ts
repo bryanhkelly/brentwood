@@ -152,7 +152,7 @@ export function projectWorkspaceNavigation({
   // An acting staff member works only in their own teaching home and Classes.
   const primary = actingInstructor
     ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }, routes.communityEvents]
-    : actingLeader
+    : actingLeader && activeRole !== "siteHome"
       ? [
           { ...routes.organization, path: organizationPath(actingOrganization) },
           { ...routes.people, path: organizationPath(actingOrganization) + "/people" },

@@ -1,4 +1,5 @@
 import { launchSection } from "./launch-conversation-config.ts";
+import { seededOrganizationId } from "./institution-state.ts";
 
 export const routes = {
   practice: {
@@ -1070,6 +1071,8 @@ export function resolveRoute(path: string) {
     const query = new URLSearchParams(path.split("?")[1]);
     return {
       kind: "launch",
+      organizationId: seededOrganizationId,
+      siteId: "center",
       section: launchSection(query.get("section")),
       legacy: query.get("legacy") === "1",
     } as const;

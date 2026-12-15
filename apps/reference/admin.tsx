@@ -83,6 +83,9 @@ import {
   type CommandContract,
   type CommandResult,
 } from "./interaction-contract";
+import { SdkSimulationNotice } from "./sdk-simulation-notice";
+import { launchForSite, setLaunchForSite } from "./launch-site-state";
+import { seededCommunityStaff } from "./seeded-staff";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
 import { programRegistrationCount } from "./reference-offerings";
 import { aggregateLearningDemand } from "./participant-intelligence";
@@ -395,9 +398,12 @@ export function AdminExperience({
           if (!siteDraft || !siteCheck.check()) return;
           const next = createSite(registry, siteDraft);
           if (next === registry) return;
-          update({ ...state, institutions: next });
+          const siteId = next.sites.at(-1)!.id;
+          const institutions = next;
+          const draft = launchForSite({ ...state, institutions }, siteId, state.website.published !== null);
+          update(setLaunchForSite({ ...state, institutions }, siteId, { ...draft, savedName: siteDraft.name.trim() }));
           setSiteDraft(null);
-          go(sitePath(next.sites.at(-1)!.id, siteDraft.organizationId));
+          go(sitePath(siteId, siteDraft.organizationId));
         }}
       >
         {siteDraft && (
@@ -846,10 +852,16 @@ export function AdminExperience({
    * The seeded instructor, or any active Instructor or Room facilitator in the institution registry.
    * The Local Congregation is a demonstration organization outside the registry, so it has no staff of its own.
    */
+  const seededPilotStaffIds = new Set(seededCommunityStaff.map((row) => row.id));
   const facilitators = [
     { id: "jordan", name: facultyName(state, "teacher") },
     ...state.staffInvitations
-      .filter((item) => item.status === "active" && (item.role === "Instructor" || item.role === "Room facilitator"))
+      .filter(
+        (item) =>
+          item.status === "active" &&
+          (item.role === "Instructor" || item.role === "Room facilitator") &&
+          !seededPilotStaffIds.has(item.id),
+      )
       .map((item) => ({ id: item.id, name: item.name })),
   ];
   const facilitatorName = (id: string | null) =>
@@ -2254,7 +2266,10 @@ export function AdminExperience({
             planned ? (
               <Stack>
                 {operationFeedback?.operation.startsWith("program-class.") && (
-                  <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                  <>
+                    <SdkSimulationNotice operationId={operationFeedback.operation} />
+                    <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                  </>
                 )}
                 <Notice>
                   {planned.classRecord
@@ -2560,7 +2575,10 @@ export function AdminExperience({
                   {operationFeedback &&
                     operationFeedback.operation.startsWith("distributed-class.") &&
                     operationFeedback.operation !== networkOps.releaseToRegion.id && (
-                      <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                      <>
+                        <SdkSimulationNotice operationId={operationFeedback.operation} />
+                        <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                      </>
                     )}
                   {!networkReady && (
                     <Notice>

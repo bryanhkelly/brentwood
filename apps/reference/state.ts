@@ -12,6 +12,8 @@ import {
   restoreClassInstruction,
   type ClassInstructionState,
 } from "./class-instruction-state.ts";
+import { mergeSeededStaff } from "./seeded-staff.ts";
+import { restoreSiteLaunches } from "./launch-site-state.ts";
 import {
   initialRegistry as initialInstitutions,
   authorizeSite,
@@ -278,6 +280,8 @@ export type PilotState = {
   publicProfile: ProfileVersion;
   profileRevision: number;
   launch: LaunchSnapshot;
+  /** Per-site Launch Studio snapshots; the community center uses `launch`. */
+  siteLaunches: Record<string, LaunchSnapshot>;
   website: WebsiteSnapshot;
 };
 
@@ -389,7 +393,7 @@ export function initialState(): PilotState {
       },
     },
     learnerAccounts: [],
-    staffInvitations: [],
+    staffInvitations: [...mergeSeededStaff([])],
     outreachPlans: [],
     outreachHandoff: null,
     classroom: initialClassroom,
@@ -427,6 +431,7 @@ export function initialState(): PilotState {
     publicProfile: { ...initialProfessionalProfile },
     profileRevision: 1,
     launch: { ...initialLaunch },
+    siteLaunches: {},
     website: { ...initialWebsite, revisions: [], approved: [] },
     roomOperations: restoreRoomOperations(null),
     roomSupervision: {},
@@ -513,6 +518,7 @@ export function restoreState(raw: string | null): PilotState {
           : plan,
       );
     const launch = restoreLaunch(value.launch, website.published !== null);
+    const siteLaunches = restoreSiteLaunches(value.siteLaunches, launch);
     const availableOfferings = ecosystemOfferings(
       networkDistribution,
       curriculum.versions,
@@ -539,9 +545,11 @@ export function restoreState(raw: string | null): PilotState {
     }
     if (afterSchoolAdmission === "approved" && !Object.hasOwn(ecosystem, "demo-after-school"))
       ecosystem["demo-after-school"] = [];
-    const staffInvitations = restoreStaffInvitations(
-      value.staffInvitations,
-      institutions.sites.map((site) => site.id),
+    const staffInvitations = mergeSeededStaff(
+      restoreStaffInvitations(
+        value.staffInvitations,
+        institutions.sites.map((site) => site.id),
+      ),
     );
     const restored = reconcileLaunchReadiness({
       ecosystem,
@@ -655,6 +663,7 @@ export function restoreState(raw: string | null): PilotState {
       completed,
       website,
       launch,
+      siteLaunches,
       notes,
       workDrafts: restoreWorkDrafts(value.workDrafts),
       intakeRecords: restoreIntakeRecords(value.intakeRecords, (key) => {

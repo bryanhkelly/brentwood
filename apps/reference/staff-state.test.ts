@@ -1,9 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inviteStaff, restoreStaffInvitations, staffInvitationErrors, transitionStaff } from "./staff-state.ts";
+import { mergeSeededStaff } from "./seeded-staff.ts";
 import { initialState, invitedStaffProjection, restoreState } from "./state.ts";
 
 const draft = { name: " Priya Raman ", email: "Priya.Raman@example.org", role: "Registrar", site: "east-bay" } as const;
+
+test("created staff ids ignore seeded pilot grants in the 9000 range", () => {
+  const invited = inviteStaff(mergeSeededStaff([]), draft);
+  assert.equal(invited.at(-1)?.id, "staff-1");
+});
 
 test("staff invitations validate identity and prevent duplicate access at one site", () => {
   assert.deepEqual(staffInvitationErrors([], { ...draft, name: " ", email: "nope" }), {
@@ -43,7 +49,7 @@ test("staff access follows invited, accepted, active and inactive without skippi
 test("staff records persist, reject malformed entries and project only active staff as active", () => {
   const accepted = transitionStaff(inviteStaff([], draft), "staff-1", "accepted");
   const state = { ...initialState(), staffInvitations: transitionStaff(accepted, "staff-1", "active") };
-  assert.deepEqual(restoreState(JSON.stringify(state)).staffInvitations, state.staffInvitations);
+  assert.deepEqual(restoreState(JSON.stringify(state)).staffInvitations, mergeSeededStaff(state.staffInvitations));
   assert.deepEqual(
     restoreStaffInvitations([
       ...state.staffInvitations,

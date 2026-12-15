@@ -13,7 +13,7 @@
  * Usage: node --experimental-strip-types apps/reference/sdk-reconciliation.ts [--current <ref>] [--list]
  */
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { sdkReconciliationRevision, type HttpMethod } from "./interaction-contract.ts";
 import { referenceContracts } from "./reference-contracts.ts";
@@ -75,8 +75,15 @@ for (const contract of referenceContracts) {
     );
 }
 
+const dispositions = JSON.parse(readFileSync(new URL("./sdk-gap-dispositions.json", import.meta.url), "utf8")) as {
+  intentionalGaps?: string[];
+};
+const intentional = new Set(dispositions.intentionalGaps ?? []);
 const gaps = referenceContracts.filter((contract) => contract.sdk.status === "gap").length;
 const partial = referenceContracts.filter((contract) => contract.sdk.status === "partial").length;
+const undocumentedGaps = referenceContracts.filter(
+  (contract) => (contract.sdk.status === "gap" || contract.sdk.status === "partial") && !intentional.has(contract.id),
+);
 const undisposed = [...current.values()].filter((operation) => !bound.has(operation.operationId));
 const byTag = new Map<string, number>();
 for (const operation of undisposed)
@@ -107,6 +114,11 @@ for (const [tag, count] of [...byTag].sort((a, b) => b[1] - a[1])) console.log("
 if (listUndisposed)
   for (const operation of undisposed)
     console.log("  " + operation.method + " " + operation.path + " " + operation.operationId);
+if (undocumentedGaps.length)
+  console.warn(
+    "Undocumented partial/gap adapters (add to sdk-gap-dispositions.json when intentional):\n  " +
+      undocumentedGaps.map((contract) => contract.id).join("\n  "),
+  );
 if (failures.length) {
   console.error("Binding failures:\n  " + failures.join("\n  "));
   process.exit(1);

@@ -64,7 +64,10 @@ export function inviteStaff(
   sites: readonly string[] = seededPracticeSites,
 ): StaffInvitation[] {
   if (Object.keys(staffInvitationErrors(invitations, draft, sites)).length) return invitations;
-  const next = Math.max(0, ...invitations.map((item) => Number(item.id.slice("staff-".length)) || 0)) + 1;
+  const createdIds = invitations
+    .map((item) => Number(item.id.slice("staff-".length)) || 0)
+    .filter((value) => value > 0 && value < 9000);
+  const next = Math.max(0, ...createdIds, 0) + 1;
   return [
     ...invitations,
     {

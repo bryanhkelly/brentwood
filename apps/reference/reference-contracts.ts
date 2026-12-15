@@ -23,3 +23,9 @@ export const referenceContractFamilies: Record<string, readonly RegisteredContra
 };
 
 export const referenceContracts: readonly RegisteredContract[] = Object.values(referenceContractFamilies).flat();
+
+const contractsById = new Map(referenceContracts.map((contract) => [contract.id, contract]));
+
+export function contractById(id: string) {
+  return contractsById.get(id);
+}

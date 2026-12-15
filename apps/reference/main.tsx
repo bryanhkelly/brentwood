@@ -23,6 +23,7 @@ import { ownsEducatorRoute, renderEducatorRoute } from "./educator-routes";
 import { renderLaunchRoute } from "./launch-routes";
 import { ClassExperience } from "./learner-class-experience";
 import { ReferenceGate } from "./reference-gate";
+import { referenceSession } from "./reference-session";
 import { currentPath, navigate, pathFromHash } from "./reference-navigation";
 import { useReferenceIdentity } from "./use-reference-identity";
 import { useReferenceState } from "./use-reference-state";
@@ -69,7 +70,7 @@ import { markWelcomeRead } from "./message-state";
 import { assignmentStatus } from "./assignment-state";
 import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
 import { disconnectDevice } from "./classroom-evidence";
-import { findSite, institutionAuthority } from "./institution-state";
+import { findSite, institutionAuthority, seededOrganizationId } from "./institution-state";
 import {
   accountSectionPath,
   assignmentPath,
@@ -134,6 +135,14 @@ import {
   examplePortrait,
 } from "../../src/reference/fixtures/example-record-images";
 import { instructorFor, progress, siteLabel, type PilotState } from "./state";
+import { resetReferenceSimulation } from "./reference-reset";
+import { seededPilotStaffHiddenFromSwitcher, seededStaffForPersona } from "./seeded-staff";
+
+function pilotGrantStaffId(persona: Persona) {
+  return persona === "siteHome" || persona === "registrar" || persona === "facilitation"
+    ? seededStaffForPersona(persona)
+    : null;
+}
 
 function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const [path, setPath] = useState(currentPath);
@@ -233,7 +242,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     (item) => item.id === actingStaff && item.status === "active" && !!staffRoleWorkspaces[item.role],
   );
   const actingWorkspace = actingRecord ? staffRoleWorkspaces[actingRecord.role] : undefined;
-  const activeRole = actingWorkspace ?? routePersona(route) ?? persona;
+  const routeRole = routePersona(route);
+  /** Independent educator routes keep Marcus's workspace even when a staff grant stays in session. */
+  const activeRole = routeRole === "practice" ? "practice" : (actingWorkspace ?? routeRole ?? persona);
+  const staffRouteActor = routeRole === "practice" ? undefined : actingRecord;
   const actingInstructor = actingRecord?.role === "Instructor" ? actingRecord.id : null;
   const actingLeader = actingRecord?.role === "Site leader" ? actingRecord : undefined;
   const actingRegistrar = actingRecord?.role === "Registrar" ? actingRecord : undefined;
@@ -244,9 +256,10 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   const workspaceStaff = state.staffInvitations.filter(
     (item) => !!staffRoleWorkspaces[item.role] && item.status === "active",
   );
+  const grantStaffId = actingStaff ?? (routeRole ? pilotGrantStaffId(routeRole) : null) ?? pilotGrantStaffId(persona);
   const authority = institutionAuthority(state.institutions, state.staffInvitations, {
     persona: activeRole,
-    staffId: actingRecord?.id,
+    staffId: grantStaffId ?? undefined,
   });
   const learnerRecord =
     activeRole === "adult" && actingLearner && isLearnerRecordId(actingLearner)
@@ -755,8 +768,16 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
   /** Organizers (Instructors and Site leaders) run their own community events. */
   const eventRoutes = ["events", "communityEvents", "communityEvent"];
   const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
+  /** Seeded community site leaders retain the pilot siteHome routes their grants replace. */
+  const communitySiteLeaderGrant =
+    grantStaffId && state.staffInvitations.find((item) => item.id === grantStaffId)?.role === "Site leader";
+  const communitySiteLeaderRoute =
+    !!communitySiteLeaderGrant &&
+    authority.manages(seededOrganizationId) &&
+    (routePersona(route) === "siteHome" || route.kind === "publicLearning");
   const staffRouteAllowed =
-    !actingRecord ||
+    !staffRouteActor ||
+    communitySiteLeaderRoute ||
     sharedStaffRoutes.includes(route.kind) ||
     learnerRecordRoute ||
     (actingLeader &&
@@ -787,7 +808,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       <PageFrame width="dashboard">
         <PageHeader title="Not available" />
         <Notice tone="attention">
-          {actingRecord!.name}&apos;s active role grants do not include this workspace.{" "}
+          {staffRouteActor!.name}&apos;s active role grants do not include this workspace.{" "}
           <Link href={"#" + actingHome}>Open your workspace</Link>
         </Notice>
       </PageFrame>
@@ -1249,7 +1270,13 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           <ProductContextSwitcher
             label="Switch workspace"
             value={
-              actingRecord ? "staff:" + actingRecord.id : learnerRecord ? "learner:" + learnerRecord.id : activeRole
+              actingRecord
+                ? seededPilotStaffHiddenFromSwitcher.has(actingRecord.id)
+                  ? (staffRoleWorkspaces[actingRecord.role] ?? "staff:" + actingRecord.id)
+                  : "staff:" + actingRecord.id
+                : learnerRecord
+                  ? "learner:" + learnerRecord.id
+                  : activeRole
             }
             options={[
               { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
@@ -1267,24 +1294,26 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   activeRole === "teaching" && !actingInstructor
                     ? identity.name
                     : accountIdentity("teaching", state, accountPreferences.teaching ?? {}).name,
-                detail: "Classroom instructor",
+                detail: "Seeded instructor persona",
               },
               {
                 id: "practice",
                 label: activeRole === "practice" ? identity.name : state.educatorPublicProfile.displayName,
                 detail: "Independent educator",
               },
-              { id: "facilitation", label: "Room facilitator", detail: "Facilitator" },
-              { id: "registrar", label: "Registrar", detail: "Enrollment operations" },
-              { id: "siteHome", label: "Site leader", detail: "Site administration" },
+              { id: "facilitation", label: "Room support", detail: "Seeded facilitator persona" },
+              { id: "registrar", label: "Enrollment desk", detail: "Seeded registrar persona" },
+              { id: "siteHome", label: "Site administration", detail: "Seeded site leader persona" },
               { id: "shcuExecutive", label: "Bishop Macklin", detail: "SHCU executive sponsor" },
               { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
               { id: "platform", label: "Platform administrator", detail: "Platform operations" },
-              ...workspaceStaff.map((item) => ({
-                id: "staff:" + item.id,
-                label: item.name,
-                detail: item.role + " · " + siteLabel(state, item.site),
-              })),
+              ...workspaceStaff
+                .filter((item) => !seededPilotStaffHiddenFromSwitcher.has(item.id))
+                .map((item) => ({
+                  id: "staff:" + item.id,
+                  label: item.name,
+                  detail: item.role + " · " + siteLabel(state, item.site),
+                })),
               ...state.learnerAccounts.map((row) => ({ id: "learner:" + row.id, label: row.name, detail: "Learner" })),
             ]}
             onChange={(id) => {
@@ -1316,7 +1345,11 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   if (staffRecord.role === "Site leader") {
                     setPersona("siteHome");
                     navigate(
-                      organizationPath(findSite(state.institutions, staffRecord.site)?.organizationId ?? "community"),
+                      staffRecord.site === "center"
+                        ? homeFor("siteHome")
+                        : organizationPath(
+                            findSite(state.institutions, staffRecord.site)?.organizationId ?? "community",
+                          ),
                     );
                   } else if (staffRecord.role === "Registrar") {
                     setPersona("registrar");
@@ -1328,7 +1361,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                 });
                 return;
               }
-              setActingStaff(null);
               if (
                 id === "dashboard" ||
                 id === "adult" ||
@@ -1348,6 +1380,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                   setInstructorMessageOpen(false);
                   setAskExpanded(false);
                   askScroll.current = null;
+                  setActingStaff(null);
+                  try {
+                    referenceSession.writeStaff(null);
+                  } catch {
+                    // Staff continuity remains in memory.
+                  }
                   setPersona(id);
                   navigate(homeFor(id));
                 });
@@ -1417,10 +1455,21 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "settings", label: "Settings", icon: <ProductIcon name="settings" /> },
               { id: "organizations", label: "My organizations", icon: <ProductIcon name="organization" /> },
               { id: "learning", label: "My Learning", icon: <ProductIcon name="class" /> },
-              { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" />, separatorBefore: true },
+              {
+                id: "reset-simulation",
+                label: "Reset simulation data",
+                icon: <ProductIcon name="reset" />,
+                separatorBefore: true,
+              },
+              { id: "signout", label: "Sign out", icon: <ProductIcon name="signOut" /> },
             ]}
             onSelect={(id) =>
               guardAccountAction(() => {
+                if (id === "reset-simulation") {
+                  resetReferenceSimulation();
+                  onSignOut();
+                  return;
+                }
                 if (id === "signout") onSignOut();
                 else if (id === "settings") navigate(routes.account.path);
                 else if (id === "learning") navigate(routes.learning.path);
