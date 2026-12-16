@@ -6,6 +6,7 @@ import { checkCardProps } from "./card-prop-boundaries.mjs";
 import { checkHeaderProps } from "./header-prop-boundaries.mjs";
 import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundaries.mjs";
 import { checkSectionPractices, SECTION_PRACTICE_GAPS } from "./section-practice-boundaries.mjs";
+import { checkNavigationPractices, NAVIGATION_PRACTICE_GAPS } from "./navigation-practice-boundaries.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -156,6 +157,7 @@ const cardInventory = [];
 const cardCandidates = [];
 const formGapCounts = new Map();
 const sectionGapCounts = new Map();
+const navigationGapCounts = new Map();
 for (const base of [root, referenceRoot]) {
   for (const entry of readdirSync(base, { recursive: true }).map(String)) {
     if (
@@ -175,7 +177,19 @@ for (const base of [root, referenceRoot]) {
     checkSectionPractices(source, file, addViolation, (gap) =>
       sectionGapCounts.set(gap, (sectionGapCounts.get(gap) ?? 0) + 1),
     );
+    checkNavigationPractices(source, file, addViolation, (gap) =>
+      navigationGapCounts.set(gap, (navigationGapCounts.get(gap) ?? 0) + 1),
+    );
   }
+}
+for (const [file, expected] of NAVIGATION_PRACTICE_GAPS) {
+  const actual = navigationGapCounts.get(file) ?? 0;
+  if (actual !== expected)
+    addViolation(
+      file,
+      "NAVIGATION_PRACTICE_GAPS",
+      "Known navigation-practice gaps changed from " + expected + " to " + actual + "; update the shrink-only list.",
+    );
 }
 for (const [file, expected] of SECTION_PRACTICE_GAPS) {
   const actual = sectionGapCounts.get(file) ?? 0;

@@ -22,15 +22,15 @@ export const Interactive: Story = {
   render: () => <LaunchExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const navigation = within(canvas.getByRole("navigation", { name: "Launch stages" }));
-    await userEvent.click(navigation.getByRole("button", { name: "Open" }));
+    const navigation = within(canvas.getByRole("tablist", { name: "Launch stages" }));
+    await userEvent.click(navigation.getByRole("tab", { name: "Open" }));
     await expect(canvas.getByRole("button", { name: "Publish site" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Enable enrollment" })).toBeDisabled();
-    await userEvent.click(navigation.getByRole("button", { name: "Establish" }));
+    await userEvent.click(navigation.getByRole("tab", { name: "Establish" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save site profile" }));
-    await userEvent.click(navigation.getByRole("button", { name: "Introduce" }));
+    await userEvent.click(navigation.getByRole("tab", { name: "Introduce" }));
     await userEvent.click(canvas.getByRole("button", { name: "Record outreach preparation" }));
-    await userEvent.click(navigation.getByRole("button", { name: "Prepare" }));
+    await userEvent.click(navigation.getByRole("tab", { name: "Prepare" }));
     await canvas.findByRole("button", { name: "Save facility plan" });
     await userEvent.click(canvas.getByRole("button", { name: "Request content preparation" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("Queued");
@@ -41,7 +41,7 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("button", { name: "Record example review" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Refresh operation status" }));
     await userEvent.click(canvas.getByRole("button", { name: "Record example review" }));
-    await userEvent.click(navigation.getByRole("button", { name: "Open" }));
+    await userEvent.click(navigation.getByRole("tab", { name: "Open" }));
     await userEvent.click(canvas.getByRole("button", { name: "Publish site" }));
     await userEvent.click(
       within(canvas.getByRole("dialog", { name: "Publish site" })).getByRole("button", { name: "Confirm publication" }),
@@ -100,8 +100,8 @@ export const OperationalPreparation: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Review Facilities & Resources" }));
     await expect(canvas.getByRole("button", { name: "Review Facilities & Resources" })).toBeDisabled();
     await expect(canvas.getByText("Blocked", { exact: true })).toBeVisible();
-    const navigation = within(canvas.getByRole("navigation", { name: "Launch stages" }));
-    await userEvent.click(navigation.getByRole("button", { name: "Open" }));
+    const navigation = within(canvas.getByRole("tablist", { name: "Launch stages" }));
+    await userEvent.click(navigation.getByRole("tab", { name: "Open" }));
     await expect(canvas.getByRole("heading", { name: "Opening checklist" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Enable enrollment" })).toBeDisabled();
   },
