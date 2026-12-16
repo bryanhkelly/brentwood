@@ -100,17 +100,6 @@ export const DISPOSITION_RULES = [
     "The Becomuna wordmark in the shell: a brand mark drawn in the display face, not text in a type role.",
   ],
   [
-    "shell-dialog-reset",
-    "legitimate",
-    (f) =>
-      f.kind === "spacing-candidate" &&
-      /workspace\/product-shell\.tsx$/.test(f.file) &&
-      f.tag === "Modal" &&
-      ["m-0", "p-0"].includes(f.value),
-    () => "NAVIGATION",
-    "Removes the native dialog margin and padding so the mobile navigation drawer fills its edge; not a spacing role.",
-  ],
-  [
     "navigation-control-internals",
     "legitimate",
     (f) =>
