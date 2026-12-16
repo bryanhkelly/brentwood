@@ -214,7 +214,10 @@ export function AccountAccessPage({
                 type="submit"
                 disabled={blocked}
                 loading={pending}
-                loadingLabel={pendingLabel ?? (acceptingInvitation ? "Accepting invitation" : hasCredential ? "Signing in" : "Working…")}
+                loadingLabel={
+                  pendingLabel ??
+                  (acceptingInvitation ? "Accepting invitation" : hasCredential ? "Signing in" : "Working…")
+                }
               >
                 {submitLabel ?? action}
               </Button>

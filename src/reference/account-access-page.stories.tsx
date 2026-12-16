@@ -159,7 +159,11 @@ function AccountJourney() {
       verificationAvailable={available}
       onSubmit={() => {
         if (view === "invitation") {
-          if (email === "invited@example.test" && invitationCode === "fictional-invitation" && accessCode.length >= 12) {
+          if (
+            email === "invited@example.test" &&
+            invitationCode === "fictional-invitation" &&
+            accessCode.length >= 12
+          ) {
             setView("home");
           } else {
             setFeedback("The fictional invitation or access code is invalid.");
