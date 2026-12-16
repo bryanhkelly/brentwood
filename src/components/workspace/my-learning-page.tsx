@@ -7,7 +7,8 @@ import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import type { StatusTone } from "./workspace-panel";
-import { EnrolledClassCard } from "./enrolled-class-card";
+import { EnrolledClassCard, learningStatusCategory } from "./enrolled-class-card";
+import { Notice } from "./notice";
 import { CardCollection } from "./record-layout";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { LearnerResumeHero } from "./learner-resume-hero";
@@ -24,7 +25,7 @@ export type MyLearningClass = {
   participation?: string;
   dates: string;
   delivery: string;
-  status: { label: string; tone: StatusTone };
+  status: { label: string; tone: StatusTone; category?: "active" | "completed" | "other" };
   progress?: { value: number; max: number; description?: string };
   openAllowed: boolean;
   href?: string;
@@ -75,8 +76,8 @@ export function MyLearningPage({
     ? requestedSection
     : "overview";
   const [filter, setFilter] = useState<"all" | "active" | "completed">("all");
-  const completed = classes.filter((item) => item.status.label === "Completed");
-  const active = classes.filter((item) => item.status.label === "In progress");
+  const completed = classes.filter((item) => learningStatusCategory(item.status) === "completed");
+  const active = classes.filter((item) => learningStatusCategory(item.status) === "active");
   const visible = filter === "all" ? classes : filter === "active" ? active : completed;
   const featured =
     resume?.openAllowed && resume.next && active.some((item) => item.id === resume.id && item.openAllowed)
@@ -106,7 +107,7 @@ export function MyLearningPage({
               ? { kind: "error", message: error }
               : {
                   kind: "ready",
-                  isEmpty: visible.length === 0,
+                  isEmpty: !partial && visible.length === 0,
                   retained: partial
                     ? {
                         kind: "partial",
@@ -147,11 +148,16 @@ export function MyLearningPage({
       {!loading && !error && (
         <>
           <h2 className="sr-only">Learning progress and achievements</h2>
+          {partial && (
+            <Notice tone="attention">
+              These counts describe returned classes only, not your complete learning record.
+            </Notice>
+          )}
           <CardCollection arrangement="fill" size="sm" label="Learning progress">
             {[
-              { label: "Total classes", value: classes.length },
-              { label: "In progress", value: active.length },
-              { label: "Completed", value: completed.length },
+              { label: partial ? "Classes returned" : "Total classes", value: classes.length },
+              { label: partial ? "In progress (returned)" : "In progress", value: active.length },
+              { label: partial ? "Completed (returned)" : "Completed", value: completed.length },
             ].map((metric) => (
               <OperationalMetricCard key={metric.label} label={metric.label} value={metric.value} />
             ))}

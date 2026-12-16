@@ -17,12 +17,20 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { sdkReconciliationRevision, type HttpMethod } from "./interaction-contract.ts";
 import { referenceContracts } from "./reference-contracts.ts";
+import { operationContractDigest } from "./sdk-contract-digest.ts";
 
-type Operation = { operationId: string; method: HttpMethod; path: string; tags: readonly string[] };
+type Operation = {
+  operationId: string;
+  method: HttpMethod;
+  path: string;
+  tags: readonly string[];
+  wireDigest: string;
+};
 
 const args = process.argv.slice(2);
 const currentRef = args.includes("--current") ? args[args.indexOf("--current") + 1] : "origin/main";
 const listUndisposed = args.includes("--list");
+const strictSchema = args.includes("--strict-schema");
 const repo = path.resolve(process.env.BECOMUNA_REPO ?? path.join(process.cwd(), "..", "becomuna"));
 
 if (!existsSync(path.join(repo, ".git"))) {
@@ -47,6 +55,7 @@ function operationsAt(ref: string): Map<string, Operation> {
           method: method.toUpperCase() as HttpMethod,
           path: route,
           tags: operation.tags ?? [],
+          wireDigest: operationContractDigest(document, route, method),
         });
   return operations;
 }
@@ -56,6 +65,7 @@ const current = operationsAt(currentRef);
 const currentRevision = execFileSync("git", ["-C", repo, "rev-parse", currentRef], { encoding: "utf8" }).trim();
 const failures: string[] = [];
 const bound = new Map<string, string[]>();
+const schemaDrift = new Set<string>();
 
 for (const contract of referenceContracts) {
   if (contract.sdk.status === "gap") continue;
@@ -73,6 +83,7 @@ for (const contract of referenceContracts) {
     failures.push(
       contract.id + ": " + operationId + " drifted on " + currentRef + " to " + now.method + " " + now.path,
     );
+  else if (atPin && atPin.wireDigest !== now.wireDigest) schemaDrift.add(operationId);
 }
 
 const dispositions = JSON.parse(readFileSync(new URL("./sdk-gap-dispositions.json", import.meta.url), "utf8")) as {
@@ -119,8 +130,15 @@ if (undocumentedGaps.length)
     "Undocumented partial/gap adapters (add to sdk-gap-dispositions.json when intentional):\n  " +
       undocumentedGaps.map((contract) => contract.id).join("\n  "),
   );
+if (schemaDrift.size) {
+  const message =
+    "Request/response/security contract drift (review before promoting SDK pin): " + [...schemaDrift].sort().join(", ");
+  if (strictSchema) failures.push(message);
+  else console.warn(message);
+}
 if (failures.length) {
   console.error("Binding failures:\n  " + failures.join("\n  "));
   process.exit(1);
 }
-console.log("All reference bindings match the pinned and current Becomuna contracts.");
+console.log("All reference operation IDs, methods and paths match the pinned and current Becomuna contracts.");
+if (!schemaDrift.size) console.log("All bound operation wire fingerprints also match.");
