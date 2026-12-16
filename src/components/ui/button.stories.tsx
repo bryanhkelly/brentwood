@@ -97,7 +97,7 @@ export const Loading: Story = {
 export const KeyboardFocus: Story = {
   render: () => (
     <div className="flex gap-3 bg-background p-6">
-      <Button>First action</Button>
+      <Button actionId="example.first">First action</Button>
       <Button variant="outline">
         Second action
         <ArrowRight aria-hidden="true" />
@@ -106,6 +106,11 @@ export const KeyboardFocus: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "First action" })).toHaveAttribute(
+      "data-activity-action",
+      "example.first",
+    );
+    await expect(canvas.getByRole("button", { name: "Second action" })).not.toHaveAttribute("data-activity-action");
     await expect(canvas.getByRole("button", { name: "Second action" })).toHaveClass("border-action-outline");
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "First action" })).toHaveFocus();
