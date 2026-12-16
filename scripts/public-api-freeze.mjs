@@ -200,7 +200,6 @@ export const FROZEN_FOUNDATION_VALUES = [
   "PageEyebrow",
   "PageFrame",
   "PageHeader",
-  "PageNavigation",
   "PageSection",
   "PageTitle",
   "Pagination",
@@ -328,7 +327,6 @@ export const FROZEN_FOUNDATION_VALUES = [
   "WeekCalendar",
   "WeeklyAgenda",
   "WorkflowDecisionFields",
-  "WorkspaceLinkNavigation",
   "WorkspaceNotice",
   "WorkspacePanel",
   "WorkspaceSearchDialog",
@@ -745,13 +743,7 @@ export const FOUNDATION_CANDIDATE_VALUES = [
   "UnsavedChangesDialog",
   "UnsavedChangesNotice",
 ];
-export const EXPERIMENTAL_VALUES = [
-  "DirectoryPage",
-  "WorkspaceShell",
-  "WorkspaceLinkNavigation",
-  "GuidedSetupShell",
-  "RelatedNavigation",
-];
+export const EXPERIMENTAL_VALUES = ["DirectoryPage", "WorkspaceShell", "GuidedSetupShell", "RelatedNavigation"];
 /** Core components added after the December 2026 review; candidates until their release review. */
 export const CORE_CANDIDATE_VALUES = [
   "BrentwoodProvider",

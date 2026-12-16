@@ -6,7 +6,7 @@ Inspected commerce-pages.tsx, commerce-state.ts and the enrollment handoff. Purc
 
 ## Verification
 
-Source review only. No renderer, design system, package or application change. Independent review, CI and browser evidence remain open.
+[Run 49853340440](https://github.com/bryanhkelly/brentwood/actions/runs/49853340440) passed the reference application, page review, verification and five browser jobs. Package size, consumer type checking and visual comparison failed. No package or baseline changes. Refreshed against main `4b96fdc93ffab5f3d3bf9efad4a364a4c5e290ce` for a new verification run. Independent acceptance remains open.
 
 ## Remaining work
 

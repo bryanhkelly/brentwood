@@ -31,7 +31,7 @@ export function ContentTabs({
       <div
         className={cn(
           (leading || trailing) &&
-            "flex flex-wrap items-center justify-between gap-x-4 gap-y-[var(--space-compact)] border-b border-border",
+            "flex flex-wrap items-center justify-between gap-x-[var(--space-relaxed)] gap-y-[var(--space-compact)] border-b border-border",
         )}
       >
         {leading}
@@ -46,7 +46,7 @@ export function ContentTabs({
         {trailing}
       </div>
       <PanelArea sidebar={sidebar}>
-        <div className={cn("min-w-0", !sidebar && "pt-4")}>
+        <div className={cn("min-w-0", !sidebar && "pt-[var(--space-relaxed)]")}>
           <TabPanels tabs={tabs} active={active} prefix={prefix} />
         </div>
       </PanelArea>

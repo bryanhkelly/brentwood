@@ -89,6 +89,38 @@ export const DISPOSITION_RULES = [
     "Inline-start padding of a list-decimal ordered list reserves the marker column for its numbers; it is list anatomy, not a spacing role.",
   ],
   [
+    "product-wordmark",
+    "legitimate",
+    (f) =>
+      f.kind === "native-text-candidate" &&
+      /workspace\/product-shell\.tsx$/.test(f.file) &&
+      f.tag === "span" &&
+      ["font-serif", "text-2xl", "leading-none"].includes(f.value),
+    () => "NAVIGATION",
+    "The Becomuna wordmark in the shell: a brand mark drawn in the display face, not text in a type role.",
+  ],
+  [
+    "shell-dialog-reset",
+    "legitimate",
+    (f) =>
+      f.kind === "spacing-candidate" &&
+      /workspace\/product-shell\.tsx$/.test(f.file) &&
+      f.tag === "Modal" &&
+      ["m-0", "p-0"].includes(f.value),
+    () => "NAVIGATION",
+    "Removes the native dialog margin and padding so the mobile navigation drawer fills its edge; not a spacing role.",
+  ],
+  [
+    "navigation-control-internals",
+    "legitimate",
+    (f) =>
+      ["spacing-candidate", "type-candidate"].includes(f.kind) &&
+      /workspace\/(?:product-shell|tab-list|page-navigation)\.tsx$/.test(f.file) &&
+      f.tag !== "header",
+    () => "NAVIGATION",
+    "Insets, label size and weight inside navigation controls (sidebar links, group toggles, tabs, the mobile bar, pager stubs), sized to the 44px control height like the ui/ control rule. Spacing roles govern layout; the shell header keeps its layout gutters.",
+  ],
+  [
     "canonical-status-palette",
     "legitimate",
     (f) =>

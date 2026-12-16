@@ -65,13 +65,13 @@ export const ProfessionalServicesInteractive: Story = {
       }),
     );
     await expect(c.getByText("Engagement status: Awaiting provider acceptance")).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Schedule" }));
+    await userEvent.click(c.getByRole("tab", { name: "Schedule" }));
     await expect(c.getByText("Engagement status: Awaiting provider acceptance")).toBeVisible();
     await expect(c.getByText("No schedule is agreed. Provider acceptance is still required.")).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Acceptance" }));
+    await userEvent.click(c.getByRole("tab", { name: "Acceptance" }));
     await userEvent.click(c.getByRole("button", { name: "Record provider acceptance" }));
     await expect(c.getByText("Engagement status: Provider accepted")).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Schedule" }));
+    await userEvent.click(c.getByRole("tab", { name: "Schedule" }));
     await userEvent.selectOptions(
       c.getByRole("combobox", { name: "Agreed session" }),
       "December 15, 2026 · 1:00 PM Pacific",
@@ -79,14 +79,14 @@ export const ProfessionalServicesInteractive: Story = {
     await userEvent.click(c.getByRole("button", { name: "Agree schedule" }));
     await expect(c.getByText("Engagement status: Schedule agreed")).toBeVisible();
     await expect(c.getByText("Agreed slot: December 15, 2026 · 1:00 PM Pacific")).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Delivery" }));
+    await userEvent.click(c.getByRole("tab", { name: "Delivery" }));
     await userEvent.click(c.getByRole("button", { name: "Record delivery" }));
     await expect(c.getByText("Engagement status: Services delivered")).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Review" }));
+    await userEvent.click(c.getByRole("tab", { name: "Review" }));
     await userEvent.click(c.getByRole("button", { name: "Accept deliverables" }));
     await expect(c.getByText("Engagement status: Deliverables accepted")).toBeVisible();
     await expect(c.getByRole("cell", { name: "Accepted" })).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Settlement" }));
+    await userEvent.click(c.getByRole("tab", { name: "Settlement" }));
     await userEvent.click(c.getByRole("button", { name: "Record settlement" }));
     await expect(c.getByText("Engagement status: Settled")).toBeVisible();
     await expect(c.getByText("$2,400 illustrative provider earnings")).toBeVisible();
