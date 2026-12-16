@@ -49,8 +49,6 @@ export function PreviousNextNavigation({
   );
 }
 
-/** @deprecated Use PreviousNextNavigation. Same canonical implementation; retained for V1 migration. */
-export const PageNavigation = PreviousNextNavigation;
 
 /** Contextual back navigation belongs at the leading edge, not in the record command group. */
 export function BackNavigation({

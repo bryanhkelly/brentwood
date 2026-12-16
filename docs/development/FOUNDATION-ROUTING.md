@@ -26,7 +26,7 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | INTELLIGENCE         | 125                  | 0                            |
 | LISTS-TABLES         | 26                   | 5                            |
 | MEDIA                | 40                   | 0                            |
-| NAVIGATION           | 38                   | 1                            |
+| NAVIGATION           | 6                    | 32                           |
 | OVERLAYS             | 9                    | 27                           |
 | PAGE-TEMPLATES       | 1                    | 5                            |
 | PHYSICAL-LAYOUT      | 36                   | 0                            |

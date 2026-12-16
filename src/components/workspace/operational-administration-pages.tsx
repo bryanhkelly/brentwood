@@ -10,6 +10,7 @@ import { ToastRegion, type ToastMessage } from "../ui/toast";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
 import { PageSection } from "./page-section";
+import { ContentTabs } from "./content-tabs";
 import { DirectoryTable } from "./directory-table";
 import { DashboardLayout } from "./dashboard-layout";
 import { OverflowMenu } from "../ui/menu";
@@ -127,240 +128,247 @@ export function ProfessionalServicesPage({
             if (value === "organization" || value === "provider") onViewpointChange(value);
           }}
         />
-        <nav aria-label="Engagement stages" className="flex flex-wrap gap-[var(--space-compact)]">
-          {stages.map((item) => (
-            <Button
-              key={item}
-              size="sm"
-              variant={view === item ? "outline-selected" : "ghost"}
-              aria-current={view === item ? "step" : undefined}
-              onClick={() => onViewChange(item)}
-            >
-              {item[0]!.toUpperCase() + item.slice(1)}
-            </Button>
-          ))}
-        </nav>
-        {view === "discover" && (
-          <Grid columns={2}>
-            <Panel title="Available provider">
-              <PageSection title={providerName} headingLevel="h3" description={providerDescription}>
-                <StatusBadge tone="success">Available</StatusBadge>
-                <Button
-                  disabled={!requestAllowed || (strictRoles && viewpoint === "provider")}
-                  className="self-start"
-                  onClick={() => onViewChange("request")}
-                >
-                  Request engagement
-                </Button>
-              </PageSection>
-            </Panel>
-            <Panel title="Provider scope">
-              <RecordFacts
-                items={[
-                  { label: "Engagement type", value: "Consulting" },
-                  { label: "Availability", value: availability },
-                  { label: "Fee basis", value: feeBasis },
-                  { label: "Cancellation", value: "Either party can cancel before delivery" },
-                ]}
-              />
-            </Panel>
-          </Grid>
-        )}
-        {view === "request" && (
-          <Panel title="Engagement request">
-            <Stack>
-              <Field label="Provider">
-                <Combobox
-                  options={providers}
-                  value={provider}
-                  disabled={status !== "none" && status !== "cancelled"}
-                  onValueChange={onProviderChange}
-                />
-              </Field>
-              <Field label="Requested service">
-                <Select
-                  value={service}
-                  disabled={status !== "none" && status !== "cancelled"}
-                  onChange={(event) => onServiceChange(event.target.value)}
-                >
-                  {serviceOptions.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Typography as="p" variant="body">
-                Submitting a request does not schedule delivery or record acceptance.
-              </Typography>
-              <Button
-                className="self-start"
-                disabled={
-                  !requestAllowed ||
-                  (status !== "none" && status !== "cancelled") ||
-                  (strictRoles && viewpoint === "provider")
-                }
-                onClick={() => setConfirm(true)}
-              >
-                Submit request
-              </Button>
-            </Stack>
-          </Panel>
-        )}
-        {view === "acceptance" && (
-          <Panel title="Provider acceptance">
-            <Stack>
-              <Typography as="p" variant="body">
-                {status === "requested"
-                  ? "The provider has not accepted this request."
-                  : status === "none" || status === "cancelled"
-                    ? "Submit a request before acceptance can be recorded."
-                    : "Acceptance is already recorded."}
-              </Typography>
-              {viewpoint === "provider" && status === "requested" && (
-                <Button className="self-start" onClick={() => onAdvance("accepted")}>
-                  Accept engagement
-                </Button>
-              )}
-              {viewpoint === "organization" && status === "requested" && !strictRoles && (
-                <Button className="self-start" onClick={() => onAdvance("accepted")}>
-                  Record provider acceptance
-                </Button>
-              )}
-            </Stack>
-          </Panel>
-        )}
-        {view === "schedule" && (
-          <Panel title="Scope and schedule">
-            <Stack>
-              {status === "accepted" ||
-              status === "scheduled" ||
-              status === "delivered" ||
-              status === "reviewed" ||
-              status === "settled" ? (
-                <>
-                  <Field label="Agreed session">
-                    <Select
-                      value={slot}
-                      onChange={(event) => onSlotChange(event.target.value)}
-                      disabled={status !== "accepted" || (strictRoles && viewpoint === "provider")}
-                    >
-                      {strictRoles && !slots.includes(slot) && (
-                        <option value={slot} disabled>
-                          Select an available appointment
-                        </option>
-                      )}
-                      {slots.map((value) => (
-                        <option key={value}>{value}</option>
-                      ))}
-                    </Select>
-                  </Field>
-                  <Typography as="p" variant="body">
-                    {scope}
-                  </Typography>
-                  {status === "accepted" && (!strictRoles || viewpoint === "organization") && (
-                    <Button
-                      className="self-start"
-                      disabled={strictRoles && !slots.includes(slot)}
-                      onClick={() => {
-                        onAgreeSchedule();
-                      }}
-                    >
-                      Agree schedule
-                    </Button>
+        <ContentTabs
+          label="Engagement stages"
+          selected={view}
+          onChange={(id) => {
+            const next = stages.find((item) => item === id);
+            if (next) onViewChange(next);
+          }}
+          tabs={stages.map((item) => ({
+            id: item,
+            label: item[0]!.toUpperCase() + item.slice(1),
+            content:
+              item === view ? (
+                <Stack gap="relaxed">
+                  {view === "discover" && (
+                    <Grid columns={2}>
+                      <Panel title="Available provider">
+                        <PageSection title={providerName} headingLevel="h3" description={providerDescription}>
+                          <StatusBadge tone="success">Available</StatusBadge>
+                          <Button
+                            disabled={!requestAllowed || (strictRoles && viewpoint === "provider")}
+                            className="self-start"
+                            onClick={() => onViewChange("request")}
+                          >
+                            Request engagement
+                          </Button>
+                        </PageSection>
+                      </Panel>
+                      <Panel title="Provider scope">
+                        <RecordFacts
+                          items={[
+                            { label: "Engagement type", value: "Consulting" },
+                            { label: "Availability", value: availability },
+                            { label: "Fee basis", value: feeBasis },
+                            { label: "Cancellation", value: "Either party can cancel before delivery" },
+                          ]}
+                        />
+                      </Panel>
+                    </Grid>
                   )}
-                  {agreedSlot && (
-                    <Typography as="p" variant="body">
-                      Agreed slot: {agreedSlot}
-                    </Typography>
+                  {view === "request" && (
+                    <Panel title="Engagement request">
+                      <Stack>
+                        <Field label="Provider">
+                          <Combobox
+                            options={providers}
+                            value={provider}
+                            disabled={status !== "none" && status !== "cancelled"}
+                            onValueChange={onProviderChange}
+                          />
+                        </Field>
+                        <Field label="Requested service">
+                          <Select
+                            value={service}
+                            disabled={status !== "none" && status !== "cancelled"}
+                            onChange={(event) => onServiceChange(event.target.value)}
+                          >
+                            {serviceOptions.map((item) => (
+                              <option key={item.value} value={item.value}>
+                                {item.label}
+                              </option>
+                            ))}
+                          </Select>
+                        </Field>
+                        <Typography as="p" variant="body">
+                          Submitting a request does not schedule delivery or record acceptance.
+                        </Typography>
+                        <Button
+                          className="self-start"
+                          disabled={
+                            !requestAllowed ||
+                            (status !== "none" && status !== "cancelled") ||
+                            (strictRoles && viewpoint === "provider")
+                          }
+                          onClick={() => setConfirm(true)}
+                        >
+                          Submit request
+                        </Button>
+                      </Stack>
+                    </Panel>
                   )}
-                </>
-              ) : (
-                <Typography as="p" variant="body">
-                  No schedule is agreed. Provider acceptance is still required.
-                </Typography>
-              )}
-            </Stack>
-          </Panel>
-        )}
-        {view === "delivery" && (
-          <Panel title="Service delivery">
-            <Stack>
-              {status === "scheduled" || status === "delivered" || status === "reviewed" || status === "settled" ? (
-                <>
-                  <Typography as="p" variant="body">
-                    Delivery is recorded separately from scheduling{agreedSlot ? ` for ${agreedSlot}` : ""}.
-                  </Typography>
-                  {status === "scheduled" && (!strictRoles || viewpoint === "provider") && (
-                    <Button className="self-start" onClick={() => onAdvance("delivered")}>
-                      Record delivery
-                    </Button>
+                  {view === "acceptance" && (
+                    <Panel title="Provider acceptance">
+                      <Stack>
+                        <Typography as="p" variant="body">
+                          {status === "requested"
+                            ? "The provider has not accepted this request."
+                            : status === "none" || status === "cancelled"
+                              ? "Submit a request before acceptance can be recorded."
+                              : "Acceptance is already recorded."}
+                        </Typography>
+                        {viewpoint === "provider" && status === "requested" && (
+                          <Button className="self-start" onClick={() => onAdvance("accepted")}>
+                            Accept engagement
+                          </Button>
+                        )}
+                        {viewpoint === "organization" && status === "requested" && !strictRoles && (
+                          <Button className="self-start" onClick={() => onAdvance("accepted")}>
+                            Record provider acceptance
+                          </Button>
+                        )}
+                      </Stack>
+                    </Panel>
                   )}
-                  {(status === "delivered" || status === "reviewed" || status === "settled") && (
-                    <StatusBadge tone="success">Delivery recorded</StatusBadge>
+                  {view === "schedule" && (
+                    <Panel title="Scope and schedule">
+                      <Stack>
+                        {status === "accepted" ||
+                        status === "scheduled" ||
+                        status === "delivered" ||
+                        status === "reviewed" ||
+                        status === "settled" ? (
+                          <>
+                            <Field label="Agreed session">
+                              <Select
+                                value={slot}
+                                onChange={(event) => onSlotChange(event.target.value)}
+                                disabled={status !== "accepted" || (strictRoles && viewpoint === "provider")}
+                              >
+                                {strictRoles && !slots.includes(slot) && (
+                                  <option value={slot} disabled>
+                                    Select an available appointment
+                                  </option>
+                                )}
+                                {slots.map((value) => (
+                                  <option key={value}>{value}</option>
+                                ))}
+                              </Select>
+                            </Field>
+                            <Typography as="p" variant="body">
+                              {scope}
+                            </Typography>
+                            {status === "accepted" && (!strictRoles || viewpoint === "organization") && (
+                              <Button
+                                className="self-start"
+                                disabled={strictRoles && !slots.includes(slot)}
+                                onClick={() => {
+                                  onAgreeSchedule();
+                                }}
+                              >
+                                Agree schedule
+                              </Button>
+                            )}
+                            {agreedSlot && (
+                              <Typography as="p" variant="body">
+                                Agreed slot: {agreedSlot}
+                              </Typography>
+                            )}
+                          </>
+                        ) : (
+                          <Typography as="p" variant="body">
+                            No schedule is agreed. Provider acceptance is still required.
+                          </Typography>
+                        )}
+                      </Stack>
+                    </Panel>
                   )}
-                </>
-              ) : (
-                <Typography as="p" variant="body">
-                  Delivery cannot be recorded before the schedule is agreed.
-                </Typography>
-              )}
-            </Stack>
-          </Panel>
-        )}
-        {view === "review" && (
-          <Panel title="Review deliverables">
-            <Stack>
-              <DirectoryTable
-                label="Deliverables"
-                caption="Engagement deliverables"
-                rows={[
-                  {
-                    id: "d1",
-                    name: deliverable,
-                    state:
-                      status === "reviewed" || status === "settled"
-                        ? "Accepted"
-                        : status === "delivered"
-                          ? "Ready for review"
-                          : "Not delivered",
-                  },
-                ]}
-                rowKey={(row) => row.id}
-                columns={[
-                  { id: "name", title: "Deliverable", render: (row) => row.name },
-                  { id: "state", title: "State", render: (row) => row.state },
-                ]}
-              />
-              {status === "delivered" && (!strictRoles || viewpoint === "organization") && (
-                <Button className="self-start" onClick={() => onAdvance("reviewed")}>
-                  Accept deliverables
-                </Button>
-              )}
-            </Stack>
-          </Panel>
-        )}
-        {view === "settlement" && (
-          <Panel title={viewpoint === "provider" ? "Provider earnings" : "Settlement"}>
-            <Stack>
-              <RecordFacts
-                items={[
-                  { label: "Terms", value: strictRoles ? feeBasis : "Illustrative fee basis, not a payout" },
-                  {
-                    label: "Earnings",
-                    value: status === "settled" ? earnings : "Earnings are not recorded until settlement",
-                  },
-                  { label: "Settlement", value: engagementLabel[status] },
-                ]}
-              />
-              {status === "reviewed" && (!strictRoles || viewpoint === "organization") && (
-                <Button className="self-start" onClick={() => onAdvance("settled")}>
-                  Record settlement
-                </Button>
-              )}
-            </Stack>
-          </Panel>
-        )}
+                  {view === "delivery" && (
+                    <Panel title="Service delivery">
+                      <Stack>
+                        {status === "scheduled" ||
+                        status === "delivered" ||
+                        status === "reviewed" ||
+                        status === "settled" ? (
+                          <>
+                            <Typography as="p" variant="body">
+                              Delivery is recorded separately from scheduling{agreedSlot ? ` for ${agreedSlot}` : ""}.
+                            </Typography>
+                            {status === "scheduled" && (!strictRoles || viewpoint === "provider") && (
+                              <Button className="self-start" onClick={() => onAdvance("delivered")}>
+                                Record delivery
+                              </Button>
+                            )}
+                            {(status === "delivered" || status === "reviewed" || status === "settled") && (
+                              <StatusBadge tone="success">Delivery recorded</StatusBadge>
+                            )}
+                          </>
+                        ) : (
+                          <Typography as="p" variant="body">
+                            Delivery cannot be recorded before the schedule is agreed.
+                          </Typography>
+                        )}
+                      </Stack>
+                    </Panel>
+                  )}
+                  {view === "review" && (
+                    <Panel title="Review deliverables">
+                      <Stack>
+                        <DirectoryTable
+                          label="Deliverables"
+                          caption="Engagement deliverables"
+                          rows={[
+                            {
+                              id: "d1",
+                              name: deliverable,
+                              state:
+                                status === "reviewed" || status === "settled"
+                                  ? "Accepted"
+                                  : status === "delivered"
+                                    ? "Ready for review"
+                                    : "Not delivered",
+                            },
+                          ]}
+                          rowKey={(row) => row.id}
+                          columns={[
+                            { id: "name", title: "Deliverable", render: (row) => row.name },
+                            { id: "state", title: "State", render: (row) => row.state },
+                          ]}
+                        />
+                        {status === "delivered" && (!strictRoles || viewpoint === "organization") && (
+                          <Button className="self-start" onClick={() => onAdvance("reviewed")}>
+                            Accept deliverables
+                          </Button>
+                        )}
+                      </Stack>
+                    </Panel>
+                  )}
+                  {view === "settlement" && (
+                    <Panel title={viewpoint === "provider" ? "Provider earnings" : "Settlement"}>
+                      <Stack>
+                        <RecordFacts
+                          items={[
+                            { label: "Terms", value: strictRoles ? feeBasis : "Illustrative fee basis, not a payout" },
+                            {
+                              label: "Earnings",
+                              value: status === "settled" ? earnings : "Earnings are not recorded until settlement",
+                            },
+                            { label: "Settlement", value: engagementLabel[status] },
+                          ]}
+                        />
+                        {status === "reviewed" && (!strictRoles || viewpoint === "organization") && (
+                          <Button className="self-start" onClick={() => onAdvance("settled")}>
+                            Record settlement
+                          </Button>
+                        )}
+                      </Stack>
+                    </Panel>
+                  )}
+                </Stack>
+              ) : null,
+          }))}
+        />
         {open && (status === "requested" || status === "accepted" || status === "scheduled") && (
           <Button variant="outline" className="self-start" onClick={() => onAdvance("cancelled")}>
             Cancel engagement

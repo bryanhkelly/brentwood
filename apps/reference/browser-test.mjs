@@ -3508,8 +3508,8 @@ try {
         await page.getByRole("heading", { name: "Let’s make joining easy and welcoming." }).waitFor();
         await verifySurface("conversational-launch-enrollment");
         await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
-        const stages = page.getByRole("navigation", { name: "Launch stages" });
-        await stages.getByRole("button", { name: "Establish", exact: true }).click();
+        const stages = page.getByRole("tablist", { name: "Launch stages" });
+        await stages.getByRole("tab", { name: "Establish", exact: true }).click();
         await page.getByRole("button", { name: "Save site profile" }).click();
         await page.getByLabel(/Site type/).selectOption("church_community");
         await page.getByLabel(/Faith orientation/).selectOption("faith_based");
@@ -3776,11 +3776,11 @@ try {
         await page.waitForURL("**/#/organizations/community/sites/center");
         await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
         await page.getByRole("heading", { name: "Launch Studio", exact: true }).waitFor();
-        await stages.getByRole("button", { name: "Establish", exact: true }).click();
+        await stages.getByRole("tab", { name: "Establish", exact: true }).click();
         await assertHeld(page.getByRole("button", { name: "Save site profile" }));
         assert.equal(await page.getByLabel(/Hosting organization/).inputValue(), "Example Church");
         assert.equal(await page.getByRole("checkbox", { name: "Adult Learning", exact: true }).isChecked(), true);
-        await stages.getByRole("button", { name: "Introduce", exact: true }).click();
+        await stages.getByRole("tab", { name: "Introduce", exact: true }).click();
         await assertHeld(page.getByRole("button", { name: "Record outreach preparation" }));
         await page.getByLabel(/Outreach plan name/).fill("Digital skills invitation");
         await page.getByLabel(/People to reach/).fill("Adult learners");
@@ -3868,10 +3868,10 @@ try {
         await page.getByRole("table", { name: "Delivery reconciliation" }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Retry failed deliveries" }).count(), 0);
         await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
-        await stages.getByRole("button", { name: "Introduce", exact: true }).click();
+        await stages.getByRole("tab", { name: "Introduce", exact: true }).click();
         await page.getByText("Materials reviewed", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Record outreach preparation" }).click();
-        await stages.getByRole("button", { name: "Prepare", exact: true }).click();
+        await stages.getByRole("tab", { name: "Prepare", exact: true }).click();
         await assertHeld(page.getByRole("button", { name: "Review Program Catalog", exact: true }));
         await page.getByRole("link", { name: "Open Program Catalog", exact: true }).click();
         await page.getByRole("button", { name: "Set up local program and class" }).click();
@@ -3896,7 +3896,7 @@ try {
         await page.getByRole("link", { name: "Opening", exact: true }).click();
         await page.getByRole("link", { name: "Review operational authorization" }).click();
         await page.waitForURL("**/launch?legacy=1");
-        await stages.getByRole("button", { name: "Prepare", exact: true }).click();
+        await stages.getByRole("tab", { name: "Prepare", exact: true }).click();
         await page.getByRole("button", { name: "Request content preparation" }).click();
         await page.getByRole("button", { name: "Observe example processing" }).click();
         await page.getByRole("button", { name: "Observe example result" }).click();
@@ -3905,7 +3905,7 @@ try {
         await page.getByRole("link", { name: "Open Safety & Readiness", exact: true }).click();
         await page.getByRole("button", { name: "Record checklist review" }).click();
         await page.goBack();
-        await stages.getByRole("button", { name: "Prepare", exact: true }).click();
+        await stages.getByRole("tab", { name: "Prepare", exact: true }).click();
         await assertHeld(page.getByRole("button", { name: "Review Facilities & Resources", exact: true }));
         await page.getByRole("textbox", { name: "Room or learning space" }).fill("Room A");
         await page.getByRole("spinbutton", { name: "Maximum occupancy" }).fill("24");
@@ -3967,7 +3967,7 @@ try {
         await page.getByRole("button", { name: "Record readiness recommendation" }).click();
         await page.getByText("Review ready", { exact: true }).waitFor();
         await page.reload();
-        await stages.getByRole("button", { name: "Prepare", exact: true }).click();
+        await stages.getByRole("tab", { name: "Prepare", exact: true }).click();
         assert.equal(await page.getByRole("textbox", { name: "Room or learning space" }).inputValue(), "Room A");
         assert.equal(
           await page.getByRole("combobox", { name: /Dec 1 · Source evaluation space/ }).inputValue(),
@@ -3988,7 +3988,7 @@ try {
         }
         await page.getByRole("button", { name: "Record example review" }).click();
         await verifySurface("launch-operational-preparation");
-        await stages.getByRole("button", { name: "Open", exact: true }).click();
+        await stages.getByRole("tab", { name: "Open", exact: true }).click();
         await page.getByRole("heading", { name: "Opening checklist", exact: true }).waitFor();
         await verifySurface("launch-opening-checklist");
         for (const [audience, label, check, submit] of [
@@ -4060,7 +4060,7 @@ try {
         await page.getByText("Changes requested", { exact: true }).waitFor();
         await page.getByText("Please clarify teaching experience.", { exact: true }).waitFor();
         await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
-        await stages.getByRole("button", { name: "Open", exact: true }).click();
+        await stages.getByRole("tab", { name: "Open", exact: true }).click();
         await page.getByRole("button", { name: "Open Website & Brand" }).click();
         const websiteSteps = page.getByRole("list", { name: "Website & Brand steps" });
         const wireframeChoices = page.getByRole("region", { name: "Website wireframe choices" });
@@ -4139,7 +4139,7 @@ try {
         await page.getByRole("heading", { name: "Community Learning Center", exact: true, level: 1 }).waitFor();
         await verifySurface("published-website");
         await page.goto(origin + "/#/organizations/community/sites/center/launch?legacy=1");
-        await stages.getByRole("button", { name: "Open", exact: true }).click();
+        await stages.getByRole("tab", { name: "Open", exact: true }).click();
         await assertHeld(page.getByRole("button", { name: "Enable enrollment" }));
         await page.getByLabel("Authorization reason").fill("Independent fictional operating review");
         await page.getByRole("button", { name: "Grant example operating authorization" }).click();

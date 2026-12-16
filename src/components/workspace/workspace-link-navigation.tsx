@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils";
 /**
  * V6.1 navigation for a small group of related destinations or actions.
  *
- * Not a pager (PageNavigation/DirectoryWindowPagination) and not a set of
+ * Not a pager (PreviousNextNavigation/DirectoryWindowPagination) and not a set of
  * selectable views (DetailNavigation/SectionTab). Feature components retain
  * authority over destination URLs, access checks and visibility.
  */
@@ -35,5 +35,3 @@ export function RelatedNavigation({
   );
 }
 
-/** @deprecated Use RelatedNavigation. Same canonical implementation; retained for V1 migration. */
-export const WorkspaceLinkNavigation = RelatedNavigation;

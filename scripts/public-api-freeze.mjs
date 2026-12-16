@@ -200,7 +200,6 @@ export const FROZEN_FOUNDATION_VALUES = [
   "PageEyebrow",
   "PageFrame",
   "PageHeader",
-  "PageNavigation",
   "PageSection",
   "PageTitle",
   "Pagination",
@@ -328,7 +327,6 @@ export const FROZEN_FOUNDATION_VALUES = [
   "WeekCalendar",
   "WeeklyAgenda",
   "WorkflowDecisionFields",
-  "WorkspaceLinkNavigation",
   "WorkspaceNotice",
   "WorkspacePanel",
   "WorkspaceSearchDialog",
@@ -748,7 +746,6 @@ export const FOUNDATION_CANDIDATE_VALUES = [
 export const EXPERIMENTAL_VALUES = [
   "DirectoryPage",
   "WorkspaceShell",
-  "WorkspaceLinkNavigation",
   "GuidedSetupShell",
   "RelatedNavigation",
 ];
