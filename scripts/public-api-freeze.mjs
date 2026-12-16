@@ -17,6 +17,7 @@ export const FROZEN_FOUNDATION_VALUES = [
   "AccountPageNavigation",
   "AccountSessionList",
   "AccountSettingsDirectory",
+  "AccountSettingsPage",
   "ActionDialog",
   "ActionFooter",
   "ActionStateIndicator",

@@ -16,6 +16,11 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  AccountSettingsPage: {
+    use: "Complete personal settings directory and section page with account navigation, search and authorized content.",
+    avoid: "Institutional settings, identity profiles, and duplicate product-specific settings layouts.",
+    instead: [["AccountSettingsDirectory", "an embedded settings navigation surface without a page header"]],
+  },
   // Account sessions
   AccountSessionList: {
     use: "Where a person's account is signed in, with confirmed sign-out of one other session or all other sessions.",

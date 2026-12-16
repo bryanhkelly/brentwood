@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
+import { Field } from "../ui/field";
+import { Input } from "../ui/input";
+import { PageFrame, PageHeader } from "./page-frame";
 import { Typography } from "../ui/typography";
 import { PersonCard } from "./record-layout";
 import { RailLayout } from "./rail-layout";
@@ -227,5 +230,60 @@ export function AccountAppearancePreview({
         </Stack>
       </div>
     </div>
+  );
+}
+
+/** Complete account settings page; the caller supplies authorized categories, filtering and section content. */
+export function AccountSettingsPage({
+  title,
+  subtitle,
+  groups,
+  currentId,
+  query,
+  onQueryChange,
+  workspaceHref,
+  overviewHref,
+  frameId,
+  children,
+  overlays,
+}: {
+  title: string;
+  subtitle?: string;
+  groups: readonly AccountSettingsGroup[];
+  currentId?: string;
+  query: string;
+  onQueryChange: (query: string) => void;
+  workspaceHref: string;
+  overviewHref?: string;
+  frameId?: string;
+  children?: ReactNode;
+  overlays?: ReactNode;
+}) {
+  return (
+    <PageFrame id={frameId} width="standard" alignment="center">
+      <PageHeader
+        title={title}
+        subtitle={subtitle}
+        breadcrumbs={<AccountPageNavigation overviewHref={overviewHref} workspaceHref={workspaceHref} />}
+      />
+      <AccountSettingsDirectory
+        currentId={currentId}
+        emptyMessage="No settings match your search."
+        groups={groups}
+        search={
+          <Field label="Find a setting" visuallyHiddenLabel={!children}>
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              placeholder="Search settings"
+            />
+          </Field>
+        }
+      >
+        {children}
+      </AccountSettingsDirectory>
+      {overlays}
+    </PageFrame>
   );
 }
