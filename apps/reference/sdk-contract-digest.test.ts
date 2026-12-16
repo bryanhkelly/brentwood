@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { operationContractDigest } from "./sdk-contract-digest.ts";
+import { operationContractDigest, productionCalls } from "./sdk-contract-digest.ts";
 
 const fixture = () => ({
   paths: {
@@ -62,4 +62,16 @@ test("wire fingerprint detects request body and security changes", () => {
     },
   };
   assert.notEqual(digest(original), digest(secured));
+});
+
+test("production bindings require executable method and literal SDK route", () => {
+  const source = [
+    "// client.GET('/api/v1/comment')",
+    "type T = paths['/api/v1/type-only'];",
+    "client.POST('/api/v1/sites', {body});",
+    "await scoped.client.GET('/api/v1/sites', {});",
+    "other.GET('/api/v1/other');",
+    "client.GET(dynamicPath);",
+  ].join("\n");
+  assert.deepEqual([...productionCalls(source)].sort(), ["GET /api/v1/sites", "POST /api/v1/sites"]);
 });

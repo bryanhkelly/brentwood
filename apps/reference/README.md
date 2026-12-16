@@ -64,7 +64,9 @@ Run `npm run reference:sdk` with a Becomuna checkout at `../becomuna` or `BECOMU
 - Becomuna → Reference: reports every operation without a reference binding, grouped by tag (`--list` for detail). Each needs a disposition: bound, intentionally not user-facing, or a missing product experience.
 - Without a checkout it exits non-zero and reports that reconciliation was not performed.
 
-Not yet covered: request/response schema conformance (Becomuna's generated `@becomuna/sdk` types are in a private, unpublished package), queries, and behavioral equivalence through shared acceptance scenarios. Those need owner decisions on how the reference app consumes Becomuna contracts.
+Use `npm run reference:sdk -- --require-production Organization` to require direct production SDK calls for a selected OpenAPI tag. The checker reads both production sources and contracts from the same Git revision. It reports production calls separately from reference adapters. An unknown tag, missing source tree or unknown literal SDK method and path fails the check. Review unbound operations for indirect use, restricted internal use or missing product experience. Never expose a credential form merely to satisfy a coverage check.
+
+Use `--strict-schema` for wire fingerprint drift. Static calls cannot prove that a component is reachable or a field is rendered. Run the Becomuna institutional field tests and persisted browser scenarios on the same revision before acceptance.
 
 Recorded gaps for the API reconciliation owner:
 

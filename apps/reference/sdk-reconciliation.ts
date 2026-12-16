@@ -10,14 +10,14 @@
  * ../becomuna) read-only through `git show`; it never modifies it. Without a checkout it reports that
  * reconciliation was not performed and exits non-zero, so a skipped run is never reported as a pass.
  *
- * Usage: node --experimental-strip-types apps/reference/sdk-reconciliation.ts [--current <ref>] [--list]
+ * Usage: node --experimental-strip-types apps/reference/sdk-reconciliation.ts [--current <ref>] [--list] [--require-production <OpenAPI tag>]
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { sdkReconciliationRevision, type HttpMethod } from "./interaction-contract.ts";
 import { referenceContracts } from "./reference-contracts.ts";
-import { operationContractDigest } from "./sdk-contract-digest.ts";
+import { operationContractDigest, productionCalls } from "./sdk-contract-digest.ts";
 
 type Operation = {
   operationId: string;
@@ -61,8 +61,8 @@ function operationsAt(ref: string): Map<string, Operation> {
 }
 
 const pinned = operationsAt(sdkReconciliationRevision);
-const current = operationsAt(currentRef);
 const currentRevision = execFileSync("git", ["-C", repo, "rev-parse", currentRef], { encoding: "utf8" }).trim();
+const current = operationsAt(currentRevision);
 const failures: string[] = [];
 const bound = new Map<string, string[]>();
 const schemaDrift = new Set<string>();
@@ -96,6 +96,47 @@ const undocumentedGaps = referenceContracts.filter(
   (contract) => (contract.sdk.status === "gap" || contract.sdk.status === "partial") && !intentional.has(contract.id),
 );
 const undisposed = [...current.values()].filter((operation) => !bound.has(operation.operationId));
+// Pin both sides to the same resolved revision. Only parse production source.
+const requiredTag = args.includes("--require-production") ? args[args.indexOf("--require-production") + 1] : undefined;
+if (args.includes("--require-production") && !requiredTag)
+  throw new Error("Provide an OpenAPI tag for --require-production.");
+const readGit = (...params: string[]) =>
+  execFileSync("git", ["-C", repo, ...params], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const files = readGit("ls-tree", "-r", "--name-only", currentRevision, "apps/web/src")
+  .split("\n")
+  .filter((file) => /\.tsx?$/.test(file) && !file.includes(".test."));
+if (!files.length) failures.push("Production application sources unavailable at " + currentRevision);
+const calls = new Set<string>();
+for (const file of files) {
+  const source = readGit("show", currentRevision + ":" + file);
+  if (source.includes("/api/v1/")) for (const call of productionCalls(source)) calls.add(call);
+}
+const routeKey = (operation: Operation) => operation.method + " " + operation.path;
+const known = new Set([...current.values()].map(routeKey));
+for (const call of calls)
+  if (!known.has(call)) failures.push("Production SDK method or path absent from OpenAPI: " + call);
+const selected = [...current.values()].filter((operation) => !requiredTag || operation.tags.includes(requiredTag));
+if (requiredTag && !selected.length) failures.push("Unknown or empty OpenAPI tag: " + requiredTag);
+const missing = selected.filter((operation) => !calls.has(routeKey(operation)));
+console.log(
+  "Production SDK calls (" +
+    (requiredTag ?? "all tags") +
+    "): " +
+    (selected.length - missing.length) +
+    " of " +
+    selected.length +
+    " operations statically bound. Runtime readback is verified separately.",
+);
+if (requiredTag || listUndisposed)
+  for (const operation of missing)
+    console.log("  Missing production call: " + operation.operationId + " " + routeKey(operation));
+if (requiredTag && missing.length)
+  failures.push(
+    requiredTag +
+      " has " +
+      missing.length +
+      " operations without a production SDK call. Review indirect and internal uses before acceptance.",
+  );
 const byTag = new Map<string, number>();
 for (const operation of undisposed)
   for (const tag of operation.tags.length ? operation.tags : ["untagged"]) byTag.set(tag, (byTag.get(tag) ?? 0) + 1);

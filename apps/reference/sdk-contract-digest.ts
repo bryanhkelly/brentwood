@@ -1,3 +1,4 @@
+import ts from "typescript";
 import { createHash } from "node:crypto";
 
 /** Conservative wire fingerprint, including transitive local OpenAPI references. */
@@ -69,4 +70,32 @@ export function operationContractDigest(document: Record<string, unknown>, route
   return createHash("sha256")
     .update(JSON.stringify(canonical({ wire, definitions })))
     .digest("hex");
+}
+
+/** Separate reference adapters from static production SDK usage. No network or execution of the inspected checkout. */
+export function productionCalls(source: string): Set<string> {
+  const calls = new Set<string>();
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+      const receiver = node.expression.expression;
+      const name = ts.isIdentifier(receiver)
+        ? receiver.text
+        : ts.isPropertyAccessExpression(receiver)
+          ? receiver.name.text
+          : "";
+      const method = node.expression.name.text;
+      const route = node.arguments[0];
+      if (
+        name === "client" &&
+        /^(GET|POST|PUT|PATCH|DELETE)$/.test(method) &&
+        route &&
+        ts.isStringLiteralLike(route) &&
+        route.text.startsWith("/api/v1/")
+      )
+        calls.add(method + " " + route.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile("consumer.tsx", source, ts.ScriptTarget.Latest));
+  return calls;
 }
