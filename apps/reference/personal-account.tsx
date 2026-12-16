@@ -9,7 +9,7 @@ import {
   IntegrationConnectionCard,
   StatusBadge,
   Textarea,
-  AccountSettingsDirectory,
+  AccountSettingsPage,
   AccountPageNavigation,
   Button,
   Checkbox,
@@ -19,8 +19,6 @@ import {
   Input,
   Link,
   Notice,
-  PageFrame,
-  PageHeader,
   Panel,
   PersonProfilePage,
   RecordFacts,
@@ -1262,47 +1260,32 @@ export function AccountExperience({
   );
 
   return (
-    <PageFrame width="standard" alignment="center">
-      <PageHeader
-        title={label}
-        subtitle={sectionDescriptions[section]}
-        breadcrumbs={
-          <AccountPageNavigation
-            overviewHref={section === "overview" ? undefined : "#" + routes.account.path}
-            workspaceHref={"#" + returnPath}
-          />
-        }
-      />
-      <AccountSettingsDirectory
-        currentId={section}
-        emptyMessage="No settings match your search."
-        groups={groups}
-        search={
-          <Field label="Find a setting" visuallyHiddenLabel={section === "overview"}>
-            <Input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search settings"
-            />
-          </Field>
-        }
-      >
-        {section === "overview" ? undefined : content}
-      </AccountSettingsDirectory>
-      <ActionDialog
-        open={confirmation !== null}
-        title={confirmation?.title ?? ""}
-        description={confirmation?.description ?? ""}
-        confirmLabel="Confirm"
-        destructive={confirmation?.destructive}
-        onClose={() => setConfirmation(null)}
-        onConfirm={() => {
-          const action = confirmation?.action;
-          setConfirmation(null);
-          action?.();
-        }}
-      />
-    </PageFrame>
+    <AccountSettingsPage
+      title={label}
+      subtitle={sectionDescriptions[section]}
+      currentId={section}
+      groups={groups}
+      query={query}
+      onQueryChange={setQuery}
+      overviewHref={section === "overview" ? undefined : "#" + routes.account.path}
+      workspaceHref={"#" + returnPath}
+      overlays={
+        <ActionDialog
+          open={confirmation !== null}
+          title={confirmation?.title ?? ""}
+          description={confirmation?.description ?? ""}
+          confirmLabel="Confirm"
+          destructive={confirmation?.destructive}
+          onClose={() => setConfirmation(null)}
+          onConfirm={() => {
+            const action = confirmation?.action;
+            setConfirmation(null);
+            action?.();
+          }}
+        />
+      }
+    >
+      {section === "overview" ? undefined : content}
+    </AccountSettingsPage>
   );
 }

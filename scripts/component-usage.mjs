@@ -16,6 +16,11 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  AccountSettingsPage: {
+    use: "Complete personal settings directory and section page with account navigation, search and authorized content.",
+    avoid: "Institutional settings, identity profiles, and duplicate product-specific settings layouts.",
+    instead: [["AccountSettingsDirectory", "an embedded settings navigation surface without a page header"]],
+  },
   MediaImage: {
     use: "Authorized raster artwork, photographs, logos and renditions that need consistent geometry and failure handling.",
     avoid: "A person's identity beside a visible name; a large preview with a caption and retry state; vector artwork.",
