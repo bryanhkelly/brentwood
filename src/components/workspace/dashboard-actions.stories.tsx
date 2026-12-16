@@ -5,9 +5,9 @@ import {
   DashboardTaskQueue,
   DashboardResumeActivity,
   DashboardLayout,
-  DashboardTimeline,
+  AgendaList,
   DashboardPanel,
-  RotatingDashboardBanner,
+  EditorialFeature,
   Stack,
 } from "../../index";
 const meta = { title: "03 Components/Dashboard actions", parameters: { layout: "padded" } } satisfies Meta;
@@ -17,7 +17,7 @@ function Example() {
   const [opened, setOpened] = useState("");
   return (
     <DashboardLayout
-      wallpaper={<RotatingDashboardBanner items={[{ id: "a", title: "Community learning", href: "#community" }]} />}
+      wallpaper={<EditorialFeature items={[{ id: "a", title: "Community learning", href: "#community" }]} />}
       primary={
         <Stack>
           <DashboardResumeActivity
@@ -49,8 +49,16 @@ function Example() {
       }
       rail={
         <DashboardPanel title="Upcoming activities">
-          <DashboardTimeline
-            entries={[{ id: "1", time: "9:00 AM", title: "Community workshop", description: "Online session" }]}
+          <AgendaList
+            entries={[
+              {
+                id: "1",
+                date: "2026-12-07",
+                timeLabel: "9:00 AM",
+                title: "Community workshop",
+                description: "Online session",
+              },
+            ]}
           />
         </DashboardPanel>
       }

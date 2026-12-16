@@ -6,22 +6,28 @@ import {
   Field,
   Inline,
   Input,
+  Notice,
+  Stack,
   StatusBadge,
   type CurriculumContent,
 } from "../../index";
 import {
   initialCurriculumSnapshot,
+  saveCurriculumDraft,
   invalidCurriculumPoints,
+  curriculumApprovalBlocker,
   curriculumReviewDecision,
   publishReviewedCurriculum,
   reviewCurriculum,
   withdrawCurriculum,
   type CurriculumSnapshot,
+  type CurriculumEditorAction,
 } from "./curriculum-state";
 
 export function Editor({
   snapshot,
   onSnapshotChange,
+  onCommand,
   courseTitle,
   onBack,
   paneSize,
@@ -29,6 +35,7 @@ export function Editor({
 }: {
   snapshot?: CurriculumSnapshot;
   onSnapshotChange?: (next: CurriculumSnapshot) => void;
+  onCommand?: (action: CurriculumEditorAction) => string | undefined;
   courseTitle?: string;
   onBack?: () => void;
   paneSize?: import("react").ComponentProps<typeof CurriculumPage>["paneSize"];
@@ -52,6 +59,28 @@ export function Editor({
   const [withdrawalReason, setWithdrawalReason] = useState("");
   const decision = curriculumReviewDecision(current);
   const alreadyPublished = JSON.stringify(current.versions.at(-1)?.items) === JSON.stringify(saved);
+  function run(action: CurriculumEditorAction) {
+    if (onCommand) {
+      const error = onCommand(action);
+      if (error) {
+        setNotice(error);
+        return false;
+      }
+      return true;
+    }
+    // Standalone Storybook examples retain their local reducer path; application commands are injected.
+    const next =
+      action.kind === "save"
+        ? saveCurriculumDraft(current, action.items)
+        : action.kind === "review"
+          ? reviewCurriculum(current, action.decision)
+          : action.kind === "publish"
+            ? publishReviewedCurriculum(current)
+            : withdrawCurriculum(current, action.reason);
+    if (next === current) return false;
+    persist(next);
+    return true;
+  }
   const [focusRequest, setFocusRequest] = useState<{ field: "title" | "body" | "points" } | null>(null);
   const setFocusField = (field: "title" | "body" | "points") => setFocusRequest({ field });
   function update(field: "title" | "body" | "points", value: string) {
@@ -78,9 +107,7 @@ export function Editor({
       setFocusField(!bad.title.trim() ? "title" : !bad.body.trim() ? "body" : "points");
       return;
     }
-    const next = { ...current, draft: items };
-    delete next.review;
-    persist(next);
+    if (!run({ kind: "save", items })) return;
     setInvalid(false);
     setNotice("Example content draft saved.");
   }
@@ -122,71 +149,79 @@ export function Editor({
         setFocusField("title");
       }}
       publication={
-        <Inline>
-          {current.published !== null && (
-            <StatusBadge tone="success">Published version {current.published}</StatusBadge>
+        <Stack>
+          {!alreadyPublished && !dirty && curriculumApprovalBlocker(current.draft) && (
+            <Notice tone="attention">{curriculumApprovalBlocker(current.draft)}</Notice>
           )}
-          {decision && !alreadyPublished && (
-            <StatusBadge tone={decision === "approved" ? "success" : "attention"}>
-              {decision === "approved" ? "Review approved" : "Review rejected"}
-            </StatusBadge>
-          )}
-          {current.published === null && !!current.withdrawals?.length && (
-            <StatusBadge tone="attention">Withdrawn from new adoption</StatusBadge>
-          )}
-          <Button
-            variant="outline"
-            disabled={dirty || alreadyPublished || decision === "approved"}
-            onClick={() => persist(reviewCurriculum(current, "approved"))}
-          >
-            Approve saved draft
-          </Button>
-          <Button
-            variant="outline"
-            disabled={dirty || alreadyPublished || decision === "rejected"}
-            onClick={() => persist(reviewCurriculum(current, "rejected"))}
-          >
-            Reject saved draft
-          </Button>
-          <Button
-            disabled={dirty || alreadyPublished || decision !== "approved"}
-            onClick={() => persist(publishReviewedCurriculum(current))}
-          >
-            Publish saved curriculum
-          </Button>
-          {current.published !== null && (
+          <Inline>
+            {current.published !== null && (
+              <StatusBadge tone="success">Published version {current.published}</StatusBadge>
+            )}
+            {decision && !alreadyPublished && (
+              <StatusBadge tone={decision === "approved" ? "success" : "attention"}>
+                {decision === "approved" ? "Review approved" : "Review rejected"}
+              </StatusBadge>
+            )}
+            {current.published === null && !!current.withdrawals?.length && (
+              <StatusBadge tone="attention">Withdrawn from new adoption</StatusBadge>
+            )}
             <Button
               variant="outline"
-              onClick={() => {
-                setWithdrawalReason("");
-                setWithdrawing(true);
+              disabled={
+                dirty || alreadyPublished || decision === "approved" || !!curriculumApprovalBlocker(current.draft)
+              }
+              onClick={() => run({ kind: "review", decision: "approved" })}
+            >
+              Approve saved draft
+            </Button>
+            <Button
+              variant="outline"
+              disabled={dirty || alreadyPublished || decision === "rejected"}
+              onClick={() => run({ kind: "review", decision: "rejected" })}
+            >
+              Reject saved draft
+            </Button>
+            <Button
+              disabled={
+                dirty || alreadyPublished || decision !== "approved" || !!curriculumApprovalBlocker(current.draft)
+              }
+              onClick={() => run({ kind: "publish" })}
+            >
+              Publish saved curriculum
+            </Button>
+            {current.published !== null && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setWithdrawalReason("");
+                  setWithdrawing(true);
+                }}
+              >
+                Withdraw version
+              </Button>
+            )}
+            <ActionDialog
+              open={withdrawing}
+              onClose={() => setWithdrawing(false)}
+              title="Withdraw published curriculum?"
+              description="Prevent new adoption of this version. Existing pinned classes retain their published content."
+              confirmLabel="Confirm withdrawal"
+              confirmDisabled={!withdrawalReason.trim()}
+              destructive
+              onConfirm={() => {
+                if (run({ kind: "withdraw", reason: withdrawalReason })) setWithdrawing(false);
               }}
             >
-              Withdraw version
-            </Button>
-          )}
-          <ActionDialog
-            open={withdrawing}
-            onClose={() => setWithdrawing(false)}
-            title="Withdraw published curriculum?"
-            description="Prevent new adoption of this version. Existing pinned classes retain their published content."
-            confirmLabel="Confirm withdrawal"
-            confirmDisabled={!withdrawalReason.trim()}
-            destructive
-            onConfirm={() => {
-              persist(withdrawCurriculum(current, withdrawalReason));
-              setWithdrawing(false);
-            }}
-          >
-            <Field label="Withdrawal reason" required>
-              <Input
-                maxLength={1000}
-                value={withdrawalReason}
-                onChange={(event) => setWithdrawalReason(event.target.value)}
-              />
-            </Field>
-          </ActionDialog>
-        </Inline>
+              <Field label="Withdrawal reason" required>
+                <Input
+                  maxLength={1000}
+                  value={withdrawalReason}
+                  onChange={(event) => setWithdrawalReason(event.target.value)}
+                />
+              </Field>
+            </ActionDialog>
+          </Inline>
+        </Stack>
       }
     />
   );

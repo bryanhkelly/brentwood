@@ -21,7 +21,7 @@ import {
   Typography,
   useFormValidation,
 } from "@becomuna/brentwood";
-import { money, practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
+import { money, type PracticeSite, affiliationAt, practiceSitesIn } from "./educator-state";
 import {
   advanceCandidate,
   awardFunding,
@@ -43,7 +43,7 @@ import {
   type OpportunityState,
 } from "./opportunity-state";
 import { educatorClassPath, opportunityPath, routes } from "./routes";
-import { siteProjection, type PilotState } from "./state";
+import { siteLabel, type PilotState } from "./state";
 
 type Kind = "networkOpportunities" | "siteOpportunities" | "educatorOpportunities" | "opportunityDetail";
 const emptyDraft = { title: "", sponsor: "", description: "", eligibility: "", benefit: "" };
@@ -115,7 +115,7 @@ export function OpportunityExperience({
   const network = kind === "networkOpportunities";
   const operator = kind === "siteOpportunities";
   const detail = kind === "opportunityDetail";
-  const siteLabel = (key: PracticeSite) => practiceSiteName(key, siteProjection(state).site);
+  const practiceSiteLabel = (key: PracticeSite) => siteLabel(state, key);
   const set = (next: OpportunityState) => update({ ...state, opportunities: next });
   const candidates = data.candidates.filter((row) => network || row.site === site);
   const accessible = data.opportunities.filter(
@@ -136,20 +136,23 @@ export function OpportunityExperience({
       <Select
         value={site}
         onChange={(event) => {
-          setSite(event.target.value === "east-bay" ? "east-bay" : "center");
+          setSite(event.target.value);
           setStatement("");
           setReview("");
           setClassId("");
         }}
       >
-        {practiceSites.map((key) => (
+        {practiceSitesIn(state.institutions).map((key) => (
           <option key={key} value={key}>
-            {siteLabel(key)}
+            {practiceSiteLabel(key)}
           </option>
         ))}
       </Select>
     </Field>
   );
+  const statusLabel = { draft: "Draft", published: "Published", closed: "Closed" } as const;
+  const affiliationLabel = { none: "Not affiliated", invited: "Invitation pending", active: "Active" } as const;
+  const recordName = (id: string) => id.replace(/^award-/, "Award ").replace(/^claim-/, "Claim ");
   const stage = (value: CandidateStage) => (
     <StatusBadge
       tone={value === "deployed" || value === "selected" ? "success" : value === "not-selected" ? "neutral" : "info"}
@@ -206,7 +209,7 @@ export function OpportunityExperience({
                   opportunity.method === "external" ? "Local preparation + external application" : "Local application",
               },
               { label: "Potential benefit", value: opportunity.benefit },
-              { label: "Status", value: opportunity.status },
+              { label: "Status", value: statusLabel[opportunity.status] },
             ]}
           />
           <Panel title="Candidate readiness">
@@ -242,7 +245,7 @@ export function OpportunityExperience({
       <PageFrame width="wide">
         <PageHeader
           title={opportunity.title}
-          subtitle={opportunity.sponsor + " · " + siteLabel(site)}
+          subtitle={opportunity.sponsor + " · " + practiceSiteLabel(site)}
           actions={
             <Button variant="outline" onClick={() => go(routes.educatorOpportunities.path)}>
               My opportunities
@@ -255,7 +258,7 @@ export function OpportunityExperience({
             {facts}
             <Panel
               title="My application"
-              description={state.educatorPublicProfile.displayName + " · " + siteLabel(site)}
+              description={state.educatorPublicProfile.displayName + " · " + practiceSiteLabel(site)}
             >
               <Stack>
                 {candidate ? stage(candidate.stage) : <Typography as="p">You have not expressed interest.</Typography>}
@@ -402,6 +405,7 @@ export function OpportunityExperience({
           caption="Opportunity distribution and local application status"
           rows={accessible.filter((row) => (row.title + " " + row.sponsor).toLowerCase().includes(query.toLowerCase()))}
           rowKey={(row) => row.id}
+          rowLabel={(row) => row.title}
           columns={[
             {
               id: "title",
@@ -426,14 +430,20 @@ export function OpportunityExperience({
               title: "Status",
               render: (row) =>
                 network ? (
-                  <StatusBadge tone={row.status === "published" ? "success" : "neutral"}>{row.status}</StatusBadge>
+                  <StatusBadge tone={row.status === "published" ? "success" : "neutral"}>
+                    {statusLabel[row.status]}
+                  </StatusBadge>
                 ) : findCandidate(data, row.id, site) ? (
                   stage(findCandidate(data, row.id, site)!.stage)
                 ) : (
                   "Available"
                 ),
             },
-            { id: "sites", title: "Sites", render: (row) => row.sites.map(siteLabel).join(", ") || "Not distributed" },
+            {
+              id: "sites",
+              title: "Sites",
+              render: (row) => row.sites.map(practiceSiteLabel).join(", ") || "Not distributed",
+            },
           ]}
           rowActionsPresentation="menu"
           rowActions={[
@@ -515,8 +525,11 @@ export function OpportunityExperience({
                   <>
                     <RecordFacts
                       items={[
-                        { label: "Status", value: opportunity.status },
-                        { label: "Distributed to", value: opportunity.sites.map(siteLabel).join(", ") || "None" },
+                        { label: "Status", value: statusLabel[opportunity.status] },
+                        {
+                          label: "Distributed to",
+                          value: opportunity.sites.map(practiceSiteLabel).join(", ") || "None",
+                        },
                       ]}
                     />
                     {opportunity.status === "draft" && (
@@ -541,8 +554,8 @@ export function OpportunityExperience({
                     <RecordFacts
                       items={[
                         { label: "Candidate", value: state.educatorPublicProfile.displayName },
-                        { label: "Host site", value: siteLabel(site) },
-                        { label: "Faculty affiliation", value: state.practice.affiliations[site] },
+                        { label: "Host site", value: practiceSiteLabel(site) },
+                        { label: "Faculty affiliation", value: affiliationLabel[affiliationAt(state.practice, site)] },
                       ]}
                     />
                     {candidate ? (
@@ -610,8 +623,15 @@ export function OpportunityExperience({
                             ))}
                           </Select>
                         </Field>
+                        {(affiliationAt(state.practice, site) !== "active" || !publishedClasses.length) && (
+                          <Notice tone="attention">
+                            Deployment needs an active faculty affiliation at {practiceSiteLabel(site)} and a published
+                            class taught by the candidate. Invite the educator, then approve and publish their class
+                            proposal.
+                          </Notice>
+                        )}
                         <Button
-                          disabled={!selectedClass || state.practice.affiliations[site] !== "active"}
+                          disabled={!selectedClass || affiliationAt(state.practice, site) !== "active"}
                           onClick={() => setConfirm("deployed")}
                         >
                           Record deployment
@@ -663,7 +683,7 @@ export function OpportunityExperience({
                     <>
                       <RecordFacts
                         items={[
-                          { label: "Award", value: award.id },
+                          { label: "Award", value: recordName(award.id) + " · " + opportunity.sponsor },
                           { label: "Committed funding", value: money(balance.awarded) },
                           { label: "Claims submitted", value: money(balance.claimed) },
                           { label: "Reconciled disbursements", value: money(balance.reconciled) },
@@ -676,7 +696,7 @@ export function OpportunityExperience({
                           <Stack key={row.id}>
                             <RecordFacts
                               items={[
-                                { label: "Claim", value: row.id },
+                                { label: "Claim", value: recordName(row.id) },
                                 { label: "Amount", value: money(row.amountCents) },
                                 { label: "Evidence", value: row.evidence },
                                 {
@@ -692,7 +712,7 @@ export function OpportunityExperience({
                                   set(reconcileFundingClaim(data, row.id, "sponsor", "demo-disbursement-" + row.id))
                                 }
                               >
-                                Reconcile simulated disbursement {row.id}
+                                Reconcile simulated disbursement for {recordName(row.id).toLowerCase()}
                               </Button>
                             )}
                           </Stack>
@@ -736,6 +756,11 @@ export function OpportunityExperience({
             caption="Local application, external referral and deployment progress"
             rows={candidates}
             rowKey={(row) => row.id}
+            rowLabel={(row) =>
+              state.educatorPublicProfile.displayName +
+              ", " +
+              (data.opportunities.find((item) => item.id === row.opportunityId)?.title ?? row.opportunityId)
+            }
             columns={[
               { id: "candidate", title: "Candidate", render: () => state.educatorPublicProfile.displayName },
               {
@@ -744,7 +769,7 @@ export function OpportunityExperience({
                 render: (row) =>
                   data.opportunities.find((item) => item.id === row.opportunityId)?.title ?? row.opportunityId,
               },
-              { id: "site", title: "Host site", render: (row) => siteLabel(row.site) },
+              { id: "site", title: "Host site", render: (row) => practiceSiteLabel(row.site) },
               { id: "status", title: "Stage", render: (row) => stage(row.stage) },
               {
                 id: "class",

@@ -45,14 +45,14 @@ export const GettingStarted: Story = {
             items={[
               { label: "Collection", value: "PageFrame + PageHeader + FilterBar + DirectoryTable" },
               { label: "Record", value: "RecordHeader + RecordFacts + RecordLayout" },
-              { label: "Editing", value: "Field + ActionFooter; ContextTray or StudioLayout when needed" },
+              { label: "Editing", value: "Field + ActionFooter; Drawer or StudioLayout when needed" },
               {
                 label: "Authoring",
                 value: "StudioLayout + ordered content navigation + learner preview; draft is not publication",
               },
               {
                 label: "Program operations",
-                value: "Program scope + FilterBar + DirectoryTable + ContextTray for offerings",
+                value: "Program scope + FilterBar + DirectoryTable + Drawer for offerings",
               },
               { label: "Operations", value: "ActionStateIndicator + SaveAction + AsyncOperationStatus" },
               { label: "Reporting", value: "ReportChart + exact values + supplied source and scope" },

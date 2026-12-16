@@ -14,6 +14,7 @@ import { EntityCard, RecordFacts, RecordHeader, type RecordFact } from "./record
 import { TabList, TabPanels } from "./tab-list";
 import { Avatar } from "./workspace-panel";
 import { RecordList, RecordRow } from "./record-list";
+import { MediaImage, type MediaFocalPoint } from "./media-image";
 
 /** A command the caller performs, or a destination. */
 export type ProfileCommand = { label: string } & (
@@ -28,7 +29,7 @@ export type ProfileOverview = {
   about: {
     title: string;
     text: ReactNode;
-    media?: { imageSrc: string; alt?: string; caption?: string; focalPoint?: { x: number; y: number } };
+    media?: { imageSrc: string; alt?: string; caption?: string; focalPoint?: MediaFocalPoint };
   };
   highlights?: { title: string; items: readonly string[] };
   list?: {
@@ -160,7 +161,6 @@ function Overview({ overview, onTabChange }: { overview: ProfileOverview; onTabC
     const tab = target.tabId;
     return tab === undefined ? { href: target.href } : { onViewAll: () => onTabChange(tab) };
   };
-  const focal = about.media?.focalPoint;
   const text = (
     <Typography as="div" variant="reading" className="max-w-prose wrap-break-word">
       {about.text}
@@ -173,11 +173,12 @@ function Overview({ overview, onTabChange }: { overview: ProfileOverview; onTabC
           <Grid columns={2} gap="relaxed">
             {text}
             <figure className="min-w-0">
-              <img
+              <MediaImage
                 src={about.media.imageSrc}
                 alt={about.media.alt ?? ""}
-                style={focal && { objectPosition: `${focal.x}% ${focal.y}%` }}
-                className="block aspect-video w-full border border-border bg-muted object-cover"
+                ratio="wide"
+                focalPoint={about.media.focalPoint}
+                className="w-full border border-border bg-muted"
               />
               {about.media.caption && (
                 <figcaption className="mt-[var(--space-compact)]">

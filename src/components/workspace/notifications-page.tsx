@@ -2,13 +2,15 @@ import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Stack } from "../ui/layout";
 import { NotificationFeed } from "./notification-feed";
 import { PageFrame, PageHeader } from "./page-frame";
-import { QueryState } from "./query-state";
+import { QueryState, type QueryViewState } from "./query-state";
+import { EmptyState } from "./empty-state";
 import { ContentTabs } from "./content-tabs";
 
 export type NotificationsPageProps = {
   feed: ComponentProps<typeof NotificationFeed>;
-  loading?: boolean;
-  error?: string;
+  state?: QueryViewState;
+  /** Caller-owned activation for content that has not been requested yet. */
+  actions?: ReactNode;
   onRetry?: () => void;
   pagination?: ReactNode;
   preferences?: ReactNode;
@@ -18,8 +20,8 @@ export type NotificationsPageProps = {
 /** Caller supplies the authorized notification window and permitted commands. */
 export function NotificationsPage({
   feed,
-  loading,
-  error,
+  state = { kind: "ready" },
+  actions,
   onRetry,
   pagination,
   preferences,
@@ -28,7 +30,12 @@ export function NotificationsPage({
   const titleId = useId();
   const [tab, setTab] = useState("activity");
   const activity = (
-    <QueryState loading={loading && "Loading notifications…"} error={error} onRetry={onRetry}>
+    <QueryState
+      state={state}
+      actions={actions}
+      onRetry={onRetry}
+      empty={<EmptyState title="No notifications" description="New updates will appear here." />}
+    >
       <NotificationFeed {...feed} />
       {pagination}
     </QueryState>

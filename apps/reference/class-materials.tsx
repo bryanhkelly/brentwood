@@ -30,6 +30,7 @@ export function InstitutionalCurriculum({ state, instructor = false }: { state: 
   const supplements = licensedMaterials(
     state.licensing,
     licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
+    pilotClass.id,
   );
   return (
     <Stack gap="relaxed">
@@ -60,6 +61,38 @@ export function InstitutionalCurriculum({ state, instructor = false }: { state: 
       {instructor && !base && !supplements.length && (
         <Notice>No curriculum version has been pinned to this Class.</Notice>
       )}
+    </Stack>
+  );
+}
+
+/**
+ * A Program Class's curriculum: its pinned version of its organization's course, and the licensed supplements
+ * pinned to this Class at its site.
+ */
+export function ProgramClassCurriculum({ state, classId }: { state: PilotState; classId: string }) {
+  const plan = state.programPlans.find((item) => item.id === classId);
+  const record = plan?.classRecord;
+  const course =
+    record?.courseId === "digital"
+      ? { title: "AI & Digital Skills", curriculum: state.curriculum }
+      : state.authoredCourses.find((item) => item.id === record?.courseId);
+  const base = course?.curriculum.versions.find((version) => version.id === record?.classCurriculumVersion);
+  const supplements = licensedMaterials(
+    state.licensing,
+    licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
+    classId,
+  );
+  return (
+    <Stack gap="relaxed">
+      {base && course && <PinnedCurriculum title={course.title + " curriculum"} version={base} />}
+      {supplements.map(({ license, listing, items }) => (
+        <PinnedCurriculum
+          key={license.id}
+          title={listing.title + " · Licensed supplement"}
+          version={{ id: listing.version, items }}
+        />
+      ))}
+      {!base && !supplements.length && <Notice>No curriculum version has been pinned to this Class.</Notice>}
     </Stack>
   );
 }

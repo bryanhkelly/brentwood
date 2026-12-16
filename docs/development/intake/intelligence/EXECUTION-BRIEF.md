@@ -1,10 +1,10 @@
 # Intelligence and reporting execution brief
 
-Priority: P1. Intended coordination role: Existing intelligence PR 41 owner; confirm actual ownership before starting. Main is the integration target. Read the registered specification and current repository evidence, including existing implementations, relevant PRs, CI, catalog, CAN OS parity and Becomuna integration requirements.
+Priority: P1. Intended coordination role: Intelligence workstream; confirm actual ownership before starting. Main is the integration target. Read the registered specification and current repository evidence, including existing implementations, relevant PRs, CI, catalog, CAN OS parity and Becomuna integration requirements.
 
 ## Scope and required outcome
 
-Reconcile PR 41 with shared card/layout/header/section foundations. KPIs, charts, comparisons, drilldowns, geo, evidence, reporting and role-specific metrics. Preserve analytics ownership, authoritative measures and outstanding funding limitations.
+Former PR 41 was reconciled onto main on 2026-12-07; reconcile the integrated intelligence experience with shared card/layout/header/section foundations. KPIs, charts, comparisons, drilldowns, geo, evidence, reporting and role-specific metrics. Preserve analytics ownership, authoritative measures and outstanding funding limitations.
 
 ## Delivery gates
 

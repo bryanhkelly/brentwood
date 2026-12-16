@@ -15,9 +15,19 @@ type EnrollmentCardItem = Omit<LearnerDashboardClass, "description"> & {
   organizationImageSrc?: string;
   dates?: string;
   participation?: string;
-  status?: { label: string; tone: StatusTone };
+  status?: { label: string; tone: StatusTone; category?: "active" | "completed" | "other" };
   relatedActions?: ReactNode;
 };
+
+/** The production adapter supplies a semantic category from authoritative learner
+ * placement state. Legacy reference labels remain compatible until migrated.
+ */
+export function learningStatusCategory(status: EnrollmentCardItem["status"]): "active" | "completed" | "other" {
+  if (status?.category) return status.category;
+  if (status?.label === "In progress") return "active";
+  if (status?.label === "Completed") return "completed";
+  return "other";
+}
 
 /** Shared enrolled-class presentation. The caller owns access, progress and next-activity destinations. */
 export function EnrolledClassCard({
@@ -33,7 +43,9 @@ export function EnrolledClassCard({
   openLabel?: string;
   headingLevel?: "h2" | "h3";
 }) {
-  const active = !!item.next && item.status?.label !== "Completed";
+  const category = learningStatusCategory(item.status);
+  const active =
+    !!item.next && category !== "completed" && (item.status?.category === undefined || category === "active");
   const destination = item.openAllowed
     ? presentation === "resume" && active
       ? (item.resumeHref ?? item.href)
@@ -45,6 +57,7 @@ export function EnrolledClassCard({
     ? item.instructorProfiles
     : (item.instructors ?? []).map((name) => ({ name, photoSrc: undefined, href: undefined }));
   const metadata = [item.delivery, item.scheduledDate ?? item.dates].filter(Boolean).join(" · ");
+  const progress = item.progress;
   return (
     <EntityCard
       orientation="horizontal"
@@ -68,7 +81,7 @@ export function EnrolledClassCard({
         ))
       }
       status={
-        item.status && item.status.label !== "In progress" ? (
+        item.status && category !== "active" ? (
           <StatusBadge tone={item.status.tone}>{item.status.label}</StatusBadge>
         ) : undefined
       }
@@ -117,18 +130,20 @@ export function EnrolledClassCard({
             {item.participation}
           </Typography>
         )}
-        {item.progress &&
-          (presentation === "history" ? (
-            <DashboardProgress label={item.title + " progress"} {...item.progress} showLabel={false} />
-          ) : Number.isInteger(item.progress.value) &&
-            Number.isInteger(item.progress.max) &&
-            item.progress.max > 0 &&
-            item.progress.value >= 0 &&
-            item.progress.value <= item.progress.max ? (
-            <Typography as="p" variant="caption" tone="muted">
-              {item.progress.description ?? item.progress.value + " of " + item.progress.max + " activities completed"}
-            </Typography>
-          ) : null)}
+        {presentation !== "history" &&
+        progress &&
+        Number.isInteger(progress.value) &&
+        Number.isInteger(progress.max) &&
+        progress.max > 0 &&
+        progress.value >= 0 &&
+        progress.value <= progress.max ? (
+          <Typography as="p" variant="caption" tone="muted">
+            {progress.description ?? progress.value + " of " + progress.max + " activities completed"}
+          </Typography>
+        ) : null}
+        {presentation === "history" && progress && (
+          <DashboardProgress label={item.title + " progress"} {...progress} showLabel={false} />
+        )}
       </Stack>
     </EntityCard>
   );

@@ -198,9 +198,9 @@ function DeferredRecovery() {
   return (
     <DeferredFeatureBoundary
       onRetry={reload}
-      fallback={(retry) => <QueryState error="Unable to load content." onRetry={retry} />}
+      fallback={(retry) => <QueryState state={{ kind: "error", message: "Unable to load content." }} onRetry={retry} />}
     >
-      <Suspense fallback={<QueryState loading="Loading" />}>
+      <Suspense fallback={<QueryState state={{ kind: "loading", message: "Loading" }} />}>
         <Feature />
       </Suspense>
     </DeferredFeatureBoundary>

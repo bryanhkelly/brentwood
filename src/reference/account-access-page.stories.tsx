@@ -95,11 +95,13 @@ export const LegacyAccessInteractive: Story = {
 };
 
 function AccountJourney() {
-  const [view, setView] = useState<"sign-in" | "registration" | "verification" | "home">("sign-in");
+  const [view, setView] = useState<"sign-in" | "registration" | "verification" | "invitation" | "home">("sign-in");
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [adultConfirmed, setAdultConfirmed] = useState(false);
+  const [invitationCode, setInvitationCode] = useState("");
+  const [accessCode, setAccessCode] = useState("");
   const [available, setAvailable] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [emailError, setEmailError] = useState<string>();
@@ -112,6 +114,8 @@ function AccountJourney() {
     setFirstName("");
     setLastName("");
     setAdultConfirmed(false);
+    setInvitationCode("");
+    setAccessCode("");
   }
   if (view === "home") {
     return (
@@ -124,12 +128,21 @@ function AccountJourney() {
   return (
     <AccountAccessPage
       title={
-        view === "registration" ? "Create a personal account" : view === "verification" ? "Confirm access" : "Sign in"
+        view === "registration"
+          ? "Create a personal account"
+          : view === "verification"
+            ? "Confirm access"
+            : view === "invitation"
+              ? "Accept invitation"
+              : "Sign in"
       }
       subtitle="Synthetic account journey. No messages are sent and no actual identity is created."
       method={view === "sign-in" ? "access-link" : view}
       email={email}
       emailError={emailError}
+      invitation={{ code: invitationCode, onCodeChange: setInvitationCode }}
+      credential={accessCode}
+      onCredentialChange={setAccessCode}
       onEmailChange={(value) => {
         setEmail(value);
         setEmailError(undefined);
@@ -145,6 +158,18 @@ function AccountJourney() {
       }}
       verificationAvailable={available}
       onSubmit={() => {
+        if (view === "invitation") {
+          if (
+            email === "invited@example.test" &&
+            invitationCode === "fictional-invitation" &&
+            accessCode.length >= 12
+          ) {
+            setView("home");
+          } else {
+            setFeedback("The fictional invitation or access code is invalid.");
+          }
+          return;
+        }
         if (view === "verification") {
           if (available) setView("home");
           return;
@@ -167,6 +192,9 @@ function AccountJourney() {
           <>
             <Button variant="outline" onClick={() => setView("registration")}>
               Create a personal account
+            </Button>
+            <Button variant="outline" onClick={() => setView("invitation")}>
+              Accept invitation
             </Button>
             <Button
               variant="ghost"
@@ -215,5 +243,12 @@ export const RegistrationAndVerification: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Sign out" }));
     await expect(canvas.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Email address" })).toHaveValue("");
+    await userEvent.click(canvas.getByRole("button", { name: /^Accept invitation$/ }));
+    await expect(canvas.getByRole("button", { name: "Accept access invitation" })).toBeDisabled();
+    await userEvent.type(canvas.getByLabelText("Email address"), "invited@example.test");
+    await userEvent.type(canvas.getByLabelText(/Invitation code/), "fictional-invitation");
+    await userEvent.type(canvas.getByLabelText("Access code"), "fictional-access-code");
+    await userEvent.click(canvas.getByRole("button", { name: "Accept access invitation" }));
+    await expect(canvas.getByRole("heading", { name: "Reference workspace" })).toBeVisible();
   },
 };

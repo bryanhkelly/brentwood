@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { examplePortrait } from "./fixtures/example-record-images";
+import { exampleCommunityHealthCover, examplePortrait } from "./fixtures/example-record-images";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
@@ -128,11 +128,18 @@ function LearnerHome() {
         upcoming={[
           {
             id: "1",
-            time: "Dec 7",
+            date: "2026-12-07",
+            timeLabel: "Dec 7",
             title: "Creative problem solving",
             description: "10:00 AM · Facilitated session",
           },
-          { id: "2", time: "Dec 9", title: "Reflection activity", description: "Digital information skills" },
+          {
+            id: "2",
+            date: "2026-12-09",
+            timeLabel: "Dec 9",
+            title: "Reflection activity",
+            description: "Digital information skills",
+          },
         ]}
         onOpen={setOpened}
         announcement={
@@ -240,6 +247,7 @@ export const DirectResume: Story = {
       classes={[]}
       resume={{
         id: "health",
+        coverImageSrc: exampleCommunityHealthCover,
         title: "Community Health Education",
         description: "Community health learning",
         organization: "Community University",
@@ -262,5 +270,9 @@ export const DirectResume: Story = {
     await expect(hero.getByText("2 activities remaining")).toBeVisible();
     await expect(hero.getByRole("link", { name: "Riley James" })).toHaveAttribute("href", "#faculty");
     await expect(hero.getByText("RJ", { exact: true })).toBeVisible();
+    await expect(canvasElement.querySelector("[data-activity-hero-cover]")).toHaveAttribute(
+      "src",
+      exampleCommunityHealthCover,
+    );
   },
 };

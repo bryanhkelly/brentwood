@@ -1,3 +1,4 @@
+import { attendanceCells } from "./class-instruction-state";
 import { useState } from "react";
 import {
   Button,
@@ -84,10 +85,11 @@ export function FacilitatorHome({ state, go }: { state: PilotState; go: (path: s
       ]}
       schedule={roomAssignments.map((x) => ({
         id: x.id,
-        time: "Dec 7 · " + x.start + "–" + x.end,
+        date: x.date,
+        timeLabel: "Dec 7 · " + x.start + "–" + x.end,
         title: x.label,
         description: roomName(state, x),
-        href: "#" + liveRoomPath(x.id),
+        recordHref: "#" + liveRoomPath(x.id),
       }))}
       tasks={
         <Panel title="Room tasks">
@@ -531,7 +533,7 @@ function RoomWorkspace({
                           {x.sessionId && (
                             <Typography as="p" variant="caption">
                               Instructional attendance:{" "}
-                              {state.attendance[person.id + ":" + x.sessionId] || "Not recorded"}
+                              {attendanceCells(state)[person.id + ":" + x.sessionId] || "Not recorded"}
                             </Typography>
                           )}
                         </Stack>

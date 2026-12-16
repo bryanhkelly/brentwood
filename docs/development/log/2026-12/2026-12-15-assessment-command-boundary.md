@@ -1,0 +1,3 @@
+# Fixed assessment command boundary — 2026-12-15
+
+Register all sixteen fixed-assessment lifecycle actions in the existing reference command registry. Verify operation identifiers and paths against the pinned Becomuna OpenAPI; all are partial due to reference-local identifiers and payload mapping. Grade release corresponds to releaseGradeRevision, not a new assessment API. Keep the existing pure reducers and UI validation/draft persistence. Only applied commands change the assessment snapshot or clear a draft. Repeated or stale transitions are rejected rather than reported as successful. Add a lifecycle regression test. Local full-suite execution unavailable; exact-revision CI and independent review required. Daily attendance is not included in this slice.

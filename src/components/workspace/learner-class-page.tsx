@@ -10,17 +10,24 @@ import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DashboardProgress } from "./dashboard-widgets";
 import { LearningActivityList, type LearningActivityItem } from "./education-records";
 import { InstructionalMedia } from "./instructional-media";
+import { InstructionalKnowledgeCheck } from "./instructional-knowledge-check";
 import { EmbeddedExperience, ExternalSessionCard } from "./external-integration";
 import { Notice } from "./notice";
 import { Avatar, Panel } from "./workspace-panel";
 import { Button } from "../ui/button";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { RailLayout } from "./rail-layout";
 
 type MediaProps = Omit<ComponentProps<typeof InstructionalMedia>, "presentation" | "controls" | "showTitle">;
 
 export type LearnerClassDelivery =
-  | { kind: "recorded"; media: MediaProps }
+  | {
+      kind: "recorded";
+      media: MediaProps;
+      /** Optional canonical checkpoints sharing this recording's native player and timeline. */
+      knowledgeCheck?: Omit<ComponentProps<typeof InstructionalKnowledgeCheck>, "media">;
+    }
   | { kind: "synchronized"; media: MediaProps; detail: string; actions?: ReactNode }
   | {
       kind: "live";
@@ -88,7 +95,14 @@ export type LearnerClassPageProps = {
 function Delivery({ delivery }: { delivery: LearnerClassDelivery }) {
   switch (delivery.kind) {
     case "recorded":
-      return <InstructionalMedia {...delivery.media} presentation="learning" showTitle={false} />;
+      return delivery.knowledgeCheck ? (
+        <InstructionalKnowledgeCheck
+          media={{ ...delivery.media, presentation: "learning", showTitle: false }}
+          {...delivery.knowledgeCheck}
+        />
+      ) : (
+        <InstructionalMedia {...delivery.media} presentation="learning" showTitle={false} />
+      );
     case "synchronized":
       return (
         <Stack>
@@ -158,6 +172,11 @@ export function LearnerClassPage({
   const toolsVisible = live || (videoFocus ? !chaptersHidden : focused ? outlineOpen : !toolsHidden);
   const playerContext = JSON.stringify([selectedActivityId, videoFocus, live, readyRecording]);
   const [player, setPlayer] = useState({ context: playerContext, above: false, dismissed: false });
+  /**
+   * The unpinned player's height (video with its chapters and transcript). While pinned, the anchor keeps it, so
+   * the page does not shorten, clamp the scroll position and unpin the player again.
+   */
+  const [footprint, setFootprint] = useState(0);
   if (player.context !== playerContext) {
     setPlayer({ context: playerContext, above: false, dismissed: false });
   }
@@ -169,6 +188,11 @@ export function LearnerClassPage({
     function update() {
       frame = 0;
       if (!anchor) return;
+      const container = mediaContainer.current;
+      if (container && container.dataset.miniPlayer !== "true") {
+        const height = container.getBoundingClientRect().height;
+        setFootprint((previous) => (Math.abs(previous - height) < 1 ? previous : height));
+      }
       const rect = anchor.getBoundingClientRect();
       if (rect.height <= 0) return;
       const top = header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0;
@@ -188,6 +212,7 @@ export function LearnerClassPage({
     }
     const observer = new ResizeObserver(schedule);
     observer.observe(anchor);
+    if (mediaContainer.current) observer.observe(mediaContainer.current);
     if (header) observer.observe(header);
     window.addEventListener("scroll", schedule, { capture: true, passive: true });
     window.addEventListener("resize", schedule);
@@ -322,6 +347,7 @@ export function LearnerClassPage({
           ref={mediaAnchor}
           data-recording-anchor=""
           className={readyRecording && !live ? "aspect-video" : undefined}
+          style={pinned && footprint ? { minHeight: footprint } : undefined}
         >
           <div
             ref={mediaContainer}
@@ -428,12 +454,18 @@ export function LearnerClassPage({
       ) : (
         <PageHeader titleId={titleId} title="Class" />
       )}
-      {state.kind === "loading" ? (
-        <QueryState loading="Loading class…" />
-      ) : state.kind === "error" ? (
-        <QueryState error={state.message} onRetry={onRetry} />
+      {state.kind === "loading" || state.kind === "error" ? (
+        <QueryState
+          {...pageQueryProps(
+            state.kind === "loading",
+            state.kind === "error" && state.message,
+            "Loading class…",
+            "record",
+            onRetry,
+          )}
+        />
       ) : state.kind === "restricted" ? (
-        <Notice tone="attention">{state.message}</Notice>
+        <QueryState state={{ kind: "restricted", message: state.message }} />
       ) : (
         <Stack gap="relaxed" className="mt-[var(--space-section)]">
           <RailLayout

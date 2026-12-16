@@ -1,3 +1,4 @@
+import { attendanceCells } from "./class-instruction-state.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { initialState, restoreState } from "./state.ts";
@@ -31,7 +32,7 @@ test("physical room presence and multi-class plans are independent of instructio
   assert.equal(canCloseRoom(p, a), false);
   assert.equal(closeRoom(p, a, at), p);
   assert.equal(recordPresence(p, a, "not-assigned", "here", at), p);
-  assert.equal(s.attendance["alex:m3"], undefined);
+  assert.equal(attendanceCells(s)["alex:m3"], undefined);
   assert.equal(recordPresence(p, a, "alex", "departed", at), p);
   assert.equal(recordPresence(p, a, "alex", "absent", at), p);
   p = releaseLearner(p, a, "alex", approvedPickup("alex")!, true, at);
@@ -64,7 +65,7 @@ test("room assistance, verified release, handoff and transfer preserve instructi
   assert.equal(activeRoomFor(after, "taylor")?.id, b.id);
   assert.equal(after.roomSupervision[a.id]?.presence.taylor?.status, "departed");
   assert.equal(after.roomSupervision[b.id]?.assistance[0]?.status, "acknowledged");
-  assert.deepEqual(after.attendance, before.attendance);
+  assert.deepEqual(after.classInstruction, before.classInstruction);
   assert.equal(classRoomDistribution(s, "digital").length, 2);
   assert.deepEqual(restoreState(JSON.stringify(after)).roomSupervision, after.roomSupervision);
 });

@@ -12,7 +12,7 @@ Not accepted: whole-system release lock, stable API claim, exhaustive visual sig
 
 ### Capture policy
 
-Verified matrix: 92 distinct states at 320/390/768/1280/1440 (460 screenshots). Non-reporting capture cases stay frozen except to fix a capture that does not show the settled UI. Analytics capture cases remain owned by the intelligence workstream. Screenshots are evidence for review, not approval. Operational reporting capture waits for a rendered chart, not the lazy-loading placeholder.
+Historical baseline matrix: 92 distinct states at 320/390/768/1280/1440 (460 screenshots). Subsequent candidate capture counts, remaining review and budget limitations are recorded in OPEN-GAPS.md; do not treat the historical count as current clearance. Non-reporting capture cases stay frozen except to fix a capture that does not show the settled UI. Analytics capture cases remain owned by the intelligence workstream. Screenshots are evidence for review, not approval. Operational reporting capture waits for a rendered chart, not the lazy-loading placeholder.
 
 ### Public API policy
 

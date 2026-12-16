@@ -53,8 +53,13 @@ function Example({
           setSort(next);
           setPage(0);
         }}
-        loading={loading && "Loading directory..."}
-        error={failed ? error : undefined}
+        state={
+          loading
+            ? { kind: "loading", message: "Loading directory...", skeleton: "table" }
+            : failed
+              ? { kind: "error", message: error }
+              : { kind: "ready" }
+        }
         onRetry={() => setFailed(false)}
         columns={[
           { id: "name", title: "Teacher", sortable: true, render: (row) => row.name },

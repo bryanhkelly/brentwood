@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
-import { CardCollection, EntityCard, RecordFacts } from "./record-layout";
+import { RecordFacts } from "./record-layout";
 
 export type NotFoundPageProps = {
   title?: string;
@@ -45,53 +45,6 @@ export function PersonalActivityPage({ offering, items, completionConfirmed, onR
           <Button onClick={onReturn}>Return to my classes</Button>
         </Stack>
       </Surface>
-    </PageFrame>
-  );
-}
-
-type DiscoveryOffering = {
-  offering: string;
-  description: string;
-  registrationOpen: boolean;
-  registrationLabel?: string;
-  onOpen: () => void;
-  onRegister: () => void;
-};
-
-export type DiscoveryPageProps = DiscoveryOffering & {
-  additionalOfferings?: readonly (DiscoveryOffering & { id: string })[];
-};
-
-export function DiscoveryPage({ additionalOfferings = [], ...primary }: DiscoveryPageProps) {
-  return (
-    <PageFrame>
-      <PageHeader presentation="collection" title="Discover" subtitle="Explore available learning opportunities." />
-      <CardCollection arrangement="list" label="Learning offerings">
-        {[{ ...primary, id: "primary" }, ...additionalOfferings].map((item) => (
-          <EntityCard
-            key={item.id}
-            title={item.offering}
-            headingLevel="h2"
-            facts={[
-              { label: "Format", value: item.description },
-              {
-                label: "Registration",
-                value: item.registrationLabel ?? (item.registrationOpen ? "Open" : "Closed"),
-              },
-            ]}
-            actions={
-              <>
-                <Button variant="outline" onClick={item.onOpen}>
-                  View offering
-                </Button>
-                <Button disabled={!item.registrationOpen} onClick={item.onRegister}>
-                  Register
-                </Button>
-              </>
-            }
-          />
-        ))}
-      </CardCollection>
     </PageFrame>
   );
 }

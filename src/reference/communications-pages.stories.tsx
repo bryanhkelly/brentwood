@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   Button,
   CommunicationsPage,
@@ -59,8 +59,8 @@ const inbox = [
   },
   {
     id: "e",
-    title: "Sam Rivera",
-    context: "Teaching team",
+    title: "Teaching team",
+    context: "Sam Rivera, Priya Shah, and Jordan Williams",
     subject: "December class materials",
     preview: "The materials are available in class.",
     time: "Dec 1",
@@ -92,10 +92,30 @@ const inbox = [
 ];
 const initial: Record<string, ConversationMessage[]> = {
   a: [
+    ...Array.from({ length: 24 }, (_, index): ConversationMessage => ({
+      id: "history-" + index,
+      author: index % 2 ? "Alex Morgan" : "Jordan Williams",
+      body:
+        index === 10
+          ? " multilingual message: 请检查原始资料。 الرجاء مراجعة المصدر الأصلي قبل الجلسة القادمة."
+          : "Project note " + (index + 1) + ": compare the claim with primary evidence and record the source.",
+      own: index % 2 === 1,
+      dateLabel: index < 12 ? "December 4" : "December 5",
+      timeLabel: (index < 12 ? "Dec 4" : "Dec 5") + " · 9:00 AM",
+    })),
     {
       id: "1",
       author: "Jordan Williams",
       body: "Hi Alex, the project feedback is ready. Please review the notes before our next session.",
+      content: [
+        {
+          id: "feedback-1",
+          kind: "paragraph",
+          text: "Hi Alex, the project feedback is ready. Please review the notes before our next session.",
+          marks: [{ start: 47, end: 63, quote: "review the notes", kind: "strong" }],
+        },
+      ],
+      dateLabel: "December 6",
       timeLabel: "Dec 6 · 9:15 AM",
     },
     {
@@ -104,10 +124,47 @@ const initial: Record<string, ConversationMessage[]> = {
       body: "Thank you! I will update my sources before Tuesday.",
       timeLabel: "Dec 6 · 9:32 AM",
       own: true,
+      attachments: [
+        {
+          id: "source-comparison",
+          name: "source-comparison-notes.pdf",
+          size: 184_320,
+          mimeType: "application/pdf",
+          state: { kind: "complete" },
+        },
+      ],
     },
   ],
   b: [{ id: "3", author: "Taylor Brooks", body: "Your documents have been received.", timeLabel: "Dec 5 · 2:10 PM" }],
   c: [{ id: "4", author: "Morgan Lee", body: "See you at the workshop.", timeLabel: "Dec 3 · 3:00 PM" }],
+  e: [
+    {
+      id: "team-1",
+      author: "Sam Rivera",
+      body: "The December materials are ready for our planning review.",
+      dateLabel: "December 1",
+      timeLabel: "Dec 1 · 10:00 AM",
+    },
+    {
+      id: "team-2",
+      author: "Priya Shah",
+      body: "I added the accessible worksheet and the facilitator notes.",
+      timeLabel: "Dec 1 · 10:12 AM",
+    },
+    {
+      id: "team-3",
+      author: "Alex Morgan",
+      body: "Thanks. I will check the examples against this week's lesson.",
+      timeLabel: "Dec 1 · 10:18 AM",
+      own: true,
+    },
+    {
+      id: "team-4",
+      author: "Jordan Williams",
+      body: "The materials are available in class. Please add any final comments before Friday.",
+      timeLabel: "Dec 1 · 10:24 AM",
+    },
+  ],
 };
 function Inbox({ detailFirst = false, composeFirst = false }: { detailFirst?: boolean; composeFirst?: boolean }) {
   const [selected, setSelected] = useState(detailFirst ? "a" : "");
@@ -243,6 +300,24 @@ export const RetryInteraction: Story = {
     await expect(canvas.getByRole("textbox", { name: /^Message\b/ })).toHaveValue("Thanks for the feedback.");
     await userEvent.click(canvas.getByRole("button", { name: "Retry send" }));
     await expect(canvas.getByText("Thanks for the feedback.")).toBeVisible();
+  },
+};
+export const ScrollAndDraftPreservation: Story = {
+  render: () => <Inbox detailFirst />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const history = canvas.getByRole("region", { name: "Conversation content" });
+    history.scrollTop = history.scrollHeight;
+    const position = history.scrollTop;
+    await expect(position).toBeGreaterThan(0);
+    const draft = "Keep this draft while I check another conversation.";
+    await userEvent.type(canvas.getByRole("textbox", { name: /^Message\b/ }), draft);
+    const queue = canvas.getByRole("region", { name: "Records in queue" });
+    await userEvent.click(within(queue).getByRole("button", { name: /Taylor Brooks/ }));
+    await expect(canvas.getByRole("textbox", { name: /^Message\b/ })).toHaveValue("");
+    await userEvent.click(within(queue).getByRole("button", { name: /^Jordan Williams/ }));
+    await expect(canvas.getByRole("textbox", { name: /^Message\b/ })).toHaveValue(draft);
+    await waitFor(() => expect(canvas.getByRole("region", { name: "Conversation content" }).scrollTop).toBe(position));
   },
 };
 

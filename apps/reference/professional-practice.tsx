@@ -262,6 +262,7 @@ export function ProfessionalPractice({
           caption="Published virtual services and fee terms"
           rows={rows}
           rowKey={(row) => row.id}
+          rowLabel={(row) => row.title}
           columns={[
             {
               id: "title",
@@ -283,7 +284,9 @@ export function ProfessionalPractice({
               id: "status",
               title: "Availability",
               render: (row) => (
-                <StatusBadge tone={row.status === "published" ? "success" : "neutral"}>{row.status}</StatusBadge>
+                <StatusBadge tone={row.status === "published" ? "success" : "neutral"}>
+                  {row.status === "published" ? "Published" : "Withdrawn"}
+                </StatusBadge>
               ),
             },
             {
@@ -379,6 +382,11 @@ export function ProfessionalPractice({
             caption="Independent engagements by client and service"
             rows={engagements}
             rowKey={(row) => row.id}
+            rowLabel={(row) =>
+              clientName(row.clientId) +
+              ", " +
+              (data.services.find((item) => item.id === row.serviceId)?.title ?? row.serviceId)
+            }
             columns={[
               { id: "client", title: "Client", render: (row) => clientName(row.clientId) },
               {

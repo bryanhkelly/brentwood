@@ -84,6 +84,7 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   studentCare: form,
   roomHelp: form,
   guardianGroups: form,
+  guardianFieldTrips: form,
   surveys: collection,
   surveyResponse: ["questionnaire", "single"],
   settings: form,
@@ -164,6 +165,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   practiceQueue: collection,
   teacherAssignments: collection,
   staffClass: ["instructional", "two-column"],
+  programClassTeaching: ["instructional", "two-column"],
+  staffTeaching: dashboard,
   teacher: profile,
   class: ["instructional", "two-column"],
 };

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { ActivityIcon, activityText, type ActivityColor, type ActivityType } from "../ui/activity";
+import { ActivityIcon, type ActivityColor, type ActivityType } from "../ui/activity";
 import { Button, type ButtonProps } from "../ui/button";
 import { Link } from "../ui/link";
 import { Popover } from "../ui/popover";
@@ -76,6 +76,79 @@ export function CalendarEventPreview({
   );
 }
 
+/** One chronological activity row architecture for full agendas and compact dashboard previews. */
+export function AgendaList({
+  entries,
+  onEntryOpen,
+  preview,
+  days,
+  showDate = false,
+  headingLevel = "h3",
+  empty,
+  emptyMessage,
+  className,
+}: {
+  entries: readonly ScheduleEntry[];
+  onEntryOpen?: (entry: ScheduleEntry) => void;
+  preview?: (entry: ScheduleEntry) => ReactNode;
+  /** Localized date labels used when showDate is enabled. */
+  days?: readonly ScheduleDay[];
+  showDate?: boolean;
+  headingLevel?: "h3" | "h4";
+  empty?: ReactNode;
+  emptyMessage?: string;
+  className?: string;
+}) {
+  const { strings } = useBrentwood();
+  if (!entries.length) {
+    return (
+      empty ?? (
+        <Typography as="p" role="status" variant="caption" tone="muted">
+          {emptyMessage ?? strings.schedule.nothingScheduled}
+        </Typography>
+      )
+    );
+  }
+  return (
+    <div className={className}>
+      <RecordList ordered presentation="plain">
+        {entries.map((entry) => {
+          const dateLabel = showDate ? (days?.find((day) => day.date === entry.date)?.label ?? entry.date) : undefined;
+          const context = [dateLabel, entry.activity && strings.activity[entry.activity], entry.sourceLabel]
+            .filter(Boolean)
+            .join(" · ");
+          return (
+            <RecordRow
+              key={entry.id}
+              title={entry.title}
+              href={entry.recordHref}
+              headingLevel={headingLevel}
+              lead={<time>{entry.timeLabel}</time>}
+              leading={entry.activity && <ActivityIcon type={entry.activity} size="emphasis" />}
+              context={context || undefined}
+              detail={entry.description}
+              status={entry.status}
+              actions={
+                onEntryOpen && (
+                  <CalendarEventPreview
+                    entry={entry}
+                    preview={preview}
+                    onOpen={onEntryOpen}
+                    variant="outline"
+                    aria-label={strings.schedule.viewDetailsFor(entry.title)}
+                  >
+                    {strings.schedule.viewDetails}
+                  </CalendarEventPreview>
+                )
+              }
+            />
+          );
+        })}
+      </RecordList>
+    </div>
+  );
+}
+
 /** A date selector and chronological agenda, not a recurrence or booking engine. */
 export function WeeklyAgenda({
   days,
@@ -103,6 +176,7 @@ export function WeeklyAgenda({
   const visible = entries.filter((entry) =>
     range ? days.some((day) => day.date === entry.date) : entry.date === selectedDate,
   );
+  const empty = <EmptyState title={strings.schedule.noEvents} description={strings.schedule.noEventsHint} />;
   return (
     <Stack gap="relaxed">
       {!range && (
@@ -138,45 +212,34 @@ export function WeeklyAgenda({
             {range ? label : (selected?.label ?? strings.schedule.selectedDate)}
           </Typography>
           {visible.length ? (
-            <RecordList>
-              {visible.map((entry) => (
-                <RecordRow
-                  key={entry.id}
-                  title={entry.title}
-                  href={entry.recordHref}
-                  headingLevel="h3"
-                  leading={entry.activity && <ActivityIcon type={entry.activity} size="emphasis" />}
-                  context={[
-                    range && (days.find((day) => day.date === entry.date)?.label ?? entry.date),
-                    activityText(strings.activity, entry.activity, entry.timeLabel),
-                    entry.sourceLabel,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  detail={entry.description}
-                  status={entry.status}
-                  actions={
-                    <CalendarEventPreview
-                      entry={entry}
-                      preview={preview}
-                      onOpen={onEntryOpen}
-                      variant="outline"
-                      aria-label={strings.schedule.viewDetailsFor(entry.title)}
-                    >
-                      {strings.schedule.viewDetails}
-                    </CalendarEventPreview>
-                  }
-                />
-              ))}
-            </RecordList>
+            range ? (
+              <Stack gap="relaxed">
+                {days
+                  .filter((day) => visible.some((entry) => entry.date === day.date))
+                  .map((day) => (
+                    <section key={day.date} aria-label={day.label}>
+                      <Stack gap="compact">
+                        <Typography as="h3" variant="subheading">
+                          {day.label}
+                        </Typography>
+                        <AgendaList
+                          entries={visible.filter((entry) => entry.date === day.date)}
+                          onEntryOpen={onEntryOpen}
+                          preview={preview}
+                          headingLevel="h4"
+                        />
+                      </Stack>
+                    </section>
+                  ))}
+              </Stack>
+            ) : (
+              <AgendaList entries={visible} onEntryOpen={onEntryOpen} preview={preview} />
+            )
           ) : (
-            <EmptyState title={strings.schedule.noEvents} description={strings.schedule.noEventsHint} />
+            empty
           )}
         </Stack>
       </section>
     </Stack>
   );
 }
-
-/** @deprecated Use WeeklyAgenda. Same canonical implementation; retained for V1 migration. */
-export const ScheduleWeek = WeeklyAgenda;

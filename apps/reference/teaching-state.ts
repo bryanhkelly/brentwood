@@ -1,8 +1,9 @@
 import { academicAssessments, academicReady, validAcademicScore } from "./academic-state.ts";
 import { assessmentTitle } from "./assessment-state.ts";
 import { assignmentSubmission } from "./assignment-state.ts";
-import { demoOfferings } from "./ecosystem-state.ts";
-import { practiceSiteName } from "./educator-state.ts";
+import { demoOfferings, publicLearningPath } from "./ecosystem-state.ts";
+import { programRegistrationCount, referenceOfferings } from "./reference-offerings.ts";
+
 import {
   educatorClassPath,
   messageThreadPath,
@@ -12,7 +13,9 @@ import {
   teacherAssignmentPath,
 } from "./routes.ts";
 import { conversationRecords } from "./workspace-record-index.ts";
-import { enrolledPeople, pilotSessionCoverage, siteProjection, type PilotState } from "./state.ts";
+import { visibleConversations } from "./class-instruction-state.ts";
+import { unreadPosts } from "./message-state.ts";
+import { enrolledPeople, pilotSessionCoverage, siteLabel, siteProjection, type PilotState } from "./state.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 
 export type TeachingRole = "teaching" | "practice";
@@ -30,7 +33,7 @@ export function teachingPortfolio(state: PilotState, role: TeachingRole): Teachi
     return state.practice.offerings.map((item) => ({
       id: item.id,
       title: item.title,
-      description: practiceSiteName(item.site, siteProjection(state).site) + " · Curriculum version " + item.version,
+      description: siteLabel(state, item.site) + " · Curriculum version " + item.version,
       path: item.status === "published" ? educatorClassPath(item.id, "delivery") : routes.offerings.path,
       learners: Number(item.registered),
       status: item.status,
@@ -54,6 +57,18 @@ export function teachingPortfolio(state: PilotState, role: TeachingRole): Teachi
       learners: Number(Object.hasOwn(state.ecosystem, secondary.id)),
       status: state.academicRecord.released ? "Results released" : "Assigned",
     },
+    ...referenceOfferings(state)
+      .filter((offering) => offering.id.startsWith("program-"))
+      .map((offering) => ({
+        id: offering.id,
+        title: offering.title,
+        description:
+          offering.site + " · " + offering.delivery + " · Curriculum version " + String(offering.curriculumVersion),
+        path: publicLearningPath(offering.id),
+        learners: programRegistrationCount(state, offering.id),
+        status:
+          offering.registrationOpen === false ? "Published · registration closed" : "Published · registration open",
+      })),
   ];
 }
 
@@ -174,17 +189,17 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
       path: routes.conferences.path,
     });
   }
-  for (const thread of state.messageWorkspace.threads) {
-    const unread = thread.posts
-      .slice(thread.read.instructor)
-      .filter((post) => post.sender === "learner" && !post.hiddenReason).length;
+  // Unread learner messages in the Classes this workspace leads.
+  for (const { thread, actor } of visibleConversations(state, role)) {
+    if (actor.role !== "instructor") continue;
+    const unread = unreadPosts(thread, actor);
     if (!unread) continue;
     work.push({
       id: thread.id,
       title: thread.subject,
       detail: unread + " unread learner messages",
       category: "Communication",
-      classId: pilotClass.id,
+      classId: thread.classId,
       path: messageThreadPath(thread.id),
     });
   }

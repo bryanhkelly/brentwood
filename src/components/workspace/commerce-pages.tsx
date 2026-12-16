@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Grid, Stack } from "../ui/layout";
@@ -27,6 +27,8 @@ export type InstitutionalPurchasingPageProps = {
   onSubmitPayment: () => void;
   onRefreshPayment: () => void;
   onRefreshAccess: () => void;
+  /** Caller-owned order record and related navigation, shown within the page after the purchase panels. */
+  details?: ReactNode;
 };
 
 export function InstitutionalPurchasingPage({
@@ -45,6 +47,7 @@ export function InstitutionalPurchasingPage({
   onSubmitPayment,
   onRefreshPayment,
   onRefreshAccess,
+  details,
 }: InstitutionalPurchasingPageProps) {
   const [confirm, setConfirm] = useState(false);
   const locked = state === "pending" || state === "settled" || state === "fulfilled";
@@ -137,6 +140,7 @@ export function InstitutionalPurchasingPage({
             </Stack>
           </Panel>
         </Grid>
+        {details}
       </Stack>
       <ActionDialog
         open={confirm}

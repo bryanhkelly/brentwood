@@ -29,16 +29,16 @@ import {
   money,
   offerAgreement,
   pinnedAgreement,
-  practiceSites,
-  practiceSiteName,
   settlePayment,
   type AgreementModel,
   type PracticeSite,
+  affiliationAt,
+  practiceSitesIn,
 } from "./educator-state";
 import { educatorClassPath, routes } from "./routes";
 import { licensingTotals } from "./licensing-state";
 import { professionalTotals } from "./professional-state";
-import { siteProjection, type PilotState } from "./state";
+import { siteLabel, type PilotState } from "./state";
 
 export function EducatorCommerce({
   kind,
@@ -56,14 +56,14 @@ export function EducatorCommerce({
   const [amount, setAmount] = useState("30");
   const [confirm, setConfirm] = useState<{ kind: "accept" | "settle"; id: string } | null>(null);
   const practice = state.practice;
-  const siteLabel = (id: PracticeSite) => practiceSiteName(id, siteProjection(state).site);
+  const practiceSiteLabel = (id: PracticeSite) => siteLabel(state, id);
   const operator = kind === "siteAgreements";
   const earnings = kind === "educatorEarnings";
   const agreement = activeAgreement(practice, site);
   const pending = practice.agreements.some((item) => item.site === site && item.status === "offered");
   const value = model === "community" ? 0 : Number(amount);
   const canOffer =
-    practice.affiliations[site] === "active" &&
+    affiliationAt(practice, site) === "active" &&
     !pending &&
     (model === "community" ||
       (!!amount.trim() &&
@@ -115,13 +115,10 @@ export function EducatorCommerce({
         </Notice>
         {operator && (
           <Field label="Host site">
-            <Select
-              value={site}
-              onChange={(event) => setSite(event.target.value === "east-bay" ? "east-bay" : "center")}
-            >
-              {practiceSites.map((id) => (
+            <Select value={site} onChange={(event) => setSite(event.target.value)}>
+              {practiceSitesIn(state.institutions).map((id) => (
                 <option key={id} value={id}>
-                  {siteLabel(id)}
+                  {practiceSiteLabel(id)}
                 </option>
               ))}
             </Select>
@@ -130,14 +127,14 @@ export function EducatorCommerce({
         {!earnings && (
           <>
             <Grid columns={2}>
-              {(operator ? [site] : practiceSites).map((id) => {
+              {(operator ? [site] : practiceSitesIn(state.institutions)).map((id) => {
                 const current = activeAgreement(practice, id);
                 return (
-                  <Panel key={id} title={siteLabel(id)} description="Current accepted terms">
+                  <Panel key={id} title={practiceSiteLabel(id)} description="Current accepted terms">
                     <Stack>
                       <RecordFacts
                         items={[
-                          { label: "Faculty relationship", value: practice.affiliations[id] },
+                          { label: "Faculty relationship", value: affiliationAt(practice, id) },
                           {
                             label: "Commercial model",
                             value: current ? agreementLabel(current.model) : "No agreement",
@@ -158,7 +155,7 @@ export function EducatorCommerce({
               rowKey={(row) => row.id}
               columns={[
                 { id: "id", title: "Agreement", render: (row) => row.id },
-                { id: "site", title: "Host site", render: (row) => siteLabel(row.site) },
+                { id: "site", title: "Host site", render: (row) => practiceSiteLabel(row.site) },
                 { id: "model", title: "Model", render: (row) => agreementLabel(row.model) },
                 { id: "terms", title: "Terms", render: (row) => agreementTerms(row) },
                 {
@@ -222,7 +219,7 @@ export function EducatorCommerce({
                       </Field>
                     )}
                   </Grid>
-                  {practice.affiliations[site] !== "active" && (
+                  {affiliationAt(practice, site) !== "active" && (
                     <Notice>Activate the faculty affiliation before proposing terms.</Notice>
                   )}
                   {pending && <Notice>An offered agreement is awaiting educator acceptance.</Notice>}
@@ -402,7 +399,7 @@ export function EducatorCommerce({
         title={confirm?.kind === "settle" ? "Confirm simulated settlement" : "Accept faculty agreement"}
         description={
           pendingAgreement
-            ? siteLabel(pendingAgreement.site) +
+            ? practiceSiteLabel(pendingAgreement.site) +
               " · " +
               agreementTerms(pendingAgreement) +
               ". New proposals will use these terms."

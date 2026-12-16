@@ -52,6 +52,41 @@ export const ActivationAndPlayback: Story = {
     await waitFor(() => expect(canvas.getByText("Playback ended")).toBeVisible(), { timeout: 6000 });
   },
 };
+export const ChaptersTranscriptAndResume: Story = {
+  render: () => (
+    <InstructionalMedia
+      title="Source evaluation recording"
+      state={{ ...ready, startTime: 0.5 }}
+      onActivate={() => {}}
+      chapters={[
+        { id: "introduction", title: "Introduction", startTime: 0 },
+        { id: "evidence", title: "Check the evidence", startTime: 1 },
+      ]}
+      transcript={[
+        { id: "introduction", text: "Start with the source and its publication date.", startTime: 0 },
+        { id: "evidence", text: "Compare the claim with independent evidence.", startTime: 1 },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const video = canvasElement.querySelector("video")!;
+    await waitFor(() => expect(video.readyState).toBeGreaterThanOrEqual(1));
+    await waitFor(() => expect(video.currentTime).toBe(0.5));
+    await userEvent.click(canvas.getByRole("button", { name: "Check the evidence 00:01" }));
+    await expect(video.currentTime).toBe(1);
+    await expect(canvas.getByText("Compare the claim with independent evidence.").closest("li")).toHaveAttribute(
+      "aria-current",
+      "time",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Seek to 00:00" }));
+    await expect(video.currentTime).toBe(0);
+    await expect(canvas.getByText("Start with the source and its publication date.").closest("li")).toHaveAttribute(
+      "aria-current",
+      "time",
+    );
+  },
+};
 export const Loading: Story = {
   render: () => <InstructionalMedia title="Example recording" state={{ kind: "loading" }} onActivate={() => {}} />,
 };

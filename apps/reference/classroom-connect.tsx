@@ -4,7 +4,7 @@ import {
   ClassroomPromptResponse,
   DevicePairingPanel,
   Stack,
-  type AssessmentResponse,
+  type QuestionResponseValue,
   type PairingCommandState,
 } from "@becomuna/brentwood";
 import { classroomPromptKey, restoreClassroomLearner } from "../../src/reference/fixtures/classroom-state";
@@ -25,7 +25,7 @@ export function ClassroomConnectExperience({
 }) {
   const [code, setCode] = useState("");
   const [command, setCommand] = useState<PairingCommandState>({ kind: "idle" });
-  const [draft, setDraft] = useState<{ key: string; value: AssessmentResponse }>({ key: "", value: "" });
+  const [draft, setDraft] = useState<{ key: string; value: QuestionResponseValue }>({ key: "", value: "" });
   const learner = restoreClassroomLearner(state.classroomLearner, state.classroom);
   const prompt = state.classroom.prompt;
   const key = classroomPromptKey(prompt);
@@ -81,9 +81,13 @@ export function ClassroomConnectExperience({
             kind: "open",
             question: {
               id: key,
-              prompt: prompt.text,
-              kind: prompt.choices?.length ? "single" : "text",
-              options: prompt.choices?.map((label, index) => ({ id: String(index), label })),
+              title: prompt.text,
+              response: prompt.choices?.length
+                ? {
+                    kind: "single-choice",
+                    options: prompt.choices.map((label, index) => ({ id: String(index), label })),
+                  }
+                : { kind: "long-text" },
             },
           }
         : { kind: "waiting", detail: "Pair with the facilitator and wait for a released question." },

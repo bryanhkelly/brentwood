@@ -25,7 +25,7 @@ export const FAMILY_OWNERS = [
   ],
   [/notice|status|announcement-banner|progress|skeleton|guidance-patterns/, "STATUS"],
   [/query-state|operation-feedback|empty-state|action-state|deferred-feature/, "ASYNC-STATES"],
-  [/dialog|context-tray|disclosure|tooltip|popover|modal|toast|menu/, "OVERLAYS"],
+  [/dialog|drawer|supplemental-panel|disclosure|tooltip|popover|modal|toast|menu/, "OVERLAYS"],
   [
     /product-shell|page-navigation|link-navigation|content-tabs|tab-list|workspace-shell|breadcrumbs|ui\/link\./,
     "NAVIGATION",
@@ -119,6 +119,31 @@ export const DISPOSITION_RULES = [
       f.tag !== "header",
     () => "NAVIGATION",
     "Insets, label size and weight inside navigation controls (sidebar links, group toggles, tabs, the mobile bar, pager stubs), sized to the 44px control height like the ui/ control rule. Spacing roles govern layout; the shell header keeps its layout gutters.",
+  ],
+  [
+    "canonical-status-palette",
+    "legitimate",
+    (f) =>
+      f.kind === "unresolved-class-expression" &&
+      ((/ui\/announcement-banner\.tsx$/.test(f.file) && /appearance\.(?:surface|ink)/.test(f.value)) ||
+        (/workspace\/notice\.tsx$/.test(f.file) && /standardIconClass/.test(f.value))),
+    () => "STATUS",
+    "The only variable classes come from the typed StatusTone map in status-appearance.ts; callers select a semantic tone, not arbitrary presentation. Cross-module map values require independent visual review.",
+  ],
+  [
+    "notice-control-alignment",
+    "legitimate",
+    (f) =>
+      f.kind === "spacing-candidate" && /workspace\/notice\.tsx$/.test(f.file) && ["mt-1", "-my-1"].includes(f.value),
+    () => "STATUS",
+    "The status icon's optical top alignment and the dismiss control's equal negative block margins center the full-size hit target within the first line; these are component anatomy, not layout spacing roles.",
+  ],
+  [
+    "tour-progress-track-geometry",
+    "legitimate",
+    (f) => f.kind === "spacing-candidate" && /guidance-patterns\.tsx$/.test(f.file) && f.value === "gap-1",
+    () => "STATUS",
+    "TourProgress uses a 0.25rem separation between adjacent progress-track segments; this is the track's visual anatomy, not a layout spacing role.",
   ],
   [
     "control-internal-geometry",

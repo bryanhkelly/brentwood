@@ -100,6 +100,30 @@ export const FormatsSelectedText: Story = {
   },
 };
 
+export const QuotesAndMentions: Story = {
+  render: () => (
+    <Example
+      features={["headings", "quotes"]}
+      mentions={[
+        { id: "jordan", label: "Jordan Lee" },
+        { id: "alex", label: "Alex Morgan" },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", { name: "Your response" });
+    const saved = canvas.getByRole("region", { name: "Saved response" });
+    await write(editor, "Check the evidence");
+    await userEvent.click(canvas.getByRole("button", { name: "Quote" }));
+    await waitFor(() => expect(within(saved).getByRole("blockquote")).toHaveTextContent("Check the evidence"));
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Person to mention" }), "jordan");
+    await userEvent.click(canvas.getByRole("button", { name: "Insert mention" }));
+    await waitFor(() => expect(editor.innerHTML).toContain('data-mention-id="jordan"'));
+    await waitFor(() => expect(within(saved).getByText("@Jordan Lee")).toHaveAttribute("data-mention-id", "jordan"));
+  },
+};
+
 export const LinksSelectedText: Story = {
   render: () => <Example initial={[{ id: "1", kind: "paragraph", text: "Read the guide first" }]} />,
   play: async ({ canvasElement }) => {

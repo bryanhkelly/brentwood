@@ -42,6 +42,18 @@ test("hand-built tab strips and button view switchers are rejected", () => {
   assert.match(found[2][2], /GuidedSetupShell/);
 });
 
+test("playback position and calendar dates are not view switchers", () => {
+  assert.deepEqual(
+    inspect(
+      `<nav aria-label="Chapters">
+        <Button aria-current={active ? "time" : undefined} onClick={seek}>Intro</Button>
+      </nav>
+      <div aria-current={today ? "date" : undefined}>12</div>`,
+    ),
+    [],
+  );
+});
+
 test("navigation owners, stories and analytics files are out of scope", () => {
   assert.equal(isNavigationScope("src/components/workspace/tab-list.tsx"), false);
   assert.equal(isNavigationScope("src/components/ui/pagination.tsx"), false);

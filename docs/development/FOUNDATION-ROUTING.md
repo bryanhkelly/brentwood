@@ -16,24 +16,21 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | Owner                | Routed for migration | Legitimate (recorded reason) |
 | -------------------- | -------------------- | ---------------------------- |
 | ACTIONS              | 5                    | 4                            |
-| ASYNC-STATES         | 12                   | 0                            |
-| CALENDAR             | 26                   | 0                            |
-| CARD-CLOSURE         | 26                   | 0                            |
-| COMMUNICATIONS       | 42                   | 0                            |
-| DISCOVERY            | 1                    | 0                            |
-| ENFORCEMENT          | 233                  | 0                            |
-| FORMS                | 15                   | 19                           |
+| CALENDAR             | 25                   | 0                            |
+| CARD-CLOSURE         | 24                   | 0                            |
+| COMMUNICATIONS       | 49                   | 0                            |
+| ENFORCEMENT          | 254                  | 0                            |
+| FORMS                | 22                   | 17                           |
 | FOUNDATIONS          | 0                    | 4                            |
 | HEADERS              | 21                   | 0                            |
-| INTELLIGENCE         | 127                  | 0                            |
-| LISTS-TABLES         | 27                   | 5                            |
-| MEDIA                | 35                   | 0                            |
-| NAVIGATION           | 4                    | 34                           |
-| OVERLAYS             | 21                   | 19                           |
-| PAGE-TEMPLATES       | 0                    | 5                            |
-| PHYSICAL-LAYOUT      | 42                   | 0                            |
-| QUESTIONNAIRE        | 6                    | 0                            |
+| INTELLIGENCE         | 125                  | 0                            |
+| LISTS-TABLES         | 26                   | 5                            |
+| MEDIA                | 40                   | 0                            |
+| NAVIGATION           | 6                    | 32                           |
+| OVERLAYS             | 9                    | 27                           |
+| PAGE-TEMPLATES       | 1                    | 5                            |
+| PHYSICAL-LAYOUT      | 36                   | 0                            |
 | REFERENCE-ACCEPTANCE | 9                    | 7                            |
-| STATUS               | 10                   | 2                            |
+| STATUS               | 0                    | 8                            |
 
 <!-- foundation-routing:end -->

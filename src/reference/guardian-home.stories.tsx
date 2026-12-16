@@ -89,7 +89,8 @@ function GuardianHome() {
             upcoming: [
               {
                 id: "next",
-                time: learner.meeting.split(" · ")[0]!,
+                date: "2026-12-07",
+                timeLabel: learner.meeting.split(" · ")[0]!,
                 title: learner.next,
                 description: learner.meeting.split(" · ")[1],
               },
@@ -175,7 +176,7 @@ export const StudentCards: Story = {
         classes: student.classes,
         progress: { value: student.completed, max: student.total },
         attendance: student.attendance,
-        upcoming: [{ id: student.id + "-next", time: student.meeting, title: student.next }],
+        upcoming: [{ id: student.id + "-next", date: "2026-12-07", timeLabel: student.meeting, title: student.next }],
       }))}
     />
   ),

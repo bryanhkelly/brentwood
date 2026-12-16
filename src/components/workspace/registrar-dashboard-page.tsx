@@ -7,6 +7,7 @@ import { FilterBar } from "./filter-bar";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { EntityIdentity } from "./record-list";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { OperationalMetricCard } from "./metric-card-layout";
@@ -73,7 +74,7 @@ export function RegistrarDashboardPage({
         title="Registrar command center"
         subtitle="Enrollment records, document review and operational exceptions."
       />
-      <QueryState loading={loading && "Loading registrar workspace…"} error={error} onRetry={onRetry}>
+      <QueryState {...pageQueryProps(loading, error, "Loading registrar workspace…", "record", onRetry)}>
         <DashboardLayout
           tasks={
             queueActions && (

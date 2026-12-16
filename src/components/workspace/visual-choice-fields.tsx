@@ -34,7 +34,7 @@ export function PaletteChoiceField({
   const name = useId();
   const outside = value && !options.some((option) => option.id === value);
   return (
-    <fieldset disabled={disabled} className="min-w-0 space-y-3">
+    <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
       <legend>
         <Typography variant="subheading">{label}</Typography>
       </legend>
@@ -43,7 +43,7 @@ export function PaletteChoiceField({
           {strings.forms.retainedPalette(retainedLabel)}
         </Typography>
       )}
-      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-[var(--space-standard)] sm:grid-cols-2">
         {options.map((option) => (
           <SelectionCard
             key={option.id}
@@ -66,10 +66,12 @@ export function PaletteChoiceField({
                       className="block h-7 border border-border"
                       style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(swatch.color) ? swatch.color : undefined }}
                     />
-                    <span className="block text-xs [overflow-wrap:anywhere]">{swatch.label}</span>
-                    <span className="block text-xs tabular-nums text-muted-foreground">
+                    <Typography as="span" variant="caption" className="block [overflow-wrap:anywhere]">
+                      {swatch.label}
+                    </Typography>
+                    <Typography as="span" variant="caption" tone="muted" className="block tabular-nums">
                       {/^#[0-9a-f]{6}$/i.test(swatch.color) ? swatch.color : strings.common.unavailable}
-                    </span>
+                    </Typography>
                   </div>
                 ))}
               </div>
@@ -124,7 +126,7 @@ export function TypefaceChoiceField({
       <div
         role="group"
         aria-label={strings.forms.previewOf(label)}
-        className="min-w-0 border border-border bg-card p-3 [overflow-wrap:anywhere]"
+        className="min-w-0 border border-border bg-card p-[var(--space-standard)] [overflow-wrap:anywhere]"
       >
         {preview ?? (
           <Typography as="p" variant="caption" tone="muted">

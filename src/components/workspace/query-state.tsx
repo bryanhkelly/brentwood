@@ -1,106 +1,152 @@
-import * as React from "react";
+import type { ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Inline, Stack } from "../ui/layout";
+import { useBrentwood } from "../ui/provider";
+import { Spinner } from "../ui/progress";
+import { Skeleton, type SkeletonKind } from "../ui/skeleton";
+import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
-import { Button } from "../ui/button";
-import { Inline } from "../ui/layout";
-import { Spinner } from "../ui/progress";
-import { useBrentwood } from "../ui/provider";
+
+export type RetainedQueryState = {
+  kind: "refreshing" | "stale" | "offline" | "partial" | "error";
+  detail: string;
+  lastUpdatedLabel?: string;
+};
+
+/** Caller-observed content lifecycle. No request, authorization or connectivity inference. */
+export type QueryViewState =
+  | { kind: "not-loaded"; message: ReactNode }
+  | { kind: "loading"; message?: ReactNode; skeleton?: SkeletonKind }
+  | { kind: "error"; message: ReactNode }
+  | { kind: "restricted"; message: ReactNode }
+  | { kind: "offline"; message: ReactNode }
+  | { kind: "unavailable"; message: ReactNode; temporary?: boolean }
+  | { kind: "ready"; isEmpty?: boolean; retained?: RetainedQueryState };
 
 export interface QueryStateProps {
-  /** Permission denial takes precedence over loading, retained content and all retry actions. */
-  restricted?: React.ReactNode;
-  loading?: React.ReactNode;
-  error?: React.ReactNode;
-  isEmpty?: boolean;
-  empty?: React.ReactNode;
-  children?: React.ReactNode;
+  state: QueryViewState;
+  /** Used only for a ready, successfully loaded empty result. */
+  empty?: ReactNode;
+  /** Optional caller-owned activation for content that has not been requested yet. */
+  actions?: ReactNode;
+  children?: ReactNode;
   onRetry?: () => void;
   retrying?: boolean;
   retryLabel?: string;
   retryingLabel?: string;
-  /** Retain previously loaded content only when the owner explicitly permits it. */
-  retained?: { kind: "refreshing" | "stale" | "offline" | "partial"; detail: string; lastUpdatedLabel?: string };
 }
 
 function QueryState({
-  restricted,
-  loading,
-  error,
-  isEmpty,
+  state,
   empty,
+  actions,
   children,
   onRetry,
-  retrying,
+  retrying = false,
   retryLabel: retryLabelProp,
-  retryingLabel = "Retrying…",
-  retained,
+  retryingLabel: retryingLabelProp,
 }: QueryStateProps) {
   const { strings } = useBrentwood();
-  const retryLabel = retryLabelProp ?? strings.common.retry;
   const labels = strings.status.query;
-  if (restricted) return <Notice tone="attention">{restricted}</Notice>;
-  if (!retained && loading) {
+  const retryLabel = retryLabelProp ?? strings.common.retry;
+  const retryingLabel = retryingLabelProp ?? labels.retrying;
+  const retry = onRetry ? (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={onRetry}
+      loading={retrying}
+      loadingLabel={retryingLabel}
+      disabled={retrying}
+    >
+      {retryLabel}
+    </Button>
+  ) : null;
+
+  if (state.kind === "not-loaded") {
+    return (
+      <Stack data-query-state="not-loaded" gap="compact">
+        <Typography weight="strong" tone="inherit">
+          {labels.notLoaded}
+        </Typography>
+        <Typography tone="inherit">{state.message}</Typography>
+        {actions && <Inline>{actions}</Inline>}
+      </Stack>
+    );
+  }
+  if (state.kind === "loading") {
+    const label = state.message ?? labels.loading;
+    if (state.skeleton) {
+      return (
+        <div data-query-state="loading" aria-busy="true" className="min-w-0">
+          <Skeleton kind={state.skeleton} label={typeof label === "string" ? label : labels.loading} />
+          {typeof label !== "string" && <span className="sr-only">{label}</span>}
+        </div>
+      );
+    }
     return (
       <div
-        className="mt-8 min-w-0 border border-border bg-card p-4 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]"
+        data-query-state="loading"
         role="status"
         aria-live="polite"
+        aria-busy="true"
+        className="min-w-0 py-[var(--space-relaxed)] text-muted-foreground [overflow-wrap:anywhere]"
       >
         <Inline align="start" wrap={false}>
-          <Spinner className="mt-1" />
-          <div className="min-w-0 flex-1">{loading === true ? "Loading…" : loading}</div>
+          <Spinner className="mt-[var(--space-compact)]" />
+          <Typography tone="muted" className="min-w-0 flex-1">
+            {label}
+          </Typography>
         </Inline>
       </div>
     );
   }
-  if (!retained && error) {
+  if (state.kind !== "ready") {
+    const title =
+      state.kind === "error"
+        ? undefined
+        : state.kind === "unavailable" && !state.temporary
+          ? labels.permanentlyUnavailable
+          : labels[state.kind];
     return (
-      <Notice tone="danger" className="mt-8">
-        <Inline gap="compact">
-          <div className="min-w-0 flex-1 basis-full [overflow-wrap:anywhere] sm:basis-auto">
-            {error === true ? strings.common.loadFailed : error}
-          </div>
-          {onRetry && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onRetry}
-              loading={retrying}
-              loadingLabel={retryingLabel}
-              disabled={retrying}
-            >
-              {retryLabel}
-            </Button>
-          )}
-        </Inline>
+      <Notice
+        tone={state.kind === "error" ? "danger" : "attention"}
+        announcement={state.kind === "restricted" || state.kind === "unavailable" ? "off" : undefined}
+      >
+        <Stack gap="compact">
+          {title && <Typography weight="strong">{title}</Typography>}
+          <Typography>{state.message}</Typography>
+          {(state.kind === "error" ||
+            state.kind === "offline" ||
+            (state.kind === "unavailable" && !!state.temporary)) &&
+            retry}
+        </Stack>
       </Notice>
     );
   }
-  if (!retained && isEmpty) return <>{empty ?? <EmptyState />}</>;
+  if (state.isEmpty && !state.retained) return empty ?? <EmptyState />;
+
+  const retained = state.retained;
   return (
     <>
       {retained && (
-        <Notice className="mb-3" tone={retained.kind === "refreshing" ? "info" : "attention"}>
-          <p className="font-semibold">{labels[retained.kind]}</p>
-          <p>{retained.detail}</p>
-          {retained.lastUpdatedLabel && <p>{strings.common.lastUpdated(retained.lastUpdatedLabel)}</p>}
-          {onRetry && retained.kind !== "refreshing" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onRetry}
-              disabled={retrying}
-              loading={retrying}
-              loadingLabel={retryingLabel}
-            >
-              {retryLabel}
-            </Button>
-          )}
+        <Notice
+          className="mb-[var(--space-standard)]"
+          tone={retained.kind === "error" ? "danger" : retained.kind === "refreshing" ? "info" : "attention"}
+        >
+          <Stack gap="compact">
+            <Typography weight="strong">{labels[retained.kind]}</Typography>
+            <Typography>{retained.detail}</Typography>
+            {retained.lastUpdatedLabel && (
+              <Typography variant="caption">{strings.common.lastUpdated(retained.lastUpdatedLabel)}</Typography>
+            )}
+            {retained.kind !== "refreshing" && retry}
+          </Stack>
         </Notice>
       )}
-      <React.Fragment key="query-content">{children}</React.Fragment>
+      {children}
     </>
   );
 }

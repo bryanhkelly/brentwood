@@ -345,8 +345,8 @@ function ListboxInDialog() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open campus dialog</Button>
-      <Modal open={open} onClose={() => setOpen(false)} label="Assign campus">
-        <Stack className="p-6">
+      <Modal open={open} onClose={() => setOpen(false)} title="Assign campus">
+        <Stack>
           <Field label="Campus">
             <Combobox options={campuses} value={campus} onValueChange={setCampus} />
           </Field>

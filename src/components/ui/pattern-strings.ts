@@ -115,7 +115,6 @@ export type PatternStrings = {
     position: (index: number, count: number) => string;
     previousHighlight: string;
     nextHighlight: string;
-    reducedMotionNote: string;
     tasks: string;
     noTasks: string;
     tasksShown: (count: number) => string;
@@ -256,6 +255,8 @@ export type PatternStrings = {
     announcementText: string;
     scheduledPublication: string;
     attachmentsFrom: (author: string) => string;
+    messageFrom: (author: string) => string;
+    replyingTo: (author: string) => string;
     retryDeliveryOf: (author: string, time: string) => string;
     publicationTimeHint: (zone: string) => string;
   };
@@ -283,6 +284,8 @@ export type PatternStrings = {
     cropPreview: (alt?: string) => string;
     transcript: string;
     noTranscript: string;
+    chapters: string;
+    seekTo: (time: string) => string;
     audioUnsupported: string;
     downloadDocument: string;
     previewUnavailable: string;
@@ -333,6 +336,9 @@ export type PatternStrings = {
     textStyle: string;
     linkAddress: string;
     addLink: string;
+    mention: string;
+    chooseMention: string;
+    addMention: string;
     undo: string;
     redo: string;
     earlierRevision: string;
@@ -556,6 +562,83 @@ export type PatternStrings = {
     credential_issued: string;
     credential_reference: string;
   };
+  questionnaire: {
+    scaleUnavailable: string;
+    selectResponse: string;
+    previousResponse: (value: string) => string;
+    noResponse: string;
+    points: (value: number) => string;
+    completed: string;
+    matrixRow: string;
+    moveUp: (label: string) => string;
+    moveDown: (label: string) => string;
+    blank: (number: number) => string;
+    assessmentInformation: string;
+    assessmentKind: Record<"formative" | "summative", string>;
+    draftAvailable: string;
+    resume: string;
+    answeredCount: (answered: number, total: number) => string;
+    noQuestions: string;
+    submitted: string;
+    reviewTitle: string;
+    reviewDescription: string;
+    review: string;
+    submit: string;
+    editResponses: string;
+    saveDraft: string;
+    sectionNavigation: string;
+    questionNavigation: string;
+    answered: string;
+    unanswered: string;
+    questionStatus: (number: string, title: string, status: string, flagged: boolean) => string;
+    flagged: string;
+    flagForReview: string;
+    flag: (title: string) => string;
+    removeFlag: (title: string) => string;
+    authoringQuestions: string;
+    authoringProperties: string;
+    addQuestion: string;
+    addSection: string;
+    questionBank: string;
+    participantPreview: string;
+    publicationReadiness: string;
+    responseType: string;
+    answerOptions: string;
+    answerKey: string;
+    evaluationCriteria: string;
+    requiredQuestion: string;
+    moveQuestionUp: (title: string) => string;
+    moveQuestionDown: (title: string) => string;
+    removeQuestion: (title: string) => string;
+    noQuestionSelected: string;
+    questionTitle: string;
+    questionInstructions: string;
+    questionProvenance: string;
+    provenanceOrigin: string;
+    provenanceDifficulty: string;
+    provenanceReview: string;
+    provenanceApproval: string;
+    learningObjectives: string;
+    sourceReferences: string;
+    notSupplied: string;
+    defaultOption: (index: number) => string;
+    trueLabel: string;
+    falseLabel: string;
+    disagreeLabel: string;
+    agreeLabel: string;
+    defaultMatrixRow: (index: number) => string;
+    defaultMatchingPrompt: (index: number) => string;
+    fillBlankPrefix: string;
+    defaultResponseLabel: string;
+    visibleQuestion: string;
+    supportingMaterials: string;
+    conditionalVisibility: string;
+    assessmentConfiguration: string;
+    resumePlayback: string;
+    checkpoint: string;
+    timecodeOrigin: Record<"manual" | "external", string>;
+    checkpointAt: (title: string, time: string) => string;
+  };
   classroom: {
     connection: string;
     connectionBoundary: string;
@@ -639,7 +722,21 @@ export type PatternStrings = {
     >;
     slot: Record<"available" | "unavailable" | "held" | "conflict", string>;
     exception: Record<"cancelled" | "rescheduled" | "unavailable", string>;
-    query: Record<"refreshing" | "stale" | "offline" | "partial", string>;
+    query: Record<
+      | "loading"
+      | "retrying"
+      | "notLoaded"
+      | "restricted"
+      | "unavailable"
+      | "permanentlyUnavailable"
+      | "error"
+      | "refreshing"
+      | "stale"
+      | "offline"
+      | "partial",
+      string
+    >;
+    empty: Record<"records" | "matches" | "first-use" | "unconfigured", string>;
   };
 };
 
@@ -762,8 +859,6 @@ export const defaultPatternStrings: PatternStrings = {
     position: (index, count) => index + " of " + count,
     previousHighlight: "Previous highlight",
     nextHighlight: "Next highlight",
-    reducedMotionNote:
-      "Automatic rotation starts paused because reduced motion is on. Play resumes it only for this visit.",
     tasks: "Tasks requiring attention",
     noTasks: "No tasks to show.",
     tasksShown: (count) => count + " tasks shown; more may be available.",
@@ -905,6 +1000,8 @@ export const defaultPatternStrings: PatternStrings = {
     announcementText: "Announcement text",
     scheduledPublication: "Scheduled publication",
     attachmentsFrom: (author) => "Attachments from " + author,
+    messageFrom: (author) => "Formatted message from " + author,
+    replyingTo: (author) => "Replying to " + author,
     retryDeliveryOf: (author, time) => "Retry delivery of message from " + author + " at " + time,
     publicationTimeHint: (zone) => "Optional local time. Time zone: " + zone,
   },
@@ -933,6 +1030,8 @@ export const defaultPatternStrings: PatternStrings = {
     cropPreview: (alt) => (alt ? "Crop preview: " + alt : "Crop preview"),
     transcript: "Transcript",
     noTranscript: "No transcript available.",
+    chapters: "Media chapters",
+    seekTo: (time) => "Seek to " + time,
     audioUnsupported: "Your browser does not support audio playback.",
     downloadDocument: "Download document",
     previewUnavailable: "Preview unavailable",
@@ -983,6 +1082,9 @@ export const defaultPatternStrings: PatternStrings = {
     textStyle: "Text style",
     linkAddress: "Link address",
     addLink: "Add link",
+    mention: "Person to mention",
+    chooseMention: "Choose a person",
+    addMention: "Insert mention",
     undo: "Undo",
     redo: "Redo",
     earlierRevision: "Earlier revision",
@@ -1217,6 +1319,84 @@ export const defaultPatternStrings: PatternStrings = {
     credential_issued: "Issued",
     credential_reference: "Credential reference",
   },
+  questionnaire: {
+    scaleUnavailable: "Rating scale unavailable.",
+    selectResponse: "Choose a response",
+    previousResponse: (value) => "Previous response: " + value,
+    noResponse: "No response",
+    points: (value) => value + (value === 1 ? " point" : " points"),
+    completed: "Answered",
+    matrixRow: "Question",
+    moveUp: (label) => "Move " + label + " up",
+    moveDown: (label) => "Move " + label + " down",
+    blank: (number) => "Blank " + number,
+    assessmentInformation: "Assessment information",
+    assessmentKind: { formative: "Formative knowledge check", summative: "Summative assessment" },
+    draftAvailable: "A saved draft is available for this participation.",
+    resume: "Resume participation",
+    answeredCount: (answered, total) => answered + " of " + total + " responses completed",
+    noQuestions: "No questions are available.",
+    submitted: "Your responses have been submitted.",
+    reviewTitle: "Review your responses",
+    reviewDescription: "Submission records your responses; it does not imply a score, completion or approval.",
+    review: "Review submission",
+    submit: "Submit responses",
+    editResponses: "Edit responses",
+    saveDraft: "Save draft",
+    sectionNavigation: "Questionnaire sections",
+    questionNavigation: "Question navigation",
+    answered: "Answered",
+    unanswered: "Unanswered",
+    questionStatus: (number, title, status, flagged) =>
+      "Question " + number + ": " + title + ". " + status + (flagged ? ". Flagged for review" : ""),
+    flagged: "Flagged",
+    flagForReview: "Flag for review",
+    flag: (title) => "Flag for review: " + title,
+    removeFlag: (title) => "Flagged: " + title + ". Remove review flag",
+    authoringQuestions: "Questions and sections",
+    authoringProperties: "Question settings",
+    addQuestion: "Add question",
+    addSection: "Add section",
+    questionBank: "Question bank",
+    participantPreview: "Participant preview",
+    publicationReadiness: "Publication readiness",
+    responseType: "Response type",
+    answerOptions: "Answer options, one per line",
+    answerKey: "Answer key",
+    evaluationCriteria: "Evaluation criteria",
+    requiredQuestion: "Required response",
+    moveQuestionUp: (title) => "Move up: " + title,
+    moveQuestionDown: (title) => "Move down: " + title,
+    removeQuestion: (title) => "Remove question " + title,
+    noQuestionSelected: "Select or add a question to edit.",
+    questionTitle: "Question title",
+    questionInstructions: "Instructions and supporting context",
+    questionProvenance: "Question provenance",
+    provenanceOrigin: "Origin",
+    provenanceDifficulty: "Difficulty",
+    provenanceReview: "Review",
+    provenanceApproval: "Approval",
+    learningObjectives: "Learning objectives",
+    sourceReferences: "Sources",
+    notSupplied: "Not supplied",
+    defaultOption: (index) => "Option " + index,
+    trueLabel: "True",
+    falseLabel: "False",
+    disagreeLabel: "Disagree",
+    agreeLabel: "Agree",
+    defaultMatrixRow: (index) => "Row " + index,
+    defaultMatchingPrompt: (index) => "Prompt " + index,
+    fillBlankPrefix: "Complete the response: ",
+    defaultResponseLabel: "Response",
+    visibleQuestion: "Visible to participants",
+    supportingMaterials: "Supporting materials",
+    conditionalVisibility: "Conditional visibility",
+    assessmentConfiguration: "Assessment configuration",
+    resumePlayback: "Resume playback",
+    checkpoint: "Knowledge check",
+    timecodeOrigin: { manual: "Authored timecode", external: "Externally supplied timecode" },
+    checkpointAt: (title, time) => title + " at " + time,
+  },
   classroom: {
     connection: "Classroom connection",
     connectionBoundary: "Device connection does not verify attendance, viewing or completion.",
@@ -1362,10 +1542,23 @@ export const defaultPatternStrings: PatternStrings = {
     slot: { available: "Available", unavailable: "Unavailable", held: "Held", conflict: "Conflict" },
     exception: { cancelled: "Cancelled", rescheduled: "Rescheduled", unavailable: "Unavailable" },
     query: {
+      loading: "Loading…",
+      retrying: "Retrying…",
+      notLoaded: "Nothing loaded yet",
+      restricted: "Restricted",
+      unavailable: "Temporarily unavailable",
+      permanentlyUnavailable: "Unavailable",
+      error: "Refresh failed",
       refreshing: "Refreshing",
       stale: "Previously loaded information",
       offline: "Offline",
       partial: "Some information unavailable",
+    },
+    empty: {
+      records: "No records yet",
+      matches: "No matching records",
+      "first-use": "Nothing here yet",
+      unconfigured: "Not set up yet",
     },
   },
 };

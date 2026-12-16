@@ -1,12 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import {
-  DashboardProgress,
-  DashboardTimeline,
-  DashboardPreviewList,
-  RotatingDashboardBanner,
-} from "./dashboard-widgets";
+import { DashboardProgress, DashboardPreviewList } from "./dashboard-widgets";
+import { EditorialFeature as EditorialFeatureComponent } from "./editorial-feature";
+import { AgendaList } from "./schedule-week";
 import { DashboardPanel } from "./dashboard-layout";
 import { StatusBadge } from "./workspace-panel";
 
@@ -48,7 +45,8 @@ export const StudentDashboardWidgets: Story = {
           />
         </DashboardPanel>
         <DashboardPanel title="School life">
-          <RotatingDashboardBanner
+          <EditorialFeatureComponent
+            autoAdvance
             items={[
               {
                 id: "chapel",
@@ -64,11 +62,25 @@ export const StudentDashboardWidgets: Story = {
       </div>
       <div className="space-y-4">
         <DashboardPanel title="Upcoming classes">
-          <DashboardTimeline
+          <AgendaList
             entries={[
-              { id: "a", time: "8:00 AM", title: "Chapel", description: "Sanctuary" },
-              { id: "b", time: "9:00 AM", title: "English", description: "Room 102", href: "#english" },
-              { id: "c", time: "10:30 AM", title: "Mathematics", description: "Room 204", href: "#math" },
+              { id: "a", date: "2026-12-07", timeLabel: "8:00 AM", title: "Chapel", description: "Sanctuary" },
+              {
+                id: "b",
+                date: "2026-12-07",
+                timeLabel: "9:00 AM",
+                title: "English",
+                description: "Room 102",
+                recordHref: "#english",
+              },
+              {
+                id: "c",
+                date: "2026-12-07",
+                timeLabel: "10:30 AM",
+                title: "Mathematics",
+                description: "Room 204",
+                recordHref: "#math",
+              },
             ]}
           />
         </DashboardPanel>
@@ -120,7 +132,7 @@ export const MissingData: Story = {
         <DashboardProgress label="Course progress" value={-1} max={0} />
       </DashboardPanel>
       <DashboardPanel title="Schedule">
-        <DashboardTimeline entries={[]} />
+        <AgendaList entries={[]} />
       </DashboardPanel>
       <DashboardPanel title="Next actions">
         <DashboardPreviewList items={[]} />
@@ -138,7 +150,7 @@ function DynamicHighlights() {
   const [items, setItems] = useState(originalHighlights);
   return (
     <div className="max-w-xl space-y-3 p-4">
-      <RotatingDashboardBanner items={items} />
+      <EditorialFeatureComponent autoAdvance items={items} />
       <button onClick={() => setItems((previous) => [...previous].reverse())}>Reverse highlights</button>
       <button onClick={() => setItems((previous) => previous.filter((item) => item.id === "a"))}>
         Show one highlight
@@ -166,7 +178,7 @@ export const DynamicBanner: Story = {
 
 export const EditorialFeature: Story = {
   render: () => (
-    <RotatingDashboardBanner
+    <EditorialFeatureComponent
       label="Featured learning"
       presentation="feature"
       autoAdvance={false}

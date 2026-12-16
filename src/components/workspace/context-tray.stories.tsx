@@ -5,11 +5,11 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { ActionFooter } from "./action-footer";
-import { Drawer } from "./context-tray";
+import { Drawer } from "./drawer";
 
 const meta = {
   id: "04-application-patterns-context-tray",
-  title: "05 Interaction patterns/Context tray",
+  title: "05 Interaction patterns/Drawer",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

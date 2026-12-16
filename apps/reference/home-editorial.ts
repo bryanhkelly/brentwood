@@ -1,4 +1,4 @@
-import type { DashboardBannerItem } from "@becomuna/brentwood";
+import type { EditorialFeatureItem } from "@becomuna/brentwood";
 import type { PilotState } from "./state.ts";
 import type { Persona } from "./persona.ts";
 
@@ -25,9 +25,9 @@ export function homeEditorial(
   state: PilotState,
   values: Record<string, string>,
   now: string,
-): DashboardBannerItem[] {
+): EditorialFeatureItem[] {
   if (values.homeEditorial === "Hide") return [];
-  const items: DashboardBannerItem[] = [];
+  const items: EditorialFeatureItem[] = [];
   const parts = new Intl.DateTimeFormat("en-US", {
     month: "2-digit",
     day: "2-digit",

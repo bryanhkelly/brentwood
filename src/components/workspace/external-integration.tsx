@@ -6,6 +6,7 @@ import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { Notice } from "./notice";
 import { EntityCard } from "./record-layout";
 import { useBrentwood } from "../ui/provider";
@@ -163,7 +164,9 @@ export function IntegrationConnectionCard({
   );
 }
 export type ExternalSessionState =
-  { kind: "scheduled" | "ready" | "ended" } | { kind: "unavailable" | "failed"; detail: string };
+  | { kind: "scheduled" | "ready" | "ended" }
+  | { kind: "unavailable"; detail: string }
+  | { kind: "failed"; detail: string };
 const sessionLabels: Record<ExternalSessionState["kind"], { tone: StatusTone }> = {
   scheduled: { tone: "neutral" },
   ready: { tone: "info" },
@@ -231,12 +234,19 @@ export function ExternalSessionCard({
       }
     >
       {description && <Typography as="p">{description}</Typography>}
-      {"detail" in state && <Notice tone={state.kind === "failed" ? "danger" : "attention"}>{state.detail}</Notice>}
+      {state.kind === "failed" ? (
+        <QueryState state={{ kind: "error", message: state.detail }} onRetry={onRetry} />
+      ) : state.kind === "unavailable" ? (
+        <QueryState state={{ kind: "unavailable", message: state.detail }} />
+      ) : null}
     </EntityCard>
   );
 }
 export type EmbeddedExperienceState =
-  { kind: "idle" | "loading" | "ready" } | { kind: "blocked" | "failed" | "unavailable"; message: string };
+  | { kind: "idle" | "loading" | "ready" }
+  | { kind: "blocked"; message: string }
+  | { kind: "failed"; message: string }
+  | { kind: "unavailable"; message: string };
 /** Hosts a caller-supplied authorized renderer. Never creates an iframe from pasted links,
  * relaxes sandbox policies, or treats a loaded frame as participation. */
 export function EmbeddedExperience({
@@ -266,28 +276,29 @@ export function EmbeddedExperience({
         </Typography>
         {state.kind === "ready" ? (
           <div className="min-w-0">
-            {children ?? <Notice tone="attention">{strings.integration.embedUnavailable}</Notice>}
+            {children ?? <QueryState state={{ kind: "unavailable", message: strings.integration.embedUnavailable }} />}
           </div>
         ) : state.kind === "idle" ? (
           <Surface tone="subtle" padding="relaxed">
-            <Stack align="center">
-              <Typography as="p">{strings.integration.openWhenReady}</Typography>
-              {onActivate && <Button onClick={onActivate}>{strings.integration.openEmbedded}</Button>}
-            </Stack>
+            <QueryState
+              state={{ kind: "not-loaded", message: strings.integration.openWhenReady }}
+              actions={onActivate && <Button onClick={onActivate}>{strings.integration.openEmbedded}</Button>}
+            />
           </Surface>
-        ) : state.kind === "loading" ? (
-          <QueryState loading={strings.integration.opening} />
-        ) : "message" in state ? (
-          <Notice tone={state.kind === "failed" ? "danger" : "attention"}>
-            {state.message}
-            {state.kind === "failed" && onRetry && (
-              <div className="mt-[var(--space-compact)]">
-                <Button variant="outline" onClick={onRetry}>
-                  {strings.common.retry}
-                </Button>
-              </div>
+        ) : state.kind === "loading" || state.kind === "failed" ? (
+          <QueryState
+            {...pageQueryProps(
+              state.kind === "loading",
+              state.kind === "failed" && state.message,
+              strings.integration.opening,
+              "card",
+              onRetry,
             )}
-          </Notice>
+          />
+        ) : state.kind === "blocked" ? (
+          <QueryState state={{ kind: "restricted", message: state.message }} />
+        ) : state.kind === "unavailable" ? (
+          <QueryState state={{ kind: "unavailable", message: state.message }} />
         ) : null}
         {href && (
           <Button asChild variant="outline" className="self-start">

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { NotificationsPage, type NotificationItem } from "../index";
+import { NotificationsPage, type NotificationItem, type QueryViewState } from "../index";
 
 const meta = { title: "07 Product pages/Shared/Notifications", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -22,13 +22,12 @@ const initial: NotificationItem[] = [
     status: "read",
   },
 ];
-function Example({ empty = false, loading = false, error }: { empty?: boolean; loading?: boolean; error?: string }) {
+function Example({ empty = false, state }: { empty?: boolean; state?: QueryViewState }) {
   const [items, setItems] = useState(empty ? [] : initial);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   return (
     <NotificationsPage
-      loading={loading}
-      error={error}
+      state={state}
       feed={{
         items,
         filter,
@@ -71,5 +70,9 @@ export const Empty: Story = {
     await within(canvasElement).findByText("No notifications");
   },
 };
-export const Loading: Story = { render: () => <Example loading /> };
-export const Error: Story = { render: () => <Example error="Notifications could not be loaded." /> };
+export const Loading: Story = {
+  render: () => <Example state={{ kind: "loading", message: "Loading notifications…", skeleton: "list" }} />,
+};
+export const Error: Story = {
+  render: () => <Example state={{ kind: "error", message: "Notifications could not be loaded." }} />,
+};

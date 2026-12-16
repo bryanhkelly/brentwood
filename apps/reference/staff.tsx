@@ -1,3 +1,6 @@
+import { attendanceCells, attendanceCodes } from "./class-instruction-state";
+import { classInstructionOperations as operations } from "./class-instruction-operations";
+import { executeCommand } from "./interaction-contract";
 import { StaffResources } from "./resources";
 import { InstitutionalCurriculum } from "./class-materials";
 import { TeachingBreadcrumb, TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
@@ -38,7 +41,8 @@ import { FacilitatorHome, InstructorRoomAwareness } from "./live-room";
 import { associatedRoom } from "./room-supervision";
 import { ContextCalendar } from "./calendar";
 import { assessmentTitle } from "./assessment-state";
-import { assignmentSubmission, releasedGrade, submissionAttempt } from "./assignment-state";
+import { assignmentPastDue, assignmentSubmission, releasedGrade, submissionAttempt } from "./assignment-state";
+import { communityToday } from "./community-schedule";
 
 export type StaffMode = "instructor" | "facilitator";
 
@@ -56,7 +60,7 @@ export function StaffHome({
   if (mode === "facilitator") return <FacilitatorHome state={state} go={go} />;
   const learners = enrolledPeople(state);
   const nextSession = launchSchedule(state.launch).find((meeting) => meeting.id === "m3")!;
-  const recorded = learners.filter((row) => state.attendance[row.id + ":m3"]).length;
+  const recorded = learners.filter((row) => attendanceCells(state)[row.id + ":m3"]).length;
   const portfolio = teachingPortfolio(state, "teaching");
   return (
     <TeachingDashboardPage
@@ -98,10 +102,11 @@ export function StaffHome({
       schedule={[
         {
           id: nextSession.id,
-          time: nextSession.label + " · " + nextSession.timeLabel,
+          date: nextSession.date,
+          timeLabel: nextSession.label + " · " + nextSession.timeLabel,
           title: pilotClass.title,
           description: nextSession.room ?? "Community learning center",
-          href: "#" + calendarRecordPath(nextSession.id, "class"),
+          recordHref: "#" + calendarRecordPath(nextSession.id, "class"),
         },
       ]}
       onOpenSession={open}
@@ -153,7 +158,7 @@ export function StaffClass({
   const sessions = launchSchedule(state.launch);
   const scheduleRange = sessions[0]!.label + " – " + sessions.at(-1)!.label;
   const [tab, setTab] = useState(initialTab ?? "overview");
-  const [attendance, setAttendance] = useState(state.attendance);
+  const [attendance, setAttendance] = useState<Record<string, string>>(() => attendanceCells(state));
   const [notice, setNotice] = useState("");
   const records: Record<string, Record<string, AttendanceRecord>> = Object.fromEntries(
     learners.map((row) => [
@@ -188,17 +193,31 @@ export function StaffClass({
               activity.id,
               {
                 value: row.id === "alex" ? state.assessment.score : "",
-                state: row.id === "alex" ? (state.assessment.released ? "released" : "recorded") : "draft",
+                state: row.id === "alex" ? (state.assessment.released ? "released" : "recorded") : "not-recorded",
                 editable: false,
               },
             ];
           const record = state.assignments.find((item) => item.id === activity.id);
-          const grade = record && (assignmentSubmission(record, row.id).grades.at(-1) ?? releasedGrade(record, row.id));
+          const submission = record && assignmentSubmission(record, row.id);
+          const grade = record && (submission?.grades.at(-1) ?? releasedGrade(record, row.id));
+          // Missing work, ungraded submissions and recorded scores stay distinct; zero remains a value.
+          const missing = !!record && assignmentPastDue(record, row.id, communityToday());
           return [
             activity.id,
             {
               value: grade?.points ?? "",
-              state: grade?.released ? "released" : grade ? "recorded" : "draft",
+              state: grade?.released
+                ? "released"
+                : grade
+                  ? "recorded"
+                  : submission?.response
+                    ? "draft"
+                    : "not-recorded",
+              ...(missing
+                ? { displayLabel: "Missing" }
+                : !grade && submission?.response
+                  ? { displayLabel: "Submitted" }
+                  : {}),
               editable: false,
             },
           ];
@@ -370,7 +389,29 @@ export function StaffClass({
         actions: facilitator ? undefined : (
           <Button
             onClick={() => {
-              update({ ...state, attendance });
+              // Each changed cell goes through the shared Class attendance command as the lead instructor.
+              const saved = attendanceCells(state);
+              let next = state;
+              for (const [key, value] of Object.entries(attendance)) {
+                if ((saved[key] ?? "") === value) continue;
+                const [learnerId, meetingId] = key.split(":");
+                const input = {
+                  classId: pilotClass.id,
+                  actorId: "teacher",
+                  sessionId: meetingId!,
+                  learnerId: learnerId!,
+                };
+                const code = attendanceCodes.find((entry) => entry === value);
+                const result = code
+                  ? executeCommand(operations.recordAttendance, next, { ...input, code }, undefined)
+                  : executeCommand(operations.clearAttendance, next, input, undefined);
+                if (result.status === "rejected") {
+                  setNotice(result.error.message);
+                  return;
+                }
+                next = result.state;
+              }
+              update(next);
               setNotice("Attendance saved.");
             }}
           >

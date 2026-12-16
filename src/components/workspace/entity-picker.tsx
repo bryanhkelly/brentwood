@@ -5,6 +5,7 @@ import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { SelectionCard } from "./selection-card";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/provider";
 
@@ -52,10 +53,7 @@ export function EntityPicker({
           {strings.common.countSelected(selected.length)}
         </Typography>
         <QueryState
-          loading={loading}
-          error={error}
-          onRetry={onRetry}
-          isEmpty={!options.length}
+          {...pageQueryProps(loading, error, loading, "list", onRetry, !options.length)}
           empty={<EmptyState kind="matches" />}
         >
           <Stack gap="compact">

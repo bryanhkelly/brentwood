@@ -1,6 +1,8 @@
+import { distributedEvidence } from "./class-instruction-state.ts";
 import { aggregateParticipantEvidence, aggregateLearningDemand } from "./participant-intelligence.ts";
 import { academicInstitutionMeasures } from "./reporting-state.ts";
-import { demoOrganizations, ecosystemOfferings } from "./ecosystem-state.ts";
+import { demoOrganizations, networkDeliveryReady } from "./ecosystem-state.ts";
+import { referenceOfferings } from "./reference-offerings.ts";
 import { leadershipConfirmed, offeringCompletion, siteProjection, type PilotState } from "./state.ts";
 
 const networkIds = ["national-denomination", "regional-jurisdiction", "local-congregation"];
@@ -26,10 +28,15 @@ export function organizationReportLinks(organizationId: string | undefined, exec
 export function organizationReport(state: PilotState, id: string) {
   const organization = demoOrganizations.find((item) => item.id === id);
   if (!organization) return undefined;
-  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const offerings = referenceOfferings(state);
   const local = offerings.find((item) => item.id === "network-local");
-  const localRegistrations = Number(!!local && Object.hasOwn(state.ecosystem, local.id));
-  const localCompletion = Number(offeringCompletion(state, "network-local").confirmed);
+  // Registrations, attendance and assessments come from the distributed Class's own per-learner records.
+  const localEvidence = distributedEvidence(state);
+  const localRegistrations = local ? localEvidence.registrations : 0;
+  const localCompletion = distributedEvidence(state).completions;
+  const localAttendance = localEvidence.attended;
+  const localAssessments = localEvidence.assessed;
+  const operational = Number(!!local && networkDeliveryReady(state.networkDistribution));
   const m = (id: string, label: string, value: number | null, definition: string, path?: string) => ({
     id,
     label,
@@ -164,6 +171,27 @@ export function organizationReport(state: PilotState, id: string) {
           "/completion/demo-leadership",
         ),
         m("deliveries", "Distributed local classes", Number(!!local), "Classes with a pinned distributed curriculum."),
+        m(
+          "operational",
+          "Operational distributed local classes",
+          operational,
+          "Pinned classes with a confirmed site and assigned facilitator.",
+          "/deployments/network-local",
+        ),
+        m(
+          "local-attendance",
+          "Local attended session records",
+          localAttendance,
+          "Present or late outcomes for the represented local learner; missing evidence is unavailable.",
+          "/deployments/network-local",
+        ),
+        m(
+          "local-assessments",
+          "Local recorded assessment results",
+          localAssessments,
+          "Recorded 0–5 point assessment results for the represented local learner.",
+          "/deployments/network-local",
+        ),
       ],
     };
   }
@@ -193,10 +221,31 @@ export function organizationReport(state: PilotState, id: string) {
           "/deployments/network-local",
         ),
         m(
+          "operational",
+          "Operational distributed local classes",
+          operational,
+          "Pinned classes with a confirmed site and assigned facilitator.",
+          "/deployments/network-local",
+        ),
+        m(
+          "attendance",
+          "Local attended session records",
+          localAttendance,
+          "Present or late outcomes for the represented local learner; missing evidence is unavailable.",
+          "/deployments/network-local",
+        ),
+        m(
+          "assessments",
+          "Local recorded assessment results",
+          localAssessments,
+          "Recorded 0–5 point assessment results for the represented local learner.",
+          "/deployments/network-local",
+        ),
+        m(
           "capacity",
           "Available local places",
-          local ? local.capacity - localRegistrations : 0,
-          "Unoccupied local class places.",
+          local ? local.capacity - localRegistrations : null,
+          "Unoccupied local class places; unavailable before a local Class is pinned.",
         ),
       ],
     };
@@ -273,9 +322,7 @@ export function organizationReport(state: PilotState, id: string) {
 
 /** Only SHCU-owned offerings; placement owners represent distinct fictional identities. */
 export function shcuParticipation(state: PilotState) {
-  const owned = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
-    (item) => item.organization === "South Hayward Community University",
-  );
+  const owned = referenceOfferings(state).filter((item) => item.organization === "South Hayward Community University");
   const placements = [state.ecosystem, ...Object.values(state.personalLearning)];
   const participants = placements.filter((placement) => owned.some((item) => Object.hasOwn(placement, item.id)));
   const registrations = participants.flatMap((placement) =>

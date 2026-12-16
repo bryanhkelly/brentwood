@@ -17,6 +17,12 @@ export const initialCurriculum: CurriculumContent[] = [
   },
 ];
 
+export type CurriculumEditorAction =
+  | { kind: "save"; items: CurriculumContent[] }
+  | { kind: "review"; decision: "approved" | "rejected" }
+  | { kind: "publish" }
+  | { kind: "withdraw"; reason: string };
+
 export type CurriculumVersion = { id: number; items: CurriculumContent[] };
 export type CurriculumSnapshot = {
   draft: CurriculumContent[];
@@ -49,8 +55,24 @@ export function validCurriculum(items: readonly CurriculumContent[]) {
   );
 }
 
+/** Saved drafts may be incomplete; approval requires learner-facing content in every section. */
+export function curriculumApprovalBlocker(items: readonly CurriculumContent[]): string | undefined {
+  if (!validCurriculum(items)) return "Complete every section title and assessment before review.";
+  const empty = items.find((item) => !item.body.trim());
+  return empty ? "Add learning content to “" + empty.title.trim() + "” before approving this draft." : undefined;
+}
+
+/** Saving an edited draft invalidates approval; published versions remain immutable. */
+export function saveCurriculumDraft(state: CurriculumSnapshot, items: CurriculumContent[]): CurriculumSnapshot {
+  if (!validCurriculum(items)) return state;
+  const next = { ...state, draft: items.map((item) => ({ ...item })) };
+  delete next.review;
+  return next;
+}
+
 export function reviewCurriculum(state: CurriculumSnapshot, decision: "approved" | "rejected"): CurriculumSnapshot {
   if (!validCurriculum(state.draft)) return state;
+  if (decision === "approved" && curriculumApprovalBlocker(state.draft)) return state;
   return { ...state, review: { decision, items: state.draft.map((item) => ({ ...item })) } };
 }
 
@@ -86,7 +108,7 @@ export function publishCurriculum(state: CurriculumSnapshot): CurriculumSnapshot
 }
 
 export function publishReviewedCurriculum(state: CurriculumSnapshot): CurriculumSnapshot {
-  if (curriculumReviewDecision(state) !== "approved") return state;
+  if (curriculumReviewDecision(state) !== "approved" || curriculumApprovalBlocker(state.draft)) return state;
   return publishCurriculum(state);
 }
 
@@ -152,11 +174,15 @@ export type AuthoredCourse = {
   title: string;
   subject: string;
   curriculum: CurriculumSnapshot;
+  /** The owning organization of an institutional course; an independent educator's courses have none. */
+  organizationId?: string;
 };
+
+const organizationIdPattern = /^[a-z][a-z0-9-]*$/;
 
 export function createAuthoredCourse(
   courses: readonly AuthoredCourse[],
-  details: { code: string; title: string; subject: string },
+  details: { code: string; title: string; subject: string; organizationId?: string },
 ): AuthoredCourse | undefined {
   const code = details.code.trim().slice(0, 32);
   const title = details.title.trim().slice(0, 160);
@@ -166,7 +192,8 @@ export function createAuthoredCourse(
     !title ||
     !subject ||
     code.toLowerCase() === "digital" ||
-    courses.some((course) => course.code.toLowerCase() === code.toLowerCase())
+    courses.some((course) => course.code.toLowerCase() === code.toLowerCase()) ||
+    (details.organizationId !== undefined && !organizationIdPattern.test(details.organizationId))
   )
     return undefined;
   const id = "course-" + (Math.max(0, ...courses.map((course) => Number(course.id.slice(7)))) + 1);
@@ -175,6 +202,7 @@ export function createAuthoredCourse(
     code,
     title,
     subject,
+    ...(details.organizationId !== undefined ? { organizationId: details.organizationId } : {}),
     curriculum: {
       draft: [{ id: "intro", kind: "content", title: "Introduction", body: "", points: "" }],
       versions: [],
@@ -191,7 +219,12 @@ export function restoreAuthoredCourses(raw: unknown): AuthoredCourse[] {
     if (result.some((item) => item.id === course.id)) continue;
     if (typeof course.code !== "string" || typeof course.title !== "string" || typeof course.subject !== "string")
       continue;
-    const created = createAuthoredCourse(result, course);
+    const created = createAuthoredCourse(result, {
+      code: course.code,
+      title: course.title,
+      subject: course.subject,
+      ...(typeof course.organizationId === "string" ? { organizationId: course.organizationId } : {}),
+    });
     if (created) result.push({ ...created, id: course.id, curriculum: restoreCurriculum(course.curriculum) });
   }
   return result.sort((a, b) => Number(a.id.slice(7)) - Number(b.id.slice(7)));

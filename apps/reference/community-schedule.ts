@@ -31,10 +31,22 @@ export function communityTimeLabel(value: string) {
   return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
 }
 
-export function communityTimeRange(start: string, end: string) {
-  return communityTimeLabel(start) + " – " + communityTimeLabel(end) + " Pacific";
+const zoneNames: Record<string, string> = {
+  "America/Los_Angeles": "Pacific",
+  "America/Denver": "Mountain",
+  "America/Chicago": "Central",
+  "America/New_York": "Eastern",
+};
+
+/** Wall-clock zone name for a site time zone; community schedules default to Pacific. */
+export function communityZoneName(timezone = "America/Los_Angeles") {
+  return zoneNames[timezone] ?? timezone;
 }
 
-export function communityScheduleLabel(schedule: { date: string; start: string; end: string }) {
-  return communityDateLabel(schedule.date) + " · " + communityTimeRange(schedule.start, schedule.end);
+export function communityTimeRange(start: string, end: string, timezone?: string) {
+  return communityTimeLabel(start) + " – " + communityTimeLabel(end) + " " + communityZoneName(timezone);
+}
+
+export function communityScheduleLabel(schedule: { date: string; start: string; end: string }, timezone?: string) {
+  return communityDateLabel(schedule.date) + " · " + communityTimeRange(schedule.start, schedule.end, timezone);
 }

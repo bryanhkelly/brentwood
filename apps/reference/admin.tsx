@@ -6,11 +6,13 @@ import {
   Link,
   DropdownMenu,
   ActionDialog,
+  Grid,
   Input,
   ColumnConfiguration,
   SavedViewPicker,
   Drawer,
   Field,
+  useFormValidation,
   Select,
   Inline,
   ClassAdministrationPage,
@@ -32,6 +34,8 @@ import {
   RecordFacts,
   Typography,
   Notice,
+  PageFrame,
+  PageHeader,
   SiteProfilePage,
   type DirectorySort,
   type EnrollmentQueueRow,
@@ -52,39 +56,104 @@ import {
 } from "../../src/reference/fixtures/example-record-images";
 import {
   calendarRecordPath,
+  curriculumLibraryPath,
+  curriculumPath,
   educatorClassPath,
   enrollmentPath,
   onboardingPaths,
+  organizationPath,
   personRecordPath,
   recordTabPath,
   routes,
+  siteLaunchPath,
+  sitePath,
   siteTabPath,
   siteTabs,
 } from "./routes";
+import { demoOfferings, demoOrganizations, networkDeliveryReady, type NetworkAttendance } from "./ecosystem-state";
+import { distributedClassOperations as networkOps } from "./distributed-class-operations";
+import { programClassOperations as programOps } from "./program-class-operations";
+import { enrollmentOperations as enrollmentOps } from "./enrollment-operations";
+import { completeGuardianChange, guardianManagedOffering, openGuardianChange } from "./guardian-change-state";
+import { withdrawPersonalEnrollment } from "./enrollment-change-state";
 import {
-  approveAcademicAdmission,
-  approveAfterSchool,
-  demoOfferings,
-  demoOrganizations,
-  distributeCurriculum,
-} from "./ecosystem-state";
+  commandAvailability,
+  describeCommandResult,
+  executeCommand,
+  type CommandContract,
+  type CommandResult,
+} from "./interaction-contract";
+import { SdkSimulationNotice } from "./sdk-simulation-notice";
+import { launchForSite, setLaunchForSite } from "./launch-site-state";
+import { seededCommunityStaff } from "./seeded-staff";
 import { institutionProfileBrand, siteProfileBrand } from "./profile-brand";
+import { programRegistrationCount } from "./reference-offerings";
 import { aggregateLearningDemand } from "./participant-intelligence";
 import { ContextCalendar } from "./calendar";
 import { guideFor } from "./guidance";
 import { choosePeopleView, restorePeoplePreferences, savePeopleView, type PeoplePreferences } from "./people-view";
-import { practiceSiteName } from "./educator-state";
+import { affiliationAt } from "./educator-state";
+import {
+  activeSites,
+  createOrganization,
+  createSite,
+  findOrganization,
+  findSite,
+  currentSiteAuthorization,
+  openingReasonError,
+  organizationEditable,
+  organizationErrors,
+  organizationKinds,
+  setOrganizationStatus,
+  setSiteStatus,
+  siteEditable,
+  siteErrors,
+  siteKinds,
+  siteTimezones,
+  updateOrganization,
+  updateSite,
+  type OrganizationDraft,
+  type SiteDraft,
+  type InstitutionAuthority,
+  type SiteEdit,
+} from "./institution-state";
+import {
+  classRoster,
+  distributedClassId,
+  distributedEvidence,
+  distributedEvidenceContext,
+  distributedSessionId,
+  instructionFor,
+  classEvidence,
+  classEvidenceFacts,
+  registerLearnerForClass,
+  substituteInstructor,
+} from "./class-instruction-state";
+import { createLearnerAccount, learnerAccountErrors, type LearnerAccountDraft } from "./learner-account-state";
+import {
+  inviteStaff,
+  staffInvitationErrors,
+  staffInvitationRoles,
+  transitionStaff,
+  type StaffInvitationDraft,
+} from "./staff-state";
 import { licensedMaterials, licensingCourses } from "./licensing-state";
 import {
   applicant,
   enrolledPeople,
   instructorFor,
   launchTeamProjection,
+  invitedStaffProjection,
   launchPreparationEvidence,
   siteProjection,
-  registerPilotApplicant,
-  holdPilotSeat,
-  releasePilotSeat,
+  siteLabel,
+  siteRecordPath,
+  facultyName,
+  authorizeSiteOpening,
+  eligibleFaculty,
+  revokeSiteOpening,
+  siteOpeningBlocker,
+  offeringCompletion,
   type PilotState,
 } from "./state";
 
@@ -112,6 +181,7 @@ export type AdminKind =
 export function AdminExperience({
   kind,
   recordId,
+  initialCreate = false,
   siteTab,
   recordPath,
   workspace = "registrar",
@@ -123,9 +193,12 @@ export function AdminExperience({
   onDismissGuidance,
   peopleConfiguration,
   onPeopleConfigurationChange,
+  authority,
 }: {
   kind: AdminKind;
   recordId?: string;
+  /** Opens the create-organization dialog, as when establishing a new institution from sign-in. */
+  initialCreate?: boolean;
   siteTab?: string;
   recordPath?: string;
   workspace?: "registrar" | "siteHome";
@@ -137,8 +210,413 @@ export function AdminExperience({
   onDismissGuidance?: () => void;
   peopleConfiguration?: string;
   onPeopleConfigurationChange?: (value: string) => void;
+  /** Simulated effective authority of the acting identity, derived from grants (`institutionAuthority`). */
+  authority: InstitutionAuthority;
 }) {
   const [query, setQuery] = useState("");
+  const emptyStaffDraft: StaffInvitationDraft = { name: "", email: "", role: "Instructor", site: "center" };
+  const [staffInviteOpen, setStaffInviteOpen] = useState(false);
+  const registry = state.institutions;
+  const [organizationDraft, setOrganizationDraft] = useState<OrganizationDraft | null>(
+    initialCreate && authority.canCreateOrganization ? { name: "", kind: organizationKinds[0] } : null,
+  );
+  const [siteDraft, setSiteDraft] = useState<SiteDraft | null>(null);
+  const [archiveSiteId, setArchiveSiteId] = useState<string | null>(null);
+  const [organizationEdit, setOrganizationEdit] = useState<{ id: string; draft: OrganizationDraft } | null>(null);
+  const [archiveOrganizationId, setArchiveOrganizationId] = useState<string | null>(null);
+  const [siteEdit, setSiteEdit] = useState<{ id: string; draft: SiteEdit } | null>(null);
+  const [openingDecision, setOpeningDecision] = useState<{
+    siteId: string;
+    action: "authorize" | "revoke";
+    reason: string;
+  } | null>(null);
+  const openingError = openingDecision ? openingReasonError(openingDecision.reason) : "";
+  const openingCheck = useFormValidation(
+    openingError ? [{ id: "site-opening-reason", label: "Reason", message: openingError }] : [],
+  );
+  const [substitute, setSubstitute] = useState<{ classId: string; facultyId: string } | null>(null);
+  const [facilitatorChoice, setFacilitatorChoice] = useState<string | null>(null);
+  const [assist, setAssist] = useState<{
+    classId: string;
+    learnerId: string;
+    draft: LearnerAccountDraft;
+    message: string;
+  } | null>(null);
+  const assistErrors = assist && !assist.learnerId ? learnerAccountErrors(state.learnerAccounts, assist.draft) : {};
+  const assistCheck = useFormValidation([
+    ...(assistErrors.firstName
+      ? [{ id: "learner-first-name", label: "First name", message: assistErrors.firstName }]
+      : []),
+    ...(assistErrors.lastName ? [{ id: "learner-last-name", label: "Last name", message: assistErrors.lastName }] : []),
+    ...(assistErrors.email ? [{ id: "learner-email", label: "Learner email", message: assistErrors.email }] : []),
+  ]);
+  /** Other active Instructors at the Class site who can take over a published Class. */
+  const substituteChoices = (classId: string) => {
+    const record = state.programPlans.find((plan) => plan.id === classId)?.classRecord;
+    return record
+      ? eligibleFaculty(state, record.deployment.site ?? "center").filter(
+          (row) => row.id !== record.deployment.facultyId,
+        )
+      : [];
+  };
+  /** The organization whose People directory or site record is open; staff commands stay within it. */
+  const staffOrganizationId =
+    kind === "people"
+      ? (recordId ?? "community")
+      : kind === "site" && recordId
+        ? (findSite(registry, recordId)?.organizationId ?? "community")
+        : "community";
+  const staffOrganizationSites = new Set(
+    registry.sites.filter((row) => row.organizationId === staffOrganizationId).map((row) => row.id),
+  );
+  const openStaffInvite = (siteId?: string) => {
+    setStaffDraft({ ...emptyStaffDraft, site: siteId ?? activeSites(registry, staffOrganizationId)[0]?.id ?? "" });
+    staffCheck.reset();
+    setStaffInviteOpen(true);
+  };
+  const organizationFieldErrors = organizationDraft ? organizationErrors(registry, organizationDraft) : {};
+  const organizationCheck = useFormValidation(
+    organizationFieldErrors.name
+      ? [{ id: "organization-name", label: "Organization name", message: organizationFieldErrors.name }]
+      : [],
+  );
+  const siteFieldErrors = siteDraft ? siteErrors(registry, siteDraft) : {};
+  const siteCheck = useFormValidation(
+    siteFieldErrors.name ? [{ id: "site-name", label: "Site name", message: siteFieldErrors.name }] : [],
+  );
+  const organizationEditErrors = organizationEdit
+    ? organizationErrors(registry, organizationEdit.draft, organizationEdit.id)
+    : {};
+  const organizationEditCheck = useFormValidation(
+    organizationEditErrors.name
+      ? [{ id: "organization-edit-name", label: "Organization name", message: organizationEditErrors.name }]
+      : [],
+  );
+  const editedSite = siteEdit ? findSite(registry, siteEdit.id) : undefined;
+  const siteEditErrors =
+    siteEdit && editedSite ? siteErrors(registry, { ...editedSite, ...siteEdit.draft }, siteEdit.id) : {};
+  const siteEditCheck = useFormValidation(
+    siteEditErrors.name ? [{ id: "site-edit-name", label: "Site name", message: siteEditErrors.name }] : [],
+  );
+  /** A site with open staff access or a published Class keeps operating; it cannot be archived. */
+  const siteInUse = (id: string) =>
+    state.staffInvitations.some(
+      (item) => item.site === id && ["invited", "accepted", "active"].includes(item.status),
+    ) ||
+    state.programPlans.some(
+      (plan) => plan.classRecord?.published && (plan.classRecord.deployment.site ?? "center") === id,
+    );
+  const organizationRows = (organizationId: string) =>
+    registry.sites
+      .filter((row) => row.organizationId === organizationId)
+      .map((row) => ({
+        id: row.id,
+        name: row.id === "center" ? site : row.name,
+        href: "#" + sitePath(row.id, row.organizationId),
+        kind: row.kind,
+        timezone: row.id === "center" ? state.settings.timezone : row.timezone,
+        status:
+          row.status === "archived"
+            ? { label: "Archived", tone: "neutral" as const }
+            : row.id === "center" && !state.launch.opened
+              ? { label: "Launching", tone: "attention" as const }
+              : row.id === "center"
+                ? { label: "Open", tone: "success" as const }
+                : active,
+        openAllowed: true,
+      }));
+  const sitesCollection = (organizationId: string) => ({
+    rows: organizationRows(organizationId),
+    onOpen: (id: string) => go(sitePath(id, organizationId)),
+    actions: findOrganization(registry, organizationId)?.status === "active" && authority.manages(organizationId) && (
+      <Button
+        onClick={() => {
+          siteCheck.reset();
+          setSiteDraft({ organizationId, name: "", kind: siteKinds[0], timezone: siteTimezones[0] });
+        }}
+      >
+        Add site
+      </Button>
+    ),
+  });
+  const institutionDialogs = (
+    <>
+      <ActionDialog
+        open={organizationDraft !== null}
+        title="Create organization"
+        description="Create an organization record, then add its sites, staff and learning. No account, payment or external registration is created."
+        confirmLabel="Create organization"
+        onClose={() => setOrganizationDraft(null)}
+        onConfirm={() => {
+          if (!organizationDraft || !organizationCheck.check()) return;
+          const next = createOrganization(registry, organizationDraft, authority.actorKey);
+          if (next === registry) return;
+          update({ ...state, institutions: next });
+          setOrganizationDraft(null);
+          go(organizationPath(next.organizations.at(-1)!.id));
+        }}
+      >
+        {organizationDraft && (
+          <Stack>
+            <Field
+              label="Organization name"
+              description="Required."
+              error={organizationCheck.error("organization-name")}
+            >
+              <Input
+                id="organization-name"
+                value={organizationDraft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) => setOrganizationDraft({ ...organizationDraft, name: event.target.value })}
+              />
+            </Field>
+            <Field label="Organization type">
+              <Select
+                value={organizationDraft.kind}
+                onChange={(event) => setOrganizationDraft({ ...organizationDraft, kind: event.target.value })}
+              >
+                {organizationKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={siteDraft !== null}
+        title="Add site"
+        description={
+          "Add a learning site to " +
+          (findOrganization(registry, siteDraft?.organizationId ?? "")?.name ?? "this organization") +
+          ". Staff, Programs and Classes can then be assigned to it."
+        }
+        confirmLabel="Add site"
+        onClose={() => setSiteDraft(null)}
+        onConfirm={() => {
+          if (!siteDraft || !siteCheck.check()) return;
+          const next = createSite(registry, siteDraft);
+          if (next === registry) return;
+          const siteId = next.sites.at(-1)!.id;
+          const institutions = next;
+          const draft = launchForSite({ ...state, institutions }, siteId, state.website.published !== null);
+          update(setLaunchForSite({ ...state, institutions }, siteId, { ...draft, savedName: siteDraft.name.trim() }));
+          setSiteDraft(null);
+          go(sitePath(siteId, siteDraft.organizationId));
+        }}
+      >
+        {siteDraft && (
+          <Stack>
+            <Field label="Site name" description="Required." error={siteCheck.error("site-name")}>
+              <Input
+                id="site-name"
+                value={siteDraft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) => setSiteDraft({ ...siteDraft, name: event.target.value })}
+              />
+            </Field>
+            <Field label="Site type">
+              <Select
+                value={siteDraft.kind}
+                onChange={(event) => setSiteDraft({ ...siteDraft, kind: event.target.value })}
+              >
+                {siteKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Time zone">
+              <Select
+                value={siteDraft.timezone}
+                onChange={(event) => setSiteDraft({ ...siteDraft, timezone: event.target.value })}
+              >
+                {siteTimezones.map((zone) => (
+                  <option key={zone}>{zone}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={organizationEdit !== null}
+        title="Edit organization"
+        description="Correct this organization's name and type. Its sites, staff, Classes and history are unchanged."
+        confirmLabel="Save organization"
+        onClose={() => setOrganizationEdit(null)}
+        onConfirm={() => {
+          if (!organizationEdit || !organizationEditCheck.check()) return;
+          update({ ...state, institutions: updateOrganization(registry, organizationEdit.id, organizationEdit.draft) });
+          setOrganizationEdit(null);
+        }}
+      >
+        {organizationEdit && (
+          <Stack>
+            <Field
+              label="Organization name"
+              description="Required."
+              error={organizationEditCheck.error("organization-edit-name")}
+            >
+              <Input
+                id="organization-edit-name"
+                value={organizationEdit.draft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) =>
+                  setOrganizationEdit({
+                    ...organizationEdit,
+                    draft: { ...organizationEdit.draft, name: event.target.value },
+                  })
+                }
+              />
+            </Field>
+            <Field label="Organization type">
+              <Select
+                value={organizationEdit.draft.kind}
+                onChange={(event) =>
+                  setOrganizationEdit({
+                    ...organizationEdit,
+                    draft: { ...organizationEdit.draft, kind: event.target.value },
+                  })
+                }
+              >
+                {organizationKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={archiveOrganizationId !== null}
+        destructive
+        title="Archive organization"
+        description={
+          (findOrganization(registry, archiveOrganizationId ?? "")?.name ?? "This organization") +
+          " will no longer add sites or reopen them. Its records and history are kept, and it can be reopened."
+        }
+        confirmLabel="Archive organization"
+        onClose={() => setArchiveOrganizationId(null)}
+        onConfirm={() => {
+          if (archiveOrganizationId)
+            update({ ...state, institutions: setOrganizationStatus(registry, archiveOrganizationId, "archived") });
+          setArchiveOrganizationId(null);
+        }}
+      />
+      <ActionDialog
+        open={siteEdit !== null}
+        title="Edit site"
+        description="Correct this site's name and type. Its time zone, staff, Classes and history are unchanged."
+        confirmLabel="Save site"
+        onClose={() => setSiteEdit(null)}
+        onConfirm={() => {
+          if (!siteEdit || !siteEditCheck.check()) return;
+          update({ ...state, institutions: updateSite(registry, siteEdit.id, siteEdit.draft) });
+          setSiteEdit(null);
+        }}
+      >
+        {siteEdit && (
+          <Stack>
+            <Field label="Site name" description="Required." error={siteEditCheck.error("site-edit-name")}>
+              <Input
+                id="site-edit-name"
+                value={siteEdit.draft.name}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(event) =>
+                  setSiteEdit({ ...siteEdit, draft: { ...siteEdit.draft, name: event.target.value } })
+                }
+              />
+            </Field>
+            <Field label="Site type">
+              <Select
+                value={siteEdit.draft.kind}
+                onChange={(event) =>
+                  setSiteEdit({ ...siteEdit, draft: { ...siteEdit.draft, kind: event.target.value } })
+                }
+              >
+                {siteKinds.map((kind) => (
+                  <option key={kind}>{kind}</option>
+                ))}
+              </Select>
+            </Field>
+          </Stack>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={openingDecision !== null}
+        destructive={openingDecision?.action === "revoke"}
+        title={openingDecision?.action === "revoke" ? "Revoke operating authorization" : "Authorize opening"}
+        description={
+          openingDecision?.action === "revoke"
+            ? "Registration closes for this site's Classes. Learners keep their places, attendance and completions, and the decision stays in the site's history."
+            : "Authorize this site to operate so its Classes can open registration. The decision and its reason are recorded."
+        }
+        confirmLabel={openingDecision?.action === "revoke" ? "Revoke authorization" : "Authorize opening"}
+        onClose={() => setOpeningDecision(null)}
+        onConfirm={() => {
+          if (!openingDecision || !openingCheck.check()) return;
+          update(
+            openingDecision.action === "revoke"
+              ? revokeSiteOpening(state, openingDecision.siteId, openingDecision.reason, authority.actorKey)
+              : authorizeSiteOpening(state, openingDecision.siteId, openingDecision.reason, authority.actorKey),
+          );
+          setOpeningDecision(null);
+        }}
+      >
+        {openingDecision && (
+          <Field label="Reason" description="Required." error={openingCheck.error("site-opening-reason")}>
+            <Input
+              id="site-opening-reason"
+              value={openingDecision.reason}
+              maxLength={500}
+              autoComplete="off"
+              onChange={(event) => setOpeningDecision({ ...openingDecision, reason: event.target.value })}
+            />
+          </Field>
+        )}
+      </ActionDialog>
+      <ActionDialog
+        open={archiveSiteId !== null}
+        destructive
+        title="Archive site"
+        description={
+          (findSite(registry, archiveSiteId ?? "")?.name ?? "This site") +
+          " will no longer accept staff or new learning. Its history is kept, and it can be reopened."
+        }
+        confirmLabel="Archive site"
+        onClose={() => setArchiveSiteId(null)}
+        onConfirm={() => {
+          if (archiveSiteId)
+            update({
+              ...state,
+              institutions: setSiteStatus(registry, archiveSiteId, "archived", siteInUse(archiveSiteId)),
+            });
+          setArchiveSiteId(null);
+        }}
+      />
+    </>
+  );
+  const [withdrawStaffId, setWithdrawStaffId] = useState<string | null>(null);
+  const [withdrawPlacementId, setWithdrawPlacementId] = useState<string | null>(null);
+  const [staffDraft, setStaffDraft] = useState<StaffInvitationDraft>(emptyStaffDraft);
+  const staffErrors = staffInvitationErrors(
+    state.staffInvitations,
+    staffDraft,
+    activeSites(state.institutions).map((row) => row.id),
+  );
+  const staffCheck = useFormValidation([
+    ...(staffErrors.name ? [{ id: "staff-invite-name", label: "Full name", message: staffErrors.name }] : []),
+    ...(staffErrors.email ? [{ id: "staff-invite-email", label: "Email address", message: staffErrors.email }] : []),
+  ]);
+  const [operationFeedback, setOperationFeedback] = useState<{
+    operation: string;
+    tone: "success" | "danger" | "info";
+    text: string;
+  } | null>(null);
   const [selectedProgram, setSelectedProgram] = useState(recordId ?? "digital");
   const [tab, setTab] = useState(siteTab ?? "overview");
   const [view, setView] = useState<EnrollmentQueueView["id"]>("applications");
@@ -352,24 +830,106 @@ export function AdminExperience({
     openAllowed: true,
     href: "#" + routes.classRecord.path,
   };
+  const configuredPrograms = state.programPlans.flatMap((planned) => {
+    const classRecord = planned.classRecord;
+    const course =
+      classRecord?.courseId === "digital"
+        ? { title: program, curriculum: state.curriculum }
+        : state.authoredCourses.find((item) => item.id === classRecord?.courseId);
+    const version = course?.curriculum.versions.find((item) => item.id === classRecord?.classCurriculumVersion);
+    if (!classRecord || !course || !version) return [];
+    return [{ planned, classRecord, courseTitle: course.title, version }];
+  });
   const distribution = state.networkDistribution;
+  const networkReady = networkDeliveryReady(distribution);
+  /** Alex Morgan's own registration (the seeded learner's registration journey). */
+  const networkRegistered = Object.hasOwn(state.ecosystem, "network-local");
+  /** Every registration in the distributed Class: Alex Morgan, personal learners and learner records. */
+  const networkRegistrations = programRegistrationCount(state, "network-local");
+  const networkVersion = state.curriculum.versions.find((version) => version.id === distribution.classVersion);
   const versionLabel = (id: number | null) => (id === null ? "Not yet assigned" : "Version " + id);
-  const distribute = (action: "release" | "adopt" | "pin") => {
-    const next = distributeCurriculum(
-      distribution,
-      action,
-      state.curriculum.published,
-      state.curriculum.versions.map((v) => v.id),
-    );
-    if (next !== distribution) update({ ...state, networkDistribution: next });
+  /**
+   * The seeded instructor, or any active Instructor or Room facilitator in the institution registry.
+   * The Local Congregation is a demonstration organization outside the registry, so it has no staff of its own.
+   */
+  const seededPilotStaffIds = new Set(seededCommunityStaff.map((row) => row.id));
+  const facilitators = [
+    { id: "jordan", name: facultyName(state, "teacher") },
+    ...state.staffInvitations
+      .filter(
+        (item) =>
+          item.status === "active" &&
+          (item.role === "Instructor" || item.role === "Room facilitator") &&
+          !seededPilotStaffIds.has(item.id),
+      )
+      .map((item) => ({ id: item.id, name: item.name })),
+  ];
+  const facilitatorName = (id: string | null) =>
+    id === null ? "Not assigned" : id === "jordan" ? facultyName(state, "teacher") : facultyName(state, id);
+  const distributionContext = {
+    publishedVersion: state.curriculum.published,
+    versions: state.curriculum.versions,
+    facilitators,
   };
+  const evidenceContext = distributedEvidenceContext(state);
+  const distributedRecords = instructionFor(state, distributedClassId);
+  const report = (result: CommandResult<unknown>, success: string) =>
+    setOperationFeedback({
+      operation: result.operation,
+      tone: result.status === "applied" ? "success" : result.status === "rejected" ? "danger" : "info",
+      text: describeCommandResult(result, success),
+    });
+  const runDistribution = <Input,>(
+    contract: CommandContract<typeof distribution, Input, typeof distributionContext>,
+    input: Input,
+    success: string,
+  ) => {
+    const result = executeCommand(contract, distribution, input, distributionContext);
+    report(result, success);
+    if (result.status === "applied") update({ ...state, networkDistribution: result.state });
+  };
+  const runPilot = <Input,>(contract: CommandContract<PilotState, Input, void>, input: Input, success: string) => {
+    const result = executeCommand(contract, state, input, undefined);
+    report(result, success);
+    if (result.status === "applied") update(result.state);
+    return result;
+  };
+  const pilotAvailable = <Input,>(contract: CommandContract<PilotState, Input, void>, input: Input) =>
+    commandAvailability(contract, state, input, undefined).available;
+  const enrollmentFeedback =
+    operationFeedback &&
+    /^(pilot-enrollment|academic-admission|after-school)\./.test(operationFeedback.operation) &&
+    operationFeedback.tone !== "success" ? (
+      <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+    ) : null;
+  const runEvidence = <Input,>(
+    contract: CommandContract<typeof distributedRecords, Input, typeof evidenceContext>,
+    input: Input,
+    success: string,
+  ) => {
+    const result = executeCommand(contract, distributedRecords, input, evidenceContext);
+    report(result, success);
+    if (result.status === "applied")
+      update({ ...state, classInstruction: { ...state.classInstruction, [distributedClassId]: result.state } });
+  };
+  const distributionAvailable = <Input,>(
+    contract: CommandContract<typeof distribution, Input, typeof distributionContext>,
+    input: Input,
+  ) => commandAvailability(contract, distribution, input, distributionContext).available;
+  const evidenceAvailable = <Input,>(
+    contract: CommandContract<typeof distributedRecords, Input, typeof evidenceContext>,
+    input: Input,
+  ) => commandAvailability(contract, distributedRecords, input, evidenceContext).available;
   const networkClass = {
     ...classRow,
     id: "network-local",
     href: "#/classes/network-local",
     name: "AI & Digital Skills · Local Congregation",
     deployment: "Local Congregation",
-    capacity: Number(Object.hasOwn(state.ecosystem, "network-local")) + " / 24",
+    delivery: "Facilitated",
+    sessions: String(networkVersion?.items.length ?? 0),
+    capacity: networkRegistrations + " / 24",
+    status: networkReady ? active : { label: "Preparation required", tone: "attention" as const },
   };
   const centerOfferings = demoOfferings.filter((offering) => offering.site === "Community Learning Center");
   const queue: EnrollmentQueueRow = {
@@ -398,10 +958,23 @@ export function AdminExperience({
     updated: "Current scenario",
     reviewAllowed: state.afterSchoolAdmission === "consented",
   };
-  const register = () => {
-    const next = registerPilotApplicant(state, "public");
-    if (next !== state) update(next);
-  };
+  const register = () =>
+    runPilot(
+      enrollmentOps.registerApplicant,
+      { source: "public" },
+      "Registration confirmed for " + applicant.label + ".",
+    );
+  const seatRequest = () => (projection.available ? enrollmentOps.holdSeat : enrollmentOps.joinWaitlist);
+  const requestSeat = (source: "public" | "registrar") =>
+    runPilot(
+      seatRequest(),
+      { source },
+      projection.available ? "Seat held for " + applicant.label + "." : applicant.label + " joined the waitlist.",
+    );
+  const releaseApplicantSeat = () =>
+    state.applicantSeat === "held"
+      ? runPilot(enrollmentOps.releaseSeat, undefined, "Seat released.")
+      : runPilot(enrollmentOps.leaveWaitlist, undefined, applicant.label + " left the waitlist.");
   const to = (key: keyof typeof routes) => () =>
     go(key === "enrollment" ? enrollmentPath(workspace) : routes[key].path);
   const closeReview = () => {
@@ -411,6 +984,7 @@ export function AdminExperience({
   const opened = state.launch.opened === true;
   const readiness = launchPreparationEvidence(state);
   const todaySessions = sessions.filter((meeting) => meeting.label === nextSession.label);
+  const centerEvidence = classEvidence(state, new Set(["center"]));
   const awaitingApplications = [
     ...(!state.applicantEnrolled ? [queue] : []),
     ...(state.afterSchoolAdmission === "consented" ? [afterSchoolQueue] : []),
@@ -421,7 +995,9 @@ export function AdminExperience({
   const tabProps = {
     selectedTab: tab,
     onTabChange: (next: string) => {
-      if (kind === "site") {
+      if (kind === "site" && recordId === "east-bay") {
+        if (recordPath) go(recordTabPath(recordPath, next));
+      } else if (kind === "site") {
         const selected = siteTabs.find((item) => item === next);
         if (selected) go(siteTabPath(selected));
       } else if (recordPath && ["organization", "program", "deployment", "classRecord"].includes(kind)) {
@@ -430,22 +1006,230 @@ export function AdminExperience({
       setTab(next);
     },
   };
+  // Assisted registration shared by Program Classes and the distributed Class.
+  const assistDialog = (
+    <ActionDialog
+      open={assist !== null}
+      title="Register a learner"
+      description="Register an existing learner or create a learner record. Capacity and registration rules apply. No email is sent."
+      confirmLabel="Register learner"
+      onClose={() => setAssist(null)}
+      onConfirm={() => {
+        if (!assist) return;
+        let next = state;
+        let learnerId = assist.learnerId;
+        if (!learnerId) {
+          if (!assistCheck.check()) return;
+          const accounts = createLearnerAccount(state.learnerAccounts, assist.draft);
+          learnerId = accounts.at(-1)!.id;
+          next = { ...state, learnerAccounts: accounts };
+        }
+        const result = registerLearnerForClass(next, assist.classId, learnerId);
+        if (result.state === next) {
+          setAssist({ ...assist, message: result.message });
+          return;
+        }
+        update(result.state);
+        setAssist(null);
+      }}
+    >
+      {assist && (
+        <Stack>
+          {assist.message && <Notice tone="attention">{assist.message}</Notice>}
+          <Field label="Learner">
+            <Select
+              value={assist.learnerId}
+              onChange={(event) => setAssist({ ...assist, learnerId: event.target.value, message: "" })}
+            >
+              {state.learnerAccounts.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.name + " · " + row.email}
+                </option>
+              ))}
+              <option value="">New learner</option>
+            </Select>
+          </Field>
+          {!assist.learnerId && (
+            <>
+              <Field label="First name" description="Required." error={assistCheck.error("learner-first-name")}>
+                <Input
+                  id="learner-first-name"
+                  value={assist.draft.firstName}
+                  maxLength={60}
+                  onChange={(event) =>
+                    setAssist({ ...assist, draft: { ...assist.draft, firstName: event.target.value } })
+                  }
+                />
+              </Field>
+              <Field label="Last name" description="Required." error={assistCheck.error("learner-last-name")}>
+                <Input
+                  id="learner-last-name"
+                  value={assist.draft.lastName}
+                  maxLength={60}
+                  onChange={(event) =>
+                    setAssist({ ...assist, draft: { ...assist.draft, lastName: event.target.value } })
+                  }
+                />
+              </Field>
+              <Field label="Learner email" description="Required." error={assistCheck.error("learner-email")}>
+                <Input
+                  id="learner-email"
+                  type="email"
+                  value={assist.draft.email}
+                  onChange={(event) => setAssist({ ...assist, draft: { ...assist.draft, email: event.target.value } })}
+                />
+              </Field>
+            </>
+          )}
+        </Stack>
+      )}
+    </ActionDialog>
+  );
+  // Staff lifecycle commands and dialogs shared by the People directory and every site record.
+  const staffRowActions = [
+    ...(
+      [
+        ["accept", "Record invitation acceptance", "invited", "accepted"],
+        ["activate", "Activate site access", "accepted", "active"],
+        ["deactivate", "Deactivate site access", "active", "inactive"],
+        ["reactivate", "Reactivate site access", "inactive", "active"],
+      ] as const
+    ).map(([id, label, from, to]) => ({
+      id,
+      label,
+      allowed: (row: { id: string }) =>
+        state.staffInvitations.some((item) => item.id === row.id && item.status === from),
+      onClick: (row: { id: string }) =>
+        update({ ...state, staffInvitations: transitionStaff(state.staffInvitations, row.id, to) }),
+    })),
+    {
+      id: "withdraw",
+      label: "Withdraw invitation",
+      allowed: (row: { id: string }) =>
+        state.staffInvitations.some((item) => item.id === row.id && item.status === "invited"),
+      onClick: (row: { id: string }) => setWithdrawStaffId(row.id),
+    },
+  ];
+  const staffDialogs = (
+    <>
+      <ActionDialog
+        open={withdrawStaffId !== null}
+        destructive
+        title="Withdraw invitation?"
+        description={
+          (state.staffInvitations.find((item) => item.id === withdrawStaffId)?.name ?? "This person") +
+          " will not be able to accept it. The record stays in the directory, and you can send a new invitation with corrected details."
+        }
+        confirmLabel="Withdraw invitation"
+        onClose={() => setWithdrawStaffId(null)}
+        onConfirm={() => {
+          if (withdrawStaffId)
+            update({
+              ...state,
+              staffInvitations: transitionStaff(state.staffInvitations, withdrawStaffId, "withdrawn"),
+            });
+          setWithdrawStaffId(null);
+        }}
+      />
+      <ActionDialog
+        open={staffInviteOpen}
+        title="Invite staff"
+        description="Invite a person to a site role. Access stays inactive until they accept and a site leader activates it. No email is sent in this reference environment."
+        confirmLabel="Send invitation"
+        onClose={() => setStaffInviteOpen(false)}
+        onConfirm={() => {
+          if (!staffCheck.check()) return;
+          update({
+            ...state,
+            staffInvitations: inviteStaff(
+              state.staffInvitations,
+              staffDraft,
+              activeSites(registry, staffOrganizationId).map((row) => row.id),
+            ),
+          });
+          setStaffInviteOpen(false);
+        }}
+      >
+        <Stack>
+          <Field label="Full name" description="Required." error={staffCheck.error("staff-invite-name")}>
+            <Input
+              id="staff-invite-name"
+              value={staffDraft.name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(event) => setStaffDraft({ ...staffDraft, name: event.target.value })}
+            />
+          </Field>
+          <Field
+            label="Email address"
+            description="Required. The invitation is recorded only; no email is sent."
+            error={staffCheck.error("staff-invite-email")}
+          >
+            <Input
+              id="staff-invite-email"
+              type="email"
+              value={staffDraft.email}
+              autoComplete="off"
+              onChange={(event) => setStaffDraft({ ...staffDraft, email: event.target.value })}
+            />
+          </Field>
+          <Field label="Role">
+            <Select
+              value={staffDraft.role}
+              onChange={(event) =>
+                setStaffDraft({
+                  ...staffDraft,
+                  role: staffInvitationRoles.find((role) => role === event.target.value) ?? staffDraft.role,
+                })
+              }
+            >
+              {staffInvitationRoles.map((role) => (
+                <option key={role} value={role}>
+                  {role}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Site">
+            <Select
+              value={staffDraft.site}
+              onChange={(event) => setStaffDraft({ ...staffDraft, site: event.target.value })}
+            >
+              {activeSites(registry, staffOrganizationId).map((row) => (
+                <option key={row.id} value={row.id}>
+                  {siteLabel(state, row.id)}
+                  {row.organizationId === "community"
+                    ? ""
+                    : " · " + (findOrganization(registry, row.organizationId)?.name ?? "")}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </Stack>
+      </ActionDialog>
+    </>
+  );
   switch (kind) {
     case "siteHome":
       return (
         <SiteLeaderDashboardPage
           snapshot={{
             name: site,
-            learners: roster.length,
-            programs: 1 + centerOfferings.length,
+            // Every Class at the site, the pilot included, reports from the same evidence projection.
+            learners: centerEvidence.enrolled,
+            programs: centerEvidence.classes + centerOfferings.length,
             sessions: todaySessions.length,
             website: state.website.published
               ? { label: "Published", tone: "success" }
               : { label: "Not published", tone: "neutral" },
             attendanceCoverage: {
-              value: roster.filter((person) => state.attendance[person.id + ":m3"]).length,
-              max: roster.length,
-              description: "Pilot session · " + nextSession.label,
+              value: centerEvidence.attendanceRecords,
+              max: centerEvidence.expected,
+              description:
+                "Across " +
+                centerEvidence.classes +
+                (centerEvidence.classes === 1 ? " Class" : " Classes") +
+                " at this site",
             },
             ...(!opened
               ? {
@@ -460,9 +1244,10 @@ export function AdminExperience({
               : { label: "Enrollment closed", tone: "attention" },
             schedule: todaySessions.map((meeting) => ({
               id: meeting.id,
+              date: meeting.date,
               title: program + " · " + meeting.detail,
-              time: meeting.label + " · " + meeting.timeLabel,
-              href: "#" + calendarRecordPath(meeting.id, "site"),
+              timeLabel: meeting.label + " · " + meeting.timeLabel,
+              recordHref: "#" + calendarRecordPath(meeting.id, "site"),
             })),
           }}
           tasks={
@@ -569,183 +1354,306 @@ export function AdminExperience({
     case "organizations":
       return (
         <OrganizationDirectoryPage
+          actions={
+            authority.canCreateOrganization && (
+              <Button
+                onClick={() => {
+                  organizationCheck.reset();
+                  setOrganizationDraft({ name: "", kind: organizationKinds[0] });
+                }}
+              >
+                Create organization
+              </Button>
+            )
+          }
           query={people.query}
           onQueryChange={(query) => patchPeople({ query })}
-          overlays={directoryOverlays}
+          overlays={
+            <>
+              {directoryOverlays}
+              {institutionDialogs}
+            </>
+          }
           table={{
             ...directoryConfiguration,
             label: "Organizations",
             caption: "Reference network",
-            rows: directoryRows([
-              {
-                id: "community",
-                name: organization,
-                legalName: organization,
-                imageSrc: exampleOrganizationMark,
-                status: active,
-                openAllowed: true,
-              },
-              ...demoOrganizations.map((item) => ({
+            rows: directoryRows(
+              registry.organizations.map((item) => ({
                 id: item.id,
-                name: item.name,
-                legalName: item.name,
+                name: item.id === "community" ? organization : item.name,
+                legalName: item.id === "community" ? organization : item.name,
                 imageSrc: institutionProfileBrand(item.id).imageSrc ?? exampleOrganizationMark,
-                status: active,
+                status: item.status === "archived" ? { label: "Archived", tone: "neutral" as const } : active,
                 openAllowed: true,
               })),
-            ]),
+            ),
           }}
-          recordHref={(id) => "#" + (id === "community" ? routes.organization.path : "/organizations/" + id)}
-          onOpen={(id) => go(id === "community" ? routes.organization.path : "/organizations/" + id)}
+          recordHref={(id) => "#" + organizationPath(id)}
+          onOpen={(id) => go(organizationPath(id))}
         />
       );
     case "organization": {
       const selectedOrganization = demoOrganizations.find((item) => item.id === recordId);
+      const created = recordId && !selectedOrganization ? findOrganization(registry, recordId) : undefined;
+      if (recordId && !selectedOrganization && recordId !== "community") {
+        return (
+          <>
+            <OrganizationRecordPage
+              {...tabProps}
+              state={
+                created
+                  ? {
+                      kind: "ready",
+                      record: {
+                        name: created.name,
+                        imageSrc: exampleOrganizationMark,
+                        subtitle: created.kind,
+                        status: created.status === "archived" ? { label: "Archived", tone: "neutral" } : active,
+                        facts: [
+                          { label: "Organization type", value: created.kind },
+                          { label: "Active sites", value: String(activeSites(registry, created.id).length) },
+                          ...(created.status === "archived"
+                            ? [{ label: "Archive", value: "New sites and reopening are closed. History is kept." }]
+                            : activeSites(registry, created.id).length
+                              ? [
+                                  {
+                                    label: "Archive",
+                                    value: "Archive each active site before archiving the organization.",
+                                  },
+                                ]
+                              : []),
+                          ...classEvidenceFacts(
+                            state,
+                            new Set(
+                              registry.sites.filter((row) => row.organizationId === created.id).map((row) => row.id),
+                            ),
+                          ),
+                        ],
+                        sites: sitesCollection(created.id),
+                      },
+                    }
+                  : { kind: "error", message: "This organization is unavailable." }
+              }
+              breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
+              actions={
+                created &&
+                authority.manages(created.id) && (
+                  <Inline>
+                    {organizationEditable(created.id) && created.status === "active" && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          organizationEditCheck.reset();
+                          setOrganizationEdit({ id: created.id, draft: { name: created.name, kind: created.kind } });
+                        }}
+                      >
+                        Edit organization
+                      </Button>
+                    )}
+                    {organizationEditable(created.id) &&
+                      (created.status === "archived" ? (
+                        <Button
+                          variant="outline"
+                          onClick={() =>
+                            update({ ...state, institutions: setOrganizationStatus(registry, created.id, "active") })
+                          }
+                        >
+                          Reopen organization
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          disabled={activeSites(registry, created.id).length > 0}
+                          onClick={() => setArchiveOrganizationId(created.id)}
+                        >
+                          Archive organization
+                        </Button>
+                      ))}
+                    <Button asChild variant="outline">
+                      <Link href={"#" + organizationPath(created.id) + "/people"}>People directory</Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href={"#" + curriculumLibraryPath(created.id)}>Curriculum library</Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href={"#" + routes.programs.path}>Programs</Link>
+                    </Button>
+                  </Inline>
+                )
+              }
+            />
+            {institutionDialogs}
+          </>
+        );
+      }
       if (selectedOrganization) {
         return (
+          <>
+            <OrganizationRecordPage
+              {...tabProps}
+              state={{
+                kind: "ready",
+                record: {
+                  name: selectedOrganization.name,
+                  imageSrc: exampleOrganizationMark,
+                  ...institutionProfileBrand(selectedOrganization.id),
+                  subtitle: selectedOrganization.kind,
+                  status: active,
+                  facts: [
+                    ...(selectedOrganization.id === "national-denomination"
+                      ? [{ label: "Published curriculum", value: versionLabel(state.curriculum.published) }]
+                      : selectedOrganization.id === "regional-jurisdiction"
+                        ? [{ label: "Regional release", value: versionLabel(distribution.regionalVersion) }]
+                        : selectedOrganization.id === "local-congregation"
+                          ? [{ label: "Local adoption", value: versionLabel(distribution.localVersion) }]
+                          : []),
+                  ],
+                  sites: sitesCollection(selectedOrganization.id),
+                },
+              }}
+              breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
+              actions={
+                selectedOrganization.id === "regional-jurisdiction" &&
+                distributionAvailable(networkOps.releaseToRegion, undefined) ? (
+                  <Button
+                    onClick={() =>
+                      runDistribution(networkOps.releaseToRegion, undefined, "Curriculum released to the region.")
+                    }
+                  >
+                    Release published curriculum to region
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline">
+                    <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+                  </Button>
+                )
+              }
+              overviewContent={
+                <Panel title="Related operations">
+                  <Stack>
+                    {selectedOrganization.id === "national-denomination" && (
+                      <>
+                        <Link href="#/completion/demo-leadership">Leadership completion review</Link>
+                        <Link href="#/curriculum/digital">Open national curriculum</Link>
+                        <Link href="#/organizations/regional-jurisdiction">Regional distribution</Link>
+                      </>
+                    )}
+                    {selectedOrganization.id === "regional-jurisdiction" && (
+                      <>
+                        <Link href="#/organizations/local-congregation">Local congregation</Link>
+                        <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+                      </>
+                    )}
+                    {selectedOrganization.id === "secondary-academy" && (
+                      <>
+                        <Link href="#/assessment-scoring/demo-secondary">Academic gradebook</Link>
+                        <Link href="#/academic-records/demo-secondary">Academic records</Link>
+                      </>
+                    )}
+                    {selectedOrganization.id === "theological-institute" && (
+                      <Link href="#/completion/demo-ministry">Ministry completion review</Link>
+                    )}
+                    {selectedOrganization.id === "local-congregation" && (
+                      <Link href="#/deployments/network-local">Open local deployment</Link>
+                    )}
+                    {demoOfferings
+                      .filter(
+                        (offering) =>
+                          offering.organization === selectedOrganization.name && offering.admission === "application",
+                      )
+                      .map((offering) => (
+                        <Link key={offering.id} href={"#/enrollments/" + offering.id}>
+                          Admissions
+                        </Link>
+                      ))}
+                    {selectedOrganization.id === "community-university" && (
+                      <Link href={"#" + routes.programs.path}>Programs</Link>
+                    )}
+                  </Stack>
+                </Panel>
+              }
+            />
+            {institutionDialogs}
+          </>
+        );
+      }
+      return (
+        <>
           <OrganizationRecordPage
             {...tabProps}
+            additionalTabs={[
+              {
+                id: "calendar",
+                label: "Calendar",
+                content: <ContextCalendar state={state} persona="siteHome" scope="organization" />,
+              },
+            ]}
             state={{
               kind: "ready",
               record: {
-                name: selectedOrganization.name,
+                ...record,
+                name: organization,
                 imageSrc: exampleOrganizationMark,
-                ...institutionProfileBrand(selectedOrganization.id),
-                subtitle: selectedOrganization.kind,
+                subtitle: "Community education network",
                 status: active,
-                facts: [
-                  ...(selectedOrganization.id === "national-denomination"
-                    ? [{ label: "Published curriculum", value: versionLabel(state.curriculum.published) }]
-                    : selectedOrganization.id === "regional-jurisdiction"
-                      ? [{ label: "Regional release", value: versionLabel(distribution.regionalVersion) }]
-                      : selectedOrganization.id === "local-congregation"
-                        ? [{ label: "Local adoption", value: versionLabel(distribution.localVersion) }]
-                        : []),
-                ],
+                operations: { rows: [{ id: "learning", name: "Community education", kind: "Learning" }] },
+                sites: sitesCollection("community"),
               },
             }}
             breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
             actions={
-              selectedOrganization.id === "regional-jurisdiction" &&
-              state.curriculum.published !== null &&
-              state.curriculum.published > (distribution.regionalVersion ?? 0) ? (
-                <Button onClick={() => distribute("release")}>Release published curriculum to region</Button>
-              ) : (
+              authority.manages("community") && (
                 <Button asChild variant="outline">
-                  <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
+                  <Link href={"#" + routes.people.path}>People directory</Link>
                 </Button>
               )
             }
             overviewContent={
-              <Panel title="Related operations">
+              <Panel title="Organization management">
                 <Stack>
-                  {selectedOrganization.id === "national-denomination" && (
-                    <>
-                      <Link href="#/completion/demo-leadership">Leadership completion review</Link>
-                      <Link href="#/curriculum/digital">Open national curriculum</Link>
-                      <Link href="#/organizations/regional-jurisdiction">Regional distribution</Link>
-                    </>
-                  )}
-                  {selectedOrganization.id === "regional-jurisdiction" && (
-                    <>
-                      <Link href="#/organizations/local-congregation">Local congregation</Link>
-                      <Link href={"#/workspace/reporting/" + selectedOrganization.id}>Organization reporting</Link>
-                    </>
-                  )}
-                  {selectedOrganization.id === "secondary-academy" && (
-                    <>
-                      <Link href="#/assessment-scoring/demo-secondary">Academic gradebook</Link>
-                      <Link href="#/academic-records/demo-secondary">Academic records</Link>
-                    </>
-                  )}
-                  {selectedOrganization.id === "theological-institute" && (
-                    <Link href="#/completion/demo-ministry">Ministry completion review</Link>
-                  )}
-                  {selectedOrganization.id === "local-congregation" && (
-                    <Link href="#/deployments/network-local">Open local deployment</Link>
-                  )}
-                  {demoOfferings
-                    .filter(
-                      (offering) =>
-                        offering.organization === selectedOrganization.name && offering.admission === "application",
-                    )
-                    .map((offering) => (
-                      <Link key={offering.id} href={"#/enrollments/" + offering.id}>
-                        Admissions
-                      </Link>
-                    ))}
-                  {selectedOrganization.id === "community-university" && (
-                    <Link href={"#" + routes.programs.path}>Programs</Link>
-                  )}
+                  <Link href={"#" + routes.relationships.path}>Relationships</Link>
+                  <Link href={"#" + routes.classification.path}>Classification</Link>
+                  <Link href={"#" + routes.settings.path}>Settings</Link>
                 </Stack>
               </Panel>
             }
           />
-        );
-      }
-      return (
-        <OrganizationRecordPage
-          {...tabProps}
-          additionalTabs={[
-            {
-              id: "calendar",
-              label: "Calendar",
-              content: <ContextCalendar state={state} persona="siteHome" scope="organization" />,
-            },
-          ]}
-          state={{
-            kind: "ready",
-            record: {
-              ...record,
-              name: organization,
-              imageSrc: exampleOrganizationMark,
-              subtitle: "Community education network",
-              status: active,
-              operations: { rows: [{ id: "learning", name: "Community education", kind: "Learning" }] },
-              sites: {
-                rows: [
-                  {
-                    id: "center",
-                    name: site,
-                    href: "#" + routes.site.path,
-                    kind: "Learning center",
-                    timezone: state.settings.timezone,
-                    openAllowed: true,
-                  },
-                ],
-                onOpen: to("site"),
-              },
-            },
-          }}
-          breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
-          actions={
-            <Button asChild variant="outline">
-              <Link href={"#" + routes.people.path}>People directory</Link>
-            </Button>
-          }
-          overviewContent={
-            <Panel title="Organization management">
-              <Stack>
-                <Link href={"#" + routes.relationships.path}>Relationships</Link>
-                <Link href={"#" + routes.classification.path}>Classification</Link>
-                <Link href={"#" + routes.settings.path}>Settings</Link>
-              </Stack>
-            </Panel>
-          }
-        />
+          {institutionDialogs}
+        </>
       );
     }
     case "people":
+      // A People directory is private to those who administer its organization.
+      if (!authority.manages(staffOrganizationId))
+        return (
+          <PageFrame width="dashboard">
+            <PageHeader
+              title="People"
+              breadcrumbs={<Link href={"#" + organizationPath(staffOrganizationId)}>Organization</Link>}
+            />
+            <Notice tone="attention">
+              Your active role grants do not include administration of this organization, so its people are not shown.
+            </Notice>
+          </PageFrame>
+        );
       return (
         <PeopleDirectoryPage
           enableCardView
           title="People"
           actions={
             <Inline>
-              <Button onClick={to("faculty")}>Manage faculty</Button>
-              <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>
-                Review staff onboarding
-              </Button>
+              <Button onClick={() => openStaffInvite()}>Invite staff</Button>
+              {staffOrganizationId === "community" && (
+                <>
+                  <Button variant="outline" onClick={to("faculty")}>
+                    Manage faculty
+                  </Button>
+                  <Button variant="outline" onClick={() => go(onboardingPaths.staffReview)}>
+                    Review staff onboarding
+                  </Button>
+                </>
+              )}
             </Inline>
           }
           query={people.query}
@@ -756,9 +1664,29 @@ export function AdminExperience({
             ...directoryConfiguration,
             rows: directoryRows(
               [
-                { id: "teacher", name: instructorFor(state).name, role: "Instructor", scope: site, status: active },
-                ...launchTeamProjection(state).map((person) => ({ ...person, scope: site, status: active })),
-                ...(state.practice.affiliations.center === "none"
+                ...(staffOrganizationId === "community"
+                  ? [
+                      {
+                        id: "teacher",
+                        name: instructorFor(state).name,
+                        role: "Instructor",
+                        scope: site,
+                        status: active,
+                      },
+                      ...launchTeamProjection(state).map((person) => ({ ...person, scope: site, status: active })),
+                    ]
+                  : []),
+                ...invitedStaffProjection(state)
+                  .filter((person) => staffOrganizationSites.has(person.site))
+                  .map((person) => ({
+                    id: person.id,
+                    name: person.name,
+                    role: person.role,
+                    scope: siteLabel(state, person.site),
+                    scopePath: siteRecordPath(state, person.site),
+                    status: person.status,
+                  })),
+                ...(staffOrganizationId !== "community" || affiliationAt(state.practice, "center") === "none"
                   ? []
                   : [
                       {
@@ -766,10 +1694,10 @@ export function AdminExperience({
                         name: state.educatorPublicProfile.displayName,
                         role: "Independent faculty",
                         scope: site,
-                        status: state.practice.affiliations.center === "active" ? active : pending,
+                        status: affiliationAt(state.practice, "center") === "active" ? active : pending,
                       },
                     ]),
-                ...roster.map((person) => ({
+                ...(staffOrganizationId === "community" ? roster : []).map((person) => ({
                   id: person.id,
                   name: person.label,
                   role: "Learner",
@@ -781,7 +1709,7 @@ export function AdminExperience({
                   ...person,
                   photoSrc: demoPortrait(person.id),
                   profileHref: "#" + personRecordPath(person.id),
-                  scopeHref: "#" + routes.site.path,
+                  scopeHref: "#" + ("scopePath" in person && person.scopePath ? person.scopePath : routes.site.path),
                 }))
                 .filter(
                   (person) =>
@@ -800,12 +1728,222 @@ export function AdminExperience({
                 allowed: (row) => Boolean(row.profileHref),
                 onClick: (row) => go(personRecordPath(row.id)),
               },
+              ...staffRowActions,
             ],
           }}
-          overlays={directoryOverlays}
+          overlays={
+            <>
+              {directoryOverlays}
+              {staffDialogs}
+            </>
+          }
         />
       );
     case "site":
+      // Every registry site other than the Community Learning Center shares this record.
+      if (recordId && recordId !== "center") {
+        const siteRecord = findSite(registry, recordId);
+        const owner = findOrganization(registry, siteRecord?.organizationId ?? "");
+        if (!siteRecord || !owner)
+          return (
+            <SiteProfilePage
+              {...tabProps}
+              state={{ kind: "error", message: "This site is unavailable." }}
+              breadcrumbs={<Link href={"#" + routes.organizations.path}>Organizations</Link>}
+            />
+          );
+        const affiliation = (state.practice.affiliations as Partial<Record<string, string>>)[recordId] ?? "none";
+        const hosted = state.practice.offerings.filter((item) => item.site === recordId);
+        const licenses = state.licensing.licenses.filter((item) => item.site === recordId);
+        const archived = siteRecord.status === "archived";
+        const inUse = siteInUse(recordId);
+        const authorization = currentSiteAuthorization(registry, recordId);
+        const lastAuthorization = siteRecord.authorizations?.at(-1);
+        const openingBlocker = siteOpeningBlocker(state, recordId);
+        return (
+          <>
+            <SiteProfilePage
+              {...tabProps}
+              state={{
+                kind: "ready",
+                record: {
+                  name: siteRecord.name,
+                  imageSrc: exampleSiteArtwork,
+                  subtitle: owner.id === "community" ? organization : owner.name,
+                  status: archived ? { label: "Archived", tone: "neutral" } : active,
+                  facts: [
+                    { label: "Site type", value: siteRecord.kind },
+                    { label: "Time zone", value: siteRecord.timezone },
+                    {
+                      label: "Independent educator affiliation",
+                      value: affiliation === "active" ? "Active" : affiliation === "invited" ? "Invited" : "None",
+                    },
+                    { label: "Curriculum licenses", value: String(licenses.length) },
+                    {
+                      label: "Operating authorization",
+                      value: authorization
+                        ? "Authorized: " + authorization.reason
+                        : lastAuthorization?.revoked
+                          ? "Revoked: " + lastAuthorization.revoked.reason
+                          : (openingBlocker ?? "Not yet authorized. Classes cannot open registration."),
+                    },
+                    ...classEvidenceFacts(state, new Set([recordId])),
+                    ...(archived
+                      ? [{ label: "Archive", value: "Staff and new learning are closed. History is kept." }]
+                      : inUse
+                        ? [
+                            {
+                              label: "Operating",
+                              value: "Open staff access or published Classes keep this site active.",
+                            },
+                          ]
+                        : []),
+                  ],
+                  programs: {
+                    onOpen: (id) => {
+                      if (id.startsWith("program-")) go(routes.programs.path + "?program=" + id);
+                    },
+                    rows: [
+                      ...state.programPlans
+                        .filter((planned) => (planned.classRecord?.deployment.site ?? "center") === recordId)
+                        .map((planned) => ({
+                          id: planned.id,
+                          name: planned.title,
+                          href: "#" + routes.programs.path + "?program=" + planned.id,
+                          openAllowed: true,
+                          audience: planned.audience,
+                          enrollment:
+                            programRegistrationCount(state, planned.id) +
+                            " / " +
+                            planned.classRecord!.deployment.capacity +
+                            " · " +
+                            (planned.classRecord!.published
+                              ? planned.classRecord!.registrationOpen
+                                ? "Registration open"
+                                : "Published"
+                              : "Configured"),
+                        })),
+                      ...hosted.map((item) => ({
+                        id: item.id,
+                        name: item.title,
+                        audience: "Independent educator class",
+                        enrollment:
+                          Number(item.registered) +
+                          " / " +
+                          item.capacity +
+                          " · " +
+                          (item.status === "published"
+                            ? "Published"
+                            : item.status === "approved"
+                              ? "Approved"
+                              : "Submitted"),
+                      })),
+                    ],
+                  },
+                  staff: {
+                    rows: [
+                      ...(affiliation === "active"
+                        ? [
+                            {
+                              id: "independent-educator",
+                              name: state.educatorPublicProfile.displayName,
+                              role: "Independent faculty",
+                              href: "#" + personRecordPath("independent-educator"),
+                              openAllowed: true,
+                            },
+                          ]
+                        : []),
+                      ...invitedStaffProjection(state)
+                        .filter((person) => person.site === recordId && person.active)
+                        .map((person) => ({
+                          id: person.id,
+                          name: person.name,
+                          role: person.role,
+                          href: "#" + personRecordPath(person.id),
+                          openAllowed: true,
+                        })),
+                    ],
+                    onOpen: (id) => go(personRecordPath(id)),
+                  },
+                },
+              }}
+              breadcrumbs={
+                <Link href={"#" + organizationPath(owner.id)}>
+                  {owner.id === "community" ? organization : owner.name}
+                </Link>
+              }
+              actions={
+                authority.manages(owner.id) && (
+                  <Inline>
+                    {archived ? (
+                      <Button
+                        variant="outline"
+                        disabled={owner.status !== "active"}
+                        onClick={() => update({ ...state, institutions: setSiteStatus(registry, recordId, "active") })}
+                      >
+                        Reopen site
+                      </Button>
+                    ) : (
+                      <Button variant="outline" disabled={inUse} onClick={() => setArchiveSiteId(recordId)}>
+                        Archive site
+                      </Button>
+                    )}
+                    {!archived &&
+                      (authorization ? (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            openingCheck.reset();
+                            setOpeningDecision({ siteId: recordId, action: "revoke", reason: "" });
+                          }}
+                        >
+                          Revoke authorization
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          disabled={!!openingBlocker}
+                          onClick={() => {
+                            openingCheck.reset();
+                            setOpeningDecision({ siteId: recordId, action: "authorize", reason: "" });
+                          }}
+                        >
+                          Authorize opening
+                        </Button>
+                      ))}
+                    {!archived && siteEditable(recordId) && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          siteEditCheck.reset();
+                          setSiteEdit({ id: recordId, draft: { name: siteRecord.name, kind: siteRecord.kind } });
+                        }}
+                      >
+                        Edit site
+                      </Button>
+                    )}
+                    {!archived && (
+                      <Button variant="outline" onClick={() => openStaffInvite(recordId)}>
+                        Invite staff
+                      </Button>
+                    )}
+                    {!archived && (
+                      <Button asChild variant="outline">
+                        <Link href={"#" + siteLaunchPath(recordId, owner.id)}>Launch Studio</Link>
+                      </Button>
+                    )}
+                    <Button asChild variant="outline">
+                      <Link href={"#" + routes.siteAgreements.path}>Faculty agreements</Link>
+                    </Button>
+                  </Inline>
+                )
+              }
+            />
+            {institutionDialogs}
+            {staffDialogs}
+          </>
+        );
+      }
       return (
         <SiteProfilePage
           {...tabProps}
@@ -884,7 +2022,10 @@ export function AdminExperience({
               coverImageFit: siteProfileBrand("community-learning-center", state.website).coverImageFit,
               subtitle: organization,
               status: active,
-              facts: [{ label: "Time zone", value: state.settings.timezone }],
+              facts: [
+                { label: "Time zone", value: state.settings.timezone },
+                ...classEvidenceFacts(state, new Set(["center"])),
+              ],
               programs: {
                 rows: [
                   {
@@ -895,8 +2036,28 @@ export function AdminExperience({
                     enrollment: capacity,
                     openAllowed: true,
                   },
+                  ...state.programPlans
+                    .filter((planned) => (planned.classRecord?.deployment.site ?? "center") === "center")
+                    .map((planned) => ({
+                      id: planned.id,
+                      name: planned.title,
+                      href: "#" + routes.programs.path + "?program=" + planned.id,
+                      audience: planned.audience,
+                      enrollment: planned.classRecord
+                        ? programRegistrationCount(state, planned.id) +
+                          " / " +
+                          planned.classRecord.deployment.capacity +
+                          " · " +
+                          (planned.classRecord.published
+                            ? planned.classRecord.registrationOpen
+                              ? "Registration open"
+                              : "Published"
+                            : "Configured")
+                        : "Planning",
+                      openAllowed: true,
+                    })),
                 ],
-                onOpen: to("program"),
+                onOpen: (id) => go(id === "digital" ? routes.program.path : routes.programs.path + "?program=" + id),
               },
               spaces: {
                 rows: launchRooms(state.launch).map((room) => ({
@@ -920,7 +2081,16 @@ export function AdminExperience({
                     href: "#" + personRecordPath(person.id),
                     openAllowed: true,
                   })),
-                  ...(state.practice.affiliations.center === "active"
+                  ...invitedStaffProjection(state)
+                    .filter((person) => person.site === "center" && person.active)
+                    .map((person) => ({
+                      id: person.id,
+                      name: person.name,
+                      role: person.role,
+                      href: "#" + personRecordPath(person.id),
+                      openAllowed: true,
+                    })),
+                  ...(affiliationAt(state.practice, "center") === "active"
                     ? [
                         {
                           id: "independent-educator",
@@ -947,12 +2117,36 @@ export function AdminExperience({
         />
       );
     case "programs": {
-      const planned = state.programPlans.find((item) => item.id === selectedProgram);
+      // Programs belong to organizations; each actor sees the Programs of organizations it administers.
+      // Administrators of a Program's organization see and operate it; registrars at its Class's site see it
+      // and operate registration only.
+      const classSite = (item: (typeof state.programPlans)[number]) => item.classRecord?.deployment.site ?? "center";
+      const registersFor = (item: (typeof state.programPlans)[number]) =>
+        !!item.classRecord && authority.can(classSite(item), "register");
+      const administers = (item: (typeof state.programPlans)[number]) => authority.manages(item.organizationId);
+      const visiblePlans = state.programPlans.filter((item) => administers(item) || registersFor(item));
+      const showPilot = authority.manages("community");
+      const planned =
+        visiblePlans.find((item) => item.id === selectedProgram) ?? (showPilot ? undefined : visiblePlans[0]);
+      if (!showPilot && !planned)
+        return (
+          <PageFrame width="dashboard">
+            <PageHeader
+              title="Programs"
+              actions={
+                registry.organizations.some((row) => authority.manages(row.id)) && (
+                  <Button onClick={() => go("/programs/create")}>Create program</Button>
+                )
+              }
+            />
+            <Notice>No Programs yet in the organizations you administer.</Notice>
+          </PageFrame>
+        );
       return (
         <ProgramAdministrationPage
           programs={[
-            { id: "digital", name: program },
-            ...state.programPlans.map((item) => ({ id: item.id, name: item.title })),
+            ...(showPilot ? [{ id: "digital", name: program }] : []),
+            ...visiblePlans.map((item) => ({ id: item.id, name: item.title })),
           ]}
           selectedProgramId={planned?.id ?? "digital"}
           onProgramChange={setSelectedProgram}
@@ -962,12 +2156,73 @@ export function AdminExperience({
                   name: planned.title,
                   description: planned.description,
                   facts: [
-                    { label: "Status", value: "Planning · not published" },
+                    {
+                      label: "Status",
+                      value: planned.classRecord
+                        ? planned.classRecord.published
+                          ? planned.classRecord.registrationOpen
+                            ? "Published · registration open"
+                            : "Published · registration closed"
+                          : "Configured · registration closed"
+                        : "Planning · not configured",
+                    },
+                    {
+                      label: "Organization",
+                      value:
+                        planned.organizationId === "community"
+                          ? organization
+                          : (findOrganization(registry, planned.organizationId)?.name ?? "Unknown organization"),
+                    },
                     { label: "Experience", value: programProfiles[planned.profile].label },
                     { label: "Admission", value: planned.admission },
                     { label: "Delivery", value: planned.delivery },
                     { label: "Intended audience", value: planned.audience },
                     { label: "Planning notes", value: planned.notes || "None recorded" },
+                    ...(planned.classRecord
+                      ? [
+                          {
+                            label: "Class curriculum",
+                            value:
+                              (configuredPrograms.find((item) => item.planned.id === planned.id)?.courseTitle ??
+                                planned.classRecord.courseId) +
+                              " · Version " +
+                              planned.classRecord.classCurriculumVersion,
+                          },
+                          { label: "Class capacity", value: String(planned.classRecord.deployment.capacity) },
+                          {
+                            label: "Class site",
+                            value: siteLabel(state, planned.classRecord.deployment.site ?? "center"),
+                          },
+                          {
+                            label: "Lead instructor",
+                            value: facultyName(state, planned.classRecord.deployment.facultyId),
+                          },
+                          ...((state.classInstruction[planned.id]?.instructorChanges ?? []).length
+                            ? [
+                                {
+                                  label: "Instructor changes",
+                                  value: state.classInstruction[planned.id]!.instructorChanges!.map(
+                                    (row) => facultyName(state, row.from) + " → " + facultyName(state, row.to),
+                                  ).join("; "),
+                                },
+                              ]
+                            : []),
+                          {
+                            label: "First session",
+                            value: planned.classRecord.schedule
+                              ? planned.classRecord.schedule.date +
+                                " · " +
+                                planned.classRecord.schedule.start +
+                                "–" +
+                                planned.classRecord.schedule.end
+                              : "Not scheduled",
+                          },
+                          {
+                            label: "Class delivery notes",
+                            value: planned.classRecord.deployment.notes || "None recorded",
+                          },
+                        ]
+                      : []),
                   ],
                 }
               : { name: program, description: pilotClass.description, facts: record.facts }
@@ -986,25 +2241,157 @@ export function AdminExperience({
                     editAllowed: false,
                   },
                 ]
-              : []
+              : planned?.classRecord
+                ? [
+                    {
+                      id: planned.id,
+                      name: planned.title,
+                      site: siteLabel(state, planned.classRecord.deployment.site ?? "center"),
+                      delivery: planned.delivery,
+                      capacity:
+                        programRegistrationCount(state, planned.id) + " / " + planned.classRecord.deployment.capacity,
+                      state: planned.classRecord.published ? "Published" : "Configured",
+                      tone: planned.classRecord.published ? "success" : "info",
+                      editAllowed: false,
+                    },
+                  ]
+                : []
           }
           query={query}
           onQueryChange={setQuery}
-          onCreateProgram={() => go("/programs/create")}
+          onCreateProgram={
+            registry.organizations.some((row) => authority.manages(row.id)) ? () => go("/programs/create") : undefined
+          }
           notice={
             planned ? (
-              <Notice>
-                This program is a planning record. Curriculum adoption, delivery authorization and class creation are
-                not yet configured.
-              </Notice>
+              <Stack>
+                {operationFeedback?.operation.startsWith("program-class.") && (
+                  <>
+                    <SdkSimulationNotice operationId={operationFeedback.operation} />
+                    <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                  </>
+                )}
+                <Notice>
+                  {planned.classRecord
+                    ? planned.classRecord.published
+                      ? planned.classRecord.registrationOpen
+                        ? "The published Class appears in discovery and accepts direct registrations under its site's current operating authorization."
+                        : "The published Class appears in discovery. Registration is closed; existing placements are retained."
+                      : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then open registration once its site is authorized to operate."
+                    : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
+                </Notice>
+              </Stack>
             ) : undefined
           }
           related={
             <Inline>
               {planned ? (
-                <Button variant="outline" onClick={() => go(routes.catalog.path)}>
-                  Explore curriculum
-                </Button>
+                <>
+                  {planned.classRecord && !planned.classRecord.published && administers(planned) && (
+                    <Button
+                      disabled={
+                        !commandAvailability(programOps.publish, state, { programId: planned.id }, undefined).available
+                      }
+                      onClick={() => runPilot(programOps.publish, { programId: planned.id }, "Class published.")}
+                    >
+                      Publish class
+                    </Button>
+                  )}
+                  {planned.classRecord?.published && registersFor(planned) && (
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        runPilot(
+                          programOps.setRegistration,
+                          { programId: planned.id, open: !planned.classRecord!.registrationOpen },
+                          planned.classRecord!.registrationOpen ? "Registration closed." : "Registration opened.",
+                        )
+                      }
+                    >
+                      {planned.classRecord.registrationOpen ? "Close registration" : "Open registration"}
+                    </Button>
+                  )}
+                  {planned.classRecord?.published && registersFor(planned) && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        assistCheck.reset();
+                        setAssist({
+                          classId: planned.id,
+                          learnerId: state.learnerAccounts[0]?.id ?? "",
+                          draft: { firstName: "", lastName: "", email: "" },
+                          message: "",
+                        });
+                      }}
+                    >
+                      Register a learner
+                    </Button>
+                  )}
+                  {assistDialog}
+                  {planned.classRecord?.published && administers(planned) && (
+                    <Button
+                      variant="outline"
+                      disabled={!substituteChoices(planned.id).length}
+                      onClick={() =>
+                        setSubstitute({ classId: planned.id, facultyId: substituteChoices(planned.id)[0]!.id })
+                      }
+                    >
+                      Substitute instructor
+                    </Button>
+                  )}
+                  <ActionDialog
+                    open={substitute?.classId === planned.id}
+                    title="Substitute instructor"
+                    description="The new lead instructor takes over teaching. Recorded attendance, completions and the change history are kept."
+                    confirmLabel="Substitute instructor"
+                    onClose={() => setSubstitute(null)}
+                    onConfirm={() => {
+                      if (substitute) update(substituteInstructor(state, substitute.classId, substitute.facultyId));
+                      setSubstitute(null);
+                    }}
+                  >
+                    <Field label="New lead instructor">
+                      <Select
+                        value={substitute?.facultyId ?? ""}
+                        onChange={(event) => setSubstitute({ classId: planned.id, facultyId: event.target.value })}
+                      >
+                        {substituteChoices(planned.id).map((row) => (
+                          <option key={row.id} value={row.id}>
+                            {row.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  </ActionDialog>
+                  {planned.classRecord && planned.admission !== "Direct registration" && (
+                    <Notice tone="attention">
+                      This setup publishes direct-registration Classes only. Use the existing guardian or institutional
+                      admission journey for this Program profile.
+                    </Notice>
+                  )}
+                  {administers(planned) && (
+                    <>
+                      <Button
+                        variant={planned.classRecord && !planned.classRecord.published ? "outline" : undefined}
+                        onClick={() => go("/catalog/setup?program=" + planned.id)}
+                      >
+                        {planned.classRecord ? "Edit class setup" : "Set up program and class"}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          go(
+                            planned.classRecord
+                              ? curriculumPath(planned.classRecord.courseId)
+                              : curriculumLibraryPath(planned.organizationId),
+                          )
+                        }
+                      >
+                        Open curriculum
+                      </Button>
+                    </>
+                  )}
+                </>
               ) : (
                 <>
                   <Button onClick={to("program")}>Open program profile</Button>
@@ -1104,7 +2491,7 @@ export function AdminExperience({
                       offering: versionLabel(distribution.localVersion),
                       operation: "Local Congregation",
                       classes: distribution.classVersion === null ? "0" : "1",
-                      status: active,
+                      status: networkReady ? active : { label: "Preparation required", tone: "attention" as const },
                       openAllowed: true,
                     },
                   ]),
@@ -1117,10 +2504,37 @@ export function AdminExperience({
                 status: active,
                 openAllowed: true,
               },
+              ...configuredPrograms.map(({ planned, classRecord, courseTitle }) => ({
+                id: planned.id,
+                name: planned.title + " deployment",
+                offering: courseTitle + " · Version " + classRecord.curriculumVersion,
+                operation: site,
+                classes: "1",
+                status: {
+                  label: classRecord.published ? "Published" : "Configured",
+                  tone: classRecord.published ? "success" : "info",
+                } as const,
+                openAllowed: true,
+              })),
             ]),
           }}
-          recordHref={(id) => "#" + (id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
-          onOpen={(id) => go(id === "network-local" ? "/deployments/network-local" : routes.deployment.path)}
+          recordHref={(id) =>
+            "#" +
+            (id === "network-local"
+              ? "/deployments/network-local"
+              : id.startsWith("program-")
+                ? routes.programs.path + "?program=" + id
+                : routes.deployment.path)
+          }
+          onOpen={(id) =>
+            go(
+              id === "network-local"
+                ? "/deployments/network-local"
+                : id.startsWith("program-")
+                  ? routes.programs.path + "?program=" + id
+                  : routes.deployment.path,
+            )
+          }
         />
       );
     case "deployment":
@@ -1132,11 +2546,19 @@ export function AdminExperience({
               kind: "ready",
               record: {
                 name: "Local Congregation deployment",
-                status: active,
+                status: networkReady ? active : { label: "Preparation required", tone: "attention" },
                 facts: [
                   { label: "Regional release", value: versionLabel(distribution.regionalVersion) },
                   { label: "Local adoption", value: versionLabel(distribution.localVersion) },
                   { label: "Class curriculum pin", value: versionLabel(distribution.classVersion) },
+                  {
+                    label: "Delivery site",
+                    value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed",
+                  },
+                  {
+                    label: "Facilitator",
+                    value: facilitatorName(distribution.facilitatorId),
+                  },
                 ],
                 classes: {
                   rows: distribution.classVersion === null ? [] : [networkClass],
@@ -1144,23 +2566,194 @@ export function AdminExperience({
                 },
               },
             }}
+            overviewContent={
+              <Panel
+                title="Local Class evidence"
+                description="One fictional facilitated session and one assessment for the represented local learner."
+              >
+                <Stack>
+                  {operationFeedback &&
+                    operationFeedback.operation.startsWith("distributed-class.") &&
+                    operationFeedback.operation !== networkOps.releaseToRegion.id && (
+                      <>
+                        <SdkSimulationNotice operationId={operationFeedback.operation} />
+                        <Notice tone={operationFeedback.tone}>{operationFeedback.text}</Notice>
+                      </>
+                    )}
+                  {!networkReady && (
+                    <Notice>
+                      Pin the local curriculum, confirm the delivery site and assign a facilitator before opening
+                      registration or recording evidence.
+                    </Notice>
+                  )}
+                  {networkReady && !distribution.registrationOpen && !networkRegistrations && (
+                    <Notice>Open registration before registering learners or recording Class evidence.</Notice>
+                  )}
+                  {networkReady && distribution.registrationOpen && !networkRegistrations && (
+                    <Notice>Register a learner before recording Class evidence.</Notice>
+                  )}
+                  {networkReady && !distribution.registrationOpen && networkRegistrations > 0 && (
+                    <Notice>
+                      Registration is closed. Registered learners keep Class access and existing evidence.
+                    </Notice>
+                  )}
+                  {/* One row per registered learner; before registration, Alex Morgan's controls stay held. */}
+                  {(evidenceContext.roster.length
+                    ? evidenceContext.roster
+                    : [{ id: "dashboard", name: "Alex Morgan", completed: [] }]
+                  ).map((learner) => (
+                    <Grid key={learner.id} columns={2}>
+                      <Field label={"Local session attendance · " + learner.name}>
+                        <Select
+                          value={distributedRecords.attendance[distributedSessionId]?.[learner.id] ?? ""}
+                          disabled={
+                            !evidenceAvailable(networkOps.recordAttendance, { learnerId: learner.id, value: "present" })
+                          }
+                          onChange={(event) =>
+                            runEvidence(
+                              networkOps.recordAttendance,
+                              {
+                                learnerId: learner.id,
+                                value: event.target.value === "" ? null : (event.target.value as NetworkAttendance),
+                              },
+                              "Attendance recorded.",
+                            )
+                          }
+                        >
+                          <option value="">Not recorded</option>
+                          <option value="present">Present</option>
+                          <option value="late">Late</option>
+                          <option value="absent">Absent</option>
+                          <option value="excused">Excused</option>
+                        </Select>
+                      </Field>
+                      <Field
+                        label={"Local assessment points · " + learner.name}
+                        description="Record 0–5 points after attendance and all pinned learning activities are complete."
+                      >
+                        <Select
+                          value={
+                            distributedRecords.scores?.[learner.id] === undefined
+                              ? ""
+                              : String(distributedRecords.scores[learner.id])
+                          }
+                          disabled={
+                            !evidenceAvailable(networkOps.recordAssessment, { learnerId: learner.id, value: 0 })
+                          }
+                          onChange={(event) =>
+                            runEvidence(
+                              networkOps.recordAssessment,
+                              {
+                                learnerId: learner.id,
+                                value: event.target.value === "" ? null : Number(event.target.value),
+                              },
+                              "Assessment score recorded.",
+                            )
+                          }
+                        >
+                          <option value="">Not recorded</option>
+                          {[0, 1, 2, 3, 4, 5].map((score) => (
+                            <option key={score} value={score}>
+                              {score} of 5
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                    </Grid>
+                  ))}
+                  {networkReady && distribution.registrationOpen && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        assistCheck.reset();
+                        setAssist({
+                          classId: distributedClassId,
+                          learnerId: state.learnerAccounts[0]?.id ?? "",
+                          draft: { firstName: "", lastName: "", email: "" },
+                          message: "",
+                        });
+                      }}
+                    >
+                      Register a learner
+                    </Button>
+                  )}
+                  {assistDialog}
+                </Stack>
+              </Panel>
+            }
             breadcrumbs={<Link href={"#" + routes.deployments.path}>Deployments</Link>}
             actions={
               <Inline>
                 <Button
-                  disabled={
-                    distribution.regionalVersion === null || distribution.regionalVersion === distribution.localVersion
+                  disabled={!distributionAvailable(networkOps.adoptLocally, undefined)}
+                  onClick={() =>
+                    runDistribution(networkOps.adoptLocally, undefined, "Regional curriculum adopted locally.")
                   }
-                  onClick={() => distribute("adopt")}
                 >
                   Adopt regional curriculum
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={distribution.localVersion === null || distribution.classVersion !== null}
-                  onClick={() => distribute("pin")}
+                  disabled={!distributionAvailable(networkOps.pinClassCurriculum, undefined)}
+                  onClick={() =>
+                    runDistribution(networkOps.pinClassCurriculum, undefined, "Local version pinned to the Class.")
+                  }
                 >
                   Pin local version to class
+                </Button>
+                <Field label="Facilitator">
+                  <Select
+                    value={facilitatorChoice ?? distribution.facilitatorId ?? "jordan"}
+                    onChange={(event) => setFacilitatorChoice(event.target.value)}
+                  >
+                    {facilitators.map((person) => (
+                      <option key={person.id} value={person.id}>
+                        {person.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Button
+                  variant="outline"
+                  disabled={
+                    !distributionAvailable(networkOps.assignFacilitator, {
+                      facilitatorId: facilitatorChoice ?? distribution.facilitatorId ?? "jordan",
+                    })
+                  }
+                  onClick={() => {
+                    const facilitatorId = facilitatorChoice ?? distribution.facilitatorId ?? "jordan";
+                    runDistribution(
+                      networkOps.assignFacilitator,
+                      { facilitatorId },
+                      facilitatorName(facilitatorId) + " assigned as facilitator.",
+                    );
+                  }}
+                >
+                  Assign facilitator
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={!distributionAvailable(networkOps.confirmSiteReadiness, undefined)}
+                  onClick={() =>
+                    runDistribution(networkOps.confirmSiteReadiness, undefined, "Local delivery site confirmed.")
+                  }
+                >
+                  Confirm local delivery readiness
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={
+                    !distributionAvailable(networkOps.setRegistration, { open: !distribution.registrationOpen })
+                  }
+                  onClick={() =>
+                    runDistribution(
+                      networkOps.setRegistration,
+                      { open: !distribution.registrationOpen },
+                      distribution.registrationOpen ? "Local registration closed." : "Local registration opened.",
+                    )
+                  }
+                >
+                  {distribution.registrationOpen ? "Close local registration" : "Open local registration"}
                 </Button>
               </Inline>
             }
@@ -1207,6 +2800,14 @@ export function AdminExperience({
     case "classes":
       return (
         <ClassDirectoryPage
+          subtitle={
+            workspace === "siteHome"
+              ? "Every Class belongs to a Program. Creating a Class starts Program and Class setup."
+              : undefined
+          }
+          actions={
+            workspace === "siteHome" ? <Button onClick={() => go("/programs/create")}>Create class</Button> : undefined
+          }
           query={people.query}
           onQueryChange={(query) => patchPeople({ query })}
           overlays={directoryOverlays}
@@ -1217,6 +2818,20 @@ export function AdminExperience({
             rows: directoryRows([
               classRow,
               ...(distribution.classVersion === null ? [] : [networkClass]),
+              ...configuredPrograms.map(({ planned, classRecord, version }) => ({
+                ...classRow,
+                id: planned.id,
+                name: planned.title,
+                delivery: planned.delivery,
+                sessions: String(version.items.length),
+                capacity: programRegistrationCount(state, planned.id) + " / " + classRecord.deployment.capacity,
+                deployment: planned.title + " deployment",
+                status: {
+                  label: classRecord.published ? "Published" : "Configured",
+                  tone: classRecord.published ? "success" : "info",
+                } as const,
+                href: "#" + routes.programs.path + "?program=" + planned.id,
+              })),
               ...centerOfferings.map((offering) => ({
                 ...classRow,
                 id: offering.id,
@@ -1235,7 +2850,7 @@ export function AdminExperience({
                   delivery: "In person",
                   sessions: "4",
                   capacity: Number(item.registered) + " / " + item.capacity,
-                  deployment: practiceSiteName(item.site, site),
+                  deployment: siteLabel(state, item.site),
                 })),
             ]),
           }}
@@ -1243,17 +2858,21 @@ export function AdminExperience({
             "#" +
             (id === pilotClass.id
               ? routes.classRecord.path
-              : id.startsWith("demo-") || id === "network-local"
-                ? "/classes/" + id
-                : educatorClassPath(id, "record"))
+              : id.startsWith("program-")
+                ? routes.programs.path + "?program=" + id
+                : id.startsWith("demo-") || id === "network-local"
+                  ? "/classes/" + id
+                  : educatorClassPath(id, "record"))
           }
           onOpen={(id) =>
             go(
               id === pilotClass.id
                 ? routes.classRecord.path
-                : id.startsWith("demo-") || id === "network-local"
-                  ? "/classes/" + id
-                  : educatorClassPath(id, "record"),
+                : id.startsWith("program-")
+                  ? routes.programs.path + "?program=" + id
+                  : id.startsWith("demo-") || id === "network-local"
+                    ? "/classes/" + id
+                    : educatorClassPath(id, "record"),
             )
           }
         />
@@ -1261,6 +2880,7 @@ export function AdminExperience({
     case "classRecord": {
       if (recordId === "network-local") {
         const version = state.curriculum.versions.find((v) => v.id === distribution.classVersion);
+        const networkRoster = classRoster(state, "network-local");
         return (
           <ClassAdministrationPage
             {...tabProps}
@@ -1268,23 +2888,45 @@ export function AdminExperience({
               kind: "ready",
               record: {
                 name: networkClass.name,
-                status: active,
+                status: networkClass.status,
                 facts: [
-                  { label: "Site", value: "Local Congregation" },
+                  { label: "Site", value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed" },
+                  {
+                    label: "Facilitator",
+                    value: facilitatorName(distribution.facilitatorId),
+                  },
                   { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
                   { label: "Capacity", value: "24" },
                 ],
                 summary: [
+                  { id: "enrolled", label: "Enrolled", value: String(networkRoster.length) },
                   {
-                    id: "enrolled",
-                    label: "Enrolled",
-                    value: String(Number(Object.hasOwn(state.ecosystem, "network-local"))),
+                    id: "completed",
+                    label: "Completions confirmed",
+                    value: String(distributedEvidence(state).completions),
                   },
                 ],
                 roster: {
-                  rows: Object.hasOwn(state.ecosystem, "network-local")
-                    ? [{ id: "alex", name: "Alex Morgan", mode: "Noncredit", status: enrolled }]
-                    : [],
+                  rows: networkRoster.map((learner) => ({
+                    id: learner.id,
+                    name: learner.name,
+                    mode: "Noncredit",
+                    status: offeringCompletion(state, "network-local", learner.id).confirmed
+                      ? { label: "Completion confirmed", tone: "success" as const }
+                      : enrolled,
+                  })),
+                  rowActions: [
+                    {
+                      id: "review-completion",
+                      label: (row) => "Review completion for " + row.name,
+                      allowed: () => networkReady,
+                      onClick: (row) =>
+                        go(
+                          "/completion/network-local" +
+                            (row.id === "dashboard" ? "" : "?learner=" + encodeURIComponent(row.id)),
+                        ),
+                    },
+                  ],
                 },
                 curriculum: {
                   rows: (version?.items ?? []).map((item) => ({
@@ -1298,7 +2940,7 @@ export function AdminExperience({
             }}
             breadcrumbs={<Link href={"#" + routes.classes.path}>Classes</Link>}
             actions={
-              version ? (
+              version && networkReady ? (
                 <Button onClick={() => go("/completion/network-local")}>Review local completion</Button>
               ) : (
                 <Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>
@@ -1308,7 +2950,15 @@ export function AdminExperience({
               <Panel title="Related operations">
                 <Stack>
                   <Link href="#/deployments/network-local">Open deployment</Link>
-                  {version && <Link href="#/register/network-local">Open registration</Link>}
+                  {version && (distribution.registrationOpen || networkRegistered) && (
+                    <Link href="#/register/network-local">View registration</Link>
+                  )}
+                  {!networkReady && (
+                    <Notice>Registration can open after the delivery site and facilitator are confirmed.</Notice>
+                  )}
+                  {networkReady && !distribution.registrationOpen && !networkRegistrations && (
+                    <Notice>Registration is closed. Open it from the deployment.</Notice>
+                  )}
                 </Stack>
               </Panel>
             }
@@ -1386,6 +3036,7 @@ export function AdminExperience({
                   ...licensedMaterials(
                     state.licensing,
                     licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses),
+                    pilotClass.id,
                   ).map(({ license, listing }) => ({
                     id: license.id,
                     name: listing.title,
@@ -1532,19 +3183,22 @@ export function AdminExperience({
                       ...intakeFacts(state.intakeRecords, ("dashboard:registration:" + institutional.id) as IntakeKey),
                     ],
                     actions: (
-                      <Button
-                        onClick={() => {
-                          const next = approveAcademicAdmission(
-                            state.academicAdmissions,
-                            state.ecosystem,
-                            institutional.id,
-                          );
-                          update({ ...state, academicAdmissions: next.admissions, ecosystem: next.ecosystem });
-                          setReview(null);
-                        }}
-                      >
-                        Approve institutional admission
-                      </Button>
+                      <Stack>
+                        {enrollmentFeedback}
+                        <Button
+                          disabled={!pilotAvailable(enrollmentOps.approveAdmission, { offeringId: institutional.id })}
+                          onClick={() => {
+                            const result = runPilot(
+                              enrollmentOps.approveAdmission,
+                              { offeringId: institutional.id },
+                              "Institutional admission approved.",
+                            );
+                            if (result.status !== "rejected") setReview(null);
+                          }}
+                        >
+                          Approve institutional admission
+                        </Button>
+                      </Stack>
                     ),
                     onClose: closeReview,
                   }
@@ -1581,19 +3235,32 @@ export function AdminExperience({
                 .map((row) => ({ ...queue, id: row.id, name: row.label, status: enrolled, reviewAllowed: false })),
               ...centerOfferings
                 .filter((offering) => Object.hasOwn(state.ecosystem, offering.id) && matches("Alex Morgan"))
-                .map((offering) => ({
-                  ...queue,
-                  id: offering.id + "-alex",
-                  name: "Alex Morgan",
-                  program: offering.title,
-                  className: offering.title,
-                  status: enrolled,
-                  reviewAllowed: false,
-                })),
+                .map((offering) => {
+                  const change =
+                    offering.id === guardianManagedOffering
+                      ? openGuardianChange(state.guardianEnrollmentChanges)
+                      : undefined;
+                  return {
+                    ...queue,
+                    id: offering.id + "-alex",
+                    name: "Alex Morgan",
+                    program: offering.title,
+                    className: offering.title,
+                    status: change
+                      ? {
+                          label: change.kind === "transfer" ? "Transfer requested" : "Withdrawal requested",
+                          tone: "attention" as const,
+                        }
+                      : enrolled,
+                    // Guardian-managed placements change only through a guardian request.
+                    reviewAllowed: !!change || offering.id !== guardianManagedOffering,
+                  };
+                }),
             ],
           },
           query,
           onQueryChange: setQuery,
+          onReview: setReview,
         },
         {
           id: "waitlist",
@@ -1644,12 +3311,51 @@ export function AdminExperience({
             data: [
               ...(state.applicantEnrolled ? [queue] : []),
               ...(state.afterSchoolAdmission === "approved" ? [afterSchoolQueue] : []),
+              ...(state.personalEnrollmentHistory.institution ?? []).flatMap((change, index) => {
+                const left = centerOfferings.find((offering) => offering.id === change.offeringId);
+                return left
+                  ? [
+                      {
+                        ...queue,
+                        id: "institution-withdrawal-" + index,
+                        name: "Alex Morgan",
+                        program: left.title,
+                        className: left.title,
+                        status: { label: "Withdrawn", tone: "neutral" as const },
+                        reviewAllowed: false,
+                      },
+                    ]
+                  : [];
+              }),
+              ...state.guardianEnrollmentChanges.flatMap((change, index) =>
+                change.status === "completed"
+                  ? [
+                      {
+                        ...afterSchoolQueue,
+                        id: "guardian-change-" + index,
+                        status: {
+                          label: change.kind === "transfer" ? "Transferred" : "Withdrawn",
+                          tone: "neutral" as const,
+                        },
+                        updated: "Last day " + change.lastDay,
+                        reviewAllowed: false,
+                      },
+                    ]
+                  : [],
+              ),
             ],
           },
           query,
           onQueryChange: setQuery,
         },
       ];
+      const pendingGuardianChange = openGuardianChange(state.guardianEnrollmentChanges);
+      const reviewedPlacement = centerOfferings.find(
+        (offering) =>
+          review === offering.id + "-alex" &&
+          offering.id !== guardianManagedOffering &&
+          Object.hasOwn(state.ecosystem, offering.id),
+      );
       return (
         <EnrollmentOperationsPage
           context={site}
@@ -1736,80 +3442,178 @@ export function AdminExperience({
             },
           }}
           review={
-            review === "demo-after-school" && state.afterSchoolAdmission === "consented"
+            review === guardianManagedOffering + "-alex" && pendingGuardianChange
               ? {
-                  title: afterSchoolQueue.name,
+                  title: "Alex Morgan",
                   subtitle: afterSchoolQueue.program,
-                  status: afterSchoolQueue.status,
+                  status: {
+                    label: pendingGuardianChange.kind === "transfer" ? "Transfer requested" : "Withdrawal requested",
+                    tone: "attention",
+                  },
                   facts: [
-                    { label: "Guardian consent", value: "Recorded in the family workspace" },
-                    { label: "Site", value: site },
-                    ...intakeFacts(state.intakeRecords, "family:registration:demo-after-school"),
+                    { label: "Requested by", value: "Guardian (family workspace)" },
+                    {
+                      label: "Change",
+                      value:
+                        pendingGuardianChange.kind === "transfer"
+                          ? "Transfer to " + pendingGuardianChange.destination
+                          : "Withdrawal",
+                    },
+                    { label: "Intended last day", value: pendingGuardianChange.lastDay },
+                    { label: "Reason", value: pendingGuardianChange.reason },
+                    ...(pendingGuardianChange.kind === "transfer"
+                      ? [{ label: "Records release", value: "Authorized by guardian" }]
+                      : []),
+                    {
+                      label: "Completed activities",
+                      value: String(state.ecosystem[guardianManagedOffering]?.length ?? 0) + " retained in history",
+                    },
                   ],
                   actions: (
                     <Button
-                      disabled={state.afterSchoolAdmission !== "consented"}
                       onClick={() => {
-                        const next = approveAfterSchool(state.afterSchoolAdmission, state.ecosystem);
-                        update({ ...state, afterSchoolAdmission: next.status, ecosystem: next.ecosystem });
+                        update(completeGuardianChange(state));
                         closeReview();
                       }}
                     >
-                      Approve after-school placement
+                      {pendingGuardianChange.kind === "transfer"
+                        ? "Complete official transfer"
+                        : "Complete official withdrawal"}
                     </Button>
                   ),
                   onClose: closeReview,
                 }
-              : review === applicant.id && !state.applicantEnrolled
+              : reviewedPlacement
                 ? {
-                    title: applicant.label,
-                    subtitle: program,
-                    status: queue.status,
+                    title: "Alex Morgan",
+                    subtitle: reviewedPlacement.title,
+                    status: enrolled,
                     facts: [
-                      { label: "Participation", value: "Noncredit" },
-                      { label: "Site", value: site },
+                      { label: "Site", value: reviewedPlacement.site },
+                      {
+                        label: "Completed activities",
+                        value:
+                          String(state.ecosystem[reviewedPlacement.id]?.length ?? 0) +
+                          " of " +
+                          reviewedPlacement.lessons.length,
+                      },
                     ],
                     actions: (
-                      <Stack>
-                        <Button
-                          disabled={
-                            state.applicantEnrolled ||
-                            state.applicantSeat === "waitlisted" ||
-                            (projection.available === 0 && state.applicantSeat !== "held")
-                          }
-                          onClick={() => {
-                            const next = registerPilotApplicant(state, "registrar");
-                            if (next !== state) {
-                              update(next);
-                              closeReview();
-                            }
-                          }}
-                        >
-                          Confirm placement
+                      <>
+                        <Button variant="outline" onClick={() => setWithdrawPlacementId(reviewedPlacement.id)}>
+                          Withdraw placement
                         </Button>
-                        {!state.applicantEnrolled && state.applicantSeat !== "held" && (
-                          <Button
-                            variant="outline"
-                            disabled={state.applicantSeat === "waitlisted" && !projection.available}
-                            onClick={() => update(holdPilotSeat(state, "registrar"))}
-                          >
-                            {projection.available
-                              ? state.applicantSeat === "waitlisted"
-                                ? "Promote to seat hold"
-                                : "Hold seat"
-                              : "Join waitlist"}
-                          </Button>
-                        )}
-                        {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
-                          <Button variant="outline" onClick={() => update(releasePilotSeat(state))}>
-                            {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
-                          </Button>
-                        )}
-                      </Stack>
+                        <ActionDialog
+                          open={withdrawPlacementId === reviewedPlacement.id}
+                          destructive
+                          title="Withdraw placement?"
+                          description={
+                            "Alex Morgan leaves " +
+                            reviewedPlacement.title +
+                            ". The seat is released and completed activities stay in enrollment history."
+                          }
+                          confirmLabel="Withdraw placement"
+                          onClose={() => setWithdrawPlacementId(null)}
+                          onConfirm={() => {
+                            const change = withdrawPersonalEnrollment(
+                              state.ecosystem,
+                              state.personalEnrollmentHistory.institution ?? [],
+                              reviewedPlacement.id,
+                            );
+                            update({
+                              ...state,
+                              ecosystem: change.placements,
+                              personalEnrollmentHistory: {
+                                ...state.personalEnrollmentHistory,
+                                institution: change.history,
+                              },
+                            });
+                            setWithdrawPlacementId(null);
+                            closeReview();
+                          }}
+                        />
+                      </>
                     ),
-                    onClose: () => setReview(null),
+                    onClose: closeReview,
                   }
-                : undefined
+                : review === "demo-after-school" && state.afterSchoolAdmission === "consented"
+                  ? {
+                      title: afterSchoolQueue.name,
+                      subtitle: afterSchoolQueue.program,
+                      status: afterSchoolQueue.status,
+                      facts: [
+                        { label: "Guardian consent", value: "Recorded in the family workspace" },
+                        { label: "Site", value: site },
+                        ...intakeFacts(state.intakeRecords, "family:registration:demo-after-school"),
+                      ],
+                      actions: (
+                        <Stack>
+                          {enrollmentFeedback}
+                          <Button
+                            disabled={!pilotAvailable(enrollmentOps.approvePlacement, undefined)}
+                            onClick={() => {
+                              const result = runPilot(
+                                enrollmentOps.approvePlacement,
+                                undefined,
+                                "After-school placement approved.",
+                              );
+                              if (result.status !== "rejected") closeReview();
+                            }}
+                          >
+                            Approve after-school placement
+                          </Button>
+                        </Stack>
+                      ),
+                      onClose: closeReview,
+                    }
+                  : review === applicant.id && !state.applicantEnrolled
+                    ? {
+                        title: applicant.label,
+                        subtitle: program,
+                        status: queue.status,
+                        facts: [
+                          { label: "Participation", value: "Noncredit" },
+                          { label: "Site", value: site },
+                        ],
+                        actions: (
+                          <Stack>
+                            {enrollmentFeedback}
+                            <Button
+                              disabled={!pilotAvailable(enrollmentOps.registerApplicant, { source: "registrar" })}
+                              onClick={() => {
+                                const result = runPilot(
+                                  enrollmentOps.registerApplicant,
+                                  { source: "registrar" },
+                                  "Placement confirmed for " + applicant.label + ".",
+                                );
+                                if (result.status === "applied") closeReview();
+                              }}
+                            >
+                              Confirm placement
+                            </Button>
+                            {!state.applicantEnrolled && state.applicantSeat !== "held" && (
+                              <Button
+                                variant="outline"
+                                disabled={!pilotAvailable(seatRequest(), { source: "registrar" })}
+                                onClick={() => requestSeat("registrar")}
+                              >
+                                {projection.available
+                                  ? state.applicantSeat === "waitlisted"
+                                    ? "Promote to seat hold"
+                                    : "Hold seat"
+                                  : "Join waitlist"}
+                              </Button>
+                            )}
+                            {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
+                              <Button variant="outline" onClick={releaseApplicantSeat}>
+                                {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
+                              </Button>
+                            )}
+                          </Stack>
+                        ),
+                        onClose: () => setReview(null),
+                      }
+                    : undefined
           }
         />
       );
@@ -1857,11 +3661,9 @@ export function AdminExperience({
                 <Notice tone="success">Your registration is confirmed. Your place is recorded for this class.</Notice>
               ) : (
                 <Stack>
+                  {enrollmentFeedback}
                   <Button
-                    disabled={
-                      state.applicantSeat === "waitlisted" ||
-                      (state.applicantSeat !== "held" && (!projection.available || !projection.registrationOpen))
-                    }
+                    disabled={!pilotAvailable(enrollmentOps.registerApplicant, { source: "public" })}
                     onClick={register}
                   >
                     Confirm registration
@@ -1871,14 +3673,14 @@ export function AdminExperience({
                     state.applicantSeat !== "waitlisted" && (
                       <Button
                         variant="outline"
-                        disabled={!projection.registrationOpen}
-                        onClick={() => update(holdPilotSeat(state, "public"))}
+                        disabled={!pilotAvailable(seatRequest(), { source: "public" })}
+                        onClick={() => requestSeat("public")}
                       >
                         {projection.available ? "Hold seat" : "Join waitlist"}
                       </Button>
                     )}
                   {(state.applicantSeat === "held" || state.applicantSeat === "waitlisted") && (
-                    <Button variant="outline" onClick={() => update(releasePilotSeat(state))}>
+                    <Button variant="outline" onClick={releaseApplicantSeat}>
                       {state.applicantSeat === "held" ? "Release seat" : "Leave waitlist"}
                     </Button>
                   )}

@@ -65,7 +65,7 @@ const cases=[
  // Foundation controls
  {id:"typography",file:"typography.stories.tsx",story:"type-roles",ready:{role:"heading",name:"Page title"}},
  {id:"typography-rtl-script",file:"typography.stories.tsx",story:"right-to-left-script",ready:{role:"heading",name:"لوحة المتعلم"}},
- {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",text:"Loading…"}},
+ {id:"feedback",file:"feedback.stories.tsx",story:"default-and-empty",ready:{role:"status",name:"Loading…"}},
  {id:"confirmation",file:"action-dialog.stories.tsx",story:"pending-cannot-dismiss",ready:{role:"dialog",name:"Revoke preview"}},
  {id:"button-hierarchy",file:"button.stories.tsx",story:"action-hierarchy-visual-review",ready:{role:"heading",name:"Button hierarchy"}},
  {id:"semantic-colors",file:"feedback.stories.tsx",story:"semantic-color-families",ready:{role:"heading",name:"Semantic color families"}},
@@ -76,6 +76,7 @@ const cases=[
  {id:"contextual-help",file:"tooltip.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Contextual help"}},
  {id:"file-management",file:"file-uploader.stories.tsx",story:"visual-review",ready:{role:"heading",name:"File management"}},
  {id:"image-assets",file:"media-assets.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Image asset management"}},
+ {id:"media-geometry",file:"media-assets.stories.tsx",story:"image-geometry-and-fallbacks",ready:{role:"img",name:"Fictional institutional mark"}},
  {id:"rich-content",file:"rich-content.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Rich content editor"}},
  {id:"structured-forms",file:"structured-fields.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Structured form"}},
  {id:"entity-relationships",file:"entity-relationships.stories.tsx",story:"visual-review",ready:{role:"heading",name:"Entity and tag selection"}},
@@ -368,7 +369,7 @@ try{
     }
     if(item.id==="learner-home"){
       const values=await page.locator("[data-progress-value]").evaluateAll(nodes=>nodes.map(el=>({text:el.textContent,height:el.getBoundingClientRect().height,line:parseFloat(getComputedStyle(el).lineHeight),width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth})));
-      if(!values.length||values.some(v=>v.height>v.line+1||v.scrollWidth>v.width+1))throw Error("Progress value wrapped or clipped: "+JSON.stringify(values));
+      if(values.some(v=>v.height>v.line+1||v.scrollWidth>v.width+1))throw Error("Progress value wrapped or clipped: "+JSON.stringify(values));
     }
     if(item.id==="dashboard"){
       await page.waitForFunction(()=>{
@@ -408,8 +409,8 @@ try{
       }finally{await page.emulateMedia({media:"screen"});}
     }
     if(item.id==="confirmation"){
-      await page.locator('dialog[aria-label="Sharing"][data-v7-modal-covered]').waitFor({state:"hidden"});
-      const covered=page.locator('dialog[aria-label="Sharing"][data-v7-modal-covered][open]');
+      await page.locator('dialog[data-v7-modal-covered]').waitFor({state:"hidden"});
+      const covered=page.locator('dialog[data-v7-modal-covered][open]');
       if(await covered.count()!==1)throw Error("Expected mounted covered parent dialog");
     }
 

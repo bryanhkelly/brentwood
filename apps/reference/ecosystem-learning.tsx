@@ -1,34 +1,34 @@
 import { useState } from "react";
 import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import {
+  EmptyState,
+  Field,
+  Textarea,
   Button,
   ClassRegistrationPage,
-  Field,
   Inline,
   Link,
   Notice,
   LearnerClassPage,
   RecordAttribution,
   NotFoundPage,
-  Select,
+  Questionnaire,
   Stack,
   Typography,
 } from "@becomuna/brentwood";
-import {
-  completeDemoLesson,
-  consentAfterSchool,
-  demoLessonId,
-  ecosystemOfferings,
-  publicLearningSiteHref,
-  demoRegistrationPath,
-  enrollDemo,
-  submitAcademicAdmission,
-} from "./ecosystem-state";
+import { completeDemoLesson, demoLessonId, publicLearningSiteHref, demoRegistrationPath } from "./ecosystem-state";
+import { programSeatsTaken, referenceOfferings } from "./reference-offerings";
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import { publicFacultyHref, publicOfferingRelationships } from "./public-community";
 import { classPath, routes } from "./routes";
-import type { PilotState } from "./state";
+import { facultyName, type PilotState } from "./state";
+import { classSessions, instructionFor, learnerCompletion, programClass } from "./class-instruction-state";
 import { GuidedDecision } from "./guided-decision";
+import { executeCommand } from "./interaction-contract";
+import { enrollmentOperations } from "./enrollment-operations";
+import { GuardianEnrollmentChange } from "./guardian-enrollment-change";
+import { guardianManagedOffering } from "./guardian-change-state";
+import { learnerNoteKey, saveLearnerNote } from "./learner-notes-state";
 import { intakeFacts, type IntakeKey } from "./intake-records";
 import { RecordFacts } from "@becomuna/brentwood";
 import { ShareLearning, learningScheduleLabel } from "./learning-discovery";
@@ -42,7 +42,7 @@ type Props = {
 };
 
 export function DemoOfferingRegistration({ id, state, update, go, guardian }: Props & { guardian?: boolean }) {
-  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  const offerings = referenceOfferings(state);
   const offering = offerings.find((item) => item.id === id);
   if (!offering) return <NotFoundPage message="Offering not found." onReturn={() => go(routes.discovery.path)} />;
   const registered = Object.hasOwn(state.ecosystem, id);
@@ -56,7 +56,9 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
         ? state.academicAdmissions[id] === "submitted"
           ? "Awaiting institutional review"
           : "Admission review required"
-        : "Open";
+        : offering.registrationOpen === false
+          ? "Registration closed"
+          : "Open";
   return (
     <ClassRegistrationPage
       state={{
@@ -84,14 +86,47 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
               <Button onClick={() => go(guardian ? routes.familyRecords.path : classPath(id))}>
                 {guardian ? "View family learning" : "Open my class"}
               </Button>
+              {guardian && id === guardianManagedOffering && (
+                <GuardianEnrollmentChange
+                  state={state}
+                  update={update}
+                  learner="Alex Morgan"
+                  offeringTitle={offering.title}
+                />
+              )}
             </Stack>
           ) : (
             <Stack>
-              {offering.admission === "direct" && (
-                <Button onClick={() => update({ ...state, ecosystem: enrollDemo(state.ecosystem, id, offerings) })}>
-                  Confirm registration
-                </Button>
-              )}
+              {guardian &&
+                id === guardianManagedOffering &&
+                state.guardianEnrollmentChanges.at(-1)?.status === "completed" && (
+                  <Notice>
+                    {(state.guardianEnrollmentChanges.at(-1)!.kind === "transfer"
+                      ? "Alex Morgan's transfer to " + state.guardianEnrollmentChanges.at(-1)!.destination
+                      : "Alex Morgan's withdrawal") +
+                      " was completed by the registrar (last day " +
+                      state.guardianEnrollmentChanges.at(-1)!.lastDay +
+                      "). Completed learning remains in the family record. A new guardian registration is required to re-enroll."}
+                  </Notice>
+                )}
+              {offering.admission === "direct" &&
+                (offering.registrationOpen === false ? (
+                  <Notice>Registration is closed. Existing registrations are not affected.</Notice>
+                ) : (
+                  <Button
+                    onClick={() => {
+                      const result = executeCommand(
+                        enrollmentOperations.registerDirect,
+                        state.ecosystem,
+                        { offeringId: id },
+                        { offerings, registeredCount: (offeringId) => programSeatsTaken(state, offeringId) },
+                      );
+                      if (result.status === "applied") update({ ...state, ecosystem: result.state });
+                    }}
+                  >
+                    Confirm registration
+                  </Button>
+                ))}
               {offering.admission === "application" && !state.academicAdmissions[id] && (
                 <GuidedDecision
                   state={state}
@@ -106,10 +141,9 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                     { label: "Institution", value: offering.organization },
                   ]}
                   consequence="Submit the application to this institution for review. Submission does not enroll you."
-                  apply={(current) => ({
-                    ...current,
-                    academicAdmissions: submitAcademicAdmission(current.academicAdmissions, id),
-                  })}
+                  apply={(current) =>
+                    executeCommand(enrollmentOperations.submitAdmission, current, { offeringId: id }, undefined).state
+                  }
                 />
               )}
               {offering.admission === "application" && state.academicAdmissions[id] === "submitted" && (
@@ -144,10 +178,9 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                       { label: "Provider", value: offering.organization },
                     ]}
                     consequence="Confirm guardian consent and submit this application for registrar review. Consent does not guarantee placement."
-                    apply={(current) => ({
-                      ...current,
-                      afterSchoolAdmission: consentAfterSchool(current.afterSchoolAdmission),
-                    })}
+                    apply={(current) =>
+                      executeCommand(enrollmentOperations.recordGuardianConsent, current, undefined, undefined).state
+                    }
                   />
                 ) : (
                   <Button variant="outline" onClick={() => go("/family/registration/demo-after-school")}>
@@ -160,8 +193,8 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
       }}
       actions={
         <Stack>
-          <ShareLearning id={id} />
-          <Link href={"#" + (guardian ? routes.familyRecords.path : routes.discovery.path)}>
+          <ShareLearning id={id} offering={offering} />
+          <Link href={"#" + (guardian ? routes.family.path : routes.discovery.path)}>
             {guardian ? "Return to family" : "Discover programs"}
           </Link>
         </Stack>
@@ -178,9 +211,29 @@ export function DemoOfferingClass({
   lessonId,
   focused = false,
   learningActions,
+  enrollmentActions,
   nextLearning,
-}: Props & { lessonId?: string; focused?: boolean; learningActions?: ReactNode; nextLearning?: ReactNode }) {
-  const offerings = ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+  noteOwner,
+  discussions,
+  materials,
+}: Props & {
+  /** Learner workspace whose private notes this page reads and writes. */
+  noteOwner: string;
+  /**
+   * The Class's discussions, built by the caller from the full application state (this page receives a
+   * projection of the learner's own placements).
+   */
+  discussions?: ReactNode;
+  /** The Class's pinned curriculum and licensed supplements, built by the caller from the full state. */
+  materials?: ReactNode;
+  lessonId?: string;
+  focused?: boolean;
+  learningActions?: ReactNode;
+  /** Caller-owned enrollment commands such as withdrawal or transfer. */
+  enrollmentActions?: ReactNode;
+  nextLearning?: ReactNode;
+}) {
+  const offerings = referenceOfferings(state);
   const offering = offerings.find((item) => item.id === id);
   const completed = state.ecosystem[id];
   const [initialLesson] = useState(
@@ -190,6 +243,7 @@ export function DemoOfferingClass({
   const [tab, setTab] = useState("overview");
   const [answer, setAnswer] = useState("");
   const [attempted, setAttempted] = useState(false);
+  const [assessmentSubmitted, setAssessmentSubmitted] = useState(false);
   if (!offering || !completed || !selected) {
     return (
       <NotFoundPage
@@ -198,6 +252,38 @@ export function DemoOfferingClass({
       />
     );
   }
+  const noteKey = learnerNoteKey(
+    id,
+    offering.experienceProfile === "community-workshop" ? "workshop" : demoLessonId(selected),
+  );
+  const note = state.learnerNotes[noteOwner]?.[noteKey] ?? "";
+  const discussionsTab = discussions ? [{ id: "discussions", label: "Discussions", content: discussions }] : [];
+  const notesTab = {
+    id: "notes",
+    label: "My notes",
+    content: (
+      <Stack>
+        <Field
+          label={offering.experienceProfile === "community-workshop" ? "Workshop notes" : "Notes for " + selected}
+          description="Private to you. Instructors and staff cannot see these notes."
+        >
+          <Textarea
+            maxLength={4000}
+            value={note}
+            onChange={(event) =>
+              update({
+                ...state,
+                learnerNotes: saveLearnerNote(state.learnerNotes, noteOwner, noteKey, event.target.value),
+              })
+            }
+          />
+        </Field>
+        <Typography as="p" variant="caption" tone="muted" role="status">
+          {note.trim() ? "Notes saved on this device." : "Notes save automatically on this device."}
+        </Typography>
+      </Stack>
+    ),
+  };
   const brand = offeringProfileBrand(offering, state.website);
   const classBrand = {
     imageSrc: brand.imageSrc,
@@ -213,6 +299,53 @@ export function DemoOfferingClass({
     profileAllowed: true,
     profileHref: publicFacultyHref(person.id),
   }));
+  // Program Classes report this learner's own attendance and instructor-confirmed completion, and name the
+  // assigned lead instructor when no public faculty relationship exists.
+  const programRecord = programClass(state, id);
+  const sessions = programRecord ? classSessions(state, id) : [];
+  const attendance = instructionFor(state, id).attendance;
+  const attended = sessions.filter((session) =>
+    ["present", "late"].includes(attendance[session.id]?.[noteOwner] ?? ""),
+  ).length;
+  const participation = programRecord
+    ? [
+        {
+          label: "Attendance",
+          value: sessions.some((session) => attendance[session.id]?.[noteOwner])
+            ? attended + " of " + sessions.length + (sessions.length === 1 ? " session attended" : " sessions attended")
+            : "Not recorded yet",
+        },
+        ...(instructionFor(state, id).assessment
+          ? [
+              {
+                label: instructionFor(state, id).assessment!.title,
+                value:
+                  instructionFor(state, id).scores?.[noteOwner] === undefined
+                    ? "Not scored yet"
+                    : instructionFor(state, id).scores![noteOwner] +
+                      " of " +
+                      instructionFor(state, id).assessment!.maxPoints +
+                      " points",
+              },
+            ]
+          : []),
+        {
+          label: "Completion",
+          value: learnerCompletion(state, id, noteOwner) ? "Confirmed by your instructor" : "In progress",
+        },
+      ]
+    : [];
+  const classInstructors =
+    programRecord && !instructors.length
+      ? [
+          {
+            id: programRecord.record.deployment.facultyId,
+            name: facultyName(state, programRecord.record.deployment.facultyId),
+            detail: "Lead instructor",
+            profileAllowed: false,
+          },
+        ]
+      : instructors;
   const workshop = offering.experienceProfile === "community-workshop";
   if (workshop) {
     return (
@@ -222,7 +355,7 @@ export function DemoOfferingClass({
           title: offering.title,
           description: offering.description,
           ...classBrand,
-          instructors,
+          instructors: classInstructors,
           experiencePresentation: "participation",
           headerMetadata: [
             {
@@ -235,6 +368,7 @@ export function DemoOfferingClass({
               label: "Location",
               value: <RecordAttribution name={offering.site} href={publicLearningSiteHref(offering)} />,
             },
+            ...participation,
           ],
           session: { title: "Welcome", detail: offering.organization },
           delivery: {
@@ -277,17 +411,24 @@ export function DemoOfferingClass({
             {
               id: "resources",
               label: "Materials",
-              content: (
-                <Typography as="p">Workshop materials will appear here when the instructor shares them.</Typography>
+              content: materials ?? (
+                <EmptyState
+                  kind="records"
+                  title="No materials shared"
+                  description="This workshop has no handouts. Session topics are listed under Sessions."
+                />
               ),
             },
+            ...discussionsTab,
+            notesTab,
           ],
           actions: (
             <Inline justify="end">
               <Button variant="outline" onClick={() => go(routes.discovery.path)}>
                 Discover more learning
               </Button>
-              {learningActions ?? <ShareLearning id={id} />}
+              {enrollmentActions}
+              {learningActions ?? <ShareLearning id={id} offering={offering} />}
             </Inline>
           ),
         }}
@@ -303,7 +444,7 @@ export function DemoOfferingClass({
         title: offering.title,
         description: offering.description,
         ...classBrand,
-        instructors,
+        instructors: classInstructors,
         headerMetadata: [
           {
             label: "Provided by",
@@ -317,8 +458,16 @@ export function DemoOfferingClass({
           ...(offering.curriculumVersion === undefined
             ? []
             : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),
+          ...participation,
         ],
-        actions: learningActions ?? <ShareLearning id={id} />,
+        actions: enrollmentActions ? (
+          <Inline justify="end">
+            {enrollmentActions}
+            {learningActions ?? <ShareLearning id={id} offering={offering} />}
+          </Inline>
+        ) : (
+          (learningActions ?? <ShareLearning id={id} offering={offering} />)
+        ),
         session: { title: selected, detail: offering.organization, description: offering.lessonBodies?.[selected] },
         delivery: {
           kind: "independent",
@@ -356,31 +505,54 @@ export function DemoOfferingClass({
                 {nextLearning}
                 {id === "demo-leadership" && selected === "Knowledge review" && (
                   <>
-                    <Field label="Knowledge assessment: How should leaders evaluate community learning needs?">
-                      <Select value={answer} onChange={(event) => setAnswer(event.target.value)}>
-                        <option value="">Choose an answer</option>
-                        <option value="assume">Assume every community has identical needs</option>
-                        <option value="listen">Listen to participants and evaluate evidence</option>
-                      </Select>
-                    </Field>
-                    <Button
-                      disabled={!answer || state.leadershipAssessmentPassed}
-                      onClick={() => {
-                        setAttempted(true);
+                    <Questionnaire
+                      title="Leadership knowledge assessment"
+                      experience="assessment"
+                      delivery="single-page"
+                      questions={[
+                        {
+                          id: "leadership-community-needs",
+                          title: "How should leaders evaluate community learning needs?",
+                          required: true,
+                          response: {
+                            kind: "single-choice",
+                            options: [
+                              { id: "assume", label: "Assume every community has identical needs" },
+                              { id: "listen", label: "Listen to participants and evaluate evidence" },
+                            ],
+                          },
+                        },
+                      ]}
+                      responses={{ "leadership-community-needs": answer }}
+                      onResponseChange={(_, value) => {
+                        setAnswer(typeof value === "string" ? value : "");
+                        setAssessmentSubmitted(false);
+                      }}
+                      errors={answer ? {} : { "leadership-community-needs": "Choose an answer before submitting." }}
+                      review={attempted || state.leadershipAssessmentPassed}
+                      onReviewChange={(next) => {
+                        setAttempted(next);
+                        if (!next) setAssessmentSubmitted(false);
+                      }}
+                      submitted={state.leadershipAssessmentPassed}
+                      submitLabel="Submit knowledge assessment"
+                      onSubmit={() => {
+                        setAssessmentSubmitted(true);
                         if (answer === "listen") update({ ...state, leadershipAssessmentPassed: true });
                       }}
-                    >
-                      Submit knowledge assessment
-                    </Button>
-                    {state.leadershipAssessmentPassed ? (
-                      <Typography as="p" role="status">
-                        Knowledge assessment passed.
-                      </Typography>
-                    ) : attempted ? (
-                      <Typography as="p" role="status">
-                        Review the material and try again.
-                      </Typography>
-                    ) : null}
+                      actions={
+                        assessmentSubmitted && !state.leadershipAssessmentPassed ? (
+                          <Typography as="p" role="status">
+                            Review the material and try again.
+                          </Typography>
+                        ) : undefined
+                      }
+                      completion={
+                        <Typography as="p" role="status">
+                          Knowledge assessment passed.
+                        </Typography>
+                      }
+                    />
                   </>
                 )}
                 {id === "demo-secondary" && (
@@ -397,6 +569,8 @@ export function DemoOfferingClass({
               </Stack>
             ),
           },
+          ...discussionsTab,
+          notesTab,
         ],
       }}
       onSelectActivity={(lesson) => go(classPath(id, { lesson, tab: "overview" }))}

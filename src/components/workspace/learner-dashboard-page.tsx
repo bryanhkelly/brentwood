@@ -5,12 +5,9 @@ import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { PageSection } from "./page-section";
-import {
-  DashboardPreviewList,
-  DashboardTimeline,
-  type DashboardPreviewItem,
-  type TimelineEntry,
-} from "./dashboard-widgets";
+import { DashboardPreviewList, type DashboardPreviewItem } from "./dashboard-widgets";
+import { AgendaList } from "./schedule-week";
+import type { ScheduleEntry } from "./schedule-week";
 import { DashboardTaskQueue, type DashboardTask } from "./dashboard-actions";
 import { EmptyState } from "./empty-state";
 import { CredentialCard, type CredentialCardRecord } from "./credential-card";
@@ -18,6 +15,7 @@ import { CardCollection, EntityCard } from "./record-layout";
 import { EnrolledClassCard } from "./enrolled-class-card";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { LearnerResumeHero } from "./learner-resume-hero";
 import { RecordList, RecordRow } from "./record-list";
@@ -46,6 +44,8 @@ export type LearnerDashboardClass = {
   delivery?: string;
   scheduledDate?: string;
   imageSrc?: string;
+  coverImageSrc?: string;
+  coverImageFit?: "cover" | "contain";
 };
 
 type LearnerMomentumProps = {
@@ -206,6 +206,7 @@ export type LearnerDashboardPageProps = {
   releasedGrades?: readonly DashboardPreviewItem[];
   community?: readonly DashboardPreviewItem[];
   contextRail?: ReactNode;
+  agenda?: ReactNode;
   highlights?: ReactNode;
   /** Recommended learning follows enrolled classes, not the task/calendar rail. */
   discovery?: ReactNode;
@@ -213,7 +214,7 @@ export type LearnerDashboardPageProps = {
   classes: readonly LearnerDashboardClass[];
   resume?: LearnerDashboardClass;
   overallProgress?: Progress & { status?: { label: string; tone: StatusTone } };
-  upcoming?: readonly TimelineEntry[];
+  upcoming?: readonly ScheduleEntry[];
   announcement?: ReactNode;
   quickActions?: ReactNode;
   overlays?: ReactNode;
@@ -232,6 +233,7 @@ export function LearnerDashboardPage({
   releasedGrades,
   community,
   contextRail,
+  agenda,
   highlights,
   discovery,
   momentum,
@@ -259,10 +261,10 @@ export function LearnerDashboardPage({
         title={welcome?.title ?? "Your learning"}
         subtitle="Make progress at your pace. Find your next step and stay connected."
       />
-      <QueryState loading={loading && "Loading your learning…"} error={error} onRetry={onRetry}>
+      <QueryState {...pageQueryProps(loading, error, "Loading your learning…", "record", onRetry)}>
         <DashboardLayout
           quickActions={quickActions}
-          featured={featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
+          featured={featured && <LearnerResumeHero item={featured} onOpen={onOpen} compact />}
           next={
             featured && (
               <DashboardPanel
@@ -296,6 +298,14 @@ export function LearnerDashboardPage({
                 </RecordList>
               </DashboardPanel>
             )
+          }
+          agenda={
+            agenda ??
+            (upcoming && (
+              <DashboardPanel id="schedule" title="Your agenda">
+                <AgendaList entries={upcoming} />
+              </DashboardPanel>
+            ))
           }
           tasks={
             !!tasks?.length && (
@@ -341,7 +351,11 @@ export function LearnerDashboardPage({
                       ))}
                     </CardCollection>
                   ) : (
-                    <EmptyState title="No classes yet" description="Confirmed enrollments will appear here." />
+                    <EmptyState
+                      kind="first-use"
+                      title="No classes yet"
+                      description="Confirmed enrollments will appear here."
+                    />
                   )}
                 </PageSection>
               )}
@@ -372,18 +386,7 @@ export function LearnerDashboardPage({
               )}
             </Stack>
           }
-          rail={
-            contextRail || upcoming ? (
-              <>
-                {contextRail}
-                {upcoming && (
-                  <DashboardPanel id="schedule" title="Coming up">
-                    <DashboardTimeline entries={upcoming} />
-                  </DashboardPanel>
-                )}
-              </>
-            ) : undefined
-          }
+          rail={contextRail}
         />
       </QueryState>
       {overlays}

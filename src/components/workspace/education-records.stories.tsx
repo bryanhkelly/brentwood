@@ -3,12 +3,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   LearningActivityList,
-  AssessmentResponseField,
+  QuestionResponseField,
   ClassScoreMatrix,
   ClassAttendanceMatrix,
   LearningCredentialCard,
   Stack,
-  type AssessmentResponse,
+  type QuestionResponseValue,
   type ScoreRecord,
   type AttendanceRecord,
 } from "../../index";
@@ -97,28 +97,30 @@ export const AttendancePermissions: Story = {
   },
 };
 function Assessment() {
-  const [choice, setChoice] = useState<AssessmentResponse>(""),
-    [text, setText] = useState<AssessmentResponse>("");
+  const [choice, setChoice] = useState<QuestionResponseValue>([]),
+    [text, setText] = useState<QuestionResponseValue>("");
   return (
     <Stack>
-      <AssessmentResponseField
+      <QuestionResponseField
         question={{
           id: "1",
-          prompt: "Choose relevant sources",
-          kind: "multiple",
-          options: [
-            { id: "a", label: "Primary source" },
-            { id: "b", label: "Independent evidence" },
-            { id: "c", label: "Unavailable source", disabled: true },
-          ],
+          title: "Choose relevant sources",
+          response: {
+            kind: "multiple-choice",
+            options: [
+              { id: "a", label: "Primary source" },
+              { id: "b", label: "Independent evidence" },
+              { id: "c", label: "Unavailable source", disabled: true },
+            ],
+          },
         }}
         value={choice}
-        onChange={setChoice}
+        onValueChange={setChoice}
       />
-      <AssessmentResponseField
-        question={{ id: "2", prompt: "Explain your reasoning", kind: "text" }}
+      <QuestionResponseField
+        question={{ id: "2", title: "Explain your reasoning", response: { kind: "long-text" } }}
         value={text}
-        onChange={setText}
+        onValueChange={setText}
       />
     </Stack>
   );
@@ -189,35 +191,39 @@ export const LearningAndCredential: Story = {
 };
 
 function SurveyScales() {
-  const [answer, setAnswer] = useState<AssessmentResponse>("");
+  const [answer, setAnswer] = useState<QuestionResponseValue>("");
   return (
     <Stack>
-      <AssessmentResponseField
+      <QuestionResponseField
         question={{
           id: "recommend",
-          prompt: "Recommendation score",
-          kind: "nps",
-          scale: { min: 0, max: 10, labels: { 0: "Not at all likely", 10: "Extremely likely" } },
+          title: "Recommendation score",
+          response: {
+            kind: "rating",
+            scale: { min: 0, max: 10, labels: { 0: "Not at all likely", 10: "Extremely likely" } },
+          },
         }}
         value={answer}
-        onChange={setAnswer}
+        onValueChange={setAnswer}
       />
       <p>Response: {typeof answer === "string" && answer !== "" ? answer : "Missing"}</p>
-      <AssessmentResponseField
-        question={{ id: "bad", prompt: "Invalid scale", kind: "rating", scale: { min: 1, max: 100 } }}
+      <QuestionResponseField
+        question={{ id: "bad", title: "Invalid scale", response: { kind: "rating", scale: { min: 1, max: 100 } } }}
         value=""
-        onChange={() => {}}
+        onValueChange={() => {}}
       />
-      <AssessmentResponseField
+      <QuestionResponseField
         question={{
           id: "likert",
-          prompt: "Agreement",
-          kind: "likert",
-          scale: { min: 1, max: 5, labels: { 1: "Disagree", 5: "Agree" } },
+          title: "Agreement",
+          readOnly: true,
+          response: {
+            kind: "likert",
+            scale: { min: 1, max: 5, labels: { 1: "Disagree", 5: "Agree" } },
+          },
         }}
         value="5"
-        onChange={() => {}}
-        readOnly
+        onValueChange={() => {}}
       />
     </Stack>
   );

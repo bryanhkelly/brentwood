@@ -31,6 +31,7 @@ const DOMAIN_MODULES = new Set([
   "workspace/facilitated-learning",
   "workspace/rubric-score-fields",
   "workspace/instructional-media",
+  "workspace/instructional-knowledge-check",
   "workspace/learner-class-page",
   "workspace/staff-instruction-pages",
 ]);
@@ -83,7 +84,8 @@ const FOUNDATION_MODULES = new Set([
   "workspace/page-section",
   "workspace/checkbox-field",
   "workspace/action-dialog",
-  "workspace/context-tray",
+  "workspace/drawer",
+  "workspace/supplemental-panel",
   "workspace/selection-card",
   "workspace/selection-chip",
   // Internal two-column geometry primitive used by core ContentTabs and pattern layouts.
@@ -107,8 +109,7 @@ const CANDIDATE_CORE_MODULES = new Set([
 // Established flagship widgets retain their existing candidate classification.
 const FLAGSHIP_CANDIDATES = new Set([
   "DashboardProgress",
-  "DashboardTimeline",
-  "TimelineEntry",
+  "AgendaList",
   "DashboardPreviewList",
   "DashboardPreviewItem",
   "DashboardMediaTile",

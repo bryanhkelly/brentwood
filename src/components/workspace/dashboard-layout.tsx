@@ -17,6 +17,7 @@ export function DashboardLayout({
   primary,
   featured,
   next,
+  agenda,
   tasks,
   rail,
   composition = "primary",
@@ -30,6 +31,8 @@ export function DashboardLayout({
   featured?: React.ReactNode;
   /** Compact companion to the current activity. With a rail, wide layouts allocate 50/25/25. */
   next?: React.ReactNode;
+  /** Scheduled commitments aligned with the current and next activity in the focus row. */
+  agenda?: React.ReactNode;
   /** Role-authorized, ordered task preview at the top of the contextual rail. */
   tasks?: React.ReactNode;
   rail?: React.ReactNode;
@@ -42,7 +45,8 @@ export function DashboardLayout({
   const home = React.useContext(HomePresentationContext);
   const taskRef = React.useRef<HTMLDivElement>(null);
   const taskId = React.useId();
-  const hasRail = !!(tasks || rail || home?.calendar);
+  const hasFocus = !!(featured && next);
+  const hasRail = !!(tasks || rail || home?.calendar || (!hasFocus && agenda));
   return (
     <div className={cn("can-dashboard", className)}>
       {wallpaper}
@@ -52,15 +56,15 @@ export function DashboardLayout({
         </nav>
       )}
       <div className="can-dashboard-grid grid min-w-0 items-start" data-rail={hasRail} data-composition={composition}>
+        {hasFocus && (
+          <div data-dashboard-focus="" data-has-agenda={!!agenda}>
+            {featured}
+            {next}
+            {agenda}
+          </div>
+        )}
         <div className="min-w-0" data-dashboard-primary="">
-          {featured && next ? (
-            <div data-dashboard-focus="">
-              {featured}
-              {next}
-            </div>
-          ) : (
-            (featured ?? next)
-          )}
+          {!hasFocus && (featured ?? next)}
           {tasks && (
             <div className="can-dashboard-task-jump">
               <Button
@@ -87,6 +91,7 @@ export function DashboardLayout({
               </div>
             )}
             {home?.calendar}
+            {!hasFocus && agenda}
             {rail}
           </aside>
         )}

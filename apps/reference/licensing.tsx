@@ -21,7 +21,7 @@ import {
   Textarea,
   Typography,
 } from "@becomuna/brentwood";
-import { money, practiceSiteName, practiceSites, type PracticeSite } from "./educator-state";
+import { money, type PracticeSite, practiceSitesIn } from "./educator-state";
 import {
   submitLicenseOrder,
   allocateLicensePayment,
@@ -31,13 +31,14 @@ import {
   licensingCourses,
   licensingTotals,
   listCurriculum,
+  licensePins,
   pinLicensedCurriculum,
   settleLicense,
   withdrawListing,
 } from "./licensing-state";
 import { curriculumListingPath, curriculumPurchasePath, routes, staffClassPath } from "./routes";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
-import { siteProjection, type PilotState } from "./state";
+import { siteLabel, type PilotState } from "./state";
 
 export function LicensingExperience({
   kind,
@@ -61,20 +62,39 @@ export function LicensingExperience({
     "Practical, reusable instruction for adult learners and small business owners.",
   );
   const [confirm, setConfirm] = useState<{ kind: "withdraw" | "settle" | "pin"; id: string } | null>(null);
+  const [pinClassId, setPinClassId] = useState("");
   const licensing = state.licensing;
+  /** Classes held at a site, which its licenses may supplement: the pilot at the center, and Program Classes. */
+  const classesAt = (siteId: string) => [
+    ...(siteId === "center" ? [{ id: pilotClass.id, title: pilotClass.title }] : []),
+    ...state.programPlans.flatMap((plan) =>
+      plan.classRecord && (plan.classRecord.deployment.site ?? "center") === siteId
+        ? [{ id: plan.id, title: plan.title }]
+        : [],
+    ),
+  ];
+  const classSite = (classId: string) => {
+    if (classId === pilotClass.id) return "center";
+    const record = state.programPlans.find((plan) => plan.id === classId)?.classRecord;
+    return record ? (record.deployment.site ?? "center") : undefined;
+  };
+  const classTitle = (classId: string) =>
+    classId === pilotClass.id
+      ? pilotClass.title
+      : (state.programPlans.find((plan) => plan.id === classId)?.title ?? "");
   const courses = licensingCourses(state.educatorCurriculum, state.educatorAuthoredCourses);
   const course = courses.find((item) => item.id === courseId);
   const chosenVersion = Number(version || course?.curriculum.published || 0);
   const publisher = kind === "publisherLicensing";
   const siteLibrary = kind === "siteLicensing";
   const detail = licensing.listings.find((item) => item.id === id);
-  const siteLabel = (key: PracticeSite) => practiceSiteName(key, siteProjection(state).site);
+  const practiceSiteLabel = (key: PracticeSite) => siteLabel(state, key);
   const siteFilter = (
     <Field label="Host site">
-      <Select value={site} onChange={(event) => setSite(event.target.value === "east-bay" ? "east-bay" : "center")}>
-        {practiceSites.map((key) => (
+      <Select value={site} onChange={(event) => setSite(event.target.value)}>
+        {practiceSitesIn(state.institutions).map((key) => (
           <option key={key} value={key}>
-            {siteLabel(key)}
+            {practiceSiteLabel(key)}
           </option>
         ))}
       </Select>
@@ -126,7 +146,7 @@ export function LicensingExperience({
             );
           },
         },
-        { id: "site", title: "Licensed site", render: (row) => siteLabel(row.site) },
+        { id: "site", title: "Licensed site", render: (row) => practiceSiteLabel(row.site) },
         { id: "version", title: "Version", render: (row) => String(lookup(row.listingId)?.version ?? "") },
         { id: "fee", title: "Fee", render: (row) => money(row.price * 100) },
         {
@@ -139,7 +159,7 @@ export function LicensingExperience({
         {
           id: "adoption",
           title: "Class adoption",
-          render: (row) => (licensing.classPins.includes(row.id) ? "Pinned to pilot class" : "Not pinned"),
+          render: (row) => licensePins(licensing, row.id).map(classTitle).join(", ") || "Not pinned",
         },
       ]}
       rowActionsPresentation="menu"
@@ -152,9 +172,13 @@ export function LicensingExperience({
         },
         {
           id: "pin",
-          label: "Pin to institutional class",
-          allowed: (row) => siteLibrary && row.site === "center" && !licensing.classPins.includes(row.id),
-          onClick: (row) => setConfirm({ kind: "pin", id: row.id }),
+          label: "Pin to a Class",
+          allowed: (row) =>
+            siteLibrary && classesAt(row.site).some((item) => !licensePins(licensing, row.id).includes(item.id)),
+          onClick: (row) => {
+            setPinClassId(classesAt(row.site).find((item) => !licensePins(licensing, row.id).includes(item.id))!.id);
+            setConfirm({ kind: "pin", id: row.id });
+          },
         },
         {
           id: "settle",
@@ -179,7 +203,7 @@ export function LicensingExperience({
         confirm?.kind === "withdraw"
           ? "Remove this listing from discovery. Existing licenses and class pins remain intact."
           : confirm?.kind === "pin"
-            ? "Add this licensed version as supplemental material to Jordan's existing institutional class. Its original curriculum stays unchanged."
+            ? "Add this licensed version as supplemental material to a Class at the licensed site. The Class's own curriculum stays unchanged."
             : selectedLicense
               ? "Record a publisher settlement of " +
                 money(selectedLicense.price * 100) +
@@ -200,12 +224,26 @@ export function LicensingExperience({
           confirm.kind === "withdraw"
             ? withdrawListing(licensing, confirm.id)
             : confirm.kind === "pin"
-              ? pinLicensedCurriculum(licensing, confirm.id)
+              ? pinLicensedCurriculum(licensing, confirm.id, pinClassId, classSite(pinClassId))
               : settleLicense(licensing, confirm.id);
         update({ ...state, licensing: next });
         setConfirm(null);
       }}
-    />
+    >
+      {confirm?.kind === "pin" && selectedLicense && (
+        <Field label="Class" description="Classes at the licensed site.">
+          <Select value={pinClassId} onChange={(event) => setPinClassId(event.target.value)}>
+            {classesAt(selectedLicense.site)
+              .filter((item) => !licensePins(licensing, selectedLicense.id).includes(item.id))
+              .map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+          </Select>
+        </Field>
+      )}
+    </ActionDialog>
   );
   if (kind === "curriculumListing") {
     if (!detail)
@@ -341,24 +379,40 @@ export function LicensingExperience({
             />
           </Panel>
           {ledger}
-          {site === "center" && licensing.classPins.length > 0 && (
-            <Panel
-              title="Institutional class adoption"
-              description="Licensed supplemental content is available in the existing instructor workspace."
-            >
-              <Inline>
-                <Button onClick={() => go(staffClassPath(pilotClass.id, "instructor"))}>Open Jordan's class</Button>
-                <Button variant="outline" onClick={() => go(routes.classRecord.path)}>
-                  Class administration
-                </Button>
-              </Inline>
-            </Panel>
-          )}
-          {site === "east-bay" && (
-            <Notice>
-              The second reference site supports acquisition but has no institutional class fixture to pin to yet.
-            </Notice>
-          )}
+          {(() => {
+            // The Classes at this site that adopted licensed supplements.
+            const adopted = classesAt(site).filter((item) =>
+              licensing.classPins.some(
+                (pin) =>
+                  pin.classId === item.id &&
+                  licensing.licenses.some((license) => license.id === pin.licenseId && license.site === site),
+              ),
+            );
+            return adopted.length ? (
+              <Panel
+                title="Class adoption"
+                description="Licensed supplemental content appears in each Class's curriculum for its instructor and learners."
+              >
+                <Inline>
+                  {adopted.map((item) => (
+                    <Button
+                      key={item.id}
+                      variant="outline"
+                      onClick={() =>
+                        go(
+                          item.id === pilotClass.id
+                            ? staffClassPath(pilotClass.id, "instructor")
+                            : routes.programs.path + "?program=" + item.id,
+                        )
+                      }
+                    >
+                      {item.title}
+                    </Button>
+                  ))}
+                </Inline>
+              </Panel>
+            ) : null;
+          })()}
         </Stack>
         {dialog}
       </PageFrame>
@@ -565,6 +619,7 @@ export function CurriculumPurchase({
   const listing = state.licensing.listings.find((item) => item.id === id);
   const license = listing && licenseForListing(state.licensing, listing, site);
   const order = licenseOrderFor(state.licensing, id, site);
+  const [paymentCheck, setPaymentCheck] = useState<string | null>(null);
   if (!listing || (listing.status !== "listed" && !license && !order)) {
     return (
       <PageFrame>
@@ -574,84 +629,93 @@ export function CurriculumPurchase({
       </PageFrame>
     );
   }
-  const name = practiceSiteName(site, siteProjection(state).site);
+  const name = siteLabel(state, site);
   return (
-    <Stack gap="none">
-      <InstitutionalPurchasingPage
-        organization
-        payer={name}
-        recipient={name}
-        amount={money(listing.price * 100)}
-        offering={listing.title}
-        release={"Version " + listing.version}
-        delivery="Site-specific instructional use; no redistribution"
-        subtitle="Order, seller payment allocation and license fulfillment are independent records. Payment processing and legal license issuance are not enabled."
-        beneficiary={site}
-        beneficiaries={[{ id: site, label: name }]}
-        state={license ? "fulfilled" : order?.status === "fulfilled" ? "fulfilled" : (order?.status ?? "review")}
-        onBeneficiaryChange={() => {}}
-        onSubmitPayment={() => update({ ...state, licensing: submitLicenseOrder(state.licensing, id, site) })}
-        onRefreshPayment={() => {}}
-        onRefreshAccess={() => {
-          if (order) update({ ...state, licensing: fulfillLicenseOrder(state.licensing, order.id, site) });
-        }}
-      />
-      {order && (
-        <Panel title="Purchase and fulfillment record">
-          <Stack>
-            <RecordFacts
-              items={[
-                { label: "Order", value: order.id },
-                { label: "Buyer and beneficiary", value: name },
-                { label: "Pinned curriculum version", value: String(order.version) },
-                { label: "Amount", value: money(order.amountCents) },
-                {
-                  label: "Payment",
-                  value:
-                    order.status === "pending"
-                      ? "Awaiting seller allocation"
-                      : order.amountCents === 0
-                        ? "Not required"
-                        : "Allocated (simulated)",
-                },
-                { label: "License", value: order.licenseId ?? "Not fulfilled" },
-              ]}
-            />
-            {order.status === "pending" && (
-              <>
-                <Notice>
-                  Buyer refresh does not allocate money. The next action simulates the separate seller finance
-                  responsibility.
-                </Notice>
-                <Button
-                  onClick={() =>
-                    update({
-                      ...state,
-                      licensing: allocateLicensePayment(
-                        state.licensing,
-                        order.id,
-                        "seller-finance",
-                        order.amountCents,
-                        "demo-payment-" + order.id,
-                      ),
-                    })
-                  }
-                >
-                  Record simulated seller payment allocation
-                </Button>
-              </>
-            )}
-          </Stack>
-        </Panel>
-      )}
-      <Inline>
-        <Button variant="outline" onClick={() => go(curriculumListingPath(id))}>
-          Return to listing
-        </Button>
-        <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>
-          Licensed curriculum
-        </Button>
-      </Inline>
-    </Stack>
+    <InstitutionalPurchasingPage
+      organization
+      payer={name}
+      recipient={name}
+      amount={money(listing.price * 100)}
+      offering={listing.title}
+      release={"Version " + listing.version}
+      delivery="Site-specific instructional use; no redistribution"
+      subtitle="Order, seller payment allocation and license fulfillment are independent records. Payment processing and legal license issuance are not enabled."
+      beneficiary={site}
+      beneficiaries={[{ id: site, label: name }]}
+      state={license ? "fulfilled" : order?.status === "fulfilled" ? "fulfilled" : (order?.status ?? "review")}
+      onBeneficiaryChange={() => {}}
+      onSubmitPayment={() => update({ ...state, licensing: submitLicenseOrder(state.licensing, id, site) })}
+      onRefreshPayment={() =>
+        setPaymentCheck(
+          order?.status === "pending"
+            ? "Payment status checked: still awaiting seller allocation. Access is fulfilled after allocation."
+            : "Payment status checked: payment is allocated.",
+        )
+      }
+      onRefreshAccess={() => {
+        if (order) update({ ...state, licensing: fulfillLicenseOrder(state.licensing, order.id, site) });
+      }}
+      details={
+        <>
+          {order && (
+            <Panel title="Purchase and fulfillment record">
+              <Stack>
+                {paymentCheck && <Notice>{paymentCheck}</Notice>}
+                <RecordFacts
+                  items={[
+                    { label: "Order", value: order.id },
+                    { label: "Buyer and beneficiary", value: name },
+                    { label: "Pinned curriculum version", value: String(order.version) },
+                    { label: "Amount", value: money(order.amountCents) },
+                    {
+                      label: "Payment",
+                      value:
+                        order.status === "pending"
+                          ? "Awaiting seller allocation"
+                          : order.amountCents === 0
+                            ? "Not required"
+                            : "Allocated (simulated)",
+                    },
+                    { label: "License", value: order.licenseId ?? "Not fulfilled" },
+                  ]}
+                />
+                {order.status === "pending" && (
+                  <>
+                    <Notice>
+                      Buyer refresh does not allocate money. The next action simulates the separate seller finance
+                      responsibility.
+                    </Notice>
+                    <Button
+                      onClick={() =>
+                        update({
+                          ...state,
+                          licensing: allocateLicensePayment(
+                            state.licensing,
+                            order.id,
+                            "seller-finance",
+                            order.amountCents,
+                            "demo-payment-" + order.id,
+                          ),
+                        })
+                      }
+                    >
+                      Record simulated seller payment allocation
+                    </Button>
+                  </>
+                )}
+              </Stack>
+            </Panel>
+          )}
+          <Inline>
+            <Button variant="outline" onClick={() => go(curriculumListingPath(id))}>
+              Return to listing
+            </Button>
+            <Button variant="outline" onClick={() => go(routes.siteLicensing.path)}>
+              Licensed curriculum
+            </Button>
+          </Inline>
+        </>
+      }
+    />
   );
 }

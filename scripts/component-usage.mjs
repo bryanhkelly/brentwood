@@ -16,6 +16,19 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  MediaImage: {
+    use: "Authorized raster artwork, photographs, logos and renditions that need consistent geometry and failure handling.",
+    avoid: "A person's identity beside a visible name; a large preview with a caption and retry state; vector artwork.",
+    instead: [
+      ["Avatar", "the image is a decorative person or entity identity mark"],
+      ["ImagePreview", "the user inspects one image with caption and recovery"],
+    ],
+  },
+  MediaChapterList: {
+    use: "Seeking named time ranges in the same native audio or video source.",
+    avoid: "Navigating lessons, pages or separate media sources; storing playback position.",
+    instead: [["ContentTabs", "the choices switch non-media content"]],
+  },
   // Actions and navigation
   Button: {
     use: "A command that acts on this page: save, submit, open a dialog, apply.",
@@ -157,6 +170,16 @@ export const COMPONENT_USAGE = {
     avoid: "A single date.",
     instead: [["Input", 'one date, with type="date"']],
   },
+  AgendaList: {
+    use: "A chronological list of scheduled classes, deadlines, appointments, events and other supplied activities.",
+    avoid:
+      "Date-grid navigation, availability selection, unscheduled tasks or application-owned recurrence and conflict rules.",
+    instead: [
+      ["MonthCalendar", "people plan within a month grid"],
+      ["WeeklyAgenda", "people choose a date before reading its agenda"],
+      ["RecordList", "records have no scheduled date or time"],
+    ],
+  },
   Checkbox: {
     use: "An independent yes/no choice in a form, or several independent choices in a fieldset.",
     avoid: "Settings that apply immediately; mutually exclusive options.",
@@ -227,6 +250,14 @@ export const COMPONENT_USAGE = {
     avoid: "Long forms; information that could be shown inline; editing a record beside its list.",
     instead: [["Popover", "the content is small and non-blocking"]],
   },
+  SupplementalPanel: {
+    use: "Nonmodal guidance, assistant context or supporting information beside the primary workspace.",
+    avoid: "Blocking decisions; record editing that needs a modal drawer; permanent page navigation.",
+    instead: [
+      ["Modal", "the task must block the underlying workspace"],
+      ["Drawer", "the task needs modal side-panel editing"],
+    ],
+  },
   // Status and feedback
   Notice: {
     use: "An inline informational, success, warning or error message about a region or operation.",
@@ -247,14 +278,17 @@ export const COMPONENT_USAGE = {
     instead: [["Notice", "the user must act on or keep seeing the message"]],
   },
   QueryState: {
-    use: "Loading, empty, error and retained-query states of a data region.",
-    avoid: "Command outcomes; the empty state of a whole page.",
-    instead: [["EmptyState", "the page or collection has no content yet"]],
+    use: "Caller-observed not-loaded, loading, ready/empty, error, restricted, unavailable, offline and retained-content states of a data region.",
+    avoid: "Command outcomes, inferred connectivity or authorization, or replacing retained content during a refresh.",
+    instead: [
+      ["EmptyState", "standalone first-use, no-match or unconfigured content needs no query lifecycle"],
+      ["BackgroundOperationList", "independently observed processing operations need progress or per-item recovery"],
+    ],
   },
   EmptyState: {
-    use: "Explaining why a collection or page has no content, with the next action.",
-    avoid: "Loading or failed queries.",
-    instead: [["QueryState", "the content is loading or failed to load"]],
+    use: "Successful empty records, no matching results, first-use or unconfigured content, with a real next action when available.",
+    avoid: "Loading, failed, restricted, offline, unavailable or not-yet-requested content.",
+    instead: [["QueryState", "the content has a request or availability lifecycle"]],
   },
   ProgressBar: {
     use: "Measurable progress of a task; omit `value` when it is indeterminate.",
@@ -270,9 +304,9 @@ export const COMPONENT_USAGE = {
     ],
   },
   Skeleton: {
-    use: "A non-interactive placeholder in the shape of content that is loading.",
-    avoid: "Indefinite waits; failed states.",
-    instead: [["QueryState", "the load failed or has no result"]],
+    use: "One named, non-interactive text, record, list, card, table or media placeholder matching the authorized loading content.",
+    avoid: "Indefinite waits, failed states, consumer styling overrides or separate hand-built pulse placeholders.",
+    instead: [["QueryState", "the load failed, is unavailable or has no result"]],
   },
   Timestamp: {
     use: "Displaying a recorded instant in the reader's or provider's time zone.",
@@ -312,12 +346,38 @@ export const COMPONENT_USAGE = {
     instead: [["Table", "rows share several comparable columns"]],
   },
   FormattedTextField: {
-    use: "Writing one continuous formatted piece, such as an assignment response.",
-    avoid: "Short or plain text; content assembled from resources and separately ordered blocks.",
+    use: "Writing one continuous formatted response, detailed message or announcement, with optional headings, quotes and authorized inline mentions.",
+    avoid:
+      "Short or plain replies; content assembled from resources and separately ordered blocks; looking up mention recipients.",
     instead: [
       ["Textarea", "formatting adds nothing"],
       ["RichContentEditor", "the author arranges distinct content blocks"],
     ],
+  },
+  QuestionResponseField: {
+    use: "One controlled question response, including choice, text, scale, media, matrix and composite responses.",
+    avoid: "Building a response renderer for a particular survey, examination, application or facility workflow.",
+    instead: [["Questionnaire", "navigation, review, submission or delivery state is also needed"]],
+  },
+  QuestionResponseSummary: {
+    use: "Read-only review of supplied participant responses before submission or after authorization.",
+    avoid: "Inferring correctness, scores, mastery, completion or application approval.",
+    instead: [["AssessmentScoringPage", "an authorized scorer records points and feedback"]],
+  },
+  Questionnaire: {
+    use: "Controlled participation with single-page, section, one-question or contextual delivery and shared review/submission.",
+    avoid: "A separate navigation or submission engine for a particular questionnaire purpose.",
+    instead: [["QuestionResponseField", "only one response control is needed without delivery chrome"]],
+  },
+  QuestionnaireAuthoring: {
+    use: "Three-region question and section editing, question-bank reuse and participant preview.",
+    avoid: "Publishing, persistence, branching execution, assessment configuration rules or AI generation.",
+    instead: [["Form", "a small fixed authoring form without reusable question structure"]],
+  },
+  InstructionalKnowledgeCheck: {
+    use: "Canonical questionnaire checkpoints tied to caller-supplied instructional-media timecodes.",
+    avoid: "Video analysis, question generation, scoring, completion inference or a separate video quiz engine.",
+    instead: [["InstructionalMedia", "media has no embedded participant questions"]],
   },
   RecordList: {
     use: "A short or ordered list of records: files, tasks, versions, connections, schedules.",
@@ -418,7 +478,6 @@ export const FAMILY_GUIDANCE_ONLY = new Set([
   "AddressFields",
   "AnnouncementFields",
   "ArtifactPreview",
-  "AssessmentResponseField",
   "AssessmentScoringPage",
   "AssistantMessage",
   "AssistantWorkspacePage",
@@ -475,7 +534,6 @@ export const FAMILY_GUIDANCE_ONLY = new Set([
   "DashboardResumeActivity",
   "DashboardShortcut",
   "DashboardTaskQueue",
-  "DashboardTimeline",
   "DeliveryStatus",
   "DeploymentDirectoryPage",
   "DeploymentRecordPage",
@@ -484,11 +542,13 @@ export const FAMILY_GUIDANCE_ONLY = new Set([
   "DirectoryBulkActions",
   "DirectoryPage",
   "DirectoryTable",
+  "DiscoveryCollection",
   "DiscoveryPage",
   "DiscussionPanel",
   "DocumentPreview",
   "DocumentRevisionComparison",
   "Drawer",
+  "EditorialFeature",
   "EmbeddedExperience",
   "EnrichmentProgramsPage",
   "EnrollmentOperationsPage",
@@ -612,7 +672,6 @@ export const FAMILY_GUIDANCE_ONLY = new Set([
   "ReportWorkspace",
   "RichContentEditor",
   "RichContentViewer",
-  "RotatingDashboardBanner",
   "RubricScoreFields",
   "SafeguardingWorkspacePage",
   "SaveButton",

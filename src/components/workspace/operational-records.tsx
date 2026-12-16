@@ -11,6 +11,7 @@ import { RecordFacts } from "./record-layout";
 import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { useBrentwood } from "../ui/provider";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
@@ -237,10 +238,7 @@ export function RecipientConsentCollection({
           {strings.operations.recipientConsent}
         </Typography>
         <QueryState
-          loading={loading}
-          error={error}
-          onRetry={onRetry}
-          isEmpty={!items.length && !pagination}
+          {...pageQueryProps(loading, error, loading, "list", onRetry, !items.length && !pagination)}
           empty={<EmptyState title={strings.operations.noRecipients} />}
         >
           <RecordList empty={strings.operations.noRecipients}>

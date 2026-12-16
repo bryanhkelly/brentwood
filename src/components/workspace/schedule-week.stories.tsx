@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ContentTabs } from "./content-tabs";
-import { WeeklyAgenda } from "./schedule-week";
+import { AgendaList, WeeklyAgenda } from "./schedule-week";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 
@@ -75,5 +75,55 @@ export const DateAndTabKeyboard: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByRole("tab", { name: "Notes" })).toHaveAttribute("aria-selected", "true");
     await expect(canvas.getByText("Local notes only.")).toBeVisible();
+  },
+};
+
+function CompactAgendaExample() {
+  const [opened, setOpened] = useState("");
+  return (
+    <Stack className="max-w-3xl bg-background p-4 text-foreground">
+      <AgendaList
+        days={days}
+        showDate
+        entries={[
+          {
+            id: "class",
+            date: "2026-12-07",
+            title: "Digital information skills",
+            timeLabel: "9:00–10:00 AM",
+            activity: "class-session",
+            sourceLabel: "Classes",
+            recordHref: "#class-session",
+          },
+          {
+            id: "deadline",
+            date: "2026-12-09",
+            title: "Reflection due",
+            timeLabel: "Due December 9",
+            activity: "assignment",
+            sourceLabel: "Assignments",
+          },
+        ]}
+        onEntryOpen={(entry) => setOpened(entry.title)}
+      />
+      <Typography as="p" variant="caption" role="status">
+        {opened ? `Opened ${opened}` : "No activity open"}
+      </Typography>
+    </Stack>
+  );
+}
+
+export const CompactActivityAgenda: Story = {
+  render: () => <CompactAgendaExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("list")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Digital information skills" })).toHaveAttribute(
+      "href",
+      "#class-session",
+    );
+    await expect(canvas.getByText("Due December 9")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "View details for Reflection due" }));
+    await expect(canvas.getByRole("status")).toHaveTextContent("Opened Reflection due");
   },
 };

@@ -1,3 +1,4 @@
+import { distributedEvidence } from "./class-instruction-state.ts";
 import { useState } from "react";
 import {
   DashboardPanel,
@@ -13,8 +14,8 @@ import {
   type ReportWorkspaceVisual,
 } from "@becomuna/brentwood";
 import { currentIntelligence, type IntelligenceKind, type ReportingMeasure } from "./reporting-state";
-import { ecosystemOfferings } from "./ecosystem-state";
-import { enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state";
+import { referenceOfferings } from "./reference-offerings";
+import { enrolledPeople, leadershipConfirmed, type PilotState } from "./state";
 import { routes } from "./routes";
 import { HistoricalIntelligence } from "./historical-intelligence";
 import { ExecutiveIntelligenceOverview } from "./executive-intelligence-overview";
@@ -56,9 +57,7 @@ export function CurrentIntelligence({
   const [site, setSite] = useState<"all" | "center" | "east-bay">("all");
   const [group, setGroup] = useState<string | null>(null);
   const [investigation, setInvestigation] = useState<{ kind: IntelligenceKind; id: string } | null>(null);
-  const network = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
-    (row) => row.national,
-  );
+  const network = referenceOfferings(state).filter((row) => row.national);
   const cohorts = [
     {
       id: "pilot",
@@ -74,7 +73,7 @@ export function CurrentIntelligence({
         row.id === "demo-leadership"
           ? Number(leadershipConfirmed(state))
           : row.id === "network-local"
-            ? Number(offeringCompletion(state, "network-local").confirmed)
+            ? distributedEvidence(state).completions
             : null,
     })),
   ];
@@ -219,6 +218,13 @@ export function CurrentIntelligence({
   }
   return (
     <>
+      {kind !== "funding" && (
+        <Notice>
+          Headline measures use the current browser-local pilot and national offerings. Closed-cohort archive evidence
+          is on <Link href={"#" + routes.analysis.path}>Participation analysis</Link>; funding uses live opportunity and
+          licensing records in this browser.
+        </Notice>
+      )}
       <ReportWorkspace
         key={kind}
         title={kind === "analysis" ? "Current participation" : titles[kind]}

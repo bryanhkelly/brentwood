@@ -4,6 +4,7 @@ import ts from "typescript";
 import { layerOf, stabilityOf } from "./catalog-classification.mjs";
 import { canonicalName, categoryOf, LEGACY_NAMES } from "./component-names.mjs";
 import { checkUsageCoverage, guidanceFor } from "./component-guidance.mjs";
+import { INTERNAL_CAPABILITIES } from "./internal-consolidation.mjs";
 
 const cwd = process.cwd();
 const entry = path.join(cwd, "src/index.ts");
@@ -102,10 +103,19 @@ const exports = checker
   })
   .sort((a, b) => a.name.localeCompare(b.name, "en"));
 const byName = new Map(exports.map((item) => [item.name, item]));
+const approvedBreaks = JSON.parse(
+  readFileSync(path.join(cwd, "scripts/baselines/approved-breaks.json"), "utf8"),
+).breaks;
 for (const [legacy, preferred] of Object.entries(LEGACY_NAMES)) {
   const old = byName.get(legacy);
   const next = byName.get(preferred);
-  if (!old || !next || old.kind !== next.kind || old.source !== next.source || next.deprecated) {
+  const approvedRemoval = approvedBreaks.some(
+    (item) =>
+      item.export === legacy &&
+      item.finding === "missing" &&
+      new RegExp("^" + preferred + "\\b").test(item.replacement),
+  );
+  if (!next || next.deprecated || (old ? old.kind !== next.kind || old.source !== next.source : !approvedRemoval)) {
     throw new Error("Invalid canonical naming contract: " + legacy + " -> " + preferred);
   }
 }
@@ -138,12 +148,24 @@ const registryCoverage = {
   componentSpecificGuidance: components.filter((entry) => entry.governance.guidanceLevel === "component").length,
   missingStorySources: components.filter((entry) => !entry.governance.storySources.length).map((entry) => entry.name),
 };
+const publicCapabilities = components.map((item) => ({
+  name: item.canonicalName,
+  layer: item.layer,
+  authoritativeImplementation: item.source,
+  contract: "public",
+  supportedConsumers: item.governance.compositionExamples,
+  responsibilityBoundaries: item.governance.whenNotToUse,
+  relatedComponents: item.governance.relatedComponents,
+  prohibitedCompetingImplementations: item.governance.prohibitedAlternatives,
+  verificationAndEnforcement: item.governance.testEvidence,
+}));
 const catalog = {
   schemaVersion: 2,
   package: pkg.name,
   version: pkg.version,
   status: "candidate",
   registryCoverage,
+  capabilities: [...publicCapabilities, ...INTERNAL_CAPABILITIES].sort((a, b) => a.name.localeCompare(b.name, "en")),
   exports,
 };
 mkdirSync("dist", { recursive: true });

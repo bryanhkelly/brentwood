@@ -1,4 +1,32 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
+import { hideLayer, onOutsideInteraction, placeBelow, showLayer, trackFloating } from "./floating";
+
+/**
+ * Internal: shared native-popover lifecycle for text-entry listboxes. Positioning tracks the
+ * input or wrapper, while an optional boundary keeps clicks on selected-value controls inside.
+ */
+export function syncListboxLayer(
+  open: boolean,
+  anchor: HTMLElement | null,
+  popup: HTMLElement | null,
+  boundary: HTMLElement | null,
+  onClose: () => void,
+) {
+  if (!anchor || !popup) return;
+  if (!open) {
+    hideLayer(popup);
+    return;
+  }
+  showLayer(popup);
+  const stopTracking = trackFloating(anchor, popup, () =>
+    placeBelow(anchor, popup, { width: "anchor", minWidth: 200, maxWidth: 384 }),
+  );
+  const stopOutside = onOutsideInteraction(anchor.ownerDocument, () => [boundary ?? anchor, popup], onClose);
+  return () => {
+    stopTracking();
+    stopOutside();
+  };
+}
 
 /**
  * Active-option state for a combobox listbox (aria-activedescendant pattern).

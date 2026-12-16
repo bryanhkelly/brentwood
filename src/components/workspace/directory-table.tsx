@@ -15,7 +15,7 @@ import {
   TableRowHead,
   type TableDensity,
 } from "../ui/table";
-import { QueryState } from "./query-state";
+import { QueryState, type QueryViewState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { DirectoryBulkActions, type DirectoryBulkAction } from "./directory-bulk-actions";
@@ -130,9 +130,7 @@ export function DirectoryTable<T>({
   columnWidths,
   pinnedColumn,
   configuration,
-  restricted,
-  loading,
-  error,
+  state,
   onRetry,
   empty,
   pagination,
@@ -163,10 +161,8 @@ export function DirectoryTable<T>({
   /** One leading column that stays in view while the others scroll. */
   pinnedColumn?: string;
   configuration?: ReactNode;
-  /** Permission denial, shown instead of records and every command. */
-  restricted?: string;
-  loading?: string | false;
-  error?: string;
+  /** Caller-observed lifecycle; denial and failure replace records and commands. */
+  state?: QueryViewState;
   onRetry?: () => void;
   empty?: ReactNode;
   pagination?: ReactNode;
@@ -218,15 +214,11 @@ export function DirectoryTable<T>({
     }
     onSelectionChange(next);
   }
+  const isEmpty = rows.length === 0 && !pagination && !configuration && !onSortOrderChange;
+  const queryState: QueryViewState =
+    state?.kind === "ready" ? { ...state, isEmpty } : (state ?? { kind: "ready", isEmpty });
   return (
-    <QueryState
-      restricted={restricted}
-      loading={loading}
-      error={error}
-      onRetry={onRetry}
-      isEmpty={rows.length === 0 && !pagination && !configuration && !onSortOrderChange}
-      empty={empty}
-    >
+    <QueryState state={queryState} onRetry={onRetry} empty={empty}>
       <div
         data-narrow={narrow}
         data-selectable={selectable || undefined}

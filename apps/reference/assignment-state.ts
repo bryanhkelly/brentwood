@@ -72,22 +72,23 @@ export function restoreContent(raw: unknown, response: string): FormattedContent
     if (
       !item ||
       typeof item.text !== "string" ||
-      !["paragraph", "heading", "bulletList", "numberedList"].includes(item.kind)
+      !["paragraph", "heading", "quote", "bulletList", "numberedList"].includes(item.kind)
     )
       return undefined;
     const marks = (Array.isArray(item.marks) ? item.marks : []).flatMap((mark: Record<string, unknown> | null) =>
       mark &&
       Number.isSafeInteger(mark.start) &&
       Number.isSafeInteger(mark.end) &&
-      ["strong", "italic", "underline", "link"].includes(mark.kind as string) &&
+      ["strong", "italic", "underline", "link", "mention"].includes(mark.kind as string) &&
       mark.quote === item.text.slice(mark.start as number, mark.end as number)
         ? [
             {
               start: mark.start as number,
               end: mark.end as number,
               quote: mark.quote as string,
-              kind: mark.kind as "strong",
+              kind: mark.kind as "strong" | "italic" | "underline" | "link" | "mention",
               ...(typeof mark.href === "string" ? { href: mark.href.slice(0, 2000) } : {}),
+              ...(typeof mark.mentionId === "string" ? { mentionId: mark.mentionId.slice(0, 120) } : {}),
             },
           ]
         : [],
@@ -203,6 +204,18 @@ export function assignmentStatus(record: AssignmentRecord, staff = false, learne
   if (submission.grades.some((grade) => grade.released)) return "Released";
   if (submission.priorAttempts?.length && submission.response) return "Resubmitted";
   return submission.response ? "Submitted" : "Assigned";
+}
+
+/** Published work whose due date has passed without a submission from this learner. Status is unchanged. */
+export function assignmentPastDue(record: AssignmentRecord, learnerId: string, today: string) {
+  const submission = assignmentSubmission(record, learnerId);
+  return (
+    record.state === "published" &&
+    !!record.dueDate &&
+    record.dueDate < today &&
+    !submission.response &&
+    !submission.grades.some((grade) => grade.released)
+  );
 }
 
 export function validPoints(value: string, max: number) {

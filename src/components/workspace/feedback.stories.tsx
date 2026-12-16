@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, EmptyState, QueryState, Stack, StatusBadge, Notice } from "../../index";
-import { tokenColor } from "../../testing/token-color";
 
 const meta = {
   id: "04-application-patterns-feedback-and-recovery",
@@ -17,7 +16,7 @@ function RecoveryExample() {
   return (
     <Stack>
       <QueryState
-        error={state !== "ready" ? "The records could not be loaded." : undefined}
+        state={state === "ready" ? { kind: "ready" } : { kind: "error", message: "The records could not be loaded." }}
         retrying={state === "retrying"}
         retryLabel="Retry loading records"
         retryingLabel="Loading records…"
@@ -46,11 +45,11 @@ export const Recovery: Story = {
 export const DefaultAndEmpty: Story = {
   render: () => (
     <Stack>
-      <QueryState loading={true}>
+      <QueryState state={{ kind: "loading", skeleton: "list" }}>
         <p>Not displayed</p>
       </QueryState>
-      <QueryState error={true} />
-      <QueryState isEmpty />
+      <QueryState state={{ kind: "error", message: "The records could not be loaded." }} />
+      <QueryState state={{ kind: "ready", isEmpty: true }} />
       <EmptyState
         kind="matches"
         description="Try changing the filters."
@@ -63,16 +62,17 @@ export const DefaultAndEmpty: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const loading = canvas.getByRole("status");
-    await expect(loading).toHaveTextContent("Loading…");
-    await expect(loading).toHaveStyle({ borderTopWidth: "1px", borderTopStyle: "solid" });
-    await expect(loading.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
-    await expect(canvas.getByRole("alert")).toHaveTextContent("Unable to load content.");
+    const view = canvasElement.ownerDocument.defaultView!;
+    const loading = canvas.getByRole("status", { name: "Loading…" });
+    await expect(loading).toHaveAttribute("data-skeleton-kind", "list");
+    await expect(loading).toHaveAttribute("aria-busy", "true");
+    await expect(loading.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    await expect(loading.querySelector("svg")).not.toBeInTheDocument();
+    await expect(view.getComputedStyle(loading).borderTopWidth).toBe("0px");
+    await expect(canvas.getByRole("alert")).toHaveTextContent("The records could not be loaded.");
     await expect(canvas.getByText("No records yet")).toBeVisible();
     const empty = canvasElement.querySelector('[data-empty-kind="records"]')!;
-    await expect(canvasElement.ownerDocument.defaultView!.getComputedStyle(empty).borderTopColor).toBe(
-      tokenColor(canvasElement, "--border"),
-    );
+    await expect(view.getComputedStyle(empty).borderTopWidth).toBe("0px");
     await expect(canvas.getByText("No matching records")).toBeVisible();
     await expect(canvas.queryByText("Not displayed")).not.toBeInTheDocument();
   },

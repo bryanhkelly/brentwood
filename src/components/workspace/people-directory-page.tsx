@@ -2,7 +2,7 @@ import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Stack } from "../ui/layout";
 import { SegmentedControl } from "../ui/segmented-control";
 import { CardCollection, PersonCard, RecordAttribution } from "./record-layout";
-import { QueryState } from "./query-state";
+import { QueryState, type QueryViewState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { DirectoryPage, DirectoryTable } from "./directory-table";
@@ -36,6 +36,10 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
   const [view, setView] = useState<"list" | "cards">("list");
   const canBrowseCards = enableCardView && !table.onSelectionChange && !table.bulkActions?.length;
   const showCards = canBrowseCards && view === "cards";
+  const cardState: QueryViewState =
+    table.state?.kind === "ready"
+      ? { ...table.state, isEmpty: !table.rows.length }
+      : (table.state ?? { kind: "ready", isEmpty: !table.rows.length });
   return (
     <DirectoryPage {...page} titleId={titleId}>
       {canBrowseCards && (
@@ -52,13 +56,7 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
         />
       )}
       {showCards ? (
-        <QueryState
-          loading={table.loading}
-          error={table.error}
-          onRetry={table.onRetry}
-          isEmpty={!table.rows.length}
-          empty={table.empty}
-        >
+        <QueryState state={cardState} onRetry={table.onRetry} empty={table.empty}>
           <Stack>
             <CardCollection arrangement="fill" label="People profiles">
               {table.rows.map((row) => (

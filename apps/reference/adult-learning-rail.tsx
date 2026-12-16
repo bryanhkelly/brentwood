@@ -1,18 +1,11 @@
-import {
-  Avatar,
-  Button,
-  DashboardPanel,
-  DashboardPreviewList,
-  DashboardTimeline,
-  Link,
-  Stack,
-} from "@becomuna/brentwood";
+import { communityZoneName } from "./community-schedule";
+import { AgendaList, Avatar, Button, DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
 import { projectCalendar } from "./calendar";
 import { assignmentStatus } from "./assignment-state";
 import { LearningActions, type InternalLearningShare } from "./learning-discovery";
 import { discoverCommunityEvents } from "./community-discovery";
 import { learningRecommendationReason, personalLearningRecommendations, publicLearningPath } from "./ecosystem-state";
-import type { Persona } from "./persona";
+import type { Workspace } from "./persona";
 import { offeringProfileBrand } from "./profile-brand";
 import {
   accountSectionPath,
@@ -23,6 +16,7 @@ import {
   routes,
 } from "./routes";
 import type { PilotState } from "./state";
+import { personalReferenceOfferings } from "./reference-offerings";
 
 const referenceDate = "2026-12-06";
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -34,7 +28,7 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 const shortDate = (date: string) => dateFormat.format(new Date(date + "T12:00:00Z"));
 
 /** Shared reference projection for the learner agenda and task-queue deduplication. */
-export function learnerAgendaEntries(state: PilotState, persona: Persona, asOfDate = referenceDate) {
+export function learnerAgendaEntries(state: PilotState, persona: Workspace, asOfDate = referenceDate) {
   return projectCalendar(state, persona)
     .filter(
       (entry) =>
@@ -63,7 +57,7 @@ export function AdultLearningRail({
   asOfDate,
 }: {
   state: PilotState;
-  persona: Persona;
+  persona: Workspace;
   onToggle: (id: string) => void;
   internal?: InternalLearningShare;
   section: "schedule" | "discovery";
@@ -73,17 +67,21 @@ export function AdultLearningRail({
   const profile = state.participantIntelligence[persona];
   const saved = state.savedLearning?.[persona] ?? [];
   const scheduled = learnerAgendaEntries(state, persona, asOfDate).map((entry) => ({
-    id: entry.id,
+    ...entry,
     title: entry.title.replace(/ \(Registered\)$/, ""),
-    time: shortDate(entry.date) + " · " + entry.timeLabel,
-    description: entry.sourceLabel,
-    href: "#" + (entry.assignmentId ? assignmentPath(entry.assignmentId) : calendarPath(entry.date, entry.id)),
+    timeLabel: shortDate(entry.date) + " · " + entry.timeLabel,
+    recordHref: "#" + (entry.assignmentId ? assignmentPath(entry.assignmentId) : calendarPath(entry.date, entry.id)),
   }));
   const time = (value: string) => {
     const [hour, minute] = value.split(":").map(Number);
     return (hour! % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour! < 12 ? " AM" : " PM");
   };
-  const classes = personalLearningRecommendations(placements, profile?.goals, profile)
+  const classes = personalLearningRecommendations(
+    placements,
+    profile?.goals,
+    profile,
+    personalReferenceOfferings(state),
+  )
     .filter((offering) => offering.schedule && offering.schedule.date >= referenceDate)
     .slice(0, 3)
     .map((offering) => ({
@@ -99,7 +97,13 @@ export function AdultLearningRail({
       ),
       subtitle: offering.organization,
       description:
-        shortDate(offering.schedule!.date) + " · " + time(offering.schedule!.start) + " Pacific · " + offering.delivery,
+        shortDate(offering.schedule!.date) +
+        " · " +
+        time(offering.schedule!.start) +
+        " " +
+        communityZoneName(offering.timezone) +
+        " · " +
+        offering.delivery,
       meta: learningRecommendationReason(offering, placements, profile?.goals, profile),
       href: "#" + publicLearningPath(offering.id),
       primaryAction: (
@@ -116,6 +120,7 @@ export function AdultLearningRail({
       actions: (
         <LearningActions
           id={offering.id}
+          offering={offering}
           saved={saved.includes(offering.id)}
           onToggle={onToggle}
           internal={internal}
@@ -131,13 +136,13 @@ export function AdultLearningRail({
       title: event.title,
       leading: <Avatar name={event.title} shape="square" fallbackIcon="calendar" />,
       subtitle: "Community event",
-      description: shortDate(event.date) + " · " + time(event.start) + " Pacific",
+      description: shortDate(event.date) + " · " + time(event.start) + " " + communityZoneName(),
       meta: reason,
       href: "#" + communityEventPath(event.id),
     }));
   return section === "schedule" ? (
     <DashboardPanel title="Your agenda" action={<Link href={"#" + routes.calendar.path}>View calendar</Link>}>
-      <DashboardTimeline entries={scheduled} emptyMessage="No upcoming commitments." />
+      <AgendaList entries={scheduled} emptyMessage="No upcoming commitments." />
     </DashboardPanel>
   ) : (
     <DashboardPanel

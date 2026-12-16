@@ -144,10 +144,7 @@ export const SaveRecovery: Story = {
 export const RestrictedState: Story = {
   render: () => (
     <QueryState
-      restricted="This record is unavailable in your workspace."
-      error="An earlier request failed."
-      loading="Refreshing earlier results."
-      retained={{ kind: "stale", detail: "Previous results" }}
+      state={{ kind: "restricted", message: "This record is unavailable in your workspace." }}
       onRetry={() => {}}
     >
       <Button>Private record action</Button>

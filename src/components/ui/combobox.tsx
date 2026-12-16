@@ -2,8 +2,8 @@
    Listbox options use aria-activedescendant: keyboard selection is handled on the combobox input. */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { fieldControlClasses, standardControlHeight, textEntryClasses } from "./control-styles";
-import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, showLayer, trackFloating } from "./floating";
-import { useListboxNavigation } from "./listbox";
+import { floatingStyle } from "./floating";
+import { syncListboxLayer, useListboxNavigation } from "./listbox";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 import { Typography } from "./typography";
@@ -95,22 +95,7 @@ export function Combobox({
     setWasDisabled(disabled);
     if (disabled) closeList();
   }
-  useEffect(() => {
-    const a = anchor.current,
-      p = popup.current;
-    if (!a || !p) return;
-    if (!open) {
-      hideLayer(p);
-      return;
-    }
-    showLayer(p);
-    const stopTracking = trackFloating(a, p, () => placeBelow(a, p, { width: "anchor", minWidth: 200, maxWidth: 384 }));
-    const stopOutside = onOutsideInteraction(a.ownerDocument, () => [a, p], closeList);
-    return () => {
-      stopTracking();
-      stopOutside();
-    };
-  }, [open]);
+  useEffect(() => syncListboxLayer(open, anchor.current, popup.current, null, closeList), [open]);
   const activeOption = matches[nav.active];
   return (
     <div ref={anchor} className="relative min-w-0">

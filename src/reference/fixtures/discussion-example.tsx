@@ -49,12 +49,24 @@ const initial: Record<string, ConversationMessage[]> = {
       id: "1",
       author: "Alex Morgan",
       body: "Compare the claim with an independent source.",
+      content: [
+        {
+          id: "content-1",
+          kind: "paragraph",
+          text: "Compare the claim with an independent source.",
+          marks: [{ start: 26, end: 45, quote: "independent source", kind: "strong" }],
+        },
+      ],
+      dateLabel: "December 5",
       timeLabel: "Dec 5 · 1:15 PM",
     },
     {
       id: "2",
       author: "Maya Bennett",
       body: "Check the original publication date and whether the evidence is linked.",
+      parentId: "1",
+      editedLabel: "Edited",
+      dateLabel: "December 6",
       timeLabel: "Dec 6 · 8:30 AM",
     },
   ],
@@ -105,6 +117,12 @@ export function DiscussionExample({
                   value: draft,
                   onChange: (value) => setDrafts((previous) => ({ ...previous, [topic.id]: value })),
                   state: { kind: "editing" },
+                  composition: "formatted",
+                  features: ["headings", "quotes"],
+                  mentions: [
+                    { id: "instructor", label: instructorName ?? "Jordan Williams" },
+                    { id: "maya", label: "Maya Bennett" },
+                  ],
                   sendLabel: "Post reply",
                   onSend: () => {
                     setMessages((previous) => ({
@@ -115,6 +133,8 @@ export function DiscussionExample({
                           id: "local-" + (previous[topic.id]?.length ?? 0),
                           author: "Alex Morgan",
                           body: draft.body,
+                          ...(draft.content ? { content: draft.content } : {}),
+                          parentId: messages[topic.id]?.at(-1)?.id,
                           timeLabel: "Just now",
                           own: true,
                         },

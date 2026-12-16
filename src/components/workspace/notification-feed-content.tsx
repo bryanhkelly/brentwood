@@ -466,6 +466,7 @@ export default function NotificationFeedContent({
       ) : (
         <div className="p-[var(--space-standard)]">
           <EmptyState
+            kind={query || category || context || filter === "unread" ? "matches" : "records"}
             title={
               query || category || context
                 ? "No matching notifications"

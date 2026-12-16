@@ -16,7 +16,7 @@ const groups = [
     "Associate labels, errors and hints; expose required, disabled and read-only states; preserve keyboard and touch access.",
   ],
   [
-    "ui/tooltip ui/popover ui/menu ui/modal workspace/context-tray workspace/action-dialog workspace/guided-experience workspace/guidance-patterns ui/unsaved-changes",
+    "ui/tooltip ui/popover ui/menu ui/modal workspace/drawer workspace/supplemental-panel workspace/action-dialog workspace/guided-experience workspace/guidance-patterns ui/unsaved-changes",
     "Overlays",
     "Expose supplemental information or focused actions.",
     "Replacing the owning page, a business workflow, or an unrelated overlay pattern.",
@@ -30,7 +30,7 @@ const groups = [
     "Use named destinations and expose current state; preserve native link behavior and keyboard navigation.",
   ],
   [
-    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/shared-reference-pages workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/page-section workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
+    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/shared-reference-pages workspace/discovery-page workspace/editorial-feature workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/page-section workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
     "Composition",
     "Compose semantic content regions with Brentwood geometry and typography.",
     "Applying local visual overrides or embedding routing and business logic.",
@@ -72,14 +72,14 @@ const groups = [
     "Expose explicit dates, selected state and labels; provide keyboard access to date controls and nonvisual time context.",
   ],
   [
-    "workspace/file-selection-field workspace/file-uploader workspace/media-assets workspace/rich-content workspace/formatted-text-field workspace/artifact-preview workspace/text-annotations",
+    "workspace/file-selection-field workspace/file-uploader workspace/media-image workspace/media-assets workspace/rich-content workspace/formatted-text-field workspace/artifact-preview workspace/text-annotations",
     "Media and content",
     "Display or edit authorized content and owner-reported file state.",
     "Interpreting arbitrary HTML, fetching protected content, or performing transport and persistence.",
     "Supply meaningful alternative text, readable failure states, keyboard editing and text equivalents for media.",
   ],
   [
-    "workspace/education-records workspace/credential-card workspace/enrollment-pages workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/completion-page workspace/participation-pages workspace/student-care-pages workspace/institutional-settings-page workspace/site-operations-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields",
+    "workspace/education-records workspace/credential-card workspace/enrollment-pages workspace/facilitated-learning workspace/rubric-score-fields workspace/instructional-media workspace/instructional-knowledge-check workspace/question-response-field workspace/questionnaire workspace/questionnaire-authoring workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/completion-page workspace/participation-pages workspace/student-care-pages workspace/institutional-settings-page workspace/site-operations-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields",
     "Education",
     "Compose controlled learning, instruction or assessment presentation.",
     "Computing grades, attendance, credentials or enrollment authority in the component.",
@@ -143,6 +143,14 @@ const groups = [
   ],
 ];
 const specific = {
+  MediaImage: [
+    "Present an authorized raster image with shared proportion, fit, focal-point and failure behavior.",
+    "Avatar, ImagePreview, EntityCard",
+  ],
+  MediaChapterList: [
+    "Navigate timed sections of the same native audio or video element.",
+    "MediaTranscript, InstructionalMedia, AudioPlayer",
+  ],
   ConversationStudio: [
     "Compose a conversational planning workspace with caller-owned drafts and artifacts.",
     "ConversationQuestion, AssistantMessage, DashboardLayout",
@@ -152,11 +160,23 @@ const specific = {
     "SelectionCard, Field, Textarea",
   ],
   Drawer: ["Open a contextual side panel for record inspection or editing.", "Modal, ActionDialog"],
+  SupplementalPanel: [
+    "Dock nonmodal guidance or supporting context beside the primary workspace.",
+    "Modal, Drawer, GuidancePanel",
+  ],
   Avatar: ["Display a decorative identity mark beside a person's visible name.", "ProductIcon"],
   Panel: ["Compose a general titled content section.", "DashboardPanel, Surface"],
   DashboardPanel: ["Compose a dashboard-specific titled section with compact spacing.", "Panel, Surface"],
   Notice: ["Present an informational, success, warning or error notice.", "QueryState, StatusBadge"],
-  QueryState: ["Represent loading, empty, error or retained-query states.", "Notice, EmptyState, Spinner"],
+  QueryState: [
+    "Represent the complete caller-observed content lifecycle, including restricted, unavailable and retained states.",
+    "Notice, EmptyState, Skeleton, BackgroundOperationList",
+  ],
+  EmptyState: ["Distinguish successful empty records, no matches, first use and missing configuration.", "QueryState"],
+  Skeleton: [
+    "Match the known loading structure with one accessible, reduced-motion-aware placeholder.",
+    "QueryState, Spinner",
+  ],
   SaveStatus: ["Present the caller-observed save lifecycle.", "SaveButton, AsyncOperationStatus"],
   SaveButton: ["Activate and present a controlled save command.", "Button, SaveStatus"],
   RichContentViewer: [
@@ -178,8 +198,8 @@ const specific = {
     "Panel, CardCollection, ProfileLayout",
   ],
   FormattedTextField: [
-    "Write one continuous formatted response or message with a small set of text styles.",
-    "Textarea, RichContentEditor, RichContentViewer",
+    "Write one continuous formatted response, discussion, message or announcement with text styles, optional quotes and caller-supplied mentions.",
+    "Textarea, RichContentEditor, RichContentViewer, MessageComposer",
   ],
   RichContentEditor: [
     "Edit structured blocks using caller-owned state.",
@@ -204,7 +224,8 @@ const specific = {
     "Present structured row-and-column editing with keyboard navigation.",
     "DirectoryTable, ClassScoreMatrix, ClassAttendanceMatrix",
   ],
-  WeeklyAgenda: ["Present a selected day and its chronological schedule.", "WeekCalendar, MonthCalendar"],
+  AgendaList: ["Present chronological scheduled activities in full or compact agendas.", "WeeklyAgenda, RecordList"],
+  WeeklyAgenda: ["Present a selected day and its chronological schedule.", "AgendaList, WeekCalendar, MonthCalendar"],
   WeekCalendar: ["Present a week calendar grid.", "WeeklyAgenda, MonthCalendar"],
   MonthCalendar: ["Present a month calendar grid.", "WeekCalendar, WeeklyAgenda"],
   Timestamp: ["Display an explicit source instant in the selected timezone.", "StatusTimeline"],

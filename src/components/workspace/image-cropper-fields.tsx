@@ -4,7 +4,7 @@ import type { Input } from "../ui/input";
 import type { Select } from "../ui/select";
 import type { Stack, Surface } from "../ui/layout";
 import type { Typography } from "../ui/typography";
-import type { EmptyState } from "./empty-state";
+import type { QueryState } from "./query-state";
 import type { BrentwoodStrings } from "../ui/provider";
 import type { ImageCrop, CropAspectRatio, ImageCropperProps } from "./image-cropper-model";
 
@@ -15,7 +15,7 @@ type CropControls = {
   Stack: typeof Stack;
   Surface: typeof Surface;
   Typography: typeof Typography;
-  EmptyState: typeof EmptyState;
+  QueryState: typeof QueryState;
 };
 
 const ratios: Record<Exclude<CropAspectRatio, "free">, number> = {
@@ -53,11 +53,18 @@ export default function ImageCropperFields({
   controls,
   strings,
 }: ImageCropperProps & { controls: CropControls; strings: BrentwoodStrings }) {
-  const { Field, Input, Select, Stack, Surface, Typography, EmptyState } = controls;
+  const { Field, Input, Select, Stack, Surface, Typography, QueryState } = controls;
   const clipId = useId();
   const drag = useRef<{ pointer: number; x: number; y: number; crop: ImageCrop; scale: number } | null>(null);
   if (!Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth < 1 || sourceHeight < 1)
-    return <EmptyState title={strings.media.dimensionsUnavailable} description={strings.media.dimensionsHint} />;
+    return (
+      <QueryState
+        state={{
+          kind: "unavailable",
+          message: strings.media.dimensionsUnavailable + " " + strings.media.dimensionsHint,
+        }}
+      />
+    );
   const crop = constrain(value, sourceWidth, sourceHeight, ratio);
   function update(key: keyof ImageCrop, number: number) {
     if (Number.isFinite(number)) onChange(constrain({ ...crop, [key]: number }, sourceWidth, sourceHeight, ratio));

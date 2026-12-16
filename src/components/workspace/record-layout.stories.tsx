@@ -675,15 +675,14 @@ export const EnrolledClassCard: Story = {
     await expect(canvas.getByText("Riley James", { exact: true })).toBeVisible();
     await expect(canvas.getByText("Community resources")).toBeVisible();
     await expect(canvas.getByText("1 of 3 activities completed")).toBeVisible();
-    await expect(canvas.getByText("33%")).toBeVisible();
+    await expect(canvas.queryByText("33%")).not.toBeInTheDocument();
     const metadata = canvas.getByText("Hybrid");
     await expect(metadata).toBeVisible();
     await expect(metadata.parentElement?.querySelector("svg")).not.toBeNull();
     await expect(canvas.queryByText("Community Health Education progress")).not.toBeInTheDocument();
-    await expect(canvas.getByRole("progressbar", { name: "Community Health Education progress" })).toHaveAttribute(
-      "aria-valuenow",
-      "1",
-    );
+    await expect(
+      canvas.queryByRole("progressbar", { name: "Community Health Education progress" }),
+    ).not.toBeInTheDocument();
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
     await expect(canvasElement.querySelector("a a, a button")).toBeNull();
   },

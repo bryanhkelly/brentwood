@@ -1,5 +1,20 @@
+import { communityZoneName } from "./community-schedule.ts";
+import {
+  attendanceCells,
+  classConversationScope,
+  classSeatOffers,
+  conversationWorkspace,
+  programClass,
+} from "./class-instruction-state.ts";
 import type { NotificationItem } from "@becomuna/brentwood";
-import type { Persona } from "./persona.ts";
+import {
+  isLearnerRecordId,
+  isStaffWorkspace,
+  personas,
+  workspacePersona,
+  type Persona,
+  type Workspace,
+} from "./persona.ts";
 import { instructorFor, type PilotState } from "./state.ts";
 import { calendarPath, communityEventPath, personRecordPath, routes } from "./routes.ts";
 import { canViewEvent } from "./event-state.ts";
@@ -9,10 +24,12 @@ import { followedAnnouncements } from "./public-community.ts";
 import { institutionAttribution, siteAttribution } from "./profile-brand.ts";
 import {
   learningSharePeople,
+  personalLearningOfferings,
   publicInstitution,
   publicLearningOffering,
   publicLearningPath,
   receivedLearningShares,
+  type DemoOffering,
 } from "./ecosystem-state.ts";
 
 const item = (
@@ -30,12 +47,17 @@ const item = (
   status: "unread",
 });
 
+// Audiences of in-app site announcement campaigns, mapped to the reference personas they include.
+const activeLearners = new Set<Persona>(["dashboard"]);
+const siteMembers = new Set<Persona>(["dashboard", "teaching", "registrar", "siteHome"]);
+
 /** Synthetic, role-scoped projections. Destinations are existing reference routes, not access grants. */
 export function notificationItems(
-  persona: Persona,
+  persona: Workspace,
   state: PilotState,
   values: Record<string, string> = {},
   now = new Date().toISOString(),
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): NotificationItem[] {
   const rows =
     persona === "dashboard"
@@ -85,13 +107,40 @@ export function notificationItems(
             ? [item("enrollment", "Enrollment review", "Review the enrollment queue.", routes.enrollment.path)]
             : [];
   if (values.homeEditorialNotifications === "on") {
-    for (const editorial of homeEditorial(persona, state, values, now)) {
+    for (const editorial of homeEditorial(workspacePersona(persona), state, values, now)) {
       rows.push(
-        item("editorial:" + editorial.id, editorial.title, editorial.subtitle ?? "", routes[persona].path, now),
+        item(
+          "editorial:" + editorial.id,
+          editorial.title,
+          editorial.subtitle ?? "",
+          routes[workspacePersona(persona)].path,
+          now,
+        ),
       );
     }
   }
   if (values["Announcements:In-app"] !== "off") {
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles" }).format(new Date(now));
+    for (const campaign of state.campaigns) {
+      const shown = campaign.status === "scheduled" ? campaign.snapshot : null;
+      if (
+        shown?.placement !== "dashboard" ||
+        !(shown.audience === "All site members" ? siteMembers : activeLearners).has(workspacePersona(persona)) ||
+        shown.date > today ||
+        (shown.endDate ?? "") < today
+      )
+        continue;
+      rows.push({
+        ...item(
+          "site-announcement:" + campaign.id,
+          shown.name,
+          shown.content,
+          routes.notifications.path,
+          shown.date + "T17:00:00Z",
+        ),
+        context: "Site announcement",
+      });
+    }
     for (const announcement of followedAnnouncements(state.institutionFollows?.[persona] ?? [])) {
       const institution = publicInstitution(announcement.institutionId);
       if (institution) {
@@ -114,7 +163,7 @@ export function notificationItems(
   // In-app invitation projection; no external delivery is implied.
   if (values["Calendar & scheduling:In-app"] !== "off") {
     for (const event of state.communityEvents) {
-      if (!canViewEvent(event, persona)) continue;
+      if (!canViewEvent(event, workspacePersona(persona))) continue;
       const registration = event.registrations.find((r) => r.person === persona);
       if (!registration || registration.status === "cancelled") continue;
       const site = siteAttribution(event.publicSiteId, state.website);
@@ -138,7 +187,7 @@ export function notificationItems(
           ...item(
             "community-event:" + event.id + ":schedule:" + event.scheduleRevision,
             "Event rescheduled",
-            event.title + " · " + event.date + " " + event.start + " Pacific",
+            event.title + " · " + event.date + " " + event.start + " " + communityZoneName(),
             communityEventPath(event.id),
           ),
           ...eventContext,
@@ -163,10 +212,27 @@ export function notificationItems(
       });
     }
   }
+  // A held seat from the Class waitlist waits for the learner's answer.
+  for (const classId of Object.keys(state.classInstruction)) {
+    const found = classSeatOffers(state, classId).includes(persona) ? programClass(state, classId) : undefined;
+    if (found)
+      rows.push(
+        item(
+          "seat-offer:" + classId,
+          "A seat is available",
+          found.planned.title + " · Accept or decline the seat held for you.",
+          publicLearningPath(classId),
+        ),
+      );
+  }
   if (values["Direct messages:In-app"] !== "off") {
     for (const share of receivedLearningShares(state.learningShares ?? [], persona)) {
-      const offering = publicLearningOffering(share.offeringId);
-      const sender = learningSharePeople.find((person) => person.id === share.sender);
+      const offering = publicLearningOffering(share.offeringId, offerings);
+      const sender =
+        learningSharePeople.find((person) => person.id === share.sender) ??
+        state.learnerAccounts
+          .filter((row) => row.id === share.sender)
+          .map((row) => ({ id: row.id, label: row.name }))[0];
       if (offering && sender) {
         const provider = institutionAttribution(offering.organization);
         rows.push({
@@ -185,7 +251,7 @@ export function notificationItems(
   }
   for (const event of state.notificationEvents) {
     const definition = eventDefinitions[event.kind];
-    if (definition.persona === persona && event.channels.includes("In-app")) {
+    if ((event.recipient ?? definition.persona) === persona && event.channels.includes("In-app")) {
       rows.push(item(event.id, definition.title, definition.body, definition.path, event.occurredAt));
     }
   }
@@ -200,11 +266,16 @@ export function notificationItems(
 
 export function changeNotificationStatus(
   state: PilotState,
-  persona: Persona,
+  persona: Workspace,
   id: string,
   status: NotificationItem["status"],
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): PilotState {
-  if (!notificationItems(persona, state, { homeEditorialNotifications: "on" }).some((row) => row.id === id))
+  if (
+    !notificationItems(persona, state, { homeEditorialNotifications: "on" }, undefined, offerings).some(
+      (row) => row.id === id,
+    )
+  )
     return state;
   return {
     ...state,
@@ -215,13 +286,16 @@ export function changeNotificationStatus(
 
 export function markNotificationsRead(
   state: PilotState,
-  persona: Persona,
+  persona: Workspace,
   values: Record<string, string> = {},
   now?: string,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): PilotState {
-  return notificationItems(persona, state, values, now).reduce(
+  return notificationItems(persona, state, values, now, offerings).reduce(
     (next, row) =>
-      row.status === "unread" && !row.snoozedUntil ? changeNotificationStatus(next, persona, row.id, "read") : next,
+      row.status === "unread" && !row.snoozedUntil
+        ? changeNotificationStatus(next, persona, row.id, "read", offerings)
+        : next,
     state,
   );
 }
@@ -271,6 +345,8 @@ type Channel = (typeof channels)[number];
 export type DemoNotificationEvent = {
   id: string;
   kind: EventKind;
+  /** The workspace notified, when it is not the event kind's seeded persona (for example a Class message). */
+  recipient?: Workspace;
   occurredAt: string;
   channels: Channel[];
   digest: string;
@@ -296,6 +372,12 @@ export function restoreNotificationEvents(raw: unknown): DemoNotificationEvent[]
       {
         id: value.id,
         kind: value.kind as EventKind,
+        ...(typeof value.recipient === "string" &&
+        (personas.some((persona) => persona === value.recipient) ||
+          isLearnerRecordId(value.recipient) ||
+          isStaffWorkspace(value.recipient))
+          ? { recipient: value.recipient as Workspace }
+          : {}),
         occurredAt: new Date(value.occurredAt).toISOString(),
         channels: channels.filter((channel) => Array.isArray(value.channels) && value.channels.includes(channel)),
         digest: ["Immediately", "Daily", "Weekly", "Never"].includes(value.digest) ? value.digest : "Daily",
@@ -309,14 +391,14 @@ export function restoreNotificationEvents(raw: unknown): DemoNotificationEvent[]
 export function reconcileNotificationEvents(
   previous: PilotState,
   next: PilotState,
-  preferences: Partial<Record<Persona, Record<string, string>>>,
+  preferences: Partial<Record<string, Record<string, string>>>,
   occurredAt: string,
 ): PilotState {
   const events = [...next.notificationEvents];
-  const add = (id: string, kind: EventKind) => {
+  const add = (id: string, kind: EventKind, recipient?: Workspace) => {
     if (events.some((event) => event.id === id)) return;
     const definition = eventDefinitions[kind];
-    const values = preferences[definition.persona] ?? {};
+    const values = preferences[recipient ?? definition.persona] ?? {};
     const topic = kind.endsWith("Message")
       ? "digital:messages"
       : kind === "credential"
@@ -326,6 +408,7 @@ export function reconcileNotificationEvents(
     events.push({
       id,
       kind,
+      ...(recipient ? { recipient } : {}),
       occurredAt,
       channels: muted
         ? []
@@ -341,18 +424,33 @@ export function reconcileNotificationEvents(
     const reply = next.replies[index]!;
     add("event:reply:" + index, reply.sender === "learner" ? "learnerMessage" : "instructorMessage");
   }
+  // Each new Class message notifies the other participants: the instructor, or the learner (all rostered
+  // learners for a discussion).
   for (const thread of next.messageWorkspace.threads) {
     const previousCount = previous.messageWorkspace.threads.find((item) => item.id === thread.id)?.posts.length ?? 0;
+    const scope = classConversationScope(next, thread.classId);
+    if (!scope) continue;
     for (const post of thread.posts.slice(previousCount)) {
-      add("event:message:" + post.id, post.sender === "learner" ? "learnerMessage" : "instructorMessage");
+      const recipients =
+        post.sender.role === "learner"
+          ? [conversationWorkspace({ role: "instructor", id: scope.instructorId })]
+          : (thread.kind === "private" ? [thread.learnerId!] : scope.learnerIds).map((id) =>
+              conversationWorkspace({ role: "learner", id }),
+            );
+      for (const recipient of recipients)
+        add(
+          "event:message:" + post.id + ":" + recipient,
+          post.sender.role === "learner" ? "learnerMessage" : "instructorMessage",
+          recipient,
+        );
     }
   }
   for (const award of next.completion.awards) {
     if (!previous.completion.awards.some((old) => old.id === award.id)) add("event:award:" + award.id, "credential");
   }
   if (!previous.applicantEnrolled && next.applicantEnrolled) add("event:enrollment:1", "enrollment");
-  for (const [key, value] of Object.entries(next.attendance)) {
-    if (key.startsWith("alex:") && value && previous.attendance[key] !== value) {
+  for (const [key, value] of Object.entries(attendanceCells(next))) {
+    if (key.startsWith("alex:") && value && attendanceCells(previous)[key] !== value) {
       add("event:attendance:" + key + ":" + events.length, "attendance");
     }
   }
@@ -360,9 +458,9 @@ export function reconcileNotificationEvents(
 }
 
 /** Local audit evidence: no external provider was contacted and no send is represented as successful. */
-export function notificationDeliveryHistory(persona: Persona, state: PilotState) {
+export function notificationDeliveryHistory(persona: Workspace, state: PilotState) {
   return state.notificationEvents
-    .filter((event) => eventDefinitions[event.kind].persona === persona)
+    .filter((event) => (event.recipient ?? eventDefinitions[event.kind].persona) === persona)
     .map((event) => ({
       id: event.id,
       title: eventDefinitions[event.kind].title,
@@ -381,7 +479,7 @@ export function notificationDeliveryHistory(persona: Persona, state: PilotState)
 
 function notificationMetadata(
   row: NotificationItem,
-  persona: Persona,
+  persona: Workspace,
   values: Record<string, string>,
   now: string,
   instructorName: string,
@@ -393,8 +491,9 @@ function notificationMetadata(
   const communityEvent = kind.startsWith("community-event:");
   const calendarInvite = kind.startsWith("calendar-invite:");
   const editorial = kind.startsWith("editorial:");
+  const siteAnnouncement = kind.startsWith("site-announcement:");
   const category =
-    institutionAnnouncement || editorial
+    institutionAnnouncement || editorial || siteAnnouncement
       ? "Community"
       : communityEvent || calendarInvite
         ? "Schedule"
@@ -415,15 +514,17 @@ function notificationMetadata(
         ? "personal:calendar"
         : editorial
           ? "community:editorial"
-          : learningShare
-            ? "community:learning-shares"
-            : message
-              ? "digital:messages"
-              : category === "Operations"
-                ? "digital:operations"
-                : category === "Learning"
-                  ? "digital:learning"
-                  : "digital:schedule";
+          : siteAnnouncement
+            ? "community:site-announcements"
+            : learningShare
+              ? "community:learning-shares"
+              : message
+                ? "digital:messages"
+                : category === "Operations"
+                  ? "digital:operations"
+                  : category === "Learning"
+                    ? "digital:learning"
+                    : "digital:schedule";
   const until = values["notification:snooze:" + row.id];
   const topicState = values["notification:topic:" + topic];
   return {
@@ -475,9 +576,10 @@ export function manageNotification(
 /** Apply a batch as one owner state transition, preserving recipient checks. */
 export function changeNotificationStatuses(
   state: PilotState,
-  persona: Persona,
+  persona: Workspace,
   ids: readonly string[],
   status: NotificationItem["status"],
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): PilotState {
-  return ids.reduce((next, id) => changeNotificationStatus(next, persona, id, status), state);
+  return ids.reduce((next, id) => changeNotificationStatus(next, persona, id, status, offerings), state);
 }

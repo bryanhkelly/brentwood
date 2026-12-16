@@ -12,9 +12,11 @@ import type { LearnerDashboardClass } from "./learner-dashboard-page";
 export function LearnerResumeHero({
   item,
   onOpen,
+  compact = false,
 }: {
   item: Omit<LearnerDashboardClass, "description">;
   onOpen: (id: string) => void;
+  compact?: boolean;
 }) {
   const titleId = useId();
   const instructors = item.instructorProfiles?.length
@@ -36,13 +38,18 @@ export function LearnerResumeHero({
     <ActivityHeroFrame
       titleId={titleId}
       kind="learning"
+      density={compact ? "compact" : "standard"}
+      coverImageSrc={item.coverImageSrc}
+      coverImageFit={item.coverImageFit}
       primary={
         <Stack gap="standard">
           <Typography as="p" variant="label" weight="strong">
             Now
           </Typography>
           <Inline align="start" gap="standard">
-            {item.imageSrc && <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" size="profile" />}
+            {!item.coverImageSrc && item.imageSrc && (
+              <Avatar name={item.title} photoSrc={item.imageSrc} shape="square" size="profile" />
+            )}
             <Stack gap="compact">
               <Typography as="p" variant="caption" tone="muted">
                 {item.activityLabel ?? (item.next ? item.title : "Your class")}

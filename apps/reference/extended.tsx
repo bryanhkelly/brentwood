@@ -14,7 +14,12 @@ import { ClassroomDisplayExample } from "../../src/reference/fixtures/facilitate
 
 import { ClassificationExample, RelationshipsExample } from "../../src/reference/fixtures/relationship-example";
 
-export const extendedPages = {
+import type { ReactElement } from "react";
+
+/** Context the shell passes to every extended page; pages use only what they need. */
+export type ExtendedPageProps = { awaitingGuardianPermission: boolean };
+
+const pages = {
   relationships: () => <RelationshipsExample />,
   classification: () => <ClassificationExample />,
   display: () => <ClassroomDisplayExample />,
@@ -26,8 +31,17 @@ export const extendedPages = {
   reports: () => <OperationalReporting />,
   analysis: () => <ReportExample />,
   course: () => <CourseExample />,
-  studyGroup: () => <StudyGroupExample instructorHref="#/people/teacher" />,
-  groups: () => (
-    <CollaborationExample kind="groups" groupHref={"#" + routes.studyGroup.path} instructorHref="#/people/teacher" />
+  studyGroup: ({ awaitingGuardianPermission }: ExtendedPageProps) => (
+    <StudyGroupExample instructorHref="#/people/teacher" awaitingGuardianPermission={awaitingGuardianPermission} />
   ),
-} as const;
+  groups: ({ awaitingGuardianPermission }: ExtendedPageProps) => (
+    <CollaborationExample
+      kind="groups"
+      groupHref={"#" + routes.studyGroup.path}
+      instructorHref="#/people/teacher"
+      awaitingGuardianPermission={awaitingGuardianPermission}
+    />
+  ),
+};
+
+export const extendedPages: Record<keyof typeof pages, (props: ExtendedPageProps) => ReactElement> = pages;

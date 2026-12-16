@@ -12,30 +12,35 @@ export const intakeSpecifications = {
     noteLabel: "Participation notes",
     checks: ["Confirm guardian relationship", "Review participation and safeguarding requirements"],
   },
-  "siteHome:faculty-invite:center": {
+} as const;
+
+/** Faculty decisions are recorded per registry site (`center`, `east-bay` or a created `site-N`). */
+const facultyIntake = {
+  "siteHome:faculty-invite": {
     noteLabel: "Selection and interview notes",
     checks: ["Review role and delivery needs", "Review candidate qualifications", "Review interview and references"],
   },
-  "siteHome:faculty-invite:east-bay": {
-    noteLabel: "Selection and interview notes",
-    checks: ["Review role and delivery needs", "Review candidate qualifications", "Review interview and references"],
-  },
-  "practice:faculty-onboarding:center": {
-    noteLabel: "Orientation and availability notes",
-    checks: ["Review faculty responsibilities", "Acknowledge orientation and safeguarding requirements"],
-  },
-  "practice:faculty-onboarding:east-bay": {
+  "practice:faculty-onboarding": {
     noteLabel: "Orientation and availability notes",
     checks: ["Review faculty responsibilities", "Acknowledge orientation and safeguarding requirements"],
   },
 } as const;
+const facultyKey = /^(siteHome:faculty-invite|practice:faculty-onboarding):(center|east-bay|site-[1-9]\d*)$/;
 
-export type IntakeKey = keyof typeof intakeSpecifications;
+export type FacultyIntakeKey = `${keyof typeof facultyIntake}:${string}`;
+export type IntakeKey = keyof typeof intakeSpecifications | FacultyIntakeKey;
+
+/** The registry site a faculty intake key belongs to. */
+export function facultyIntakeSite(key: string) {
+  return facultyKey.exec(key)?.[2];
+}
 export type IntakeRecord = { note: string; checks: string[] };
 export type IntakeRecords = Partial<Record<IntakeKey, IntakeRecord>>;
 
-export function intakeSpec(key: string) {
-  return Object.hasOwn(intakeSpecifications, key) ? intakeSpecifications[key as IntakeKey] : undefined;
+export function intakeSpec(key: string): { noteLabel: string; checks: readonly string[] } | undefined {
+  if (Object.hasOwn(intakeSpecifications, key)) return intakeSpecifications[key as keyof typeof intakeSpecifications];
+  const faculty = facultyKey.exec(key);
+  return faculty ? facultyIntake[faculty[1] as keyof typeof facultyIntake] : undefined;
 }
 
 export function intakeRecord(key: string, note: unknown, checks: unknown): IntakeRecord | undefined {
@@ -49,8 +54,8 @@ export function intakeRecord(key: string, note: unknown, checks: unknown): Intak
 export function restoreIntakeRecords(raw: unknown, allowed: (key: IntakeKey) => boolean): IntakeRecords {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const result: IntakeRecords = {};
-  for (const key of Object.keys(intakeSpecifications) as IntakeKey[]) {
-    if (!allowed(key)) continue;
+  for (const key of Object.keys(raw) as IntakeKey[]) {
+    if (!intakeSpec(key) || !allowed(key)) continue;
     const record = (raw as IntakeRecords)[key];
     const valid = intakeRecord(key, record?.note, record?.checks);
     if (valid) result[key] = valid;
@@ -62,7 +67,7 @@ export function intakeFacts(records: IntakeRecords | undefined, key: IntakeKey) 
   const record = records?.[key];
   return record
     ? [
-        { label: intakeSpecifications[key].noteLabel, value: record.note },
+        { label: intakeSpec(key)?.noteLabel ?? "Notes", value: record.note },
         { label: "Requirements reviewed", value: record.checks.join(" · ") },
       ]
     : [{ label: "Preparation evidence", value: "No structured record (earlier reference workflow)" }];

@@ -1,6 +1,6 @@
 import { publicLearningOffering, type DemoOffering, type EcosystemState } from "./ecosystem-state.ts";
 import { canViewEvent, canRegisterEvent, type CommunityEvent } from "./event-state.ts";
-import type { Persona } from "./persona.ts";
+import type { Workspace } from "./persona.ts";
 import type { ParticipantProfile } from "./participant-intelligence.ts";
 
 export const learningCollections = [
@@ -71,7 +71,7 @@ const topicWords: Record<string, readonly string[]> = {
 /** Only published, accessible, not-yet-registered upcoming events. Explicit keyword matches, not inferred sensitive traits. */
 export function discoverCommunityEvents(
   events: readonly CommunityEvent[],
-  persona: Persona,
+  persona: Workspace,
   date: string,
   profile?: ParticipantProfile,
 ) {

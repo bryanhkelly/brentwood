@@ -198,7 +198,7 @@ export const FeaturedLearning: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const hero = canvas.getByRole("region", { name: /^AI & Digital Skills$/ });
+    const hero = canvas.getByRole("region", { name: /^Working with AI$/ });
     await expect(hero).toBeVisible();
     await expect(within(hero).getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "#lesson");
     await expect(within(hero).getByRole("link", { name: "Jordan Williams" })).toHaveAttribute("href", "#instructor");
@@ -210,5 +210,36 @@ export const FeaturedLearning: Story = {
     await expect(canvas.queryByRole("link", { name: /Continue.*AI & Digital Skills/ })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("tab", { name: /^Classes$/ }));
     await expect(canvas.getByRole("button", { name: "Open class AI & Digital Skills" })).toBeVisible();
+  },
+};
+
+/** Production adapters may localize labels and return a bounded page of placements. */
+export const PartialAuthoritativePlacements: Story = {
+  render: () => (
+    <MyLearningPage
+      classes={[
+        {
+          ...classes[0]!,
+          status: { label: "Currently enrolled", tone: "info", category: "active" },
+        },
+        {
+          ...classes[2]!,
+          status: { label: "Finished", tone: "success", category: "completed" },
+        },
+      ]}
+      partial
+      sections={[]}
+      onOpen={() => undefined}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Classes returned", { exact: true })).toBeVisible();
+    await expect(canvas.queryByText("Total classes", { exact: true })).not.toBeInTheDocument();
+    await expect(canvas.getByText(/counts describe returned classes only/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: /^Classes$/ }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Completed" }));
+    await expect(canvas.getByRole("button", { name: "Open class Career exploration" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Open class AI & Digital Skills" })).not.toBeInTheDocument();
   },
 };

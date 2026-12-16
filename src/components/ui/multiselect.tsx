@@ -5,8 +5,8 @@ import { X } from "lucide-react";
 import { Button } from "./button";
 import { filterOptions, type ComboboxOption } from "./combobox";
 import { fieldControlClasses, textEntryClasses } from "./control-styles";
-import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, showLayer, trackFloating } from "./floating";
-import { useListboxNavigation } from "./listbox";
+import { floatingStyle } from "./floating";
+import { syncListboxLayer, useListboxNavigation } from "./listbox";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 import { Typography } from "./typography";
@@ -82,25 +82,7 @@ export function MultiSelect({
     setWasDisabled(disabled);
     if (disabled) close();
   }
-  useEffect(() => {
-    const field = input.current,
-      p = popup.current,
-      node = root.current;
-    if (!field || !p || !node) return;
-    if (!open) {
-      hideLayer(p);
-      return;
-    }
-    showLayer(p);
-    const stopTracking = trackFloating(field, p, () =>
-      placeBelow(field, p, { width: "anchor", minWidth: 200, maxWidth: 384 }),
-    );
-    const stopOutside = onOutsideInteraction(node.ownerDocument, () => [node, p], close);
-    return () => {
-      stopTracking();
-      stopOutside();
-    };
-  }, [open]);
+  useEffect(() => syncListboxLayer(open, input.current, popup.current, root.current, close), [open]);
   return (
     <div ref={root} className="min-w-0 space-y-[var(--space-compact)]">
       {selected.length > 0 && (

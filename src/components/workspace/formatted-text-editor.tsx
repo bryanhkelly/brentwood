@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Bold, Italic, Link2, List, ListOrdered, Redo2, Underline, Undo2 } from "lucide-react";
+import { AtSign, Bold, Italic, Link2, List, ListOrdered, Quote, Redo2, Underline, Undo2 } from "lucide-react";
 import { contentKey, readContent, writeContent } from "./formatted-text-dom";
 import type { Button } from "../ui/button";
 import type { Field } from "../ui/field";
@@ -24,13 +24,22 @@ type FormattedTextControls = {
 };
 type FormattedTextStrings = ReturnType<typeof useBrentwood>["strings"];
 
-type Formatting = { bold: boolean; italic: boolean; underline: boolean; list: string; heading: boolean; link: boolean };
+type Formatting = {
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  list: string;
+  heading: boolean;
+  quote: boolean;
+  link: boolean;
+};
 const noFormatting: Formatting = {
   bold: false,
   italic: false,
   underline: false,
   list: "",
   heading: false,
+  quote: false,
   link: false,
 };
 
@@ -74,6 +83,7 @@ function Tool({
 export default function FormattedTextEditor({
   controls,
   strings,
+  id: idProp,
   labelledBy,
   blocks,
   onChange,
@@ -82,16 +92,20 @@ export default function FormattedTextEditor({
   required,
   disabled = false,
   invalid,
+  features = ["headings"],
+  mentions = [],
   size = "standard",
 }: FormattedTextFieldProps & { controls: FormattedTextControls; strings: FormattedTextStrings }) {
   const { Button, Field, Input, Inline, Select, Toolbar, cn, safeLink } = controls;
   const copy = strings.content;
-  const id = useId();
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
   const editor = useRef<HTMLDivElement>(null);
   const shown = useRef<string | undefined>(undefined);
   const range = useRef<Range | undefined>(undefined);
   const [formatting, setFormatting] = useState(noFormatting);
   const [address, setAddress] = useState<string>();
+  const [mentionId, setMentionId] = useState("");
   const linkInput = useRef<HTMLInputElement>(null);
   const linking = address !== undefined;
   const key = contentKey(blocks);
@@ -122,6 +136,7 @@ export default function FormattedTextEditor({
         underline: document.queryCommandState("underline"),
         list: list && root.contains(list) ? list.tagName : "",
         heading: !!element?.closest("h3"),
+        quote: !!element?.closest("blockquote"),
         link: !!element?.closest("a"),
       });
     };
@@ -153,6 +168,32 @@ export default function FormattedTextEditor({
     report();
   }
 
+  function addMention() {
+    const mention = mentions.find((item) => item.id === mentionId && !item.disabled);
+    if (!mention || disabled) return;
+    const root = editor.current!;
+    restoreSelection();
+    const selection = document.getSelection()!;
+    const current = selection.rangeCount ? selection.getRangeAt(0) : undefined;
+    const insertion = current && root.contains(current.startContainer) ? current : document.createRange();
+    if (!current || !root.contains(current.startContainer)) {
+      insertion.selectNodeContents(root);
+      insertion.collapse(false);
+    }
+    const element = document.createElement("span");
+    element.dataset.mentionId = mention.id;
+    element.textContent = "@" + mention.label;
+    insertion.deleteContents();
+    insertion.insertNode(element);
+    insertion.setStartAfter(element);
+    insertion.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(insertion);
+    range.current = insertion.cloneRange();
+    report();
+    setMentionId("");
+  }
+
   const href = safeLink(address);
   function addLink() {
     if (!href) return;
@@ -168,17 +209,19 @@ export default function FormattedTextEditor({
   return (
     <div className={cn("min-w-0 border bg-card", invalid ? "border-destructive" : "border-input")}>
       <Toolbar label={copy.textFormatting} className="gap-0 border-b border-border bg-background p-1">
-        <div className="w-32">
-          <Select
-            aria-label={copy.textStyle}
-            value={formatting.heading ? "h3" : "p"}
-            disabled={disabled || !!formatting.list}
-            onChange={(event) => run("formatBlock", event.target.value)}
-          >
-            <option value="p">{strings.status.blockType.paragraph}</option>
-            <option value="h3">{strings.status.blockType.heading}</option>
-          </Select>
-        </div>
+        {features.includes("headings") && (
+          <div className="w-32">
+            <Select
+              aria-label={copy.textStyle}
+              value={formatting.heading ? "h3" : "p"}
+              disabled={disabled || !!formatting.list || formatting.quote}
+              onChange={(event) => run("formatBlock", event.target.value)}
+            >
+              <option value="p">{strings.status.blockType.paragraph}</option>
+              <option value="h3">{strings.status.blockType.heading}</option>
+            </Select>
+          </div>
+        )}
         <Tool
           Button={Button}
           label={copy.emphasisStrong}
@@ -206,6 +249,17 @@ export default function FormattedTextEditor({
         >
           <Underline aria-hidden="true" />
         </Tool>
+        {features.includes("quotes") && (
+          <Tool
+            Button={Button}
+            label={strings.status.blockType.quote}
+            disabled={disabled || !!formatting.list}
+            pressed={formatting.quote}
+            onClick={() => run("formatBlock", formatting.quote ? "p" : "blockquote")}
+          >
+            <Quote aria-hidden="true" />
+          </Tool>
+        )}
         <Tool
           Button={Button}
           label={strings.status.blockType.bulletList}
@@ -233,6 +287,28 @@ export default function FormattedTextEditor({
         >
           <Link2 aria-hidden="true" />
         </Tool>
+        {mentions.length > 0 && (
+          <>
+            <div className="w-44">
+              <Select
+                aria-label={copy.mention}
+                value={mentionId}
+                disabled={disabled}
+                onChange={(event) => setMentionId(event.target.value)}
+              >
+                <option value="">{copy.chooseMention}</option>
+                {mentions.map((mention) => (
+                  <option key={mention.id} value={mention.id} disabled={mention.disabled}>
+                    {mention.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <Tool Button={Button} label={copy.addMention} disabled={disabled || !mentionId} onClick={addMention}>
+              <AtSign aria-hidden="true" />
+            </Tool>
+          </>
+        )}
         <Tool Button={Button} label={copy.undo} disabled={disabled} onClick={() => run("undo")}>
           <Undo2 aria-hidden="true" className="rtl:-scale-x-100" />
         </Tool>
@@ -278,7 +354,7 @@ export default function FormattedTextEditor({
       <div className="relative min-w-0">
         {!blocks.length && placeholder && (
           <p
-            id={id}
+            id={id + "-placeholder"}
             className="pointer-events-none absolute inset-x-0 top-0 p-[var(--space-standard)] text-muted-foreground"
           >
             {placeholder}
@@ -286,11 +362,14 @@ export default function FormattedTextEditor({
         )}
         <div
           ref={editor}
+          id={id}
           role="textbox"
           tabIndex={disabled ? -1 : 0}
           aria-multiline="true"
           aria-labelledby={labelledBy}
-          aria-describedby={[describedBy, !blocks.length && placeholder && id].filter(Boolean).join(" ") || undefined}
+          aria-describedby={
+            [describedBy, !blocks.length && placeholder && id + "-placeholder"].filter(Boolean).join(" ") || undefined
+          }
           aria-required={required}
           aria-invalid={invalid}
           aria-disabled={disabled}
@@ -298,7 +377,7 @@ export default function FormattedTextEditor({
           suppressContentEditableWarning
           className={cn(
             "can-formatted-text p-[var(--space-standard)] v7-focus-boundary",
-            size === "tall" ? "min-h-96" : "min-h-48",
+            size === "tall" ? "min-h-96" : size === "compact" ? "min-h-24" : "min-h-48",
             disabled && "bg-muted text-muted-foreground",
           )}
           onFocus={() => document.execCommand("defaultParagraphSeparator", false, "p")}

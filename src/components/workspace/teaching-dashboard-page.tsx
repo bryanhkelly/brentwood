@@ -4,9 +4,11 @@ import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
-import { DashboardProgress, DashboardTimeline, type TimelineEntry } from "./dashboard-widgets";
+import { DashboardProgress } from "./dashboard-widgets";
+import { AgendaList, type ScheduleEntry } from "./schedule-week";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
+import { pageQueryProps } from "./window-state";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 import { ActivityHeroFrame } from "./activity-hero-frame";
@@ -38,7 +40,7 @@ export type TeachingDashboardPageProps = {
   metricsAction?: ReactNode;
   attendance?: { value: number; max: number; status: LabelStatus };
   review?: { title: string; detail: string; status: LabelStatus };
-  schedule: readonly TimelineEntry[];
+  schedule: readonly ScheduleEntry[];
   onOpenSession?: () => void;
   onOpenAttendance?: () => void;
   onReview?: () => void;
@@ -92,7 +94,7 @@ export function TeachingDashboardPage({
         subtitle={subtitle}
         actions={profileAction}
       />
-      <QueryState loading={loading && "Loading assignments…"} error={error} onRetry={onRetry}>
+      <QueryState {...pageQueryProps(loading, error, "Loading assignments…", "record", onRetry)}>
         <DashboardLayout
           quickActions={quickActions}
           featured={
@@ -273,7 +275,7 @@ export function TeachingDashboardPage({
             <>
               {contextRail}
               <DashboardPanel title={roomSupervision ? "Room schedule" : "Today's schedule"}>
-                <DashboardTimeline entries={schedule} />
+                <AgendaList entries={schedule} />
               </DashboardPanel>
             </>
           }

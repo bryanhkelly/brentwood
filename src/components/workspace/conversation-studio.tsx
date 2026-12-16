@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
 import { ProductIcon } from "../ui/product-icon";
@@ -10,7 +9,7 @@ import { Tooltip } from "../ui/tooltip";
 import { AssistantMessage } from "./assistant-message";
 import { DashboardLayout } from "./dashboard-layout";
 import { PageFrame, PageHeader } from "./page-frame";
-import { SelectionCard } from "./selection-card";
+import { QuestionResponseField } from "./question-response-field";
 import { SelectionChip, SelectionChipGroup } from "./selection-chip";
 
 export type ConversationChoice = { id: string; title: string; detail?: string; media?: ReactNode };
@@ -40,36 +39,53 @@ export function ConversationQuestion({
   detailLimit = 4000,
   detailFirst = false,
 }: ConversationQuestionProps) {
+  const instance = useId();
   const field = (
-    <Field label={detailLabel} required={detailRequired}>
-      <Textarea
-        rows={4}
-        maxLength={detailLimit}
-        value={detail}
-        onChange={(event) => onDetailChange(event.target.value)}
-      />
-    </Field>
+    <QuestionResponseField
+      question={{
+        id: "conversation-detail-" + instance,
+        title: detailLabel,
+        required: detailRequired,
+        response: { kind: "long-text", rows: 4, maxLength: detailLimit },
+      }}
+      value={detail}
+      onValueChange={(value) => onDetailChange(typeof value === "string" ? value : "")}
+    />
   );
   return (
     <Stack>
-      <Typography as="h2" variant="section">
-        {question}
-      </Typography>
+      {choices.length === 0 && (
+        <Typography as="h2" variant="section">
+          {question}
+        </Typography>
+      )}
       {detailFirst && field}
       {choices.length > 0 && (
-        <Grid columns={2}>
-          {choices.map((choice) => (
-            <SelectionCard
-              key={choice.id}
-              kind="checkbox"
-              title={choice.title}
-              detail={choice.detail}
-              media={choice.media}
-              checked={selected.includes(choice.id)}
-              onChange={(checked) => onSelection(choice.id, checked)}
-            />
-          ))}
-        </Grid>
+        <QuestionResponseField
+          question={{
+            id: "conversation-choices-" + instance,
+            title: question,
+            response: {
+              kind: "multiple-choice",
+              options: choices.map((choice) => ({
+                id: choice.id,
+                label: choice.title,
+                description: choice.detail,
+                media: choice.media,
+              })),
+            },
+          }}
+          value={selected}
+          onValueChange={(value) => {
+            if (!Array.isArray(value)) return;
+            const next = value.map(String);
+            for (const choice of choices) {
+              if (selected.includes(choice.id) !== next.includes(choice.id)) {
+                onSelection(choice.id, next.includes(choice.id));
+              }
+            }
+          }}
+        />
       )}
       {!detailFirst && field}
     </Stack>

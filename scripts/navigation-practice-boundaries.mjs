@@ -41,12 +41,20 @@ export function checkNavigationPractices(source, file, addViolation, countGap = 
     if (NAVIGATION_PRACTICE_GAPS.has(file)) return countGap(file);
     addViolation(file, "line " + (source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1), message);
   };
+  function isViewSwitch(node) {
+    const current = attribute(node, "aria-current");
+    if (!current) return false;
+    const value = current.initializer?.getText(source) ?? '"true"';
+    // Playback position and calendar dates are not in-page view switches.
+    if (/"time"|"date"/.test(value) && !/"step"|"page"|"true"|"location"/.test(value)) return false;
+    return true;
+  }
   function hasCurrentButton(node) {
     let found = false;
     (function walk(child) {
       if (found) return;
       if ((ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child)) && tag(child) === "Button")
-        if (attribute(child, "aria-current")) found = true;
+        if (isViewSwitch(child)) found = true;
       ts.forEachChild(child, walk);
     })(node);
     return found;

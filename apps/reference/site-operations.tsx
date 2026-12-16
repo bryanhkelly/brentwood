@@ -5,6 +5,7 @@ import {
   ManagedGoLinksPage,
   SchoolYearSetupPage,
 } from "@becomuna/brentwood";
+import { fieldTripConsentLabel } from "./field-trip-state";
 import { routes } from "./routes";
 import { SchoolYearSetup } from "./school-year-setup";
 import { defaultSchoolYear, schoolDateLabel } from "./school-year-state";
@@ -29,7 +30,7 @@ export function SiteOperations({ kind, setup, state, update, go }: Props) {
           site={site}
           destination="Community science museum"
           approved={state.tripApproved}
-          consent="Not collected"
+          consent={fieldTripConsentLabel(state)}
           onApprove={() => update({ ...state, tripApproved: true })}
         />
       );

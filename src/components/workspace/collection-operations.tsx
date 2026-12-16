@@ -221,7 +221,7 @@ export function CollectionOperationResults({
           columns={columns}
           rowKey={(item) => item.id}
           pagination={pagination}
-          empty={<EmptyState title={strings.collection.noResults} />}
+          empty={<EmptyState kind="matches" title={strings.collection.noResults} />}
         />
       </Stack>
     </section>

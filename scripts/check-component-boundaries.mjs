@@ -7,6 +7,11 @@ import { checkHeaderProps } from "./header-prop-boundaries.mjs";
 import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundaries.mjs";
 import { checkSectionPractices, SECTION_PRACTICE_GAPS } from "./section-practice-boundaries.mjs";
 import { checkNavigationPractices, NAVIGATION_PRACTICE_GAPS } from "./navigation-practice-boundaries.mjs";
+import { checkDiscoveryPractices } from "./discovery-boundaries.mjs";
+import { checkQuestionnaireDelegates, checkQuestionnairePractices } from "./questionnaire-boundaries.mjs";
+import { checkAsyncStateProps } from "./async-state-boundaries.mjs";
+import { checkOverlayOwners, checkOverlayPractices } from "./overlay-boundaries.mjs";
+import { analyzeInternalConsolidation, checkInternalConsolidationPractices } from "./internal-consolidation.mjs";
 
 const root = path.resolve("src");
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
@@ -166,10 +171,14 @@ for (const base of [root, referenceRoot]) {
     )
       continue;
     const full = path.join(base, entry);
-    const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    const text = readFileSync(full, "utf8");
+    const source = ts.createSourceFile(full, text, ts.ScriptTarget.Latest, true);
     const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+    checkQuestionnairePractices(source, file, addViolation);
+    checkQuestionnaireDelegates(file, text, addViolation);
     checkCardProps(source, file, addViolation, (candidate) => cardCandidates.push(candidate));
     checkHeaderProps(source, file, addViolation);
+    checkOverlayPractices(source, file, addViolation);
     if (!/\.stories\.tsx$/.test(file))
       checkFormPractices(source, file, addViolation, (gap) =>
         formGapCounts.set(gap, (formGapCounts.get(gap) ?? 0) + 1),
@@ -180,6 +189,7 @@ for (const base of [root, referenceRoot]) {
     checkNavigationPractices(source, file, addViolation, (gap) =>
       navigationGapCounts.set(gap, (navigationGapCounts.get(gap) ?? 0) + 1),
     );
+    checkAsyncStateProps(source, file, addViolation);
   }
 }
 for (const [file, expected] of NAVIGATION_PRACTICE_GAPS) {
@@ -263,6 +273,25 @@ for (const base of [root, referenceRoot]) {
     inspect(source);
   }
 }
+// Discovery and editorial presentation have one canonical owner in library and reference consumers.
+for (const base of [root, referenceRoot]) {
+  for (const entry of readdirSync(base, { recursive: true }).map(String)) {
+    if (!/\.tsx?$/.test(entry)) continue;
+    if (entry.split(path.sep).some((part) => ["dist", "node_modules", ".wrangler"].includes(part))) continue;
+    const full = path.join(base, entry);
+    const file = path.relative(process.cwd(), full).split(path.sep).join("/");
+    const source = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    checkDiscoveryPractices(source, file, addViolation);
+    checkInternalConsolidationPractices(source, file, addViolation);
+  }
+}
+checkOverlayOwners((file) => readFileSync(file, "utf8"), addViolation);
+const consumerExample = "scripts/consumer-example.tsx";
+checkOverlayPractices(
+  ts.createSourceFile(consumerExample, readFileSync(consumerExample, "utf8"), ts.ScriptTarget.Latest, true),
+  consumerExample,
+  addViolation,
+);
 for (const [entryLayer, name] of Object.entries(entryPoints)) {
   const entry = "entries/" + name + ".ts";
   const text = readFileSync(path.join(root, entry), "utf8");
@@ -280,6 +309,10 @@ mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/card-conformance.json", JSON.stringify(cardInventory, null, 2) + "\n");
 writeFileSync("artifacts/card-surface-candidates.json", JSON.stringify(cardCandidates, null, 2) + "\n");
 writeFileSync("artifacts/component-boundaries.json", JSON.stringify({ edges, cycles, violations }, null, 2) + "\n");
+const internalConsolidation = analyzeInternalConsolidation({ sourceRoot: root, edges, options });
+internalConsolidation.totals.circularDependencies = cycles.length;
+internalConsolidation.totals.prohibitedDependencyEdges = violations.length;
+writeFileSync("artifacts/internal-consolidation.json", JSON.stringify(internalConsolidation, null, 2) + "\n");
 console.log(
   "Component dependency edges:",
   edges.length,

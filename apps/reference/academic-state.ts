@@ -8,8 +8,8 @@ type Scores = Record<string, string>;
 type Grade = { id: string; scores: Scores; result: number };
 type Credit = { gradeId: string; amount: number };
 type Snapshot = { id: string; gradeId: string; result: number; credits: number; priorIssuanceId?: string };
-type Action = "save" | "release" | "reopen" | "adopt" | "credit" | "report" | "transcript";
-type Event = { action: Action; scores?: Scores };
+type Action = "save" | "release" | "reopen" | "cancel" | "adopt" | "credit" | "report" | "transcript";
+type Event = { action: Action; scores?: Scores; reason?: string };
 
 export type AcademicRecord = {
   scores: Scores;
@@ -63,6 +63,7 @@ export function changeAcademicRecord(
   completed: readonly string[] | undefined,
   action: Action,
   scores: Scores = {},
+  reason = "",
 ): AcademicRecord {
   if (!completed) return record;
   const commit = (patch: Partial<AcademicRecord>, event: Event = { action }): AcademicRecord => ({
@@ -75,7 +76,10 @@ export function changeAcademicRecord(
     const saved = Object.fromEntries(academicAssessments.map((item) => [item.id, scores[item.id] ?? ""]));
     return commit({ scores: saved }, { action, scores: saved });
   }
-  if (action === "reopen" && record.released) return commit({ released: false });
+  if (action === "reopen" && record.released && reason.trim())
+    return commit({ released: false }, { action, reason: reason.trim().slice(0, 2000) });
+  if (action === "cancel" && !record.released && record.releasedGrade)
+    return commit({ released: true, scores: { ...record.releasedGrade.scores } });
   if (action === "release" && !record.released && academicReady(record, completed)) {
     const result = academicResult(record);
     if (result === null) return record;
@@ -121,7 +125,12 @@ export function restoreAcademicRecord(raw: unknown, completed?: readonly string[
     return value.history.reduce((record, event) => {
       if (!event || typeof event !== "object") return record;
       if (event.action === "save" && (!event.scores || typeof event.scores !== "object")) return record;
-      return changeAcademicRecord(record, completed, event.action, event.scores);
+      // Preserve corrections recorded before a rationale was required, with an explicit legacy marker.
+      const reason =
+        event.action === "reopen" && event.reason === undefined
+          ? "Recorded before correction rationale was captured"
+          : event.reason;
+      return changeAcademicRecord(record, completed, event.action, event.scores, reason);
     }, initialAcademicRecord);
   }
   // Restore pre-alignment demo records, without inventing an independent credit award.

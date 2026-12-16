@@ -32,6 +32,7 @@ When to use each core control, and what to use instead. The per-component source
 | Popover              | Small interactive content attached to a trigger (filters, quick settings)      | Multi-step work (use Drawer); confirmations (use ActionDialog) |
 | Drawer               | A side drawer for editing a record or showing details without leaving the page | Full editors (use StudioLayout)                                |
 | Modal / ActionDialog | Confirming a consequential command, or a short blocking task                   | Long forms; information that could be inline                   |
+| SupplementalPanel    | Nonmodal Ask, guidance or messaging in ProductShell's supplemental dock        | Modal decisions, page-level panels or standalone layout        |
 
 ## Status and feedback
 

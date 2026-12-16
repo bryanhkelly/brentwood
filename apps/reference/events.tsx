@@ -1,3 +1,4 @@
+import { workspaceName } from "./learner-account-state";
 import { useState } from "react";
 import {
   Button,
@@ -31,7 +32,7 @@ import {
   type EventDraft,
 } from "./event-state";
 import { calendarPath, communityEventPath, publicEventPath, routes, type CalendarScope } from "./routes";
-import type { Persona } from "./persona";
+import { isStaffWorkspace, workspacePersona, type Persona, type Workspace } from "./persona";
 import type { PilotState } from "./state";
 import { AddToCalendar, downloadCalendar } from "./calendar";
 import { SharePublicProfile } from "./learning-discovery";
@@ -79,7 +80,7 @@ export function CommunityEventsExperience({
   scope,
   publicOnly = false,
   state,
-  persona,
+  persona: workspace,
   update,
   go,
 }: {
@@ -87,10 +88,14 @@ export function CommunityEventsExperience({
   scope?: CalendarScope;
   publicOnly?: boolean;
   state: PilotState;
-  persona: Persona;
+  /** A persona or a created learner; registrations belong to the workspace. */
+  persona: Workspace;
   update: (next: PilotState) => void;
   go: (path: string) => void;
 }) {
+  const persona = workspacePersona(workspace);
+  /** A seeded persona, a created learner, or a created staff member by their own record. */
+  const personName = (key: string) => workspaceName(state, key, names);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [tab, setTab] = useState("overview");
@@ -102,15 +107,16 @@ export function CommunityEventsExperience({
   const event = state.communityEvents.find(
     (row) =>
       row.id === id &&
-      canViewEvent(row, persona) &&
+      canViewEvent(row, workspace) &&
       (!publicOnly || (row.owner === "siteHome" && row.audience === "public" && row.publishedOnce)),
   );
-  const owner = event?.owner === persona && !publicOnly;
+  const owner = event?.owner === workspace && !publicOnly;
   const scheduling = event?.status === "published";
-  const visible = state.communityEvents.filter((row) => canViewEvent(row, persona));
-  const rooms = launchRooms(state.launch);
+  const visible = state.communityEvents.filter((row) => canViewEvent(row, workspace));
+  // The community's rooms and public site belong to its seeded organizers; created staff name their location.
+  const rooms = isStaffWorkspace(workspace) ? [] : launchRooms(state.launch);
   const resources = {
-    ...(persona === "siteHome" ? { publicSiteId: "community-learning-center" as const } : {}),
+    ...(workspace === "siteHome" ? { publicSiteId: "community-learning-center" as const } : {}),
     rooms: rooms.map((r) => ({ id: r.id, capacity: Number(r.occupancy) })),
     bookings: launchSchedule(state.launch).flatMap((s) => {
       const room = launchSessionRoom(state.launch, s.id);
@@ -118,7 +124,7 @@ export function CommunityEventsExperience({
     }),
   };
   function apply(command: EventCommand) {
-    const result = changeEvent(state.communityEvents, persona, command, resources);
+    const result = changeEvent(state.communityEvents, workspace, command, resources);
     setError(result.error ?? "");
     if (result.error) return false;
     update({ ...state, communityEvents: result.rows });
@@ -264,7 +270,7 @@ export function CommunityEventsExperience({
             </Field>
           }
           actions={
-            canManageEvents(persona) && (
+            canManageEvents(workspace) && (
               <Button
                 onClick={() => {
                   setError("");
@@ -292,7 +298,7 @@ export function CommunityEventsExperience({
                 title: row.title,
                 href: "#" + communityEventPath(row.id),
                 detail: row.type,
-                person: names[row.owner],
+                person: personName(row.owner),
                 date: schedule(row),
                 context: row.location,
                 status: status(row),
@@ -315,7 +321,7 @@ export function CommunityEventsExperience({
     );
   const counts = eventCounts(event);
   const hostSite = siteAttribution(event.publicSiteId, state.website);
-  const own = event.registrations.find((row) => row.person === persona);
+  const own = event.registrations.find((row) => row.person === workspace);
   const active = own && own.status !== "cancelled";
   const back = calendarPath(event.date, event.id, scope);
   return (
@@ -335,7 +341,7 @@ export function CommunityEventsExperience({
             description: event.description,
             status: status(event),
             headerMetadata: [
-              { label: "Organizer", value: names[event.owner] },
+              { label: "Organizer", value: personName(event.owner) },
               ...(hostSite ? [{ label: "Hosting site", value: <RecordAttribution {...hostSite} /> }] : []),
               { label: "Location", value: event.location },
             ],
@@ -354,12 +360,14 @@ export function CommunityEventsExperience({
               { label: "Available places", value: String(counts.available) },
               ...(own ? [{ label: "Your registration", value: own.status }] : []),
             ],
-            hosts: { rows: [{ id: event.owner, name: names[event.owner], role: "Organizer" }] },
+            hosts: {
+              rows: [{ id: event.owner, name: personName(event.owner), role: "Organizer" }],
+            },
             registrations: owner
               ? {
                   rows: event.registrations.map((r) => ({
                     id: r.person,
-                    name: names[r.person],
+                    name: personName(r.person),
                     response: r.status,
                     attendance: r.attendance,
                   })),
@@ -388,7 +396,7 @@ export function CommunityEventsExperience({
                 </Button>
               </>
             )}
-            {canRegisterEvent(event, persona) &&
+            {canRegisterEvent(event, workspace) &&
               event.status === "published" &&
               (active ? (
                 <Button variant="outline" onClick={() => apply({ kind: "withdraw", id: event.id })}>
@@ -512,7 +520,7 @@ export function CommunityEventsExperience({
                         {event.registrations
                           .filter((r) => r.status === "confirmed")
                           .map((r) => (
-                            <Panel key={r.person} title={names[r.person]}>
+                            <Panel key={r.person} title={personName(r.person)}>
                               <Inline>
                                 <Typography>{r.attendance}</Typography>
                                 {event.status === "in-progress" && (

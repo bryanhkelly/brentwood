@@ -1,6 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { ActivityIcon, ActivityLabel, activityText, type ActivityType } from "../ui/activity";
+import { ActivityLabel, type ActivityType } from "../ui/activity";
 import { Tooltip } from "../ui/tooltip";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -12,13 +12,11 @@ import { MonthCalendar, WeekCalendar } from "./calendar-views";
 import { ContentTabs } from "./content-tabs";
 import { DirectoryTable, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
-import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
-import { EntityIdentity, RecordList, RecordRow } from "./record-list";
+import { EntityIdentity } from "./record-list";
 import { RecordFacts, type RecordFact } from "./record-layout";
-import { WeeklyAgenda, type ScheduleEntry } from "./schedule-week";
-import { useBrentwood } from "../ui/provider";
+import { AgendaList, WeeklyAgenda, type ScheduleEntry } from "./schedule-week";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { queryProps, type WindowState } from "./window-state";
 import { recordTarget } from "./record-command";
@@ -98,7 +96,7 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
         actions={ready ? props.actions : undefined}
       />
       <Stack gap="relaxed" className="mt-[var(--space-section)]">
-        <QueryState {...queryProps(props.state, "Loading records…")} onRetry={props.onRetry}>
+        <QueryState {...queryProps(props.state, "Loading records…", false, props.onRetry)}>
           {props.state.kind === "ready" && (
             <>
               {props.summary && (
@@ -112,7 +110,6 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
                 </Field>
                 {props.filters}
               </Inline>
-              {props.state.partial && <Notice tone="attention">{props.state.partial}</Notice>}
               <DirectoryTable
                 label={view.title}
                 caption="Authorized records in the current view"
@@ -165,7 +162,7 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
                 rowActions={props.rowActions}
                 rowActionsPresentation="menu"
                 rowLabel={(row) => row.title}
-                empty={<EmptyState title="No matching records" />}
+                empty={<EmptyState kind="matches" title="No matching records" />}
               />
               {props.supportingContent}
             </>
@@ -231,27 +228,14 @@ export function UpcomingEvents({
   calendarHref: string;
   onEntryOpen: (entry: ScheduleEntry) => void;
 }) {
-  const { strings } = useBrentwood();
   return (
     <Panel title={title} actions={<Link href={calendarHref}>View calendar</Link>}>
-      {entries.length ? (
-        <RecordList presentation="plain">
-          {entries.map((entry) => (
-            <RecordRow
-              key={entry.id}
-              title={entry.title}
-              leading={entry.activity && <ActivityIcon type={entry.activity} size="emphasis" />}
-              context={[activityText(strings.activity, entry.activity, entry.date), entry.timeLabel, entry.sourceLabel]
-                .filter(Boolean)
-                .join(" · ")}
-              detail={entry.description}
-              {...(entry.recordHref ? { href: entry.recordHref } : { onOpen: () => onEntryOpen(entry) })}
-            />
-          ))}
-        </RecordList>
-      ) : (
-        <EmptyState title="No upcoming events" />
-      )}
+      <AgendaList
+        entries={entries}
+        showDate
+        onEntryOpen={onEntryOpen}
+        empty={<EmptyState title="No upcoming events" />}
+      />
     </Panel>
   );
 }
@@ -292,10 +276,9 @@ export function CalendarPage(props: CalendarPageProps) {
     <PageFrame width="dashboard" id="main-content" aria-labelledby={id}>
       <PageHeader title="Calendar" titleId={id} actions={ready ? props.actions : undefined} />
       <Stack gap="standard" className="mt-[var(--space-standard)]">
-        <QueryState {...queryProps(props.state, "Loading calendar…")} onRetry={props.onRetry}>
+        <QueryState {...queryProps(props.state, "Loading calendar…", false, props.onRetry)}>
           {props.state.kind === "ready" && (
             <>
-              {props.state.partial && <Notice tone="attention">{props.state.partial}</Notice>}
               <ContentTabs
                 label="Calendar view"
                 selected={props.view}

@@ -1,40 +1,59 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   ActionDialog,
-  ActionFooter,
-  Button,
-  Field,
+  Notice,
   PageFrame,
   PageHeader,
-  RecordFacts,
-  SelectionCard,
+  Questionnaire,
+  QuestionResponseSummary,
   Stack,
   StatusBadge,
   Surface,
-  Textarea,
   Typography,
-  Notice,
+  type QuestionDefinition,
+  type QuestionResponseValue,
 } from "../index";
 
 const meta = { title: "06 Page archetypes/Assessment", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
 const options = ["Check the original source", "Forward the message immediately", "Rely on the number of shares"];
+const questions: readonly QuestionDefinition[] = [
+  {
+    id: "first-action",
+    number: "1",
+    title: "What should you do before sharing an unfamiliar claim?",
+    required: true,
+    points: 5,
+    response: {
+      kind: "single-choice",
+      options: options.map((option, index) => ({ id: String(index), label: option })),
+    },
+  },
+  {
+    id: "reasoning",
+    number: "2",
+    title: "Explain your reasoning",
+    instructions: "Describe how you would evaluate the source and supporting evidence.",
+    required: true,
+    points: 5,
+    response: { kind: "long-text", rows: 5 },
+  },
+];
+
 function AssessmentExample() {
-  const [choice, setChoice] = useState("");
-  const [reflection, setReflection] = useState("");
+  const [responses, setResponses] = useState<Record<string, QuestionResponseValue>>({});
   const [review, setReview] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState(false);
-  const first = useRef<HTMLFieldSetElement>(null);
-  const reasoning = useRef<HTMLTextAreaElement>(null);
-  const result = useRef<HTMLDivElement>(null);
-  const answered = Number(Boolean(choice)) + Number(Boolean(reflection.trim()));
-  useEffect(() => {
-    if (submitted) result.current?.querySelector<HTMLElement>("h2")?.focus();
-  }, [submitted]);
+  const errors = Object.fromEntries(
+    questions.flatMap((question) =>
+      String(responses[question.id] ?? "").trim() ? [] : [[question.id, "Answer both questions before submitting."]],
+    ),
+  );
   return (
     <PageFrame width="reading" aria-labelledby="assessment-title">
       <PageHeader
@@ -46,124 +65,58 @@ function AssessmentExample() {
         }
       />
       <Stack gap="relaxed" className="mt-6">
-        {submitted ? (
-          <>
-            <Notice tone="success">Example assessment submitted.</Notice>
-            <Surface tone="panel" padding="relaxed">
-              <div ref={result}>
+        <Questionnaire
+          title="Information evaluation knowledge check"
+          experience="knowledge-check"
+          delivery="single-page"
+          questions={questions}
+          responses={responses}
+          onResponseChange={(id, value) => setResponses((current) => ({ ...current, [id]: value }))}
+          errors={errors}
+          showProgress
+          assessment={{
+            presentation: "formative",
+            facts: [
+              { label: "Questions", value: "2" },
+              { label: "Feedback", value: "Application-controlled" },
+            ],
+          }}
+          review={review}
+          onReviewChange={setReview}
+          submitted={submitted}
+          onSubmit={() => setConfirm(true)}
+          completion={
+            <>
+              <Notice tone="success">Example assessment submitted.</Notice>
+              <Surface tone="panel" padding="relaxed">
                 <Stack>
-                  <Typography as="h2" variant="section" tabIndex={-1}>
+                  <Typography as="h2" variant="section">
                     Submitted responses
                   </Typography>
-                  <RecordFacts
-                    label="Responses"
-                    columns={1}
-                    items={[
-                      { label: "First action", value: choice },
-                      { label: "Reasoning", value: reflection },
-                    ]}
-                  />
+                  <QuestionResponseSummary questions={questions} responses={responses} label="Responses" />
                   <Typography as="p" variant="body" tone="muted">
                     Responses are recorded for review. No score or credit is implied by submission.
                   </Typography>
                 </Stack>
-              </div>
-            </Surface>
-          </>
-        ) : (
-          <>
-            <Typography as="p" variant="body" tone="muted" role="status">
-              {answered} of 2 responses completed
-            </Typography>
-            <form
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (answered !== 2) {
-                  setError(true);
-                  if (!choice) first.current?.querySelector<HTMLInputElement>("input")?.focus();
-                  else reasoning.current?.focus();
-                  return;
-                }
-                setError(false);
-                setReview(true);
-              }}
-            >
-              <Stack gap="relaxed">
-                {error && <Notice tone="danger">Answer both questions before submitting.</Notice>}
-                <Surface tone="panel" padding="standard">
-                  <fieldset ref={first} className="min-w-0">
-                    <legend className="mb-3 font-semibold">
-                      1. What should you do before sharing an unfamiliar claim?
-                    </legend>
-                    <Stack gap="compact">
-                      {options.map((option) => (
-                        <SelectionCard
-                          key={option}
-                          kind="radio"
-                          name="first-action"
-                          title={option}
-                          checked={choice === option}
-                          onChange={(checked) => {
-                            if (checked) {
-                              setChoice(option);
-                              setError(false);
-                            }
-                          }}
-                          compact
-                        />
-                      ))}
-                    </Stack>
-                  </fieldset>
-                </Surface>
-                <Surface tone="panel" padding="standard">
-                  <Stack>
-                    <Typography as="h2" variant="subheading">
-                      2. Explain your reasoning
-                    </Typography>
-                    <Field
-                      label="Your reasoning"
-                      required
-                      description="Describe how you would evaluate the source and supporting evidence."
-                    >
-                      <Textarea
-                        ref={reasoning}
-                        value={reflection}
-                        onChange={(event) => {
-                          setReflection(event.target.value);
-                          setError(false);
-                        }}
-                      />
-                    </Field>
-                  </Stack>
-                </Surface>
-              </Stack>
-              <ActionFooter>
-                <Button type="submit">Review submission</Button>
-              </ActionFooter>
-            </form>
+              </Surface>
+            </>
+          }
+          confirmation={
             <ActionDialog
               title="Submit assessment"
               description="Confirm your two responses. This example becomes read-only after submission."
-              open={review}
+              open={confirm}
               confirmLabel="Submit responses"
-              onClose={() => setReview(false)}
+              onClose={() => setConfirm(false)}
               onConfirm={() => {
-                setReview(false);
+                setConfirm(false);
                 setSubmitted(true);
               }}
             >
-              <RecordFacts
-                label="Review responses"
-                columns={1}
-                items={[
-                  { label: "First action", value: choice },
-                  { label: "Reasoning", value: reflection },
-                ]}
-              />
+              <QuestionResponseSummary questions={questions} responses={responses} label="Review responses" />
             </ActionDialog>
-          </>
-        )}
+          }
+        />
         <Typography as="p" variant="caption" tone="muted">
           Fictional local attempt. Scoring, review and submission policies belong to the application.
         </Typography>
@@ -171,32 +124,44 @@ function AssessmentExample() {
     </PageFrame>
   );
 }
+
 export const Interactive: Story = {
   render: () => <AssessmentExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Review submission" }));
-    await expect(canvas.getByRole("alert")).toHaveTextContent("Answer both questions");
-    await expect(canvas.getByRole("radio", { name: options[0] })).toHaveFocus();
+    await expect(canvas.getAllByText("Answer both questions before submitting.").length).toBeGreaterThan(0);
+    await expect(canvas.getByText("Correct the following before continuing").parentElement).toHaveFocus();
+    await userEvent.click(
+      canvas.getByRole("link", {
+        name: /What should you do before sharing an unfamiliar claim\?: Answer both questions/,
+      }),
+    );
+    await expect(canvasElement.querySelector("#question-container-first-action")).toHaveFocus();
     await userEvent.click(canvas.getByRole("radio", { name: options[0] }));
     await userEvent.type(
-      canvas.getByRole("textbox", { name: /Your reasoning/ }),
+      canvas.getByRole("textbox", { name: /Explain your reasoning/ }),
       "Compare the claim with independent evidence.",
     );
     await expect(canvas.getByRole("status")).toHaveTextContent("2 of 2 responses completed");
     await userEvent.click(canvas.getByRole("button", { name: "Review submission" }));
+    await expect(canvas.getByText("Review your responses")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Submit responses" }));
     let dialog = within(canvas.getByRole("dialog", { name: "Submit assessment" }));
     await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Edit responses" }));
     await expect(canvas.getByRole("radio", { name: options[0] })).toBeChecked();
-    await expect(canvas.getByRole("textbox", { name: /Your reasoning/ })).toHaveValue(
+    await expect(canvas.getByRole("textbox", { name: /Explain your reasoning/ })).toHaveValue(
       "Compare the claim with independent evidence.",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Review submission" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Submit responses" }));
     dialog = within(canvas.getByRole("dialog", { name: "Submit assessment" }));
     await userEvent.click(dialog.getByRole("button", { name: "Submit responses" }));
-    await expect(canvas.getByRole("status")).toHaveTextContent("Example assessment submitted.");
-    await expect(canvas.getByRole("heading", { name: "Submitted responses" })).toHaveFocus();
+    await expect(canvas.getByText("Example assessment submitted.")).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Submitted responses" })).toBeVisible();
     await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
   },
 };
+
 export const VisualReview: Story = { render: () => <AssessmentExample /> };

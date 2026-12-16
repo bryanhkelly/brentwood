@@ -1,4 +1,7 @@
 // Permanent fictional offerings. No real partner, credentials or service calls.
+import { isLearnerRecordId } from "./persona.ts";
+import type { ProgramCourseSource, ProgramPlan } from "./program-plan-state.ts";
+
 export type DemoExperienceProfile =
   | "community-workshop"
   | "structured-learning"
@@ -9,6 +12,10 @@ export type DemoExperienceProfile =
 
 export type DemoOffering = {
   experienceProfile?: DemoExperienceProfile;
+  /** Host site time zone; schedules without one are Pacific. */
+  timezone?: string;
+  /** Assigned lead instructor of a Program Class, when no public faculty relationship exists. */
+  leadInstructor?: string;
   id: string;
   title: string;
   organization: string;
@@ -19,6 +26,7 @@ export type DemoOffering = {
   description: string;
   lessons: readonly string[];
   national?: boolean;
+  registrationOpen?: boolean;
   curriculumVersion?: number;
   lessonBodies?: Readonly<Record<string, string>>;
   schedule?: { date: string; start: string; end: string };
@@ -221,41 +229,10 @@ export function restoreAcademicAdmissions(raw: unknown): AcademicAdmissions {
   );
 }
 
-export function submitAcademicAdmission(admissions: AcademicAdmissions, id: string): AcademicAdmissions {
-  if (!demoOfferings.some((offering) => offering.id === id && offering.admission === "application") || admissions[id])
-    return admissions;
-  return { ...admissions, [id]: "submitted" };
-}
-
-export function approveAcademicAdmission(admissions: AcademicAdmissions, ecosystem: EcosystemState, id: string) {
-  if (admissions[id] !== "submitted" || !demoOfferings.some((o) => o.id === id && o.admission === "application"))
-    return { admissions, ecosystem };
-  return { admissions: { ...admissions, [id]: "approved" as const }, ecosystem: { ...ecosystem, [id]: [] } };
-}
-
 export type AfterSchoolAdmission = "not-started" | "consented" | "approved";
 
 export function restoreAfterSchoolAdmission(raw: unknown): AfterSchoolAdmission {
   return raw === "consented" || raw === "approved" ? raw : "not-started";
-}
-
-export function consentAfterSchool(status: AfterSchoolAdmission): AfterSchoolAdmission {
-  return status === "not-started" ? "consented" : status;
-}
-
-export function approveAfterSchool(status: AfterSchoolAdmission, ecosystem: EcosystemState) {
-  if (status !== "consented") return { status, ecosystem };
-  return { status: "approved" as const, ecosystem: { ...ecosystem, "demo-after-school": [] } };
-}
-
-export function enrollDemo(
-  state: EcosystemState,
-  id: string,
-  offerings: readonly DemoOffering[] = demoOfferings,
-): EcosystemState {
-  const offering = offerings.find((item) => item.id === id);
-  if (!offering || offering.admission !== "direct" || Object.hasOwn(state, id)) return state;
-  return { ...state, [id]: [] };
 }
 
 export function completeDemoLesson(
@@ -294,12 +271,30 @@ export type NetworkDistribution = {
   regionalVersion: number | null;
   localVersion: number | null;
   classVersion: number | null;
+  siteReady: boolean;
+  /** `jordan` (the seeded instructor) or an eligible staff record id. */
+  facilitatorId: string | null;
+  registrationOpen: boolean;
+};
+
+export type NetworkAttendance = "present" | "late" | "absent" | "excused";
+export type NetworkClassEvidence = {
+  attendance: NetworkAttendance | null;
+  assessmentScore: number | null;
+};
+
+export const initialNetworkClassEvidence: NetworkClassEvidence = {
+  attendance: null,
+  assessmentScore: null,
 };
 
 export const initialNetworkDistribution: NetworkDistribution = {
   regionalVersion: null,
   localVersion: null,
   classVersion: null,
+  siteReady: false,
+  facilitatorId: null,
+  registrationOpen: false,
 };
 
 export function restoreNetworkDistribution(raw: unknown, versions: readonly number[]): NetworkDistribution {
@@ -315,27 +310,25 @@ export function restoreNetworkDistribution(raw: unknown, versions: readonly numb
     localVersion !== null && valid(value.classVersion) && value.classVersion <= localVersion
       ? value.classVersion
       : null;
-  return { regionalVersion, localVersion, classVersion };
+  const siteReady = classVersion !== null && value.siteReady === true;
+  const facilitatorId =
+    classVersion !== null &&
+    typeof value.facilitatorId === "string" &&
+    /^(jordan|staff-[1-9]\d*)$/.test(value.facilitatorId)
+      ? value.facilitatorId
+      : null;
+  return {
+    regionalVersion,
+    localVersion,
+    classVersion,
+    siteReady,
+    facilitatorId,
+    registrationOpen: siteReady && facilitatorId !== null && value.registrationOpen === true,
+  };
 }
 
-export function distributeCurriculum(
-  state: NetworkDistribution,
-  action: "release" | "adopt" | "pin",
-  published: number | null,
-  versions: readonly number[],
-): NetworkDistribution {
-  if (
-    action === "release" &&
-    published !== null &&
-    versions.includes(published) &&
-    published > (state.regionalVersion ?? 0)
-  )
-    return { ...state, regionalVersion: published };
-  if (action === "adopt" && state.regionalVersion !== null && state.regionalVersion !== state.localVersion)
-    return { ...state, localVersion: state.regionalVersion };
-  if (action === "pin" && state.localVersion !== null && state.classVersion === null)
-    return { ...state, classVersion: state.localVersion };
-  return state;
+export function networkDeliveryReady(distribution: NetworkDistribution) {
+  return distribution.classVersion !== null && distribution.siteReady && distribution.facilitatorId !== null;
 }
 
 export function networkOffering(
@@ -364,15 +357,94 @@ export function networkOffering(
     lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
     curriculumVersion: version.id,
     national: true,
+    registrationOpen: networkDeliveryReady(distribution) && distribution.registrationOpen,
   };
+}
+
+/** Evidence for the single represented local learner, session and assessment.
+ * It is deliberately unavailable until the pinned Class is ready and registered. */
+export function restoreNetworkClassEvidence(
+  raw: unknown,
+  distribution: NetworkDistribution,
+  versions: Parameters<typeof networkOffering>[1],
+  ecosystem: EcosystemState,
+): NetworkClassEvidence {
+  const offering = networkOffering(distribution, versions);
+  const completed = ecosystem["network-local"];
+  if (!raw || typeof raw !== "object" || !networkDeliveryReady(distribution) || !offering || !completed)
+    return initialNetworkClassEvidence;
+  const value = raw as Partial<NetworkClassEvidence>;
+  const attendance = ["present", "late", "absent", "excused"].includes(String(value.attendance))
+    ? (value.attendance as NetworkAttendance)
+    : null;
+  const activitiesComplete =
+    offering.lessons.length > 0 && offering.lessons.every((lesson) => completed.includes(lesson));
+  const assessmentScore =
+    attendance !== null &&
+    activitiesComplete &&
+    Number.isInteger(value.assessmentScore) &&
+    Number(value.assessmentScore) >= 0 &&
+    Number(value.assessmentScore) <= 5
+      ? Number(value.assessmentScore)
+      : null;
+  return { attendance, assessmentScore };
+}
+
+export function programOfferings(
+  plans: readonly ProgramPlan[],
+  sources: readonly ProgramCourseSource[],
+  locate: (siteId?: string) => { site: string; organization: string; timezone: string },
+  instructorName?: (facultyId: string) => string,
+): readonly DemoOffering[] {
+  const profiles = {
+    workshop: "community-workshop",
+    structured: "structured-learning",
+    certificate: "certificate-program",
+    youth: "youth-enrichment",
+    academic: "academic",
+  } as const;
+  return plans.flatMap((planned) => {
+    const record = planned.classRecord;
+    const course = sources.find((item) => item.id === record?.courseId);
+    const version = course?.curriculum.versions.find((item) => item.id === record?.classCurriculumVersion);
+    if (!record?.published || !record.schedule || !version?.items.length) return [];
+    const used = new Set<string>();
+    const entries = version.items.map((item, index) => {
+      let title = item.title;
+      while (!demoLessonId(title) || used.has(demoLessonId(title))) title += " " + (index + 1);
+      used.add(demoLessonId(title));
+      return { title, body: item.body };
+    });
+    return [
+      {
+        id: planned.id,
+        title: planned.title,
+        organization: locate(record.deployment.site).organization,
+        site: locate(record.deployment.site).site,
+        timezone: locate(record.deployment.site).timezone,
+        ...(instructorName ? { leadInstructor: instructorName(record.deployment.facultyId) } : {}),
+        delivery: planned.delivery,
+        capacity: record.deployment.capacity,
+        admission: "direct",
+        description: planned.description,
+        lessons: entries.map((item) => item.title),
+        lessonBodies: Object.fromEntries(entries.map((item) => [item.title, item.body])),
+        curriculumVersion: version.id,
+        experienceProfile: profiles[planned.profile],
+        schedule: record.schedule,
+        registrationOpen: record.registrationOpen,
+      },
+    ];
+  });
 }
 
 export function ecosystemOfferings(
   distribution: NetworkDistribution,
   versions: Parameters<typeof networkOffering>[1],
+  programs: readonly DemoOffering[] = [],
 ): readonly DemoOffering[] {
   const local = networkOffering(distribution, versions);
-  return local ? [...demoOfferings, local] : demoOfferings;
+  return [...demoOfferings, ...programs, ...(local ? [local] : [])];
 }
 
 /** Individual demo placements, deliberately separate from Alex's institutional records. */
@@ -406,16 +478,24 @@ export function initialPersonalLearning(): PersonalLearningState {
   };
 }
 
-export function restorePersonalLearning(raw: unknown): PersonalLearningState {
+export function restorePersonalLearning(
+  raw: unknown,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
+  learnerIds: readonly string[] = [],
+): PersonalLearningState {
   const initial = initialPersonalLearning();
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return initial;
   const entries = raw as Record<string, unknown>;
-  return Object.fromEntries(
-    Object.entries(initial).map(([id, fallback]) => [
+  return Object.fromEntries([
+    ...Object.entries(initial).map(([id, fallback]) => [
       id,
-      entries[id] === undefined ? fallback : restoreEcosystem(entries[id], false, {}, personalLearningOfferings),
+      entries[id] === undefined ? fallback : restoreEcosystem(entries[id], false, {}, offerings),
     ]),
-  );
+    // Learner records created in the application keep their own placements.
+    ...learnerIds
+      .filter((id) => entries[id] !== undefined)
+      .map((id) => [id, restoreEcosystem(entries[id], false, {}, offerings)]),
+  ]);
 }
 
 export function personalLearningPath(id: string) {
@@ -561,6 +641,7 @@ export function personalLearningRecommendations(
   placements: EcosystemState,
   goals: readonly string[] = [],
   preferences: LearningPreferenceSignals = {},
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ) {
   const rank = (offering: DemoOffering) => {
     const reason = learningRecommendationReason(offering, placements, goals, preferences);
@@ -574,7 +655,7 @@ export function personalLearningRecommendations(
             ? 1
             : 0;
   };
-  return personalLearningOfferings
+  return offerings
     .filter((offering) => !Object.hasOwn(placements, offering.id))
     .sort((a, b) => rank(b) - rank(a) || (a.schedule?.date ?? "9999").localeCompare(b.schedule?.date ?? "9999"));
 }
@@ -618,8 +699,8 @@ export function publicLearningPath(id: string) {
   return "/community/classes/" + encodeURIComponent(id);
 }
 
-export function publicLearningOffering(id: string) {
-  return personalLearningOfferings.find((offering) => offering.id === id && offering.admission === "direct");
+export function publicLearningOffering(id: string, offerings: readonly DemoOffering[] = personalLearningOfferings) {
+  return offerings.find((offering) => offering.id === id && offering.admission === "direct");
 }
 
 /** Public reference directory. The stable IDs are separate from display names.
@@ -695,7 +776,7 @@ export function restoreInstitutionFollows(raw: unknown): InstitutionFollows {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   return Object.fromEntries(
     Object.entries(raw).flatMap(([owner, value]) => {
-      if (!followOwners.includes(owner) || !Array.isArray(value)) return [];
+      if (!(followOwners.includes(owner) || isLearnerRecordId(owner)) || !Array.isArray(value)) return [];
       const seen = new Set<string>();
       const rows = value.flatMap((row): InstitutionFollow[] => {
         if (!row || typeof row.id !== "string" || seen.has(row.id) || !publicInstitution(row.id)) return [];
@@ -727,17 +808,24 @@ export function updateInstitutionFollow(
 }
 export type SavedLearning = Record<string, string[]>;
 
-export function restoreSavedLearning(raw: unknown): SavedLearning {
+export function restoreSavedLearning(
+  raw: unknown,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
+): SavedLearning {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const entries = raw as Record<string, unknown>;
   return Object.fromEntries(
-    ["adult", "olderAdult", "teaching", "dashboard"].flatMap((owner) => {
+    [
+      ...new Set(["adult", "olderAdult", "teaching", "dashboard", ...Object.keys(entries).filter(isLearnerRecordId)]),
+    ].flatMap((owner) => {
       const ids = entries[owner];
       return Array.isArray(ids)
         ? [
             [
               owner,
-              personalLearningOfferings.filter((offering) => ids.includes(offering.id)).map((offering) => offering.id),
+              offerings
+                .filter((offering) => offering.admission === "direct" && ids.includes(offering.id))
+                .map((offering) => offering.id),
             ],
           ]
         : [];
@@ -745,8 +833,17 @@ export function restoreSavedLearning(raw: unknown): SavedLearning {
   );
 }
 
-export function toggleSavedLearning(saved: SavedLearning, owner: string, id: string): SavedLearning {
-  if (!["adult", "olderAdult", "teaching", "dashboard"].includes(owner) || !publicLearningOffering(id)) return saved;
+export function toggleSavedLearning(
+  saved: SavedLearning,
+  owner: string,
+  id: string,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
+): SavedLearning {
+  if (
+    !(["adult", "olderAdult", "teaching", "dashboard"].includes(owner) || isLearnerRecordId(owner)) ||
+    !publicLearningOffering(id, offerings)
+  )
+    return saved;
   const ids = saved[owner] ?? [];
   return { ...saved, [owner]: ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id] };
 }
@@ -756,7 +853,8 @@ export const learningSharePeople = [
   { id: "olderAdult", label: "Older adult learner" },
   { id: "teaching", label: "Teacher" },
 ] as const;
-type LearningSharePerson = (typeof learningSharePeople)[number]["id"];
+/** Seeded learner workspaces or created learners. */
+type LearningSharePerson = (typeof learningSharePeople)[number]["id"] | `learner-${number}`;
 export type LearningShare = {
   id: string;
   sender: LearningSharePerson;
@@ -766,10 +864,15 @@ export type LearningShare = {
 };
 
 function isLearningSharePerson(value: unknown): value is LearningSharePerson {
-  return learningSharePeople.some((person) => person.id === value);
+  return (
+    learningSharePeople.some((person) => person.id === value) || (typeof value === "string" && isLearnerRecordId(value))
+  );
 }
 
-export function restoreLearningShares(raw: unknown): LearningShare[] {
+export function restoreLearningShares(
+  raw: unknown,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
+): LearningShare[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   return raw.flatMap((value): LearningShare[] => {
@@ -782,7 +885,7 @@ export function restoreLearningShares(raw: unknown): LearningShare[] {
       !isLearningSharePerson(value.recipient) ||
       value.sender === value.recipient ||
       typeof value.offeringId !== "string" ||
-      !publicLearningOffering(value.offeringId) ||
+      !publicLearningOffering(value.offeringId, offerings) ||
       typeof value.occurredAt !== "string" ||
       !Number.isFinite(Date.parse(value.occurredAt))
     )
@@ -807,8 +910,9 @@ export function sendLearningShare(
   offeringId: string,
   id: string,
   occurredAt: string,
+  offerings: readonly DemoOffering[] = personalLearningOfferings,
 ): LearningShare[] {
-  const next = restoreLearningShares([{ id, sender, recipient, offeringId, occurredAt }])[0];
+  const next = restoreLearningShares([{ id, sender, recipient, offeringId, occurredAt }], offerings)[0];
   if (!next || shares.some((share) => share.id === id)) return [...shares];
   return [...shares, next];
 }

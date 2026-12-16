@@ -105,10 +105,12 @@ export function CollaborationExample({
   kind,
   groupHref,
   instructorHref,
+  awaitingGuardianPermission = false,
 }: {
   kind: CollaborationDirectoryPageProps["kind"];
   groupHref?: string;
   instructorHref?: string;
+  awaitingGuardianPermission?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("");
@@ -128,6 +130,9 @@ export function CollaborationExample({
             .map((row) => ({
               ...row,
               href: kind === "groups" && row.id === "1" ? groupHref : undefined,
+              ...(kind === "groups" && row.id === "1" && awaitingGuardianPermission
+                ? { status: { label: "Guardian permission required", tone: "attention" as const } }
+                : {}),
               personHref: row.person === "Jordan Williams" ? instructorHref : undefined,
             })),
         }}

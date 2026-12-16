@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ClassroomConnectPage, type AssessmentResponse } from "../index";
+import { ClassroomConnectPage, type QuestionResponseValue } from "../index";
 
 const meta = {
   title: "07 Product pages/Learner/Classroom Connect",
@@ -12,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 function Example() {
   const [code, setCode] = useState("");
   const [connected, setConnected] = useState(false);
-  const [answer, setAnswer] = useState<AssessmentResponse>("");
+  const [answer, setAnswer] = useState<QuestionResponseValue>("");
   const [submitted, setSubmitted] = useState(false);
   return (
     <ClassroomConnectPage
@@ -32,7 +32,14 @@ function Example() {
       }}
       response={{
         state: connected
-          ? { kind: "open", question: { id: "q1", prompt: "Describe a reliable source", kind: "text" } }
+          ? {
+              kind: "open",
+              question: {
+                id: "q1",
+                title: "Describe a reliable source",
+                response: { kind: "long-text" },
+              },
+            }
           : { kind: "waiting", detail: "Pair first." },
         value: answer,
         onChange: setAnswer,

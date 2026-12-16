@@ -1,6 +1,8 @@
+import { distributedEvidence } from "./class-instruction-state.ts";
 import { shcuParticipation } from "./organization-reporting.ts";
 import { familyStudentEvidence } from "./family-state.ts";
-import { demoOfferings, ecosystemOfferings, personalLearningOfferings } from "./ecosystem-state.ts";
+import { demoOfferings, networkDeliveryReady, personalLearningOfferings } from "./ecosystem-state.ts";
+import { referenceOfferings } from "./reference-offerings.ts";
 import type { Persona } from "./persona.ts";
 import { nextRoom, presenceChoices, roomLearners } from "./room-supervision.ts";
 import { routes } from "./routes.ts";
@@ -48,6 +50,55 @@ export function scopedBreakdown(
       source: "SHCU catalog and placement records",
     };
   }
+  if (["national-denomination", "regional-jurisdiction", "local-congregation"].includes(organizationId ?? "")) {
+    const local = referenceOfferings(state).find((offering) => offering.id === "network-local");
+    const evidence = distributedEvidence(state);
+    return {
+      title: "Distributed Class evidence",
+      columns: [count("value", "Recorded value")],
+      rows: [
+        {
+          id: "network-local-ready",
+          label: "Operational classes",
+          values: { value: local ? Number(networkDeliveryReady(state.networkDistribution)) : null },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-registrations",
+          label: "Class registrations",
+          values: { value: local ? evidence.registrations : null },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-attendance",
+          label: "Attended session records",
+          values: { value: evidence.attended },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-assessed",
+          label: "Assessed learners",
+          values: { value: evidence.assessed },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-assessment",
+          label: "Assessment points (total)",
+          values: { value: evidence.points },
+          path: "/deployments/network-local",
+        },
+        {
+          id: "network-local-completions",
+          label: "Reviewed completions",
+          values: { value: local ? distributedEvidence(state).completions : null },
+          path: "/deployments/network-local",
+        },
+      ],
+      definition:
+        "Current local readiness, registration, attendance, assessment and reviewed completion evidence. Missing evidence is unavailable, not zero.",
+      source: "Distributed curriculum, local placement, Class evidence and completion records",
+    };
+  }
   if (organizationId) return undefined;
   if (persona === "family") {
     return {
@@ -79,9 +130,7 @@ export function scopedBreakdown(
   if (persona === "adult" || persona === "olderAdult" || persona === "dashboard") {
     const personal = persona === "adult" || persona === "olderAdult";
     const placements = personal ? (state.personalLearning[persona] ?? {}) : state.ecosystem;
-    const offerings = personal
-      ? personalLearningOfferings
-      : ecosystemOfferings(state.networkDistribution, state.curriculum.versions);
+    const offerings = personal ? personalLearningOfferings : referenceOfferings(state);
     const pilot = progress(state);
     const rows = personal
       ? []

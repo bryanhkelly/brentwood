@@ -1606,7 +1606,7 @@
       "requirements": "Catalog and offering detail; read-only public source where appropriate.",
       "status": "implementation-candidate",
       "productionExport": "DiscoveryPage",
-      "productionSource": "src/components/workspace/shared-reference-pages.tsx",
+      "productionSource": "src/components/workspace/discovery-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -2874,13 +2874,17 @@
     },
     {
       "path": "src/routes/admin_.invite.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.people"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.people"],
+      "journey": "staff-recruitment-and-onboarding",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-staff-invitations.md"
     },
     {
       "path": "src/routes/admin_.people.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.people"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.people"],
+      "journey": "staff-recruitment-and-onboarding",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-staff-invitations.md"
     },
     {
       "path": "src/routes/admissions.capacity.tsx",
@@ -3120,8 +3124,11 @@
     },
     {
       "path": "src/routes/class.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.classes"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.classes"],
+      "journey": "program-deployment-and-class",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-class-site.md",
+      "note": "Class activation is consolidated into explicit publication; offering terms are the Program Class registration state."
     },
     {
       "path": "src/routes/class_.$classId.tsx",
@@ -3210,8 +3217,10 @@
     },
     {
       "path": "src/routes/guardian.enrollment-changes.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.enrollments"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.enrollments"],
+      "journey": "discovery-registration-and-placement",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-guardian-registrar-exits.md"
     },
     {
       "path": "src/routes/guardian.experiences.tsx",
@@ -3220,13 +3229,17 @@
     },
     {
       "path": "src/routes/guardian.field-trips.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.field-trips"],
+      "journey": "staff-dashboards-and-records",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-field-trip-consent.md"
     },
     {
       "path": "src/routes/guardian.group-permissions.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["guardian.study-groups"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["guardian.study-groups"],
+      "journey": "staff-dashboards-and-records",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-guardian-group-permission.md"
     },
     {
       "path": "src/routes/guardian.health.tsx",
@@ -3250,8 +3263,10 @@
     },
     {
       "path": "src/routes/guardian.study-group-consent.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["guardian.study-groups"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["guardian.study-groups"],
+      "journey": "staff-dashboards-and-records",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-guardian-group-permission.md"
     },
     {
       "path": "src/routes/guardian.watching.tsx",
@@ -3360,8 +3375,10 @@
     },
     {
       "path": "src/routes/learn.my-courses.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["learner.my-learning"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["learner.my-learning"],
+      "journey": "discovery-registration-and-placement",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-enrollment-changes.md"
     },
     {
       "path": "src/routes/learn.my-programs.tsx",
@@ -3425,8 +3442,10 @@
     },
     {
       "path": "src/routes/operations.curriculum-marketplace.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["commerce.purchasing"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["commerce.purchasing"],
+      "journey": "marketplace-licensing-and-services",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-curriculum-purchase.md"
     },
     {
       "path": "src/routes/operations.curriculum-marketplace_.imports.tsx",
@@ -3445,18 +3464,24 @@
     },
     {
       "path": "src/routes/operations.curriculum.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.curriculum"],
+      "journey": "curriculum-creation-and-publication",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-curriculum-approval.md"
     },
     {
       "path": "src/routes/operations.curriculum_.$courseId.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum", "administration.course-profile"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.curriculum", "administration.course-profile"],
+      "journey": "curriculum-creation-and-publication",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-curriculum-approval.md"
     },
     {
       "path": "src/routes/operations.curriculum_.new.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.curriculum"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.curriculum"],
+      "journey": "curriculum-creation-and-publication",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-curriculum-approval.md"
     },
     {
       "path": "src/routes/operations.curriculum_.publishing.tsx",
@@ -3475,8 +3500,10 @@
     },
     {
       "path": "src/routes/operations.field-trips.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.field-trips"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.field-trips"],
+      "journey": "staff-dashboards-and-records",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-field-trip-consent.md"
     },
     {
       "path": "src/routes/operations.field-trips_.$tripId.tsx",
@@ -3555,8 +3582,10 @@
     },
     {
       "path": "src/routes/platform.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.accounts"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.accounts"],
+      "journey": "platform-administration",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-platform-role-grants.md"
     },
     {
       "path": "src/routes/profiles.tsx",
@@ -3656,8 +3685,10 @@
     },
     {
       "path": "src/routes/sites.$siteId.profile.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.organization", "administration.site-profile"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.organization", "administration.site-profile"],
+      "journey": "institution-and-site-launch",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-site-directory.md"
     },
     {
       "path": "src/routes/sites.$siteId.publish.tsx",
@@ -3671,8 +3702,10 @@
     },
     {
       "path": "src/routes/sites.index.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["administration.organizations"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["administration.organizations"],
+      "journey": "institution-and-site-launch",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-site-directory.md"
     },
     {
       "path": "src/routes/staff.attendance.tsx",
@@ -3771,13 +3804,17 @@
     },
     {
       "path": "src/routes/teacher.gradebook.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["instruction.class"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["instruction.class"],
+      "journey": "assignments-assessment-and-feedback",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-missing-work.md"
     },
     {
       "path": "src/routes/teacher.missing-work.tsx",
-      "disposition": "mapped-candidate",
-      "pageIds": ["instruction.dashboard"]
+      "disposition": "reference-journey-implemented",
+      "pageIds": ["instruction.dashboard"],
+      "journey": "assignments-assessment-and-feedback",
+      "evidence": "docs/development/log/2026-12/2026-12-13-reference-missing-work.md"
     },
     {
       "path": "src/routes/teacher.notices.tsx",

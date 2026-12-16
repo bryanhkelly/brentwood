@@ -1,6 +1,7 @@
-import { ecosystemOfferings } from "./ecosystem-state.ts";
+import { distributedEvidence } from "./class-instruction-state.ts";
+import { referenceOfferings } from "./reference-offerings.ts";
 import { currentAcademicCredit } from "./academic-state.ts";
-import { attendanceFor, enrolledPeople, leadershipConfirmed, offeringCompletion, type PilotState } from "./state.ts";
+import { attendanceFor, enrolledPeople, leadershipConfirmed, type PilotState } from "./state.ts";
 
 export type IntelligenceKind = "intelligence" | "geography" | "funding" | "impact" | "reports" | "analysis";
 export type ReportingMeasure = {
@@ -103,15 +104,11 @@ export function currentIntelligence(
   ];
   if (kind === "funding") return funding;
   // Use only the retained national initiative population, not independent institutions or educator commerce.
-  const network = ecosystemOfferings(state.networkDistribution, state.curriculum.versions).filter(
-    (row) => row.national,
-  );
+  const network = referenceOfferings(state).filter((row) => row.national);
   const registrations =
     enrolledPeople(state).length + network.filter((row) => Object.hasOwn(state.ecosystem, row.id)).length;
   const completions =
-    Number(state.completionAwarded) +
-    Number(leadershipConfirmed(state)) +
-    Number(offeringCompletion(state, "network-local").confirmed);
+    Number(state.completionAwarded) + Number(leadershipConfirmed(state)) + distributedEvidence(state).completions;
   const roster = enrolledPeople(state);
   const attendance = roster.map((row) => attendanceFor(state, row.id));
   const attested = attendance.reduce((sum, row) => sum + row.recorded, 0);

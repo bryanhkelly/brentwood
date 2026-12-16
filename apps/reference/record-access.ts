@@ -1,12 +1,15 @@
-import {
-  personalCredentialProjection,
-  personalLearningOfferings,
-  personalSkillEvidence,
-  ecosystemOfferings,
-} from "./ecosystem-state.ts";
+import { personalCredentialProjection, personalLearningOfferings, personalSkillEvidence } from "./ecosystem-state.ts";
+import { referenceOfferings } from "./reference-offerings.ts";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning.ts";
 import type { Persona } from "./persona.ts";
-import { credentialProjection, offeringCompletion, type PilotState } from "./state.ts";
+import {
+  credentialProjection,
+  offeringCompletion,
+  reviewedCompletionCredentials,
+  reviewedOfferingIds,
+  type PilotState,
+} from "./state.ts";
+import { classCompletionCredentials, classSessions, instructionFor, programClass } from "./class-instruction-state.ts";
 
 type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "motif"> & {
   motif: "finance" | "technology" | "community" | "learning";
@@ -16,34 +19,74 @@ type CredentialRecord = Omit<ReturnType<typeof credentialProjection>[number], "m
 };
 
 /** The wallet, record detail and search must use exactly the same owner-scoped projection. */
-export function visibleCredentialRecords(state: PilotState, persona: Persona): CredentialRecord[] {
-  const rows =
-    persona === "dashboard" || persona === "family"
+/** `persona` is a learner workspace or a learner record id created in the application. */
+export function visibleCredentialRecords(state: PilotState, persona: Persona | string): CredentialRecord[] {
+  const rows = [
+    ...(persona === "dashboard" || persona === "family"
       ? credentialProjection(state)
-      : personalCredentialProjection(persona, state.personalLearning[persona] ?? {});
+      : personalCredentialProjection(persona, state.personalLearning[persona] ?? {})),
+    // Program Class certificates belong to the learner who completed; a guardian sees the learner's.
+    ...classCompletionCredentials(state, persona === "family" ? "dashboard" : persona),
+    // Reviewed offering completions for learners other than Alex Morgan (whose are in credentialProjection).
+    ...(persona === "dashboard" || persona === "family" ? [] : reviewedCompletionCredentials(state, persona)),
+  ];
   return rows.map((row) => ({ ...row, openAllowed: true }));
 }
 
-/** Pilot conversations belong to the pilot learner and instructor only. */
-export function pilotMessageActor(persona: Persona): "learner" | "instructor" | undefined {
-  return persona === "dashboard" ? "learner" : persona === "teaching" ? "instructor" : undefined;
+/** Whether a credential record is in force: revoked certificates stay on the record but are not held. */
+export function credentialInForce(row: { status: { label: string } }) {
+  return row.status.label !== "Revoked";
 }
 
 /** Details are derived only after resolving the same owner-scoped award used by the wallet. */
-export function visibleCredentialDetail(state: PilotState, persona: Persona, id: string) {
+export function visibleCredentialDetail(state: PilotState, persona: Persona | string, id: string) {
   const records = visibleCredentialRecords(state, persona);
   const record = records.find((row) => row.id === id);
   if (!record) return undefined;
   const student = persona === "dashboard" || persona === "family";
   const placements = state.personalLearning[persona] ?? {};
   const source = student
-    ? ecosystemOfferings(state.networkDistribution, state.curriculum.versions).find(
-        (offering) => offering.id === record.offeringId,
-      )
+    ? referenceOfferings(state).find((offering) => offering.id === record.offeringId)
     : personalLearningOfferings.find(
         (offering) => offering.id === record.offeringId && Object.hasOwn(placements, offering.id),
       );
   const related = records.filter((row) => row.id !== id && row.offeringId === record.offeringId);
+  const classRecord = record.id.startsWith("class-completion-") ? programClass(state, record.offeringId) : undefined;
+  if (classRecord) {
+    const instruction = instructionFor(state, record.offeringId);
+    const learnerId = persona === "family" ? "dashboard" : persona;
+    return {
+      record,
+      source: referenceOfferings(state).find((offering) => offering.id === record.offeringId),
+      sourceTitle: classRecord.planned.title,
+      pilot: false,
+      related,
+      evidence: [
+        ...classSessions(state, record.offeringId).map((session) => "Attended " + session.label),
+        ...(instruction.assessment && instruction.scores?.[learnerId] !== undefined
+          ? [
+              instruction.assessment.title +
+                ": " +
+                instruction.scores[learnerId] +
+                " of " +
+                instruction.assessment.maxPoints +
+                " points",
+            ]
+          : []),
+      ],
+      skills: [],
+      description: "Recognizes completion of " + classRecord.planned.title + ".",
+      criteria: [
+        instruction.assessment
+          ? "Attend every scheduled session and score at least " +
+            instruction.assessment.passing +
+            " of " +
+            instruction.assessment.maxPoints +
+            " points; completion confirmed by the lead instructor."
+          : "Attend every scheduled session; completion confirmed by the lead instructor.",
+      ],
+    };
+  }
   const pilot = student && record.offeringId === pilotClass.id;
   const snapshot = student
     ? pilot
@@ -51,7 +94,9 @@ export function visibleCredentialDetail(state: PilotState, persona: Persona, id:
       : record.offeringId === "demo-leadership"
         ? state.leadershipCompletion
         : offeringCompletion(state, record.offeringId).current
-    : undefined;
+    : reviewedOfferingIds.some((id) => id === record.offeringId)
+      ? offeringCompletion(state, record.offeringId, persona).current
+      : undefined;
   const award = snapshot?.awards.find((row) => record.id.endsWith("-completion-" + row.id));
   const decision = snapshot?.decisions.find((row) => row.id === award?.decisionId);
   const evidence = student

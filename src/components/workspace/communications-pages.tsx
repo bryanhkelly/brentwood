@@ -1,6 +1,6 @@
 import { Link } from "../ui/link";
 import { cn } from "../../lib/utils";
-import { useId, useRef, useEffect, type ReactNode, type ComponentProps } from "react";
+import { useId, useRef, useEffect, useLayoutEffect, type ReactNode, type ComponentProps } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -11,7 +11,6 @@ import { Typography } from "../ui/typography";
 import { ConversationThread, MessageComposer, type ConversationMessage } from "./communication-fields";
 import { EmptyState } from "./empty-state";
 import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-workspace";
-import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { BackNavigation } from "./page-navigation";
 import { QueryState } from "./query-state";
@@ -83,10 +82,18 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
   const title = "Messages";
   const queue = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const history = useRef<HTMLElement>(null);
+  const historyPositions = useRef(new Map<string, number>());
   const lastSelection = useRef(props.selected);
   const focusIntent = useRef<"list" | "detail" | null>(null);
   const detail =
     props.detail.kind === "ready" && props.detail.value.id === props.selected ? props.detail.value : undefined;
+  const detailId = detail?.id;
+  useLayoutEffect(() => {
+    const element = history.current;
+    if (!element || !detailId) return;
+    element.scrollTop = historyPositions.current.get(detailId) ?? 0;
+  }, [detailId]);
   useEffect(() => {
     if (focusIntent.current === "detail" && detail) {
       heading.current?.focus({ preventScroll: true });
@@ -99,6 +106,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
     }
   }, [props.selected, props.mobileMode, detail]);
   const ready = props.threads.kind === "ready";
+  const detailQuery = queryProps(props.detail, "Loading conversation…");
   const back = (
     <div className="shrink-0 md:hidden">
       <BackNavigation
@@ -133,10 +141,9 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
         }
       />
       <Stack gap="standard" className="mt-[var(--space-compact)] md:mt-6">
-        <QueryState {...queryProps(props.threads, "Loading conversations…")} onRetry={props.onRetryThreads}>
+        <QueryState {...queryProps(props.threads, "Loading conversations…", false, props.onRetryThreads)}>
           {props.threads.kind === "ready" && (
             <>
-              {props.threads.partial && <Notice tone="attention">{props.threads.partial}</Notice>}
               <MasterDetailWorkspace
                 title="Conversations"
                 mobileMode={props.mobileMode}
@@ -229,7 +236,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                         ))}
                       </ul>
                     ) : (
-                      <EmptyState title="No matching conversations" />
+                      <EmptyState kind="matches" title="No matching conversations" />
                     )}
                     {props.pagination}
                   </div>
@@ -239,10 +246,12 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-[var(--space-compact)]">
                       {!detail && back}
                       <QueryState
-                        {...queryProps(props.detail, "Loading conversation…")}
+                        state={
+                          props.detail.kind === "ready" && !detail
+                            ? { kind: "not-loaded", message: "Select a conversation" }
+                            : detailQuery.state
+                        }
                         onRetry={props.onRetryDetail}
-                        isEmpty={!detail}
-                        empty={<EmptyState title="Select a conversation" />}
                       >
                         {detail && (
                           <>
@@ -272,6 +281,9 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                               </Inline>
                             </div>
                             <section
+                              ref={history}
+                              data-conversation-history={detail.id}
+                              onScroll={() => historyPositions.current.set(detail.id, history.current?.scrollTop ?? 0)}
                               aria-label="Conversation content"
                               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- independently scrollable history
                               tabIndex={0}
@@ -294,9 +306,6 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                                     {!!detail.facts?.length && <RecordFacts items={detail.facts} />}
                                   </Stack>
                                 </details>
-                              )}
-                              {props.detail.kind === "ready" && props.detail.partial && (
-                                <Notice tone="attention">{props.detail.partial}</Notice>
                               )}
                               {props.detailPagination}
                               <ConversationThread

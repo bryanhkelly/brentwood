@@ -99,8 +99,12 @@ function Example({ state = "ready" }: { state?: "ready" | "empty" | "loading" | 
         rows,
         sort,
         onSort: setSort,
-        loading: state === "loading" && "Loading organizations…",
-        error: failed ? "Could not load records." : undefined,
+        state:
+          state === "loading"
+            ? { kind: "loading", message: "Loading organizations…", skeleton: "table" }
+            : failed
+              ? { kind: "error", message: "Could not load records." }
+              : { kind: "ready" },
         onRetry: () => setFailed(false),
         selectedKeys: selected,
         onSelectionChange: setSelected,

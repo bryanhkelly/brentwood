@@ -25,14 +25,13 @@ import {
   money,
   practiceCurriculumVersion,
   practiceMeetings,
-  practiceSiteName,
   registerPracticeLearner,
   savePracticeAttendance,
   simulatePayment,
   tuitionLabel,
 } from "./educator-state";
 import { classPath, educatorClassPath, educatorCoursePath, routes } from "./routes";
-import { siteProjection, type PilotState } from "./state";
+import { siteLabel, type PilotState } from "./state";
 
 type Props = { id: string; state: PilotState; update: (next: PilotState) => void; go: (path: string) => void };
 const learner = { id: "alex", label: "Alex Morgan", detail: "Community learner" };
@@ -59,10 +58,7 @@ export function EducatorRegistration({ id, state, update, go }: Props) {
           data: {
             title: practice.title,
             imageSrc: exampleClassArtwork,
-            subtitle:
-              practiceSiteName(practice.site, siteProjection(state).site) +
-              " · " +
-              state.educatorPublicProfile.displayName,
+            subtitle: siteLabel(state, practice.site) + " · " + state.educatorPublicProfile.displayName,
             status: practice.registered ? { label: "Enrolled", tone: "success" } : { label: "Open", tone: "info" },
             availability: [
               { label: "Available seats", value: String(practice.capacity - Number(practice.registered)) },
@@ -134,7 +130,7 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
       meetings.map((meeting) => [meeting.id, { value: attendance[meeting.id] ?? "", editable: true }]),
     ),
   };
-  const site = practiceSiteName(practice.site, siteProjection(state).site);
+  const site = siteLabel(state, practice.site);
   return (
     <StaffClassWorkspacePage
       state={{
@@ -281,7 +277,7 @@ export function EducatorLearnerClass({
       state={{
         kind: "ready",
         title: offering.title,
-        description: "Teacher-authored curriculum · " + practiceSiteName(offering.site, siteProjection(state).site),
+        description: "Teacher-authored curriculum · " + siteLabel(state, offering.site),
         imageSrc: exampleClassArtwork,
         instructors: [
           {

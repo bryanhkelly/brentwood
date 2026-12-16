@@ -1,3 +1,4 @@
+import { referenceStorage } from "./reference-storage";
 import { useEffect, useState, type ComponentProps } from "react";
 import {
   Button,
@@ -82,7 +83,7 @@ function initial(): DemoState {
 }
 function read(): DemoState {
   try {
-    const value = JSON.parse(localStorage.getItem(key) ?? "null") as DemoState | null;
+    const value = JSON.parse(referenceStorage.local.getItem(key) ?? "null") as DemoState | null;
     if (value && Array.isArray(value.items) && value.hidden && typeof value.hidden === "object") {
       return { ...value, acknowledged: value.acknowledged ?? {} };
     }
@@ -103,7 +104,7 @@ export function useDemoSystemAnnouncements(persona: string) {
   function save(next: DemoState) {
     setState(next);
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      referenceStorage.local.setItem(key, JSON.stringify(next));
       setStorageFailed(false);
     } catch {
       setStorageFailed(true);
@@ -213,7 +214,7 @@ export function SystemAnnouncementManager({ model }: { model: ReturnType<typeof 
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         System announcements
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} label="Manage system announcements">
+      <Modal open={open} onClose={() => setOpen(false)} title="Manage system announcements">
         <Stack>
           <Panel title="Publish a system announcement">
             <Form

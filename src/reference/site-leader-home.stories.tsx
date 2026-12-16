@@ -135,14 +135,27 @@ function SiteLeaderHome() {
           schedule:
             site.sessions > 0
               ? [
-                  { id: "next", time: "9:00 AM", title: site.next, description: site.room + " · Instructor-led" },
+                  {
+                    id: "next",
+                    date: "2026-12-07",
+                    timeLabel: "9:00 AM",
+                    title: site.next,
+                    description: site.room + " · Instructor-led",
+                  },
                   {
                     id: "second",
-                    time: "11:00 AM",
+                    date: "2026-12-07",
+                    timeLabel: "11:00 AM",
                     title: "Creative problem solving",
                     description: "Room B · Facilitated",
                   },
-                  { id: "third", time: "2:00 PM", title: "Career exploration", description: "Room A · Instructor-led" },
+                  {
+                    id: "third",
+                    date: "2026-12-07",
+                    timeLabel: "2:00 PM",
+                    title: "Career exploration",
+                    description: "Room A · Instructor-led",
+                  },
                 ]
               : [],
         }}

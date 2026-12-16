@@ -1,19 +1,16 @@
 import {
   ConversationThread,
   MessageComposer,
-  Button,
-  Inline,
   Stack,
+  SupplementalPanel,
   Surface,
-  Typography,
   Notice,
+  Link,
   type ConversationMessage,
 } from "@becomuna/brentwood";
-import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
 import { instructorFor, sendPilotMessage, type PilotState } from "./state";
-import { markThreadRead } from "./message-state";
-import { personRecordPath } from "./routes";
+import { markWelcomeRead } from "./message-state";
+import { messageThreadPath, personRecordPath } from "./routes";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 
 /** Both the full inbox and the contextual dock project this same private thread. */
@@ -55,36 +52,19 @@ export function InstructorMessagePanel({
   onClose: () => void;
   storageFailed: boolean;
 }) {
-  const closeButton = useRef<HTMLButtonElement>(null);
   const key = "dashboard:message-reply:welcome";
   const body = state.workDrafts[key]?.body ?? "";
   const messages = pilotWelcomeMessages(state, "learner");
-  useEffect(() => {
-    closeButton.current?.focus({ preventScroll: true });
-  }, []);
   return (
-    <section aria-label="Instructor messages">
+    <SupplementalPanel
+      title={`Message ${instructorFor(state).name}`}
+      description="Private conversation"
+      actions={<Link href={"#" + messageThreadPath("welcome")}>Open full conversation</Link>}
+      onClose={onClose}
+      closeLabel="Close instructor messages"
+    >
       <Surface padding="standard">
         <Stack gap="standard">
-          <Inline justify="between" align="start">
-            <Stack gap="none">
-              <Typography as="h2" variant="subheading">
-                Message {instructorFor(state).name}
-              </Typography>
-              <Typography variant="caption" tone="muted">
-                Private conversation
-              </Typography>
-            </Stack>
-            <Button
-              ref={closeButton}
-              variant="ghost"
-              size="icon"
-              aria-label="Close instructor messages"
-              onClick={onClose}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          </Inline>
           <ConversationThread messages={messages} presentation="reading" />
           {storageFailed && (
             <Notice tone="attention">Your message cannot be saved. Retry storage before sending.</Notice>
@@ -103,13 +83,13 @@ export function InstructorMessagePanel({
               const next = sendPilotMessage(state, "learner", body);
               update({
                 ...next,
-                messageWorkspace: markThreadRead(next.messageWorkspace, "learner", "welcome", next.replies.length + 1),
+                messageWorkspace: markWelcomeRead(next.messageWorkspace, "learner", next.replies.length + 1),
                 workDrafts: clearWorkDraft(next.workDrafts, key),
               });
             }}
           />
         </Stack>
       </Surface>
-    </section>
+    </SupplementalPanel>
   );
 }

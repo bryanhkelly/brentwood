@@ -1,9 +1,16 @@
 import { useState } from "react";
 import { Button, CurriculumLibraryPage, Notice, PageFrame, PageHeader } from "@becomuna/brentwood";
 import { Editor } from "../../src/reference/fixtures/editor-studio-example";
-import { createAuthoredCourse, type CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state";
-import { curriculumPath, educatorCoursePath, routes } from "./routes";
-import type { PilotState } from "./state";
+import {
+  createAuthoredCourse,
+  type CurriculumEditorAction,
+  type CurriculumSnapshot,
+} from "../../src/reference/fixtures/curriculum-state";
+import { curriculumOperations as operations } from "./curriculum-operations";
+import { executeCommand } from "./interaction-contract";
+import { curriculumLibraryPath, curriculumPath, educatorCoursePath, routes } from "./routes";
+import { courseOrganization, organizationCourses, type PilotState } from "./state";
+import { findOrganization } from "./institution-state";
 
 export const primaryEducatorCourse = "ai-business-curriculum";
 
@@ -26,6 +33,8 @@ export function CurriculumExperience({
   go,
   id,
   educator = false,
+  organizationId = "community",
+  manages,
   paneSize,
   onPaneSizeChange,
 }: {
@@ -34,25 +43,29 @@ export function CurriculumExperience({
   go: (path: string) => void;
   id?: string;
   educator?: boolean;
+  /** The organization whose institutional library is open; a course record uses its own organization. */
+  organizationId?: string;
+  /** Whether the acting identity administers an organization's curriculum (institutional libraries only). */
+  manages?: (organizationId: string) => boolean;
   paneSize?: "compact" | "standard" | "wide";
   onPaneSizeChange?: (size: "compact" | "standard" | "wide") => void;
 }) {
   const [query, setQuery] = useState("");
-  const libraryPath = educator ? routes.educatorCurriculum.path : routes.curriculum.path;
+  // A course record belongs to its own organization; a library to the organization of its route.
+  const owner = educator ? undefined : ((id ? courseOrganization(state.authoredCourses, id) : organizationId) ?? "");
+  const libraryPath = educator ? routes.educatorCurriculum.path : curriculumLibraryPath(owner ?? "community");
   const detailPath = educator ? educatorCoursePath : curriculumPath;
   const owned = educator ? state.educatorAuthoredCourses : state.authoredCourses;
-  const courses = educator
-    ? educatorCourses(state)
-    : [
-        {
-          id: "digital",
-          code: "DIGITAL",
-          title: "AI & Digital Skills",
-          subject: "Digital literacy",
-          curriculum: state.curriculum,
-        },
-        ...owned,
-      ];
+  const courses = educator ? educatorCourses(state) : organizationCourses(state, owner ?? "");
+  if (!educator && (!findOrganization(state.institutions, owner ?? "") || !manages?.(owner ?? "")))
+    return (
+      <PageFrame>
+        <PageHeader title="Curriculum unavailable" />
+        <Notice tone="attention">
+          This curriculum belongs to an organization your active role grants do not administer.
+        </Notice>
+      </PageFrame>
+    );
   function save(curriculum: CurriculumSnapshot) {
     if (educator && id === primaryEducatorCourse) update({ ...state, educatorCurriculum: curriculum });
     else if (!educator && id === "digital") update({ ...state, curriculum });
@@ -81,7 +94,18 @@ export function CurriculumExperience({
         paneSize={paneSize}
         onPaneSizeChange={onPaneSizeChange}
         onBack={() => go(libraryPath)}
-        onSnapshotChange={save}
+        onCommand={(action: CurriculumEditorAction) => {
+          const result =
+            action.kind === "save"
+              ? executeCommand(operations.saveDraft, course.curriculum, { items: action.items }, undefined)
+              : action.kind === "review"
+                ? executeCommand(operations.review, course.curriculum, { decision: action.decision }, undefined)
+                : action.kind === "publish"
+                  ? executeCommand(operations.publish, course.curriculum, undefined, undefined)
+                  : executeCommand(operations.withdraw, course.curriculum, { reason: action.reason }, undefined);
+          if (result.status === "rejected") return result.error.message;
+          if (result.status === "applied") save(result.state);
+        }}
       />
     );
   }
@@ -100,13 +124,15 @@ export function CurriculumExperience({
           published: item.curriculum.published,
           items: item.curriculum.draft.length,
         }))}
-      existingCodes={courses.map((item) => item.code)}
+      existingCodes={[
+        ...(educator ? courses : [...organizationCourses(state, "community"), ...owned]).map((item) => item.code),
+      ]}
       query={query}
       onQueryChange={setQuery}
       onOpen={(id) => go(detailPath(id))}
       onCreate={(details) => {
         if (courses.some((item) => item.code.toLowerCase() === details.code.trim().toLowerCase())) return;
-        const course = createAuthoredCourse(owned, details);
+        const course = createAuthoredCourse(owned, educator ? details : { ...details, organizationId: owner });
         if (!course) return;
         update(
           educator

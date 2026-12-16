@@ -148,6 +148,14 @@ export function LearningWorkspace({ recorded = false }: { recorded?: boolean }) 
               presentation="learning"
               onActivate={() => setMedia(exampleRecording)}
               onError={() => setMedia({ kind: "error", message: "Recording could not be played." })}
+              chapters={[
+                { id: "source", title: "Inspect the source", startTime: 0 },
+                { id: "evidence", title: "Compare the evidence", startTime: 1 },
+              ]}
+              transcript={[
+                { id: "source", text: "Identify the publisher, evidence and publication date.", startTime: 0 },
+                { id: "evidence", text: "Compare independent sources before drawing a conclusion.", startTime: 1 },
+              ]}
             />
           )}
           <div ref={content} className="min-w-0">

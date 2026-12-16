@@ -1,10 +1,10 @@
 # Calendar and scheduling execution brief
 
-Priority: P1. Intended coordination role: Existing calendar PR 44 owner; confirm actual ownership before starting. Main is the integration target. Read the registered specification and current repository evidence, including existing implementations, relevant PRs, CI, catalog, CAN OS parity and Becomuna integration requirements.
+Priority: P1. Intended coordination role: Calendar architecture; confirm actual ownership before starting. Main is the integration target. Read the registered specification and current repository evidence, including existing implementations, relevant PRs, CI, catalog, CAN OS parity and Becomuna integration requirements.
 
 ## Scope and required outcome
 
-Reconcile PR 44, date navigation, Today, date title, views, create action, event presentation, details, filters, mobile and time zones. Preserve scheduling semantics; separate copy audit from calendar changes.
+Former PR 44 is integrated on main at `f7812a2b`; consolidate date navigation, Today, date title, views, create action, event presentation, details, filters, mobile and time zones. Preserve scheduling semantics; separate copy audit from calendar changes.
 
 ## Delivery gates
 

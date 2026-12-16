@@ -17,12 +17,15 @@ import {
 import { LearningOfferingCard } from "./community-cards";
 import { LearningActions } from "./learning-discovery";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
-import { classPath, routes } from "./routes";
-import { ecosystemOfferings, demoRegistrationPath, toggleSavedLearning, type DemoOffering } from "./ecosystem-state";
+import { classPath, personRecordPath, routes } from "./routes";
+import { classRoster } from "./class-instruction-state";
+import { demoRegistrationPath, toggleSavedLearning, type DemoOffering } from "./ecosystem-state";
+import { referenceOfferings } from "./reference-offerings";
 import {
   leadershipEvidence,
   leadershipRequirements,
   offeringCompletion,
+  offeringCompletionKey,
   updateCompletion,
   type PilotState,
 } from "./state";
@@ -41,15 +44,21 @@ type Props = {
   kind: "catalog" | "completion" | "activity" | "discovery";
   leadership?: boolean;
   offeringId?: string;
+  /** Reviewed offering completion for this learner; Alex Morgan when absent. */
+  learnerId?: string;
 };
 
-export function LearningOperations({ state, update, go, kind, leadership = false, offeringId }: Props) {
+export function LearningOperations({ state, update, go, kind, leadership = false, offeringId, learnerId }: Props) {
   const [versionId, selectVersion] = useState("completion-1");
   const [prior, selectPrior] = useState<number | undefined>();
   const [actor, setActor] = useState("reference-issuer");
   const [query, setQuery] = useState("");
   if (kind === "completion") {
-    const scoped = offeringId ? offeringCompletion(state, offeringId) : undefined;
+    const scoped = offeringId ? offeringCompletion(state, offeringId, learnerId) : undefined;
+    const learnerName = learnerId
+      ? (classRoster(state, offeringId ?? "").find((row) => row.id === learnerId)?.name ?? "Learner")
+      : "Alex Morgan";
+    const placements = learnerId ? (state.personalLearning[learnerId] ?? {}) : state.ecosystem;
     if (scoped && !scoped.offering)
       return <NotFoundPage message="Completion offering unavailable." onReturn={() => go(routes.learning.path)} />;
     const required =
@@ -59,7 +68,13 @@ export function LearningOperations({ state, update, go, kind, leadership = false
     const save = (next: typeof current) =>
       update(
         offeringId
-          ? { ...state, offeringCompletions: { ...state.offeringCompletions, [offeringId]: next } }
+          ? {
+              ...state,
+              offeringCompletions: {
+                ...state.offeringCompletions,
+                [offeringCompletionKey(offeringId, learnerId)]: next,
+              },
+            }
           : leadership
             ? { ...state, leadershipCompletion: next }
             : updateCompletion(state, next),
@@ -69,11 +84,11 @@ export function LearningOperations({ state, update, go, kind, leadership = false
       actor === "reference-issuer" ? issueCompletion(current, required, completed, versionId, prior) : current;
     return (
       <CompletionPage
-        learner="Alex Morgan"
+        learner={learnerName}
         offering={scoped?.offering?.title ?? (leadership ? "National Leadership Initiative" : "AI & Digital Skills")}
         registration={
           offeringId
-            ? Object.hasOwn(state.ecosystem, offeringId)
+            ? Object.hasOwn(placements, offeringId)
               ? "Confirmed registration"
               : "Not enrolled"
             : leadership
@@ -117,7 +132,9 @@ export function LearningOperations({ state, update, go, kind, leadership = false
         onRequestCorrection={(reason) => save(requestCompletionCorrection(current, reason))}
         onApproveCorrection={() => save(approveCompletionCorrection(current))}
         onApplyCorrection={() => save(applyCompletionCorrection(current, completed))}
-        onOpenWallet={() => go(routes.credentials.path + "?workspace=dashboard")}
+        onOpenWallet={() =>
+          go(learnerId ? personRecordPath(learnerId) : routes.credentials.path + "?workspace=dashboard")
+        }
       />
     );
   }
@@ -146,7 +163,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
     admission: "direct",
     lessons: pilotLessons.map((lesson) => lesson.title),
   };
-  const offerings = [pilot, ...ecosystemOfferings(state.networkDistribution, state.curriculum.versions)];
+  const offerings = [pilot, ...referenceOfferings(state)];
   const visible = offerings.filter((offering) =>
     [offering.title, offering.description, offering.organization, offering.site, offering.delivery]
       .join(" ")
@@ -170,7 +187,9 @@ export function LearningOperations({ state, update, go, kind, leadership = false
           {visible.map((offering) => {
             const isPilot = offering.id === pilot.id;
             const registered = !isPilot && Object.hasOwn(state.ecosystem, offering.id);
-            const registrationOpen = isPilot ? state.launch.enrollment : offering.admission === "direct" && !registered;
+            const registrationOpen = isPilot
+              ? state.launch.enrollment
+              : offering.admission === "direct" && offering.registrationOpen !== false && !registered;
             const label = registered
               ? "Enrolled"
               : isPilot
@@ -200,11 +219,12 @@ export function LearningOperations({ state, update, go, kind, leadership = false
                 headerActions={
                   <LearningActions
                     id={offering.id}
+                    offering={offering}
                     saved={saved.includes(offering.id)}
                     onToggle={(id) =>
                       update({
                         ...state,
-                        savedLearning: toggleSavedLearning(state.savedLearning ?? {}, "dashboard", id),
+                        savedLearning: toggleSavedLearning(state.savedLearning ?? {}, "dashboard", id, offerings),
                       })
                     }
                     iconOnly
