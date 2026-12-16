@@ -320,6 +320,38 @@
       "replacement": "Use Modal title, description and footer; use Drawer for modal side-panel work or SupplementalPanel for nonmodal context.",
       "source": "OVERLAYS local candidate, 2026-12-11",
       "downstreamMigration": "Current becomuna apps/web GitHub code search found no Modal consumers. The approved production package pin is unchanged; integrated migration remains an owner acceptance gate."
+    },
+    {
+      "export": "PageNavigation",
+      "finding": "missing",
+      "change": "Removed the deprecated alias after in-repo callers moved to the canonical pager.",
+      "replacement": "PreviousNextNavigation.",
+      "source": "NAVIGATION",
+      "downstreamMigration": "Import PreviousNextNavigation. The approved production package pin is unchanged."
+    },
+    {
+      "export": "PageNavigation",
+      "finding": "incompatible",
+      "change": "The declaration is unresolved because the PageNavigation alias was removed; the compatibility checker reports this alongside the missing export.",
+      "replacement": "PreviousNextNavigation.",
+      "source": "NAVIGATION",
+      "downstreamMigration": "Same intentional removal as the catalog missing finding. Import PreviousNextNavigation."
+    },
+    {
+      "export": "WorkspaceLinkNavigation",
+      "finding": "missing",
+      "change": "Removed the deprecated alias after in-repo callers moved to the canonical related-destination navigation.",
+      "replacement": "RelatedNavigation.",
+      "source": "NAVIGATION",
+      "downstreamMigration": "Import RelatedNavigation. The approved production package pin is unchanged."
+    },
+    {
+      "export": "WorkspaceLinkNavigation",
+      "finding": "incompatible",
+      "change": "The declaration is unresolved because the WorkspaceLinkNavigation alias was removed; the compatibility checker reports this alongside the missing export.",
+      "replacement": "RelatedNavigation.",
+      "source": "NAVIGATION",
+      "downstreamMigration": "Same intentional removal as the catalog missing finding. Import RelatedNavigation."
     }
   ]
 }

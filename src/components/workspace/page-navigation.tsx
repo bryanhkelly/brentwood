@@ -49,7 +49,6 @@ export function PreviousNextNavigation({
   );
 }
 
-
 /** Contextual back navigation belongs at the leading edge, not in the record command group. */
 export function BackNavigation({
   onBack,
