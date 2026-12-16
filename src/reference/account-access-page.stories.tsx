@@ -243,7 +243,7 @@ export const RegistrationAndVerification: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Sign out" }));
     await expect(canvas.getByRole("heading", { name: "Sign in", level: 1 })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Email address" })).toHaveValue("");
-    await userEvent.click(canvas.getByRole("button", { name: "Accept invitation", exact: true }));
+    await userEvent.click(canvas.getByRole("button", { name: /^Accept invitation$/ }));
     await expect(canvas.getByRole("button", { name: "Accept access invitation" })).toBeDisabled();
     await userEvent.type(canvas.getByLabelText("Email address"), "invited@example.test");
     await userEvent.type(canvas.getByLabelText(/Invitation code/), "fictional-invitation");
