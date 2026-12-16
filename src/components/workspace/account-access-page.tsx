@@ -11,7 +11,14 @@ import { Notice } from "./notice";
 export type AccountAccessPageProps = {
   title?: string;
   subtitle?: string;
-  method: "access-link" | "access-code" | "password" | "registration" | "verification";
+  method: "access-link" | "access-code" | "password" | "registration" | "verification" | "invitation";
+  /** Optional root identifier for the host application skip/focus destination. */
+  frameId?: string;
+  invitation?: {
+    code: string;
+    onCodeChange: (code: string) => void;
+    error?: string;
+  };
   registration?: {
     firstName: string;
     lastName: string;
@@ -40,6 +47,8 @@ export function AccountAccessPage({
   title = "Sign in",
   subtitle,
   method,
+  frameId,
+  invitation,
   registration,
   verificationAvailable = false,
   email,
@@ -58,30 +67,41 @@ export function AccountAccessPage({
   const id = useId();
   const summaryRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const hasCredential = method === "access-code" || method === "password";
+  const acceptingInvitation = method === "invitation";
+  const hasCredential = method === "access-code" || method === "password" || acceptingInvitation;
   const registering = method === "registration";
   const verifying = method === "verification";
-  const blocked = pending || (registering && !registration?.adultConfirmed) || (verifying && !verificationAvailable);
+  const blocked =
+    pending ||
+    (registering && !registration?.adultConfirmed) ||
+    (verifying && !verificationAvailable) ||
+    (acceptingInvitation && !invitation?.code.trim());
   const action = verifying
     ? "Sign in securely"
     : registering
       ? "Continue"
-      : hasCredential
-        ? "Sign in"
-        : "Email me an access link";
-  const credentialLabel = method === "access-code" ? "Access code" : "Password";
+      : acceptingInvitation
+        ? "Accept access invitation"
+        : hasCredential
+          ? "Sign in"
+          : "Email me an access link";
+  const credentialLabel = method === "password" ? "Password" : "Access code";
   const errors = [
     ...(!verifying && emailError ? [{ id: id + "-email", label: "Email address", message: emailError }] : []),
+    ...(acceptingInvitation && invitation?.error
+      ? [{ id: id + "-invitation", label: "Invitation code", message: invitation.error }]
+      : []),
     ...(hasCredential && credentialError
       ? [{ id: id + "-credential", label: credentialLabel, message: credentialError }]
       : []),
   ];
   useEffect(() => {
-    if ((!verifying && emailError) || (hasCredential && credentialError)) summaryRef.current?.focus();
-  }, [emailError, credentialError, hasCredential, verifying]);
+    if ((!verifying && emailError) || (hasCredential && credentialError) || (acceptingInvitation && invitation?.error))
+      summaryRef.current?.focus();
+  }, [emailError, credentialError, invitation?.error, hasCredential, verifying, acceptingInvitation]);
 
   return (
-    <PageFrame width="reading" aria-labelledby={id + "-title"}>
+    <PageFrame id={frameId} width="reading" aria-labelledby={id + "-title"}>
       <PageHeader titleId={id + "-title"} title={title} subtitle={subtitle} />
       <Surface tone="panel" padding="relaxed" role="region" aria-label="Account access">
         <Stack gap="relaxed">
@@ -152,21 +172,40 @@ export function AccountAccessPage({
                   <Notice>Creating a personal account does not enroll you in a school or program.</Notice>
                 </>
               )}
+              {acceptingInvitation && invitation && (
+                <Field label="Invitation code" error={invitation.error} required>
+                  <Input
+                    id={id + "-invitation"}
+                    name="invitation-code"
+                    autoComplete="one-time-code"
+                    spellCheck={false}
+                    disabled={pending}
+                    value={invitation.code}
+                    onChange={(event) => invitation.onCodeChange(event.target.value)}
+                  />
+                </Field>
+              )}
               {hasCredential && (
                 <>
                   <Field label={credentialLabel} error={credentialError}>
                     <Input
                       id={id + "-credential"}
                       type={visible ? "text" : "password"}
-                      name={method === "access-code" ? "code" : "password"}
-                      autoComplete="current-password"
+                      name={method === "password" ? "password" : "code"}
+                      autoComplete={acceptingInvitation ? "new-password" : "current-password"}
                       spellCheck={false}
                       disabled={pending}
                       value={credential}
                       onChange={(event) => onCredentialChange?.(event.target.value)}
                     />
                   </Field>
-                  <Button type="button" variant="ghost" aria-pressed={visible} onClick={() => setVisible(!visible)}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={pending}
+                    aria-pressed={visible}
+                    onClick={() => setVisible(!visible)}
+                  >
                     {visible ? "Hide" : "Show"} {credentialLabel.toLowerCase()}
                   </Button>
                 </>
@@ -175,7 +214,7 @@ export function AccountAccessPage({
                 type="submit"
                 disabled={blocked}
                 loading={pending}
-                loadingLabel={pendingLabel ?? (hasCredential ? "Signing in" : "Working…")}
+                loadingLabel={pendingLabel ?? (acceptingInvitation ? "Accepting invitation" : hasCredential ? "Signing in" : "Working…")}
               >
                 {submitLabel ?? action}
               </Button>
