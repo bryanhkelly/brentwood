@@ -22,6 +22,8 @@ export type LinkProps = React.ComponentProps<"a"> & {
   /** Render the child element (for example a router link) with link styling. */
   asChild?: boolean;
   guidanceId?: string;
+  /** Stable, non-sensitive semantic action identifier for host instrumentation. */
+  actionId?: string;
 };
 
 /** Preserve caller-provided relationship tokens without allowing an external link to retain an opener. */
@@ -48,6 +50,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
       externalHint = "(opens in a new tab)",
       asChild = false,
       guidanceId,
+      actionId,
       className,
       children,
       target,
@@ -95,6 +98,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
         target={external ? "_blank" : target}
         rel={external ? externalRel(rel) : rel}
         {...props}
+        data-activity-action={actionId}
         aria-label={
           external && !asChild && props["aria-label"] ? props["aria-label"] + " " + externalHint : props["aria-label"]
         }

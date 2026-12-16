@@ -59,6 +59,8 @@ export interface ButtonProps extends React.ComponentProps<"button">, VariantProp
   asChild?: boolean;
   /** Stable semantic identifier for optional guidance; never used as authorization. */
   guidanceId?: string;
+  /** Stable, non-sensitive semantic action identifier for host instrumentation. */
+  actionId?: string;
   /** Native button pending state. Disables repeat submissions and announces busy. */
   loading?: boolean;
   loadingLabel?: string;
@@ -78,6 +80,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       disabled,
       children,
       guidanceId,
+      actionId,
       ...props
     },
     ref,
@@ -170,6 +173,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           ref={ref}
           data-guidance-id={guidanceId}
           {...props}
+          data-activity-action={actionId}
           data-type={textRole}
           data-weight="strong"
           data-tone={undefined}
@@ -204,6 +208,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type ?? "button"}
         disabled={disabled || loading}
         {...props}
+        data-activity-action={actionId}
         data-type={textRole}
         data-weight="strong"
         data-tone={undefined}
