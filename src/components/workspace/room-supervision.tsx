@@ -5,6 +5,7 @@ import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
+import { useFormValidation } from "./form";
 import { useBrentwood } from "../ui/provider";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
@@ -295,6 +296,12 @@ export function RoomHandoffPanel({
   const busy = command.kind === "pending";
   const recipient = candidates.find((candidate) => candidate.id === recipientId && !candidate.disabled);
   const historyId = useId();
+  const reasonId = useId();
+  const takeoverCheck = useFormValidation(
+    takeover && !takeover.reason.trim()
+      ? [{ id: reasonId, label: s.takeoverReason, message: s.takeoverReason + " " + strings.forms.required }]
+      : [],
+  );
   return (
     <Panel title={s.handoff} description={s.handoffDescription}>
       <Stack>
@@ -342,12 +349,13 @@ export function RoomHandoffPanel({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (!busy && takeover.reason.trim()) takeover.onTakeOver();
+              if (!busy && takeoverCheck.check()) takeover.onTakeOver();
             }}
           >
             <Stack>
-              <Field label={s.takeoverReason} required>
+              <Field label={s.takeoverReason} required error={takeoverCheck.error(reasonId)}>
                 <Textarea
+                  id={reasonId}
                   required
                   maxLength={1000}
                   value={takeover.reason}
@@ -358,7 +366,6 @@ export function RoomHandoffPanel({
               <Button
                 type="submit"
                 className="self-start"
-                disabled={!takeover.reason.trim()}
                 loading={busy}
                 loadingLabel={strings.classroom.requestPending}
               >
