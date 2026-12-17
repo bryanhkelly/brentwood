@@ -16,6 +16,33 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  // Account sessions
+  AccountSessionList: {
+    use: "Where a person's account is signed in, with confirmed sign-out of one other session or all other sessions.",
+    avoid: "Signing out the current session; listing devices registered to a site; activity or audit history.",
+    instead: [
+      ["RecordList", "the rows are not the host's account session inventory"],
+      ["Button", "the page only needs the host's own sign-out command"],
+    ],
+  },
+  SessionEndedNotice: {
+    use: "Explaining on the sign-in page why the host ended the person's session: ended, expired, signed out elsewhere or idle.",
+    avoid: "Errors from a failed command while the person is still signed in.",
+    instead: [["Notice", "the message is not about the session ending"]],
+  },
+  IdleTimeoutDialog: {
+    use: "Warning before a host-enforced idle limit signs the person out, with a choice to stay signed in.",
+    avoid: "Session expiry that activity cannot extend; confirming a destructive command.",
+    instead: [["SessionEndedNotice", "the session has already ended"]],
+  },
+  ReauthenticationDialog: {
+    use: "Asking the person to sign in again before a sensitive change, around host-supplied credential fields.",
+    avoid: "The first sign-in; confirming a command that needs no proof of identity.",
+    instead: [
+      ["ActionDialog", "the command needs confirmation but not sign-in"],
+      ["AccountAccessPage", "the person is not signed in"],
+    ],
+  },
   MediaImage: {
     use: "Authorized raster artwork, photographs, logos and renditions that need consistent geometry and failure handling.",
     avoid: "A person's identity beside a visible name; a large preview with a caption and retry state; vector artwork.",

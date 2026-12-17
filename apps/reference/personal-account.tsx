@@ -1,6 +1,8 @@
 import { referenceStorage } from "./reference-storage";
 import { useEffect, useRef, useState } from "react";
 import {
+  AccountSessionList,
+  type AccountSession,
   AccountAppearancePreview,
   ActionDialog,
   Avatar,
@@ -51,6 +53,40 @@ import { demoPortrait } from "../../src/reference/fixtures/example-record-images
 import { LearningPreferenceFields } from "./learning-preference-fields";
 import { learningPreferenceDraft, type ParticipantProfile } from "./participant-intelligence";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export";
+
+// Fictional sessions in the account session inventory shape; revocation is browser-local.
+const referenceSessions: AccountSession[] = [
+  {
+    id: "browser",
+    authenticationMethod: "email_otp",
+    authenticatedAt: "2026-12-17T08:30:00Z",
+    lastRecordedActivityAt: "2026-12-17T09:40:00Z",
+    expiresAt: "2026-12-17T16:30:00Z",
+    current: true,
+    managedDevice: false,
+    sharedDevice: false,
+  },
+  {
+    id: "mobile",
+    authenticationMethod: "password",
+    authenticatedAt: "2026-12-16T15:04:00Z",
+    lastRecordedActivityAt: "2026-12-17T07:12:00Z",
+    expiresAt: "2026-12-17T23:04:00Z",
+    current: false,
+    managedDevice: false,
+    sharedDevice: false,
+  },
+  {
+    id: "library",
+    authenticationMethod: "oidc",
+    authenticatedAt: "2026-12-17T07:55:00Z",
+    lastRecordedActivityAt: "2026-12-17T08:20:00Z",
+    expiresAt: "2026-12-17T15:55:00Z",
+    current: false,
+    managedDevice: true,
+    sharedDevice: true,
+  },
+];
 
 export type AccountValues = Record<string, string>;
 
@@ -1013,53 +1049,32 @@ export function AccountExperience({
               {destination("Explore account recovery", routes.accountAccess.path)}
             </SettingsList>
           </Panel>
-          <Panel title="Devices and sessions">
-            <SettingsList>
-              <Inline justify="between">
-                <Stack gap="compact">
-                  <Typography as="h3" variant="subheading">
-                    This browser
-                  </Typography>
-                  <StatusBadge tone="info">Current session</StatusBadge>
-                </Stack>
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setConfirmation({
-                      title: "End current session?",
-                      description: "You will return to sign-in.",
-                      action: onSignOut,
-                    })
-                  }
-                >
-                  End current session
-                </Button>
-              </Inline>
-              <Inline justify="between">
-                <Stack gap="compact">
-                  <Typography as="h3" variant="subheading">
-                    Example mobile device
-                  </Typography>
-                  <StatusBadge tone="neutral">
-                    {values["session:mobile"] === "revoked" ? "Signed out" : "Active session"}
-                  </StatusBadge>
-                </Stack>
-                <Button
-                  variant="outline"
-                  disabled={values["session:mobile"] === "revoked"}
-                  onClick={() =>
-                    setConfirmation({
-                      title: "Sign out mobile device?",
-                      description: "This revokes the example session only.",
-                      action: () => updateExample("session:mobile", "revoked"),
-                    })
-                  }
-                >
-                  Sign out device
-                </Button>
-              </Inline>
-            </SettingsList>
-          </Panel>
+          <Stack>
+            <AccountSessionList
+              sessions={referenceSessions.filter((session) => values["session:" + session.id] !== "revoked")}
+              headingLevel="h3"
+              onRevoke={(id) => updateExample("session:" + id, "revoked")}
+              onRevokeOthers={() => {
+                for (const session of referenceSessions) {
+                  if (!session.current) updateExample("session:" + session.id, "revoked");
+                }
+              }}
+            />
+            <Inline>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setConfirmation({
+                    title: "End current session?",
+                    description: "You will return to sign-in.",
+                    action: onSignOut,
+                  })
+                }
+              >
+                End current session
+              </Button>
+            </Inline>
+          </Stack>
         </>
       ) : section === "organizations" ? (
         <Stack gap="relaxed">
