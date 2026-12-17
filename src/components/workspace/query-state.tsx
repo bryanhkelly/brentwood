@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
-import { useBrentwood } from "../ui/provider";
+import { useCoreBrentwood } from "../ui/core-context";
 import { Spinner } from "../ui/progress";
 import { Skeleton, type SkeletonKind } from "../ui/skeleton";
 import { Typography } from "../ui/typography";
@@ -66,7 +66,7 @@ function QueryState({
       : loading
         ? { kind: "loading", message: loading }
         : { kind: "ready", ...(isEmpty === undefined ? {} : { isEmpty }) });
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const labels = strings.status.query;
   const retryLabel = retryLabelProp ?? strings.common.retry;
   const retryingLabel = retryingLabelProp ?? labels.retrying;

@@ -2,7 +2,7 @@ import { useId, useRef, type FormEvent, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { ActionFooter } from "./action-footer";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export function ActionDialog({
   open,

@@ -6,7 +6,7 @@ import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { Notice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 /** Controlled view state only. Callers supply confirmed outcomes from their command. */
 export type SaveState =

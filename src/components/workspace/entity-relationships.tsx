@@ -5,7 +5,7 @@ import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EntityPicker, type EntityPickerOption } from "./entity-picker";
 import { Avatar } from "./workspace-panel";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
 

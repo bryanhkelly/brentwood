@@ -4,7 +4,7 @@ import { statusAppearance, standardIconClass, type StatusTone } from "../ui/stat
 import { Button } from "../ui/button";
 import { focusRingClasses } from "../ui/control-styles";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "../ui/provider";
+import { useCoreBrentwood } from "../ui/core-context";
 
 export const Notice = React.forwardRef<
   HTMLDivElement,
@@ -18,7 +18,7 @@ export const Notice = React.forwardRef<
     dismissLabel?: string;
   }
 >(({ children, tone = "info", className, onDismiss, dismissLabel: dismissLabelProp, announcement }, ref) => {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const dismissLabel = dismissLabelProp ?? strings.common.dismissNotice;
   const { icon: Icon, surface, ink } = statusAppearance[tone];
   const live = announcement ?? (tone === "danger" ? "assertive" : "polite");

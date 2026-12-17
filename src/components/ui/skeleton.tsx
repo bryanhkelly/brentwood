@@ -1,10 +1,10 @@
-import { useBrentwood } from "./provider";
+import { useCoreBrentwood } from "./core-context";
 
 export type SkeletonKind = "text" | "record" | "list" | "card" | "table" | "media";
 
 /** Non-interactive placeholder approximating the authorized content structure. */
 export function Skeleton({ label: labelProp, kind = "text" }: { label?: string; kind?: SkeletonKind }) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   return (
     <div
       role="status"

@@ -4,7 +4,7 @@ import { Input } from "./input";
 import { Button } from "./button";
 import { Stack, Inline, Grid, Surface } from "./layout";
 import { Typography } from "./typography";
-import { useBrentwood } from "./provider";
+import { useBrentwood } from "./full-context";
 
 type TextFieldProps = {
   label: string;

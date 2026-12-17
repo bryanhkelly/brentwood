@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { Button } from "../ui/button";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RailLayout } from "../workspace/rail-layout";
 
 export interface GuidedSetupStep {

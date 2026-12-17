@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Inline } from "../ui/layout";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type RecordIdentityKind =
   "person" | "organization" | "site" | "program" | "class" | "deployment" | "event" | "study-group" | "course";

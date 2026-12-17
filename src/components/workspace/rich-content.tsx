@@ -7,7 +7,7 @@ import { Textarea } from "../ui/textarea";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { QueryState } from "./query-state";
 import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import { kinds, safeLink, type FormattedContentBlock, type RichContentEditorProps } from "./rich-content-model";

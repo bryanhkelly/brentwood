@@ -2,7 +2,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Inline } from "../ui/layout";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { Select } from "../ui/select";
 import { Toolbar } from "../ui/toolbar";
 import { cn } from "../../lib/utils";

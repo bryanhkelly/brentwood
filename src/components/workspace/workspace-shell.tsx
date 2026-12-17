@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { PageFrame, PageHeader, type PageWidth } from "./page-frame";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RailLayout } from "./rail-layout";
 import { Stack } from "../ui/layout";
 

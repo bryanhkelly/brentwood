@@ -12,7 +12,7 @@ import { Typography } from "../ui/typography";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
 import { QRCodePanel, type QRCodeState } from "./link-sharing";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type ClassroomConnectionState =
   | { kind: "checking" | "not-connected" }

@@ -9,7 +9,7 @@ import { DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordCommand } from "./record-command";
 
 export type SavedCollectionView = { id: string; label: string; description?: string; editable?: boolean };

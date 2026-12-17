@@ -4,7 +4,7 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 /** Native selection only. Validation, transport and persistence remain caller-owned. */
 export function FileSelectionField({

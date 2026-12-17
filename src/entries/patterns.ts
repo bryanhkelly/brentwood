@@ -1,5 +1,7 @@
 /** Patterns: reusable compositions, shells, records, directories, forms, workflow and page compositions. Imports core and patterns.
  * `scripts/check-component-boundaries.mjs` enforces that every statement here exports a module of this layer. */
+// The complete interface-text dictionary is pattern copy; core components read core strings only.
+export { useBrentwood, defaultStrings } from "../components/ui/full-context";
 export { FormErrorSummary, type FormErrorItem } from "../components/ui/form-error-summary";
 export { UnsavedChangesNotice, UnsavedChangesDialog } from "../components/ui/unsaved-changes";
 export * from "../components/workspace/page-frame";

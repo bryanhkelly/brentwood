@@ -8,7 +8,7 @@ import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { CalendarEventPreview, type ScheduleColor, type ScheduleDay, type ScheduleEntry } from "./schedule-week";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 // Calendar source colors are independent of action and status semantics.
 const calendarAppearance: Record<ScheduleColor, string> = {

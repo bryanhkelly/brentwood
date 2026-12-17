@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type DirectoryBulkAction = {
   id: string;

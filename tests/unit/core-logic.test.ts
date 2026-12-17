@@ -4,7 +4,7 @@ import { progressPercent } from "../../src/components/ui/progress";
 import { filterOptions } from "../../src/components/ui/combobox";
 import { typeaheadMatch } from "../../src/components/ui/menu";
 import { formatTimestamp } from "../../src/components/workflow/recorded-time";
-import { defaultStrings, mergeStrings } from "../../src/components/ui/provider";
+import { defaultStrings, mergeStrings } from "../../src/components/ui/full-context";
 import { isChunkLoadError } from "../../src/components/workspace/deferred-feature-boundary";
 import { mergeCoreStrings } from "../../src/components/ui/core-context";
 
@@ -135,7 +135,14 @@ describe("core-only localization", () => {
     expect(strings.forms.required).toBe(defaultStrings.forms.required);
     expect(strings.forms.selectOption).toBe(defaultStrings.forms.selectOption);
     expect(strings.common.unavailable).toBe(defaultStrings.common.unavailable);
+    expect(strings.common.retry).toBe(defaultStrings.common.retry);
+    expect(strings.common.dismissNotice).toBe(defaultStrings.common.dismissNotice);
+    expect(strings.common.lastUpdated).toBe(defaultStrings.common.lastUpdated);
+    expect(strings.forms.recommended).toBe(defaultStrings.forms.recommended);
+    expect(strings.status.query).toBe(defaultStrings.status.query);
+    expect(strings.status.empty).toBe(defaultStrings.status.empty);
     expect(strings).not.toHaveProperty("schedule");
+    expect(strings.status).not.toHaveProperty("saveState");
   });
   test("preserves core and nested overrides", () => {
     const strings = mergeCoreStrings({ close: "Schließen", forms: { required: "(Pflichtfeld)" } });

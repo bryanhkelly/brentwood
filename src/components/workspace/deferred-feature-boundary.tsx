@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useState, type ComponentType, type ReactNode } from "react";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { QueryState } from "./query-state";
 
 /** Network or deployment failures while fetching a lazily loaded module (Vite, webpack, Safari, Firefox). */

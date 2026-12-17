@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { HomePresentationContext } from "./home-presentation-context";
 
 /**

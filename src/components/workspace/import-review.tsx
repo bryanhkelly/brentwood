@@ -11,7 +11,7 @@ import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 export type ImportPreviewRow = {
   id: string;
   label: string;

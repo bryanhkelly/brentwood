@@ -4,7 +4,7 @@ import { Field } from "../ui/field";
 import { Select } from "../ui/select";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type PaletteChoice = {
   id: string;

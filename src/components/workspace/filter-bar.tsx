@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { SegmentedControl } from "../ui/segmented-control";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { cn } from "../../lib/utils";
 
 /**

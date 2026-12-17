@@ -6,7 +6,7 @@ import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { MediaImage } from "./media-image";
 /** Presentation safety only; the owner determines whether a destination is shareable. */
 function approvedUrl(value: string | undefined) {

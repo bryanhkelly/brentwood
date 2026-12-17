@@ -5,7 +5,7 @@ import type { Button } from "../ui/button";
 import type { Field } from "../ui/field";
 import type { Input } from "../ui/input";
 import type { Inline } from "../ui/layout";
-import type { useBrentwood } from "../ui/provider";
+import type { useBrentwood } from "../ui/full-context";
 import type { Select } from "../ui/select";
 import type { Toolbar } from "../ui/toolbar";
 import type { cn } from "../../lib/utils";
