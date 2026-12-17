@@ -25,7 +25,16 @@ export type QueryViewState =
   | { kind: "ready"; isEmpty?: boolean; retained?: RetainedQueryState };
 
 export interface QueryStateProps {
-  state: QueryViewState;
+  state?: QueryViewState;
+  /**
+   * Earlier callers pass a loading message instead of `state`. A message loads;
+   * `false` or omission means the caller is not loading.
+   */
+  loading?: ReactNode | false;
+  /** Earlier callers pass an error message instead of `state`. */
+  error?: ReactNode;
+  /** Earlier callers mark a successfully loaded empty result here. */
+  isEmpty?: boolean;
   /** Used only for a ready, successfully loaded empty result. */
   empty?: ReactNode;
   /** Optional caller-owned activation for content that has not been requested yet. */
@@ -38,7 +47,10 @@ export interface QueryStateProps {
 }
 
 function QueryState({
-  state,
+  state: stateProp,
+  loading,
+  error,
+  isEmpty,
   empty,
   actions,
   children,
@@ -47,6 +59,13 @@ function QueryState({
   retryLabel: retryLabelProp,
   retryingLabel: retryingLabelProp,
 }: QueryStateProps) {
+  const state: QueryViewState =
+    stateProp ??
+    (error
+      ? { kind: "error", message: error }
+      : loading
+        ? { kind: "loading", message: loading }
+        : { kind: "ready", ...(isEmpty === undefined ? {} : { isEmpty }) });
   const { strings } = useBrentwood();
   const labels = strings.status.query;
   const retryLabel = retryLabelProp ?? strings.common.retry;

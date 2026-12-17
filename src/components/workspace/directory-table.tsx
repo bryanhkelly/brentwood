@@ -131,6 +131,8 @@ export function DirectoryTable<T>({
   pinnedColumn,
   configuration,
   state,
+  loading,
+  error,
   onRetry,
   empty,
   pagination,
@@ -163,6 +165,10 @@ export function DirectoryTable<T>({
   configuration?: ReactNode;
   /** Caller-observed lifecycle; denial and failure replace records and commands. */
   state?: QueryViewState;
+  /** Earlier callers pass a loading message instead of `state`. */
+  loading?: ReactNode | false;
+  /** Earlier callers pass an error message instead of `state`. */
+  error?: ReactNode;
   onRetry?: () => void;
   empty?: ReactNode;
   pagination?: ReactNode;
@@ -215,8 +221,10 @@ export function DirectoryTable<T>({
     onSelectionChange(next);
   }
   const isEmpty = rows.length === 0 && !pagination && !configuration && !onSortOrderChange;
+  const observed: QueryViewState | undefined =
+    state ?? (error ? { kind: "error", message: error } : loading ? { kind: "loading", message: loading } : undefined);
   const queryState: QueryViewState =
-    state?.kind === "ready" ? { ...state, isEmpty } : (state ?? { kind: "ready", isEmpty });
+    observed?.kind === "ready" ? { ...observed, isEmpty } : (observed ?? { kind: "ready", isEmpty });
   return (
     <QueryState state={queryState} onRetry={onRetry} empty={empty}>
       <div

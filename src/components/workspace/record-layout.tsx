@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { cn } from "../../lib/utils";
-import { PageTitle } from "./page-frame";
+import { PageEyebrow, PageTitle } from "./page-frame";
 import { Avatar, DetailNavigation } from "./workspace-panel";
 import { Grid } from "../ui/layout";
 import {
@@ -65,6 +65,7 @@ function DateTile({ month, day }: { month: string; day: string }) {
 export function RecordHeader({
   title,
   titleId,
+  eyebrow,
   subtitle,
   leading,
   identity,
@@ -85,6 +86,8 @@ export function RecordHeader({
 }: {
   title: string;
   titleId?: string;
+  /** Short label above the title, retained for existing record pages. */
+  eyebrow?: React.ReactNode;
   subtitle?: React.ReactNode;
   leading?: React.ReactNode;
   identity?: {
@@ -197,6 +200,7 @@ export function RecordHeader({
             }
             actions={<HeaderActions label={strings.records.actions}>{actions}</HeaderActions>}
           >
+            {eyebrow ? <PageEyebrow>{eyebrow}</PageEyebrow> : null}
             <PageTitle
               ref={titleRef}
               id={titleId}
