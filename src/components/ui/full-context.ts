@@ -17,9 +17,18 @@ type WithOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
  */
 export type BrentwoodStrings = Omit<
   CompleteStrings,
-  "activity" | "collection" | "common" | "communication" | "content" | "media" | "profile" | "questionnaire" | "status"
+  | "accountSessions"
+  | "activity"
+  | "collection"
+  | "common"
+  | "communication"
+  | "content"
+  | "media"
+  | "profile"
+  | "questionnaire"
+  | "status"
 > &
-  Partial<Pick<CompleteStrings, "activity" | "profile" | "questionnaire">> & {
+  Partial<Pick<CompleteStrings, "accountSessions" | "activity" | "profile" | "questionnaire">> & {
     communication: WithOptional<CompleteStrings["communication"], "messageFrom" | "replyingTo">;
     media: WithOptional<CompleteStrings["media"], "chapters" | "seekTo">;
     collection: WithOptional<
