@@ -677,6 +677,77 @@ export type PatternStrings = {
     shortResponse: string;
     choices: string;
     releasing: string;
+    promptTitle: string;
+    display: {
+      title: string;
+      presentation: string;
+      subtitle: string;
+      fullscreen: string;
+      exit: string;
+      joinTitle: string;
+      joinFallback: string;
+      expires: (time: string) => string;
+      currentQuestion: string;
+      waitingQuestion: string;
+      respondPrivately: string;
+      results: string;
+      boundary: string;
+    };
+    supervision: {
+      roster: string;
+      rosterCaption: string;
+      learner: string;
+      presence: string;
+      since: string;
+      departure: string;
+      selfDeparture: string;
+      releaseRequired: string;
+      checkIn: string;
+      checkOut: string;
+      release: string;
+      summary: (here: number, away: number, departed: number) => string;
+      noLearners: string;
+      boundary: string;
+      presenceStatus: Record<"expected" | "here" | "away" | "departed" | "absent", string>;
+      releaseTitle: (learner: string) => string;
+      releaseDescription: string;
+      authorizedAdult: string;
+      chooseAdult: string;
+      noAuthorizedAdult: string;
+      verified: string;
+      confirmRelease: string;
+      releasing: string;
+      cancel: string;
+      handoff: string;
+      handoffDescription: string;
+      responsibleAdult: (name: string) => string;
+      handoffCounts: (here: number, away: number, open: number) => string;
+      incoming: string;
+      chooseIncoming: string;
+      handoffNote: string;
+      requestHandoff: string;
+      pendingHandoff: (from: string, to: string) => string;
+      acceptHandoff: string;
+      declineHandoff: string;
+      handoffRecipientOnly: string;
+      noNote: string;
+      handoffHistory: string;
+      devices: string;
+      devicesCaption: string;
+      device: string;
+      deviceKind: string;
+      site: string;
+      deviceStatus: string;
+      lastSeen: string;
+      notSeen: string;
+      registerDevice: string;
+      retireDevice: string;
+      noDevices: string;
+      deviceStatusLabels: Record<"active" | "unpaired" | "retired", string>;
+      countdown: string;
+      countdownState: Record<"running" | "paused" | "ended", string>;
+      remaining: (time: string) => string;
+    };
   };
   status: {
     saveState: Record<
@@ -1435,6 +1506,77 @@ export const defaultPatternStrings: PatternStrings = {
     shortResponse: "Short written response",
     choices: "Choices, one per line",
     releasing: "Releasing…",
+    promptTitle: "Activity title",
+    display: {
+      title: "Classroom display",
+      presentation: "Classroom presentation",
+      subtitle: "Watch together. Answer on your own device.",
+      fullscreen: "Full screen",
+      exit: "Return to facilitator",
+      joinTitle: "Join on your device",
+      joinFallback: "Enter the current code from the facilitator console.",
+      expires: (time) => "Expires " + time,
+      currentQuestion: "Current question",
+      waitingQuestion: "Waiting for your facilitator to release a question.",
+      respondPrivately: "Respond privately on your paired device.",
+      results: "Results",
+      boundary: "No learner names, raw answers or attendance records are projected.",
+    },
+    supervision: {
+      roster: "Room roster",
+      rosterCaption: "Physical room presence. This is not class attendance.",
+      learner: "Learner",
+      presence: "Room",
+      since: "Since",
+      departure: "Departure",
+      selfDeparture: "May leave independently",
+      releaseRequired: "Release to an authorized adult",
+      checkIn: "Check in",
+      checkOut: "Check out",
+      release: "Release to adult",
+      summary: (here, away, departed) => here + " here · " + away + " away · " + departed + " departed",
+      noLearners: "No learners are expected in this room.",
+      boundary: "Presence records who is physically in the room. Reconcile it against the people present.",
+      presenceStatus: { expected: "Expected", here: "Here", away: "Away", departed: "Departed", absent: "Absent" },
+      releaseTitle: (learner) => "Release " + learner,
+      releaseDescription: "Verify the adult's identity and release authorization before recording departure.",
+      authorizedAdult: "Authorized adult",
+      chooseAdult: "Choose an authorized adult",
+      noAuthorizedAdult: "No authorized adult is on record. Keep the learner supervised and contact the office.",
+      verified: "Identity and release authorization verified",
+      confirmRelease: "Confirm release",
+      releasing: "Recording release…",
+      cancel: "Cancel",
+      handoff: "Room responsibility handoff",
+      handoffDescription: "The room stays open. Learner presence and open requests carry over to the incoming adult.",
+      responsibleAdult: (name) => "Responsible adult: " + name,
+      handoffCounts: (here, away, open) => here + " here · " + away + " away · " + open + " open requests",
+      incoming: "Incoming adult",
+      chooseIncoming: "Choose the incoming adult",
+      handoffNote: "Handoff notes",
+      requestHandoff: "Request handoff",
+      pendingHandoff: (from, to) => "Pending handoff: " + from + " to " + to,
+      acceptHandoff: "Accept responsibility",
+      declineHandoff: "Decline",
+      handoffRecipientOnly: "Only the incoming adult can accept responsibility, on their own signed-in device.",
+      noNote: "No note",
+      handoffHistory: "Handoff history",
+      devices: "Instruction devices",
+      devicesCaption: "Devices registered for classroom display and pairing.",
+      device: "Device",
+      deviceKind: "Type",
+      site: "Site",
+      deviceStatus: "Status",
+      lastSeen: "Last contact",
+      notSeen: "No contact recorded",
+      registerDevice: "Register device",
+      retireDevice: "Retire",
+      noDevices: "No instruction devices are registered.",
+      deviceStatusLabels: { active: "Active", unpaired: "Not paired", retired: "Retired" },
+      countdown: "Activity timer",
+      countdownState: { running: "Running", paused: "Paused", ended: "Time is up" },
+      remaining: (time) => time + " remaining",
+    },
   },
   status: {
     saveState: {

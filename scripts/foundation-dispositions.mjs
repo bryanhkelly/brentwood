@@ -38,7 +38,7 @@ export const FAMILY_OWNERS = [
     "FORMS",
   ],
   [/ui\/(?:layout|typography|product-icon)\./, "FOUNDATIONS"],
-  [/-pages?\.|curriculum|facilitated-learning|learner-resume-hero|guided-experience|user-flow-map/, "PAGE-TEMPLATES"],
+  [/-pages?\.|curriculum|facilitated-learning|room-supervision|learner-resume-hero|guided-experience|user-flow-map/, "PAGE-TEMPLATES"],
 ];
 
 export function familyOwner(file) {

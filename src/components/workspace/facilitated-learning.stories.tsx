@@ -54,6 +54,7 @@ export const PrivatePromptResponse: Story = {
   render: () => <Prompt />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
+    await userEvent.type(c.getByRole("textbox", { name: "Activity title" }), "Check for understanding");
     await userEvent.type(c.getByRole("textbox", { name: "Question" }), "Is the instruction clear?");
     await userEvent.click(c.getByRole("button", { name: "Release question" }));
     await expect(c.getByText("Prompt release accepted.")).toBeVisible();

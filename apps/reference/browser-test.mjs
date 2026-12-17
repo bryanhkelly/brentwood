@@ -4167,6 +4167,7 @@ try {
         await page.getByRole("textbox", { name: "Facilitator pairing code" }).fill("DEMO-ABCDE");
         await page.getByRole("button", { name: "Pair device" }).click();
         await page.getByRole("button", { name: "Recheck connection" }).click();
+        await page.getByRole("textbox", { name: "Activity title" }).fill("Source check");
         await page.getByRole("textbox", { name: "Question" }).fill("Which source is reliable?");
         await page.getByRole("button", { name: "Release question" }).click();
         await verifySurface("facilitator-session");
