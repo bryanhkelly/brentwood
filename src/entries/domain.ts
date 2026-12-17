@@ -5,5 +5,6 @@ export * from "../components/workspace/instructional-media";
 export * from "../components/workspace/learner-class-page";
 export * from "../components/workspace/education-records";
 export * from "../components/workspace/facilitated-learning";
+export * from "../components/workspace/room-supervision";
 export * from "../components/workspace/instructional-knowledge-check";
 export * from "../components/workspace/staff-instruction-pages";

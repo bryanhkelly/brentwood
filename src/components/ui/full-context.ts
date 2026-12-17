@@ -19,6 +19,7 @@ export type BrentwoodStrings = Omit<
   CompleteStrings,
   | "accountSessions"
   | "activity"
+  | "classroom"
   | "collection"
   | "common"
   | "communication"
@@ -36,6 +37,7 @@ export type BrentwoodStrings = Omit<
       "rowActions" | "scrollArea" | "sortByMultiple" | "sortAdditiveHint"
     >;
     common: WithOptional<CompleteStrings["common"], "collapse">;
+    classroom: WithOptional<CompleteStrings["classroom"], "promptTitle" | "supervision">;
     content: WithOptional<
       CompleteStrings["content"],
       | "emphasisUnderline"

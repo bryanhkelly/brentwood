@@ -388,7 +388,7 @@ export function PresentationDisplay({
   );
 }
 
-export type ClassroomPromptDraft = { prompt: string; kind: "single" | "text"; choices: string };
+export type ClassroomPromptDraft = { title: string; prompt: string; kind: "single" | "text"; choices: string };
 /** Public-safe draft composition. The owner validates and releases the prompt;
  * this surface has no roster, individual response, aggregate or private review slots. */
 export function ClassroomPromptComposer({
@@ -421,6 +421,13 @@ export function ClassroomPromptComposer({
         <Typography as="p" variant="caption" tone="muted">
           {strings.classroom.privateResponses}
         </Typography>
+        <Field label={strings.classroom.promptTitle}>
+          <Input
+            value={value.title}
+            disabled={locked}
+            onChange={(event) => onChange({ ...value, title: event.target.value })}
+          />
+        </Field>
         <Field label={strings.classroom.question} error={error}>
           <Textarea
             value={value.prompt}
@@ -448,7 +455,7 @@ export function ClassroomPromptComposer({
           </Field>
         )}
         <Button
-          disabled={locked || !valid || !value.prompt.trim()}
+          disabled={locked || !valid || !value.title.trim() || !value.prompt.trim()}
           loading={command.kind === "pending"}
           loadingLabel={strings.classroom.releasing}
           className="self-start"
@@ -566,10 +573,20 @@ export function FacilitatorSessionPage({
 
 export type ClassroomDisplayPageProps = {
   state: PresentationDisplayState;
+  title?: string;
   subtitle?: string;
+  /** Released activity title, shown above the current question. */
+  activityTitle?: string;
   prompt?: { text: string; choices?: readonly string[] };
-  join?: { code: string; expiresLabel: string };
+  /** Join code with an optional locally generated QR image. */
+  join?: { code: string; expiresLabel: string; qr?: QRCodeState };
   media?: ReactNode;
+  /** Public-safe aggregate results, such as a compact ReportChart. Never individual answers. */
+  results?: ReactNode;
+  /** A caller-clocked SessionCountdown with `presentation="display"`. */
+  timer?: ReactNode;
+  /** `projector` enlarges the join code and question for viewing across a room. */
+  scale?: "standard" | "projector";
   onActivate?: () => void;
   onRecheck?: () => void;
   onFullscreen?: () => void;
@@ -579,22 +596,29 @@ export type ClassroomDisplayPageProps = {
 /** Dedicated public-safe presentation. The ready projection contains no roster, answers or attendance. */
 export function ClassroomDisplayPage({
   state,
-  subtitle = "Watch together. Answer on your own device.",
+  title,
+  subtitle,
+  activityTitle,
   prompt,
   join,
   media,
+  results,
+  timer,
+  scale = "standard",
   onActivate,
   onRecheck,
   onFullscreen,
   onExit,
 }: ClassroomDisplayPageProps) {
   const titleId = useId();
+  const { strings } = useBrentwood();
+  const projector = scale === "projector";
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        title="Classroom display"
-        subtitle={subtitle}
+        title={title ?? "Classroom display"}
+        subtitle={subtitle ?? "Watch together. Answer on your own device."}
         actions={
           <Inline>
             {onFullscreen && (
@@ -612,17 +636,19 @@ export function ClassroomDisplayPage({
       />
       <PresentationDisplay title="Classroom presentation" state={state} onActivate={onActivate} onRecheck={onRecheck}>
         <Stack gap="relaxed">
+          {timer}
           {media}
           <Grid columns={2}>
             <Panel title="Join on your device">
               {join ? (
-                <Stack>
-                  <Typography as="p" variant="section">
+                <Stack align={projector ? "center" : undefined}>
+                  <Typography as="p" variant={projector ? "page" : "section"} className="break-all">
                     {join.code}
                   </Typography>
                   <Typography as="p" tone="muted">
                     Expires {join.expiresLabel}
                   </Typography>
+                  {join.qr && <QRCodePanel title={strings.classroom.joinTitle} state={join.qr} allowed />}
                 </Stack>
               ) : (
                 <Typography as="p">Enter the current code from the facilitator console.</Typography>
@@ -631,13 +657,22 @@ export function ClassroomDisplayPage({
             <Panel title="Current question">
               {prompt ? (
                 <Stack>
-                  <Typography as="h3" variant="subheading">
+                  {activityTitle && (
+                    <Typography as="p" variant="label" tone="muted">
+                      {activityTitle}
+                    </Typography>
+                  )}
+                  <Typography as="h3" variant={projector ? "section" : "subheading"}>
                     {prompt.text}
                   </Typography>
                   {!!prompt.choices?.length && (
                     <ol className="list-decimal space-y-[var(--space-compact)] ps-5">
                       {prompt.choices.map((choice, index) => (
-                        <li key={index}>{choice}</li>
+                        <li key={index}>
+                          <Typography as="span" variant={projector ? "subheading" : "body"}>
+                            {choice}
+                          </Typography>
+                        </li>
                       ))}
                     </ol>
                   )}
@@ -650,6 +685,7 @@ export function ClassroomDisplayPage({
               )}
             </Panel>
           </Grid>
+          {results && <Panel title="Results">{results}</Panel>}
           <Typography as="p" variant="caption" tone="muted">
             No learner names, raw answers or attendance records are projected.
           </Typography>

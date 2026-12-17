@@ -38,7 +38,10 @@ export const FAMILY_OWNERS = [
     "FORMS",
   ],
   [/ui\/(?:layout|typography|product-icon)\./, "FOUNDATIONS"],
-  [/-pages?\.|curriculum|facilitated-learning|learner-resume-hero|guided-experience|user-flow-map/, "PAGE-TEMPLATES"],
+  [
+    /-pages?\.|curriculum|facilitated-learning|room-supervision|learner-resume-hero|guided-experience|user-flow-map/,
+    "PAGE-TEMPLATES",
+  ],
 ];
 
 export function familyOwner(file) {
@@ -98,17 +101,6 @@ export const DISPOSITION_RULES = [
       ["font-serif", "text-2xl", "leading-none"].includes(f.value),
     () => "NAVIGATION",
     "The Becomuna wordmark in the shell: a brand mark drawn in the display face, not text in a type role.",
-  ],
-  [
-    "shell-dialog-reset",
-    "legitimate",
-    (f) =>
-      f.kind === "spacing-candidate" &&
-      /workspace\/product-shell\.tsx$/.test(f.file) &&
-      f.tag === "Modal" &&
-      ["m-0", "p-0"].includes(f.value),
-    () => "NAVIGATION",
-    "Removes the native dialog margin and padding so the mobile navigation drawer fills its edge; not a spacing role.",
   ],
   [
     "navigation-control-internals",

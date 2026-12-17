@@ -124,7 +124,12 @@ export function Display() {
 }
 
 export function Prompt() {
-  const [draft, setDraft] = useState<ClassroomPromptDraft>({ prompt: "", kind: "single", choices: "Yes\nNo" });
+  const [draft, setDraft] = useState<ClassroomPromptDraft>({
+    title: "",
+    prompt: "",
+    kind: "single",
+    choices: "Yes\nNo",
+  });
   const [state, setState] = useState<ClassroomPromptState>({ kind: "waiting", detail: "Waiting for the facilitator." });
   const [release, setRelease] = useState<PairingCommandState>({ kind: "idle" }),
     [response, setResponse] = useState<PairingCommandState>({ kind: "idle" });
@@ -210,7 +215,12 @@ export function FacilitatorSessionExample({
   const [position, setPosition] = useState("0");
   const [observation, setObservation] = useState<PlaybackObservation>({ kind: "paused" });
   const [playbackCommand, setPlaybackCommand] = useState<PlaybackCommandState>({ kind: "idle" });
-  const [draft, setDraft] = useState<ClassroomPromptDraft>({ prompt: "", kind: "single", choices: "Yes\nNo" });
+  const [draft, setDraft] = useState<ClassroomPromptDraft>({
+    title: "",
+    prompt: "",
+    kind: "single",
+    choices: "Yes\nNo",
+  });
   const [release, setRelease] = useState<PairingCommandState>({ kind: "idle" });
   const pairing: ComponentProps<typeof PairingCodePanel> = {
     offer,

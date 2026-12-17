@@ -491,6 +491,34 @@ export const COMPONENT_USAGE = {
     avoid: "Nesting to restyle a region; theme and density changes.",
     instead: [["Surface", "a region needs grouping, with data-theme or data-density on an ancestor for appearance"]],
   },
+  RoomSupervisionRoster: {
+    use: "Recording who is physically in a supervised room, with check-in, check-out and release actions per learner.",
+    avoid: "Class attendance, grading or enrollment rosters; inferring who may leave from age or enrollment.",
+    instead: [
+      ["DirectoryTable", "the records are not physical-room presence"],
+      ["LearnerReleasePanel", "a learner who requires release is being handed to an adult"],
+    ],
+  },
+  LearnerReleasePanel: {
+    use: "Verifying an authorized adult before recording a supervised learner's departure.",
+    avoid: "Learners the owner permits to leave independently; collecting new pickup authorizations.",
+    instead: [["RoomSupervisionRoster", "the learner may check out without release"]],
+  },
+  RoomHandoffPanel: {
+    use: "Requesting and accepting transfer of physical-room responsibility between adults while the room stays open.",
+    avoid: "Reassigning instruction or class staffing; accepting on behalf of another adult.",
+    instead: [["ActionDialog", "a single confirmation with no pending recipient state"]],
+  },
+  InstructionDeviceTable: {
+    use: "Site administration of registered classroom displays and shared instruction devices.",
+    avoid: "A learner's personal device pairing; proving that content was viewed.",
+    instead: [["DevicePairingPanel", "a learner pairs their own device with a facilitator code"]],
+  },
+  SessionCountdown: {
+    use: "Showing a caller-clocked activity time limit on a facilitator console or classroom display.",
+    avoid: "Assessment time limits that end attempts; local clocks that disagree across devices.",
+    instead: [["Questionnaire", "the time limit governs a graded attempt"]],
+  },
 };
 
 /** Public components that still carry only family-level guidance. Shrink only. */
