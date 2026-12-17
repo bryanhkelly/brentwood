@@ -290,14 +290,6 @@
       "downstreamMigration": "Required when the package pin is promoted: migrate each call to QueryViewState and move retained state under the ready member. Do not change the approved production pin as part of this migration."
     },
     {
-      "export": "QueryStateProps",
-      "finding": "incompatible",
-      "change": "Same intentional contract replacement as QueryState: the old independent loading, error, isEmpty and retained properties are deleted.",
-      "replacement": "Use the required state discriminated union; QueryViewState and RetainedQueryState are public types.",
-      "source": "ASYNC-STATES",
-      "downstreamMigration": "Required when the package pin is promoted: migrate QueryStateProps consumers to the new state union. The approved production pin remains unchanged."
-    },
-    {
       "export": "ContextTray",
       "finding": "missing",
       "change": "Removed the ContextTray implementation and public export as part of the canonical overlay migration.",
@@ -352,6 +344,22 @@
       "replacement": "RelatedNavigation.",
       "source": "NAVIGATION",
       "downstreamMigration": "Same intentional removal as the catalog missing finding. Import RelatedNavigation."
+    },
+    {
+      "export": "ClassroomPromptComposer",
+      "finding": "incompatible",
+      "change": "The composer's value is a ClassroomPromptDraft with a required title, and it accepts a retry state for a failed release.",
+      "replacement": "Pass a draft with title; pass retry to offer a retry after a failed release.",
+      "source": "Classroom Connect components on main through 7e7b82f",
+      "downstreamMigration": "Done: becomuna main 36e8cb44 pins Brentwood 7e7b82f, and apps/web/src/components/classroom-activity-release.tsx builds against the new contract (both canonical jobs green on becomuna #248)."
+    },
+    {
+      "export": "ClassroomPromptDraft",
+      "finding": "incompatible",
+      "change": "Adds a required title to the prompt draft.",
+      "replacement": "Provide title with prompt, kind and choices.",
+      "source": "Classroom Connect components on main through 7e7b82f",
+      "downstreamMigration": "Done: becomuna main 36e8cb44 pins Brentwood 7e7b82f, and apps/web/src/components/classroom-activity-release.tsx builds against the new contract (both canonical jobs green on becomuna #248)."
     }
   ]
 }

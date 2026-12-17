@@ -56,6 +56,7 @@ for (const entry of oldCatalog.exports) {
     if (parameters) {
       genericChecks.push({
         name: entry.name,
+        references: referencedTypes(parameters),
         parameters: parameters.map((parameter) => parameter.getText()).join(", "),
         arguments: parameters.map((parameter) => parameter.name.getText()).join(", "),
       });
@@ -69,17 +70,59 @@ for (const entry of oldCatalog.exports) {
   }
 }
 
+function modulePath(entry) {
+  const value = relative(resolve("artifacts"), entry)
+    .replaceAll("\\", "/")
+    .replace(/\.d\.ts$/, "");
+  return value.startsWith(".") ? value : "./" + value;
+}
+
+// Named types used in type parameter constraints and defaults (`T extends EntityRow`) must be
+// imported into the probe from the file that declares them. Library and dependency types are
+// left as they are.
+function referencedTypes(parameters) {
+  const found = new Map();
+  function visit(node) {
+    if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName)) {
+      const type = checker.getTypeFromTypeNode(node);
+      const target = type.aliasSymbol ?? type.symbol;
+      const declaration = target?.declarations?.[0];
+      const file = declaration?.getSourceFile().fileName;
+      if (declaration && !ts.isTypeParameterDeclaration(declaration) && file && !file.includes("/node_modules/")) {
+        const exported = ts.getCombinedModifierFlags(declaration) & ts.ModifierFlags.Export;
+        // A private helper type cannot be imported, so the probe declares its expanded structure.
+        found.set(
+          node.typeName.text,
+          exported
+            ? "import type { " + node.typeName.text + " } from " + JSON.stringify(modulePath(file)) + ";"
+            : "type " +
+                node.typeName.text +
+                " = " +
+                checker.typeToString(
+                  type,
+                  undefined,
+                  ts.TypeFormatFlags.NoTruncation |
+                    ts.TypeFormatFlags.InTypeAlias |
+                    ts.TypeFormatFlags.UseFullyQualifiedType,
+                ) +
+                ";",
+        );
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  for (const parameter of parameters) {
+    if (parameter.constraint) visit(parameter.constraint);
+    if (parameter.default) visit(parameter.default);
+  }
+  return [...found];
+}
+
 // Generic aliases must be instantiated with the same type parameters. Comparing their
 // uninstantiated compiler symbols treats identical DirectoryColumn<T> types as distinct.
 mkdirSync("artifacts", { recursive: true });
 if (genericChecks.length) {
   const probe = resolve("artifacts/package-compatibility-probe.ts");
-  const modulePath = (entry) => {
-    const value = relative(resolve("artifacts"), entry)
-      .replaceAll("\\", "/")
-      .replace(/\.d\.ts$/, "");
-    return value.startsWith(".") ? value : "./" + value;
-  };
   const lines = [
     "import type * as Approved from " + JSON.stringify(modulePath(entries[0])) + ";",
     "import type * as Candidate from " + JSON.stringify(modulePath(entries[1])) + ";",
@@ -87,6 +130,8 @@ if (genericChecks.length) {
       ({ name, parameters, arguments: args }, index) =>
         `export function check${index}<${parameters}>(value: Approved.${name}<${args}>): Candidate.${name}<${args}> { return value; }`,
     ),
+    // After the checks so that a diagnostic's line still maps to its export.
+    ...new Map(genericChecks.flatMap((check) => check.references)).values(),
   ];
   writeFileSync(probe, lines.join("\n") + "\n");
   const probeProgram = ts.createProgram([probe], compilerOptions);
