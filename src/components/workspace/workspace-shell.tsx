@@ -11,7 +11,6 @@ export interface WorkspaceShellProps {
   title: React.ReactNode;
   titleId?: string;
   /** Short label above the title, retained for existing workspace pages. */
-  eyebrow?: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
   breadcrumbs?: React.ReactNode;
@@ -26,7 +25,6 @@ function WorkspaceShell({
   headerPresentation,
   title,
   titleId,
-  eyebrow,
   subtitle,
   actions,
   breadcrumbs,
@@ -42,7 +40,6 @@ function WorkspaceShell({
         presentation={headerPresentation}
         title={title}
         titleId={titleId}
-        eyebrow={eyebrow}
         subtitle={subtitle}
         actions={actions}
         breadcrumbs={breadcrumbs}

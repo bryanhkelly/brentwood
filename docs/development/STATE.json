@@ -2,7 +2,26 @@
   "schemaVersion": 1,
   "initiative": "v1-design-system-consolidation",
   "integrationBranch": "main",
-  "coordination": "Main is the sole integration baseline. Owner direction 2026-12-10: implement directly on main in coherent, independently verifiable commits; no long-lived branches or stacked PRs. Refresh main before committing, repair a red main first, and begin dependent work only after the predecessor slice is on main with an exact-revision CI run. Queued is not assigned; independent exact-revision review and integrated acceptance remain mandatory.",
+  "baseline": {
+    "revision": "7e7b82f070cb3af4b910a68f22ac4407fa919aba",
+    "ci": "Run 50063237127: reference-application and all five cross-browser jobs pass. verify fails only the component boundary check (2 violations, repaired by the 2026-12-17 architecture boundary repair). performance fails five bundle budgets (known exception, see WS-ECOSYSTEM-STABILIZATION). page-review and visual were skipped because verify failed.",
+    "pages": "69 catalog pages: 68 implementation-candidate, 1 contextual-consolidation; all not-cut-over and not-verified.",
+    "evidence": "log/2026-12/2026-12-17-coordination-reset.md"
+  },
+  "integrationCoordinator": {
+    "authority": "Product owner (GitHub bryanhkelly), shared with Becomuna's integrationCoordinator record",
+    "delegate": "None. An agent acts as coordinator only when the owner's dispatch names it here.",
+    "controls": [
+      "Promotion of an approved package archive to Becomuna's pin",
+      "Public API freeze list and breaking export changes",
+      "Visual baseline approvals (implementers cannot self-approve)",
+      "Bundle budgets in scripts/check-bundle-size.mjs",
+      "Shared capture, smoke and catalog scripts, and analytics ownership boundaries",
+      "Cross-repository integration and merges to main"
+    ],
+    "roleOwners": "Owner fields that name a role (integration owner, lead page architecture, foundation architecture and so on) record the responsible role, not a running agent. The coordinator confirms the actual agent when dispatching."
+  },
+  "coordination": "Main is the sole integration baseline. Owner direction 2026-12-10: implement directly on main in coherent, independently verifiable commits; no long-lived branches or stacked PRs. Refresh main before committing, repair a red main first, and begin dependent work only after the predecessor slice is on main with an exact-revision CI run. Queued is not assigned; independent exact-revision review and integrated acceptance remain mandatory. Coordination reset on 2026-12-17: the baseline above is the shared starting point; reread your record before resuming.",
   "work": [
     {
       "id": "PAGE-INVENTORY",
@@ -210,8 +229,7 @@
       "dependsOn": ["PHYSICAL-LAYOUT", "HEADERS", "ACTIONS"],
       "spec": "work/CALENDAR.md",
       "intake": "intake/calendar/README.md",
-      "pullRequests": [44],
-      "note": "PR 44 implementation recovered at f7812a2b; agenda candidate and removal ledger recorded; review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "note": "PR 44 merged on 2026-12-09 and its implementation is on main (recovered at f7812a2b); agenda candidate and removal ledger recorded; review remains. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
       "evidence": "log/2026-12/2026-12-11-calendar-agenda-consolidation.md"
     },
     {
@@ -221,8 +239,7 @@
       "dependsOn": ["CARD-CLOSURE", "HEADERS", "PAGE-TEMPLATES"],
       "spec": "work/INTELLIGENCE.md",
       "intake": "intake/intelligence/README.md",
-      "pullRequests": [41],
-      "note": "Analytics implementation and historic owner acceptance exist; subsequent exact-revision technical and dark chart review remain. Confirm PR 41 disposition and current owner. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
+      "note": "Analytics implementation and historic owner acceptance exist; subsequent exact-revision technical and dark chart review remain. PR 41 (SHCU executive workspace) closed unmerged on 2026-12-11 with no recorded disposition; its branch is archived as tag archive/shcu-executive-workspace. Recover anything still needed from that tag. Confirm current owner. Queued denotes coordinator/owner confirmation or review dispatch, not absence of implementation; do not redispatch implemented work blindly.",
       "evidence": "log/2026-12/2026-12-07-intelligence-acceptance.md"
     },
     {
@@ -288,8 +305,8 @@
       "spec": "work/ECOSYSTEM-STABILIZATION.md",
       "intake": "intake/ecosystem-stabilization/README.md",
       "note": "Owner-authorized 2026-12-15; actual single implementing agent recorded on dispatch. Preserve domain ownership and verification gates.",
-      "owner": "Claude Code cloud session (claude/clever-euler-r6p0z4), dispatched 2026-12-15",
-      "blocker": "Main c5c853b (run 49638774862): reference-application and all cross-browser jobs pass; verify passes every step through Storybook and captures. Remaining: (1) visual gate - 700 of 846 views changed since baseline run 48595057394 without reviewed approval in scripts/baselines/approved-visual-changes.json (owner or independent reviewer action; implementers cannot self-approve); (2) performance budgets, owned by this workstream: whole 208.2/150, core 51.3/49.5, patterns 174.5/160, domain 83.5/68 kB gzip. Measured causes: tailwind-merge 11.3 kB in every entry (642 distinct cn inputs rely on its conflict resolution, so removal needs a proven-equivalent reduced config), full pattern dictionary 8.9 kB inside core, and a long tail of 290 page-composition modules in the root aggregate that needs deferral at composition boundaries."
+      "owner": "Claude Code cloud session (claude/elegant-ritchie-em7t4v), owner dispatch 2026-12-17 coordination reset",
+      "blocker": "Main 7e7b82f (run 50063237127). (1) Component boundaries: 2 violations, repaired on claude/elegant-ritchie-em7t4v pending exact-revision CI. (2) Performance budgets, a known and owned exception that does not block other workstreams: whole library 214.8/150, core 53.0/49.5, patterns 178.6/160, domain 88.3/68, analytics 63.8/63 kB gzip. Measured causes: tailwind-merge in every entry (642 distinct cn inputs rely on its conflict resolution; a 2026-12-12 replacement changed 153 unapproved views and was rejected); BrentwoodProvider and Skeleton import the full pattern dictionary, so core carries it; a long tail of page compositions in the root aggregate. Reducing core requires a provider string-loading design decision by the owner; the whole-library budget requires deferral at composition boundaries or an owner budget decision. No budget is raised without owner approval. (3) Visual gate: last measured 700 of 846 views changed since baseline run 48595057394 without reviewed approval; owner or independent reviewer action."
     },
     {
       "id": "WS-COMMERCE",
