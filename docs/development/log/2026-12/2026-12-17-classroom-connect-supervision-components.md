@@ -25,3 +25,15 @@ Verification (local): typecheck, lint, format, library build and catalog, `test:
 `test:package` and `test:storybook` were not run locally because the Playwright browser builds do not match. No independent review has been done.
 
 Not included: DevicePairingPanel device type, site and category inputs (no consuming API yet). Promoting a new package artifact into Becomuna needs a CI-built candidate.
+
+## Becomuna contract fit
+
+Follow-up, also on main: three changes so the components match Becomuna's canonical API.
+
+- `RoomRosterLearner.departure` is optional. When it is absent, check-out is offered and the departure column is hidden, because Becomuna's roster read does not resolve departure eligibility.
+- RoomHandoffPanel adds `takeover`, a direct take-over by the incoming adult with a required reason, matching Becomuna's single handoff command. The request-flow props and counts become optional.
+- ClassroomPromptComposer adds `retry`: the draft stays frozen and the button repeats the unconfirmed release.
+
+Checks run: `test:foundations` (244 passed), unit tests (709 passed), lint, format and `docs:check`.
+
+Size: main c6f3a7e was already over the analytics budget at 63.8 kB. This follow-up adds about 0.3 kB to the whole library and the domain entry.

@@ -165,3 +165,19 @@ export function Countdown() {
     </Stack>
   );
 }
+
+export function Takeover() {
+  const [reason, setReason] = useState(""),
+    [responsible, setResponsible] = useState("Alex Facilitator");
+  return (
+    <RoomHandoffPanel
+      responsibleAdult={responsible}
+      command={{ kind: "idle" }}
+      takeover={
+        responsible === "Alex Facilitator"
+          ? { reason, onReasonChange: setReason, onTakeOver: () => setResponsible("Casey Supervisor") }
+          : undefined
+      }
+    />
+  );
+}

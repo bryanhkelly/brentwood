@@ -15,14 +15,15 @@ import type { PairingCommandState } from "./facilitated-learning";
 
 export type RoomPresenceStatus = "expected" | "here" | "away" | "departed" | "absent";
 /** One learner in a physical room. `departure` is resolved by the owner (for example the adult age rule);
- * the roster never infers it from age, enrollment or attendance. */
+ * the roster never infers it from age, enrollment or attendance. Leave it out when the owner does not
+ * resolve departure: check-out is then offered without any claim about who may leave. */
 export type RoomRosterLearner = {
   id: string;
   name: string;
   detail?: string;
   status: RoomPresenceStatus;
   sinceLabel?: string;
-  departure: "self" | "release-required";
+  departure?: "self" | "release-required";
   /** A command for this learner is awaiting readback. */
   pending?: boolean;
 };
@@ -79,7 +80,7 @@ export function RoomSupervisionRoster({
           {
             id: "check-out",
             label: s.checkOut,
-            allowed: (learner: RoomRosterLearner) => inRoom(learner) && learner.departure === "self",
+            allowed: (learner: RoomRosterLearner) => inRoom(learner) && learner.departure !== "release-required",
             disabled: locked,
             onClick: onCheckOut,
           },
@@ -139,11 +140,16 @@ export function RoomSupervisionRoster({
             ),
           },
           { id: "since", title: s.since, render: (learner) => learner.sinceLabel ?? "" },
-          {
-            id: "departure",
-            title: s.departure,
-            render: (learner) => (learner.departure === "self" ? s.selfDeparture : s.releaseRequired),
-          },
+          ...(learners.some((learner) => learner.departure)
+            ? [
+                {
+                  id: "departure",
+                  title: s.departure,
+                  render: (learner: RoomRosterLearner) =>
+                    learner.departure === "self" ? s.selfDeparture : learner.departure ? s.releaseRequired : "",
+                },
+              ]
+            : []),
         ]}
         rowActions={actions}
       />
@@ -246,32 +252,36 @@ export function LearnerReleasePanel({
 export type RoomHandoffCandidate = { id: string; name: string; disabled?: boolean };
 export type PendingRoomHandoff = { from: string; to: string; note?: string; requestedLabel?: string };
 /** Transfer of physical-room responsibility between adults. Request and acceptance are separate,
- * caller-authorized commands; only the incoming adult may accept (`canAccept`). */
+ * caller-authorized commands; only the incoming adult may accept (`canAccept`). Where the owner's
+ * model is a single command by the incoming adult, supply `takeover` instead of the request flow. */
 export function RoomHandoffPanel({
   responsibleAdult,
   counts,
   pending,
-  candidates,
-  recipientId,
+  candidates = [],
+  recipientId = "",
   onRecipientChange,
-  note,
+  note = "",
   onNoteChange,
   onRequest,
   onAccept,
   onDecline,
   canRequest = false,
   canAccept = false,
+  takeover,
   command,
   history = [],
 }: {
   responsibleAdult: string;
-  counts: { here: number; away: number; openRequests: number };
+  counts?: { here: number; away: number; openRequests: number };
   pending?: PendingRoomHandoff;
-  candidates: readonly RoomHandoffCandidate[];
-  recipientId: string;
-  onRecipientChange: (id: string) => void;
-  note: string;
-  onNoteChange: (note: string) => void;
+  candidates?: readonly RoomHandoffCandidate[];
+  recipientId?: string;
+  onRecipientChange?: (id: string) => void;
+  note?: string;
+  onNoteChange?: (note: string) => void;
+  /** The incoming adult takes over directly, giving a required reason. */
+  takeover?: { reason: string; onReasonChange: (reason: string) => void; onTakeOver: () => void };
   onRequest?: () => void;
   onAccept?: () => void;
   onDecline?: () => void;
@@ -292,9 +302,11 @@ export function RoomHandoffPanel({
           <Typography as="p" weight="medium">
             {s.responsibleAdult(responsibleAdult)}
           </Typography>
-          <Typography as="p" variant="caption" tone="muted">
-            {s.handoffCounts(counts.here, counts.away, counts.openRequests)}
-          </Typography>
+          {counts && (
+            <Typography as="p" variant="caption" tone="muted">
+              {s.handoffCounts(counts.here, counts.away, counts.openRequests)}
+            </Typography>
+          )}
         </div>
         {pending ? (
           <Surface tone="subtle" padding="standard">
@@ -326,6 +338,34 @@ export function RoomHandoffPanel({
               )}
             </Stack>
           </Surface>
+        ) : takeover ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!busy && takeover.reason.trim()) takeover.onTakeOver();
+            }}
+          >
+            <Stack>
+              <Field label={s.takeoverReason} required>
+                <Textarea
+                  required
+                  maxLength={1000}
+                  value={takeover.reason}
+                  readOnly={busy}
+                  onChange={(event) => takeover.onReasonChange(event.target.value)}
+                />
+              </Field>
+              <Button
+                type="submit"
+                className="self-start"
+                disabled={!takeover.reason.trim()}
+                loading={busy}
+                loadingLabel={strings.classroom.requestPending}
+              >
+                {s.takeOver(responsibleAdult)}
+              </Button>
+            </Stack>
+          </form>
         ) : (
           canRequest &&
           onRequest && (
@@ -340,7 +380,7 @@ export function RoomHandoffPanel({
                   <Select
                     value={recipientId}
                     disabled={busy}
-                    onChange={(event) => onRecipientChange(event.target.value)}
+                    onChange={(event) => onRecipientChange?.(event.target.value)}
                   >
                     <option value="">{s.chooseIncoming}</option>
                     {candidates.map((candidate) => (
@@ -351,7 +391,7 @@ export function RoomHandoffPanel({
                   </Select>
                 </Field>
                 <Field label={s.handoffNote}>
-                  <Textarea value={note} disabled={busy} onChange={(event) => onNoteChange(event.target.value)} />
+                  <Textarea value={note} disabled={busy} onChange={(event) => onNoteChange?.(event.target.value)} />
                 </Field>
                 <Button
                   type="submit"

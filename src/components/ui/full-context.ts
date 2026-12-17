@@ -37,7 +37,7 @@ export type BrentwoodStrings = Omit<
       "rowActions" | "scrollArea" | "sortByMultiple" | "sortAdditiveHint"
     >;
     common: WithOptional<CompleteStrings["common"], "collapse">;
-    classroom: WithOptional<CompleteStrings["classroom"], "promptTitle" | "supervision">;
+    classroom: WithOptional<CompleteStrings["classroom"], "promptTitle" | "retryRelease" | "supervision">;
     content: WithOptional<
       CompleteStrings["content"],
       | "emphasisUnderline"

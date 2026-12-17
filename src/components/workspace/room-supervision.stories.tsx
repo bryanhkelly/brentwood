@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Supervision, Handoff, Devices, Countdown } from "../../reference/fixtures/room-supervision-example";
+import { Supervision, Handoff, Takeover, Devices, Countdown } from "../../reference/fixtures/room-supervision-example";
 const meta = { title: "03 Components/Room supervision", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -39,6 +39,17 @@ export const HandoffAwaitingRecipient: Story = {
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Incoming adult" }), "casey");
     await userEvent.click(c.getByRole("button", { name: "Request handoff" }));
     await expect(c.queryByRole("button", { name: "Accept responsibility" })).not.toBeInTheDocument();
+  },
+};
+export const DirectTakeover: Story = {
+  render: () => <Takeover />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const take = c.getByRole("button", { name: "Take over from Alex Facilitator" });
+    await expect(take).toBeDisabled();
+    await userEvent.type(c.getByRole("textbox", { name: /Reason for taking over/ }), "Primary called away");
+    await userEvent.click(take);
+    await expect(c.getByText("Responsible adult: Casey Supervisor")).toBeVisible();
   },
 };
 export const DeviceAdministration: Story = { render: () => <Devices /> };

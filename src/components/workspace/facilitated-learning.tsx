@@ -399,6 +399,7 @@ export function ClassroomPromptComposer({
   canRelease = false,
   valid = false,
   disabled = false,
+  retry = false,
   error,
 }: {
   value: ClassroomPromptDraft;
@@ -408,10 +409,13 @@ export function ClassroomPromptComposer({
   canRelease?: boolean;
   valid?: boolean;
   disabled?: boolean;
+  /** A previous release is unconfirmed: the draft is frozen and the command repeats it. */
+  retry?: boolean;
   error?: string;
 }) {
   const { strings } = useBrentwood();
-  const locked = disabled || command.kind === "pending" || !canRelease;
+  const blocked = disabled || command.kind === "pending" || !canRelease;
+  const locked = blocked || retry;
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
@@ -455,13 +459,13 @@ export function ClassroomPromptComposer({
           </Field>
         )}
         <Button
-          disabled={locked || !valid || !value.title.trim() || !value.prompt.trim()}
+          disabled={blocked || !valid || !value.title.trim() || !value.prompt.trim()}
           loading={command.kind === "pending"}
           loadingLabel={strings.classroom.releasing}
           className="self-start"
           onClick={onRelease}
         >
-          {strings.classroom.releaseQuestion}
+          {retry ? strings.classroom.retryRelease : strings.classroom.releaseQuestion}
         </Button>
         {"detail" in command && <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>}
       </Stack>

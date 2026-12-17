@@ -678,6 +678,7 @@ export type PatternStrings = {
     choices: string;
     releasing: string;
     promptTitle: string;
+    retryRelease: string;
     supervision: {
       roster: string;
       rosterCaption: string;
@@ -711,6 +712,8 @@ export type PatternStrings = {
       chooseIncoming: string;
       handoffNote: string;
       requestHandoff: string;
+      takeoverReason: string;
+      takeOver: (name: string) => string;
       pendingHandoff: (from: string, to: string) => string;
       acceptHandoff: string;
       declineHandoff: string;
@@ -1528,6 +1531,7 @@ export const defaultPatternStrings: PatternStrings = {
     choices: "Choices, one per line",
     releasing: "Releasing…",
     promptTitle: "Activity title",
+    retryRelease: "Retry release",
     supervision: {
       roster: "Room roster",
       rosterCaption: "Room presence, not attendance.",
@@ -1561,6 +1565,8 @@ export const defaultPatternStrings: PatternStrings = {
       chooseIncoming: "Choose the incoming adult",
       handoffNote: "Handoff notes",
       requestHandoff: "Request handoff",
+      takeoverReason: "Reason for taking over",
+      takeOver: (name) => "Take over from " + name,
       pendingHandoff: (from, to) => "Pending handoff: " + from + " to " + to,
       acceptHandoff: "Accept responsibility",
       declineHandoff: "Decline",
