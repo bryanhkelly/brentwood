@@ -678,21 +678,6 @@ export type PatternStrings = {
     choices: string;
     releasing: string;
     promptTitle: string;
-    display: {
-      title: string;
-      presentation: string;
-      subtitle: string;
-      fullscreen: string;
-      exit: string;
-      joinTitle: string;
-      joinFallback: string;
-      expires: (time: string) => string;
-      currentQuestion: string;
-      waitingQuestion: string;
-      respondPrivately: string;
-      results: string;
-      boundary: string;
-    };
     supervision: {
       roster: string;
       rosterCaption: string;
@@ -1507,24 +1492,9 @@ export const defaultPatternStrings: PatternStrings = {
     choices: "Choices, one per line",
     releasing: "Releasing…",
     promptTitle: "Activity title",
-    display: {
-      title: "Classroom display",
-      presentation: "Classroom presentation",
-      subtitle: "Watch together. Answer on your own device.",
-      fullscreen: "Full screen",
-      exit: "Return to facilitator",
-      joinTitle: "Join on your device",
-      joinFallback: "Enter the current code from the facilitator console.",
-      expires: (time) => "Expires " + time,
-      currentQuestion: "Current question",
-      waitingQuestion: "Waiting for your facilitator to release a question.",
-      respondPrivately: "Respond privately on your paired device.",
-      results: "Results",
-      boundary: "No learner names, raw answers or attendance records are projected.",
-    },
     supervision: {
       roster: "Room roster",
-      rosterCaption: "Physical room presence. This is not class attendance.",
+      rosterCaption: "Room presence, not attendance.",
       learner: "Learner",
       presence: "Room",
       since: "Since",
@@ -1535,20 +1505,20 @@ export const defaultPatternStrings: PatternStrings = {
       checkOut: "Check out",
       release: "Release to adult",
       summary: (here, away, departed) => here + " here · " + away + " away · " + departed + " departed",
-      noLearners: "No learners are expected in this room.",
-      boundary: "Presence records who is physically in the room. Reconcile it against the people present.",
+      noLearners: "No learners expected.",
+      boundary: "Reconcile presence against the people in the room.",
       presenceStatus: { expected: "Expected", here: "Here", away: "Away", departed: "Departed", absent: "Absent" },
       releaseTitle: (learner) => "Release " + learner,
-      releaseDescription: "Verify the adult's identity and release authorization before recording departure.",
+      releaseDescription: "Verify the adult before recording departure.",
       authorizedAdult: "Authorized adult",
       chooseAdult: "Choose an authorized adult",
-      noAuthorizedAdult: "No authorized adult is on record. Keep the learner supervised and contact the office.",
+      noAuthorizedAdult: "No authorized adult on record. Keep the learner supervised.",
       verified: "Identity and release authorization verified",
       confirmRelease: "Confirm release",
       releasing: "Recording release…",
       cancel: "Cancel",
       handoff: "Room responsibility handoff",
-      handoffDescription: "The room stays open. Learner presence and open requests carry over to the incoming adult.",
+      handoffDescription: "The room stays open; presence and requests carry over.",
       responsibleAdult: (name) => "Responsible adult: " + name,
       handoffCounts: (here, away, open) => here + " here · " + away + " away · " + open + " open requests",
       incoming: "Incoming adult",
@@ -1558,11 +1528,11 @@ export const defaultPatternStrings: PatternStrings = {
       pendingHandoff: (from, to) => "Pending handoff: " + from + " to " + to,
       acceptHandoff: "Accept responsibility",
       declineHandoff: "Decline",
-      handoffRecipientOnly: "Only the incoming adult can accept responsibility, on their own signed-in device.",
+      handoffRecipientOnly: "Only the incoming adult can accept.",
       noNote: "No note",
       handoffHistory: "Handoff history",
       devices: "Instruction devices",
-      devicesCaption: "Devices registered for classroom display and pairing.",
+      devicesCaption: "Registered classroom devices.",
       device: "Device",
       deviceKind: "Type",
       site: "Site",
@@ -1571,7 +1541,7 @@ export const defaultPatternStrings: PatternStrings = {
       notSeen: "No contact recorded",
       registerDevice: "Register device",
       retireDevice: "Retire",
-      noDevices: "No instruction devices are registered.",
+      noDevices: "No devices registered.",
       deviceStatusLabels: { active: "Active", unpaired: "Not paired", retired: "Retired" },
       countdown: "Activity timer",
       countdownState: { running: "Running", paused: "Paused", ended: "Time is up" },

@@ -13,15 +13,15 @@ New domain exports, in `src/components/workspace/room-supervision.tsx`:
 Changes to existing components:
 
 - ClassroomPromptComposer: `ClassroomPromptDraft` gains a required `title`, matching Becomuna's canonical prompt contract. Fixtures, stories and the reference browser test were migrated.
-- ClassroomDisplayPage: strings are now localized, and it adds `title`, `activityTitle`, `join.qr`, `results`, `timer` and `scale="projector"`.
+- ClassroomDisplayPage: adds `title`, `activityTitle`, `join.qr`, `results`, `timer` and `scale="projector"`. Its text stays component-local English, as on main, because moving it into the shared strings put the analytics entry over budget. The new classroom strings are optional in `BrentwoodStrings` until the downstream baseline is promoted.
 - The new names were added to the public API freeze list, component usage guidance and catalog registries. The stories are in `03 Components/Room supervision`.
 
-Verification (local): typecheck, ESLint on changed files, library build and catalog, `naming:check`, `docs:check` and `docs:test` passed.
+Also removed the stale `shell-dialog-reset` disposition, which matched nothing and was failing `test:foundations` on main 4b96fdc.
 
-`test:foundations` has one failure, `shell-dialog-reset` disposition matches nothing. It is identical on main 4b96fdc, so it is not from this change.
+Verification (local): typecheck, lint, format, library build and catalog, `test:foundations`, `naming:check`, `docs:check` and `docs:test` all passed.
 
-`test:size`: main already fails the whole-library, core, patterns and domain budgets. This slice adds about 3.6 kB gzip to the whole library and 3.8 kB to the domain entry. Its shared strings also move the analytics entry from 62.2 to 63.3 kB, over its 63 kB budget.
+`test:size`: Analytics is at its budget, 63.0 kB. Main 4b96fdc already fails four budgets: whole library 208.7/150, core 51.3/49.5, patterns 175.0/160 and domain 83.5/68 kB. After this slice they are 212.1, 52.2, 175.8 and 87.1 kB. Those four budgets need an owner decision, either bundle reduction or new budgets. The CI candidate (publish) job cannot run until they pass.
 
-`test:package` and `test:storybook` were not run: the environment's Playwright browser build does not match the installed version. No independent review, rendered visual review or exact-revision CI has been done.
+`test:package` and `test:storybook` were not run locally because the Playwright browser builds do not match. No independent review has been done.
 
 Not included: DevicePairingPanel device type, site and category inputs (no consuming API yet). Promoting a new package artifact into Becomuna needs a CI-built candidate.

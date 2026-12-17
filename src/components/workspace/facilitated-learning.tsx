@@ -612,50 +612,49 @@ export function ClassroomDisplayPage({
 }: ClassroomDisplayPageProps) {
   const titleId = useId();
   const { strings } = useBrentwood();
-  const d = strings.classroom.display;
   const projector = scale === "projector";
   return (
     <PageFrame width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        title={title ?? d.title}
-        subtitle={subtitle ?? d.subtitle}
+        title={title ?? "Classroom display"}
+        subtitle={subtitle ?? "Watch together. Answer on your own device."}
         actions={
           <Inline>
             {onFullscreen && (
               <Button variant="outline" onClick={onFullscreen}>
-                {d.fullscreen}
+                Full screen
               </Button>
             )}
             {onExit && (
               <Button variant="outline" onClick={onExit}>
-                {d.exit}
+                Return to facilitator
               </Button>
             )}
           </Inline>
         }
       />
-      <PresentationDisplay title={d.presentation} state={state} onActivate={onActivate} onRecheck={onRecheck}>
+      <PresentationDisplay title="Classroom presentation" state={state} onActivate={onActivate} onRecheck={onRecheck}>
         <Stack gap="relaxed">
           {timer}
           {media}
           <Grid columns={2}>
-            <Panel title={d.joinTitle}>
+            <Panel title="Join on your device">
               {join ? (
                 <Stack align={projector ? "center" : undefined}>
                   <Typography as="p" variant={projector ? "page" : "section"} className="break-all">
                     {join.code}
                   </Typography>
                   <Typography as="p" tone="muted">
-                    {d.expires(join.expiresLabel)}
+                    Expires {join.expiresLabel}
                   </Typography>
                   {join.qr && <QRCodePanel title={strings.classroom.joinTitle} state={join.qr} allowed />}
                 </Stack>
               ) : (
-                <Typography as="p">{d.joinFallback}</Typography>
+                <Typography as="p">Enter the current code from the facilitator console.</Typography>
               )}
             </Panel>
-            <Panel title={d.currentQuestion}>
+            <Panel title="Current question">
               {prompt ? (
                 <Stack>
                   {activityTitle && (
@@ -678,17 +677,17 @@ export function ClassroomDisplayPage({
                     </ol>
                   )}
                   <Typography as="p" tone="muted">
-                    {d.respondPrivately}
+                    Respond privately on your paired device.
                   </Typography>
                 </Stack>
               ) : (
-                <Typography as="p">{d.waitingQuestion}</Typography>
+                <Typography as="p">Waiting for your facilitator to release a question.</Typography>
               )}
             </Panel>
           </Grid>
-          {results && <Panel title={d.results}>{results}</Panel>}
+          {results && <Panel title="Results">{results}</Panel>}
           <Typography as="p" variant="caption" tone="muted">
-            {d.boundary}
+            No learner names, raw answers or attendance records are projected.
           </Typography>
         </Stack>
       </PresentationDisplay>
