@@ -8,7 +8,7 @@ import { RecordFacts } from "./record-layout";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { SelectionCard } from "./selection-card";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
 import { useFormValidation } from "./form";

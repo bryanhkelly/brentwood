@@ -5,7 +5,7 @@ import { Inline, Stack, Surface } from "../ui/layout";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import type { PatternStrings } from "../ui/pattern-strings";
 import { CheckboxField } from "./checkbox-field";
 import { EmptyState } from "./empty-state";

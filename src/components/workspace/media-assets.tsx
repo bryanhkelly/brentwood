@@ -10,7 +10,7 @@ import { pageQueryProps } from "./window-state";
 import { EmptyState } from "./empty-state";
 import { FileUploader } from "./file-uploader";
 import { SelectionCard } from "./selection-card";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import type { ImageCropperProps } from "./image-cropper-model";
 import { MediaImage } from "./media-image";

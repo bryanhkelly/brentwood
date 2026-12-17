@@ -15,7 +15,7 @@ import {
 } from "./header-foundation";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RailLayout } from "./rail-layout";
 import { MediaImage, type MediaFit, type MediaFocalPoint } from "./media-image";
 

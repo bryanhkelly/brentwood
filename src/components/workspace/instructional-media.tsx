@@ -5,7 +5,7 @@ import { Typography } from "../ui/typography";
 import { Play } from "lucide-react";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { MediaChapterList, MediaTranscript, type MediaChapter, type MediaTranscriptLine } from "./media-assets";
 
 export type MediaCaption = { src: string; language: string; label: string; default?: boolean };

@@ -7,7 +7,7 @@ import { SelectionCard } from "./selection-card";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { EmptyState } from "./empty-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type EntityPickerOption = { id: string; label: string; detail?: ReactNode; disabled?: boolean };
 /** Owner supplies the authorized result window. Selections survive filtering. */

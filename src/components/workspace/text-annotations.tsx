@@ -7,7 +7,7 @@ import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { Notice } from "./notice";
 import { useFormValidation } from "./form";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 export type TextAnnotationRange = { start: number; end: number; quote: string };
 export type TextAnnotation = {
   id: string;

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Link } from "../ui/link";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { Typography } from "../ui/typography";
 import { DashboardMediaTile } from "./dashboard-widgets";
 import { MediaImage } from "./media-image";

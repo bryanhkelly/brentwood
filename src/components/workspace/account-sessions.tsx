@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Modal } from "../ui/modal";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
 import { ActionFooter } from "./action-footer";

@@ -5,7 +5,7 @@ import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EntityPicker } from "./entity-picker";
 import { Notice } from "./notice";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 export type RecipientSelection = { groupIds: readonly string[]; personIds: readonly string[] };
 type PickerWindow = Omit<ComponentProps<typeof EntityPicker>, "selected" | "onChange" | "multiple" | "label">;
 /** Groups and people remain distinct selections. The owner supplies deduplicated

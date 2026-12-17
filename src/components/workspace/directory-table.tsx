@@ -20,7 +20,7 @@ import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { DirectoryBulkActions, type DirectoryBulkAction } from "./directory-bulk-actions";
 import { WorkspaceShell, type WorkspaceShellProps } from "./workspace-shell";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export function DirectoryPage({
   query,

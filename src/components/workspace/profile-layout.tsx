@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Stack } from "../ui/layout";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { Tooltip } from "../ui/tooltip";
 import { Typography } from "../ui/typography";
 import type { ContentTab } from "./content-tabs";

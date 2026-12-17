@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { IconTile } from "../ui/icon-tile";
 import { PaneWidthControl, type WorkspacePaneSize } from "./pane-width-control";
 

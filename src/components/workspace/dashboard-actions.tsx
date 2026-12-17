@@ -7,7 +7,7 @@ import { DashboardProgress } from "./dashboard-widgets";
 import { QueryState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
 

@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo } from "react";
-import type { BrentwoodStringOverrides } from "./provider";
+import type { BrentwoodStringOverrides } from "./string-types";
 
 export type CoreStrings = {
   searchOptions: string;
@@ -72,10 +72,38 @@ export const defaultCoreStrings: CoreStrings = {
 export const sharedCoreStrings = {
   forms: {
     required: "(required)",
+    recommended: "(recommended)",
     selectOption: "Select an option.",
     selectAtLeastOne: "Select at least one option.",
   },
-  common: { unavailable: "Unavailable", collapse: "Collapse" },
+  common: {
+    unavailable: "Unavailable",
+    collapse: "Collapse",
+    retry: "Retry",
+    lastUpdated: (time: string) => "Last updated: " + time,
+    dismissNotice: "Dismiss notice",
+  },
+  status: {
+    query: {
+      loading: "Loading…",
+      retrying: "Retrying…",
+      notLoaded: "Nothing loaded yet",
+      restricted: "Restricted",
+      unavailable: "Temporarily unavailable",
+      permanentlyUnavailable: "Unavailable",
+      error: "Refresh failed",
+      refreshing: "Refreshing",
+      stale: "Previously loaded information",
+      offline: "Offline",
+      partial: "Some information unavailable",
+    },
+    empty: {
+      records: "No records yet",
+      matches: "No matching records",
+      "first-use": "Nothing here yet",
+      unconfigured: "Not set up yet",
+    },
+  },
   activity: {
     "class-session": "Class session",
     "online-class": "Live online class",

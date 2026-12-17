@@ -16,7 +16,7 @@ import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { Panel, StatusBadge, Avatar, type StatusTone } from "./workspace-panel";
 import { EmptyState } from "./empty-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { FormattedTextField } from "./formatted-text-field";
 import { RichContentViewer } from "./rich-content";
 import type { ContentMention, FormattedContentBlock } from "./rich-content-model";

@@ -11,7 +11,7 @@ import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
 import { Radio } from "../ui/choice";
 import { Label } from "../ui/label";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
 
 export type LearningActivityItem = {

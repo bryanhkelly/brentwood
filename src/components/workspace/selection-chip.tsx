@@ -3,7 +3,7 @@ import { Check, Sparkles } from "lucide-react";
 import { compactControlHeight, focusRingClasses, standardControlHeight } from "../ui/control-styles";
 import { Inline } from "../ui/layout";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "../ui/provider";
+import { useCoreBrentwood } from "../ui/core-context";
 
 export type SelectionChipProps = {
   children: ReactNode;
@@ -23,7 +23,7 @@ export function SelectionChip({
   density = "compact",
   recommended = false,
 }: SelectionChipProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   return (
     <button
       type="button"

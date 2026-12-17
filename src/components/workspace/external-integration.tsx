@@ -9,7 +9,7 @@ import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { Notice } from "./notice";
 import { EntityCard } from "./record-layout";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type ExternalProvider = { id: string; label: string; icon?: ReactNode };
 export type ExternalLinkState =

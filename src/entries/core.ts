@@ -19,13 +19,7 @@ export { Breadcrumbs, type BreadcrumbItem } from "../components/ui/breadcrumbs";
 export { AnnouncementBanner } from "../components/ui/announcement-banner";
 export * from "../components/ui/modal";
 export { BrentwoodProvider } from "../components/ui/provider";
-export {
-  useBrentwood,
-  defaultStrings,
-  type BrentwoodStrings,
-  type BrentwoodStringOverrides,
-  type BrentwoodSettings,
-} from "../components/ui/full-context";
+export type { BrentwoodStrings, BrentwoodStringOverrides, BrentwoodSettings } from "../components/ui/string-types";
 export { Popover, type PopoverTriggerProps } from "../components/ui/popover";
 export { Link, type LinkProps } from "../components/ui/link";
 export { ProgressBar, Spinner } from "../components/ui/progress";

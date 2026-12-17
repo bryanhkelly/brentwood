@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Inline, Stack } from "../ui/layout";
-import { useBrentwood } from "../ui/provider";
+import { useCoreBrentwood } from "../ui/core-context";
 import { Typography } from "../ui/typography";
 
 export interface EmptyStateProps {
@@ -15,7 +15,7 @@ export interface EmptyStateProps {
 }
 
 function EmptyState({ title, description, kind = "records", actions, presentation = "region" }: EmptyStateProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useCoreBrentwood();
   const page = presentation === "page";
   return (
     <Stack

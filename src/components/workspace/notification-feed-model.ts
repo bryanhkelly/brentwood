@@ -12,7 +12,7 @@ import type { Timestamp } from "../workflow/recorded-time";
 import type { EmptyState } from "./empty-state";
 import type { Avatar } from "./workspace-panel";
 import type { Link } from "../ui/link";
-import type { useBrentwood } from "../ui/provider";
+import type { useBrentwood } from "../ui/full-context";
 
 export type NotificationItem = {
   id: string;

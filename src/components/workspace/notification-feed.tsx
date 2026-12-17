@@ -13,7 +13,7 @@ import { Timestamp } from "../workflow/recorded-time";
 import { EmptyState } from "./empty-state";
 import { Avatar } from "./workspace-panel";
 import { Link } from "../ui/link";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { QueryState } from "./query-state";
 import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import type { NotificationFeedProps } from "./notification-feed-model";

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { AsyncOperationStatus, type OperationState } from "./action-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordCommand } from "./record-command";
 import { RecordList } from "./record-list";
 

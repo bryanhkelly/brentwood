@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StatusBadge, type StatusTone } from "../workspace/workspace-panel";
 import { Timestamp } from "./recorded-time";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "../workspace/record-list";
 import { Typography } from "../ui/typography";
 

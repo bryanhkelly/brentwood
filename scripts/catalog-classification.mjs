@@ -25,7 +25,13 @@ const CORE_WORKSPACE_MODULES = new Set([
   "workspace/tab-list",
   "workflow/recorded-time",
 ]);
-const PATTERN_UI_MODULES = new Set(["ui/structured-fields", "ui/unsaved-changes", "ui/form-error-summary"]);
+// ui/full-context resolves the complete dictionary, so its exports ship with patterns, not core.
+const PATTERN_UI_MODULES = new Set([
+  "ui/structured-fields",
+  "ui/unsaved-changes",
+  "ui/form-error-summary",
+  "ui/full-context",
+]);
 const DOMAIN_MODULES = new Set([
   "workspace/education-records",
   "workspace/facilitated-learning",
@@ -105,7 +111,6 @@ const CANDIDATE_CORE_MODULES = new Set([
   "ui/segmented-control",
   "ui/toolbar",
   "ui/provider",
-  "ui/full-context",
 ]);
 // Established flagship widgets retain their existing candidate classification.
 const FLAGSHIP_CANDIDATES = new Set([

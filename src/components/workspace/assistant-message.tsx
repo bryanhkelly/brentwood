@@ -4,7 +4,7 @@ import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Avatar, StatusBadge } from "./workspace-panel";
 import { Link } from "../ui/link";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type AssistantEvidence = { id: string; label: string; href?: string };
 export type AssistantProposal = {

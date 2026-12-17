@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { CardCollection, EntityCard } from "./record-layout";
 import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { Typography } from "../ui/typography";

@@ -10,7 +10,7 @@ import { Typography } from "../ui/typography";
 import { Notice } from "./notice";
 import { Avatar } from "./workspace-panel";
 import type { ProductIconName } from "../ui/product-icon";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 export type WorkspaceSearchResult = {
   id: string;
   label: string;

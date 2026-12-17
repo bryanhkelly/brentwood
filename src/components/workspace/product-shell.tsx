@@ -29,7 +29,7 @@ import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { Notice } from "./notice";
 import { SystemAnnouncementChannel } from "./system-announcement-channel";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { HomePresentationContext, type HomePresentation } from "./home-presentation-context";
 import { SupplementalPanelContext } from "./supplemental-panel-context";
 

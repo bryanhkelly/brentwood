@@ -4,7 +4,7 @@ import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 export type ArtifactPreviewState =
   | { kind: "loading" }
   | { kind: "ready"; revisionLabel?: string }

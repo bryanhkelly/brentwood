@@ -3,7 +3,7 @@ import { Stack, Surface, Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge } from "../workspace/workspace-panel";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell, TableCaption } from "../ui/table";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 export type UserFlowNode = {
   id: string;
   title: string;

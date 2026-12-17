@@ -10,7 +10,7 @@ import { NumberField } from "../ui/number-field";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { HelpPopover } from "../ui/tooltip";
 import { FileUploader, type AttachmentItem, type FileSelectionResult } from "./file-uploader";
 import { FormattedTextField } from "./formatted-text-field";

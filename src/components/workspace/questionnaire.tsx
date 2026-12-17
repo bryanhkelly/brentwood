@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import type { FormErrorItem } from "../ui/form-error-summary";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { ActionFooter } from "./action-footer";
 import type { SaveState } from "./action-state";
 import { EmptyState } from "./empty-state";

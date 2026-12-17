@@ -2,7 +2,7 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type ScoreCriterion = { id: string; label: string; maxPoints: number; description?: string };
 

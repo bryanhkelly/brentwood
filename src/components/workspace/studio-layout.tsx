@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { PaneWidthControl, type WorkspacePaneSize } from "./pane-width-control";
 /** Shared editor geometry, not a builder engine. All slots are route-owned.
  * No nested main; narrow screens preserve reading and focus order. */

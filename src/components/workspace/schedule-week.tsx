@@ -6,7 +6,7 @@ import { Popover } from "../ui/popover";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
 
 /** Calendar dates and localized display labels are supplied by the owner. */

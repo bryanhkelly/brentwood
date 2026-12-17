@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { BrentwoodContext } from "./core-context";
-import type { BrentwoodStringOverrides } from "./full-context";
+import type { BrentwoodStringOverrides } from "./string-types";
 
 /**
  * Application-wide locale, time zone and interface text. Optional: without it, components
@@ -23,5 +23,4 @@ export function BrentwoodProvider({
   return <BrentwoodContext.Provider value={value}>{children}</BrentwoodContext.Provider>;
 }
 
-export { useBrentwood, defaultStrings, mergeStrings } from "./full-context";
-export type { BrentwoodStrings, BrentwoodStringOverrides, BrentwoodSettings } from "./full-context";
+export type { BrentwoodStrings, BrentwoodStringOverrides, BrentwoodSettings } from "./string-types";

@@ -12,7 +12,7 @@ import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
 

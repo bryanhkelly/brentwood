@@ -13,7 +13,7 @@ import {
   TableRowHead,
   type TableDensity,
 } from "../ui/table";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 
 export type MatrixAxisItem = { id: string; label: string; detail?: string; href?: string };
 

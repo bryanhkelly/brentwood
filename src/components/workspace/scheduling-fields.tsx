@@ -15,7 +15,7 @@ import { pageQueryProps } from "./window-state";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
 

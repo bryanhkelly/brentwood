@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils";
 import { Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { ProductIcon } from "../ui/product-icon";
-import { useBrentwood } from "../ui/provider";
+import { useBrentwood } from "../ui/full-context";
 import { Typography } from "../ui/typography";
 
 export type PageSectionProps = {
