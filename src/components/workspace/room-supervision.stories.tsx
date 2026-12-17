@@ -46,7 +46,11 @@ export const DirectTakeover: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const take = c.getByRole("button", { name: "Take over from Alex Facilitator" });
-    await expect(take).toBeDisabled();
+    await expect(take).toBeEnabled();
+    await userEvent.click(take);
+    await expect(await c.findByText("Reason for taking over (required)")).toBeVisible();
+    await expect(c.getByRole("textbox", { name: /Reason for taking over/ })).toHaveFocus();
+    await expect(c.queryByText("Responsible adult: Casey Supervisor")).not.toBeInTheDocument();
     await userEvent.type(c.getByRole("textbox", { name: /Reason for taking over/ }), "Primary called away");
     await userEvent.click(take);
     await expect(c.getByText("Responsible adult: Casey Supervisor")).toBeVisible();

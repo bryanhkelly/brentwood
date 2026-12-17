@@ -347,6 +347,7 @@ export function RoomHandoffPanel({
           </Surface>
         ) : takeover ? (
           <form
+            noValidate
             onSubmit={(event) => {
               event.preventDefault();
               if (!busy && takeoverCheck.check()) takeover.onTakeOver();
@@ -356,7 +357,6 @@ export function RoomHandoffPanel({
               <Field label={s.takeoverReason} required error={takeoverCheck.error(reasonId)}>
                 <Textarea
                   id={reasonId}
-                  required
                   maxLength={1000}
                   value={takeover.reason}
                   readOnly={busy}
