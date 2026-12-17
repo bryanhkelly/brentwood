@@ -496,6 +496,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "InstitutionalEvidenceRow",
   "InstitutionalPurchasingPageProps",
   "InstitutionalRelationshipsPageProps",
+  "InstitutionalSettings",
   "InstitutionalSettingsPageProps",
   "InstitutionalTagsPageProps",
   "InstructionDeviceRow",

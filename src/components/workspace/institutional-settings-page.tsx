@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -6,19 +6,33 @@ import { Select } from "../ui/select";
 import { Surface } from "../ui/layout";
 import { Form, useFormValidation } from "./form";
 import { PageFrame, PageHeader } from "./page-frame";
+import type { SaveState } from "./action-state";
+
+export type InstitutionalSettings = { email: string; timezone: string };
 
 export type InstitutionalSettingsPageProps = {
   organization: string;
-  settings: { email: string; timezone: string };
-  onSave: (settings: { email: string; timezone: string }) => void;
+  settings: InstitutionalSettings;
+  /** A returned promise is the save command. The saved state waits for it. */
+  onSave: (settings: InstitutionalSettings) => void | Promise<void>;
+  breadcrumbs?: ReactNode;
+  /** Operational content that belongs with this page, such as the organization's sites. */
+  children?: ReactNode;
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function InstitutionalSettingsPage({ organization, settings, onSave }: InstitutionalSettingsPageProps) {
+export function InstitutionalSettingsPage({
+  organization,
+  settings,
+  onSave,
+  breadcrumbs,
+  children,
+}: InstitutionalSettingsPageProps) {
   const [draft, setDraft] = useState(settings);
   const [saved, setSaved] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [command, setCommand] = useState<SaveState>();
   const id = useId() + "email";
   const email = draft.email.trim();
   const validation = useFormValidation(
@@ -32,21 +46,35 @@ export function InstitutionalSettingsPage({ organization, settings, onSave }: In
     setDraft(next);
     setDirty(true);
     setSaved(false);
+    setCommand(undefined);
   };
   return (
     <PageFrame width="standard">
-      <PageHeader title="Organization settings" subtitle={organization} />
+      <PageHeader title="Organization settings" subtitle={organization} breadcrumbs={breadcrumbs} />
       <Surface tone="panel" padding="standard">
         <Form
           label="Organization settings"
           validation={validation}
           dirty={dirty}
-          saveState={saved ? { kind: "saved" } : undefined}
+          saveState={command ?? (saved ? { kind: "saved" } : undefined)}
           savedLabel="Organization settings saved"
           onSubmit={() => {
-            onSave({ ...draft, email });
+            const pending = onSave({ ...draft, email });
+            if (pending && typeof pending.then === "function") {
+              setCommand({ kind: "saving" });
+              pending.then(
+                () => {
+                  setDirty(false);
+                  setSaved(true);
+                  setCommand({ kind: "saved" });
+                },
+                () => setCommand({ kind: "failed", detail: "Organization settings could not be saved." }),
+              );
+              return;
+            }
             setDirty(false);
             setSaved(true);
+            setCommand(undefined);
           }}
           actions={<Button type="submit">Save settings</Button>}
         >
@@ -80,6 +108,7 @@ export function InstitutionalSettingsPage({ organization, settings, onSave }: In
           </Field>
         </Form>
       </Surface>
+      {children}
     </PageFrame>
   );
 }

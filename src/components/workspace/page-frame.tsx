@@ -63,6 +63,7 @@ export function PageHeader({
   title,
   titleId,
   subtitle,
+  eyebrow,
   actions,
   breadcrumbs,
   className,
@@ -77,6 +78,8 @@ export function PageHeader({
   title: React.ReactNode;
   titleId?: string;
   subtitle?: React.ReactNode;
+  /** Short label above the title, retained for existing workspace pages. */
+  eyebrow?: React.ReactNode;
   actions?: React.ReactNode;
   breadcrumbs?: React.ReactNode;
   className?: string;
@@ -120,6 +123,7 @@ export function PageHeader({
         )}
       >
         <HeaderRow actions={<HeaderActions>{actions}</HeaderActions>}>
+          {eyebrow ? <PageEyebrow>{eyebrow}</PageEyebrow> : null}
           <PageTitle id={titleId} data-variant={presentation === "focused" ? "record" : undefined}>
             {title}
           </PageTitle>
