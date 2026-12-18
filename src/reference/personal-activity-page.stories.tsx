@@ -2,7 +2,10 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
+  AccountSettingsPage,
+  PersonalActivityContent,
   PersonalActivityPage,
+  ProductIcon,
   type PageCommandState,
   type PersonalClassPlacement,
   type PersonalRecordedActivity,
@@ -149,5 +152,48 @@ export const OtherContext: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Switch to your own account context to see your personal history.")).toBeVisible();
     await expect(canvas.queryByRole("region", { name: "This session" })).not.toBeInTheDocument();
+  },
+};
+
+/** The same history hosted in the My activity section of account settings, without its own page header. */
+export const InAccountSettings: Story = {
+  render: () => (
+    <AccountSettingsPage
+      title="My activity"
+      subtitle="Your classes, events and what you did this sign-in."
+      currentId="activity"
+      overviewHref="#settings"
+      workspaceHref="#"
+      query=""
+      onQueryChange={() => {}}
+      groups={[
+        {
+          title: "Privacy & data",
+          description: "Your history and your data",
+          items: [
+            {
+              id: "activity",
+              label: "My activity",
+              description: "Your classes, events and what you did this sign-in.",
+              href: "#settings/activity",
+              icon: <ProductIcon name="security" />,
+            },
+          ],
+        },
+      ]}
+    >
+      <PersonalActivityContent
+        classHistory={{ state: { kind: "ready" }, items: placementPages[0] ?? [] }}
+        eventHistory={<p>Event registrations appear here.</p>}
+        sessionActivity={{ state: { kind: "ready" }, items: recorded }}
+      />
+    </AccountSettingsPage>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    await expect(canvas.getByRole("region", { name: "Classes" })).toBeVisible();
+    await expect(canvas.getByText("AI and Digital Skills")).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "This session" })).toBeVisible();
   },
 };

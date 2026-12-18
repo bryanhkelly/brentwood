@@ -105,6 +105,11 @@ export const COMPONENT_USAGE = {
     avoid: "The landing page after hosted checkout.",
     instead: [["PurchaseReturnPage", "confirming payment after the provider redirect"]],
   },
+  PersonalActivityContent: {
+    use: "The person's own class, event and session history hosted in another page, such as the My activity section of AccountSettingsPage.",
+    avoid: "A standalone activity page with its own header, or completion evidence for one offering.",
+    instead: [["PersonalActivityPage", "the standalone activity page"]],
+  },
   MyPurchasesContent: {
     use: "The person's own access and paged receipts hosted in another page, such as the Billing & payments section of AccountSettingsPage.",
     avoid: "A standalone purchases page with its own header.",
