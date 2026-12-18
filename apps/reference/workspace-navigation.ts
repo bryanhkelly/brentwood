@@ -1,6 +1,7 @@
 import { primaryNavigation, currentPrimaryPath } from "./primary-navigation";
 import type { Persona } from "./persona";
 import {
+  classAnnouncementsPath,
   curriculumLibraryPath,
   educatorClassPath,
   enrollmentPath,
@@ -9,6 +10,9 @@ import {
   staffTeachingPath,
 } from "./routes";
 import type { PilotState } from "./state";
+
+/** The pilot class (AI & Digital Skills) whose announcements its teacher, learner and family follow. */
+const pilotClassId = "digital";
 
 /** Navigation projection for the existing workspace and acting staff role. */
 export function projectWorkspaceNavigation({
@@ -46,11 +50,13 @@ export function projectWorkspaceNavigation({
             routes.connect,
             routes.groups,
             routes.conferences,
+            { ...routes.classAnnouncements, path: classAnnouncementsPath(pilotClassId) },
             routes.communityEvents,
             routes.surveyResponse,
             routes.studentCare,
             routes.discovery,
             routes.serviceDiscovery,
+            routes.myPurchases,
             ...state.practice.offerings
               .filter((item) => item.status === "published")
               .map((item) => ({
@@ -60,19 +66,23 @@ export function projectWorkspaceNavigation({
               })),
           ]
         : activeRole === "adult" || activeRole === "olderAdult"
-          ? [routes[activeRole], routes.learning, routes.calendar]
+          ? [routes[activeRole], routes.learning, routes.calendar, routes.myPurchases]
           : activeRole === "family"
             ? [
                 routes.family,
                 routes.familyMembers,
+                routes.familyContext,
                 routes.familyRecords,
                 { ...routes.reportCards, path: "/family/report-cards" },
+                routes.familyCredentials,
                 { ...routes.records, path: "/family/transcripts" },
                 routes.guardianGroups,
                 routes.guardianFieldTrips,
                 routes.conferences,
+                { ...routes.classAnnouncements, path: classAnnouncementsPath(pilotClassId) },
                 routes.calendar,
                 routes.communityEvents,
+                routes.myPurchases,
               ]
             : activeRole === "registrar"
               ? [routes.registrar, routes.enrollment, routes.calendar]
@@ -83,8 +93,12 @@ export function projectWorkspaceNavigation({
                     routes.people,
                     routes.siteOpportunities,
                     routes.programs,
+                    routes.programsOverview,
                     routes.deployments,
                     routes.classes,
+                    routes.classCredentials,
+                    routes.siteSettings,
+                    routes.websiteTemplates,
                     { ...routes.enrollment, path: enrollmentPath("siteHome") },
                     ...(state.launch.opened ? [] : [routes.launch]),
                     routes.curriculum,
@@ -100,20 +114,29 @@ export function projectWorkspaceNavigation({
                     routes.enrichment,
                     routes.safeguarding,
                     routes.events,
+                    routes.schoolCalendar,
                     routes.calendar,
                     routes.services,
                     routes.procurement,
                     routes.billing,
+                    routes.organizationInvoice,
+                    routes.onlineSales,
+                    routes.offeringPrices,
+                    routes.urgentAlerts,
                   ]
                 : activeRole === "intelligence"
                   ? [
                       routes.intelligence,
+                      routes.executiveDashboard,
                       routes.geography,
                       routes.funding,
+                      routes.organizationFunding,
                       routes.networkOpportunities,
                       routes.impact,
+                      routes.reportCenter,
                       routes.reports,
                       routes.analysis,
+                      routes.executiveScorecard,
                       routes.calendar,
                     ]
                   : activeRole === "teaching"
@@ -124,9 +147,12 @@ export function projectWorkspaceNavigation({
                         routes.teacherAssignments,
                         routes.staffAttendance,
                         routes.scoring,
+                        routes.instructorReview,
+                        routes.session,
                         routes.calendar,
                         routes.messages,
                         routes.conferences,
+                        { ...routes.classAnnouncements, path: classAnnouncementsPath(pilotClassId) },
                         routes.communityEvents,
                       ]
                     : activeRole === "practice"
@@ -147,7 +173,14 @@ export function projectWorkspaceNavigation({
                           routes.messages,
                         ]
                       : activeRole === "facilitation"
-                        ? [routes.facilitation, routes.liveRoom, routes.calendar, routes.messages]
+                        ? [
+                            routes.facilitation,
+                            routes.liveRoom,
+                            routes.display,
+                            routes.facilitatorPeriod,
+                            routes.calendar,
+                            routes.messages,
+                          ]
                         : [routes[activeRole], routes.calendar];
   // An acting staff member works only in their own teaching home and Classes.
   // Site leaders always work in the siteHome workspace; the org-admin primary strip applies only off siteHome.
@@ -169,6 +202,12 @@ export function projectWorkspaceNavigation({
     navEntries[0]!,
     routes.scopedReporting,
     ...navEntries.slice(1),
+    // Becomuna's generic workspace home and the viewer's own calendar report are available in every workspace.
+    routes.workspaceHome,
+    routes.personalPeriod,
+    // My Calendar and My Events are the viewer's own, across organizations, in every workspace.
+    routes.personalCalendar,
+    routes.personalEvents,
     ...(activeRole === "shcuExecutive" || navEntries.some((entry) => entry.path === routes.learning.path)
       ? []
       : [routes.learning]),
@@ -194,6 +233,10 @@ export function projectWorkspaceNavigation({
         routes.conferences.path,
         routes.events.path,
         routes.communityEvents.path,
+        routes.personalCalendar.path,
+        routes.personalEvents.path,
+        routes.schoolCalendar.path,
+        classAnnouncementsPath(pilotClassId),
       ],
     },
     {
@@ -204,6 +247,7 @@ export function projectWorkspaceNavigation({
         routes.records.path,
         routes.reportCards.path,
         routes.credentials.path,
+        routes.familyCredentials.path,
         routes.familyRecords.path,
         routes.staffAttendance.path,
         routes.scoring.path,
@@ -241,6 +285,10 @@ export function projectWorkspaceNavigation({
         routes.siteLicensing.path,
         routes.publisherLicensing.path,
         routes.billing.path,
+        routes.organizationInvoice.path,
+        routes.onlineSales.path,
+        routes.offeringPrices.path,
+        routes.myPurchases.path,
         routes.procurement.path,
         routes.educatorEarnings.path,
         routes.educatorAgreements.path,
@@ -257,7 +305,25 @@ export function projectWorkspaceNavigation({
     label,
     items: destinations.filter((entry) => navCategory(entry) === label),
   }));
-  const navigationGroups = [{ id: "primary", label: "", items: primary }];
+  // The report center lists its reports beside the page while a report-center route is open.
+  const reportGroup = (path.split("?")[0] + "/").startsWith(routes.reportCenter.path + "/")
+    ? [
+        {
+          id: "reports",
+          label: "Reports",
+          items: [
+            routes.reportCenter,
+            routes.reports,
+            routes.analysis,
+            routes.instructorReview,
+            routes.facilitatorPeriod,
+            routes.personalPeriod,
+            routes.executiveScorecard,
+          ],
+        },
+      ]
+    : [];
+  const navigationGroups = [{ id: "primary", label: "", items: primary }, ...reportGroup];
   const selectedPrimary = currentPrimaryPath(activeRole, path);
   return { primary, destinations, searchNavigationGroups, navigationGroups, selectedPrimary };
 }

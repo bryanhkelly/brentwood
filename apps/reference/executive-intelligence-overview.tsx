@@ -3,6 +3,8 @@ import {
   DashboardPanel,
   Field,
   Grid,
+  Inline,
+  Link,
   MetricCard,
   Notice,
   ReportMatrix,
@@ -316,6 +318,10 @@ export function ExecutiveIntelligenceOverview({
             />
             <MetricCard surface="plain" label="National initiatives" value={currentOfferings} />
           </Grid>
+          <Inline>
+            <Link href={"#" + routes.executiveDashboard.path}>Executive dashboard</Link>
+            <Link href={"#" + routes.reportCenter.path}>Report center</Link>
+          </Inline>
         </DashboardPanel>
       }
       dataLabel="Historical archive"

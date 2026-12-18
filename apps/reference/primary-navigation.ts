@@ -54,7 +54,24 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
   if (direct) return direct.path;
   const owns = (...kinds: string[]) => kinds.includes(kind);
   let target: string | undefined;
-  if (owns("calendar", "event", "communityEvent", "publicEvent", "communityEvents", "events", "conferences"))
+  if (
+    owns(
+      "calendar",
+      "event",
+      "communityEvent",
+      "publicEvent",
+      "communityEvents",
+      "events",
+      "eventDirectory",
+      "conferences",
+      "conferenceBookings",
+      "personalCalendar",
+      "personalAppointment",
+      "newPersonalAppointment",
+      "personalEvents",
+      "schoolCalendar",
+    )
+  )
     target = routes.calendar.path;
   else if (owns("messages")) target = routes.messages.path;
   else if (role === "dashboard" || role === "adult" || role === "olderAdult") {
@@ -83,13 +100,23 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
       )
     )
       target = routes.learning.path;
-    else if (owns("discovery", "registration", "demoRegistration", "educatorRegistration", "serviceDiscovery"))
+    else if (
+      owns(
+        "discovery",
+        "discoveryDetail",
+        "registration",
+        "demoRegistration",
+        "educatorRegistration",
+        "serviceDiscovery",
+      )
+    )
       target = role === "dashboard" ? routes.discovery.path : routes.learning.path;
   } else if (
     role === "family" &&
     owns(
       "launchOnboarding",
       "familyMembers",
+      "familyContext",
       "familyRecords",
       "records",
       "reportCards",
@@ -141,6 +168,8 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
       owns(
         "program",
         "programs",
+        "programsOverview",
+        "credentialAdministration",
         "classes",
         "classRecord",
         "deployment",
@@ -156,7 +185,7 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
       )
     )
       target = routes.programs.path;
-    else if (owns("campaignDetail", "campaigns", "surveys")) target = routes.campaigns.path;
+    else if (owns("campaignDetail", "campaigns", "surveys", "urgentAlerts")) target = routes.campaigns.path;
     else if (
       owns(
         "site",
@@ -164,6 +193,10 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "organizations",
         "websiteBrand",
         "websitePreview",
+        "websiteTemplates",
+        "siteSettings",
+        "relationships",
+        "classification",
         "goLinks",
         "launch",
         "fieldTrips",
@@ -179,13 +212,28 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "services",
         "procurement",
         "billing",
+        "organizationInvoice",
+        "onlineSales",
+        "offeringPrices",
         "siteOpportunities",
       )
     )
       target = siteTabPath();
   } else if (
     role === "intelligence" &&
-    owns("scopedReporting", "reports", "analysis", "funding", "geography", "impact", "networkOpportunities")
+    owns(
+      "scopedReporting",
+      "reports",
+      "analysis",
+      "funding",
+      "organizationFunding",
+      "geography",
+      "impact",
+      "networkOpportunities",
+      "reportCenter",
+      "executiveDashboard",
+      "executiveScorecard",
+    )
   ) {
     target = routes.analysis.path;
   } else if (

@@ -1964,6 +1964,8 @@ export function AdminExperience({
                   >
                     <Stack>
                       <Link href={"#" + routes.programs.path}>Programs and classes</Link>
+                      <Link href={"#" + routes.programsOverview.path}>Program setup</Link>
+                      <Link href={"#" + routes.classCredentials.path}>Class credentials</Link>
                       <Link href={"#" + routes.schoolYears.path}>Academic year</Link>
                       <Link href={"#" + routes.catalog.path}>Program Catalog</Link>
                       <Link href={"#" + enrollmentPath("siteHome")}>Enrollment operations</Link>
@@ -1976,6 +1978,7 @@ export function AdminExperience({
                   <Panel title="Public presence" description="Manage how people discover and hear from the site.">
                     <Stack>
                       <Link href={"#" + routes.websiteBrand.path}>Website and brand</Link>
+                      <Link href={"#" + routes.websiteTemplates.path}>Website templates</Link>
                       <Link href={"#" + routes.goLinks.path}>Managed links</Link>
                       <Link href={"#" + routes.campaigns.path}>Communications</Link>
                     </Stack>
@@ -1986,6 +1989,7 @@ export function AdminExperience({
                   >
                     <Stack>
                       <Link href={"#" + siteTabPath("spaces")}>Learning spaces</Link>
+                      <Link href={"#" + routes.siteSettings.path}>Site settings</Link>
                       <Link href={"#" + routes.safeguarding.path}>Safety and readiness</Link>
                       <Link href={"#" + routes.settings.path}>Organization settings</Link>
                     </Stack>

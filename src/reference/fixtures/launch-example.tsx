@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { meetings } from "./pilot-teaching";
 import { EnrollmentPolicyFields } from "./enrollment-policy-fields";
 import {
@@ -49,7 +49,8 @@ import {
   useFormValidation,
 } from "../../index";
 
-export function LaunchExample({
+/** The LaunchWorkspacePage props this reference example composes; the reference application renders them directly. */
+export function useLaunchWorkspaceProps({
   initialStage = "Overview",
   snapshot,
   onSnapshotChange,
@@ -77,7 +78,7 @@ export function LaunchExample({
   instructorName?: string;
   instructorHref?: string;
   classHref?: string;
-}) {
+}): ComponentProps<typeof LaunchWorkspacePage> {
   const [authorizationReason, setAuthorizationReason] = useState("");
   const revokeCheck = useFormValidation(
     authorizationReason.trim()
@@ -144,341 +145,341 @@ export function LaunchExample({
   const authorization = currentOperatingAuthorization(current);
   const grant = grantOperatingAuthorization(current, authorizationReason);
   const requireAuthorization = !!readiness;
-  return (
-    <LaunchWorkspacePage
-      stage={stage}
-      onStageChange={setStage}
-      name={name}
-      onNameChange={setName}
-      savedName={savedName}
-      outreach={outreach}
-      review={review}
-      enrollment={enrollment}
-      published={published}
-      generation={generation}
-      prepared={prepared}
-      canPublish={canPublish}
-      canEnroll={published && prepared && !enrollment && (!requireAuthorization || !!authorization)}
-      canSaveProfile={!!name.trim() && name.trim() !== savedName}
-      canRecordOutreach={!!savedName && !outreach && outreachMaterialsReady}
-      canRequestGeneration={outreach && outreachMaterialsReady}
-      canRecordReview={generation.kind === "succeeded" && checksReady && !review}
-      onSaveProfile={() => setSavedName(name.trim())}
-      onRecordOutreach={() => setOutreach(true)}
-      onRequestGeneration={() => setGeneration({ kind: "queued" })}
-      onObserveProcessing={() => setGeneration({ kind: "running" })}
-      onObserveResult={() => setGeneration({ kind: "partial" })}
-      onRefreshGeneration={() => setGeneration({ kind: "succeeded" })}
-      onRecordReview={onReadinessReview ?? (() => setReview(true))}
-      onPublish={() => setPublished(true)}
-      onEnroll={() => setEnrollment(true)}
-      onPauseEnrollment={() => setEnrollment(false)}
-      onOpenWebsite={onOpenWebsite}
-      establishment={{
-        draft: planning,
-        onSiteChange: (site) => setPlanning((previous) => ({ ...previous, site })),
-        onProgramChange: (program) => setPlanning((previous) => ({ ...previous, program })),
-        siteTypes: launchSiteTypes,
-        faithTraditions: launchFaithTraditions,
-        interests: launchInterests,
-        timing: launchTiming,
-        siteSaved,
-        programSaved,
-        canSaveSite: validLaunchSite(normalized.site) && !siteSaved,
-        canSaveProgram: normalized.program.interests.length > 0 && !programSaved,
-        onSaveSite: () => {
-          change({ planning: { ...current.planning, site: normalized.site } });
-          setPlanning((previous) => ({ ...previous, site: normalized.site }));
-        },
-        onSaveProgram: () => {
-          change({ planning: { ...current.planning, program: normalized.program } });
-          setPlanning((previous) => ({ ...previous, program: normalized.program }));
-        },
-      }}
-      facilities={{
-        roomSelection: (
-          <Stack gap="compact">
-            <Field label="Learning space to edit">
-              <Select value={roomId} onChange={(event) => selectRoom(event.target.value)}>
-                <option value="room">{current.facilityPlan?.room ?? "First learning space"}</option>
-                {(current.additionalRooms ?? []).map((room) => (
-                  <option key={room.id} value={room.id}>
-                    {room.room}
-                  </option>
-                ))}
-                <option value="new">Add another learning space</option>
-              </Select>
-            </Field>
-            {roomId !== "room" && roomId !== "new" && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  const next = removeAdditionalRoom(current, roomId);
-                  change({ additionalRooms: next.additionalRooms, operationsPlan: next.operationsPlan });
-                  if (next.operationsPlan !== current.operationsPlan)
-                    setOperations(next.operationsPlan ?? initialOperationsPlan);
-                  selectRoom("room");
-                }}
-              >
-                Remove selected space
-              </Button>
-            )}
-            {duplicateRoom && (
-              <StatusBadge tone="attention">A learning space with this name already exists</StatusBadge>
-            )}
-          </Stack>
-        ),
-        draft: facilityDraft,
-        onChange: setFacilityDraft,
-        saved: facilitySaved,
-        canSave: completeDeviceRows && validFacilityPlan(normalizedFacility) && !facilitySaved && !duplicateRoom,
-        onSave: () => {
-          if (!completeDeviceRows || !validFacilityPlan(normalizedFacility) || duplicateRoom) return;
-          if (roomId === "room") change({ facilityPlan: normalizedFacility });
-          else {
-            const next = saveAdditionalRoom(current, normalizedFacility, roomId === "new" ? undefined : roomId);
-            if (next === current) return;
-            change({ additionalRooms: next.additionalRooms });
-            if (roomId === "new") setRoomId(next.additionalRooms!.at(-1)!.id);
-          }
-          setFacilityDraft(normalizedFacility);
-        },
-      }}
-      readiness={readiness}
-      stageContent={{
-        ...stageContent,
-        Open: (
-          <Stack gap="relaxed">
-            {requireAuthorization && (
-              <Panel
-                title="Operating authorization"
-                description="Independent authorization based on the current qualification and reviewed evidence."
-              >
-                <Stack>
-                  <RecordFacts
-                    items={[
-                      {
-                        label: "Qualification decision",
-                        value: current.qualification?.review?.decision ?? "Not decided",
-                      },
-                      { label: "Operating authority", value: authorization ? "Authorized" : "Not authorized" },
-                      { label: "Qualification revision", value: String(current.qualification?.revision ?? "None") },
-                    ]}
+  return {
+    stage: stage,
+    onStageChange: setStage,
+    name: name,
+    onNameChange: setName,
+    savedName: savedName,
+    outreach: outreach,
+    review: review,
+    enrollment: enrollment,
+    published: published,
+    generation: generation,
+    prepared: prepared,
+    canPublish: canPublish,
+    canEnroll: published && prepared && !enrollment && (!requireAuthorization || !!authorization),
+    canSaveProfile: !!name.trim() && name.trim() !== savedName,
+    canRecordOutreach: !!savedName && !outreach && outreachMaterialsReady,
+    canRequestGeneration: outreach && outreachMaterialsReady,
+    canRecordReview: generation.kind === "succeeded" && checksReady && !review,
+    onSaveProfile: () => setSavedName(name.trim()),
+    onRecordOutreach: () => setOutreach(true),
+    onRequestGeneration: () => setGeneration({ kind: "queued" }),
+    onObserveProcessing: () => setGeneration({ kind: "running" }),
+    onObserveResult: () => setGeneration({ kind: "partial" }),
+    onRefreshGeneration: () => setGeneration({ kind: "succeeded" }),
+    onRecordReview: onReadinessReview ?? (() => setReview(true)),
+    onPublish: () => setPublished(true),
+    onEnroll: () => setEnrollment(true),
+    onPauseEnrollment: () => setEnrollment(false),
+    onOpenWebsite: onOpenWebsite,
+    establishment: {
+      draft: planning,
+      onSiteChange: (site) => setPlanning((previous) => ({ ...previous, site })),
+      onProgramChange: (program) => setPlanning((previous) => ({ ...previous, program })),
+      siteTypes: launchSiteTypes,
+      faithTraditions: launchFaithTraditions,
+      interests: launchInterests,
+      timing: launchTiming,
+      siteSaved,
+      programSaved,
+      canSaveSite: validLaunchSite(normalized.site) && !siteSaved,
+      canSaveProgram: normalized.program.interests.length > 0 && !programSaved,
+      onSaveSite: () => {
+        change({ planning: { ...current.planning, site: normalized.site } });
+        setPlanning((previous) => ({ ...previous, site: normalized.site }));
+      },
+      onSaveProgram: () => {
+        change({ planning: { ...current.planning, program: normalized.program } });
+        setPlanning((previous) => ({ ...previous, program: normalized.program }));
+      },
+    },
+    facilities: {
+      roomSelection: (
+        <Stack gap="compact">
+          <Field label="Learning space to edit">
+            <Select value={roomId} onChange={(event) => selectRoom(event.target.value)}>
+              <option value="room">{current.facilityPlan?.room ?? "First learning space"}</option>
+              {(current.additionalRooms ?? []).map((room) => (
+                <option key={room.id} value={room.id}>
+                  {room.room}
+                </option>
+              ))}
+              <option value="new">Add another learning space</option>
+            </Select>
+          </Field>
+          {roomId !== "room" && roomId !== "new" && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                const next = removeAdditionalRoom(current, roomId);
+                change({ additionalRooms: next.additionalRooms, operationsPlan: next.operationsPlan });
+                if (next.operationsPlan !== current.operationsPlan)
+                  setOperations(next.operationsPlan ?? initialOperationsPlan);
+                selectRoom("room");
+              }}
+            >
+              Remove selected space
+            </Button>
+          )}
+          {duplicateRoom && <StatusBadge tone="attention">A learning space with this name already exists</StatusBadge>}
+        </Stack>
+      ),
+      draft: facilityDraft,
+      onChange: setFacilityDraft,
+      saved: facilitySaved,
+      canSave: completeDeviceRows && validFacilityPlan(normalizedFacility) && !facilitySaved && !duplicateRoom,
+      onSave: () => {
+        if (!completeDeviceRows || !validFacilityPlan(normalizedFacility) || duplicateRoom) return;
+        if (roomId === "room") change({ facilityPlan: normalizedFacility });
+        else {
+          const next = saveAdditionalRoom(current, normalizedFacility, roomId === "new" ? undefined : roomId);
+          if (next === current) return;
+          change({ additionalRooms: next.additionalRooms });
+          if (roomId === "new") setRoomId(next.additionalRooms!.at(-1)!.id);
+        }
+        setFacilityDraft(normalizedFacility);
+      },
+    },
+    readiness: readiness,
+    stageContent: {
+      ...stageContent,
+      Open: (
+        <Stack gap="relaxed">
+          {requireAuthorization && (
+            <Panel
+              title="Operating authorization"
+              description="Independent authorization based on the current qualification and reviewed evidence."
+            >
+              <Stack>
+                <RecordFacts
+                  items={[
+                    {
+                      label: "Qualification decision",
+                      value: current.qualification?.review?.decision ?? "Not decided",
+                    },
+                    { label: "Operating authority", value: authorization ? "Authorized" : "Not authorized" },
+                    { label: "Qualification revision", value: String(current.qualification?.revision ?? "None") },
+                  ]}
+                />
+                <Notice>
+                  Publication and readiness review do not grant operating authority. This is a local simulation, not
+                  legal authorization.
+                </Notice>
+                <Field label="Authorization reason" error={revokeCheck.error("authorization-reason")}>
+                  <Textarea
+                    id="authorization-reason"
+                    value={authorizationReason}
+                    maxLength={1000}
+                    onChange={(event) => setAuthorizationReason(event.target.value)}
                   />
-                  <Notice>
-                    Publication and readiness review do not grant operating authority. This is a local simulation, not
-                    legal authorization.
-                  </Notice>
-                  <Field label="Authorization reason" error={revokeCheck.error("authorization-reason")}>
-                    <Textarea
-                      id="authorization-reason"
-                      value={authorizationReason}
-                      maxLength={1000}
-                      onChange={(event) => setAuthorizationReason(event.target.value)}
-                    />
-                  </Field>
+                </Field>
+                <Button
+                  disabled={!prepared || grant === current}
+                  onClick={() => {
+                    change(grant);
+                    setAuthorizationReason("");
+                  }}
+                >
+                  Grant example operating authorization
+                </Button>
+                {authorization && (
                   <Button
-                    disabled={!prepared || grant === current}
+                    variant="outline"
                     onClick={() => {
-                      change(grant);
+                      if (!revokeCheck.check()) return;
+                      change(revokeOperatingAuthorization(current, authorizationReason));
                       setAuthorizationReason("");
                     }}
                   >
-                    Grant example operating authorization
+                    Revoke operating authorization
                   </Button>
-                  {authorization && (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        if (!revokeCheck.check()) return;
-                        change(revokeOperatingAuthorization(current, authorizationReason));
-                        setAuthorizationReason("");
-                      }}
-                    >
-                      Revoke operating authorization
-                    </Button>
-                  )}
-                  {(current.authorizations ?? []).map((row) => (
-                    <RecordFacts
-                      key={row.id}
-                      items={[
-                        { label: "Authorization record", value: String(row.id) },
-                        {
-                          label: "Status",
-                          value: row.revoked
-                            ? "Revoked or invalidated"
-                            : row.id === authorization?.id
-                              ? "Current"
-                              : "Historical",
-                        },
-                        { label: "Reason", value: row.reason },
-                      ]}
-                    />
-                  ))}
-                </Stack>
-              </Panel>
-            )}
-            {stageContent?.Open}
-          </Stack>
-        ),
-        Prepare: (
-          <Stack gap="relaxed">
-            <Panel
-              title="Team & Responsibilities"
-              description="Assign existing reference roles to the opening team. These are local responsibility confirmations."
-            >
-              <Stack>
-                {instructorHref && (
-                  <Inline>
-                    <Link variant="entity" href={instructorHref}>
-                      {instructorName}
-                    </Link>
-                  </Inline>
                 )}
-                {launchTeamRoles.map((role) => (
-                  <SelectionCard
-                    key={role.id}
-                    kind="checkbox"
-                    title={role.label}
-                    detail={
-                      (role.id === "instructor" && !instructorHref ? instructorName + " · " : "") + role.responsibility
-                    }
-                    checked={operations.team.includes(role.id)}
-                    onChange={(checked) =>
-                      setOperations((previous) => ({
-                        ...previous,
-                        team: checked ? [...previous.team, role.id] : previous.team.filter((id) => id !== role.id),
-                      }))
-                    }
+                {(current.authorizations ?? []).map((row) => (
+                  <RecordFacts
+                    key={row.id}
+                    items={[
+                      { label: "Authorization record", value: String(row.id) },
+                      {
+                        label: "Status",
+                        value: row.revoked
+                          ? "Revoked or invalidated"
+                          : row.id === authorization?.id
+                            ? "Current"
+                            : "Historical",
+                      },
+                      { label: "Reason", value: row.reason },
+                    ]}
                   />
                 ))}
               </Stack>
             </Panel>
-            <Panel
-              title="Schedules & Capacity"
-              description={scheduleSummary ?? "Review the existing class schedule and available seats."}
-            >
-              {classHref && (
-                <Link variant="entity" href={classHref}>
-                  AI &amp; Digital Skills
-                </Link>
+          )}
+          {stageContent?.Open}
+        </Stack>
+      ),
+      Prepare: (
+        <Stack gap="relaxed">
+          <Panel
+            title="Team & Responsibilities"
+            description="Assign existing reference roles to the opening team. These are local responsibility confirmations."
+          >
+            <Stack>
+              {instructorHref && (
+                <Inline>
+                  <Link variant="entity" href={instructorHref}>
+                    {instructorName}
+                  </Link>
+                </Inline>
               )}
-              <Stack>
-                {meetings.map((meeting) => {
-                  const time = launchSessionTime(operations, meeting.id);
-                  return (
-                    <Panel key={meeting.id} title={meeting.detail}>
-                      <Grid columns={3}>
-                        <Field label={meeting.detail + " date"} required>
-                          <Input
-                            type="date"
-                            value={time.date}
-                            onChange={(event) => editSessionTime(meeting.id, "date", event.target.value)}
-                          />
-                        </Field>
-                        <Field label={meeting.detail + " start time"} required>
-                          <Input
-                            type="time"
-                            value={time.start}
-                            onChange={(event) => editSessionTime(meeting.id, "start", event.target.value)}
-                          />
-                        </Field>
-                        <Field label={meeting.detail + " end time"} required>
-                          <Input
-                            type="time"
-                            value={time.end}
-                            onChange={(event) => editSessionTime(meeting.id, "end", event.target.value)}
-                          />
-                        </Field>
-                      </Grid>
-                    </Panel>
-                  );
-                })}
-                {!scheduleValid && (
-                  <StatusBadge tone="attention">
-                    Enter valid, non-overlapping sessions in chronological order.
-                  </StatusBadge>
-                )}
-                {current.planning.site.delivery !== "digital" && launchRooms(current).length > 0 && (
-                  <Grid columns={2}>
-                    {meetings.map((meeting) => (
-                      <Field key={meeting.id} label={meeting.label + " · " + meeting.detail + " space"}>
-                        <Select
-                          value={operations.sessionRooms?.[meeting.id] ?? "room"}
-                          onChange={(event) =>
-                            setOperations({
-                              ...operations,
-                              scheduleConfirmed: false,
-                              sessionRooms: { ...operations.sessionRooms, [meeting.id]: event.target.value },
-                            })
-                          }
-                        >
-                          {launchRooms(current).map((room) => (
-                            <option key={room.id} value={room.id}>
-                              {room.room} · {room.occupancy} seats
-                            </option>
-                          ))}
-                        </Select>
-                      </Field>
-                    ))}
-                  </Grid>
-                )}
+              {launchTeamRoles.map((role) => (
                 <SelectionCard
+                  key={role.id}
                   kind="checkbox"
-                  title="Confirm existing class dates, time, room and capacity"
-                  disabled={!scheduleValid}
-                  checked={operations.scheduleConfirmed}
-                  onChange={(scheduleConfirmed) => setOperations({ ...operations, scheduleConfirmed })}
+                  title={role.label}
+                  detail={
+                    (role.id === "instructor" && !instructorHref ? instructorName + " · " : "") + role.responsibility
+                  }
+                  checked={operations.team.includes(role.id)}
+                  onChange={(checked) =>
+                    setOperations((previous) => ({
+                      ...previous,
+                      team: checked ? [...previous.team, role.id] : previous.team.filter((id) => id !== role.id),
+                    }))
+                  }
                 />
-                <Field label="Schedule and capacity notes">
-                  <Textarea
-                    value={operations.scheduleNotes}
-                    maxLength={1000}
-                    rows={3}
-                    onChange={(event) => setOperations({ ...operations, scheduleNotes: event.target.value })}
-                  />
-                </Field>
-              </Stack>
-            </Panel>
-            <Panel
-              title="Funding & Registration"
-              description="Plan participation in the existing free noncredit pilot. Paid independent offerings use their own simulated tuition workflow."
-            >
-              <Stack>
-                <EnrollmentPolicyFields plan={operations} onChange={setOperations} />
-                <StatusBadge
-                  tone={
-                    current.operationsPlan &&
-                    JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
-                      ? "success"
-                      : "neutral"
-                  }
-                >
-                  {current.operationsPlan &&
-                  JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
-                    ? "Operational plan saved"
-                    : "Unsaved operational plan"}
+              ))}
+            </Stack>
+          </Panel>
+          <Panel
+            title="Schedules & Capacity"
+            description={scheduleSummary ?? "Review the existing class schedule and available seats."}
+          >
+            {classHref && (
+              <Link variant="entity" href={classHref}>
+                AI &amp; Digital Skills
+              </Link>
+            )}
+            <Stack>
+              {meetings.map((meeting) => {
+                const time = launchSessionTime(operations, meeting.id);
+                return (
+                  <Panel key={meeting.id} title={meeting.detail}>
+                    <Grid columns={3}>
+                      <Field label={meeting.detail + " date"} required>
+                        <Input
+                          type="date"
+                          value={time.date}
+                          onChange={(event) => editSessionTime(meeting.id, "date", event.target.value)}
+                        />
+                      </Field>
+                      <Field label={meeting.detail + " start time"} required>
+                        <Input
+                          type="time"
+                          value={time.start}
+                          onChange={(event) => editSessionTime(meeting.id, "start", event.target.value)}
+                        />
+                      </Field>
+                      <Field label={meeting.detail + " end time"} required>
+                        <Input
+                          type="time"
+                          value={time.end}
+                          onChange={(event) => editSessionTime(meeting.id, "end", event.target.value)}
+                        />
+                      </Field>
+                    </Grid>
+                  </Panel>
+                );
+              })}
+              {!scheduleValid && (
+                <StatusBadge tone="attention">
+                  Enter valid, non-overlapping sessions in chronological order.
                 </StatusBadge>
-                <Button
-                  disabled={
-                    !validTimes ||
-                    JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
-                  }
-                  onClick={() => {
-                    const operationsPlan = restoreOperationsPlan(operations);
-                    change({ operationsPlan });
-                    setOperations(operationsPlan);
-                  }}
-                >
-                  Save operational plan
-                </Button>
-              </Stack>
-            </Panel>
-            {stageContent?.Prepare}
-          </Stack>
-        ),
-      }}
-      footnote="Review all readiness requirements before opening enrollment."
-    />
-  );
+              )}
+              {current.planning.site.delivery !== "digital" && launchRooms(current).length > 0 && (
+                <Grid columns={2}>
+                  {meetings.map((meeting) => (
+                    <Field key={meeting.id} label={meeting.label + " · " + meeting.detail + " space"}>
+                      <Select
+                        value={operations.sessionRooms?.[meeting.id] ?? "room"}
+                        onChange={(event) =>
+                          setOperations({
+                            ...operations,
+                            scheduleConfirmed: false,
+                            sessionRooms: { ...operations.sessionRooms, [meeting.id]: event.target.value },
+                          })
+                        }
+                      >
+                        {launchRooms(current).map((room) => (
+                          <option key={room.id} value={room.id}>
+                            {room.room} · {room.occupancy} seats
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  ))}
+                </Grid>
+              )}
+              <SelectionCard
+                kind="checkbox"
+                title="Confirm existing class dates, time, room and capacity"
+                disabled={!scheduleValid}
+                checked={operations.scheduleConfirmed}
+                onChange={(scheduleConfirmed) => setOperations({ ...operations, scheduleConfirmed })}
+              />
+              <Field label="Schedule and capacity notes">
+                <Textarea
+                  value={operations.scheduleNotes}
+                  maxLength={1000}
+                  rows={3}
+                  onChange={(event) => setOperations({ ...operations, scheduleNotes: event.target.value })}
+                />
+              </Field>
+            </Stack>
+          </Panel>
+          <Panel
+            title="Funding & Registration"
+            description="Plan participation in the existing free noncredit pilot. Paid independent offerings use their own simulated tuition workflow."
+          >
+            <Stack>
+              <EnrollmentPolicyFields plan={operations} onChange={setOperations} />
+              <StatusBadge
+                tone={
+                  current.operationsPlan &&
+                  JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
+                    ? "success"
+                    : "neutral"
+                }
+              >
+                {current.operationsPlan &&
+                JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
+                  ? "Operational plan saved"
+                  : "Unsaved operational plan"}
+              </StatusBadge>
+              <Button
+                disabled={
+                  !validTimes ||
+                  JSON.stringify(restoreOperationsPlan(operations)) === JSON.stringify(current.operationsPlan)
+                }
+                onClick={() => {
+                  const operationsPlan = restoreOperationsPlan(operations);
+                  change({ operationsPlan });
+                  setOperations(operationsPlan);
+                }}
+              >
+                Save operational plan
+              </Button>
+            </Stack>
+          </Panel>
+          {stageContent?.Prepare}
+        </Stack>
+      ),
+    },
+    footnote: "Review all readiness requirements before opening enrollment.",
+  };
+}
+
+export function LaunchExample(props: Parameters<typeof useLaunchWorkspaceProps>[0]) {
+  return <LaunchWorkspacePage {...useLaunchWorkspaceProps(props)} />;
 }

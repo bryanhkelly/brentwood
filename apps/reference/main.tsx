@@ -1,5 +1,7 @@
 import { BusinessOperationsRoute, ownsBusinessOperationsRoute } from "./business-operations-routes";
+import { ownsAdministrationPageRoute, renderAdministrationPageRoute } from "./administration-pages";
 import { ClassroomRoute, ownsClassroomRoute } from "./classroom-routes";
+import { ownsIntelligencePageRoute, renderIntelligencePageRoute } from "./intelligence-pages";
 import { LearnerSupportRoute, ownsLearnerSupportRoute } from "./learner-support-routes";
 import { ReportingOperationsRoute, ownsReportingOperationsRoute } from "./reporting-operations-routes";
 import { ownsPersonProfileRoute, PersonProfileRoute, ProfessionalProfileRoute } from "./profile-routes";
@@ -16,10 +18,13 @@ import { renderPersonalLearning, renderStudentLearning } from "./my-learning-rou
 import { renderGuardianRoute } from "./guardian-routes";
 import { renderAdultDashboard, renderStudentDashboard } from "./learner-dashboard-routes";
 import { ownsPublicDiscoveryRoute, renderPublicDiscoveryRoute } from "./public-discovery-routes";
+import { CalendarPageRoute, ownsCalendarPageRoute } from "./calendar-pages";
 import { ownsAdminRoute, ownsInstitutionOperationsRoute, renderInstitutionRoute } from "./institution-routes";
 import { ownsSharedRoute, renderSharedRoute } from "./shared-routes";
+import { ClassroomDisplayRoute, ownsSharedPageRoute, renderSharedPageRoute } from "./shared-pages";
 import { ownsTeachingRoute, renderTeachingRoute } from "./teaching-routes";
 import { ownsEducatorRoute, renderEducatorRoute } from "./educator-routes";
+import { ownsCommercePageRoute, renderCommercePageRoute } from "./commerce-pages";
 import { renderLaunchRoute } from "./launch-routes";
 import { ClassExperience } from "./learner-class-experience";
 import { ReferenceGate } from "./reference-gate";
@@ -101,10 +106,7 @@ import {
   WorkspaceIntelligenceSummary,
 } from "./home-intelligence";
 import { ClassroomConnectExperience } from "./classroom-connect";
-import {
-  ClassroomDisplayExample,
-  FacilitatorSessionExample,
-} from "../../src/reference/fixtures/facilitated-learning-example";
+import { FacilitatorSessionExample } from "../../src/reference/fixtures/facilitated-learning-example";
 import { ReferenceGuidance } from "./guidance";
 import { LearningActions, InstitutionRelationships, learningScheduleLabel } from "./learning-discovery";
 import {
@@ -763,9 +765,19 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
    *  - Instructor: their teaching home and the Program Classes they lead.
    * Community pilot workspaces belong to the seeded personas.
    */
-  const sharedStaffRoutes = ["messages", "notifications", "calendar", "personalAccount"];
+  const sharedStaffRoutes = [
+    "messages",
+    "notifications",
+    "calendar",
+    "personalAccount",
+    "personalCalendar",
+    "personalAppointment",
+    "newPersonalAppointment",
+    "personalEvents",
+    "classAnnouncements",
+  ];
   /** Organizers (Instructors and Site leaders) run their own community events. */
-  const eventRoutes = ["events", "communityEvents", "communityEvent"];
+  const eventRoutes = ["events", "eventDirectory", "communityEvents", "communityEvent"];
   const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
   /** Seeded community site leaders retain the pilot siteHome routes their grants replace. */
   const communitySiteLeaderRoute =
@@ -929,6 +941,63 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       notifications,
       open,
     });
+  } else if (ownsIntelligencePageRoute(route)) {
+    page = renderIntelligencePageRoute({
+      route,
+      state,
+      activeRole,
+      dataKey,
+      name: identity.name,
+      accountValues,
+      saveAccountValues,
+      destinations: searchable,
+      path,
+      asOf: notificationClock,
+      epoch,
+    });
+  } else if (ownsSharedPageRoute(route)) {
+    page = renderSharedPageRoute({
+      route,
+      state,
+      update,
+      epoch,
+      activeRole,
+      dataKey,
+      name: identity.name,
+      updateClassroomProjection,
+      inbox: () =>
+        renderSharedRoute({
+          route,
+          state,
+          update,
+          path,
+          epoch,
+          activeRole,
+          dataKey,
+          accountValues,
+          saveAccountValues,
+          notificationClock,
+          storageFailed,
+          focusMode,
+          setFocusMode,
+          queueSize: paneSize(accountValues.messageQueueSize),
+          messagesPresentation: "embedded",
+        }),
+    });
+  } else if (ownsAdministrationPageRoute(route)) {
+    page = renderAdministrationPageRoute({ route, state, update, path, epoch, authority });
+  } else if (ownsCalendarPageRoute(route)) {
+    page = (
+      <CalendarPageRoute
+        key={path + activeRole + epoch}
+        route={route}
+        state={state}
+        update={update}
+        activeRole={activeRole}
+        dataKey={dataKey}
+        timezone={accountValues.timezone ?? "America/Los_Angeles"}
+      />
+    );
   } else if (ownsPublicDiscoveryRoute(route)) {
     page = renderPublicDiscoveryRoute({
       route,
@@ -1115,6 +1184,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
         updateClassroomProjection={updateClassroomProjection}
       />
     );
+  } else if (ownsCommercePageRoute(route)) {
+    page = renderCommercePageRoute({ route, state, update, epoch, actorName: identity.name });
   } else if (ownsBusinessOperationsRoute(route)) {
     page = (
       <BusinessOperationsRoute
@@ -1162,8 +1233,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   }
 
-  if (route.kind === "display")
-    return <ClassroomDisplayExample projection={state.classroom} onExit={() => navigate(routes.session.path)} />;
+  if (route.kind === "display") return <ClassroomDisplayRoute projection={state.classroom} />;
 
   return (
     <BrentwoodProvider

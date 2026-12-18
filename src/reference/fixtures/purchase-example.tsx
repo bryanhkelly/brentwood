@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { InstitutionalPurchasingPage } from "../../index";
 import { changePurchase, type PurchaseRecord } from "./commerce-state";
 
@@ -6,10 +6,13 @@ export function Purchase({
   organization = false,
   record,
   onChange,
+  details,
 }: {
   organization?: boolean;
   record?: PurchaseRecord;
   onChange?: (record: PurchaseRecord) => void;
+  /** Caller-owned related navigation, passed to the page's details slot. */
+  details?: ReactNode;
 }) {
   const [local, setLocal] = useState<PurchaseRecord>({ beneficiary: "self", status: "review" });
   const current = record ?? local;
@@ -40,6 +43,7 @@ export function Purchase({
       onSubmitPayment={() => persist(changePurchase(current, "submit"))}
       onRefreshPayment={() => persist(changePurchase(current, "payment"))}
       onRefreshAccess={() => persist(changePurchase(current, "access"))}
+      details={details}
     />
   );
 }

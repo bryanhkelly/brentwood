@@ -53,7 +53,8 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   if (route.kind === "adult") return "adult";
   if (route.kind === "olderAdult") return "olderAdult";
   if (route.kind === "personalLearningClass") return undefined;
-  if (route.kind === "credentials") return "workspace" in route ? route.workspace : undefined;
+  if (route.kind === "credentials")
+    return "workspace" in route ? route.workspace : "family" in route ? "family" : undefined;
   if (route.kind === "demoRegistration") return route.guardian ? "family" : "dashboard";
   if (
     route.kind === "dashboard" ||
@@ -93,12 +94,27 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
   if (route.kind === "educatorOpportunities" || route.kind === "opportunityDetail") return "practice";
   if (route.kind === "siteOpportunities") return "siteHome";
   if (route.kind === "networkOpportunities") return "intelligence";
+  // Organization finance and urgent alerts are the community administrator's; funding records are executive.
+  if (["onlineSales", "offeringPrices", "urgentAlerts", "organizationInvoice"].includes(route.kind)) return "siteHome";
+  if (route.kind === "organizationFunding") return "intelligence";
   if (route.kind === "educatorServices") return "practice";
   if (route.kind === "serviceDiscovery") return "dashboard";
   if (route.kind === "serviceEngagement") return route.provider ? "practice" : "dashboard";
   if (route.kind === "educatorRegistration") return "dashboard";
   if (["faculty", "facultyReview", "entrepreneurClass", "siteAgreements"].includes(route.kind)) return "siteHome";
-  const executive = ["intelligence", "geography", "funding", "impact", "reports", "analysis"].includes(route.kind);
+  // Report-center reports open in the workspace of the person they describe; the center itself is shared.
+  if (route.kind === "instructorReview") return "teaching";
+  if (route.kind === "facilitatorPeriod") return "facilitation";
+  const executive = [
+    "intelligence",
+    "geography",
+    "funding",
+    "impact",
+    "reports",
+    "analysis",
+    "executiveDashboard",
+    "executiveScorecard",
+  ].includes(route.kind);
   const platform = route.kind === "platform";
   return executive
     ? "intelligence"
@@ -112,6 +128,10 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
               "relationships",
               "classification",
               "settings",
+              "siteSettings",
+              "websiteTemplates",
+              "credentialAdministration",
+              "programsOverview",
               "surveys",
               "studentServices",
               "catalog",
@@ -133,9 +153,18 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
               "curriculumDetail",
               "course",
               "events",
+              "eventDirectory",
+              "schoolCalendar",
             ].includes(route.kind)
           ? "siteHome"
-          : ["family", "familyMembers", "familyRecords", "guardianGroups", "guardianFieldTrips"].includes(route.kind)
+          : [
+                "family",
+                "familyMembers",
+                "familyContext",
+                "familyRecords",
+                "guardianGroups",
+                "guardianFieldTrips",
+              ].includes(route.kind)
             ? "family"
             : route.kind === "teaching" ||
                 route.kind === "professional" ||

@@ -56,7 +56,7 @@ const credentials: LearnerCredentialRecord[] = [
     issuerName: "Riverside Community School",
     classTitle: "Digital confidence for everyday life",
     classHref: "#digital",
-    verifiedMinutes: 540,
+    verifiedMinutes: "540",
     issued: "Dec 2, 2026",
     replacement: false,
   },

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Stack } from "../ui/layout";
 import { Link } from "../ui/link";
@@ -45,6 +46,8 @@ export type LearnerReportCardsPageProps = {
   onRetry?: () => void;
   /** True when additional finalized records may exist beyond those returned. */
   incomplete?: boolean;
+  /** Optional page-level commands, such as a link to the issued report card documents. */
+  actions?: ReactNode;
 };
 
 const gradeColumns: DirectoryColumn<LearnerReportCardGrade>[] = [
@@ -70,10 +73,11 @@ export function LearnerReportCardsPage({
   periods,
   onRetry,
   incomplete,
+  actions,
 }: LearnerReportCardsPageProps) {
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader title="Report cards" subtitle={learnerName || "Selected learner"} />
+      <PageHeader title="Report cards" subtitle={learnerName || "Selected learner"} actions={actions} />
       <Link href={workspaceHref}>Back to workspace</Link>
       <Notice tone="info">
         Only current, officially adopted academic grades are shown. Released assignment grades and completion
@@ -124,7 +128,7 @@ export type LearnerCredentialRecord = {
   /** Class title, or "Learning experience unavailable" when no class is linked. */
   classTitle: string;
   classHref?: string;
-  verifiedMinutes?: number;
+  verifiedMinutes?: string;
   /** Dates already formatted by the caller. */
   issued: string;
   expires?: string;
@@ -149,6 +153,8 @@ export type CredentialWalletPageProps = {
   /** The credential whose artifact is being downloaded. */
   downloadingId?: string;
   onDownload: (id: string) => void;
+  /** Optional page-level commands, such as a link to the full achievement wallet. */
+  actions?: ReactNode;
 };
 
 const credentialDescription: Record<LearnerCredentialRecord["kind"], string> = {
@@ -170,6 +176,7 @@ export function CredentialWalletPage({
   download,
   downloadingId,
   onDownload,
+  actions,
 }: CredentialWalletPageProps) {
   const downloading = Boolean(downloadingId) || download.kind === "pending";
   return (
@@ -179,6 +186,7 @@ export function CredentialWalletPage({
         subtitle={
           family ? "Authorized dependent achievement history." : "Your private issuer-scoped achievement history."
         }
+        actions={actions}
       />
       <Link href={workspaceHref}>Back to workspace</Link>
       <Notice tone="info">

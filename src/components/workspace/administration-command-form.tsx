@@ -13,6 +13,8 @@ export type AdministrationFormState<D> = {
   onDraftChange: (draft: D) => void;
   /** Messages from the caller's validation, keyed by draft field. Shown after a submission attempt. */
   errors?: Partial<Record<keyof D & string, string>>;
+  /** Field messages returned with a failed command. Shown on their fields; they never block a retry. */
+  serverErrors?: Partial<Record<keyof D & string, string>>;
   /** Edits that have not been accepted yet. */
   dirty?: boolean;
   command: PageCommandState;
@@ -35,6 +37,7 @@ export function AdministrationCommandForm({
   label: string;
   state: Pick<AdministrationFormState<unknown>, "dirty" | "command" | "onSubmit"> & {
     errors?: Partial<Record<string, string>>;
+    serverErrors?: Partial<Record<string, string>>;
   };
   fields: readonly AdministrationFormField[];
   submitLabel: string;
@@ -74,7 +77,11 @@ export function AdministrationCommandForm({
         <Grid columns={2}>
           {children((key) => {
             const field = fields.find((item) => item.key === key);
-            return field ? validation.error(field.id) : undefined;
+            if (!field) return undefined;
+            return (
+              validation.error(field.id) ??
+              (state.command.kind === "failed" ? state.serverErrors?.[field.key] : undefined)
+            );
           })}
         </Grid>
         <PageCommandNotice state={state.command} />

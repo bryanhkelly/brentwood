@@ -32,6 +32,10 @@ export type IntelligencePageProps = {
   notice?: string;
   onDismissNotice?: () => void;
   boundary: string;
+  /** Page frame width; the reference application uses the dashboard frame for analytical pages. */
+  width?: "wide" | "dashboard";
+  /** Optional frame id, like other workspace pages. */
+  frameId?: string;
 };
 
 export function IntelligencePage({
@@ -49,10 +53,12 @@ export function IntelligencePage({
   notice,
   onDismissNotice,
   boundary,
+  width = "wide",
+  frameId,
 }: IntelligencePageProps) {
   const titleId = useId();
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width={width} aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title={title}

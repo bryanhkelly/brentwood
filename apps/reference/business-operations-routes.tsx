@@ -1,12 +1,14 @@
 import { Billing } from "../../src/reference/fixtures/billing-example";
-import { PlatformAdministration, ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
+import { ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
+import { PlatformAccountsRoute } from "./administration-pages";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
 import { CampaignExperience } from "./campaigns";
 import { CurriculumExperience } from "./curriculum";
 import { CommunityEventsExperience } from "./events";
+import { Inline, Link, Panel } from "@becomuna/brentwood";
 import type { Workspace } from "./persona";
 import { navigate } from "./reference-navigation";
-import type { resolveRoute } from "./routes";
+import { routes, type resolveRoute } from "./routes";
 import type { PilotState } from "./state";
 
 type Route = ReturnType<typeof resolveRoute>;
@@ -83,6 +85,7 @@ export function BusinessOperationsRoute({
         organization={kind === "procurement"}
         record={state.commerce[kind]}
         onChange={(record) => update({ ...state, commerce: { ...state.commerce, [kind]: record } })}
+        details={kind === "purchase" ? <PurchaseLinks status={state.commerce.purchase.status} /> : undefined}
       />
     );
   } else if (route.kind === "billing") {
@@ -103,7 +106,7 @@ export function BusinessOperationsRoute({
     );
   } else if (route.kind === "platform") {
     return (
-      <PlatformAdministration
+      <PlatformAccountsRoute
         key={epoch}
         registry={state.grantRegistry}
         onChange={(grantRegistry) => update({ ...state, grantRegistry })}
@@ -129,4 +132,20 @@ export function BusinessOperationsRoute({
     );
   }
   return null;
+}
+
+/** Where the hosted checkout returns the buyer, and the buyer's receipts. */
+function PurchaseLinks({ status }: { status: string }) {
+  return (
+    <Panel title="Checkout and receipts">
+      <Inline>
+        {status === "pending" || status === "settled" || status === "fulfilled" ? (
+          <Link href={"#" + routes.purchaseReturn.path}>Checkout status</Link>
+        ) : status === "failed" ? (
+          <Link href={"#/purchases/cancelled"}>Return from the cancelled checkout</Link>
+        ) : null}
+        <Link href={"#" + routes.myPurchases.path}>My purchases</Link>
+      </Inline>
+    </Panel>
+  );
 }

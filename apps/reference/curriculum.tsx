@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, CurriculumLibraryPage, Notice, PageFrame, PageHeader } from "@becomuna/brentwood";
-import { Editor } from "../../src/reference/fixtures/editor-studio-example";
+import { CurriculumEditorRoute } from "./administration-pages";
 import {
   createAuthoredCourse,
   type CurriculumEditorAction,
@@ -87,7 +87,7 @@ export function CurriculumExperience({
         </PageFrame>
       );
     return (
-      <Editor
+      <CurriculumEditorRoute
         key={course.id}
         snapshot={course.curriculum}
         courseTitle={course.title}

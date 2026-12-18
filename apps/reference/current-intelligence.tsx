@@ -444,9 +444,13 @@ export function CurrentIntelligence({
         }
         footer={
           <DashboardPanel title="Related workspace">
-            <Link href={"#" + (kind === "funding" ? routes.networkOpportunities.path : routes.scopedReporting.path)}>
-              {kind === "funding" ? "Sponsored opportunities" : "Organization reporting"}
-            </Link>
+            <Stack gap="compact">
+              <Link href={"#" + (kind === "funding" ? routes.networkOpportunities.path : routes.scopedReporting.path)}>
+                {kind === "funding" ? "Sponsored opportunities" : "Organization reporting"}
+              </Link>
+              <Link href={"#" + routes.reportCenter.path}>Report center</Link>
+              <Link href={"#" + routes.executiveDashboard.path}>Executive dashboard</Link>
+            </Stack>
           </DashboardPanel>
         }
       />

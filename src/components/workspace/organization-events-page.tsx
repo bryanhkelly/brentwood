@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -53,6 +54,8 @@ export type OrganizationEventsPageProps = {
   errors?: Partial<Record<keyof OrganizationEventDraft, string>>;
   create: PageCommandState;
   onCreate: () => void;
+  /** Optional header actions, such as a link to a fuller event directory. */
+  actions?: ReactNode;
 };
 
 /** An operation's community, organization and recruitment events, with a form to plan a draft. */
@@ -72,6 +75,7 @@ export function OrganizationEventsPage({
   errors = {},
   create,
   onCreate,
+  actions,
 }: OrganizationEventsPageProps) {
   const pending = create.kind === "pending";
   const set = <K extends keyof OrganizationEventDraft>(name: K, value: OrganizationEventDraft[K]) =>
@@ -81,6 +85,7 @@ export function OrganizationEventsPage({
       <PageHeader
         title="Events"
         subtitle="Community, organization and recruitment events for this operation. Drafts stay off every calendar until you publish them."
+        actions={actions}
       />
       {!hasOperation ? (
         <Notice tone="info">Choose an operation to see and plan its events.</Notice>

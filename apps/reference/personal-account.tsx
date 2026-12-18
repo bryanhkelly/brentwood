@@ -1177,6 +1177,7 @@ export function AccountExperience({
             <Notice>You have no payment methods, subscriptions or personal invoices.</Notice>
             {persona === "practice" && destination("Practice earnings", routes.educatorEarnings.path)}
             {persona === "dashboard" && destination("Explore purchasing", routes.purchase.path)}
+            {destination("My purchases", routes.myPurchases.path)}
           </Stack>
         </Panel>
       ) : (

@@ -246,6 +246,7 @@ export function SharedExperience({
   storageFailed,
   focusMode = false,
   onFocusModeChange,
+  messagesPresentation,
 }: {
   kind: SharedKind;
   /** A persona or a created learner; behavior follows the workspace persona, records follow the workspace. */
@@ -269,6 +270,8 @@ export function SharedExperience({
   queueSize?: "compact" | "standard" | "wide";
   onQueueSizeChange?: (size: "compact" | "standard" | "wide") => void;
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
+  /** `embedded` slots the inbox into a page that owns its frame and title (InternalMessagesPage). */
+  messagesPresentation?: "page" | "embedded";
 }) {
   const persona = workspacePersona(workspace);
   /** Whose conversations these are: the raw workspace key, so created people never resolve to a seeded persona. */
@@ -818,6 +821,7 @@ export function SharedExperience({
     return (
       <>
         <CommunicationsPage
+          presentation={messagesPresentation}
           queueSize={queueSize}
           onQueueSizeChange={onQueueSizeChange}
           context="Class conversations"

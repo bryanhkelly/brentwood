@@ -1,6 +1,6 @@
 import { Link, NotFoundPage, PageFrame, PageHeader, Panel, Stack, Typography } from "@becomuna/brentwood";
-import { LaunchExample } from "../../src/reference/fixtures/launch-example";
-import { WebsiteBrandExample, PublishedWebsiteExample } from "../../src/reference/fixtures/website-brand-example";
+import { LaunchWorkspaceRoute, WebsiteBrandRoute } from "./administration-pages";
+import { PublishedWebsiteExample } from "../../src/reference/fixtures/website-brand-example";
 import { communityZoneName } from "./community-schedule";
 import { eventCounts, publicEvents } from "./event-state";
 import { demoRegistrationPath } from "./ecosystem-state";
@@ -97,7 +97,7 @@ export function renderLaunchRoute({
     );
   } else if (route.kind === "launch") {
     return (
-      <LaunchExample
+      <LaunchWorkspaceRoute
         key={epoch}
         snapshot={state.launch}
         onSnapshotChange={(launch) => update({ ...state, launch })}
@@ -208,7 +208,7 @@ export function renderLaunchRoute({
     );
   } else if (route.kind === "websiteBrand") {
     return (
-      <WebsiteBrandExample
+      <WebsiteBrandRoute
         key={epoch}
         state={state.website}
         update={(website) =>

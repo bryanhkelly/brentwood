@@ -1408,6 +1408,8 @@ body {
     padding-block-end: var(--space-compact);
   }
   .v7-grid[data-mobile-paging] > * {
+    /* Contain absolutely positioned descendants (such as sr-only labels) inside the paged scroller. */
+    position: relative;
     min-width: 0;
     scroll-snap-align: start;
   }

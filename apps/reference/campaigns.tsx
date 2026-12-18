@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, CampaignsPage, PageFrame, PageHeader, Notice } from "@becomuna/brentwood";
-import { CampaignOperations } from "../../src/reference/fixtures/operational-examples";
+import { CampaignDetailRoute } from "./administration-pages";
 import { CampaignSetup } from "./campaign-setup";
 import type { PilotState } from "./state";
 import { campaignPath, routes } from "./routes";
@@ -23,7 +23,7 @@ export function CampaignExperience({
   if (id !== undefined) {
     const record = state.campaigns.find((item) => item.id === id);
     return record ? (
-      <CampaignOperations
+      <CampaignDetailRoute
         key={record.id}
         record={record}
         onRecordChange={(next) =>

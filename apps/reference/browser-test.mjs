@@ -566,6 +566,8 @@ try {
         await page.getByText("Welcome to AI & Digital Skills").first().waitFor();
         await switchTo(/Priya Natarajan/);
         await page.waitForURL("**/#/teaching/staff/staff-1");
+        // The previous route's page may still be mounted when the URL changes; measure the staff page itself.
+        await page.getByRole("heading", { name: "Teaching · Priya Natarajan", level: 1 }).waitFor();
         const assertPattern = async (key) =>
           assert.equal(
             await page.locator("[data-width]").first().getAttribute("data-width"),
@@ -1979,7 +1981,12 @@ try {
             await verifySurface("digital-badge-profile");
             await page.getByRole("button", { name: "Back to My Learning", exact: true }).click();
             await badge.waitFor();
+            // The canonical credential wallet lists the badge; its full achievement wallet carries the artwork cards.
             await page.goto(origin + "/#/learning/credentials");
+            await page.getByRole("heading", { name: "Certificates and badges", level: 1 }).waitFor();
+            await page.getByRole("heading", { name: "Budgeting and saving", exact: true }).first().waitFor();
+            await page.getByRole("link", { name: "Open achievement wallet", exact: true }).click();
+            await page.waitForURL("**/#/learning/credentials?view=wallet");
             const walletCard = page.locator("[data-credential-navigation=card]").filter({ has: badge });
             await clickCredentialArtwork(walletCard);
             await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
@@ -3303,7 +3310,7 @@ try {
         await page.getByRole("dialog").getByText("This event is unavailable in your current workspace.").waitFor();
         assert.equal(await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).count(), 0);
         // One canonical event follows organizer -> learner -> waitlist -> attendance -> feedback.
-        await page.goto(origin + "/#/events");
+        await page.goto(origin + "/#/events/directory");
         await page.getByRole("button", { name: "Create event", exact: true }).click();
         await page.getByLabel("Event title", { exact: false }).fill("Reference event lifecycle");
         await page.getByLabel("Location or online meeting").fill("Online");
@@ -3333,7 +3340,7 @@ try {
         await page.getByRole("link", { name: "My Family", exact: true }).waitFor();
         await page.goto(lifecycleEventUrl);
         await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
-        await page.goto(origin + "/#/events");
+        await page.goto(origin + "/#/events/directory");
         await page.getByRole("button", { name: "Create event", exact: true }).waitFor();
         await page.goto(lifecycleEventUrl);
         await page.getByRole("button", { name: "Start event" }).click();
@@ -3353,7 +3360,7 @@ try {
           await page.getByRole("textbox", { name: "Feedback", exact: true }).inputValue(),
           "Excellent workshop.",
         );
-        await page.goto(origin + "/#/events");
+        await page.goto(origin + "/#/events/directory");
         await page.getByRole("button", { name: "Create event", exact: true }).waitFor();
         await page.goto(lifecycleEventUrl);
         await page.getByRole("tab", { name: "Reporting" }).click();
@@ -4948,7 +4955,12 @@ try {
         await page.getByRole("button", { name: "Award academic credit" }).click();
         await page.getByRole("button", { name: "Release report card" }).click();
         await page.getByRole("button", { name: "Issue academic transcript" }).click();
+        // The canonical report card shows the adopted grade; its issued documents are one link away.
         await page.goto(origin + "/#/family/report-cards");
+        await page.getByRole("heading", { name: "Report cards", level: 1 }).waitFor();
+        await page.getByText("85% · 0.5 example credits", { exact: true }).waitFor();
+        await page.getByRole("link", { name: "Issued report cards (1)", exact: true }).click();
+        await page.waitForURL("**/#/family/report-cards?view=issued");
         await page.getByText("Secondary Academy report card", { exact: true }).waitFor();
         await page.goto(origin + "/#/family/transcripts");
         await page.getByRole("link", { name: "Secondary Academy transcript", exact: true }).click();
@@ -4986,13 +4998,13 @@ try {
         await page.getByRole("button", { name: "Award academic credit" }).click();
         await page.getByRole("button", { name: "Correct report card", exact: true }).click();
         await page.getByRole("button", { name: "Issue corrected transcript", exact: true }).click();
-        await page.goto(origin + "/#/family/report-cards");
+        await page.goto(origin + "/#/family/report-cards?view=issued");
         const reportCards = page.getByRole("link", { name: "Secondary Academy report card", exact: true });
         assert.equal(await reportCards.count(), 2);
         await reportCards.first().click();
         await page.getByText("Superseded", { exact: true }).waitFor();
         await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
-        await page.goto(origin + "/#/family/report-cards");
+        await page.goto(origin + "/#/family/report-cards?view=issued");
         await reportCards.last().click();
         await page.getByText("Released", { exact: true }).waitFor();
         await page.getByText("95% · 0.5 example credits earned", { exact: true }).waitFor();
@@ -5046,12 +5058,12 @@ try {
         // Conference actions are shared across guardian and teacher workspaces.
         await page.goto(origin + "/#/family");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
-        await page.goto(origin + "/#/conferences");
+        await page.goto(origin + "/#/conferences/bookings");
         await page.getByRole("button", { name: "Dec 11 · 2:00 PM Pacific" }).click();
         await page.getByRole("button", { name: "Reschedule booking" }).click();
         await page.goto(origin + "/#/teaching");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "teaching");
-        await page.goto(origin + "/#/conferences");
+        await page.goto(origin + "/#/conferences/bookings");
         await page
           .getByRole("row", { name: /Learning progress conference.*Dec 11 · 2:00 PM Pacific/ })
           .getByRole("button", { name: "Learning progress conference", exact: true })
@@ -5060,7 +5072,7 @@ try {
         await page.getByRole("button", { name: "Save preparation" }).click();
         await page.goto(origin + "/#/family");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
-        await page.goto(origin + "/#/conferences");
+        await page.goto(origin + "/#/conferences/bookings");
         await page
           .getByRole("row", { name: /Learning progress conference.*Dec 11 · 2:00 PM Pacific/ })
           .getByRole("button", { name: "Learning progress conference", exact: true })
@@ -5068,7 +5080,7 @@ try {
         assert.equal(await page.getByText("Private preparation", { exact: true }).count(), 0);
         await page.goto(origin + "/#/teaching");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "teaching");
-        await page.goto(origin + "/#/conferences");
+        await page.goto(origin + "/#/conferences/bookings");
         await page
           .getByRole("row", { name: /Learning progress conference.*Dec 11 · 2:00 PM Pacific/ })
           .getByRole("button", { name: "Learning progress conference", exact: true })
@@ -5078,7 +5090,7 @@ try {
         await page.getByRole("button", { name: "Record held conference" }).click();
         await page.goto(origin + "/#/family");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
-        await page.goto(origin + "/#/conferences");
+        await page.goto(origin + "/#/conferences/bookings");
         await page.reload();
         await page
           .getByRole("row", { name: /Learning progress conference.*Dec 11 · 2:00 PM Pacific/ })
@@ -5525,7 +5537,7 @@ try {
       name: "page-patterns",
       signedIn: true,
       run: async () => {
-        const samples = { ":classId": "digital", ":personId": "teacher" };
+        const samples = { ":classId": "digital", ":personId": "teacher", ":deploymentId": "digital" };
         const mismatches = [];
         const unavailable = [];
         for (const [key, route] of Object.entries(routes)) {
@@ -5575,7 +5587,7 @@ try {
           ],
           ["siteHome", "/organizations/community/sites/center", "site", "Community Learning Center", { tabs: true }],
           ["siteHome", "/programs/digital", "program", "AI & Digital Skills", { tabs: true }],
-          ["siteHome", "/courses/digital", "course", "Practical Digital Skills", { tabs: true }],
+          ["siteHome", "/courses/digital", "course", "AI & Digital Skills", { tabs: true }],
           ["siteHome", "/classes/digital", "class", "AI & Digital Skills", { tabs: true }],
           ["siteHome", "/deployments/pilot", "deployment", "AI & Digital Skills deployment", { tabs: true }],
           ["teaching", "/teaching/classes/digital?mode=instructor", "class", "AI & Digital Skills", { tabs: true }],

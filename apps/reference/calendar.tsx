@@ -69,7 +69,7 @@ import { communityEventPath } from "./routes";
 import { engagementLabels, serviceSlots } from "./professional-state";
 import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
-import { conferenceSlots } from "./conference-state";
+import { allConferenceSlots } from "./conference-state";
 import {
   learningRecommendationReason,
   publicLearningPath,
@@ -380,7 +380,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
   }
   if (persona === "family" || persona === "teaching") {
     for (const booking of state.conferences.bookings) {
-      const slot = conferenceSlots.find((item) => item.id === booking.slotId);
+      const slot = allConferenceSlots(state.conferences).find((item) => item.id === booking.slotId);
       if (!slot || booking.state === "cancelled") continue;
       rows.push({
         id: booking.id,
