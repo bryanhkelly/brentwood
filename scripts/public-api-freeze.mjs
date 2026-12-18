@@ -45,6 +45,7 @@ export const FROZEN_FOUNDATION_VALUES = [
   "CalendarEventDetails",
   "CalendarEventPreview",
   "CalendarPage",
+  "CalendarSubscriptionPanel",
   "CalendarSourceFilter",
   "CampaignDetailPage",
   "CampaignsPage",

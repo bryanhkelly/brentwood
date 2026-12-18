@@ -16,6 +16,11 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  CalendarSubscriptionPanel: {
+    use: "The person's private calendar subscription address hosted in another page, such as the Calendar & scheduling section of AccountSettingsPage.",
+    avoid: "Browsing or creating events.",
+    instead: [["CalendarPage", "the one calendar, which offers the same controls in its Subscribe drawer"]],
+  },
   CalendarPage: {
     use: "The one calendar: every event scheduled, planned or available to the person from the sources they may read, with month, week, day and agenda views, a mini month, search, Create event (appointments, organization events, school closures, years and terms), entry detail with capability-gated actions, export and a subscription address.",
     avoid: "Separate personal, workspace, school or organization event calendars, or one event's full record.",
