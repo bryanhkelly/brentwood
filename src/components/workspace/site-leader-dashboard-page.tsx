@@ -8,7 +8,7 @@ import { DashboardProgress } from "./dashboard-widgets";
 import { AgendaList, type ScheduleEntry } from "./schedule-week";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { RecordFacts } from "./record-layout";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
@@ -28,7 +28,7 @@ export type SiteLeaderSnapshot = {
   schedule: readonly ScheduleEntry[];
 };
 
-export type SiteLeaderDashboardPageProps = {
+export type SiteLeaderDashboardPageProps = PageFrameOptions & {
   snapshot?: SiteLeaderSnapshot;
   loading?: boolean;
   error?: string;
@@ -51,10 +51,11 @@ export function SiteLeaderDashboardPage({
   overlays,
   related,
   tasks,
+  frameId = "site-overview",
 }: SiteLeaderDashboardPageProps) {
   const titleId = useId();
   return (
-    <PageFrame id="site-overview" width="dashboard" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Site leader command center"

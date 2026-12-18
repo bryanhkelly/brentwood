@@ -1,7 +1,7 @@
 import { Button } from "../ui/button";
 import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import type { ReactNode } from "react";
 
@@ -10,7 +10,8 @@ function CareFrame({
   width,
   children,
   notice,
-}: {
+  frameId,
+}: PageFrameOptions & {
   title: string;
   /** A learner's own request is a form; staff queues are collections. */
   width: "standard" | "wide";
@@ -18,7 +19,7 @@ function CareFrame({
   notice?: ReactNode;
 }) {
   return (
-    <PageFrame width={width}>
+    <PageFrame id={frameId} width={width}>
       <PageHeader title={title} />
       <Stack gap="relaxed">
         {notice}
@@ -30,14 +31,14 @@ function CareFrame({
   );
 }
 
-export type PersonalStudentCarePageProps = {
+export type PersonalStudentCarePageProps = PageFrameOptions & {
   status: "none" | "requested" | "reviewed";
   onRequest: () => void;
   notice?: ReactNode;
 };
-export function PersonalStudentCarePage({ status, onRequest, notice }: PersonalStudentCarePageProps) {
+export function PersonalStudentCarePage({ status, onRequest, notice, frameId }: PersonalStudentCarePageProps) {
   return (
-    <CareFrame title="Student care" width="standard" notice={notice}>
+    <CareFrame title="Student care" width="standard" notice={notice} frameId={frameId}>
       <RecordFacts
         label="Learning support"
         items={[
@@ -55,15 +56,15 @@ export function PersonalStudentCarePage({ status, onRequest, notice }: PersonalS
   );
 }
 
-export type StudentServicesPageProps = {
+export type StudentServicesPageProps = PageFrameOptions & {
   learner: string;
   status: PersonalStudentCarePageProps["status"];
   onReview: () => void;
   notice?: ReactNode;
 };
-export function StudentServicesPage({ learner, status, onReview, notice }: StudentServicesPageProps) {
+export function StudentServicesPage({ learner, status, onReview, notice, frameId }: StudentServicesPageProps) {
   return (
-    <CareFrame title="Student services" width="wide" notice={notice}>
+    <CareFrame title="Student services" width="wide" notice={notice} frameId={frameId}>
       <RecordFacts
         label="Support queue"
         items={[
@@ -79,7 +80,7 @@ export function StudentServicesPage({ learner, status, onReview, notice }: Stude
   );
 }
 
-export type SafeguardingWorkspacePageProps = {
+export type SafeguardingWorkspacePageProps = PageFrameOptions & {
   checklist: string;
   reviewed: boolean;
   canReview: boolean;
@@ -92,9 +93,10 @@ export function SafeguardingWorkspacePage({
   canReview,
   onReview,
   notice,
+  frameId,
 }: SafeguardingWorkspacePageProps) {
   return (
-    <CareFrame title="Safeguarding" width="wide" notice={notice}>
+    <CareFrame title="Safeguarding" width="wide" notice={notice} frameId={frameId}>
       {!canReview ? (
         <Notice>Restricted staff review is unavailable.</Notice>
       ) : (

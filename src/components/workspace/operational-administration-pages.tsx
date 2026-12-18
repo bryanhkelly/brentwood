@@ -14,7 +14,7 @@ import { ContentTabs } from "./content-tabs";
 import { DirectoryTable } from "./directory-table";
 import { DashboardLayout } from "./dashboard-layout";
 import { OverflowMenu } from "../ui/menu";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { Panel, StatusBadge } from "./workspace-panel";
 
@@ -31,7 +31,7 @@ const engagementLabel: Record<EngagementStatus, string> = {
   settled: "Settled",
   cancelled: "Cancelled",
 };
-export type ProfessionalServicesPageProps = {
+export type ProfessionalServicesPageProps = PageFrameOptions & {
   view: EngagementView;
   status: EngagementStatus;
   viewpoint: "organization" | "provider";
@@ -95,6 +95,7 @@ export function ProfessionalServicesPage({
   onRequest,
   onAgreeSchedule,
   onAdvance,
+  frameId,
 }: ProfessionalServicesPageProps) {
   const titleId = useId();
   const [confirm, setConfirm] = useState(false);
@@ -110,7 +111,7 @@ export function ProfessionalServicesPage({
   ];
   const open = status !== "cancelled" && status !== "none";
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader titleId={titleId} title="Professional services" subtitle={subtitle} actions={actions} />
       <Stack gap="relaxed">
         {notice}
@@ -400,7 +401,7 @@ export type PlatformGrant = {
   scope: string;
   state: GrantState;
 };
-export type PlatformAccountsPageProps = {
+export type PlatformAccountsPageProps = PageFrameOptions & {
   subtitle: string;
   people: readonly ComboboxOption[];
   personId: string;
@@ -455,10 +456,11 @@ export function PlatformAccountsPage({
   homeTasks,
   invitationAllowed,
   revokeAllowed,
+  frameId,
 }: PlatformAccountsPageProps) {
   const titleId = useId();
   return (
-    <PageFrame width="dashboard" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="dashboard" aria-labelledby={titleId}>
       <PageHeader titleId={titleId} title="Organization administration" subtitle={subtitle} />
       <DashboardLayout
         tasks={homeTasks}

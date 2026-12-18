@@ -5,7 +5,7 @@ import { DirectoryTable, type DirectorySort } from "./directory-table";
 import { PageSection } from "./page-section";
 import { FilterBar } from "./filter-bar";
 import { EmptyState } from "./empty-state";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { EntityIdentity } from "./record-list";
@@ -24,7 +24,7 @@ export type RegistrarApplication = {
   openAllowed: boolean;
 };
 
-export type RegistrarDashboardPageProps = {
+export type RegistrarDashboardPageProps = PageFrameOptions & {
   metrics: readonly { label: string; value: number | string }[];
   metricsAction?: ReactNode;
   rows: readonly RegistrarApplication[];
@@ -65,10 +65,11 @@ export function RegistrarDashboardPage({
   loading,
   error,
   onRetry,
+  frameId = "registrar-overview",
 }: RegistrarDashboardPageProps) {
   const titleId = useId();
   return (
-    <PageFrame id="registrar-overview" width="dashboard" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Registrar command center"

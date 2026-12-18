@@ -30,6 +30,8 @@ export type ScheduleEntry = {
   date: string;
   title: string;
   timeLabel: string;
+  /** Caller-formatted date, shown when an agenda shows dates. Takes precedence over the agenda's `days`. */
+  dateLabel?: string;
   description?: string;
   sourceLabel?: string;
   record?: CalendarRecordReference;
@@ -76,6 +78,20 @@ export function CalendarEventPreview({
   );
 }
 
+/** A calendar date (YYYY-MM-DD) in the provider locale; other values are shown as supplied. */
+function agendaDateLabel(date: string, locale: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) return date;
+  const instant = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (Number.isNaN(instant.getTime())) return date;
+  const options = { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" } as const;
+  try {
+    return new Intl.DateTimeFormat(locale, options).format(instant);
+  } catch {
+    return new Intl.DateTimeFormat("en-US", options).format(instant);
+  }
+}
+
 /** One chronological activity row architecture for full agendas and compact dashboard previews. */
 export function AgendaList({
   entries,
@@ -93,13 +109,17 @@ export function AgendaList({
   preview?: (entry: ScheduleEntry) => ReactNode;
   /** Localized date labels used when showDate is enabled. */
   days?: readonly ScheduleDay[];
+  /**
+   * Show each entry's date. The label is the entry's `dateLabel`, else the matching `days` label,
+   * else the calendar date formatted in the provider locale.
+   */
   showDate?: boolean;
   headingLevel?: "h3" | "h4";
   empty?: ReactNode;
   emptyMessage?: string;
   className?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings, locale } = useBrentwood();
   if (!entries.length) {
     return (
       empty ?? (
@@ -113,7 +133,11 @@ export function AgendaList({
     <div className={className}>
       <RecordList ordered presentation="plain">
         {entries.map((entry) => {
-          const dateLabel = showDate ? (days?.find((day) => day.date === entry.date)?.label ?? entry.date) : undefined;
+          const dateLabel = showDate
+            ? (entry.dateLabel ??
+              days?.find((day) => day.date === entry.date)?.label ??
+              agendaDateLabel(entry.date, locale))
+            : undefined;
           const context = [dateLabel, entry.activity && strings.activity[entry.activity], entry.sourceLabel]
             .filter(Boolean)
             .join(" · ");

@@ -10,6 +10,25 @@ import { HomePresentationContext } from "./home-presentation-context";
 export type PageWidth = "reading" | "standard" | "wide" | "dashboard";
 
 /**
+ * The frame contract every complete product page accepts. `frameId` becomes the id of the page's
+ * `PageFrame` `<main>`, so a host can point a skip link at it (Becomuna passes `main-content`).
+ * Pages extend this type rather than redeclaring the prop; each keeps its own default id and width.
+ */
+export type PageFrameOptions = {
+  /** Id of the page's `<main>`, the target of the host's skip link. */
+  frameId?: string;
+};
+
+/**
+ * The frame contract for pages whose host chooses the frame width, such as an analytical page
+ * that a host shows in the dashboard frame. Pages that own their width extend `PageFrameOptions`.
+ */
+export type PageFrameWidthOptions = PageFrameOptions & {
+  /** Frame width; each page documents its own default. */
+  width?: PageWidth;
+};
+
+/**
  * The only element that may render a workspace `<main>`. It applies the shell
  * gutter (16px tablet/desktop, 12px mobile). Wide workspaces expand before centering at their maximum;
  * reading pages center by default and standard pages retain their start alignment.

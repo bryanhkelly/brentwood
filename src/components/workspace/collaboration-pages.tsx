@@ -12,7 +12,7 @@ import { MonthCalendar, WeekCalendar } from "./calendar-views";
 import { ContentTabs } from "./content-tabs";
 import { DirectoryTable, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import { RecordFacts, type RecordFact } from "./record-layout";
@@ -242,25 +242,26 @@ export function UpcomingEvents({
 
 type CalendarView = "month" | "week" | "day" | "agenda";
 type MonthProps = ComponentProps<typeof MonthCalendar>;
-export type CalendarPageProps = Omit<MonthProps, "label" | "entries"> & {
-  state: WindowState<MonthProps["entries"][number]>;
-  context: string;
-  period: string;
-  timezone: string;
-  weekDays: ComponentProps<typeof WeekCalendar>["days"];
-  view: CalendarView;
-  onViewChange: (view: CalendarView) => void;
-  onPrevious?: () => void;
-  onNext?: () => void;
-  onToday?: () => void;
-  onRetry?: () => void;
-  filters?: ReactNode;
-  sidebar?: ReactNode;
-  timeGrid?: boolean;
-  onSlotSelect?: (date: string, startMinute: number) => void;
-  actions?: ReactNode;
-  detail?: ReactNode;
-};
+export type CalendarPageProps = Omit<MonthProps, "label" | "entries"> &
+  PageFrameOptions & {
+    state: WindowState<MonthProps["entries"][number]>;
+    context: string;
+    period: string;
+    timezone: string;
+    weekDays: ComponentProps<typeof WeekCalendar>["days"];
+    view: CalendarView;
+    onViewChange: (view: CalendarView) => void;
+    onPrevious?: () => void;
+    onNext?: () => void;
+    onToday?: () => void;
+    onRetry?: () => void;
+    filters?: ReactNode;
+    sidebar?: ReactNode;
+    timeGrid?: boolean;
+    onSlotSelect?: (date: string, startMinute: number) => void;
+    actions?: ReactNode;
+    detail?: ReactNode;
+  };
 /** Range, time zone, source filters, and event navigation are owner-controlled. */
 export function CalendarPage(props: CalendarPageProps) {
   const id = useId();
@@ -273,7 +274,7 @@ export function CalendarPage(props: CalendarPageProps) {
     preview: props.preview,
   };
   return (
-    <PageFrame width="dashboard" id="main-content" aria-labelledby={id}>
+    <PageFrame width="dashboard" id={props.frameId ?? "main-content"} aria-labelledby={id}>
       <PageHeader title="Calendar" titleId={id} actions={ready ? props.actions : undefined} />
       <Stack gap="standard" className="mt-[var(--space-standard)]">
         <QueryState {...queryProps(props.state, "Loading calendar…", false, props.onRetry)}>

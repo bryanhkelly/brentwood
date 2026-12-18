@@ -2,9 +2,8 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
+  ContextualReportPage,
   ExecutiveScorecardPage,
-  PageFrame,
-  PageHeader,
   type ExecutiveScorecardMeasure,
   type ReportMeasureContext,
 } from "../index";
@@ -117,8 +116,7 @@ function Example() {
   const [currency, setCurrency] = useState("USD");
   const month = months[index]!;
   return (
-    <PageFrame width="dashboard">
-      <PageHeader title="Executive scorecard" />
+    <ContextualReportPage title="Executive scorecard">
       <ExecutiveScorecardPage
         periodLabel={month}
         onPreviousMonth={() => setIndex(Math.max(0, index - 1))}
@@ -131,7 +129,7 @@ function Example() {
         onRefresh={() => {}}
         measures={measuresFor(month, currency)}
       />
-    </PageFrame>
+    </ContextualReportPage>
   );
 }
 
@@ -152,8 +150,7 @@ export const Scorecard: Story = {
 
 export const Loading: Story = {
   render: () => (
-    <PageFrame width="dashboard">
-      <PageHeader title="Executive scorecard" />
+    <ContextualReportPage title="Executive scorecard">
       <ExecutiveScorecardPage
         periodLabel="2026-11"
         onPreviousMonth={() => {}}
@@ -166,14 +163,13 @@ export const Loading: Story = {
         onRefresh={() => {}}
         measures={[]}
       />
-    </PageFrame>
+    </ContextualReportPage>
   ),
 };
 
 export const NoOrganization: Story = {
   render: () => (
-    <PageFrame width="dashboard">
-      <PageHeader title="Executive scorecard" />
+    <ContextualReportPage title="Executive scorecard">
       <ExecutiveScorecardPage
         periodLabel="2026-11"
         onPreviousMonth={() => {}}
@@ -186,6 +182,6 @@ export const NoOrganization: Story = {
         onRefresh={() => {}}
         measures={[]}
       />
-    </PageFrame>
+    </ContextualReportPage>
   ),
 };

@@ -8,7 +8,7 @@ import { Typography } from "../ui/typography";
 import { Form, useFormValidation } from "./form";
 import type { ContentTab } from "./content-tabs";
 import { headerTabs } from "./tab-list";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { CardCollection, EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
@@ -48,7 +48,7 @@ export type PersonProfileData = {
   connections?: readonly { id: string; name: string; detail: string; photoSrc?: string }[];
 };
 
-export type PersonProfilePageProps = {
+export type PersonProfilePageProps = PageFrameOptions & {
   state:
     | { kind: "loading" }
     | { kind: "error" | "restricted"; message: string }
@@ -77,11 +77,12 @@ export function PersonProfilePage({
   alignment = "start",
   onRetry,
   onOpenPortfolioItem,
+  frameId = "main-content",
 }: PersonProfilePageProps) {
   const titleId = useId();
   if (state.kind !== "ready") {
     return (
-      <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
+      <PageFrame id={frameId} width="wide" alignment={alignment} aria-labelledby={titleId}>
         <PageHeader title="Person profile" titleId={titleId} breadcrumbs={breadcrumbs} />
         <QueryState {...queryProps(state, "Loading profile…", false, onRetry)} />
       </PageFrame>
@@ -213,7 +214,7 @@ export function PersonProfilePage({
     tabs: [{ id: "overview", label: "Overview", content: overview }, ...tabs],
   });
   return (
-    <PageFrame width="wide" alignment={alignment} id="main-content" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" alignment={alignment} aria-labelledby={titleId}>
       <RecordLayout
         header={
           <RecordHeader
@@ -256,7 +257,7 @@ export type ProfessionalProfileDraft = {
   expertise: string;
 };
 
-export type ProfessionalProfilePageProps = {
+export type ProfessionalProfilePageProps = PageFrameOptions & {
   state: PersonProfilePageProps["state"];
   draft?: ProfessionalProfileDraft;
   onDraftChange?: (draft: ProfessionalProfileDraft) => void;
@@ -290,6 +291,7 @@ export function ProfessionalProfilePage({
   selectedTab,
   onTabChange,
   onRetry,
+  frameId,
 }: ProfessionalProfilePageProps) {
   const editable = !!draft && !!onDraftChange && !!onSave;
   const topics =
@@ -402,6 +404,7 @@ export function ProfessionalProfilePage({
   if (publication) tabs.push({ id: "publication", label: "Publication", content: publication });
   return (
     <PersonProfilePage
+      frameId={frameId}
       state={state}
       tabs={tabs}
       selectedTab={selectedTab}

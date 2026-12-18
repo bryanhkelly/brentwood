@@ -127,3 +127,39 @@ export const CompactActivityAgenda: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent("Opened Reflection due");
   },
 };
+
+/** Without `days`, a dated agenda formats each calendar date in the provider locale; `dateLabel` overrides it. */
+export const DatedAgendaWithoutDays: Story = {
+  render: () => (
+    <Stack className="max-w-3xl bg-background p-4 text-foreground">
+      <AgendaList
+        showDate
+        entries={[
+          {
+            id: "fair",
+            date: "2026-12-18",
+            title: "Family learning fair",
+            timeLabel: "6:00–8:00 PM",
+            activity: "community-event",
+            sourceLabel: "Published",
+          },
+          {
+            id: "open-house",
+            date: "2027-01-09",
+            dateLabel: "Saturday after winter break",
+            title: "Open house",
+            timeLabel: "10:00 AM–noon",
+            activity: "community-event",
+          },
+        ]}
+      />
+    </Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Fri, Dec 18, 2026/)).toBeVisible();
+    await expect(canvas.queryByText(/2026-12-18/)).toBeNull();
+    await expect(canvas.getByText(/Saturday after winter break/)).toBeVisible();
+    await expect(canvas.getByText("6:00–8:00 PM")).toBeVisible();
+  },
+};

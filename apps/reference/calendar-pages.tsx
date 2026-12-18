@@ -1020,7 +1020,8 @@ function OrganizationEventsRoute({ state, update, dataKey, timezone }: PageProps
       id: event.id,
       date: event.date,
       title: event.title,
-      timeLabel: mediumDateLabel(event.date) + " · " + communityTimeRange(event.start, event.end),
+      // The agenda shows the date itself (showDate); the time label carries only the time range.
+      timeLabel: communityTimeRange(event.start, event.end),
       description: event.type + " · " + event.location,
       sourceLabel: eventStatusLabels[event.status],
       activity: "community-event",

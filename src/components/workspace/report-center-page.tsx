@@ -7,7 +7,7 @@ import { Select } from "../ui/select";
 import { Typography } from "../ui/typography";
 import { DirectoryTable } from "./directory-table";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { ReportChart } from "./report-chart";
 import type { ReportChartSpec } from "./report-chart-data";
@@ -25,7 +25,7 @@ export type OperationalReportingProjection = {
   rows: readonly OperationalReportRow[];
 };
 
-export type ReportCenterPageProps = {
+export type ReportCenterPageProps = PageFrameOptions & {
   scope: string;
   scopes: readonly string[];
   start: string;
@@ -42,10 +42,11 @@ export type ReportCenterPageProps = {
 export function ReportCenterPage({
   scope, scopes, start, end, presets, projection, spec, verification, emptyMessage,
   onScopeChange, onStartChange, onEndChange,
+  frameId,
 }: ReportCenterPageProps) {
   const titleId = useId();
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Operational reporting"

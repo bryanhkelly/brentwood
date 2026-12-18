@@ -14,7 +14,7 @@ import { ActionFooter } from "./action-footer";
 import { AssistantMessage, type AssistantProposal } from "./assistant-message";
 import { AsyncOperationStatus, type OperationState } from "./action-state";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { SupplementalPanel } from "./supplemental-panel";
 
 type AssistantExampleProps = {
@@ -53,11 +53,12 @@ function AssistantExamplePage({
   onRefreshResult,
   onDecline,
   onConfirm,
-}: AssistantExampleProps) {
+  frameId,
+}: AssistantExampleProps & PageFrameOptions) {
   const titleId = useId();
   const [review, setReview] = useState(false);
   return (
-    <PageFrame width="reading" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="reading" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title={title}
@@ -184,10 +185,11 @@ type ConversationProps = {
   onClose?: () => void;
 };
 
-export type AssistantWorkspacePageProps = AssistantExampleProps | { conversation: ConversationProps };
+export type AssistantWorkspacePageProps = PageFrameOptions &
+  (AssistantExampleProps | { conversation: ConversationProps });
 
 export function AssistantWorkspacePage(props: AssistantWorkspacePageProps) {
-  if ("conversation" in props) return <AssistantConversation {...props.conversation} />;
+  if ("conversation" in props) return <AssistantConversation {...props.conversation} frameId={props.frameId} />;
   return <AssistantExamplePage {...props} />;
 }
 
@@ -219,7 +221,8 @@ function AssistantConversation({
   onExpand,
   onCollapse,
   onClose,
-}: ConversationProps) {
+  frameId,
+}: ConversationProps & PageFrameOptions) {
   const titleId = useId();
   const historyId = useId();
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -583,7 +586,7 @@ function AssistantConversation({
     );
   }
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <div className="flex h-[75dvh] min-h-96 min-w-0 flex-col border border-border">{body}</div>
     </PageFrame>
   );

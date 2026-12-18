@@ -8,7 +8,7 @@ import { AgendaList, type ScheduleEntry } from "./schedule-week";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { CardCollection, PersonCard, RecordHeader } from "./record-layout";
 import { EmptyState } from "./empty-state";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { Avatar, StatusBadge, type StatusTone } from "./workspace-panel";
 import { queryProps } from "./window-state";
@@ -29,7 +29,7 @@ export type GuardianDashboardSnapshot = {
 
 type GuardianLearnerCardRecord = GuardianDashboardSnapshot & { id: string; href: string };
 
-export type GuardianDashboardPageProps = {
+export type GuardianDashboardPageProps = PageFrameOptions & {
   welcome?: { title: string; context: string };
   quickActions?: ReactNode;
   contextRail?: ReactNode;
@@ -69,12 +69,13 @@ export function GuardianDashboardPage({
   onRetry,
   related,
   overlays,
+  frameId = "overview",
 }: GuardianDashboardPageProps) {
   const titleId = useId();
   const learner = state.kind === "ready" ? state.learner : undefined;
   const profileLearner = profile && !learners && !directory ? learner : undefined;
   return (
-    <PageFrame width="dashboard" aria-labelledby={titleId} id="overview">
+    <PageFrame id={frameId} width="dashboard" aria-labelledby={titleId}>
       {profileLearner ? (
         <RecordHeader
           presentation="profile"

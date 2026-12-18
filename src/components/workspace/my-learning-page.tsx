@@ -4,7 +4,7 @@ import { SegmentedControl } from "../ui/segmented-control";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { PageSection } from "./page-section";
 import { EmptyState } from "./empty-state";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import type { StatusTone } from "./workspace-panel";
 import { EnrolledClassCard, learningStatusCategory } from "./enrolled-class-card";
@@ -32,7 +32,7 @@ export type MyLearningClass = {
   relatedActions?: ReactNode;
 } & Pick<LearnerDashboardClass, "next" | "resumeHref" | "instructors" | "instructorProfiles" | "scheduledDate">;
 
-export type MyLearningPageProps = {
+export type MyLearningPageProps = PageFrameOptions & {
   classes: readonly MyLearningClass[];
   resume?: Omit<LearnerDashboardClass, "description">;
   loading?: boolean;
@@ -68,6 +68,7 @@ export function MyLearningPage({
   learnerName,
   onRetry,
   onOpen,
+  frameId = "main-content",
 }: MyLearningPageProps) {
   const titleId = useId();
   const [localSection, setLocalSection] = useState("overview");
@@ -169,7 +170,7 @@ export function MyLearningPage({
     </Stack>
   );
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="My Learning"

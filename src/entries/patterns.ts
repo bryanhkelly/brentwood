@@ -7,6 +7,7 @@ export { UnsavedChangesNotice, UnsavedChangesDialog } from "../components/ui/uns
 export * from "../components/workspace/page-frame";
 export { AccountAccessPage, type AccountAccessPageProps } from "../components/workspace/account-access-page";
 export * from "../components/workspace/workspace-shell";
+export * from "../components/workspace/contextual-report-page";
 export * from "../components/workspace/directory-bulk-actions";
 export * from "../components/workspace/filter-bar";
 export * from "../components/workspace/directory-table";

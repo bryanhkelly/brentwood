@@ -12,7 +12,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { Panel, StatusBadge } from "./workspace-panel";
 import { Select } from "../ui/select";
 import { SegmentedControl } from "../ui/segmented-control";
@@ -42,7 +42,7 @@ export type WebsiteBrandDraft = {
   designId: string;
 };
 
-export type WebsiteBrandPageProps = {
+export type WebsiteBrandPageProps = PageFrameOptions & {
   draft: WebsiteBrandDraft;
   onDraftChange: (draft: WebsiteBrandDraft) => void;
   templates: readonly { code: string; name: string }[];
@@ -138,6 +138,7 @@ export function WebsiteBrandPage({
   onPublicPreview,
   footnote,
   publicationControls,
+  frameId,
 }: WebsiteBrandPageProps) {
   const titleId = useId();
   const steps = [
@@ -178,7 +179,7 @@ export function WebsiteBrandPage({
     else onReturn?.();
   };
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Website & Brand"

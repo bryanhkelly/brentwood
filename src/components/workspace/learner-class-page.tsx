@@ -4,7 +4,7 @@ import { Tooltip } from "../ui/tooltip";
 import { useId, useRef, useEffect, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordHeader, type RecordFact } from "./record-layout";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { DashboardProgress } from "./dashboard-widgets";
@@ -36,7 +36,7 @@ export type LearnerClassDelivery =
     }
   | { kind: "independent" | "in-person" | "completed"; title: string; detail: string; actions?: ReactNode };
 
-export type LearnerClassPageProps = {
+export type LearnerClassPageProps = PageFrameOptions & {
   state:
     | { kind: "loading" }
     | { kind: "error"; message: string }
@@ -144,6 +144,7 @@ export function LearnerClassPage({
   onOpenInstructor,
   onMessageInstructor,
   onGetHelp,
+  frameId = "main-content",
 }: LearnerClassPageProps) {
   const titleId = useId();
   const outlineId = useId();
@@ -429,7 +430,7 @@ export function LearnerClassPage({
     ) : null;
   return (
     <PageFrame
-      id="main-content"
+      id={frameId}
       width={videoFocus || (live && focused) ? "dashboard" : focused ? "reading" : "wide"}
       aria-labelledby={titleId}
     >

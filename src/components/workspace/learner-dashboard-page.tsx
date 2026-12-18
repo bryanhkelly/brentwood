@@ -13,7 +13,7 @@ import { EmptyState } from "./empty-state";
 import { CredentialCard, type CredentialCardRecord } from "./credential-card";
 import { CardCollection, EntityCard } from "./record-layout";
 import { EnrolledClassCard } from "./enrolled-class-card";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
@@ -198,7 +198,7 @@ function LearningMomentum({ momentum }: { momentum: LearnerMomentumProps }) {
   );
 }
 
-export type LearnerDashboardPageProps = {
+export type LearnerDashboardPageProps = PageFrameOptions & {
   welcome?: { title: string; context: string };
   tasks?: readonly DashboardTask[];
   onTaskOpen?: (id: string) => void;
@@ -248,12 +248,13 @@ export function LearnerDashboardPage({
   error,
   onRetry,
   onOpen,
+  frameId = "home",
 }: LearnerDashboardPageProps) {
   const titleId = useId();
   const featured = resume?.openAllowed ? resume : undefined;
   const otherClasses = featured ? classes.filter((item) => item.id !== featured.id) : classes;
   return (
-    <PageFrame width="dashboard" aria-labelledby={titleId} id="home">
+    <PageFrame id={frameId} width="dashboard" aria-labelledby={titleId}>
       {announcement && <div className="mb-[var(--space-section)]">{announcement}</div>}
       <PageHeader
         titleId={titleId}

@@ -8,7 +8,7 @@ import { Typography } from "../ui/typography";
 import { DirectoryTable } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { CardCollection, RecordAttribution, RecordHeader, type RecordFact } from "./record-layout";
 import { OperationalMetricCard } from "./metric-card-layout";
 import { QueryState } from "./query-state";
@@ -47,7 +47,7 @@ type RecordRow = {
   result?: string;
   openAllowed?: boolean;
 };
-type CommonProps = {
+type CommonProps = PageFrameOptions & {
   summary?: readonly SummaryItem[];
   navigation?: ReactNode;
   filters?: ReactNode;
@@ -146,13 +146,14 @@ export function LearnerWorkPage({
   actions,
   onRetry,
   onOpen,
+  frameId = "main-content",
 }: LearnerWorkPageProps) {
   const titleId = useId();
   const title = view === "assignments" ? "Assignments" : "Released grades";
   const rows = state.kind === "ready" ? state.rows : [];
   if (state.kind === "ready" && detailTitle && detail) {
     return (
-      <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+      <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
         <Stack>
           {detailActions ? (
             <Inline justify="between">
@@ -191,7 +192,7 @@ export function LearnerWorkPage({
     );
   }
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         presentation="collection"
         title={title}
@@ -278,13 +279,14 @@ export function LearnerRecordsPage({
   actions,
   onRetry,
   onOpen,
+  frameId = "main-content",
 }: LearnerRecordsPageProps) {
   const titleId = useId();
   const title = recordTitles[view];
   const ready = state.kind === "ready";
   const rows = ready ? state.rows : [];
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       {ready && person ? (
         <RecordHeader
           presentation="profile"

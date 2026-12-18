@@ -1,11 +1,11 @@
 import * as React from "react";
 
-import { PageFrame, PageHeader, type PageWidth } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions, type PageWidth } from "./page-frame";
 import { useBrentwood } from "../ui/full-context";
 import { RailLayout } from "./rail-layout";
 import { Stack } from "../ui/layout";
 
-export interface WorkspaceShellProps {
+export interface WorkspaceShellProps extends PageFrameOptions {
   embedded?: boolean;
   headerPresentation?: React.ComponentProps<typeof PageHeader>["presentation"];
   title: React.ReactNode;
@@ -32,6 +32,7 @@ function WorkspaceShell({
   rail,
   className,
   children,
+  frameId,
 }: WorkspaceShellProps) {
   const { strings } = useBrentwood();
   const content = (
@@ -56,7 +57,7 @@ function WorkspaceShell({
   return embedded ? (
     <section className={className}>{content}</section>
   ) : (
-    <PageFrame width={width} className={className} aria-labelledby={titleId}>
+    <PageFrame id={frameId} width={width} className={className} aria-labelledby={titleId}>
       {content}
     </PageFrame>
   );

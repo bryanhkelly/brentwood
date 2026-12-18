@@ -6,19 +6,19 @@ import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
 import { useFormValidation } from "./form";
 import { Questionnaire } from "./questionnaire";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 
-export type StudyGroupGuardianPageProps = {
+export type StudyGroupGuardianPageProps = PageFrameOptions & {
   learner: string;
   group: string;
   allowed: boolean;
   onDecision: (allowed: boolean) => void;
 };
 
-export function StudyGroupGuardianPage({ learner, group, allowed, onDecision }: StudyGroupGuardianPageProps) {
+export function StudyGroupGuardianPage({ learner, group, allowed, onDecision, frameId }: StudyGroupGuardianPageProps) {
   return (
-    <PageFrame width="standard">
+    <PageFrame id={frameId} width="standard">
       <PageHeader title="Study group permissions" subtitle={group} />
       <Surface tone="panel" padding="standard">
         <Stack gap="relaxed">
@@ -37,7 +37,7 @@ export function StudyGroupGuardianPage({ learner, group, allowed, onDecision }: 
   );
 }
 
-export type SurveyAdministrationPageProps = {
+export type SurveyAdministrationPageProps = PageFrameOptions & {
   title: string;
   open: boolean;
   responseCount: number;
@@ -60,6 +60,7 @@ export function SurveyAdministrationPage({
   onOpenChange,
   onPreview,
   workflow,
+  frameId,
 }: SurveyAdministrationPageProps) {
   const [question, setQuestion] = useState(workflow?.question ?? "");
   const questionId = useId();
@@ -69,7 +70,7 @@ export function SurveyAdministrationPage({
       : [],
   );
   return (
-    <PageFrame width="wide">
+    <PageFrame id={frameId} width="wide">
       <PageHeader title="Survey administration" subtitle={title} />
       <Surface tone="panel" padding="standard">
         <Stack gap="relaxed">
@@ -116,7 +117,7 @@ export function SurveyAdministrationPage({
   );
 }
 
-export type SurveyInvitationPageProps = {
+export type SurveyInvitationPageProps = PageFrameOptions & {
   title: string;
   question: string;
   open: boolean;
@@ -132,12 +133,13 @@ export function SurveyInvitationPage({
   savedResponse,
   onSubmit,
   singleSubmission = false,
+  frameId,
 }: SurveyInvitationPageProps) {
   const [response, setResponse] = useState(savedResponse);
   const [review, setReview] = useState(false);
   const submitted = singleSubmission && !!savedResponse;
   return (
-    <PageFrame width="reading">
+    <PageFrame id={frameId} width="reading">
       <PageHeader title={title} />
       <Surface tone="panel" padding="standard">
         <Questionnaire

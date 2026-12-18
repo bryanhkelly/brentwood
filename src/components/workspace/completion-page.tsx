@@ -5,7 +5,7 @@ import { Grid, Inline, Stack } from "../ui/layout";
 import { Textarea } from "../ui/textarea";
 import { DirectoryTable } from "./directory-table";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { Panel, StatusBadge } from "./workspace-panel";
 import { useFormValidation } from "./form";
@@ -28,7 +28,7 @@ export type CompletionAward = {
 };
 export type CompletionCorrection = { decisionId: number; reason: string; approved: boolean };
 
-export type CompletionPageProps = {
+export type CompletionPageProps = PageFrameOptions & {
   learner: string;
   offering: string;
   registration: string;
@@ -65,6 +65,7 @@ export function CompletionPage({
   onApplyCorrection,
   onOpenWallet,
   credentialControls,
+  frameId,
 }: CompletionPageProps) {
   const titleId = useId();
   const [reason, setReason] = useState("");
@@ -83,7 +84,7 @@ export function CompletionPage({
   const current = decisions.at(-1);
   const complete = evidence.length > 0 && evidence.every((item) => item.complete);
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Completion and credentials"

@@ -2,12 +2,17 @@ import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 
-function OperationsFrame({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+function OperationsFrame({
+  title,
+  subtitle,
+  frameId,
+  children,
+}: PageFrameOptions & { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <PageFrame width="wide">
+    <PageFrame id={frameId} width="wide">
       <PageHeader title={title} subtitle={subtitle} />
       <Surface tone="panel" padding="standard">
         <Stack gap="relaxed">{children}</Stack>
@@ -16,16 +21,16 @@ function OperationsFrame({ title, subtitle, children }: { title: string; subtitl
   );
 }
 
-export type FieldTripsPageProps = {
+export type FieldTripsPageProps = PageFrameOptions & {
   site: string;
   destination: string;
   approved: boolean;
   consent: string;
   onApprove: () => void;
 };
-export function FieldTripsPage({ site, destination, approved, consent, onApprove }: FieldTripsPageProps) {
+export function FieldTripsPage({ site, destination, approved, consent, onApprove, frameId }: FieldTripsPageProps) {
   return (
-    <OperationsFrame title="Field trips" subtitle={site}>
+    <OperationsFrame title="Field trips" subtitle={site} frameId={frameId}>
       <RecordFacts
         label="Proposed field trip"
         items={[
@@ -42,7 +47,7 @@ export function FieldTripsPage({ site, destination, approved, consent, onApprove
   );
 }
 
-export type SchoolYearSetupPageProps = {
+export type SchoolYearSetupPageProps = PageFrameOptions & {
   site: string;
   year: string;
   firstDay: string;
@@ -59,9 +64,10 @@ export function SchoolYearSetupPage({
   confirmed,
   onConfirm,
   onEdit,
+  frameId,
 }: SchoolYearSetupPageProps) {
   return (
-    <OperationsFrame title={onEdit ? "Academic year" : "School-year setup"} subtitle={site}>
+    <OperationsFrame title={onEdit ? "Academic year" : "School-year setup"} subtitle={site} frameId={frameId}>
       <RecordFacts
         label="Academic calendar draft"
         items={[
@@ -84,7 +90,7 @@ export function SchoolYearSetupPage({
   );
 }
 
-export type ManagedGoLinksPageProps = {
+export type ManagedGoLinksPageProps = PageFrameOptions & {
   site: string;
   alias: string;
   published: boolean;
@@ -92,9 +98,17 @@ export type ManagedGoLinksPageProps = {
   onToggle: () => void;
   onOpen: () => void;
 };
-export function ManagedGoLinksPage({ site, alias, published, active, onToggle, onOpen }: ManagedGoLinksPageProps) {
+export function ManagedGoLinksPage({
+  site,
+  alias,
+  published,
+  active,
+  onToggle,
+  onOpen,
+  frameId,
+}: ManagedGoLinksPageProps) {
   return (
-    <OperationsFrame title="Managed Go Links" subtitle={site}>
+    <OperationsFrame title="Managed Go Links" subtitle={site} frameId={frameId}>
       <RecordFacts
         label="Site website link"
         items={[
@@ -113,16 +127,23 @@ export function ManagedGoLinksPage({ site, alias, published, active, onToggle, o
   );
 }
 
-export type EnrichmentProgramsPageProps = {
+export type EnrichmentProgramsPageProps = PageFrameOptions & {
   site: string;
   season: string;
   offering: string;
   reviewed: boolean;
   onReview: () => void;
 };
-export function EnrichmentProgramsPage({ site, season, offering, reviewed, onReview }: EnrichmentProgramsPageProps) {
+export function EnrichmentProgramsPage({
+  site,
+  season,
+  offering,
+  reviewed,
+  onReview,
+  frameId,
+}: EnrichmentProgramsPageProps) {
   return (
-    <OperationsFrame title="Enrichment review" subtitle={site}>
+    <OperationsFrame title="Enrichment review" subtitle={site} frameId={frameId}>
       <RecordFacts
         label="Extended learning evidence"
         items={[
@@ -139,7 +160,7 @@ export function EnrichmentProgramsPage({ site, season, offering, reviewed, onRev
   );
 }
 
-export type ConnectedWorkflowsPageProps = {
+export type ConnectedWorkflowsPageProps = PageFrameOptions & {
   site: string;
   published: boolean;
   enrollmentOpen: boolean;
@@ -158,9 +179,10 @@ export function ConnectedWorkflowsPage({
   onLaunch,
   onSupport,
   onCompletion,
+  frameId,
 }: ConnectedWorkflowsPageProps) {
   return (
-    <OperationsFrame title="Connected workflows" subtitle={site}>
+    <OperationsFrame title="Connected workflows" subtitle={site} frameId={frameId}>
       <RecordFacts
         label="Connected operational evidence"
         items={[

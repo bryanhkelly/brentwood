@@ -8,7 +8,7 @@ import { Textarea } from "../ui/textarea";
 import { ToastRegion, type ToastMessage } from "../ui/toast";
 import { Typography } from "../ui/typography";
 import { DirectoryTable } from "./directory-table";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { Panel, StatusBadge } from "./workspace-panel";
 
@@ -28,7 +28,7 @@ export type CampaignProjection = CampaignDraft & {
   consented: readonly { name: string; outcome: "Delivered" | "Failed" | "Pending" }[];
   suppressed: readonly { name: string; reason: string }[];
 };
-export type CampaignDetailPageProps = {
+export type CampaignDetailPageProps = PageFrameOptions & {
   draft: CampaignDraft;
   state: CampaignStatus;
   projection: CampaignProjection;
@@ -65,6 +65,7 @@ export function CampaignDetailPage({
   toasts,
   onDismissToast,
   onBack,
+  frameId,
 }: CampaignDetailPageProps) {
   const titleId = useId();
   const locked = state !== "draft";
@@ -84,7 +85,7 @@ export function CampaignDetailPage({
   const zoneLabel =
     shown.zone === "America/New_York" ? "Eastern Time" : shown.zone === "America/Los_Angeles" ? "Pacific Time" : "UTC";
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Campaign operations"

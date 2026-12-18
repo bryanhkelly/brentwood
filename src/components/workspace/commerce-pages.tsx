@@ -6,12 +6,12 @@ import { Select } from "../ui/select";
 import { ActionDialog } from "./action-dialog";
 import { ActionFooter } from "./action-footer";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { Panel, StatusBadge } from "./workspace-panel";
 
 export type PurchaseStatus = "review" | "failed" | "pending" | "settled" | "fulfilled";
-export type InstitutionalPurchasingPageProps = {
+export type InstitutionalPurchasingPageProps = PageFrameOptions & {
   organization: boolean;
   payer: string;
   recipient: string;
@@ -48,11 +48,12 @@ export function InstitutionalPurchasingPage({
   onRefreshPayment,
   onRefreshAccess,
   details,
+  frameId,
 }: InstitutionalPurchasingPageProps) {
   const [confirm, setConfirm] = useState(false);
   const locked = state === "pending" || state === "settled" || state === "fulfilled";
   return (
-    <PageFrame>
+    <PageFrame id={frameId}>
       <PageHeader title={organization ? "Curriculum procurement" : "Purchase learning"} subtitle={subtitle} />
       <Stack gap="section">
         <Grid>
@@ -158,7 +159,7 @@ export function InstitutionalPurchasingPage({
 }
 
 export type BillingStatus = "partial" | "pending" | "settled" | "refundPending" | "refunded";
-export type OrganizationInvoicePageProps = {
+export type OrganizationInvoicePageProps = PageFrameOptions & {
   title: string;
   subtitle: string;
   payer: string;
@@ -194,11 +195,12 @@ export function OrganizationInvoicePage({
   onRefund,
   onRefreshPayment,
   onRefreshRefund,
+  frameId,
 }: OrganizationInvoicePageProps) {
   const [action, setAction] = useState<"pay" | "refund" | null>(null);
   const settled = state === "settled" || state === "refundPending";
   return (
-    <PageFrame width="wide">
+    <PageFrame id={frameId} width="wide">
       <PageHeader title={title} subtitle={subtitle} />
       <Grid>
         <Panel title="Invoice details">

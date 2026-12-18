@@ -2765,7 +2765,8 @@
       "referenceStories": ["src/reference/instruction-evidence-pages.stories.tsx"],
       "surface": {
         "kind": "contextual",
-        "parentPageId": "intelligence.reports"
+        "parentPageId": "intelligence.reports",
+        "frameHost": "ContextualReportPage"
       },
       "legacySources": [],
       "generation": "engineered",
@@ -2798,7 +2799,8 @@
       "referenceStories": ["src/reference/instruction-evidence-pages.stories.tsx"],
       "surface": {
         "kind": "contextual",
-        "parentPageId": "intelligence.reports"
+        "parentPageId": "intelligence.reports",
+        "frameHost": "ContextualReportPage"
       },
       "legacySources": [],
       "generation": "engineered",
@@ -2831,7 +2833,8 @@
       "referenceStories": ["src/reference/personal-period-summary-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
-        "parentPageId": "intelligence.reports"
+        "parentPageId": "intelligence.reports",
+        "frameHost": "ContextualReportPage"
       },
       "legacySources": [],
       "generation": "engineered",
@@ -2859,7 +2862,8 @@
       "referenceStories": ["src/reference/executive-scorecard-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
-        "parentPageId": "intelligence.reports"
+        "parentPageId": "intelligence.reports",
+        "frameHost": "ContextualReportPage"
       },
       "legacySources": [],
       "generation": "engineered",

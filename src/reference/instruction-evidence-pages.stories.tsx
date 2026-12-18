@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
+  ContextualReportPage,
   FacilitatorPeriodSummaryPage,
   InstructorReviewPage,
-  PageFrame,
-  PageHeader,
   type ClassroomEvidenceDraft,
   type ClassroomEvidenceOutcome,
   type FacilitatorSessionEvidenceRow,
@@ -19,15 +18,6 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-function ReportFrame({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <PageFrame width="dashboard">
-      <PageHeader title={title} />
-      {children}
-    </PageFrame>
-  );
-}
 
 const submissionMeasure: ReportMeasureContext = {
   id: "instruction.submission-review-head",
@@ -85,7 +75,7 @@ function InstructorExample({ incomplete = false }: { incomplete?: boolean }) {
     { id: "c2", title: "Earth Science Lab" },
   ];
   return (
-    <ReportFrame title="Instructor review">
+    <ContextualReportPage title="Instructor review">
       <div
         onClickCapture={(event) => {
           const anchor = (event.target as HTMLElement).closest("a");
@@ -116,7 +106,7 @@ function InstructorExample({ incomplete = false }: { incomplete?: boolean }) {
           }
         />
       </div>
-    </ReportFrame>
+    </ContextualReportPage>
   );
 }
 
@@ -145,21 +135,21 @@ export const InstructorReviewIncomplete: Story = {
 
 export const InstructorClassesLoading: Story = {
   render: () => (
-    <ReportFrame title="Instructor review">
+    <ContextualReportPage title="Instructor review">
       <InstructorReviewPage classes={{ kind: "loading", message: "Loading assigned Classes." }} classItems={[]} />
-    </ReportFrame>
+    </ContextualReportPage>
   ),
 };
 
 export const InstructorClassUnavailable: Story = {
   render: () => (
-    <ReportFrame title="Instructor review">
+    <ContextualReportPage title="Instructor review">
       <InstructorReviewPage
         classes={{ kind: "ready" }}
         classItems={[{ id: "c1", title: "Algebra Foundations", href: "#class-c1", selected: false }]}
         requestedClassUnavailable
       />
-    </ReportFrame>
+    </ContextualReportPage>
   ),
 };
 
@@ -236,7 +226,7 @@ function FacilitatorExample() {
   const rows = sessionsByMonth[period]!;
   const prior = index > 0 ? months[index - 1]! : undefined;
   return (
-    <ReportFrame title="Facilitator period summary">
+    <ContextualReportPage title="Facilitator period summary">
       <FacilitatorPeriodSummaryPage
         periodLabel={period}
         onPreviousMonth={() => setIndex(Math.max(0, index - 1))}
@@ -306,7 +296,7 @@ function FacilitatorExample() {
           outcome,
         }}
       />
-    </ReportFrame>
+    </ContextualReportPage>
   );
 }
 
@@ -328,7 +318,7 @@ export const FacilitatorPeriod: Story = {
 
 export const FacilitatorPeriodUnavailable: Story = {
   render: () => (
-    <ReportFrame title="Facilitator period summary">
+    <ContextualReportPage title="Facilitator period summary">
       <FacilitatorPeriodSummaryPage
         periodLabel="November 2026"
         onPreviousMonth={() => {}}
@@ -349,7 +339,7 @@ export const FacilitatorPeriodUnavailable: Story = {
           outcome: { kind: "incomplete" },
         }}
       />
-    </ReportFrame>
+    </ContextualReportPage>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -360,7 +350,7 @@ export const FacilitatorPeriodUnavailable: Story = {
 
 export const FacilitatorPeriodError: Story = {
   render: () => (
-    <ReportFrame title="Facilitator period summary">
+    <ContextualReportPage title="Facilitator period summary">
       <FacilitatorPeriodSummaryPage
         periodLabel="November 2026"
         onPreviousMonth={() => {}}
@@ -372,6 +362,6 @@ export const FacilitatorPeriodError: Story = {
         rows={[]}
         sourceReportHref="#facilitated-sessions"
       />
-    </ReportFrame>
+    </ContextualReportPage>
   ),
 };

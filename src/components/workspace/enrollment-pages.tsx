@@ -7,7 +7,7 @@ import { Drawer } from "./drawer";
 import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { OperationalMetricCard } from "./metric-card-layout";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import { RecordFacts, RecordHeader, type RecordFact } from "./record-layout";
@@ -55,7 +55,7 @@ export type EnrollmentQueueView = {
     "sortOrder" | "onSortOrderChange" | "pinnedColumn"
   >;
 };
-export type EnrollmentOperationsPageProps = {
+export type EnrollmentOperationsPageProps = PageFrameOptions & {
   context: string;
   state: Projection<{
     metrics: readonly { label: string; value: string | number; hint?: string }[];
@@ -207,7 +207,7 @@ export function EnrollmentOperationsPage(props: EnrollmentOperationsPageProps) {
   const id = useId();
   const state = props.state;
   return (
-    <PageFrame id="main-content" width="wide" aria-labelledby={id}>
+    <PageFrame id={props.frameId ?? "main-content"} width="wide" aria-labelledby={id}>
       <PageHeader
         titleId={id}
         title="Admissions and enrollment"
@@ -263,7 +263,7 @@ export function EnrollmentOperationsPage(props: EnrollmentOperationsPageProps) {
   );
 }
 
-export type ClassRegistrationPageProps = {
+export type ClassRegistrationPageProps = PageFrameOptions & {
   state: Projection<{
     title: string;
     imageSrc?: string;
@@ -291,7 +291,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
   const id = useId();
   const state = props.state;
   return (
-    <PageFrame id="main-content" width="wide" aria-labelledby={id}>
+    <PageFrame id={props.frameId ?? "main-content"} width="wide" aria-labelledby={id}>
       {state.kind === "ready" ? (
         <RecordHeader
           presentation="profile"

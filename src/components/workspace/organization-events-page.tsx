@@ -39,7 +39,10 @@ export type OrganizationEventsPageProps = {
   /** False until the person chooses an operation; events belong to one operation. */
   hasOperation: boolean;
   events: QueryViewState;
-  /** Agenda rows in each event's own time zone, sorted by start. */
+  /**
+   * Agenda rows in each event's own time zone, sorted by start. The agenda shows each row's date, formatted
+   * in the provider locale or taken from `dateLabel`; `timeLabel` carries only the time.
+   */
   entries: readonly ScheduleEntry[];
   onRetry?: () => void;
   onEntryOpen?: (entry: ScheduleEntry) => void;

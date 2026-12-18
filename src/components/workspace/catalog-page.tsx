@@ -9,7 +9,7 @@ import { Textarea } from "../ui/textarea";
 import { DirectoryTable } from "./directory-table";
 import { DropdownMenu } from "../ui/menu";
 import { BackNavigation } from "./page-navigation";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { Panel, StatusBadge } from "./workspace-panel";
 import { RecordFacts } from "./record-layout";
 
@@ -23,7 +23,7 @@ export type CatalogRow = {
   adoption: string;
 };
 
-export type CatalogPageProps = {
+export type CatalogPageProps = PageFrameOptions & {
   rows: readonly CatalogRow[];
   query: string;
   onQueryChange: (query: string) => void;
@@ -75,10 +75,11 @@ export function CatalogPage({
   onOpenSetup,
   onOpenLicensing,
   onReturnToLaunch,
+  frameId,
 }: CatalogPageProps) {
   const titleId = useId();
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Program Catalog"

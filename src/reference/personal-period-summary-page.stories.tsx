@@ -2,8 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
-  PageFrame,
-  PageHeader,
+  ContextualReportPage,
   PersonalPeriodSummaryPage,
   type PersonalPeriodCounts,
   type PersonalPeriodEntry,
@@ -77,8 +76,7 @@ function Example() {
   const period = months[index]!;
   const previous = index > 0 ? months[index - 1]! : "September 2026";
   return (
-    <PageFrame width="dashboard">
-      <PageHeader title="Personal calendar period" />
+    <ContextualReportPage title="Personal calendar period">
       <PersonalPeriodSummaryPage
         periodLabel={period}
         previousPeriodLabel={previous}
@@ -97,7 +95,7 @@ function Example() {
         entries={period === "November 2026" ? entries : []}
         calendarHref="#calendar"
       />
-    </PageFrame>
+    </ContextualReportPage>
   );
 }
 
@@ -116,8 +114,7 @@ export const Month: Story = {
 
 export const Loading: Story = {
   render: () => (
-    <PageFrame width="dashboard">
-      <PageHeader title="Personal calendar period" />
+    <ContextualReportPage title="Personal calendar period">
       <PersonalPeriodSummaryPage
         periodLabel="November 2026"
         previousPeriodLabel="October 2026"
@@ -131,14 +128,13 @@ export const Loading: Story = {
         entries={[]}
         calendarHref="#calendar"
       />
-    </PageFrame>
+    </ContextualReportPage>
   ),
 };
 
 export const LoadError: Story = {
   render: () => (
-    <PageFrame width="dashboard">
-      <PageHeader title="Personal calendar period" />
+    <ContextualReportPage title="Personal calendar period">
       <PersonalPeriodSummaryPage
         periodLabel="November 2026"
         previousPeriodLabel="October 2026"
@@ -152,6 +148,6 @@ export const LoadError: Story = {
         entries={[]}
         calendarHref="#calendar"
       />
-    </PageFrame>
+    </ContextualReportPage>
   ),
 };

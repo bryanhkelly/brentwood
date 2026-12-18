@@ -12,7 +12,7 @@ import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-wor
 import { ClassAttendanceMatrix, ClassScoreMatrix } from "./education-records";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import { RecordFacts, type RecordFact } from "./record-layout";
@@ -158,7 +158,7 @@ type DailyRow = {
   detailAllowed?: boolean;
 };
 
-export type AttendancePageProps = {
+export type AttendancePageProps = PageFrameOptions & {
   state: WindowState<DailyRow>;
   context: string;
   filters?: ReactNode;
@@ -183,11 +183,12 @@ export function AttendancePage({
   onRetry,
   onCorrect,
   onOpen,
+  frameId = "main-content",
 }: AttendancePageProps) {
   const titleId = useId();
   const ready = state.kind === "ready";
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         title="Official daily attendance"
         titleId={titleId}
@@ -290,7 +291,7 @@ type ResponseRow = {
 };
 type AttemptRow = { id: string; label: string; status: Status; finalizeAllowed: boolean; pending?: boolean };
 
-export type AssessmentScoringPageProps = {
+export type AssessmentScoringPageProps = PageFrameOptions & {
   state: WindowState<ResponseRow>;
   context: string;
   selected: string;
@@ -318,6 +319,7 @@ export function AssessmentScoringPage({
   onRetry,
   notice,
   confirmation,
+  frameId = "main-content",
 }: AssessmentScoringPageProps) {
   const titleId = useId();
   const rows = state.kind === "ready" ? state.rows : [];
@@ -327,7 +329,7 @@ export function AssessmentScoringPage({
   const queueRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader title="Assessment scoring" titleId={titleId} subtitle={context} />
       <Stack gap="relaxed" className="mt-[var(--space-section)]">
         <QueryState

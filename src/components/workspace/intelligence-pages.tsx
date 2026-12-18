@@ -8,7 +8,7 @@ import { DashboardPanel } from "./dashboard-layout";
 import { DirectoryTable } from "./directory-table";
 import { Drawer } from "./drawer";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameWidthOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { ReportChart } from "./report-chart";
 import type { ReportChartSpec } from "./report-chart-data";
@@ -105,7 +105,8 @@ export type InstitutionalEvidenceRow = {
   source: string;
   status: string;
 };
-export type FundingWorkspacePageProps = {
+/** `width` defaults to "wide"; analytical hosts may choose the dashboard frame. */
+export type FundingWorkspacePageProps = PageFrameWidthOptions & {
   title: string;
   funding: boolean;
   document: boolean;
@@ -145,10 +146,13 @@ export function FundingWorkspacePage({
   partnerContent,
   additionalContent,
   boundary,
+  frameId,
+  width = "wide",
 }: FundingWorkspacePageProps) {
   return (
     <PageFrame
-      width="wide"
+      id={frameId}
+      width={width}
       aria-labelledby="institutional-title"
       className={document ? "v7-report-document" : undefined}
     >

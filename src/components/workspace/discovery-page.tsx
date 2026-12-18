@@ -7,7 +7,7 @@ import { Select } from "../ui/select";
 import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
 import { FilterBar } from "./filter-bar";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { PageSection } from "./page-section";
 import { QueryState } from "./query-state";
 import { CardCollection } from "./record-layout";
@@ -215,7 +215,7 @@ export function DiscoveryCollection({
   );
 }
 
-export type DiscoveryPageProps = {
+export type DiscoveryPageProps = PageFrameOptions & {
   title: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
@@ -235,10 +235,11 @@ export function DiscoveryPage({
   browse,
   focused,
   children,
+  frameId,
 }: DiscoveryPageProps) {
   const titleId = useId();
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title={title}

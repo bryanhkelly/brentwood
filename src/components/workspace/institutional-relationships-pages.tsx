@@ -3,22 +3,22 @@ import { Stack } from "../ui/layout";
 import { Panel } from "./workspace-panel";
 import { EntityPicker } from "./entity-picker";
 import { RelationshipPicker, SelectedEntityCollection, TagPicker, TagCollection } from "./entity-relationships";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 
-export type InstitutionalRelationshipsPageProps = {
+export type InstitutionalRelationshipsPageProps = PageFrameOptions & {
   organization: string;
   picker: ComponentProps<typeof RelationshipPicker>;
 };
-export function InstitutionalRelationshipsPage({ organization, picker }: InstitutionalRelationshipsPageProps) {
+export function InstitutionalRelationshipsPage({ organization, picker, frameId }: InstitutionalRelationshipsPageProps) {
   return (
-    <PageFrame width="wide">
+    <PageFrame id={frameId} width="wide">
       <PageHeader title="Relationships" subtitle={organization} />
       <RelationshipPicker {...picker} />
     </PageFrame>
   );
 }
 
-export type InstitutionalTagsPageProps = {
+export type InstitutionalTagsPageProps = PageFrameOptions & {
   organization: string;
   people: ComponentProps<typeof EntityPicker>;
   selectedPeople: ComponentProps<typeof SelectedEntityCollection>;
@@ -31,9 +31,10 @@ export function InstitutionalTagsPage({
   selectedPeople,
   tags,
   assignedTags,
+  frameId,
 }: InstitutionalTagsPageProps) {
   return (
-    <PageFrame width="wide">
+    <PageFrame id={frameId} width="wide">
       <PageHeader title="Classification" subtitle={organization} />
       <Stack gap="relaxed">
         <Panel title="People and classification">

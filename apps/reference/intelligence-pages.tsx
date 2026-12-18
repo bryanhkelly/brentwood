@@ -1,12 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
-  Breadcrumbs,
+  ContextualReportPage,
   ExecutiveScorecardPage,
   FacilitatorPeriodSummaryPage,
   InstructorReviewPage,
   IntelligencePage,
-  PageFrame,
-  PageHeader,
   PersonalPeriodSummaryPage,
   ReportCenterPage,
   WorkspaceHomePage,
@@ -159,26 +157,8 @@ function dateLabel(date: string) {
   );
 }
 
-/** Contextual report frame: the export is a report section rendered inside the owning report page. */
-function ReportFrame({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
-  return (
-    <PageFrame width="dashboard">
-      <PageHeader
-        title={title}
-        subtitle={subtitle}
-        breadcrumbs={
-          <Breadcrumbs
-            items={[
-              { id: "reports", label: "Report center", href: "#" + routes.reportCenter.path },
-              { id: "report", label: title, current: true },
-            ]}
-          />
-        }
-      />
-      {children}
-    </PageFrame>
-  );
-}
+/** The report center each contextual report opens from; the four reports share Brentwood's report host. */
+const reportCenterParent = { label: "Report center", href: "#" + routes.reportCenter.path };
 
 // Workspace home
 
@@ -614,9 +594,11 @@ function ReferenceInstructorReview({
     missingValues: "Counts withheld when the read is incomplete.",
   };
   return (
-    <ReportFrame
+    <ContextualReportPage
+      frameId="instructor-review"
       title="Instructor review"
-      subtitle="Submission evaluation heads for an assigned teaching Class. No learner ranking."
+      description="Submission evaluation heads for an assigned teaching Class. No learner ranking."
+      parent={reportCenterParent}
     >
       <InstructorReviewPage
         classes={{ kind: "ready" }}
@@ -651,7 +633,7 @@ function ReferenceInstructorReview({
             : undefined
         }
       />
-    </ReportFrame>
+    </ContextualReportPage>
   );
 }
 
@@ -771,9 +753,11 @@ function ReferenceFacilitatorPeriod({ state, asOf }: { state: PilotState; asOf: 
     };
   }
   return (
-    <ReportFrame
+    <ContextualReportPage
+      frameId="facilitator-period"
       title="Facilitator period summary"
-      subtitle="Monthly assigned-session occurrences and four-week Classroom Connect evidence."
+      description="Monthly assigned-session occurrences and four-week Classroom Connect evidence."
+      parent={reportCenterParent}
     >
       <FacilitatorPeriodSummaryPage
         periodLabel={monthLabel(month)}
@@ -806,7 +790,7 @@ function ReferenceFacilitatorPeriod({ state, asOf }: { state: PilotState; asOf: 
           outcome,
         }}
       />
-    </ReportFrame>
+    </ContextualReportPage>
   );
 }
 
@@ -855,9 +839,11 @@ function ReferencePersonalPeriod({ state, dataKey, asOf }: { state: PilotState; 
       };
     });
   return (
-    <ReportFrame
+    <ContextualReportPage
+      frameId="personal-period"
       title="Personal period summary"
-      subtitle="Class sessions, community events and personal appointments from your own calendar."
+      description="Class sessions, community events and personal appointments from your own calendar."
+      parent={reportCenterParent}
     >
       <PersonalPeriodSummaryPage
         periodLabel={monthLabel(month)}
@@ -890,7 +876,7 @@ function ReferencePersonalPeriod({ state, dataKey, asOf }: { state: PilotState; 
         entries={rows}
         calendarHref={"#" + routes.calendar.path}
       />
-    </ReportFrame>
+    </ContextualReportPage>
   );
 }
 
@@ -978,9 +964,11 @@ function ReferenceExecutiveScorecard({ state, asOf }: { state: PilotState; asOf:
     },
   ];
   return (
-    <ReportFrame
+    <ContextualReportPage
+      frameId="executive-scorecard"
       title="Executive scorecard"
-      subtitle="Approved own-organization observations for one UTC calendar month."
+      description="Approved own-organization observations for one UTC calendar month."
+      parent={reportCenterParent}
     >
       <ExecutiveScorecardPage
         periodLabel={month}
@@ -994,6 +982,6 @@ function ReferenceExecutiveScorecard({ state, asOf }: { state: PilotState; asOf:
         onRefresh={() => setReadAt(new Date().toISOString())}
         measures={measures}
       />
-    </ReportFrame>
+    </ContextualReportPage>
   );
 }

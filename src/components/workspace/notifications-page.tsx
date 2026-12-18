@@ -1,12 +1,12 @@
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Stack } from "../ui/layout";
 import { NotificationFeed } from "./notification-feed";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState, type QueryViewState } from "./query-state";
 import { EmptyState } from "./empty-state";
 import { ContentTabs } from "./content-tabs";
 
-export type NotificationsPageProps = {
+export type NotificationsPageProps = PageFrameOptions & {
   feed: ComponentProps<typeof NotificationFeed>;
   state?: QueryViewState;
   /** Caller-owned activation for content that has not been requested yet. */
@@ -26,6 +26,7 @@ export function NotificationsPage({
   pagination,
   preferences,
   deliveryHistory,
+  frameId = "main-content",
 }: NotificationsPageProps) {
   const titleId = useId();
   const [tab, setTab] = useState("activity");
@@ -41,7 +42,7 @@ export function NotificationsPage({
     </QueryState>
   );
   return (
-    <PageFrame width="wide" id="main-content" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Notifications"

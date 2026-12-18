@@ -10,7 +10,7 @@ import { ActionDialog } from "./action-dialog";
 import { PageSection } from "./page-section";
 import { ActionFooter } from "./action-footer";
 import { MasterDetailListItem } from "./master-detail-workspace";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { BackNavigation } from "./page-navigation";
 import { Notice } from "./notice";
 import { StudioLayout } from "./studio-layout";
@@ -26,7 +26,7 @@ export type CurriculumContent = {
 };
 export type CurriculumEditorField = "title" | "body" | "points";
 
-export type CurriculumPageProps = {
+export type CurriculumPageProps = PageFrameOptions & {
   items: readonly CurriculumContent[];
   selected: string;
   dirty: boolean;
@@ -67,6 +67,7 @@ export function CurriculumPage({
   onBack,
   paneSize,
   onPaneSizeChange,
+  frameId,
 }: CurriculumPageProps) {
   const titleId = useId();
   const [discard, setDiscard] = useState(false);
@@ -83,7 +84,7 @@ export function CurriculumPage({
     (field === "title" ? titleRef.current : field === "body" ? bodyRef.current : pointsRef.current)?.focus();
   }, [focusRequest, selected]);
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title={courseTitle ?? "Learning content editor"}

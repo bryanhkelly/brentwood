@@ -37,6 +37,7 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm run audit:foundations
       - run: npm run docs:check
+      - run: npm run pages:contracts
       - run: npm run docs:test
       - run: npm run lint
       - name: Check formatting and show exact remediation diff on failure

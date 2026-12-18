@@ -6,7 +6,7 @@ import type { ContentTab } from "./content-tabs";
 import { headerTabs } from "./tab-list";
 import { DirectoryTable, type DirectoryColumn, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import {
@@ -43,7 +43,7 @@ type RecordIdentity = {
 type RecordState<T> =
   { kind: "ready"; record: T } | { kind: "loading" } | { kind: "restricted" | "error"; message: string };
 
-type RecordControls<T> = {
+type RecordControls<T> = PageFrameOptions & {
   state: RecordState<T>;
   selectedTab: string;
   onTabChange: (id: string) => void;
@@ -214,6 +214,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
   overviewContent,
   overviewPreview,
   onRetry,
+  frameId = "main-content",
 }: RecordControls<T> & {
   overviewPreview?: ReactNode;
   label: string;
@@ -257,7 +258,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
       : [],
   });
   return (
-    <PageFrame id="main-content" width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       {state.kind === "ready" ? (
         <RecordLayout
           header={

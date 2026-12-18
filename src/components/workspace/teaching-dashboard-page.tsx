@@ -6,7 +6,7 @@ import { Typography } from "../ui/typography";
 import { DashboardLayout, DashboardPanel } from "./dashboard-layout";
 import { DashboardProgress } from "./dashboard-widgets";
 import { AgendaList, type ScheduleEntry } from "./schedule-week";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { OperationalMetricCard } from "./metric-card-layout";
@@ -16,7 +16,7 @@ import { Link } from "../ui/link";
 
 type LabelStatus = { label: string; tone: StatusTone };
 
-export type TeachingDashboardPageProps = {
+export type TeachingDashboardPageProps = PageFrameOptions & {
   welcome?: { title: string; context: string };
   quickActions?: ReactNode;
   roomSupervision?: boolean;
@@ -81,12 +81,13 @@ export function TeachingDashboardPage({
   error,
   onRetry,
   frameRef,
+  frameId = "staff-home",
 }: TeachingDashboardPageProps) {
   const titleId = useId();
   const sessionTitleId = useId();
   const facilitator = mode === "facilitator";
   return (
-    <PageFrame ref={frameRef} id="staff-home" width="dashboard" aria-labelledby={titleId}>
+    <PageFrame id={frameId} ref={frameRef} width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         appearance={welcome ? "dashboard" : "standard"}

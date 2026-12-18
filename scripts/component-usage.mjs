@@ -21,6 +21,14 @@ export const COMPONENT_USAGE = {
     avoid: "General collaboration scheduling or study groups.",
     instead: [["CollaborationDirectoryPage", "for collaboration and scheduling directories"]],
   },
+  ContextualReportPage: {
+    use: "The page frame, heading, breadcrumb and reporting navigation around a contextual report section that renders no frame of its own, such as InstructorReviewPage or ExecutiveScorecardPage.",
+    avoid: "Report sections that already render their own page frame, or a report catalog.",
+    instead: [
+      ["IntelligencePage", "a complete intelligence dashboard with its own frame"],
+      ["ReportCenterPage", "browsing the report catalog"],
+    ],
+  },
   CredentialAdministrationPage: {
     use: 'Authoring, approving, issuing and revoking credentials for a class (kind="class") or a program deployment (kind="deployment"), one responsibility at a time.',
     avoid: "Showing a learner's earned credentials or public verification.",

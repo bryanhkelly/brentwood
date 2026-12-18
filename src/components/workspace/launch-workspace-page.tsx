@@ -12,7 +12,7 @@ import { Field } from "../ui/field";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
 import { Link } from "../ui/link";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { CardCollection, EntityCard, RecordFacts } from "./record-layout";
 import { StatusBadge, Panel } from "./workspace-panel";
 import { Typography } from "../ui/typography";
@@ -154,7 +154,7 @@ function LaunchReadiness({ items, opening }: { items: readonly LaunchReadinessIt
   );
 }
 
-export type LaunchWorkspacePageProps = {
+export type LaunchWorkspacePageProps = PageFrameOptions & {
   stage: LaunchStage;
   onStageChange: (stage: LaunchStage) => void;
   name: string;
@@ -225,6 +225,7 @@ export function LaunchWorkspacePage({
   readiness,
   stageContent,
   footnote,
+  frameId,
 }: LaunchWorkspacePageProps) {
   const titleId = useId();
   const [confirm, setConfirm] = useState<"publish" | "enroll" | "pause" | null>(null);
@@ -239,7 +240,7 @@ export function LaunchWorkspacePage({
     { label: "Open", detail: "Publication and enrollment", done: published && enrollment },
   ];
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Launch Studio"

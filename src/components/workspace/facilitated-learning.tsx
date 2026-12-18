@@ -7,7 +7,7 @@ import { Textarea } from "../ui/textarea";
 import { QuestionResponseField } from "./question-response-field";
 import type { QuestionDefinition, QuestionResponseValue } from "./questionnaire-model";
 import { Grid, Stack, Inline, Surface } from "../ui/layout";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { Typography } from "../ui/typography";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
@@ -531,7 +531,7 @@ export function ClassroomPromptResponse({
   );
 }
 
-export type FacilitatorSessionPageProps = {
+export type FacilitatorSessionPageProps = PageFrameOptions & {
   title?: string;
   subtitle: string;
   pairing: ComponentProps<typeof PairingCodePanel>;
@@ -554,10 +554,11 @@ export function FacilitatorSessionPage({
   actions,
   feedback,
   participation,
+  frameId,
 }: FacilitatorSessionPageProps) {
   const titleId = useId();
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader titleId={titleId} title={title} subtitle={subtitle} actions={actions} />
       <Stack gap="section">
         {feedback}
@@ -575,7 +576,7 @@ export function FacilitatorSessionPage({
   );
 }
 
-export type ClassroomDisplayPageProps = {
+export type ClassroomDisplayPageProps = PageFrameOptions & {
   state: PresentationDisplayState;
   title?: string;
   subtitle?: string;
@@ -613,12 +614,13 @@ export function ClassroomDisplayPage({
   onRecheck,
   onFullscreen,
   onExit,
+  frameId,
 }: ClassroomDisplayPageProps) {
   const titleId = useId();
   const { strings } = useBrentwood();
   const projector = scale === "projector";
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title={title ?? "Classroom display"}
@@ -699,17 +701,17 @@ export function ClassroomDisplayPage({
   );
 }
 
-export type ClassroomConnectPageProps = {
+export type ClassroomConnectPageProps = PageFrameOptions & {
   title: string;
   connection: ComponentProps<typeof DevicePairingPanel>;
   response: ComponentProps<typeof ClassroomPromptResponse>;
   onOpenClass?: () => void;
 };
 
-export function ClassroomConnectPage({ title, connection, response, onOpenClass }: ClassroomConnectPageProps) {
+export function ClassroomConnectPage({ title, connection, response, onOpenClass, frameId }: ClassroomConnectPageProps) {
   const titleId = useId();
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Classroom Connect"

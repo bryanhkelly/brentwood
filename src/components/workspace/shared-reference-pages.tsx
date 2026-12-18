@@ -2,19 +2,19 @@ import { useId } from "react";
 import { Button } from "../ui/button";
 import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 
-export type NotFoundPageProps = {
+export type NotFoundPageProps = PageFrameOptions & {
   title?: string;
   message: string;
   onReturn: () => void;
 };
 
-export function NotFoundPage({ title = "Experience unavailable", message, onReturn }: NotFoundPageProps) {
+export function NotFoundPage({ title = "Experience unavailable", message, onReturn, frameId }: NotFoundPageProps) {
   const titleId = useId();
   return (
-    <PageFrame aria-labelledby={titleId}>
+    <PageFrame id={frameId} aria-labelledby={titleId}>
       <PageHeader titleId={titleId} title={title} />
       <Notice tone="attention">{message}</Notice>
       <Button onClick={onReturn}>Return to workspace home</Button>
@@ -22,16 +22,22 @@ export function NotFoundPage({ title = "Experience unavailable", message, onRetu
   );
 }
 
-export type PersonalActivityPageProps = {
+export type PersonalActivityPageProps = PageFrameOptions & {
   offering: string;
   items: readonly { id: string; title: string; complete: boolean }[];
   completionConfirmed: boolean;
   onReturn: () => void;
 };
 
-export function PersonalActivityPage({ offering, items, completionConfirmed, onReturn }: PersonalActivityPageProps) {
+export function PersonalActivityPage({
+  offering,
+  items,
+  completionConfirmed,
+  onReturn,
+  frameId,
+}: PersonalActivityPageProps) {
   return (
-    <PageFrame width="wide">
+    <PageFrame id={frameId} width="wide">
       <PageHeader title="My activity" subtitle={offering} />
       <Surface tone="panel" padding="standard">
         <Stack gap="relaxed">

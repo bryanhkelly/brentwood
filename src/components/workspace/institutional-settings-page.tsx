@@ -5,12 +5,12 @@ import { Input } from "../ui/input";
 import { Select } from "../ui/select";
 import { Surface } from "../ui/layout";
 import { Form, useFormValidation } from "./form";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import type { SaveState } from "./action-state";
 
 export type InstitutionalSettings = { email: string; timezone: string };
 
-export type InstitutionalSettingsPageProps = {
+export type InstitutionalSettingsPageProps = PageFrameOptions & {
   organization: string;
   settings: InstitutionalSettings;
   /** A returned promise is the save command. The saved state waits for it. */
@@ -28,6 +28,7 @@ export function InstitutionalSettingsPage({
   onSave,
   breadcrumbs,
   children,
+  frameId,
 }: InstitutionalSettingsPageProps) {
   const [draft, setDraft] = useState(settings);
   const [saved, setSaved] = useState(false);
@@ -49,7 +50,7 @@ export function InstitutionalSettingsPage({
     setCommand(undefined);
   };
   return (
-    <PageFrame width="standard">
+    <PageFrame id={frameId} width="standard">
       <PageHeader title="Organization settings" subtitle={organization} breadcrumbs={breadcrumbs} />
       <Surface tone="panel" padding="standard">
         <Form
