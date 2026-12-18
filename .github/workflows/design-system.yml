@@ -370,6 +370,7 @@ jobs:
           name: reference-design-compliance
           path: artifacts/reference-design-compliance.json
           if-no-files-found: error
+      - run: npm run reference:pages
       - run: npm run reference:test
       - run: npx playwright install --with-deps chromium
       - run: npm run reference:build
