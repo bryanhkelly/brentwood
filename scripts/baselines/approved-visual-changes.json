@@ -711,6 +711,19 @@
         "workspace-search-390.png",
         "workspace-search-768.png"
       ]
+    },
+    {
+      "baselineRun": 50130854724,
+      "revision": "dcc9446c4224503ca80b9a826b94f1fb6020f68f",
+      "reason": "The foundation capture now waits for each story's play function to settle before the screenshot (dcc9446). The baseline caught these stories mid-play: loading skeletons in the notification center and notifications page, the announcement editor still loading, profile-layout part-way through its Follow, Share and tab clicks, and discussion moderation before its deferred content. Run 50259445046 reported 22 changed views, all in these five cases; the owner reviewed old and new captures of all 25 views side by side.",
+      "approvedBy": "owner (bryanhkelly), in chat 2026-12-18",
+      "views": [
+        "profile-layout-*.png",
+        "notification-center-*.png",
+        "notifications-page-*.png",
+        "announcement-compose-*.png",
+        "discussion-moderation-*.png"
+      ]
     }
   ],
   "knownUnstable": [
