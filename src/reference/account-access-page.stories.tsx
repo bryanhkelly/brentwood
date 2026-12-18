@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { AccountAccessPage, Button, Notice, PageFrame, PageHeader } from "../index";
+import { AccountAccessPage, Button, Notice, PageFrame, PageHeader, type SiteFoundingDraft } from "../index";
 
 const meta = {
   title: "07 Product pages/Shared/Account access",
@@ -250,5 +250,253 @@ export const RegistrationAndVerification: Story = {
     await userEvent.type(canvas.getByLabelText("Access code"), "fictional-access-code");
     await userEvent.click(canvas.getByRole("button", { name: "Accept access invitation" }));
     await expect(canvas.getByRole("heading", { name: "Reference workspace" })).toBeVisible();
+  },
+};
+
+const entryPoints = [
+  { id: "invitation", prompt: "Have an invitation code?", label: "Accept an invitation", href: "#invitation" },
+  { id: "site", prompt: "New to Becomuna?", label: "Create a site", href: "#site" },
+];
+const footerLinks = [
+  { label: "Privacy", href: "#privacy" },
+  { label: "Terms", href: "#terms" },
+  { label: "Help", href: "#help" },
+];
+
+/** Password sign-in with an emailed-code alternative and password recovery, as an operational host composes it. */
+function PasswordAccess() {
+  const [method, setMethod] = useState<"password" | "email-code" | "password-reset">("password");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [next, setNext] = useState({ value: "", confirmation: "" });
+  const [notice, setNotice] = useState<{ tone: "info" | "success" | "danger"; text: string }>();
+  const [confirmationError, setConfirmationError] = useState<string>();
+  function choose(nextMethod: typeof method) {
+    setMethod(nextMethod);
+    setSent(false);
+    setCode("");
+    setPassword("");
+    setNext({ value: "", confirmation: "" });
+    setNotice(undefined);
+    setConfirmationError(undefined);
+  }
+  const back = { label: "Back to sign in", onSelect: () => choose("password") };
+  return (
+    <AccountAccessPage
+      eyebrow="Becomuna"
+      title={
+        method === "password-reset"
+          ? "Reset your password"
+          : method === "email-code"
+            ? "Sign in with an email code"
+            : "Sign in to Becomuna"
+      }
+      subtitle="Use the email address associated with your account. Fictional: nothing is sent."
+      method={method}
+      email={email}
+      onEmailChange={setEmail}
+      credential={password}
+      onCredentialChange={setPassword}
+      oneTimeCode={sent ? { value: code, onChange: setCode } : undefined}
+      newPassword={
+        sent && method === "password-reset"
+          ? {
+              ...next,
+              onChange: (value) => setNext({ ...next, value }),
+              onConfirmationChange: (confirmation) => setNext({ ...next, confirmation }),
+              requirement: "Use 12–256 characters without leading or trailing spaces.",
+              confirmationError,
+            }
+          : undefined
+      }
+      onSubmit={() => {
+        if (method === "password") {
+          setNotice(
+            password === "correct horse battery"
+              ? { tone: "success", text: "Fictional sign-in confirmed." }
+              : { tone: "danger", text: "The email or password is incorrect." },
+          );
+          return;
+        }
+        if (!sent) {
+          setSent(true);
+          setNotice({
+            tone: "info",
+            text: "If this email is linked to an eligible account, check your inbox for an 8-digit code.",
+          });
+          return;
+        }
+        if (method === "password-reset" && next.value !== next.confirmation) {
+          setConfirmationError("The passwords do not match.");
+          return;
+        }
+        if (method === "password-reset") {
+          choose("password");
+          setNotice({ tone: "success", text: "Password updated. Sign in with your new password." });
+          return;
+        }
+        setNotice({ tone: "success", text: "Fictional sign-in confirmed." });
+      }}
+      feedback={notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+      alternatives={
+        method === "password"
+          ? [
+              { label: "Email me a code instead", onSelect: () => choose("email-code") },
+              { label: "Forgot password?", onSelect: () => choose("password-reset") },
+            ]
+          : sent
+            ? [{ label: "Send a new code", onSelect: () => setCode("") }, back]
+            : [back]
+      }
+      entryPoints={method === "password" ? entryPoints : undefined}
+      footerLinks={footerLinks}
+    />
+  );
+}
+
+export const PasswordCodeAndRecovery: Story = {
+  render: () => <PasswordAccess />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Sign in to Becomuna", level: 1 })).toBeVisible();
+    await expect(canvas.getByText("Becomuna", { selector: "p" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Create a site" })).toHaveAttribute("href", "#site");
+    await expect(canvas.getByRole("link", { name: "Accept an invitation" })).toHaveAttribute("href", "#invitation");
+    const help = canvas.getByRole("navigation", { name: "Account help" });
+    await expect(within(help).getByRole("link", { name: "Privacy" })).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Email address" }), "alex@example.test");
+    await userEvent.type(canvas.getByLabelText("Password"), "wrong password");
+    await userEvent.click(canvas.getByRole("button", { name: "Sign in" }));
+    await expect(await canvas.findByText("The email or password is incorrect.")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Email me a code instead" }));
+    await expect(canvas.getByRole("heading", { name: "Sign in with an email code", level: 1 })).toBeVisible();
+    await expect(canvas.queryByLabelText("Password")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("link", { name: "Create a site" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("textbox", { name: "Email address" })).toHaveValue("alex@example.test");
+    await userEvent.click(canvas.getByRole("button", { name: "Email me a code" }));
+    await expect(await canvas.findByRole("textbox", { name: /One-time code/ })).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: /One-time code/ }), "12345678");
+    await userEvent.click(canvas.getByRole("button", { name: "Sign in" }));
+    await expect(await canvas.findByText("Fictional sign-in confirmed.")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Back to sign in" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Forgot password?" }));
+    await expect(canvas.getByRole("heading", { name: "Reset your password", level: 1 })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Email me a code" }));
+    await userEvent.type(await canvas.findByRole("textbox", { name: /One-time code/ }), "12345678");
+    await userEvent.type(canvas.getByLabelText(/^New password/), "a fictional new password");
+    await userEvent.type(canvas.getByLabelText(/Confirm new password/), "a different password");
+    await userEvent.click(canvas.getByRole("button", { name: "Reset password" }));
+    await expect(canvas.getByLabelText(/Confirm new password/)).toHaveAttribute("aria-invalid", "true");
+    await userEvent.clear(canvas.getByLabelText(/Confirm new password/));
+    await userEvent.type(canvas.getByLabelText(/Confirm new password/), "a fictional new password");
+    await userEvent.click(canvas.getByRole("button", { name: "Reset password" }));
+    await expect(await canvas.findByText("Password updated. Sign in with your new password.")).toBeVisible();
+    await expect(canvas.getByLabelText("Password")).toHaveValue("");
+  },
+};
+
+/** A new person founds a site: its details and their names first, then the emailed code and a password. */
+function SiteRegistration() {
+  const [draft, setDraft] = useState<SiteFoundingDraft>({
+    siteName: "",
+    organizationName: "",
+    delivery: "in-person",
+    timeZone: "America/Chicago",
+  });
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState({ value: "", confirmation: "" });
+  const [siteNameError, setSiteNameError] = useState<string>();
+  const [created, setCreated] = useState(false);
+  if (created)
+    return (
+      <Notice tone="success">
+        {draft.siteName} created. The host would open its Launch Studio, signed in as its administrator.
+      </Notice>
+    );
+  return (
+    <AccountAccessPage
+      eyebrow="Becomuna"
+      title="Create your site"
+      subtitle="Start with the basics. Launch Studio guides you through the rest. Fictional: nothing is created."
+      method="site-registration"
+      site={{
+        draft,
+        onChange: (next) => {
+          setDraft(next);
+          setSiteNameError(undefined);
+        },
+        siteNameError,
+      }}
+      registration={{ firstName, lastName, onFirstNameChange: setFirstName, onLastNameChange: setLastName }}
+      email={email}
+      onEmailChange={setEmail}
+      oneTimeCode={sent ? { value: code, onChange: setCode } : undefined}
+      newPassword={
+        sent
+          ? {
+              ...password,
+              onChange: (value) => setPassword({ ...password, value }),
+              onConfirmationChange: (confirmation) => setPassword({ ...password, confirmation }),
+              requirement: "Use 12–256 characters without leading or trailing spaces.",
+            }
+          : undefined
+      }
+      onSubmit={() => {
+        if (!sent) {
+          if (draft.siteName.trim().length < 2) {
+            setSiteNameError("Enter a site name of at least 2 characters.");
+            return;
+          }
+          setSent(true);
+          return;
+        }
+        setCreated(true);
+      }}
+      feedback={
+        sent ? <Notice>If {email} can be used for a new account, we sent it an 8-digit code.</Notice> : undefined
+      }
+      alternatives={sent ? [{ label: "Change details", onSelect: () => setSent(false) }] : undefined}
+      entryPoints={
+        sent ? undefined : [{ id: "sign-in", prompt: "Already have an account?", label: "Sign in", href: "#" }]
+      }
+      footerLinks={footerLinks}
+    />
+  );
+}
+
+export const SiteRegistrationJourney: Story = {
+  render: () => <SiteRegistration />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Create your site", level: 1 })).toBeVisible();
+    await expect(canvas.queryByRole("checkbox", { name: /I am at least 18/ })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Email me a code" }));
+    await expect(canvas.getByRole("textbox", { name: /Site name/ })).toHaveAttribute("aria-invalid", "true");
+    await userEvent.type(canvas.getByRole("textbox", { name: /Site name/ }), "Harbor Learning Center");
+    await userEvent.type(canvas.getByRole("textbox", { name: /Organization name/ }), "Harbor Community Church");
+    await userEvent.click(canvas.getByRole("radio", { name: "Online" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: /First name/ }), "Rosa");
+    await userEvent.type(canvas.getByRole("textbox", { name: /Last name/ }), "Ortiz");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Email address" }), "rosa@example.test");
+    await userEvent.click(canvas.getByRole("button", { name: "Email me a code" }));
+    await expect(await canvas.findByText(/we sent it an 8-digit code/)).toBeVisible();
+    await expect(canvas.queryByRole("textbox", { name: /Site name/ })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Change details" }));
+    await expect(canvas.getByRole("textbox", { name: /Site name/ })).toHaveValue("Harbor Learning Center");
+    await expect(canvas.getByRole("radio", { name: "Online" })).toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { name: "Email me a code" }));
+    await userEvent.type(await canvas.findByRole("textbox", { name: /One-time code/ }), "12345678");
+    await userEvent.type(canvas.getByLabelText(/^Choose a password/), "a fictional new password");
+    await userEvent.type(canvas.getByLabelText(/^Confirm password/), "a fictional new password");
+    await userEvent.click(canvas.getByRole("button", { name: "Create site" }));
+    await expect(await canvas.findByText(/Harbor Learning Center created/)).toBeVisible();
   },
 };

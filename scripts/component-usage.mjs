@@ -188,6 +188,14 @@ export const COMPONENT_USAGE = {
     avoid: "Treating a provider redirect as proof of payment, or browsing past purchases.",
     instead: [["MyPurchasesPage", "the person's purchase history"]],
   },
+  SiteCreationPage: {
+    use: "A signed-in person founds a new site: its name, the responsible organization's name, in-person or online delivery and time zone, with the ownership consequence stated before creation.",
+    avoid: "Changing an existing site, or a person who is not signed in.",
+    instead: [
+      ["SiteSettingsPage", "an existing site's details"],
+      ["AccountAccessPage", "a new person founds a site while creating their account"],
+    ],
+  },
   SiteSettingsPage: {
     use: "One site's settings: general details, profile, route identity, lifecycle, learning spaces and links to related tools, gated by caller capability flags.",
     avoid: "Organization-wide settings or the public site profile.",

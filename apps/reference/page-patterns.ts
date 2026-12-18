@@ -96,6 +96,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   // SiteSettingsPage renders the wide frame: details, routes, lifecycle and spaces as separate form regions.
   siteSettings: ["form", "two-column"],
   websiteTemplates: collection,
+  // SiteCreationPage is a short focused form: the new site's name, owner and delivery.
+  siteCreation: ["form", "focused"],
   classCredentials: collection,
   deploymentCredentials: collection,
   // ProgramsOverviewPage is a destination hub that renders the wide frame.
