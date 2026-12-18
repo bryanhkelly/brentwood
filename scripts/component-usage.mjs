@@ -97,6 +97,11 @@ export const COMPONENT_USAGE = {
     avoid: "The landing page after hosted checkout.",
     instead: [["PurchaseReturnPage", "confirming payment after the provider redirect"]],
   },
+  MyPurchasesContent: {
+    use: "The person's own access and paged receipts hosted in another page, such as the Billing & payments section of AccountSettingsPage.",
+    avoid: "A standalone purchases page with its own header.",
+    instead: [["MyPurchasesPage", "the standalone purchases page"]],
+  },
   MyPurchasesPage: {
     use: "The signed-in person's own access entitlements and paged receipts.",
     avoid: "Organization finance or institutional invoices.",
