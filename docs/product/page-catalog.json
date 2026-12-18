@@ -1771,6 +1771,44 @@
       }
     },
     {
+      "id": "shared.document",
+      "title": "Public document",
+      "section": "07 Product pages/Shared/Public document",
+      "group": "Shared",
+      "template": "Document",
+      "components": ["DocumentPage"],
+      "requirements": "A public, read-only document anyone can open without signing in: privacy notice, terms of use and account help. Headed sections of paragraphs and lists, the date the text last changed, an on-page contents list, related documents and a way back. The host owns the text.",
+      "productionExport": "DocumentPage",
+      "productionSource": "src/components/workspace/document-page.tsx",
+      "referenceStories": ["src/reference/document-page.stories.tsx"],
+      "surface": {
+        "kind": "dedicated",
+        "note": "Public reading page reached from account access before any workspace exists."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/privacy",
+          "component": "DocumentPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/terms",
+          "component": "DocumentPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/help",
+          "component": "DocumentPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
       "id": "commerce.services",
       "title": "Professional services",
       "section": "07 Product pages/Commerce/Professional services",
@@ -2913,6 +2951,24 @@
       "component": "SignInPage",
       "source": "consolidation",
       "pageId": "shared.account"
+    },
+    {
+      "path": "/privacy",
+      "component": "DocumentPage",
+      "source": "consolidation",
+      "pageId": "shared.document"
+    },
+    {
+      "path": "/terms",
+      "component": "DocumentPage",
+      "source": "consolidation",
+      "pageId": "shared.document"
+    },
+    {
+      "path": "/help",
+      "component": "DocumentPage",
+      "source": "consolidation",
+      "pageId": "shared.document"
     },
     {
       "path": "/classroom/display/:runId",

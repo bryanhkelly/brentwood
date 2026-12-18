@@ -9,6 +9,7 @@ import { routes } from "./routes";
 import { CollaborationExample } from "../../src/reference/fixtures/collaboration-example";
 
 import { AccountLifecycle } from "../../src/reference/fixtures/account-example";
+import { AccountHelpRoute } from "./document-routes";
 
 import { ClassroomDisplayExample } from "../../src/reference/fixtures/facilitated-learning-example";
 
@@ -24,6 +25,7 @@ const pages = {
   classification: () => <ClassificationExample />,
   display: () => <ClassroomDisplayExample />,
   accountAccess: () => <AccountLifecycle />,
+  accountHelp: () => <AccountHelpRoute />,
   intelligence: () => <ExecutiveDashboard embedded />,
   geography: () => <GeographicExample />,
   funding: () => <InstitutionalReport kind="funding" embedded />,

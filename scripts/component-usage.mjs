@@ -187,6 +187,11 @@ export const COMPONENT_USAGE = {
     avoid: "Class session scheduling, personal calendars, or guided school-year setup.",
     instead: [["SchoolYearSetupPage", "a guided school-year configuration workflow"]],
   },
+  DocumentPage: {
+    use: "A public, read-only document: a privacy notice, terms of use or help text in headed sections, with an optional list of contents, related links and a way back.",
+    avoid: "Editable content, authored curriculum, or a page that needs a signed-in workspace.",
+    instead: [["NotFoundPage", "an address that names nothing"]],
+  },
   SiteCreationPage: {
     use: "A signed-in person founds a new site: its name, the responsible organization's name, in-person or online delivery and time zone, with the ownership consequence stated before creation.",
     avoid: "Changing an existing site, or a person who is not signed in.",

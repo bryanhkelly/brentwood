@@ -1045,6 +1045,7 @@ export function AccountExperience({
                 );
               })}
               {destination("Explore account recovery", routes.accountAccess.path)}
+              {destination("Account help", routes.accountHelp.path)}
             </SettingsList>
           </Panel>
           <Stack>
