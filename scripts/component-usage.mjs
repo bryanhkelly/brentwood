@@ -16,6 +16,186 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  ConferencesPage: {
+    use: "Parent-teacher conference series and bookings, with the commands that schedule, reschedule, prepare and complete conferences.",
+    avoid: "General collaboration scheduling or study groups.",
+    instead: [["CollaborationDirectoryPage", "for collaboration and scheduling directories"]],
+  },
+  CredentialAdministrationPage: {
+    use: 'Authoring, approving, issuing and revoking credentials for a class (kind="class") or a program deployment (kind="deployment"), one responsibility at a time.',
+    avoid: "Showing a learner's earned credentials or public verification.",
+    instead: [
+      ["CredentialCard", "Presenting one earned credential"],
+      ["LearningCredentialCard", "A learner's credential in education records"],
+    ],
+  },
+  CredentialWalletPage: {
+    use: "Issuer-scoped certificates and badges with download for current credentials, for learner and family routes.",
+    avoid: "Showcasing achievements without the issuance-status history.",
+    instead: [["CredentialCollection", "for a visual achievement collection inside another page"]],
+  },
+  DiscoveryDetailPage: {
+    use: "One learning opportunity: its facts, purchase, admission application and the Classes open for registration.",
+    avoid: "Browsing or filtering many opportunities.",
+    instead: [["DiscoveryPage", "for the discovery catalog"]],
+  },
+  ExecutiveScorecardPage: {
+    use: "Approved own-organization scorecard observations for one UTC month, with a currency choice.",
+    avoid: "Currency conversion, or showing unapproved values as zero.",
+    instead: [
+      ["IntelligencePage", "Executive, geographic and institutional dashboards"],
+      ["ReportCenterPage", "Browsing the report catalog"],
+    ],
+  },
+  FacilitatorPeriodSummaryPage: {
+    use: "A facilitator's monthly assigned-session evidence and four-week Classroom Connect evidence, inside a report page.",
+    avoid: "Attendance, completion or staff-hours claims.",
+    instead: [
+      ["IntelligencePage", "Organization-wide intelligence views"],
+      ["ReportCenterPage", "Browsing the report catalog"],
+    ],
+  },
+  FamilyPage: {
+    use: "A guardian's dependent context: authorized dependents, guardian authority with revocation, enrollment placements and family destinations.",
+    avoid: "The guardian's summary home or one learner's record views.",
+    instead: [
+      ["GuardianDashboardPage", "for the guardian's home overview"],
+      ["LearnerRecordsPage", "for attendance, transcripts and other learner records"],
+    ],
+  },
+  InstructorReviewPage: {
+    use: "Instructor review of current submission evaluation heads for one assigned Class, inside a report page.",
+    avoid: "Grading, releasing evaluations or ranking learners.",
+    instead: [
+      ["ReportCenterPage", "Browsing the report catalog"],
+      ["DirectoryTable", "A plain submission list without review evidence"],
+    ],
+  },
+  InternalMessagesPage: {
+    use: "Standalone internal conversations page, optionally narrowed to one class, around the application's messages panel.",
+    avoid: "Announcements or campaign communications.",
+    instead: [
+      ["CommunicationsPage", "Organization communications and campaigns"],
+      ["ClassAnnouncementsPage", "Class announcements"],
+    ],
+  },
+  LearnerReportCardsPage: {
+    use: "Officially adopted report card grades for the represented learner, grouped by issuer and grading period, for learner and family routes.",
+    avoid: "Released assignment grades or certificates.",
+    instead: [["LearnerRecordsPage", "for attendance and transcript records"]],
+  },
+  MyPurchaseReceiptPage: {
+    use: "One personal receipt read from the invoice ledger.",
+    avoid: "The landing page after hosted checkout.",
+    instead: [["PurchaseReturnPage", "confirming payment after the provider redirect"]],
+  },
+  MyPurchasesPage: {
+    use: "The signed-in person's own access entitlements and paged receipts.",
+    avoid: "Organization finance or institutional invoices.",
+    instead: [["OrganizationInvoicePage", "an institution's invoice"]],
+  },
+  OfferingPricesPage: {
+    use: "Publisher price schedule for one offering version, with retirement after confirmation and publishing a new price.",
+    avoid: "Browsing or purchasing offerings, or institutional license pricing.",
+    instead: [["CatalogPage", "browsing the catalog of offerings"]],
+  },
+  OrganizationAlertPage: {
+    use: "Reading one urgent alert as a recipient or administrator.",
+    avoid: "Listing or sending alerts.",
+    instead: [["NotificationsPage", "the person's full notification feed"]],
+  },
+  OrganizationAlertsPage: {
+    use: "An organization administrator sends an urgent alert to a site or the whole organization and reviews sent alerts.",
+    avoid: "Routine class news or campaigns.",
+    instead: [["ClassAnnouncementsPage", "routine announcements to one class"]],
+  },
+  OrganizationEventsPage: {
+    use: "An operation's community, organization and recruitment events as an agenda, with a form to plan a single or repeating draft event.",
+    avoid: "Personal or class calendars, or editing one existing event.",
+    instead: [
+      ["AgendaList", "a bare chronological list of schedule entries"],
+      ["WeekCalendar", "a week grid of scheduled activity"],
+    ],
+  },
+  OrganizationOnlineSalesPage: {
+    use: "Seller finance view of hosted-checkout sales, disputes, payouts, supplier payouts, refund reconciliation and refund requests for one organization.",
+    avoid:
+      "Invoice-level settlement of institutional billing, or initiating provider redirects or refunds inside Brentwood.",
+    instead: [
+      ["OrganizationInvoicePage", "one institutional invoice's settlement and balance"],
+      ["InstitutionalPurchasingPage", "an organization buying curriculum licenses"],
+    ],
+  },
+  PersonalCalendarEventPage: {
+    use: "One personal appointment: facts, add to calendar, invitee reply, organizer changes, cancelling this or following appointments, and participants.",
+    avoid: "Community or organization events, and attendance records.",
+    instead: [["CalendarPage", "workspace calendar entries and their detail"]],
+  },
+  PersonalCalendarNewPage: {
+    use: "Add a personal appointment on My Calendar, optionally repeating and with invitees.",
+    avoid: "Creating organization or community events, or booking from offered appointment slots.",
+    instead: [["CalendarPage", "viewing scheduled workspace activity"]],
+  },
+  PersonalCalendarPage: {
+    use: "A person's own calendar across organizations: month and week views, activity-type filter, agenda, .ics download and a private calendar subscription address.",
+    avoid: "The workspace or organization calendar, facilitation schedules, or editing appointments.",
+    instead: [["CalendarPage", "the workspace calendar with source filters and event detail"]],
+  },
+  PersonalEventHistoryPage: {
+    use: "The unframed, paged event-registration list embedded in My Events and the person's activity page.",
+    avoid: "Standalone routes; use PersonalEventsPage, which supplies the page frame and header.",
+    instead: [["PersonalEventsPage", "the full My Events page"]],
+  },
+  PersonalEventsPage: {
+    use: "My Events: a person's linked community event registrations across organizations, paged.",
+    avoid: "Organization event management or the calendar view of events.",
+    instead: [["CalendarPage", "events placed on a calendar"]],
+  },
+  PersonalPeriodSummaryPage: {
+    use: "The viewer's own calendar occurrences for one month, with optional previous-month comparison, inside a report page.",
+    avoid: "Attendance or learning-hours claims, or browsing the calendar itself.",
+    instead: [
+      ["ReportCenterPage", "Browsing the report catalog"],
+      ["DirectoryTable", "A plain list of calendar entries"],
+    ],
+  },
+  ProgramsOverviewPage: {
+    use: "The /programs hub: caller-supplied program administration destinations as linked shortcuts.",
+    avoid: "Managing programs or offerings directly.",
+    instead: [["ProgramAdministrationPage", "Program portfolio and offering administration"]],
+  },
+  PurchaseReturnPage: {
+    use: "Landing page after hosted checkout that reports the ledger's payment status, waiting, not-confirmed, cancelled and incomplete-link states, with the receipt.",
+    avoid: "Treating a provider redirect as proof of payment, or browsing past purchases.",
+    instead: [["MyPurchasesPage", "the person's purchase history"]],
+  },
+  SchoolCalendarPage: {
+    use: "An operation's academic years, terms, grading periods and days with no classes, with forms for managers and confirmed withdrawal of closures.",
+    avoid: "Class session scheduling, personal calendars, or guided school-year setup.",
+    instead: [["SchoolYearSetupPage", "a guided school-year configuration workflow"]],
+  },
+  SiteSettingsPage: {
+    use: "One site's settings: general details, profile, route identity, lifecycle, learning spaces and links to related tools, gated by caller capability flags.",
+    avoid: "Organization-wide settings or the public site profile.",
+    instead: [
+      ["InstitutionalSettingsPage", "Organization-level contact and time zone settings"],
+      ["SiteProfilePage", "A site's profile record"],
+    ],
+  },
+  WebsiteTemplatesPage: {
+    use: "Read-only list of available versioned website templates.",
+    avoid: "Selecting, editing or publishing a site's website.",
+    instead: [["WebsiteBrandPage", "Editing and publishing a site's website and brand"]],
+  },
+  WorkspaceHomePage: {
+    use: "The generic workspace home for people without a role-specific dashboard.",
+    avoid: "Instructional workspaces, or any persona that has its own dashboard.",
+    instead: [
+      ["TeachingDashboardPage", "Instructional workspaces"],
+      ["LearnerDashboardPage", "Learner home"],
+      ["GuardianDashboardPage", "Guardian home"],
+    ],
+  },
   AccountSettingsPage: {
     use: "Complete personal settings directory and section page with account navigation, search and authorized content.",
     avoid: "Institutional settings, identity profiles, and duplicate product-specific settings layouts.",

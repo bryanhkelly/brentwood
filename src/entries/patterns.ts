@@ -110,3 +110,8 @@ export * from "../components/workspace/questionnaire";
 export * from "../components/workspace/questionnaire-authoring";
 export type { PageCommandState } from "../components/workspace/page-command";
 export * from "../components/workspace/class-announcements-page";
+export * from "../components/workspace/extracted/calendar";
+export * from "../components/workspace/extracted/commerce";
+export * from "../components/workspace/extracted/reports";
+export * from "../components/workspace/extracted/records";
+export * from "../components/workspace/extracted/administration";

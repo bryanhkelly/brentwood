@@ -30,7 +30,7 @@ const groups = [
     "Use named destinations and expose current state; preserve native link behavior and keyboard navigation.",
   ],
   [
-    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/account-sessions workspace/shared-reference-pages workspace/discovery-page workspace/editorial-feature workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/page-section workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace",
+    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/account-sessions workspace/shared-reference-pages workspace/discovery-page workspace/editorial-feature workspace/page-frame workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/page-section workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace workspace/programs-overview-page workspace/website-templates-page workspace/discovery-detail-page",
     "Composition",
     "Compose semantic content regions with Brentwood geometry and typography.",
     "Applying local visual overrides or embedding routing and business logic.",
@@ -58,14 +58,14 @@ const groups = [
     "Maintain landmark order, accessible destinations and action names; preserve focus on navigation or recovery.",
   ],
   [
-    "workspace/dashboard-widgets workspace/dashboard-actions",
+    "workspace/dashboard-widgets workspace/dashboard-actions workspace/workspace-home-page",
     "Dashboard",
     "Present caller-provided summaries, tasks and activity.",
     "Treating illustrative values or progress as authoritative metrics.",
     "Name actions and regions; represent empty and unavailable states; respect reduced motion.",
   ],
   [
-    "workspace/schedule-week workspace/calendar-views workspace/collaboration-pages workspace/scheduling-fields workflow/recorded-time",
+    "workspace/schedule-week workspace/calendar-views workspace/collaboration-pages workspace/scheduling-fields workflow/recorded-time workspace/personal-calendar-page workspace/personal-calendar-event-page workspace/personal-calendar-new-page workspace/school-calendar-page workspace/personal-events-page workspace/organization-events-page workspace/conferences-page",
     "Scheduling",
     "Present dates, time zones, calendar entries and controlled scheduling selections.",
     "Inferring timezone conversion or writing schedules without caller authority.",
@@ -79,14 +79,14 @@ const groups = [
     "Supply meaningful alternative text, readable failure states, keyboard editing and text equivalents for media.",
   ],
   [
-    "workspace/education-records workspace/credential-card workspace/enrollment-pages workspace/facilitated-learning workspace/room-supervision workspace/rubric-score-fields workspace/instructional-media workspace/instructional-knowledge-check workspace/question-response-field workspace/questionnaire workspace/questionnaire-authoring workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/completion-page workspace/participation-pages workspace/student-care-pages workspace/institutional-settings-page workspace/site-operations-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields",
+    "workspace/education-records workspace/credential-card workspace/enrollment-pages workspace/facilitated-learning workspace/room-supervision workspace/rubric-score-fields workspace/instructional-media workspace/instructional-knowledge-check workspace/question-response-field workspace/questionnaire workspace/questionnaire-authoring workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/completion-page workspace/participation-pages workspace/student-care-pages workspace/institutional-settings-page workspace/site-operations-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields workspace/site-settings-page workspace/credential-administration-page workspace/family-page workspace/award-records-pages",
     "Education",
     "Compose controlled learning, instruction or assessment presentation.",
     "Computing grades, attendance, credentials or enrollment authority in the component.",
     "Expose readable learning state, row/control labels, keyboard access and alternatives to visual-only evidence.",
   ],
   [
-    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/commerce-pages workspace/operational-administration-pages workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/class-announcements-page workspace/assistant-message workspace/assistant-workspace-page workspace/conversation-studio workspace/link-sharing workspace/external-integration",
+    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/commerce-pages workspace/operational-administration-pages workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/class-announcements-page workspace/assistant-message workspace/assistant-workspace-page workspace/conversation-studio workspace/link-sharing workspace/external-integration workspace/internal-messages-page workspace/organization-online-sales-page workspace/offering-prices-page workspace/organization-alerts-page workspace/my-purchases-page workspace/purchase-return-page",
     "Communication",
     "Compose caller-authorized messaging, recipient and integration experiences.",
     "Sending messages, inferring consent, or granting integration access within the view.",
@@ -135,7 +135,7 @@ const groups = [
     "Use a named group and maintain meaningful focus order.",
   ],
   [
-    "workspace/intelligence-pages workspace/report-center-page workspace/report-chart workspace/report-heatmap workspace/report-chart-marks workspace/report-geography-filter workspace/geographic-evidence workspace/stat-card workspace/report-document workspace/report-workspace",
+    "workspace/intelligence-pages workspace/report-center-page workspace/report-chart workspace/report-heatmap workspace/report-chart-marks workspace/report-geography-filter workspace/geographic-evidence workspace/stat-card workspace/report-document workspace/report-workspace workspace/instruction-evidence-pages workspace/personal-period-summary-page workspace/executive-scorecard-page",
     "Analytics",
     "Present caller-supplied measures, definitions, comparisons and exact values.",
     "Computing authoritative metrics, inferring currency, or granting data access.",

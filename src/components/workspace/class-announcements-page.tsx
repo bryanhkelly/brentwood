@@ -61,11 +61,13 @@ export function ClassAnnouncementsPage({
   onWithdraw,
 }: ClassAnnouncementsPageProps) {
   const [confirming, setConfirming] = useState<ClassAnnouncement>();
+  const [attempted, setAttempted] = useState(false);
   const posting = post.kind === "pending";
+  const titleError = attempted && !draft.title.trim() ? "Enter a title." : undefined;
+  const bodyError = attempted && !draft.body.trim() ? "Enter a message." : undefined;
   return (
     <PageFrame id={frameId} width="wide">
       <PageHeader
-        eyebrow="Communications"
         title="Class announcements"
         subtitle={
           canPost
@@ -82,29 +84,31 @@ export function ClassAnnouncementsPage({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (!posting && draft.title.trim() && draft.body.trim()) onPost();
+              setAttempted(true);
+              if (!posting && draft.title.trim() && draft.body.trim()) {
+                setAttempted(false);
+                onPost();
+              }
             }}
           >
             <Stack>
-              <Field label="Title" required>
+              <Field label="Title" required error={titleError}>
                 <Input
                   value={draft.title}
-                  required
                   disabled={posting}
                   onChange={(event) => onDraftChange({ ...draft, title: event.target.value })}
                 />
               </Field>
-              <Field label="Message" required>
+              <Field label="Message" required error={bodyError}>
                 <Textarea
                   value={draft.body}
-                  required
                   disabled={posting}
                   onChange={(event) => onDraftChange({ ...draft, body: event.target.value })}
                 />
               </Field>
               <PageCommandNotice state={post} />
               <div>
-                <Button type="submit" loading={posting} disabled={posting || !draft.title.trim() || !draft.body.trim()}>
+                <Button type="submit" loading={posting} disabled={posting}>
                   {post.kind === "failed" ? "Retry announcement" : "Post announcement"}
                 </Button>
               </div>

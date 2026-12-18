@@ -25,3 +25,6 @@ export {
 export * from "../components/workspace/intelligence-pages";
 export * from "../components/workspace/report-center-page";
 export * from "../components/workspace/report-workspace";
+export * from "../components/workspace/instruction-evidence-pages";
+export * from "../components/workspace/personal-period-summary-page";
+export * from "../components/workspace/executive-scorecard-page";

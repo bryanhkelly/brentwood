@@ -279,13 +279,7 @@
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/family",
-          "component": "FamilyPage",
-          "source": "consolidation"
-        }
-      ],
+      "routes": [],
       "referenceStories": ["src/reference/guardian-home.stories.tsx"],
       "productionExport": "GuardianDashboardPage",
       "productionSource": "src/components/workspace/guardian-dashboard-page.tsx",
@@ -583,9 +577,9 @@
       "group": "Administration",
       "generation": "generated",
       "template": "Program administration",
-      "components": ["OverviewPage"],
+      "components": ["OverviewPage", "ProgramsOverviewPage"],
       "legacySources": ["src/routes/canonical.program-operations.tsx"],
-      "requirements": "Program operations entry point.",
+      "requirements": "Program operations entry point listing setup destinations in work order.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
@@ -594,11 +588,19 @@
           "path": "/programs",
           "component": "OverviewPage",
           "source": "consolidation"
+        },
+        {
+          "path": "/programs",
+          "component": "ProgramsOverviewPage",
+          "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/program-administrator.stories.tsx"],
-      "productionExport": "ProgramAdministrationPage",
-      "productionSource": "src/components/workspace/program-administration-page.tsx",
+      "referenceStories": [
+        "src/reference/program-administrator.stories.tsx",
+        "src/reference/programs-overview-page.stories.tsx"
+      ],
+      "productionExport": "ProgramsOverviewPage",
+      "productionSource": "src/components/workspace/programs-overview-page.tsx",
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1156,11 +1158,6 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/website-templates",
-          "component": "WebsiteTemplatesPage",
-          "source": "consolidation"
-        },
-        {
           "path": "/organizations/:organizationId/operations/:operationId/sites/:siteId/website",
           "component": "WebsiteBrandPage",
           "source": "consolidation"
@@ -1355,10 +1352,10 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Dashboard",
-      "components": ["DashboardRoute"],
+      "components": ["DashboardRoute", "WorkspaceHomePage"],
       "legacySources": ["src/routes/home.tsx", "src/routes/index.tsx"],
-      "requirements": "Role-dispatched entry point; role-specific dashboard stories, one shared shell. Not one page per route alias.",
-      "status": "contextual-consolidation",
+      "requirements": "Welcome header, next-step shortcuts, enrolled classes, recently viewed destinations with Clear, other assigned work, highlights and an administration shortcut, plus loading, empty and error states.",
+      "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
@@ -1366,14 +1363,21 @@
           "path": "/",
           "component": "DashboardRoute",
           "source": "consolidation"
+        },
+        {
+          "path": "/",
+          "component": "WorkspaceHomePage",
+          "source": "consolidation"
         }
       ],
-      "referenceStories": [],
+      "referenceStories": ["src/reference/workspace-home-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
         "parentPageId": "learner.dashboard",
         "note": "Consolidated into existing persona-selected canonical dashboard pages; the reference router and login gate own role dispatch."
-      }
+      },
+      "productionExport": "WorkspaceHomePage",
+      "productionSource": "src/components/workspace/workspace-home-page.tsx"
     },
     {
       "id": "shared.calendar",
@@ -1389,16 +1393,6 @@
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
-        {
-          "path": "/me/events",
-          "component": "PersonalEventsPage",
-          "source": "consolidation"
-        },
-        {
-          "path": "/me/calendar",
-          "component": "PersonalCalendarPage",
-          "source": "consolidation"
-        },
         {
           "path": "/calendar",
           "component": "CalendarPage",
@@ -1455,26 +1449,36 @@
     },
     {
       "id": "shared.messages",
-      "title": "Messages",
+      "title": "Messages and discussions",
       "section": "07 Product pages/Shared/Messages",
       "group": "Shared",
       "generation": "assisted",
       "template": "Conversation",
-      "components": [],
+      "components": ["InternalMessagesPage"],
       "legacySources": [
         "src/routes/messages.tsx",
         "src/routes/student.discussions.tsx",
         "src/routes/teacher.discussions.tsx",
         "src/routes/teacher.notices.tsx"
       ],
-      "requirements": "Standalone authorized private correspondence; inbox and selected conversation are states of one page. Compose uses the existing MessageComposer in a drawer. Class and study-group discussion surfaces belong to their owning records; announcement administration belongs to a scoped record or confirmed cross-record workflow.",
+      "requirements": "Authorized internal correspondence; the class-scoped view links back to all conversations.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": [],
-      "referenceStories": ["src/reference/conversation.stories.tsx", "src/reference/communications-pages.stories.tsx"],
-      "productionExport": "CommunicationsPage",
-      "productionSource": "src/components/workspace/communications-pages.tsx",
+      "routes": [
+        {
+          "path": "/messages",
+          "component": "InternalMessagesPage",
+          "source": "consolidation"
+        }
+      ],
+      "referenceStories": [
+        "src/reference/conversation.stories.tsx",
+        "src/reference/communications-pages.stories.tsx",
+        "src/reference/internal-messages-page.stories.tsx"
+      ],
+      "productionExport": "InternalMessagesPage",
+      "productionSource": "src/components/workspace/internal-messages-page.tsx",
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation.",
@@ -1568,7 +1572,7 @@
       "template": "Appointment selection",
       "components": ["ConferencesPage"],
       "legacySources": [],
-      "requirements": "Schedule and manage conferences.",
+      "requirements": "Conference series and bookings with loading, error and empty states, plus slot lookup, booking, rescheduling, cancellation, series and slot creation, office hours, preparation, completion and notes.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
@@ -1581,10 +1585,11 @@
       ],
       "referenceStories": [
         "src/reference/appointment-selection.stories.tsx",
-        "src/reference/collaboration-pages.stories.tsx"
+        "src/reference/collaboration-pages.stories.tsx",
+        "src/reference/conferences-page.stories.tsx"
       ],
-      "productionExport": "CollaborationDirectoryPage",
-      "productionSource": "src/components/workspace/collaboration-pages.tsx",
+      "productionExport": "ConferencesPage",
+      "productionSource": "src/components/workspace/conferences-page.tsx",
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1613,11 +1618,6 @@
         {
           "path": "/discover",
           "component": "DiscoveryPage",
-          "source": "consolidation"
-        },
-        {
-          "path": "/discover/:deploymentId",
-          "component": "DiscoveryDetailPage",
           "source": "consolidation"
         }
       ],
@@ -2254,27 +2254,628 @@
           "source": "consolidation"
         }
       ]
+    },
+    {
+      "id": "administration.site-settings",
+      "title": "Site settings",
+      "section": "07 Product pages/Administration/Site settings",
+      "group": "Administration",
+      "template": "Form",
+      "components": ["SiteSettingsPage"],
+      "requirements": "Capability-gated site details, profile, route identity, lifecycle and learning spaces for one site.",
+      "productionExport": "SiteSettingsPage",
+      "productionSource": "src/components/workspace/site-settings-page.tsx",
+      "referenceStories": ["src/reference/site-settings-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "administration.settings"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/sites/:siteId/settings",
+          "component": "SiteSettingsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.website-templates",
+      "title": "Website templates",
+      "section": "07 Product pages/Administration/Website templates",
+      "group": "Administration",
+      "template": "Launch Studio",
+      "components": ["WebsiteTemplatesPage"],
+      "requirements": "Lists available versioned website templates; selection needs an authorized site and revision.",
+      "productionExport": "WebsiteTemplatesPage",
+      "productionSource": "src/components/workspace/website-templates-page.tsx",
+      "referenceStories": ["src/reference/website-templates-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "administration.website-editor"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/website-templates",
+          "component": "WebsiteTemplatesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.credential-administration",
+      "title": "Credential administration",
+      "section": "07 Product pages/Administration/Credential administration",
+      "group": "Administration",
+      "template": "Administrative collection",
+      "components": ["CredentialAdministrationPage"],
+      "requirements": "Responsibility-scoped credential definition authoring, independent approval, issuance and revocation for classes and program deployments.",
+      "productionExport": "CredentialAdministrationPage",
+      "productionSource": "src/components/workspace/credential-administration-page.tsx",
+      "referenceStories": ["src/reference/credential-administration-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "administration.deployment-detail"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/deployments/:deploymentId/credentials",
+          "component": "CredentialAdministrationPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/classes/:classId/credentials",
+          "component": "CredentialAdministrationPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "personal.calendar",
+      "title": "My calendar",
+      "section": "07 Product pages/Shared/My calendar",
+      "group": "Shared",
+      "template": "Calendar views",
+      "components": ["PersonalCalendarPage"],
+      "requirements": "Own-context month and week calendar with an activity-type filter, an agenda that never shows a partial range as empty, a download, and a subscription address shown only once.",
+      "productionExport": "PersonalCalendarPage",
+      "productionSource": "src/components/workspace/personal-calendar-page.tsx",
+      "referenceStories": ["src/reference/personal-calendar-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/me/calendar",
+          "component": "PersonalCalendarPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "personal.calendar-appointment",
+      "title": "Appointment",
+      "section": "07 Product pages/Shared/Appointment",
+      "group": "Shared",
+      "template": "Record",
+      "components": ["PersonalCalendarEventPage"],
+      "requirements": "Appointment facts in its own time zone, invitee replies, organizer-only confirmed changes and cancellations (including this and following in a series), and the participant list.",
+      "productionExport": "PersonalCalendarEventPage",
+      "productionSource": "src/components/workspace/personal-calendar-event-page.tsx",
+      "referenceStories": ["src/reference/personal-calendar-event-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "personal.calendar"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/me/calendar/events/:eventId",
+          "component": "PersonalCalendarEventPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "personal.calendar-new-appointment",
+      "title": "New appointment",
+      "section": "07 Product pages/Shared/New appointment",
+      "group": "Shared",
+      "template": "Form",
+      "components": ["PersonalCalendarNewPage"],
+      "requirements": "Own-context appointment form in the viewer's time zone, with repeat pattern, invitees and the caller's busy-invitee warning shown as command feedback.",
+      "productionExport": "PersonalCalendarNewPage",
+      "productionSource": "src/components/workspace/personal-calendar-new-page.tsx",
+      "referenceStories": ["src/reference/personal-calendar-new-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "personal.calendar"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/me/calendar/events/new",
+          "component": "PersonalCalendarNewPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.school-calendar",
+      "title": "School calendar",
+      "section": "07 Product pages/Administration/School calendar",
+      "group": "Administration",
+      "template": "Administrative collection",
+      "components": ["SchoolCalendarPage"],
+      "requirements": "Years, terms and closures for the chosen operation; managers add closures, years and terms and withdraw closures after confirmation.",
+      "productionExport": "SchoolCalendarPage",
+      "productionSource": "src/components/workspace/school-calendar-page.tsx",
+      "referenceStories": ["src/reference/school-calendar-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/school-calendar",
+          "component": "SchoolCalendarPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "personal.events",
+      "title": "My events",
+      "section": "07 Product pages/Shared/My events",
+      "group": "Shared",
+      "template": "Collection",
+      "components": ["PersonalEventsPage", "PersonalEventHistoryPage"],
+      "requirements": "Own-context, cursor-paged registrations with registration and event state, organization link and times in the event's time zone; a failed read is never shown as empty.",
+      "productionExport": "PersonalEventsPage",
+      "productionSource": "src/components/workspace/personal-events-page.tsx",
+      "referenceStories": ["src/reference/personal-events-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/me/events",
+          "component": "PersonalEventsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "commerce.online-sales",
+      "title": "Online sales",
+      "section": "07 Product pages/Commerce/Online sales",
+      "group": "Commerce",
+      "template": "Collection",
+      "components": ["OrganizationOnlineSalesPage"],
+      "requirements": "Finance readers see paid purchases, refunds, disputes and payouts; finance writers also reconcile settled refunds after confirmation, set up payouts and request refunds.",
+      "productionExport": "OrganizationOnlineSalesPage",
+      "productionSource": "src/components/workspace/organization-online-sales-page.tsx",
+      "referenceStories": ["src/reference/organization-online-sales-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/online-sales",
+          "component": "OrganizationOnlineSalesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "commerce.offering-prices",
+      "title": "Offering prices",
+      "section": "07 Product pages/Commerce/Offering prices",
+      "group": "Commerce",
+      "template": "Collection",
+      "components": ["OfferingPricesPage"],
+      "requirements": "Lists published prices with state and validity window, retires a price after confirmation, and publishes an immutable new price in a supported currency.",
+      "productionExport": "OfferingPricesPage",
+      "productionSource": "src/components/workspace/offering-prices-page.tsx",
+      "referenceStories": ["src/reference/offering-prices-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "administration.catalog"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/catalog/organizations/:organizationId/offering-versions/:offeringVersionId/prices",
+          "component": "OfferingPricesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.organization-events",
+      "title": "Organization events",
+      "section": "07 Product pages/Administration/Organization events",
+      "group": "Administration",
+      "template": "Collection / Record",
+      "components": ["OrganizationEventsPage"],
+      "requirements": "Shows the operation's events in each event's own time zone and plans a draft event or repeating series in the viewer's time zone; asks for an operation when none is chosen.",
+      "productionExport": "OrganizationEventsPage",
+      "productionSource": "src/components/workspace/organization-events-page.tsx",
+      "referenceStories": ["src/reference/organization-events-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/events",
+          "component": "OrganizationEventsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "communications.urgent-alerts",
+      "title": "Urgent alerts",
+      "section": "07 Product pages/Communications/Urgent alerts",
+      "group": "Communications",
+      "template": "Collection / Record",
+      "components": ["OrganizationAlertsPage", "OrganizationAlertPage"],
+      "requirements": "Administrators send organization- or site-wide urgent alerts with a caution notice and a link to the sent alert; recipients open one alert's message.",
+      "productionExport": "OrganizationAlertsPage",
+      "productionSource": "src/components/workspace/organization-alerts-page.tsx",
+      "referenceStories": ["src/reference/organization-alerts-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/alerts",
+          "component": "OrganizationAlertsPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/alerts/:alertId",
+          "component": "OrganizationAlertsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "personal.purchases",
+      "title": "My purchases",
+      "section": "07 Product pages/Commerce/My purchases",
+      "group": "Commerce",
+      "template": "Collection / Record",
+      "components": ["MyPurchasesPage", "MyPurchaseReceiptPage"],
+      "requirements": "Shows what the person can access and their receipts with paid or due status, paging through receipts and opening one receipt's ledger facts and lines.",
+      "productionExport": "MyPurchasesPage",
+      "productionSource": "src/components/workspace/my-purchases-page.tsx",
+      "referenceStories": ["src/reference/my-purchases-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/me/purchases",
+          "component": "MyPurchasesPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/me/purchases/:invoiceId",
+          "component": "MyPurchasesPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "commerce.purchase-return",
+      "title": "Purchase return",
+      "section": "07 Product pages/Commerce/Purchase return",
+      "group": "Commerce",
+      "template": "Record",
+      "components": ["PurchaseReturnPage"],
+      "requirements": "After checkout, shows paid, confirming, not-yet-confirmed or cancelled status from the ledger, offers check-again or return-to-payment, and links to the buyer's purchases.",
+      "productionExport": "PurchaseReturnPage",
+      "productionSource": "src/components/workspace/purchase-return-page.tsx",
+      "referenceStories": ["src/reference/purchase-return-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "commerce.purchasing"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/purchases/:outcome",
+          "component": "PurchaseReturnPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "guardian.dependent-context",
+      "title": "Dependent context",
+      "section": "07 Product pages/Guardian/Dependent context",
+      "group": "Guardian",
+      "template": "Record",
+      "components": ["FamilyPage"],
+      "requirements": "Authorized dependents, purpose-bound guardian authorities with confirmed revocation, confirmed enrollment placements with class links, released-results lookup, notifications and family destinations.",
+      "productionExport": "FamilyPage",
+      "productionSource": "src/components/workspace/family-page.tsx",
+      "referenceStories": ["src/reference/family-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/family",
+          "component": "FamilyPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "learner.awards",
+      "title": "Report cards and credentials",
+      "section": "07 Product pages/Learner/Report cards and credentials",
+      "group": "Learner",
+      "template": "Education records",
+      "components": ["LearnerReportCardsPage", "CredentialWalletPage"],
+      "requirements": "Report cards with finalized, corrected and incomplete states, and a credential wallet with current or historical status and badge or certificate download, in learner and family variants.",
+      "productionExport": "LearnerReportCardsPage",
+      "productionSource": "src/components/workspace/award-records-pages.tsx",
+      "referenceStories": ["src/reference/award-records-pages.stories.tsx"],
+      "surface": {
+        "kind": "page-family"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/learning/report-cards",
+          "component": "LearnerReportCardsPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/family/report-cards",
+          "component": "LearnerReportCardsPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/learning/credentials",
+          "component": "LearnerReportCardsPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/family/credentials",
+          "component": "LearnerReportCardsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "shared.discovery-detail",
+      "title": "Learning opportunity",
+      "section": "07 Product pages/Shared/Learning opportunity",
+      "group": "Shared",
+      "template": "Record",
+      "components": ["DiscoveryDetailPage"],
+      "requirements": "Opportunity facts, purchase for self or a dependent (paid, free, sold out, not yet active, failed), admission application history and submission for credit-eligible opportunities, and Class cards with registration links.",
+      "productionExport": "DiscoveryDetailPage",
+      "productionSource": "src/components/workspace/discovery-detail-page.tsx",
+      "referenceStories": ["src/reference/discovery-detail-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "shared.discovery"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/discover/:deploymentId",
+          "component": "DiscoveryDetailPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "intelligence.instructor-review",
+      "title": "Instructor review",
+      "section": "07 Product pages/Intelligence/Instruction evidence",
+      "group": "Intelligence",
+      "template": "Analytical report / Versioned report document",
+      "components": ["InstructorReviewPage"],
+      "requirements": "Select an assigned teaching Class, then review submission evaluation-head counts, stage focus and per-submission evidence, without learner ranking.",
+      "productionExport": "InstructorReviewPage",
+      "productionSource": "src/components/workspace/instruction-evidence-pages.tsx",
+      "referenceStories": ["src/reference/instruction-evidence-pages.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "intelligence.reports"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/reports/:reportKey",
+          "component": "InstructorReviewPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/intelligence",
+          "component": "InstructorReviewPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "intelligence.facilitator-period",
+      "title": "Facilitator period summary",
+      "section": "07 Product pages/Intelligence/Facilitator period summary",
+      "group": "Intelligence",
+      "template": "Analytical report / Versioned report document",
+      "components": ["FacilitatorPeriodSummaryPage"],
+      "requirements": "Monthly assigned-session occurrences with previous-month comparison, actual-timestamp evidence focus, a session evidence table and a four-week Classroom Connect evidence form.",
+      "productionExport": "FacilitatorPeriodSummaryPage",
+      "productionSource": "src/components/workspace/instruction-evidence-pages.tsx",
+      "referenceStories": ["src/reference/instruction-evidence-pages.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "intelligence.reports"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/reports/:reportKey",
+          "component": "FacilitatorPeriodSummaryPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/intelligence",
+          "component": "FacilitatorPeriodSummaryPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "intelligence.personal-period",
+      "title": "Personal period summary",
+      "section": "07 Product pages/Intelligence/Personal period summary",
+      "group": "Intelligence",
+      "template": "Analytical report / Versioned report document",
+      "components": ["PersonalPeriodSummaryPage"],
+      "requirements": "Monthly counts of class sessions, community events and personal appointments from the viewer's own calendar, with comparison, unavailable-count notices and an evidence table.",
+      "productionExport": "PersonalPeriodSummaryPage",
+      "productionSource": "src/components/workspace/personal-period-summary-page.tsx",
+      "referenceStories": ["src/reference/personal-period-summary-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "intelligence.reports"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/reports/:reportKey",
+          "component": "PersonalPeriodSummaryPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "intelligence.executive-scorecard",
+      "title": "Executive scorecard",
+      "section": "07 Product pages/Intelligence/Executive scorecard",
+      "group": "Intelligence",
+      "template": "Analytical report / Versioned report document",
+      "components": ["ExecutiveScorecardPage"],
+      "requirements": "UTC month stepping with no months past the latest closed one, a currency choice, metric cards with governance state and an evidence table; anything unavailable is shown as unavailable, never zero.",
+      "productionExport": "ExecutiveScorecardPage",
+      "productionSource": "src/components/workspace/executive-scorecard-page.tsx",
+      "referenceStories": ["src/reference/executive-scorecard-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "intelligence.reports"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/reports/:reportKey",
+          "component": "ExecutiveScorecardPage",
+          "source": "consolidation"
+        }
+      ]
     }
   ],
   "routes": [
-    {
-      "path": "/go/:code",
-      "component": "GoLinkPage",
-      "source": "consolidation",
-      "disposition": "transport/friendly resolver"
-    },
-    {
-      "path": "/public/websites/:hostname",
-      "component": "PublicWebsitePage",
-      "source": "consolidation",
-      "disposition": "public partner-branded surface outside Brentwood"
-    },
-    {
-      "path": "/auth/callback",
-      "component": "AuthCallbackPage",
-      "source": "consolidation",
-      "disposition": "authentication transport"
-    },
     {
       "path": "*",
       "component": "SignInPage",
@@ -2328,18 +2929,6 @@
       "component": "PersonalActivityPage",
       "source": "consolidation",
       "pageId": "shared.activity"
-    },
-    {
-      "path": "/me/events",
-      "component": "PersonalEventsPage",
-      "source": "consolidation",
-      "pageId": "shared.calendar"
-    },
-    {
-      "path": "/me/calendar",
-      "component": "PersonalCalendarPage",
-      "source": "consolidation",
-      "pageId": "shared.calendar"
     },
     {
       "path": "/learning",
@@ -2420,13 +3009,6 @@
       "pageId": "learner.records"
     },
     {
-      "path": "/guardian/attendance",
-      "component": "Navigate",
-      "redirect": "/family/attendance",
-      "source": "consolidation",
-      "disposition": "route alias"
-    },
-    {
       "path": "/learning/classes/:classId",
       "component": "ClassWorkspacePage",
       "source": "consolidation",
@@ -2472,48 +3054,6 @@
       "pageId": "instruction.dashboard"
     },
     {
-      "path": "/student",
-      "component": "Navigate",
-      "redirect": "/",
-      "source": "consolidation",
-      "disposition": "route alias"
-    },
-    {
-      "path": "/student/courses",
-      "component": "Navigate",
-      "redirect": "/learning",
-      "source": "consolidation",
-      "disposition": "route alias"
-    },
-    {
-      "path": "/student/assignments",
-      "component": "Navigate",
-      "redirect": "/learning/assignments",
-      "source": "consolidation",
-      "disposition": "route alias"
-    },
-    {
-      "path": "/student/notifications",
-      "component": "Navigate",
-      "redirect": "/notifications",
-      "source": "consolidation",
-      "disposition": "route alias"
-    },
-    {
-      "path": "/guardian/students",
-      "component": "Navigate",
-      "redirect": "/family",
-      "source": "consolidation",
-      "disposition": "route alias"
-    },
-    {
-      "path": "/teacher/gradebook",
-      "component": "Navigate",
-      "redirect": "/teaching/gradebook",
-      "source": "consolidation",
-      "disposition": "route alias"
-    },
-    {
       "path": "/calendar",
       "component": "CalendarPage",
       "source": "consolidation",
@@ -2536,12 +3076,6 @@
       "component": "SurveyInvitationPage",
       "source": "consolidation",
       "pageId": "shared.survey-response"
-    },
-    {
-      "path": "/website-templates",
-      "component": "WebsiteTemplatesPage",
-      "source": "consolidation",
-      "pageId": "administration.website-editor"
     },
     {
       "path": "/organizations/:organizationId/operations/:operationId/sites/:siteId/website",
@@ -2580,12 +3114,6 @@
       "pageId": "administration.campaigns"
     },
     {
-      "path": "/family",
-      "component": "FamilyPage",
-      "source": "consolidation",
-      "pageId": "guardian.dashboard"
-    },
-    {
       "path": "/conferences",
       "component": "ConferencesPage",
       "source": "consolidation",
@@ -2594,12 +3122,6 @@
     {
       "path": "/discover",
       "component": "DiscoveryPage",
-      "source": "consolidation",
-      "pageId": "shared.discovery"
-    },
-    {
-      "path": "/discover/:deploymentId",
-      "component": "DiscoveryDetailPage",
       "source": "consolidation",
       "pageId": "shared.discovery"
     },
@@ -2676,12 +3198,6 @@
       "pageId": "administration.class-record"
     },
     {
-      "path": "/class/:classId",
-      "component": "LegacyClassLink",
-      "source": "consolidation",
-      "disposition": "legacy redirect"
-    },
-    {
       "path": "/enrollments",
       "component": "EnrollmentsPage",
       "source": "consolidation",
@@ -2722,20 +3238,6 @@
       "component": "StaffStudentCarePage",
       "source": "consolidation",
       "pageId": "shared.student-care"
-    },
-    {
-      "path": "/student/support",
-      "component": "Navigate",
-      "redirect": "/learning/support",
-      "source": "consolidation",
-      "disposition": "route alias"
-    },
-    {
-      "path": "/guardian/health",
-      "component": "Navigate",
-      "redirect": "/family/support",
-      "source": "consolidation",
-      "disposition": "route alias"
     },
     {
       "path": "/student-services",
@@ -2844,6 +3346,198 @@
       "component": "ClassAnnouncementsPage",
       "source": "consolidation",
       "pageId": "communications.class-announcements"
+    },
+    {
+      "path": "/organizations/:organizationId/sites/:siteId/settings",
+      "component": "SiteSettingsPage",
+      "source": "consolidation",
+      "pageId": "administration.site-settings"
+    },
+    {
+      "path": "/programs",
+      "component": "ProgramsOverviewPage",
+      "source": "consolidation",
+      "pageId": "administration.programs"
+    },
+    {
+      "path": "/website-templates",
+      "component": "WebsiteTemplatesPage",
+      "source": "consolidation",
+      "pageId": "administration.website-templates"
+    },
+    {
+      "path": "/messages",
+      "component": "InternalMessagesPage",
+      "source": "consolidation",
+      "pageId": "shared.messages"
+    },
+    {
+      "path": "/deployments/:deploymentId/credentials",
+      "component": "CredentialAdministrationPage",
+      "source": "consolidation",
+      "pageId": "administration.credential-administration"
+    },
+    {
+      "path": "/classes/:classId/credentials",
+      "component": "CredentialAdministrationPage",
+      "source": "consolidation",
+      "pageId": "administration.credential-administration"
+    },
+    {
+      "path": "/me/calendar",
+      "component": "PersonalCalendarPage",
+      "source": "consolidation",
+      "pageId": "personal.calendar"
+    },
+    {
+      "path": "/me/calendar/events/:eventId",
+      "component": "PersonalCalendarEventPage",
+      "source": "consolidation",
+      "pageId": "personal.calendar-appointment"
+    },
+    {
+      "path": "/me/calendar/events/new",
+      "component": "PersonalCalendarNewPage",
+      "source": "consolidation",
+      "pageId": "personal.calendar-new-appointment"
+    },
+    {
+      "path": "/school-calendar",
+      "component": "SchoolCalendarPage",
+      "source": "consolidation",
+      "pageId": "administration.school-calendar"
+    },
+    {
+      "path": "/me/events",
+      "component": "PersonalEventsPage",
+      "source": "consolidation",
+      "pageId": "personal.events"
+    },
+    {
+      "path": "/organizations/:organizationId/online-sales",
+      "component": "OrganizationOnlineSalesPage",
+      "source": "consolidation",
+      "pageId": "commerce.online-sales"
+    },
+    {
+      "path": "/catalog/organizations/:organizationId/offering-versions/:offeringVersionId/prices",
+      "component": "OfferingPricesPage",
+      "source": "consolidation",
+      "pageId": "commerce.offering-prices"
+    },
+    {
+      "path": "/events",
+      "component": "OrganizationEventsPage",
+      "source": "consolidation",
+      "pageId": "administration.organization-events"
+    },
+    {
+      "path": "/organizations/:organizationId/alerts",
+      "component": "OrganizationAlertsPage",
+      "source": "consolidation",
+      "pageId": "communications.urgent-alerts"
+    },
+    {
+      "path": "/alerts/:alertId",
+      "component": "OrganizationAlertsPage",
+      "source": "consolidation",
+      "pageId": "communications.urgent-alerts"
+    },
+    {
+      "path": "/me/purchases",
+      "component": "MyPurchasesPage",
+      "source": "consolidation",
+      "pageId": "personal.purchases"
+    },
+    {
+      "path": "/me/purchases/:invoiceId",
+      "component": "MyPurchasesPage",
+      "source": "consolidation",
+      "pageId": "personal.purchases"
+    },
+    {
+      "path": "/purchases/:outcome",
+      "component": "PurchaseReturnPage",
+      "source": "consolidation",
+      "pageId": "commerce.purchase-return"
+    },
+    {
+      "path": "/family",
+      "component": "FamilyPage",
+      "source": "consolidation",
+      "pageId": "guardian.dependent-context"
+    },
+    {
+      "path": "/learning/report-cards",
+      "component": "LearnerReportCardsPage",
+      "source": "consolidation",
+      "pageId": "learner.awards"
+    },
+    {
+      "path": "/family/report-cards",
+      "component": "LearnerReportCardsPage",
+      "source": "consolidation",
+      "pageId": "learner.awards"
+    },
+    {
+      "path": "/learning/credentials",
+      "component": "LearnerReportCardsPage",
+      "source": "consolidation",
+      "pageId": "learner.awards"
+    },
+    {
+      "path": "/family/credentials",
+      "component": "LearnerReportCardsPage",
+      "source": "consolidation",
+      "pageId": "learner.awards"
+    },
+    {
+      "path": "/discover/:deploymentId",
+      "component": "DiscoveryDetailPage",
+      "source": "consolidation",
+      "pageId": "shared.discovery-detail"
+    },
+    {
+      "path": "/reports/:reportKey",
+      "component": "InstructorReviewPage",
+      "source": "consolidation",
+      "pageId": "intelligence.instructor-review"
+    },
+    {
+      "path": "/intelligence",
+      "component": "InstructorReviewPage",
+      "source": "consolidation",
+      "pageId": "intelligence.instructor-review"
+    },
+    {
+      "path": "/reports/:reportKey",
+      "component": "FacilitatorPeriodSummaryPage",
+      "source": "consolidation",
+      "pageId": "intelligence.facilitator-period"
+    },
+    {
+      "path": "/intelligence",
+      "component": "FacilitatorPeriodSummaryPage",
+      "source": "consolidation",
+      "pageId": "intelligence.facilitator-period"
+    },
+    {
+      "path": "/reports/:reportKey",
+      "component": "PersonalPeriodSummaryPage",
+      "source": "consolidation",
+      "pageId": "intelligence.personal-period"
+    },
+    {
+      "path": "/reports/:reportKey",
+      "component": "ExecutiveScorecardPage",
+      "source": "consolidation",
+      "pageId": "intelligence.executive-scorecard"
+    },
+    {
+      "path": "/",
+      "component": "WorkspaceHomePage",
+      "source": "consolidation",
+      "pageId": "shared.dashboard"
     }
   ],
   "legacyRoutes": [
