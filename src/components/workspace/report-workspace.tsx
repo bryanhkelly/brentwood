@@ -191,7 +191,7 @@ export function ReportWorkspace({ title, scope, period, asOf, sections = [], act
       dock?.request(); setMode("details"); setPanePreference(true); setEvidence(null); setVisualEvidence(null);
     }
     priorDetail.current = detail?.id;
-  }, [detail?.id]);
+  }, [detail, dock]);
   const formatting = useReportFormatting();
   const measure = measures.find(row => row.id === evidence);
   const visual = visuals.find(row => row.id === focused);
@@ -203,8 +203,11 @@ export function ReportWorkspace({ title, scope, period, asOf, sections = [], act
     onSelectionChange: id => { item.interaction?.onSelectionChange(id); if (id !== null) inspectVisual(item.id); },
     onInvestigate: item.interaction.onInvestigate ? id => { setVisualEvidence(null); setEvidence(null); showPane("details"); item.interaction?.onInvestigate?.(id); } : undefined,
   });
+  const visualId = visual?.id;
   useEffect(() => {
-    if (visual) {
+    if (visualId !== undefined) {
+      // Remember the expanded visual so collapsing returns focus to its menu.
+      lastExpanded.current = visualId;
       focusReturn.current?.focus();
       return;
     }
@@ -212,8 +215,7 @@ export function ReportWorkspace({ title, scope, period, asOf, sections = [], act
       visualHosts.current.get(lastExpanded.current)?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')?.focus();
       lastExpanded.current = null;
     }
-  }, [visual?.id]);
-  const expand = (id: string) => { lastExpanded.current = id; setFocused(id); };
+  }, [visualId]);
   const toggleTable = (id: string) => setTableViews(old => old.includes(id) ? old.filter(value => value !== id) : [...old, id]);
   const visualMenu = (item: ReportWorkspaceVisual, expanded = false) => (
     <OverflowMenu label={"Actions for " + item.spec.title} appearance="ghost" items={[
@@ -222,7 +224,7 @@ export function ReportWorkspace({ title, scope, period, asOf, sections = [], act
       { id: "details", label: "Inspect visual" },
       ...(item.interaction?.selectedId ? [{ id: "clear", label: "Clear visual focus" }] : []),
     ]} onSelect={id => {
-      if (id === "expand") { if (expanded) setFocused(null); else expand(item.id); }
+      if (id === "expand") { if (expanded) setFocused(null); else setFocused(item.id); }
       if (id === "table") toggleTable(item.id);
       if (id === "details") { if (expanded) setFocused(null); inspectVisual(item.id); }
       if (id === "clear") item.interaction?.onSelectionChange(null);

@@ -227,6 +227,11 @@ try{
       if(await shell.count()!==1||await shell.locator("main").count()!==1||await page.locator("main").count()!==1)throw Error("Product page review requires exactly one ProductShell and one main landmark");
     }
     await page.evaluate(()=>document.fonts.ready.then(()=>true));
+    // A story's play function keeps changing the canvas after the ready target appears.
+    // Capture its settled end state, not whichever step the play has reached.
+    await page.waitForFunction(()=>["completed","afterEach","finished","errored","aborted"].includes(globalThis.__STORYBOOK_PREVIEW__?.currentRender?.phase),undefined,{timeout:30000});
+    const phase=await page.evaluate(()=>globalThis.__STORYBOOK_PREVIEW__.currentRender.phase);
+    if(phase==="errored"||phase==="aborted")throw Error("Story play function "+phase);
     if(item.id==="image-assets")await page.getByRole("combobox",{name:"Aspect ratio"}).waitFor({state:"visible"});
     if(item.id==="contextual-tooltip"||item.id==="contextual-help"){
       const isTooltip=item.id==="contextual-tooltip";
