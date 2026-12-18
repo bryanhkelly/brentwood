@@ -193,6 +193,14 @@ export const COMPONENT_USAGE = {
     avoid: "Editable content, authored curriculum, or a page that needs a signed-in workspace.",
     instead: [["NotFoundPage", "an address that names nothing"]],
   },
+  LaunchStudioPage: {
+    use: "Launch Studio's guided setup: one assistant conversation per launch section, the section's working brief beside it, and suggested facts the person adds to the brief or declines.",
+    avoid: "Editing brief fields directly, or the launch overview's tasks and readiness.",
+    instead: [
+      ["LaunchWorkspacePage", "the launch overview, tasks and readiness"],
+      ["ConversationStudio", "a conversation with quick choices and attachments but no brief"],
+    ],
+  },
   SiteCreationPage: {
     use: "A signed-in person founds a new site: its name, the responsible organization's name, in-person or online delivery and time zone, with the ownership consequence stated before creation.",
     avoid: "Changing an existing site, or a person who is not signed in.",

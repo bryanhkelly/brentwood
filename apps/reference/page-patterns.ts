@@ -98,6 +98,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   websiteTemplates: collection,
   // SiteCreationPage is a short focused form: the new site's name, owner and delivery.
   siteCreation: ["form", "focused"],
+  // LaunchStudioPage: section progress, one conversation and the section's brief beside it.
+  launchStudio: ["guided", "two-column"],
   classCredentials: collection,
   deploymentCredentials: collection,
   // ProgramsOverviewPage is a destination hub that renders the wide frame.

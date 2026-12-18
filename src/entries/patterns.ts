@@ -112,6 +112,7 @@ export * from "../components/workspace/operational-administration-pages";
 export * from "../components/workspace/account-settings";
 export * from "../components/workspace/account-sessions";
 export * from "../components/workspace/conversation-studio";
+export * from "../components/workspace/launch-studio-page";
 export * from "../components/workspace/questionnaire-model";
 export * from "../components/workspace/question-response-field";
 export * from "../components/workspace/questionnaire";

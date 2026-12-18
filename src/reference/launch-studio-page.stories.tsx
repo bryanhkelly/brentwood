@@ -1,0 +1,91 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { LaunchStudioExample } from "./fixtures/launch-studio-example";
+
+const meta = {
+  title: "07 Product pages/Administration/Launch Studio guided setup",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** A section conversation with a suggestion waiting for the person. */
+export const Interactive: Story = {
+  render: () => <LaunchStudioExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Launch Studio" })).toBeVisible();
+    await expect(canvas.getByRole("list", { name: "Launch sections" })).toBeVisible();
+    const brief = canvas.getByRole("complementary", { name: "Your brief" });
+    await expect(within(brief).getByText("0 of 4 required answers confirmed")).toBeVisible();
+
+    // Nothing reaches the brief until the person adds it.
+    await userEvent.click(canvas.getByRole("button", { name: "Add to brief" }));
+    await expect(within(brief).getByText("Harbor Learning")).toBeVisible();
+    await expect(within(brief).getByText("2 of 4 required answers confirmed")).toBeVisible();
+    await expect(canvas.getByText("Added")).toBeVisible();
+
+    // Sending keeps the message visible while the reply is written.
+    const composer = canvas.getByRole("textbox", { name: "Message about Your site" });
+    await userEvent.type(composer, "Working adults in Harbor County");
+    await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+    await expect(canvas.getAllByText("Writing a reply…").length).toBeGreaterThan(0);
+    await waitFor(() => expect(canvas.getAllByRole("button", { name: "Add to brief" })).toHaveLength(1));
+    await userEvent.click(canvas.getByRole("button", { name: "Not now" }));
+    await expect(canvas.getByText("Not added")).toBeVisible();
+
+    // Each section has its own conversation.
+    await userEvent.click(canvas.getByRole("button", { name: /Delivery/ }));
+    await expect(canvas.getByRole("heading", { name: "Delivery" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Add to brief" })).toBeNull();
+  },
+};
+
+/** The assistant is not configured or not reachable: the form is the way forward. */
+export const AssistantUnavailable: Story = {
+  render: () => <LaunchStudioExample assistant="unavailable" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/The assistant isn't available right now/)).toBeVisible();
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await expect(canvas.getAllByRole("link", { name: "Answer with the form instead" }).length).toBe(2);
+  },
+};
+
+/** Failed and uncertain replies are explained without losing the conversation. */
+export const ReplyProblems: Story = {
+  render: () => (
+    <LaunchStudioExample
+      initialTurns={[
+        { id: "a", author: "person", state: "completed", body: "We meet at the library." },
+        { id: "b", author: "assistant", state: "failed", body: null },
+        { id: "c", author: "person", state: "completed", body: "Did that work?" },
+        { id: "d", author: "assistant", state: "uncertain", body: null },
+      ]}
+      sendError="You've reached today's limit for assistant replies. You can keep going with the form."
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/I couldn't reply to that/)).toBeVisible();
+    await expect(canvas.getByText(/My reply may not have finished/)).toBeVisible();
+    await expect(canvas.getByText(/today's limit/)).toBeVisible();
+  },
+};
+
+export const Loading: Story = {
+  render: () => <LaunchStudioExample conversation={{ kind: "loading", message: "Loading the conversation" }} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Send message" })).toBeDisabled();
+  },
+};
+
+export const LoadFailed: Story = {
+  render: () => (
+    <LaunchStudioExample conversation={{ kind: "error", message: "The conversation could not be loaded." }} />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("The conversation could not be loaded.")).toBeVisible();
+  },
+};

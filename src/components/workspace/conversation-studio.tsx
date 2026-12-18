@@ -1,12 +1,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowUp } from "lucide-react";
 import { Button } from "../ui/button";
-import { Inline, Stack } from "../ui/layout";
-import { Textarea } from "../ui/textarea";
+import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { ProductIcon } from "../ui/product-icon";
 import { Tooltip } from "../ui/tooltip";
 import { AssistantMessage } from "./assistant-message";
+import { ConversationComposer } from "./conversation-composer";
 import { DashboardLayout } from "./dashboard-layout";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QuestionResponseField } from "./question-response-field";
@@ -185,38 +184,20 @@ export function ConversationStudio({
                 </Stack>
               </section>
             </div>
-            <form
-              className="shrink-0 border border-input bg-card"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!canSend) return;
+            <ConversationComposer
+              label={composerLabel}
+              draft={draft}
+              onDraftChange={onDraftChange}
+              canSend={canSend}
+              inputRef={composer}
+              onSubmit={() => {
                 onSubmit();
                 setShowAttachments(false);
                 setShowChoices(false);
-                composer.current?.focus();
               }}
-            >
-              {showAttachments && attachments && (
-                <div className="max-h-44 overflow-y-auto border-b border-border p-3">{attachments}</div>
-              )}
-              <Textarea
-                ref={composer}
-                aria-label={composerLabel}
-                placeholder="Tell me more, share a link, or ask a question..."
-                rows={3}
-                maxLength={12000}
-                value={draft}
-                className="min-h-20 resize-y border-0"
-                onChange={(event) => onDraftChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    if (canSend) event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-[var(--space-compact)] p-[var(--space-compact)]">
-                <Inline>
+              above={showAttachments && attachments ? attachments : undefined}
+              tools={
+                <>
                   {attachments && (
                     <Tooltip content="Add attachments" describe={false}>
                       <Button
@@ -252,14 +233,9 @@ export function ConversationStudio({
                       Choices ready to send
                     </Typography>
                   )}
-                </Inline>
-                <Tooltip content="Send message" describe={false}>
-                  <Button type="submit" size="icon" aria-label="Send message" disabled={!canSend}>
-                    <ArrowUp aria-hidden="true" />
-                  </Button>
-                </Tooltip>
-              </div>
-            </form>
+                </>
+              }
+            />
           </div>
         }
       />
