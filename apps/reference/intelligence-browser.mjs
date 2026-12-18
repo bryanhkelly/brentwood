@@ -184,9 +184,9 @@ export async function verifyIntelligence(page, origin, verifySurface) {
   await heading("Participation and reviewed outcomes").waitFor();
   await heading("Current participation").waitFor();
   const nationalNav = report.getByRole("navigation", { name: "Intelligence reports" });
-  await nationalNav.getByRole("button", { name: "Overview", exact: true }).waitFor();
+  await nationalNav.getByRole("link", { name: "Overview", exact: true }).waitFor();
   assert.equal(
-    await nationalNav.getByRole("button", { name: "Overview", exact: true }).getAttribute("aria-current"),
+    await nationalNav.getByRole("link", { name: "Overview", exact: true }).getAttribute("aria-current"),
     "page",
   );
   await page.getByRole("combobox", { name: "Reporting period" }).selectOption("3");

@@ -16,6 +16,14 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  CalendarPage: {
+    use: "The one calendar: every event scheduled, planned or available to the person from the sources they may read, with month, week, day and agenda views, a mini month, search, Create event (appointments, organization events, school closures, years and terms), entry detail with capability-gated actions, export and a subscription address.",
+    avoid: "Separate personal, workspace, school or organization event calendars, or one event's full record.",
+    instead: [
+      ["EventProfilePage", "one organization or community event's record and lifecycle"],
+      ["PersonalCalendarEventPage", "one personal appointment"],
+    ],
+  },
   ConferencesPage: {
     use: "Parent-teacher conference series and bookings, with the commands that schedule, reschedule, prepare and complete conferences.",
     avoid: "General collaboration scheduling or study groups.",
@@ -112,6 +120,19 @@ export const COMPONENT_USAGE = {
     avoid: "Browsing or purchasing offerings, or institutional license pricing.",
     instead: [["CatalogPage", "browsing the catalog of offerings"]],
   },
+  OfferingCatalogPage: {
+    use: "Published programs and immutable offering versions, each paged by cursor, with offering publication for authorized publishers.",
+    avoid: "A site's curriculum adoption and local delivery, or one offering version's prices.",
+    instead: [
+      ["CatalogPage", "curriculum adoption and local deployment"],
+      ["OfferingPricesPage", "one offering version's price schedule"],
+    ],
+  },
+  CompletionPolicyPage: {
+    use: "Publishing completion policies and adopting one for a Class, without recording any learner's completion.",
+    avoid: "Reviewing one learner's completion evidence or issuing achievements.",
+    instead: [["CompletionPage", "a learner's completion review and achievement issuance"]],
+  },
   OrganizationAlertPage: {
     use: "Reading one urgent alert as a recipient or administrator.",
     avoid: "Listing or sending alerts.",
@@ -122,12 +143,12 @@ export const COMPONENT_USAGE = {
     avoid: "Routine class news or campaigns.",
     instead: [["ClassAnnouncementsPage", "routine announcements to one class"]],
   },
-  OrganizationEventsPage: {
-    use: "An operation's community, organization and recruitment events as an agenda, with a form to plan a single or repeating draft event.",
-    avoid: "Personal or class calendars, or editing one existing event.",
+  OrganizationBillingPage: {
+    use: "An organization's invoices, issued or payable, a page at a time, with totals, outstanding balances and links to each invoice.",
+    avoid: "One invoice's lines or settlement, or the person's own receipts.",
     instead: [
-      ["AgendaList", "a bare chronological list of schedule entries"],
-      ["WeekCalendar", "a week grid of scheduled activity"],
+      ["OrganizationInvoicePage", "one institutional invoice"],
+      ["MyPurchasesPage", "the person's own receipts"],
     ],
   },
   OrganizationOnlineSalesPage: {
@@ -142,27 +163,17 @@ export const COMPONENT_USAGE = {
   PersonalCalendarEventPage: {
     use: "One personal appointment: facts, add to calendar, invitee reply, organizer changes, cancelling this or following appointments, and participants.",
     avoid: "Community or organization events, and attendance records.",
-    instead: [["CalendarPage", "workspace calendar entries and their detail"]],
+    instead: [["CalendarPage", "every event on the person's calendar and its quick detail"]],
   },
   PersonalCalendarNewPage: {
-    use: "Add a personal appointment on My Calendar, optionally repeating and with invitees.",
+    use: "Add a personal appointment to the calendar, optionally repeating and with invitees.",
     avoid: "Creating organization or community events, or booking from offered appointment slots.",
-    instead: [["CalendarPage", "viewing scheduled workspace activity"]],
+    instead: [["CalendarPage", "creating organization events or school closures from Create event"]],
   },
-  PersonalCalendarPage: {
-    use: "A person's own calendar across organizations: month and week views, activity-type filter, agenda, .ics download and a private calendar subscription address.",
-    avoid: "The workspace or organization calendar, facilitation schedules, or editing appointments.",
-    instead: [["CalendarPage", "the workspace calendar with source filters and event detail"]],
-  },
-  PersonalEventHistoryPage: {
-    use: "The unframed, paged event-registration list embedded in My Events and the person's activity page.",
-    avoid: "Standalone routes; use PersonalEventsPage, which supplies the page frame and header.",
-    instead: [["PersonalEventsPage", "the full My Events page"]],
-  },
-  PersonalEventsPage: {
-    use: "My Events: a person's linked community event registrations across organizations, paged.",
-    avoid: "Organization event management or the calendar view of events.",
-    instead: [["CalendarPage", "events placed on a calendar"]],
+  PersonalEventHistory: {
+    use: "The unframed, paged list of a person's linked event registrations, inside the person's activity page.",
+    avoid: "A standalone events page; registered events belong on the calendar.",
+    instead: [["CalendarPage", "registered events placed on the calendar"]],
   },
   PersonalPeriodSummaryPage: {
     use: "The viewer's own calendar occurrences for one month, with optional previous-month comparison, inside a report page.",
@@ -181,11 +192,6 @@ export const COMPONENT_USAGE = {
     use: "Landing page after hosted checkout that reports the ledger's payment status, waiting, not-confirmed, cancelled and incomplete-link states, with the receipt.",
     avoid: "Treating a provider redirect as proof of payment, or browsing past purchases.",
     instead: [["MyPurchasesPage", "the person's purchase history"]],
-  },
-  SchoolCalendarPage: {
-    use: "An operation's academic years, terms, grading periods and days with no classes, with forms for managers and confirmed withdrawal of closures.",
-    avoid: "Class session scheduling, personal calendars, or guided school-year setup.",
-    instead: [["SchoolYearSetupPage", "a guided school-year configuration workflow"]],
   },
   DocumentPage: {
     use: "A public, read-only document: a privacy notice, terms of use or help text in headed sections, with an optional list of contents, related links and a way back.",
@@ -231,6 +237,14 @@ export const COMPONENT_USAGE = {
     use: "A class's announcements: teachers post and withdraw; learners and guardians read.",
     avoid: "Organization campaigns, direct messages and notification inboxes.",
     instead: [["CommunicationsPage", "organization-wide communications and campaigns"]],
+  },
+  StaffStudentCarePage: {
+    use: "A staff member's support and safety workspace for one class or session participant: safety reporting, permitted support, health and case commands, and the authorized records.",
+    avoid: "A learner's or family member's own support page, or operation-wide restricted record commands.",
+    instead: [
+      ["PersonalStudentCarePage", "the learner's or family member's own support and wellbeing page"],
+      ["StudentServicesPage", "operation-wide restricted student-service records"],
+    ],
   },
   // Account sessions
   AccountSessionList: {
@@ -762,7 +776,6 @@ export const FAMILY_GUIDANCE_ONLY = new Set([
   "BackgroundOperationList",
   "CalendarEventDetails",
   "CalendarEventPreview",
-  "CalendarPage",
   "CalendarSourceFilter",
   "CampaignDetailPage",
   "CampaignsPage",

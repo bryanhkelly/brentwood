@@ -177,6 +177,18 @@ export const routes = {
     label: "Completion review",
     icon: "program",
   },
+  completionPolicies: {
+    path: "/completion/policies",
+    catalogId: "administration.completion-policies",
+    label: "Completion policies",
+    icon: "program",
+  },
+  offeringCatalog: {
+    path: "/catalog/offerings",
+    catalogId: "administration.offering-catalog",
+    label: "Programs and offerings",
+    icon: "program",
+  },
   activity: {
     path: "/account/activity",
     catalogId: "shared.activity",
@@ -382,6 +394,54 @@ export const routes = {
     label: "Funding records",
     icon: "reporting",
   },
+  organizationFundingLedger: {
+    path: "/organizations/community/funding/ledger",
+    catalogId: "commerce.funding",
+    label: "Funding ledger",
+    icon: "reporting",
+  },
+  organizationBilling: {
+    path: "/organizations/community/billing",
+    catalogId: "commerce.billing",
+    label: "Organization billing",
+    icon: "evidence",
+  },
+  institutionalPurchasing: {
+    path: "/organizations/community/purchasing",
+    catalogId: "commerce.purchasing",
+    label: "Purchasing and licensing",
+    icon: "program",
+  },
+  serviceRequest: {
+    path: "/organizations/community/professional-services/request",
+    catalogId: "commerce.services",
+    label: "Request professional service",
+    icon: "people",
+  },
+  campaignRecords: {
+    path: "/organizations/community/campaigns/records",
+    catalogId: "administration.campaigns",
+    label: "Campaign records",
+    icon: "people",
+  },
+  campaignRecord: {
+    path: "/organizations/community/campaigns/records/cmp-101",
+    catalogId: "administration.campaigns",
+    label: "Campaign record",
+    icon: "people",
+  },
+  surveyCommands: {
+    path: "/organizations/community/surveys",
+    catalogId: "administration.surveys",
+    label: "Survey commands",
+    icon: "people",
+  },
+  surveyInvitation: {
+    path: "/surveys/invitations/svi-101",
+    catalogId: "shared.survey-response",
+    label: "Survey invitation",
+    icon: "notifications",
+  },
   staffAttendance: {
     path: "/teaching/attendance",
     catalogId: "instruction.attendance",
@@ -515,7 +575,7 @@ export const routes = {
   assistant: { path: "/assistant", catalogId: "shared.assistant", label: "Ask", icon: "ai" },
   curriculum: {
     path: "/curriculum",
-    catalogId: "administration.curriculum",
+    catalogId: "administration.curriculum-library",
     label: "Curriculum studio",
     icon: "class",
   },
@@ -563,31 +623,16 @@ export const routes = {
     icon: "calendar",
   },
   groups: { path: "/study-groups", catalogId: "shared.study-groups", label: "Study groups", icon: "people" },
-  events: { path: "/events", catalogId: "administration.organization-events", label: "Events", icon: "calendar" },
-  eventDirectory: {
-    path: "/events/directory",
-    catalogId: "administration.interest-events",
-    label: "Event directory",
-    icon: "calendar",
-  },
-  personalCalendar: { path: "/me/calendar", catalogId: "personal.calendar", label: "My calendar", icon: "calendar" },
   personalAppointment: {
-    path: "/me/calendar/events/:eventId",
+    path: "/calendar/appointments/:eventId",
     catalogId: "personal.calendar-appointment",
     label: "Appointment",
     icon: "calendar",
   },
   newPersonalAppointment: {
-    path: "/me/calendar/events/new",
+    path: "/calendar/new",
     catalogId: "personal.calendar-new-appointment",
     label: "New appointment",
-    icon: "calendar",
-  },
-  personalEvents: { path: "/me/events", catalogId: "personal.events", label: "My events", icon: "calendar" },
-  schoolCalendar: {
-    path: "/school-calendar",
-    catalogId: "administration.school-calendar",
-    label: "School calendar",
     icon: "calendar",
   },
   classAnnouncements: {
@@ -595,12 +640,6 @@ export const routes = {
     catalogId: "communications.class-announcements",
     label: "Class announcements",
     icon: "notifications",
-  },
-  communityEvents: {
-    path: "/community/events",
-    catalogId: "administration.interest-events",
-    label: "Community events",
-    icon: "calendar",
   },
   registrar: { path: "/registrar", catalogId: "administration.registrar", label: "Registrar", icon: "home" },
   siteHome: {
@@ -633,7 +672,7 @@ export const routes = {
     label: "Site profile",
     icon: "site",
   },
-  programs: { path: "/programs", catalogId: "administration.programs", label: "Programs", icon: "program" },
+  programs: { path: "/programs", catalogId: "administration.program-portfolio", label: "Programs", icon: "program" },
   program: {
     path: "/programs/digital",
     catalogId: "administration.program-profile",
@@ -683,7 +722,7 @@ export const routes = {
   },
   calendar: { path: "/calendar", catalogId: "shared.calendar", label: "Calendar", icon: "calendar" },
   event: {
-    path: "/calendar/session/m3",
+    path: "/calendar/events/m3",
     catalogId: "administration.interest-events",
     label: "Session event",
     icon: "calendar",
@@ -888,15 +927,16 @@ export function publicEventPath(id: string) {
   return "/community/events/" + encodeURIComponent(id);
 }
 
-export function communityEventPath(id: string, scope?: CalendarScope) {
-  return "/events/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
-}
-
 export function calendarRecordPath(id: string, scope?: CalendarScope) {
   return "/calendar/events/" + encodeURIComponent(id) + (scope ? "?scope=" + scope : "");
 }
 
-/** A personal appointment on My Calendar. */
+/** A personal appointment's record under the calendar. */
+/** A new personal appointment, optionally starting at a chosen `YYYY-MM-DDTHH:MM`. */
+export function newAppointmentPath(start?: string) {
+  return routes.newPersonalAppointment.path + (start ? "?start=" + start : "");
+}
+
 export function personalAppointmentPath(id: string) {
   return routes.personalAppointment.path.replace(":eventId", encodeURIComponent(id));
 }
@@ -997,10 +1037,6 @@ export function resolveRoute(path: string) {
       return { kind: "reportCards", family: true, learnerRecordId: selectedRecord } as const;
   }
   const recordScope = calendarScopes.find((item) => item === new URLSearchParams(recordQuery).get("scope"));
-  const communityEvent = /^\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
-  if (communityEvent)
-    return { kind: "communityEvent", id: communityEvent[1]!, ...(recordScope ? { scope: recordScope } : {}) } as const;
-  if (path === routes.communityEvents.path) return { kind: "communityEvents" } as const;
   const publicEvent = /^\/community\/events\/(site-1|event-[a-z0-9-]{1,80})$/.exec(recordPath!);
   if (publicEvent)
     return {
@@ -1010,7 +1046,7 @@ export function resolveRoute(path: string) {
         ? { previewLearner: true as const }
         : {}),
     } as const;
-  const calendarRecord = /^\/calendar\/(?:events|session)\/([^/?]+)$/.exec(recordPath!);
+  const calendarRecord = /^\/calendar\/events\/([^/?]+)$/.exec(recordPath!);
   if (calendarRecord) {
     try {
       const eventId = decodeURIComponent(calendarRecord[1]!);
@@ -1255,21 +1291,17 @@ export function resolveRoute(path: string) {
   if (path === routes.grades.path) return { kind: "grades" } as const;
   if (path === routes.attendance.path) return { kind: "attendance" } as const;
   if (path === "/family/transcripts") return { kind: "records", family: true } as const;
-  // Report cards and the credential wallet render learner.awards; `?view=issued` and `?view=wallet` keep the
-  // issued-document and achievement-wallet views reachable from them.
+  // Report cards and the credential wallet render learner.awards, which link each issued document, revision and
+  // credential record directly.
   if (path === "/family/report-cards") return { kind: "reportCards", family: true, awards: true } as const;
-  if (path === "/family/report-cards?view=issued") return { kind: "reportCards", family: true } as const;
   if (path === routes.records.path) return { kind: "records" } as const;
   if (path === routes.reportCards.path) return { kind: "reportCards", awards: true } as const;
-  if (path === routes.reportCards.path + "?view=issued") return { kind: "reportCards" } as const;
   if (path === routes.familyCredentials.path) return { kind: "credentials", family: true, awards: true } as const;
   if (path === routes.credentials.path) return { kind: "credentials", awards: true } as const;
-  if (recordPath === routes.credentials.path) return { kind: "credentials" } as const;
   if (path === routes.familyRecords.path) return { kind: "familyRecords" } as const;
   if (path === routes.messages.path) return { kind: "messages" } as const;
   if (path === routes.notifications.path) return { kind: "notifications" } as const;
   if (path === routes.calendar.path) return { kind: "calendar" } as const;
-  if (path === routes.event.path) return { kind: "event" } as const;
   if (path === "/launch/family" || path === onboardingPaths.family)
     return { kind: "launchOnboarding", audience: "family" } as const;
   if (path === "/launch/student" || path === onboardingPaths.student)
@@ -1298,8 +1330,7 @@ export function resolveRoute(path: string) {
   if (path === routes.analysis.path) return { kind: "analysis" } as const;
   if (path === routes.reportCenter.path) return { kind: "reportCenter" } as const;
   if (path === routes.executiveDashboard.path) return { kind: "executiveDashboard" } as const;
-  // Becomuna's report center breadcrumb links to "#home".
-  if (path === routes.workspaceHome.path || path === "home") return { kind: "workspaceHome" } as const;
+  if (path === routes.workspaceHome.path) return { kind: "workspaceHome" } as const;
   if (path.split("?")[0] === routes.instructorReview.path) {
     const classId = new URLSearchParams(path.split("?")[1]).get("class");
     return {
@@ -1333,14 +1364,15 @@ export function resolveRoute(path: string) {
   if (path === routes.conferences.path) return { kind: "conferences" } as const;
   if (path === routes.conferenceBookings.path) return { kind: "conferenceBookings" } as const;
   if (path === routes.groups.path) return { kind: "groups" } as const;
-  if (path === routes.events.path) return { kind: "events" } as const;
-  if (path === routes.eventDirectory.path) return { kind: "eventDirectory" } as const;
-  if (path === routes.personalCalendar.path) return { kind: "personalCalendar" } as const;
-  if (path === routes.newPersonalAppointment.path) return { kind: "newPersonalAppointment" } as const;
-  const personalAppointment = /^\/me\/calendar\/events\/([a-z0-9-]{1,120})$/.exec(path);
+  if (path === routes.newPersonalAppointment.path || path.startsWith(routes.newPersonalAppointment.path + "?")) {
+    const start = new URLSearchParams(path.split("?")[1]).get("start");
+    return {
+      kind: "newPersonalAppointment",
+      ...(start && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start) ? { start } : {}),
+    } as const;
+  }
+  const personalAppointment = /^\/calendar\/appointments\/([a-z0-9-]{1,120})$/.exec(path);
   if (personalAppointment) return { kind: "personalAppointment", eventId: personalAppointment[1]! } as const;
-  if (path === routes.personalEvents.path) return { kind: "personalEvents" } as const;
-  if (path === routes.schoolCalendar.path) return { kind: "schoolCalendar" } as const;
   const classAnnouncements = /^\/classes\/([a-z0-9-]{1,80})\/announcements$/.exec(path);
   if (classAnnouncements) return { kind: "classAnnouncements", classId: classAnnouncements[1]! } as const;
   if (path === routes.websiteBrand.path) return { kind: "websiteBrand" } as const;
@@ -1374,6 +1406,16 @@ export function resolveRoute(path: string) {
           : null,
     } as const;
   if (path === routes.organizationFunding.path) return { kind: "organizationFunding" } as const;
+  if (path === routes.organizationFundingLedger.path) return { kind: "organizationFundingLedger" } as const;
+  if (path === routes.organizationBilling.path) return { kind: "organizationBilling" } as const;
+  if (path === routes.institutionalPurchasing.path) return { kind: "institutionalPurchasing" } as const;
+  if (path === routes.serviceRequest.path) return { kind: "serviceRequest" } as const;
+  if (path === routes.campaignRecords.path) return { kind: "campaignRecords" } as const;
+  const campaignRecord = /^\/organizations\/community\/campaigns\/records\/(cmp-\d{3})$/.exec(path);
+  if (campaignRecord) return { kind: "campaignRecord", campaignId: campaignRecord[1]! } as const;
+  if (path === routes.surveyCommands.path) return { kind: "surveyCommands" } as const;
+  const surveyInvitation = /^\/surveys\/invitations\/([^/]+)$/.exec(path);
+  if (surveyInvitation) return { kind: "surveyInvitation", invitationId: surveyInvitation[1]! } as const;
   if (path === routes.session.path) return { kind: "session" } as const;
   if (path === routes.display.path) return { kind: "display" } as const;
   const siteSettings = /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(center|east-bay|site-[1-9]\d*)\/settings$/.exec(
@@ -1420,6 +1462,8 @@ export function resolveRoute(path: string) {
   }
   if (path === routes.catalog.path) return { kind: "catalog", setup: false } as const;
   if (path === routes.completion.path) return { kind: "completion" } as const;
+  if (path === routes.completionPolicies.path) return { kind: "completionPolicies" } as const;
+  if (path === routes.offeringCatalog.path) return { kind: "offeringCatalog" } as const;
   if (path === "/completion/demo-leadership") return { kind: "completion", leadership: true } as const;
   const offeringCompletion = /^\/completion\/(demo-ministry|network-local)$/.exec(recordPath!);
   if (offeringCompletion) {

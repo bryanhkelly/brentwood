@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { Typography, WebsiteBrandPage, type PageCommandState, type QueryViewState } from "../index";
 import { WebsiteBrandExample } from "./fixtures/website-brand-example";
+import { useExampleOperationForm } from "./fixtures/operation-form-example";
 import { initialWebsite } from "./fixtures/site-launch-state";
 
 const meta = {
@@ -50,4 +52,138 @@ export const WebsiteAndBrand: Story = {
 
 export const WireframeStudio: Story = {
   render: () => <WebsiteExample />,
+};
+
+function WebsiteWorkspaceExample({ launchHref = "#launch" }: { launchHref?: string }) {
+  const [websiteOpen, setWebsiteOpen] = useState(false);
+  const [granted, setGranted] = useState(false);
+  const [preview, setPreview] = useState<QueryViewState>({ kind: "ready" });
+  const [revocation, setRevocation] = useState<PageCommandState>({ kind: "idle" });
+  const brandForm = useExampleOperationForm(
+    { name: "", primary: "", secondary: "", heading: "system-ui", body: "system-ui", parent: "" },
+    { required: ["name", "primary", "secondary", "heading", "body"], accepted: "Brand version published." },
+  );
+  const createWebsiteForm = useExampleOperationForm(
+    { name: "" },
+    { required: ["name"], accepted: "Website created.", onSubmit: () => void setWebsiteOpen(true) },
+  );
+  const openWebsiteForm = useExampleOperationForm({ websiteId: "" }, { required: ["websiteId"] });
+  const revisionForm = useExampleOperationForm(
+    {
+      templateVersionId: "",
+      brandVersionId: "",
+      identity: "",
+      about: "",
+      programs: "",
+      audiences: "",
+      featuredProfileSelections: [] as unknown,
+      contact: "",
+      actions: "",
+    },
+    { required: ["templateVersionId", "brandVersionId", "identity", "about", "contact"], accepted: "Draft created." },
+  );
+  const previewForm = useExampleOperationForm(
+    { revisionId: "revision-2", expiresAt: "" },
+    {
+      required: ["revisionId", "expiresAt"],
+      accepted: "Preview grant created.",
+      onSubmit: () => {
+        setGranted(true);
+        setRevocation({ kind: "idle" });
+      },
+    },
+  );
+  const approveForm = useExampleOperationForm(
+    { revisionId: "revision-2", evidenceId: "", confirmed: false },
+    { required: ["revisionId", "confirmed"], accepted: "Revision approved." },
+  );
+  const publishForm = useExampleOperationForm(
+    { revisionId: "revision-2", confirmed: false },
+    { required: ["revisionId", "confirmed"], accepted: "Website published." },
+  );
+  const domainForm = useExampleOperationForm({ hostname: "" }, { required: ["hostname"] });
+  const goLinkForm = useExampleOperationForm(
+    { code: "", destination: "", expiresAt: "" },
+    { required: ["code", "destination"] },
+  );
+  const revokeGoLinkForm = useExampleOperationForm(
+    { linkId: "", confirmed: false },
+    { required: ["linkId", "confirmed"] },
+  );
+  const withdrawForm = useExampleOperationForm({ confirmed: false }, { required: ["confirmed"] });
+  return (
+    <WebsiteBrandPage
+      workspace={{
+        links: { siteLaunchHref: "#site-launch", launchHref, templatesHref: "#website-templates" },
+        brandForm,
+        createWebsiteForm,
+        openWebsiteForm,
+        website: websiteOpen
+          ? {
+              reference: "website-center",
+              revisionForm: {
+                ...revisionForm,
+                templates: [{ value: "template-community", label: "Community center" }],
+              },
+              preview: {
+                form: previewForm,
+                granted,
+                onRefresh: () => setPreview({ kind: "ready" }),
+                onRevoke: () => {
+                  setGranted(false);
+                  setPreview({ kind: "ready" });
+                  setRevocation({ kind: "accepted", detail: "Preview grant revoked." });
+                },
+                revocation,
+                state: preview,
+                content: granted ? <Typography>Community Learning Center · Revision 2 preview</Typography> : undefined,
+              },
+              approveForm,
+              publishForm,
+              domainForm,
+              goLinkForm,
+              revokeGoLinkForm,
+              publications: { kind: "ready" },
+              publicationItems: [
+                { id: "publication-1", revision: "1", state: "Published", published: "Dec 1, 2026, 9:00 AM" },
+              ],
+              withdrawForm,
+            }
+          : undefined,
+        templates: { kind: "ready" },
+        templateCount: 1,
+      }}
+    />
+  );
+}
+
+/** Website and brand authoring over persisted revisions, with every command form and the private preview. */
+export const RevisionWorkspace: Story = {
+  render: () => <WebsiteWorkspaceExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Website & Brand" })).toBeVisible();
+    await expect(canvas.getByText("1 published template versions available.")).toBeVisible();
+    await userEvent.type(canvas.getByLabelText(/^Website name/), "Community Learning Center");
+    await userEvent.click(canvas.getByRole("button", { name: "Create website" }));
+    await expect(canvas.getByText("Website reference: website-center")).toBeVisible();
+    await userEvent.type(canvas.getByLabelText(/^Preview expiration/), "2027-01-04T09:00");
+    await userEvent.click(canvas.getByRole("button", { name: "Create preview grant" }));
+    await expect(canvas.getByText("Community Learning Center · Revision 2 preview")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Revoke preview" }));
+    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Revoke this preview grant?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Revoke preview" }));
+    await expect(canvas.getByText("Preview grant revoked.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Refresh private preview" })).toBeNull();
+  },
+};
+
+/** Opened without a launch: drafts cannot compile from the persisted brief. */
+export const RevisionWorkspaceWithoutLaunch: Story = {
+  render: () => <WebsiteWorkspaceExample launchHref="" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Open Website & Brand from Launch Studio/)).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Launch brief workspace" })).toBeNull();
+  },
 };

@@ -1,22 +1,16 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useId, type ReactNode } from "react";
 import { ActivityLabel, type ActivityType } from "../ui/activity";
-import { Tooltip } from "../ui/tooltip";
-import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Link } from "../ui/link";
 import { Inline, Stack } from "../ui/layout";
-import { Typography } from "../ui/typography";
-import { MonthCalendar, WeekCalendar } from "./calendar-views";
-import { ContentTabs } from "./content-tabs";
 import { DirectoryTable, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
-import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
+import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import { RecordFacts, type RecordFact } from "./record-layout";
-import { AgendaList, WeeklyAgenda, type ScheduleEntry } from "./schedule-week";
+import { AgendaList, type ScheduleEntry } from "./schedule-week";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { queryProps, type WindowState } from "./window-state";
 import { recordTarget } from "./record-command";
@@ -237,153 +231,5 @@ export function UpcomingEvents({
         empty={<EmptyState title="No upcoming events" />}
       />
     </Panel>
-  );
-}
-
-type CalendarView = "month" | "week" | "day" | "agenda";
-type MonthProps = ComponentProps<typeof MonthCalendar>;
-export type CalendarPageProps = Omit<MonthProps, "label" | "entries"> &
-  PageFrameOptions & {
-    state: WindowState<MonthProps["entries"][number]>;
-    context: string;
-    period: string;
-    timezone: string;
-    weekDays: ComponentProps<typeof WeekCalendar>["days"];
-    view: CalendarView;
-    onViewChange: (view: CalendarView) => void;
-    onPrevious?: () => void;
-    onNext?: () => void;
-    onToday?: () => void;
-    onRetry?: () => void;
-    filters?: ReactNode;
-    sidebar?: ReactNode;
-    timeGrid?: boolean;
-    onSlotSelect?: (date: string, startMinute: number) => void;
-    actions?: ReactNode;
-    detail?: ReactNode;
-  };
-/** Range, time zone, source filters, and event navigation are owner-controlled. */
-export function CalendarPage(props: CalendarPageProps) {
-  const id = useId();
-  const ready = props.state.kind === "ready";
-  const shared = {
-    entries: props.state.kind === "ready" ? props.state.rows : [],
-    selectedDate: props.selectedDate,
-    onDateChange: props.onDateChange,
-    onEntryOpen: props.onEntryOpen,
-    preview: props.preview,
-  };
-  return (
-    <PageFrame width="dashboard" id={props.frameId ?? "main-content"} aria-labelledby={id}>
-      <PageHeader title="Calendar" titleId={id} actions={ready ? props.actions : undefined} />
-      <Stack gap="standard" className="mt-[var(--space-standard)]">
-        <QueryState {...queryProps(props.state, "Loading calendar…", false, props.onRetry)}>
-          {props.state.kind === "ready" && (
-            <>
-              <ContentTabs
-                label="Calendar view"
-                selected={props.view}
-                onChange={(value) => {
-                  if (value === "month" || value === "week" || value === "day" || value === "agenda")
-                    props.onViewChange(value);
-                }}
-                leading={
-                  <Inline align="center" gap="compact">
-                    {props.onToday && (
-                      <Button variant="outline" onClick={props.onToday}>
-                        Today
-                      </Button>
-                    )}
-                    <Tooltip content="Previous period" describe={false}>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Previous"
-                        disabled={!props.onPrevious}
-                        onClick={props.onPrevious}
-                      >
-                        <ChevronLeft aria-hidden="true" className="rtl:-scale-x-100" />
-                      </Button>
-                    </Tooltip>
-                    <Tooltip content="Next period" describe={false}>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Next"
-                        disabled={!props.onNext}
-                        onClick={props.onNext}
-                      >
-                        <ChevronRight aria-hidden="true" className="rtl:-scale-x-100" />
-                      </Button>
-                    </Tooltip>
-                    <Typography as="h2" variant="subheading">
-                      {props.period}
-                    </Typography>
-                  </Inline>
-                }
-                trailing={props.filters}
-                sidebar={props.sidebar && <aside aria-label="Calendar sources">{props.sidebar}</aside>}
-                tabs={[
-                  {
-                    id: "month",
-                    label: "Month",
-                    content: (
-                      <MonthCalendar
-                        {...shared}
-                        label="Month calendar"
-                        hideHeading
-                        weekdays={props.weekdays}
-                        cells={props.cells}
-                        onDayOverflow={(date) => {
-                          props.onDateChange(date);
-                          props.onViewChange("day");
-                        }}
-                      />
-                    ),
-                  },
-                  {
-                    id: "week",
-                    label: "Week",
-                    content: (
-                      <WeekCalendar
-                        {...shared}
-                        label="Week calendar"
-                        days={props.weekDays}
-                        presentation={props.timeGrid ? "time-grid" : "overview"}
-                        onSlotSelect={props.onSlotSelect}
-                      />
-                    ),
-                  },
-                  {
-                    id: "day",
-                    label: "Day",
-                    content: (
-                      <WeekCalendar
-                        {...shared}
-                        label="Day calendar"
-                        days={props.weekDays.filter((day) => day.date === props.selectedDate)}
-                        presentation={props.timeGrid ? "time-grid" : "overview"}
-                        onSlotSelect={props.onSlotSelect}
-                      />
-                    ),
-                  },
-                  {
-                    id: "agenda",
-                    label: "Agenda",
-                    content: (
-                      <WeeklyAgenda {...shared} label="Weekly agenda" days={props.weekDays} range={props.timeGrid} />
-                    ),
-                  },
-                ]}
-              />
-              <Typography variant="caption" tone="muted">
-                {[props.timezone, props.context].filter(Boolean).join(" · ")}
-              </Typography>
-              {props.detail}
-            </>
-          )}
-        </QueryState>
-      </Stack>
-    </PageFrame>
   );
 }

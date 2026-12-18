@@ -4,17 +4,16 @@ import {
   Field,
   Grid,
   Inline,
+  IntelligencePage,
   Link,
   MetricCard,
-  Notice,
   ReportMatrix,
-  ReportWorkspace,
   Select,
   Stack,
   Typography,
+  type MetricCardProps,
+  type ReportChartSpec,
   type ReportMeasureContext,
-  type ReportWorkspaceMeasure,
-  type ReportWorkspaceVisual,
 } from "@becomuna/brentwood";
 import { historicalReport, historyPrograms } from "./intelligence-history";
 import { routes } from "./routes";
@@ -48,12 +47,12 @@ const metrics = [
 ] as const;
 
 export function ExecutiveIntelligenceOverview({
-  navigate,
   currentRegistrations,
   currentReviewed,
   currentOfferings,
 }: {
-  navigate: (path: string) => void;
+  /** Unused: section navigation is by link. Kept for the existing host. */
+  navigate?: (path: string) => void;
   currentRegistrations: number;
   currentReviewed: number | null;
   currentOfferings: number;
@@ -84,11 +83,17 @@ export function ExecutiveIntelligenceOverview({
     missingValues: "Withheld or unavailable is not zero",
     comparison: priorRange,
   });
-  const measures: ReportWorkspaceMeasure[] = metrics.map((metric) => ({
-    id: metric.id,
+  const count = (value: number | null) => (value === null ? "Unavailable" : value.toLocaleString("en-US"));
+  const metricValue = (metric: (typeof metrics)[number]) => {
+    const value = archive.current[metric.id];
+    return metric.unit === "percent" ? (value === null ? "Unavailable" : value.toFixed(1) + "%") : count(value);
+  };
+  const measures: MetricCardProps[] = metrics.map((metric, index) => ({
+    surface: "plain",
+    emphasis: index === 0 ? "hero" : undefined,
     label: metric.label,
-    value: archive.current[metric.id],
-    context: context(metric),
+    value: metricValue(metric),
+    measureContext: context(metric),
     comparison: {
       current: archive.current[metric.id],
       prior: archive.prior?.[metric.id] ?? null,
@@ -112,54 +117,50 @@ export function ExecutiveIntelligenceOverview({
   const month = archive.monthly.find((row) => row.id === selectedMonth);
   const group = archive.programs.find((row) => row.id === selectedProgram);
   const detail = month ?? group?.current;
-  const visuals: ReportWorkspaceVisual[] = [
-    {
-      id: "participation",
-      span: "full",
-      context: context(metrics[0]),
-      spec: {
-        kind: "trend",
-        title: "Participation and reviewed outcomes",
-        description: "Monthly registrations and reviewed completions in the selected closed cohorts.",
-        valueLabel: "Registrations",
-        points: archive.monthly.map((row) => ({ id: row.id, label: row.label, value: row.registrations })),
-        comparisonSeries: [
-          {
-            id: "reviewed",
-            label: "Reviewed completions",
-            points: archive.monthly.map((row) => ({ id: row.id, label: row.label, value: row.reviewed })),
-          },
-        ],
+  const trend: ReportChartSpec = {
+    kind: "trend",
+    title: "Participation and reviewed outcomes",
+    description: "Monthly registrations and reviewed completions in the selected closed cohorts.",
+    valueLabel: "Registrations",
+    points: archive.monthly.map((row) => ({ id: row.id, label: row.label, value: row.registrations })),
+    comparisonSeries: [
+      {
+        id: "reviewed",
+        label: "Reviewed completions",
+        points: archive.monthly.map((row) => ({ id: row.id, label: row.label, value: row.reviewed })),
       },
-      interaction: { selectedId: selectedMonth, onSelectionChange: focusMonth, onInvestigate: focusMonth },
-    },
-    {
-      id: "completion",
-      context: context(metrics[3]),
-      spec: {
-        kind: "trend",
-        title: "Completion rate over time",
-        description: "Reviewed completions divided by registrations in each closed month.",
-        valueLabel: "Completion rate",
-        format: "percent",
-        axisDomain: [0, 100],
-        points: archive.monthly.map((row) => ({ id: row.id, label: row.label, value: row.rate })),
-      },
-      interaction: { selectedId: selectedMonth, onSelectionChange: focusMonth, onInvestigate: focusMonth },
-    },
-    {
-      id: "program-reach",
-      context: context(metrics[0]),
-      spec: {
-        kind: "comparison",
-        title: "Registrations by program",
-        description: "Registration records within the selected reporting period.",
-        valueLabel: "Registrations",
-        points: archive.programs.map((row) => ({ id: row.id, label: row.label, value: row.current.registrations })),
-      },
-      interaction: { selectedId: selectedProgram, onSelectionChange: focusProgram, onInvestigate: focusProgram },
-    },
-  ];
+    ],
+  };
+  const completionTrend: ReportChartSpec = {
+    kind: "trend",
+    title: "Completion rate over time",
+    description: "Reviewed completions divided by registrations in each closed month.",
+    valueLabel: "Completion rate",
+    format: "percent",
+    axisDomain: [0, 100],
+    points: archive.monthly.map((row) => ({ id: row.id, label: row.label, value: row.rate })),
+  };
+  const programReach: ReportChartSpec = {
+    kind: "comparison",
+    title: "Registrations by program",
+    description: "Registration records within the selected reporting period.",
+    valueLabel: "Registrations",
+    points: archive.programs.map((row) => ({ id: row.id, label: row.label, value: row.current.registrations })),
+  };
+  const outcomes: ReportChartSpec = {
+    kind: "distribution",
+    title: "Registration outcomes",
+    description: "Every registration in the selected period, by its furthest recorded stage.",
+    valueLabel: "Registrations",
+    population: "Closed cohort registrations in the selected period",
+    total: archive.current.registrations,
+    points: [
+      { id: "reviewed", label: "Reviewed completion", value: archive.current.reviewed },
+      { id: "active", label: "Activity, not reviewed", value: archive.current.started - archive.current.reviewed },
+      { id: "none", label: "No recorded activity", value: archive.current.registrations - archive.current.started },
+    ],
+  };
+  const monthFocus = { selectedId: selectedMonth, onSelectionChange: focusMonth, onInvestigate: focusMonth };
   const totals = (row: typeof archive.current) => ({
     registrations: row.registrations,
     participants: row.participants,
@@ -172,22 +173,71 @@ export function ExecutiveIntelligenceOverview({
   };
   const delta = archive.prior ? archive.current.registrations - archive.prior.registrations : null;
   return (
-    <ReportWorkspace
+    <IntelligencePage
+      width="dashboard"
+      frameId="national-executive-overview"
       title="National executive overview"
-      scope={scope}
-      period={range}
-      asOf="2026-11-30"
+      subtitle={scope + " · " + range}
+      period={String(months)}
+      periods={[
+        { id: "3", label: "Last 3 closed months" },
+        { id: "6", label: "Last 6 closed months" },
+        { id: "12", label: "Last 12 closed months" },
+      ]}
+      onPeriodChange={(id) => {
+        setMonths(id === "3" ? 3 : id === "12" ? 12 : 6);
+        resetFocus();
+      }}
       sections={[
-        { id: "intelligence", label: "Overview", onOpen: () => navigate(routes.intelligence.path) },
-        { id: "analysis", label: "Participation", onOpen: () => navigate(routes.analysis.path) },
-        { id: "reports", label: "Operations", onOpen: () => navigate(routes.reports.path) },
-        { id: "impact", label: "Outcomes", onOpen: () => navigate(routes.impact.path) },
-        { id: "geography", label: "Geography", onOpen: () => navigate(routes.geography.path) },
-        { id: "funding", label: "Funding", onOpen: () => navigate(routes.funding.path) },
+        { id: "intelligence", label: "Overview", href: "#" + routes.intelligence.path },
+        { id: "analysis", label: "Participation", href: "#" + routes.analysis.path },
+        { id: "reports", label: "Operations", href: "#" + routes.reports.path },
+        { id: "impact", label: "Outcomes", href: "#" + routes.impact.path },
+        { id: "geography", label: "Geography", href: "#" + routes.geography.path },
+        { id: "funding", label: "Funding", href: "#" + routes.funding.path },
       ]}
       activeSection="intelligence"
-      measures={measures}
-      visuals={visuals}
+      filters={
+        <Field label="Program">
+          <Select
+            value={program}
+            onChange={(event) => {
+              setProgram(event.target.value);
+              resetFocus();
+            }}
+          >
+            <option value="">All archived programs</option>
+            {historyPrograms.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      }
+      filterSummary={
+        month
+          ? "Focused month: " + month.label + " · period totals unchanged"
+          : group
+            ? "Focused program: " + group.label + " · period totals unchanged"
+            : undefined
+      }
+      onResetFilters={() => {
+        setMonths(6);
+        setProgram("");
+        resetFocus();
+      }}
+      metrics={measures}
+      trend={trend}
+      completionTrend={completionTrend}
+      regions={programReach}
+      outcomes={outcomes}
+      measureContext={context(metrics[0])}
+      interactions={{
+        trend: monthFocus,
+        completionTrend: monthFocus,
+        regions: { selectedId: selectedProgram, onSelectionChange: focusProgram, onInvestigate: focusProgram },
+      }}
       highlights={[
         {
           id: "reach",
@@ -217,55 +267,9 @@ export function ExecutiveIntelligenceOverview({
             " registrations have recorded activity.",
         },
       ]}
-      filters={
-        <Stack gap="standard">
-          <Field label="Reporting period">
-            <Select
-              value={String(months)}
-              onChange={(event) => {
-                setMonths(event.target.value === "3" ? 3 : event.target.value === "12" ? 12 : 6);
-                resetFocus();
-              }}
-            >
-              <option value="3">Last 3 closed months</option>
-              <option value="6">Last 6 closed months</option>
-              <option value="12">Last 12 closed months</option>
-            </Select>
-          </Field>
-          <Field label="Program">
-            <Select
-              value={program}
-              onChange={(event) => {
-                setProgram(event.target.value);
-                resetFocus();
-              }}
-            >
-              <option value="">All archived programs</option>
-              {historyPrograms.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </Stack>
-      }
-      filterSummary={
-        month
-          ? "Focused month: " + month.label + " · period totals unchanged"
-          : group
-            ? "Focused program: " + group.label + " · period totals unchanged"
-            : undefined
-      }
-      onReset={() => {
-        setMonths(6);
-        setProgram("");
-        resetFocus();
-      }}
       detail={
         detail
           ? {
-              id: month?.id ?? group!.id,
               title: month?.label ?? group!.label,
               content: (
                 <Stack gap="compact">
@@ -304,6 +308,7 @@ export function ExecutiveIntelligenceOverview({
           onSelectionChange={focusProgram}
         />
       }
+      boundary="Archived national cohorts are distinct from the current operational snapshot; prior comparisons require an equally long closed period. Archive as of 2026-11-30."
       footer={
         <DashboardPanel
           title="Current participation"
@@ -323,13 +328,6 @@ export function ExecutiveIntelligenceOverview({
             <Link href={"#" + routes.reportCenter.path}>Report center</Link>
           </Inline>
         </DashboardPanel>
-      }
-      dataLabel="Historical archive"
-      notice={
-        <Notice>
-          Archived national cohorts are distinct from the current operational snapshot is separate; prior comparisons
-          require an equally long closed period.
-        </Notice>
       }
     />
   );

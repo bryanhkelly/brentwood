@@ -18,7 +18,7 @@ import { workspacePersona, type Workspace } from "./persona.ts";
 import { lessonResources } from "./resource-state.ts";
 import {
   classPath,
-  communityEventPath,
+  calendarRecordPath,
   learnerRecordPath,
   messageThreadPath,
   personRecordPath,
@@ -93,7 +93,7 @@ export function additionalWorkspaceRecords(state: PilotState, workspace: Workspa
       items: state.communityEvents
         .filter((event) => canViewEvent(event, persona))
         .map((event) => ({
-          path: communityEventPath(event.id),
+          path: calendarRecordPath(event.id),
           label: event.title,
           detail: event.date + " · " + event.location,
           keywords: event.description,

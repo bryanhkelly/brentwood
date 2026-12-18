@@ -75,7 +75,7 @@ export function OutreachExperience({
         update({ ...state, outreachHandoff: id, campaigns: existing ? state.campaigns : [...state.campaigns, record] });
         go(campaignPath(record.id));
       }}
-      onOpenEvents={() => go(routes.events.path)}
+      onOpenEvents={() => go(routes.calendar.path)}
     />
   );
 }

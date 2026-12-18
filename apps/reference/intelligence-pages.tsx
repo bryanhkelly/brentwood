@@ -454,6 +454,15 @@ function ReferenceExecutiveDashboard({ state }: { state: PilotState }) {
 
 // Report center
 
+const reportDescriptions: Record<(typeof reportCatalog)[number]["path"], string> = {
+  [routes.reports.path]: "Current operational measures across the reference pilot and national offerings.",
+  [routes.analysis.path]: "Closed national cohorts by month and program, with source records.",
+  [routes.instructorReview.path]: "Submission evaluation evidence for an assigned teaching Class.",
+  [routes.facilitatorPeriod.path]: "A month of assigned-session occurrences with Classroom Connect evidence.",
+  [routes.personalPeriod.path]: "Your own calendar occurrences for one month.",
+  [routes.executiveScorecard.path]: "Closed-month measures with governance state and an evidence table.",
+};
+
 const reportScopes = ["Program", "Month"] as const;
 const reportPresets: DateRangePreset[] = [
   { id: "november", label: "November 2026", start: "2026-11-01", end: "2026-11-30" },
@@ -511,6 +520,21 @@ function ReferenceReportCenter() {
     : undefined;
   return (
     <ReportCenterPage
+      title={routes.reportCenter.label}
+      subtitle="Every report you can open, and operational reporting for the selected evidence window."
+      parent={{ label: routes.workspaceHome.label, href: "#" + routes.workspaceHome.path }}
+      catalog={{
+        title: "Reports",
+        description: "Each report opens with its own scope, definition and evidence.",
+        reports: reportCatalog.map((report) => ({
+          id: report.path,
+          title: report.label,
+          description: reportDescriptions[report.path],
+          availability: "Fictional reference evidence",
+          href: "#" + report.path,
+          actionLabel: "Open report",
+        })),
+      }}
       scope={scope}
       scopes={reportScopes}
       start={start}

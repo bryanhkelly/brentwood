@@ -243,3 +243,26 @@ export const PartialAuthoritativePlacements: Story = {
     await expect(canvas.queryByRole("button", { name: "Open class AI & Digital Skills" })).not.toBeInTheDocument();
   },
 };
+
+/** The caller names each class's open command and adds per-class destinations. */
+export const ClassOpenLabels: Story = {
+  render: () => (
+    <MyLearningPage
+      classes={[
+        {
+          ...classes[0]!,
+          openLabel: "Continue learning",
+          relatedActions: <a href="#digital-assignments">Digital skills assignments</a>,
+        },
+        classes[2]!,
+      ]}
+      onOpen={() => undefined}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: /^Continue learning/ })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Open class Career exploration" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Digital skills assignments" })).toBeVisible();
+  },
+};

@@ -1,4 +1,12 @@
-import { StudyGroupGuardianPage, SurveyAdministrationPage, SurveyInvitationPage } from "@becomuna/brentwood";
+import { useState } from "react";
+import {
+  BackNavigation,
+  StudyGroupGuardianPage,
+  SurveyAdministrationPage,
+  SurveyInvitationPage,
+  type PageCommandState,
+} from "@becomuna/brentwood";
+import { routes } from "./routes";
 import type { PilotState } from "./state";
 import { advanceSurvey, submitSurvey, type SurveyStage } from "./survey-state";
 
@@ -20,16 +28,7 @@ type Props = {
 };
 
 export function Participation({ state, update, go, kind }: Props) {
-  if (kind === "guardianGroups") {
-    return (
-      <StudyGroupGuardianPage
-        learner="Alex Morgan"
-        group="Digital skills study circle"
-        allowed={state.groupPermission}
-        onDecision={(groupPermission) => update({ ...state, groupPermission })}
-      />
-    );
-  }
+  if (kind === "guardianGroups") return <GuardianGroups state={state} update={update} go={go} />;
   if (kind === "surveys") {
     return (
       <SurveyAdministrationPage
@@ -57,6 +56,39 @@ export function Participation({ state, update, go, kind }: Props) {
       savedResponse={state.surveyResponse}
       singleSubmission
       onSubmit={(response) => update(submitSurvey(state, response))}
+    />
+  );
+}
+
+/** The guardian's study group permissions for Alex Morgan's Class, decided one policy at a time. */
+function GuardianGroups({ state, update, go }: Omit<Props, "kind">) {
+  const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  const decide = (groupPermission: boolean) => {
+    update({ ...state, groupPermission });
+    setCommand({ kind: "accepted", detail: groupPermission ? "Permission granted." : "Permission withdrawn." });
+  };
+  return (
+    <StudyGroupGuardianPage
+      frameId="main-content"
+      subtitle="Review participation permission in your own authenticated guardian context."
+      actions={<BackNavigation label="Back to Family" onBack={() => go(routes.family.path)} />}
+      permissions={{
+        state: { kind: "ready" },
+        items: [
+          {
+            id: "digital",
+            groupTitle: "Digital skills study circle",
+            learnerName: "Alex Morgan",
+            policyVersion: "2026-09",
+            decision: state.groupPermission ? "Allowed" : "Not granted",
+            participationAllowed: state.groupPermission,
+            granted: state.groupPermission,
+            command,
+          },
+        ],
+        onGrant: () => decide(true),
+        onWithdraw: () => decide(false),
+      }}
     />
   );
 }

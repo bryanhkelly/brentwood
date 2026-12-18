@@ -11,10 +11,12 @@ import {
   Select,
   Stack,
   type EnrollmentOperationsPageProps,
+  type EnrollmentPlacementRow,
   type EnrollmentQueueRow,
   type EnrollmentQueueView,
 } from "../index";
 import { examplePortrait } from "./fixtures/example-record-images";
+import { useExampleOperationForm } from "./fixtures/operation-form-example";
 
 const meta = {
   title: "07 Product pages/Administration/Enrollment",
@@ -371,4 +373,117 @@ export const Restricted: Story = {
       onViewChange={() => undefined}
     />
   ),
+};
+
+const placementPages: EnrollmentPlacementRow[][] = [
+  [
+    {
+      id: "class-enrollment-1",
+      enrollment: "enrollment-1",
+      classPlacement: { label: "class-enrollment-1", href: "#class-digital" },
+      state: "active",
+      mode: "noncredit",
+      deployment: { label: "deployment-pilot", href: "#deployment-pilot" },
+    },
+  ],
+  [
+    {
+      id: "class-enrollment-2",
+      enrollment: "enrollment-2",
+      classPlacement: { label: "class-enrollment-2", href: "#class-digital" },
+      state: "withdrawn",
+      mode: "credit",
+      deployment: { label: "deployment-pilot", href: "#deployment-pilot" },
+    },
+  ],
+];
+
+const participation = { personId: "", classId: "", creditMode: "noncredit" };
+const offers = { admissionOfferId: "", repeatAuthorizationId: "" };
+
+function PlacementOperations({ connected = true }: { connected?: boolean }) {
+  const [page, setPage] = useState(0);
+  const enroll = useExampleOperationForm(
+    { ...participation, ...offers },
+    { required: ["personId", "classId", "creditMode"], accepted: "Learner enrolled." },
+  );
+  const withdraw = useExampleOperationForm(
+    { classEnrollmentId: "" },
+    { required: ["classEnrollmentId"], accepted: "Class enrollment withdrawn." },
+  );
+  const apply = useExampleOperationForm({ deploymentId: "", personId: "" }, { required: ["deploymentId", "personId"] });
+  const holdSeat = useExampleOperationForm({ ...participation, ...offers });
+  const joinWaitlist = useExampleOperationForm(participation);
+  const claimSeat = useExampleOperationForm({ reservationId: "", personId: "", creditMode: "noncredit", ...offers });
+  const releaseSeat = useExampleOperationForm({ reservationId: "" });
+  const transfer = useExampleOperationForm({ classEnrollmentId: "", targetClassId: "" });
+  const authorizeRepeat = useExampleOperationForm({ priorClassEnrollmentId: "" });
+  const openCohort = useExampleOperationForm({ deploymentId: "", code: "", title: "", capacity: "" });
+  const joinCohort = useExampleOperationForm({ cohortId: "", enrollmentId: "" });
+  const associateCohortClass = useExampleOperationForm({ cohortId: "", classId: "" });
+  return (
+    <EnrollmentOperationsPage
+      title="Admissions and capacity"
+      context="Applications, held seats, waitlists and enrollments for your classes."
+      actions={
+        <Button type="button" variant="secondary">
+          Refresh
+        </Button>
+      }
+      connected={connected}
+      placements={{
+        state: { kind: "ready" },
+        items: placementPages[page] ?? [],
+        page: page + 1,
+        onPreviousPage: page > 0 ? () => setPage(page - 1) : undefined,
+        onNextPage: page < placementPages.length - 1 ? () => setPage(page + 1) : undefined,
+      }}
+      admissions={
+        <Panel title="Admission review">
+          <Notice>The application's admission queue renders here.</Notice>
+        </Panel>
+      }
+      forms={{
+        apply,
+        enroll,
+        holdSeat,
+        joinWaitlist,
+        claimSeat,
+        releaseSeat,
+        withdraw,
+        transfer,
+        authorizeRepeat,
+        openCohort,
+        joinCohort,
+        associateCohortClass,
+      }}
+    />
+  );
+}
+
+/** Placement readback, paged by cursor, with every enrollment command the workspace offers. */
+export const PlacementCommands: Story = {
+  render: () => <PlacementOperations />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Admissions and capacity" })).toBeVisible();
+    await expect(canvas.getByText("Page 1")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Previous page" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(canvas.getByText("Page 2")).toBeVisible();
+    await expect(canvas.getByText("enrollment-2")).toBeVisible();
+    const withdrawal = within(canvas.getByRole("form", { name: "Withdraw Class enrollment" }));
+    await userEvent.type(withdrawal.getByLabelText(/^Class enrollment ID/), "class-enrollment-2");
+    await userEvent.click(withdrawal.getByRole("button", { name: "Withdraw" }));
+    await expect(canvas.getByText("Class enrollment withdrawn.")).toBeVisible();
+  },
+};
+
+export const PlacementCommandsWithoutSession: Story = {
+  render: () => <PlacementOperations connected={false} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Connect an authorized session")).toBeVisible();
+    await expect(canvas.queryByRole("table")).toBeNull();
+  },
 };

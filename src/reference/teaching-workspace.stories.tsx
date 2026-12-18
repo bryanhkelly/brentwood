@@ -471,3 +471,76 @@ export const FacilitatorCommandCenter: Story = {
   },
 };
 export const TeacherCommandCenterVisualReview: Story = { render: () => <DeliveryWorkspace commandCenter /> };
+
+/** The teaching day as assignment collections: sessions, room duties, grading queue, classes and highlights. */
+export const TeachingAssignments: Story = {
+  render: () => (
+    <TeachingDashboardPage
+      mode="instructor"
+      title="Jordan's teaching day"
+      subtitle="Teaching, facilitation, scoring context and room coverage assigned to you."
+      metrics={[]}
+      facilitatedSessions={{
+        scope: "today",
+        state: {
+          kind: "ready",
+          rows: [
+            {
+              id: "s1",
+              title: "Working with AI",
+              href: "#sessions/s1",
+              status: { label: "Scheduled", tone: "neutral" },
+              when: "10:00 AM – 11:00 AM",
+              scheduleHref: "#teaching/classes/c1?view=schedule",
+            },
+          ],
+        },
+      }}
+      supervisionDuties={{ scope: "today", state: { kind: "ready", rows: [] } }}
+      gradingQueue={{
+        state: {
+          kind: "ready",
+          rows: [
+            { id: "c1", title: "AI & Digital Skills", queue: <Notice tone="info">2 submissions await review.</Notice> },
+          ],
+        },
+      }}
+      teachingClasses={{
+        state: {
+          kind: "ready",
+          partial: "Additional records may exist beyond these results.",
+          rows: [
+            {
+              id: "c1",
+              title: "AI & Digital Skills",
+              href: "#teaching/classes/c1",
+              status: { label: "Active", tone: "success" },
+              delivery: "Facilitated",
+              starts: "Dec 7, 2026",
+              links: [
+                { label: "Assignments and submissions", href: "#teaching/classes/c1?view=assignments" },
+                { label: "Roster", href: "#teaching/classes/c1?view=roster" },
+              ],
+            },
+          ],
+        },
+      }}
+      highlights={{ state: { kind: "error", message: "Highlights could not be loaded." }, onRetry: () => undefined }}
+      allSessionsHref="#facilitation"
+      professionalProfileHref="#me/professional-profile"
+      relatedReports={[{ label: "Teaching assignments", href: "#reports/teaching-assignments" }]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("heading", { name: "Jordan's teaching day", level: 1 })).toBeVisible();
+    await expect(c.getByRole("heading", { name: "Today's facilitated sessions" })).toBeVisible();
+    await expect(c.getByRole("link", { name: "Working with AI" })).toHaveAttribute("href", "#sessions/s1");
+    await expect(c.getByText("No supervision assignments today")).toBeVisible();
+    await expect(c.getByText("Additional records may exist beyond these results.")).toBeVisible();
+    await expect(c.getByText("Highlights could not be loaded.")).toBeVisible();
+    await expect(c.getByRole("link", { name: "View all sessions and room duties" })).toBeVisible();
+    await expect(c.getByRole("navigation", { name: "Related reports" })).toBeVisible();
+    await expect(c.queryByRole("heading", { name: "Today's schedule" })).not.toBeInTheDocument();
+  },
+};

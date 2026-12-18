@@ -11,7 +11,10 @@ import type { StudioLayout } from "./studio-layout";
 import type { Textarea } from "../ui/textarea";
 import type { Typography } from "../ui/typography";
 import type { PaletteChoiceField } from "./visual-choice-fields";
-import type { WebsiteBrandPageProps } from "./website-brand-page";
+import type { WebsiteBrandDraft, WebsiteBrandPageProps as PageProps } from "./website-brand-page";
+
+/** The guided editor's props; the workspace presentation has its own. */
+type WebsiteBrandPageProps = Extract<PageProps, { draft: WebsiteBrandDraft }>;
 
 type WebsiteStepControls = {
   ArtifactPreview: typeof ArtifactPreview;

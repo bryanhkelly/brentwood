@@ -1,17 +1,27 @@
 import { useState, type ReactNode } from "react";
+
+export type { CommandFormState } from "./command-field-form";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Grid, Stack } from "../ui/layout";
+import { Grid, Inline, Stack } from "../ui/layout";
+import { Link } from "../ui/link";
 import { Select } from "../ui/select";
+import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
 import { ActionFooter } from "./action-footer";
+import { CommandFieldForm, type CommandFormState } from "./command-field-form";
+import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
+import { QueryState, type QueryViewState } from "./query-state";
+import { RecordList, RecordRow } from "./record-list";
 import { RecordFacts } from "./record-layout";
 import { Panel, StatusBadge } from "./workspace-panel";
 
 export type PurchaseStatus = "review" | "failed" | "pending" | "settled" | "fulfilled";
-export type InstitutionalPurchasingPageProps = PageFrameOptions & {
+/** The purchase review and payment flow. The default presentation. */
+export type InstitutionalPurchaseFlowPageProps = PageFrameOptions & {
+  presentation?: "purchase";
   organization: boolean;
   payer: string;
   recipient: string;
@@ -31,7 +41,183 @@ export type InstitutionalPurchasingPageProps = PageFrameOptions & {
   details?: ReactNode;
 };
 
-export function InstitutionalPurchasingPage({
+/** A navigation link between commerce workspaces. */
+export type CommerceNavigationLink = { href: string; label: string };
+
+/** An institution-owned purchase of an authorized deployment at an agreed price. Quantity stays as typed. */
+export type InstitutionalPurchaseDraft = {
+  deploymentId: string;
+  priceId: string;
+  quantity: string;
+  confirmed: boolean;
+};
+/** A direct content license to the organization. Dates are `datetime-local` values; `validTo` may be blank. */
+export type ContentLicenseDraft = { courseVersionId: string; validFrom: string; validTo: string; confirmed: boolean };
+
+/**
+ * Institutional purchasing commands: the curriculum marketplace and purchase panels the caller owns, an
+ * administrative institutional purchase against an authorized deployment, and a direct content license.
+ */
+export type InstitutionalPurchasingCommandsPageProps = PageFrameOptions &
+  (
+    | {
+        presentation: "commands";
+        /** The viewer cannot purchase for this organization. */
+        unavailable: true;
+      }
+    | {
+        presentation: "commands";
+        unavailable?: false;
+        /** Links between commerce workspaces, such as the organization overview and billing. */
+        navigation: readonly CommerceNavigationLink[];
+        /** Caller-owned curriculum marketplace directory. */
+        marketplace?: ReactNode;
+        /** Caller-owned curriculum purchases panel. */
+        purchases?: ReactNode;
+        /** The authorized deployments a purchase can name. */
+        deployments: QueryViewState;
+        onRetryDeployments?: () => void;
+        canGoToFirstPage: boolean;
+        canGoToNextPage: boolean;
+        onFirstPage: () => void;
+        onNextPage: () => void;
+        /** Shown when the deployments have loaded. Its deployment options are the loaded page. */
+        purchase: CommandFormState<InstitutionalPurchaseDraft> & {
+          deploymentOptions: readonly { value: string; label: string }[];
+        };
+        license: CommandFormState<ContentLicenseDraft>;
+      }
+  );
+
+export type InstitutionalPurchasingPageProps =
+  InstitutionalPurchaseFlowPageProps | InstitutionalPurchasingCommandsPageProps;
+
+function CommerceNavigation({ label, links }: { label: string; links: readonly CommerceNavigationLink[] }) {
+  return (
+    <nav aria-label={label}>
+      <Inline>
+        {links.map((link) => (
+          <Link key={link.href} href={link.href}>
+            {link.label}
+          </Link>
+        ))}
+      </Inline>
+    </nav>
+  );
+}
+
+function PagingButtons({
+  canGoToFirstPage,
+  canGoToNextPage,
+  onFirstPage,
+  onNextPage,
+}: {
+  canGoToFirstPage: boolean;
+  canGoToNextPage: boolean;
+  onFirstPage: () => void;
+  onNextPage: () => void;
+}) {
+  return (
+    <Inline>
+      <Button type="button" variant="outline" disabled={!canGoToFirstPage} onClick={onFirstPage}>
+        First page
+      </Button>
+      <Button type="button" variant="outline" disabled={!canGoToNextPage} onClick={onNextPage}>
+        Next page
+      </Button>
+    </Inline>
+  );
+}
+
+function InstitutionalPurchasingCommands(props: InstitutionalPurchasingCommandsPageProps) {
+  if (props.unavailable) {
+    return (
+      <PageFrame id={props.frameId}>
+        <EmptyState title="Purchasing unavailable" kind="records" />
+      </PageFrame>
+    );
+  }
+  const { frameId, navigation, marketplace, purchases, deployments, onRetryDeployments, purchase, license } = props;
+  const loaded = deployments.kind === "ready" && purchase.deploymentOptions.length > 0;
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader
+        title="Purchasing and licensing"
+        subtitle="Submit institution-owned purchases and establish content licenses using authorized references."
+      />
+      <Stack gap="relaxed">
+        <CommerceNavigation label="Commerce navigation" links={navigation} />
+        {marketplace}
+        {purchases}
+        <Notice tone="attention">
+          The institutional purchase and direct license commands below are administrative actions, not marketplace
+          checkout. For curriculum marketplace orders, use the distribution agreement and verified fulfillment workflow.
+        </Notice>
+        <Panel title="Submit institutional purchase">
+          <Stack>
+            <QueryState
+              state={
+                deployments.kind === "ready"
+                  ? { ...deployments, isEmpty: purchase.deploymentOptions.length === 0 }
+                  : deployments
+              }
+              onRetry={onRetryDeployments}
+              empty={<EmptyState title="No authorized deployments" kind="records" />}
+            >
+              {loaded ? (
+                <CommandFieldForm
+                  label="Submit institutional purchase"
+                  state={purchase}
+                  submitLabel="Submit institutional purchase"
+                  fields={[
+                    {
+                      key: "deploymentId",
+                      label: "Deployment",
+                      kind: "select",
+                      options: purchase.deploymentOptions,
+                      required: true,
+                    },
+                    { key: "priceId", label: "Agreed price reference", required: true },
+                    { key: "quantity", label: "Quantity", kind: "number", required: true },
+                    { key: "confirmed", label: "Confirm authorized purchase and agreed terms", kind: "checkbox" },
+                  ]}
+                />
+              ) : null}
+            </QueryState>
+            <PagingButtons {...props} />
+          </Stack>
+        </Panel>
+        <Panel
+          title="Issue content license"
+          description="The selected organization is the licensee. A license record is not evidence of payment or downstream course-access enforcement."
+        >
+          <CommandFieldForm
+            label="Issue content license"
+            state={license}
+            submitLabel="Issue license"
+            fields={[
+              { key: "courseVersionId", label: "Agreed course version reference", required: true },
+              { key: "validFrom", label: "Valid from (local time)", kind: "datetime-local", required: true },
+              { key: "validTo", label: "Valid to (optional, local time)", kind: "datetime-local" },
+              { key: "confirmed", label: "Confirm licensing authority and agreed terms", kind: "checkbox" },
+            ]}
+          />
+        </Panel>
+      </Stack>
+    </PageFrame>
+  );
+}
+
+/**
+ * Purchasing: the purchase review and payment flow by default, or the institutional purchasing and
+ * licensing commands with `presentation="commands"`.
+ */
+export function InstitutionalPurchasingPage(props: InstitutionalPurchasingPageProps) {
+  if (props.presentation === "commands") return <InstitutionalPurchasingCommands {...props} />;
+  return <InstitutionalPurchaseFlow {...props} />;
+}
+
+function InstitutionalPurchaseFlow({
   organization,
   payer,
   recipient,
@@ -49,7 +235,7 @@ export function InstitutionalPurchasingPage({
   onRefreshAccess,
   details,
   frameId,
-}: InstitutionalPurchasingPageProps) {
+}: InstitutionalPurchaseFlowPageProps) {
   const [confirm, setConfirm] = useState(false);
   const locked = state === "pending" || state === "settled" || state === "fulfilled";
   return (
@@ -159,7 +345,9 @@ export function InstitutionalPurchasingPage({
 }
 
 export type BillingStatus = "partial" | "pending" | "settled" | "refundPending" | "refunded";
-export type OrganizationInvoicePageProps = PageFrameOptions & {
+/** An invoice's settlement with payment and refund review. The default presentation. */
+export type OrganizationInvoiceSettlementPageProps = PageFrameOptions & {
+  presentation?: "settlement";
   title: string;
   subtitle: string;
   payer: string;
@@ -178,7 +366,198 @@ export type OrganizationInvoicePageProps = PageFrameOptions & {
   onRefreshRefund: () => void;
 };
 
-export function OrganizationInvoicePage({
+/** An organization record named on an invoice. `href` is omitted when there is no record to open. */
+export type BillingParty = { label: string; href?: string };
+
+/** One invoice line, with amounts already formatted. "Unavailable" when the ledger withholds a value. */
+export type OrganizationInvoiceLine = {
+  id: string;
+  description: string;
+  amount: string;
+  allocated: string;
+  outstanding: string;
+};
+
+/** One invoice record as the ledger reports it, with amounts already formatted with their currency. */
+export type OrganizationInvoiceRecord = {
+  issuer: BillingParty;
+  /** Omitted when the payer is not an organization. */
+  payer?: BillingParty;
+  state: string;
+  reference: string;
+  total: string;
+  allocated: string;
+  outstanding: string;
+  lines: readonly OrganizationInvoiceLine[];
+};
+
+/** One institutional invoice record, read only. */
+export type OrganizationInvoiceRecordPageProps = PageFrameOptions &
+  (
+    | {
+        presentation: "record";
+        /** The viewer cannot read this organization's finance workspace. */
+        unavailable: true;
+      }
+    | {
+        presentation: "record";
+        unavailable?: false;
+        invoicesHref: string;
+        invoice: QueryViewState;
+        onRetry?: () => void;
+        /** Present once the invoice has loaded. */
+        record?: OrganizationInvoiceRecord;
+      }
+  );
+
+export type OrganizationInvoicePageProps = OrganizationInvoiceSettlementPageProps | OrganizationInvoiceRecordPageProps;
+
+function PartyFact({ label, party }: { label: string; party: BillingParty }) {
+  return (
+    <Typography as="p" variant="body">
+      {label}: {party.href ? <Link href={party.href}>{party.label}</Link> : party.label}
+    </Typography>
+  );
+}
+
+function FinanceUnavailable({ frameId }: { frameId?: string }) {
+  return (
+    <PageFrame id={frameId}>
+      <EmptyState title="Finance workspace unavailable" kind="records" />
+    </PageFrame>
+  );
+}
+
+function OrganizationInvoiceRecordView(props: OrganizationInvoiceRecordPageProps) {
+  if (props.unavailable) return <FinanceUnavailable frameId={props.frameId} />;
+  const { frameId, invoicesHref, invoice, onRetry, record } = props;
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader title="Invoice details" />
+      <Stack gap="relaxed">
+        <Link href={invoicesHref}>Back to invoices</Link>
+        <QueryState state={invoice} onRetry={onRetry}>
+          {record ? (
+            <>
+              <Panel title="Invoice">
+                <Stack gap="compact">
+                  <PartyFact label="Issuer" party={record.issuer} />
+                  {record.payer ? <PartyFact label="Payer" party={record.payer} /> : null}
+                  <Typography as="p">State: {record.state}</Typography>
+                  <Typography as="p">Invoice reference: {record.reference}</Typography>
+                  <Typography as="p">Total: {record.total}</Typography>
+                  <Typography as="p">Allocated: {record.allocated}</Typography>
+                  <Typography as="p">Outstanding: {record.outstanding}</Typography>
+                </Stack>
+              </Panel>
+              <Panel title="Invoice lines">
+                <RecordList
+                  label="Invoice lines"
+                  presentation="plain"
+                  empty={<EmptyState title="No invoice lines" kind="records" />}
+                >
+                  {record.lines.map((line) => (
+                    <RecordRow
+                      key={line.id}
+                      title={line.description}
+                      detail={`Amount: ${line.amount} · Allocated: ${line.allocated} · Outstanding: ${line.outstanding}`}
+                    />
+                  ))}
+                </RecordList>
+              </Panel>
+            </>
+          ) : null}
+        </QueryState>
+      </Stack>
+    </PageFrame>
+  );
+}
+
+/**
+ * One institutional invoice: settlement with payment and refund review by default, or the read-only
+ * invoice record with `presentation="record"`.
+ */
+export function OrganizationInvoicePage(props: OrganizationInvoicePageProps) {
+  if (props.presentation === "record") return <OrganizationInvoiceRecordView {...props} />;
+  return <OrganizationInvoiceSettlement {...props} />;
+}
+
+/** One invoice in an organization's billing list, already formatted by the caller. */
+export type OrganizationBillingInvoice = {
+  id: string;
+  href: string;
+  state: string;
+  issuer: BillingParty;
+  payer: BillingParty;
+  /** Amount and currency, such as "USD 120.00". */
+  total: string;
+  outstanding: string;
+  /** Formatted issue date, or "Not issued". */
+  issued: string;
+};
+
+export type OrganizationBillingPageProps = PageFrameOptions &
+  (
+    | {
+        /** The viewer cannot read this organization's finance workspace. */
+        unavailable: true;
+      }
+    | {
+        unavailable?: false;
+        /** Links between finance workspaces, such as online sales and purchasing. */
+        navigation: readonly CommerceNavigationLink[];
+        invoices: QueryViewState;
+        items: readonly OrganizationBillingInvoice[];
+        onRetry?: () => void;
+        canGoToFirstPage: boolean;
+        canGoToNextPage: boolean;
+        onFirstPage: () => void;
+        onNextPage: () => void;
+      }
+  );
+
+/** An organization's invoices: the ones it issued and the ones it pays, with outstanding balances. */
+export function OrganizationBillingPage(props: OrganizationBillingPageProps) {
+  if (props.unavailable) return <FinanceUnavailable frameId={props.frameId} />;
+  const { frameId, navigation, invoices, items, onRetry } = props;
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader title="Billing" subtitle="Authorized invoice records, payments allocated and outstanding balances." />
+      <Stack gap="relaxed">
+        <CommerceNavigation label="Finance navigation" links={navigation} />
+        <Panel title="Invoices">
+          <QueryState
+            state={invoices.kind === "ready" ? { ...invoices, isEmpty: items.length === 0 } : invoices}
+            onRetry={onRetry}
+            empty={<EmptyState title="No available invoices" kind="records" />}
+          >
+            <Stack>
+              <RecordList label="Invoices" presentation="plain">
+                {items.map((item) => (
+                  <RecordRow key={item.id} title={item.state} href={item.href}>
+                    <Stack gap="none">
+                      <PartyFact label="Issuer" party={item.issuer} />
+                      <PartyFact label="Payer" party={item.payer} />
+                      <Typography as="p">
+                        Total: {item.total} · Outstanding: {item.outstanding}
+                      </Typography>
+                      <Typography as="p" variant="caption" tone="muted">
+                        {item.issued}
+                      </Typography>
+                    </Stack>
+                  </RecordRow>
+                ))}
+              </RecordList>
+              <PagingButtons {...props} />
+            </Stack>
+          </QueryState>
+        </Panel>
+      </Stack>
+    </PageFrame>
+  );
+}
+
+function OrganizationInvoiceSettlement({
   title,
   subtitle,
   payer,
@@ -196,7 +575,7 @@ export function OrganizationInvoicePage({
   onRefreshPayment,
   onRefreshRefund,
   frameId,
-}: OrganizationInvoicePageProps) {
+}: OrganizationInvoiceSettlementPageProps) {
   const [action, setAction] = useState<"pay" | "refund" | null>(null);
   const settled = state === "settled" || state === "refundPending";
   return (

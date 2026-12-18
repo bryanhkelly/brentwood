@@ -173,7 +173,7 @@ test("primary navigation resolves to one owning destination for contextual route
   assert.equal(currentPrimaryPath("family", routes.discovery.path), routes.discovery.path);
   assert.equal(currentPrimaryPath("olderAdult", routes.serviceDiscovery.path), routes.discovery.path);
   assert.equal(currentPrimaryPath("dashboard", routes.studyGroup.path), routes.learning.path);
-  assert.equal(currentPrimaryPath("adult", routes.communityEvents.path), routes.calendar.path);
+  assert.equal(currentPrimaryPath("adult", "/calendar/events/site-1"), routes.calendar.path);
   assert.equal(currentPrimaryPath("family", routes.conferences.path), routes.calendar.path);
   assert.equal(currentPrimaryPath("siteHome", routes.site.path), siteTabPath());
   assert.equal(currentPrimaryPath("siteHome", routes.faculty.path), routes.people.path);

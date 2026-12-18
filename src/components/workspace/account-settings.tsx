@@ -9,6 +9,7 @@ import { Typography } from "../ui/typography";
 import { PersonCard } from "./record-layout";
 import { RailLayout } from "./rail-layout";
 import { RecordList, RecordRow } from "./record-list";
+import { Panel } from "./workspace-panel";
 
 /** Account navigation belongs inside the account experience, never in workspace navigation. */
 export function AccountPageNavigation({
@@ -114,15 +115,7 @@ export function AccountSettingsDirectory({
               {columns.map((column) => (
                 <Stack key={column[0].title} data-account-settings-column>
                   {column.map((group) => (
-                    <section key={group.title} className="min-w-0 border border-border bg-card">
-                      <div className="p-[var(--space-standard)] pb-0">
-                        <Typography as="h2" variant="section">
-                          {group.title}
-                        </Typography>
-                        <Typography as="p" tone="muted" variant="caption">
-                          {group.description}
-                        </Typography>
-                      </div>
+                    <Panel key={group.title} title={group.title} description={group.description}>
                       <RecordList presentation="plain">
                         {group.items.map((item) => (
                           <RecordRow
@@ -138,7 +131,7 @@ export function AccountSettingsDirectory({
                           />
                         ))}
                       </RecordList>
-                    </section>
+                    </Panel>
                   ))}
                 </Stack>
               ))}

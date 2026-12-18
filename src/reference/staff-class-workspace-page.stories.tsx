@@ -250,3 +250,109 @@ export const DiscussionModeration: Story = {
 };
 
 export const DiscussionDetailVisualReview: Story = { render: () => <Example initial="discussions" initialTopic="a" /> };
+
+function OperationalWorkspaceExample() {
+  const [tab, setTab] = useState("overview");
+  const [query, setQuery] = useState("");
+  const [release, setRelease] = useState<"all" | "released" | "unreleased">("all");
+  const grades = [
+    {
+      id: "g1",
+      title: "Reflection 1",
+      learner: "Alex Morgan",
+      points: "8 / 10",
+      detail: "Released · scored · revision 2",
+    },
+    {
+      id: "g2",
+      title: "Reflection 1",
+      learner: "Jordan Lee",
+      points: "No points",
+      detail: "Not released · draft · revision 1",
+    },
+  ].filter(
+    (row) =>
+      (row.title + " " + row.learner).toLowerCase().includes(query.toLowerCase()) &&
+      (release === "all" || (release === "released") === row.detail.startsWith("Released")),
+  );
+  return (
+    <StaffClassWorkspacePage
+      selectedTab={tab}
+      onTabChange={setTab}
+      connections={[{ label: "Announcements", href: "#classes/class-1/announcements" }]}
+      relatedReports={[{ label: "Instructor review", href: "#reports/instructor-review" }]}
+      state={{
+        kind: "ready",
+        record: {
+          name: "AI & Digital Skills",
+          subtitle: "Authorized curriculum, schedule, roster, assignment review and scoring views.",
+          description: "This class serves both credit and noncredit learners.",
+          facts: [{ label: "Curriculum", value: "Practical digital skills" }],
+          curriculum: {
+            rows: [{ id: "course", name: "Replaced by the activity list", version: "2", adoption: "Adopted" }],
+          },
+          roster: {
+            rows: [
+              {
+                id: "l1",
+                name: "Alex Morgan",
+                mode: "Noncredit",
+                status: { label: "Enrolled", tone: "neutral" },
+                recordLinks: [{ label: "Learner record", href: "#people/alex" }],
+              },
+            ],
+            filters: <Notice tone="info">Roster filters are supplied by the application.</Notice>,
+            partial: "Additional authorized roster records may exist beyond this bounded read.",
+          },
+        },
+      }}
+      curriculumActivities={{
+        state: {
+          kind: "ready",
+          rows: [
+            { id: "a1", kind: "Reading", title: "What is AI?", location: "Unit 1 / Lesson 1" },
+            { id: "a2", kind: "Practice", title: "Prompting basics", location: "Unit 1 / Lesson 2" },
+          ],
+        },
+      }}
+      messages={<Notice tone="info">Class conversation.</Notice>}
+      periodGrades={<Notice tone="info">Grading-period grades.</Notice>}
+      studyGroups={{
+        panel: <Notice tone="info">Study groups.</Notice>,
+        partial: "Additional learners may exist beyond the returned roster.",
+      }}
+      gradeRevisions={{
+        state: { kind: "ready", rows: grades },
+        query,
+        onQueryChange: setQuery,
+        release,
+        onReleaseChange: setRelease,
+        outstanding: <Notice tone="info">2 submissions await review.</Notice>,
+      }}
+    />
+  );
+}
+
+/** Messages, period grades, study groups, curriculum activities and filtered gradebook revisions. */
+export const OperationalWorkspace: Story = {
+  render: () => <OperationalWorkspaceExample />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("navigation", { name: "Related reports" })).toBeVisible();
+    await userEvent.click(c.getByRole("tab", { name: "Curriculum" }));
+    await expect(c.getByRole("heading", { name: "Prompting basics" })).toBeVisible();
+    await expect(c.queryByText("Replaced by the activity list")).not.toBeInTheDocument();
+    await userEvent.click(c.getByRole("tab", { name: "Study groups" }));
+    await expect(c.getByText("Additional learners may exist beyond the returned roster.")).toBeVisible();
+    await userEvent.click(c.getByRole("tab", { name: "Roster" }));
+    await expect(c.getByRole("navigation", { name: "Records for Alex Morgan" })).toBeVisible();
+    await userEvent.click(c.getByRole("tab", { name: "Gradebook" }));
+    await expect(c.getByText("2 submissions await review.")).toBeVisible();
+    await userEvent.selectOptions(c.getByRole("combobox", { name: "Release status" }), "unreleased");
+    await expect(c.queryByRole("row", { name: /Alex Morgan/ })).not.toBeInTheDocument();
+    await expect(c.getByRole("row", { name: /Jordan Lee/ })).toBeVisible();
+    await userEvent.selectOptions(c.getByRole("combobox", { name: "Release status" }), "all");
+    await userEvent.type(c.getByRole("textbox", { name: "Search learner or assignment" }), "nobody");
+    await expect(c.getByText("No matching gradebook revisions")).toBeVisible();
+  },
+};

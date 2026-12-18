@@ -65,6 +65,14 @@ export const Directory: Story = {
     const search = canvas.getByRole("searchbox", { name: "Find a setting" });
     await expect(canvas.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Communication" })).toHaveAttribute("href", "#communication");
+    // Rows sit inside the group's padding, below its heading, never against its border.
+    const group = canvas.getByRole("region", { name: "Preferences" });
+    const frame = group.getBoundingClientRect();
+    const heading = within(group).getByRole("heading", { name: "Preferences" }).getBoundingClientRect();
+    const row = group.querySelector("[data-record-row]")!.getBoundingClientRect();
+    await expect(row.left - frame.left).toBeGreaterThanOrEqual(heading.left - frame.left);
+    await expect(frame.right - row.right).toBeGreaterThanOrEqual(heading.left - frame.left);
+    await expect(row.top - heading.bottom).toBeGreaterThan(16);
     await userEvent.type(search, "channel");
     await expect(canvas.getByRole("link", { name: "Communication" })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Appearance" })).not.toBeInTheDocument();

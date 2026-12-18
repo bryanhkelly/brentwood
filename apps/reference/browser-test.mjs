@@ -8,6 +8,20 @@ import { routes } from "./routes.ts";
 
 /** A command must not proceed: either a real prerequisite keeps it unavailable, or it stays available and
  * explains missing or invalid input on the field (Brentwood form practice). */
+/** Plans a one-off organization event from the calendar's Create event menu and opens its record. */
+async function planCalendarEvent(page, title, visibility) {
+  await page.goto(origin + "/#/calendar");
+  await page.getByRole("button", { name: "Create event", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Organization event", exact: true }).click();
+  const plan = page.getByRole("dialog", { name: "Plan an event" });
+  await plan.getByLabel(/^Title/).fill(title);
+  await plan.getByLabel(/^Who can see it/).selectOption(visibility);
+  await plan.getByLabel(/^Start \(local time\)/).fill("2026-12-20T18:00");
+  await plan.getByLabel(/^End \(local time\)/).fill("2026-12-20T19:30");
+  await plan.getByRole("button", { name: "Create draft", exact: true }).click();
+  await page.waitForURL("**/#/calendar/events/event-*");
+}
+
 async function assertHeld(button) {
   if (await button.isDisabled()) return;
   await button.click();
@@ -1286,14 +1300,11 @@ try {
 
         // A created Instructor organizes a community event under her own name; learners register for it.
         await switchTo(/Priya Natarajan/);
-        await page.goto(origin + "/#/community/events");
-        await page.getByRole("button", { name: "Create event", exact: true }).click();
-        await page.getByLabel("Event title", { exact: false }).fill("Harbor budgeting night");
+        await planCalendarEvent(page, "Harbor budgeting night", "public");
+        await page.getByRole("button", { name: "Edit draft" }).click();
         await page.getByLabel("Location or online meeting").fill("Harbor Main Campus");
         await page.getByLabel("Capacity", { exact: false }).fill("12");
-        await page.getByLabel("Audience").selectOption("public");
         await page.getByRole("button", { name: "Save draft" }).click();
-        await page.waitForURL("**/#/events/event-*");
         const harborEvent = page.url();
         await page.getByRole("button", { name: "Publish event" }).click();
         await page.reload();
@@ -1587,14 +1598,15 @@ try {
         };
         await signInLearner("riley@example.test", "Riley");
         await page.goto(origin + "/#/calendar");
-        await page.getByRole("button", { name: "Create event", exact: true }).click();
-        const createEvent = page.getByRole("dialog", { name: "Create event" });
-        await createEvent.getByLabel(/^Title/).fill("Budget study session");
-        await createEvent.getByRole("button", { name: "Avery Lee", exact: true }).click();
-        await createEvent.getByRole("button", { name: "Save event", exact: true }).click();
-        await page.reload();
+        await page.getByRole("link", { name: "Create event", exact: true }).click();
+        await page.waitForURL("**/#/calendar/new");
+        await page.getByLabel(/^Title/).fill("Budget study session");
+        await page.getByRole("checkbox", { name: "Avery Lee", exact: true }).check();
+        await page.getByRole("button", { name: "Add appointment", exact: true }).click();
+        await page.getByText("Appointment added to your calendar.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/calendar?date=2026-12-07");
         await page.getByText("Budget study session").first().waitFor();
-        await page.goto(origin + "/#/events/site-1");
+        await page.goto(origin + "/#/calendar/events/site-1");
         await page.getByRole("button", { name: "Register", exact: true }).click();
         await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
         await page.goto(origin + "/#/community/classes/demo-social-security");
@@ -1614,7 +1626,7 @@ try {
         await page.getByText("Riley Morgan · Making Sense of Social Security", { exact: true }).first().waitFor();
         await page.getByText("Budget study session", { exact: true }).first().waitFor();
         // Riley's event registration is Riley's: Avery can still register.
-        await page.goto(origin + "/#/events/site-1");
+        await page.goto(origin + "/#/calendar/events/site-1");
         await page.getByRole("button", { name: "Register", exact: true }).waitFor();
         await signOut();
         await page.getByRole("textbox", { name: "Email address" }).fill("visitor@example.test");
@@ -1981,14 +1993,15 @@ try {
             await verifySurface("digital-badge-profile");
             await page.getByRole("button", { name: "Back to My Learning", exact: true }).click();
             await badge.waitFor();
-            // The canonical credential wallet lists the badge; its full achievement wallet carries the artwork cards.
+            // The canonical credential wallet lists the badge with its artwork and links its record directly.
             await page.goto(origin + "/#/learning/credentials");
             await page.getByRole("heading", { name: "Certificates and badges", level: 1 }).waitFor();
             await page.getByRole("heading", { name: "Budgeting and saving", exact: true }).first().waitFor();
-            await page.getByRole("link", { name: "Open achievement wallet", exact: true }).click();
-            await page.waitForURL("**/#/learning/credentials?view=wallet");
-            const walletCard = page.locator("[data-credential-navigation=card]").filter({ has: badge });
-            await clickCredentialArtwork(walletCard);
+            await page
+              .getByRole("link", { name: "View credential record for Budgeting and saving", exact: true })
+              .first()
+              .click();
+            await page.waitForURL("**/#/learning/credentials?record=*");
             await page.getByRole("heading", { name: "Budgeting and saving", exact: true, level: 1 }).waitFor();
             await page
               .getByRole("region", { name: "Related achievements" })
@@ -2919,6 +2932,10 @@ try {
           .waitFor();
         await asPersona("family", "/family/study-groups");
         await page.getByRole("button", { name: "Grant permission", exact: true }).click();
+        await page.getByText("Review the approved policy before granting permission.", { exact: true }).waitFor();
+        await page.getByRole("checkbox", { name: /I have reviewed the identified institutional policy/ }).check();
+        await page.getByRole("button", { name: "Grant permission", exact: true }).click();
+        await page.getByText("Permission granted.", { exact: true }).waitFor();
         await page.getByText("Allowed", { exact: true }).waitFor();
         await asPersona("dashboard", "/learning/study-groups/digital");
         await groupHeader.getByText("Active member", { exact: true }).waitFor();
@@ -2930,6 +2947,7 @@ try {
           .getByText("Member", { exact: true })
           .waitFor();
         await asPersona("family", "/family/study-groups");
+        await page.getByRole("checkbox", { name: "Withdraw permission for this policy.", exact: true }).check();
         await page.getByRole("button", { name: "Withdraw permission", exact: true }).click();
         await page.getByText("Not granted", { exact: true }).waitFor();
         await asPersona("dashboard", "/learning/study-groups/digital");
@@ -3062,7 +3080,7 @@ try {
           ["/messages", "messages"],
           ["/notifications", "notifications"],
           ["/calendar", "calendar"],
-          ["/calendar/session/m3", "event"],
+          ["/calendar/events/m3", "event"],
           ["/organizations/community/sites/center/launch", "launch"],
         ]) {
           await page.goto(origin + "/#" + path);
@@ -3273,20 +3291,12 @@ try {
         await page.getByRole("link", { name: "Back to calendar" }).click();
         await page.waitForURL("**/#/calendar?date=2026-12-09&event=due-a2&scope=class");
         await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).waitFor();
+        // Create event offers every kind the person may create; an appointment has its own page under /calendar.
         await page.goto(origin + "/#/calendar?date=2026-12-09");
         await page.getByRole("button", { name: "Create event" }).click();
-        await page.getByRole("button", { name: "Find a time" }).click();
-        await page.getByRole("region", { name: "Participant availability" }).waitFor();
-        const suggestedTime = page.getByRole("group", { name: "Suggested times" }).getByRole("radio").first();
-        await suggestedTime.check();
-        assert.equal(await suggestedTime.isChecked(), true);
-        const suggestedMinute = Number(await suggestedTime.inputValue());
-        const expectedStart =
-          String(Math.floor(suggestedMinute / 60)).padStart(2, "0") +
-          ":" +
-          String(suggestedMinute % 60).padStart(2, "0");
-        assert.equal(await page.getByLabel("Starts").inputValue(), expectedStart);
-        await page.getByRole("button", { name: "Discard" }).click();
+        await page.getByRole("menuitem", { name: "Appointment" }).click();
+        await page.waitForURL("**/#/calendar/new");
+        await page.getByRole("heading", { name: "New appointment", level: 1 }).waitFor();
         // Calendar deep links must open the selected record, not a generic calendar or default session.
         await page.goto(origin + "/#/teaching");
         await page.goto(origin + "/#/calendar?date=2026-12-03&event=m2");
@@ -3310,13 +3320,13 @@ try {
         await page.getByRole("dialog").getByText("This event is unavailable in your current workspace.").waitFor();
         assert.equal(await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).count(), 0);
         // One canonical event follows organizer -> learner -> waitlist -> attendance -> feedback.
-        await page.goto(origin + "/#/events/directory");
-        await page.getByRole("button", { name: "Create event", exact: true }).click();
-        await page.getByLabel("Event title", { exact: false }).fill("Reference event lifecycle");
+        await page.goto(origin + "/#/site-overview");
+        await page.getByRole("main").waitFor();
+        await planCalendarEvent(page, "Reference event lifecycle", "community");
+        await page.getByRole("button", { name: "Edit draft" }).click();
         await page.getByLabel("Location or online meeting").fill("Online");
         await page.getByLabel("Capacity", { exact: false }).fill("1");
         await page.getByRole("button", { name: "Save draft" }).click();
-        await page.waitForURL("**/#/events/event-*");
         const lifecycleEventUrl = page.url();
         await page.getByRole("button", { name: "Publish event" }).click();
         await page.getByRole("link", { name: "Show in calendar" }).waitFor();
@@ -3340,8 +3350,8 @@ try {
         await page.getByRole("link", { name: "My Family", exact: true }).waitFor();
         await page.goto(lifecycleEventUrl);
         await page.getByText("Your place is confirmed.", { exact: true }).waitFor();
-        await page.goto(origin + "/#/events/directory");
-        await page.getByRole("button", { name: "Create event", exact: true }).waitFor();
+        await page.goto(origin + "/#/site-overview");
+        await page.getByRole("main").waitFor();
         await page.goto(lifecycleEventUrl);
         await page.getByRole("button", { name: "Start event" }).click();
         await page.getByRole("button", { name: "Present", exact: true }).click();
@@ -3360,8 +3370,8 @@ try {
           await page.getByRole("textbox", { name: "Feedback", exact: true }).inputValue(),
           "Excellent workshop.",
         );
-        await page.goto(origin + "/#/events/directory");
-        await page.getByRole("button", { name: "Create event", exact: true }).waitFor();
+        await page.goto(origin + "/#/site-overview");
+        await page.getByRole("main").waitFor();
         await page.goto(lifecycleEventUrl);
         await page.getByRole("tab", { name: "Reporting" }).click();
         await page.getByText("Feedback responses", { exact: true }).waitFor();
@@ -3408,7 +3418,6 @@ try {
           ["/account/profile/professional", "professional"],
           ["/conferences", "conferences"],
           ["/study-groups", "groups"],
-          ["/events", "events"],
         ]) {
           await page.goto(origin + "/#" + path);
           await page.getByRole("main").waitFor();
@@ -4161,7 +4170,7 @@ try {
         await page.getByRole("combobox", { name: "Attendance state" }).selectOption("Late");
         await page.getByRole("button", { name: "Actions for Jordan Lee on Dec 4, 2026" }).click();
         await page.getByRole("menuitem", { name: "Correct attendance" }).click();
-        await page.getByRole("dialog", { name: "Correct daily attendance" }).waitFor();
+        await page.getByRole("heading", { name: "Correct daily attendance" }).waitFor();
         await verifySurface("daily-attendance-correction");
         await page.goto(origin + "/#/account/security/access");
         await page.getByRole("button", { name: "Forgot password" }).click();
@@ -4206,11 +4215,11 @@ try {
         await page.goto(origin + "/#/student-services");
         await page.getByRole("button", { name: "Mark support request reviewed" }).click();
         await page.goto(origin + "/#/learning/student-care");
-        await page.getByText("Reviewed by staff", { exact: true }).waitFor();
+        await page.getByLabel("Learning support").getByText("Reviewed by staff", { exact: true }).waitFor();
         await verifySurface("student-care-reviewed");
         await page.goto(origin + "/#/operations/workflows");
         await page.getByRole("button", { name: "Review support workflow" }).click();
-        await page.getByRole("heading", { name: "Student services", exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Support and safety records", exact: true }).waitFor();
         await page.goto(origin + "/#/learning/classes/digital");
         for (const lesson of [
           "Introduction to AI",
@@ -4959,9 +4968,10 @@ try {
         await page.goto(origin + "/#/family/report-cards");
         await page.getByRole("heading", { name: "Report cards", level: 1 }).waitFor();
         await page.getByText("85% · 0.5 example credits", { exact: true }).waitFor();
-        await page.getByRole("link", { name: "Issued report cards (1)", exact: true }).click();
-        await page.waitForURL("**/#/family/report-cards?view=issued");
-        await page.getByText("Secondary Academy report card", { exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Issued report cards", exact: true }).waitFor();
+        await page.getByRole("link", { name: "Secondary Academy report card", exact: true }).click();
+        await page.waitForURL("**/#/family/report-cards?record=*");
+        await page.getByRole("heading", { name: "Secondary Academy report card", exact: true }).waitFor();
         await page.goto(origin + "/#/family/transcripts");
         await page.getByRole("link", { name: "Secondary Academy transcript", exact: true }).click();
         await page.getByRole("heading", { name: "Secondary Academy transcript", exact: true }).waitFor();
@@ -4998,13 +5008,15 @@ try {
         await page.getByRole("button", { name: "Award academic credit" }).click();
         await page.getByRole("button", { name: "Correct report card", exact: true }).click();
         await page.getByRole("button", { name: "Issue corrected transcript", exact: true }).click();
-        await page.goto(origin + "/#/family/report-cards?view=issued");
+        // Both revisions stay linked from the canonical report card, the superseded one included.
+        await page.goto(origin + "/#/family/report-cards");
         const reportCards = page.getByRole("link", { name: "Secondary Academy report card", exact: true });
+        await reportCards.first().waitFor();
         assert.equal(await reportCards.count(), 2);
         await reportCards.first().click();
         await page.getByText("Superseded", { exact: true }).waitFor();
         await page.getByText("85% · 0.5 example credits earned", { exact: true }).waitFor();
-        await page.goto(origin + "/#/family/report-cards?view=issued");
+        await page.goto(origin + "/#/family/report-cards");
         await reportCards.last().click();
         await page.getByText("Released", { exact: true }).waitFor();
         await page.getByText("95% · 0.5 example credits earned", { exact: true }).waitFor();
@@ -5593,8 +5605,8 @@ try {
           ["teaching", "/teaching/classes/digital?mode=instructor", "class", "AI & Digital Skills", { tabs: true }],
           ["dashboard", "/learning/study-groups/digital", "study-group", "Digital skills study circle"],
           ["teaching", "/learning/study-groups/digital", "study-group", "Digital skills study circle", { tabs: true }],
-          ["dashboard", "/calendar/session/m3", "event", undefined, { tabs: true, date: true }],
-          ["adult", "/events/site-1", "event", "Community learning open house", { tabs: true, date: true }],
+          ["dashboard", "/calendar/events/m3", "event", undefined, { tabs: true, date: true }],
+          ["adult", "/calendar/events/site-1", "event", "Community learning open house", { tabs: true, date: true }],
           [
             "adult",
             "/personal-learning/classes/demo-shcu-digital",
