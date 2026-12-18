@@ -2255,3 +2255,25 @@ dialog[data-v7-modal-active] {
 .v7-card-horizontal > :last-child {
   flex: 3 1 15rem;
 }
+
+/* Personal accessibility preferences. A host sets these on <html> from the
+   person's saved settings, beside data-theme, data-density and data-motion.
+   Kept last so they apply on top of the light and dark tokens. */
+/* Larger text scales every rem-based size, spacing included. */
+[data-text-size="large"] {
+  font-size: 112.5%;
+}
+/* More contrast: secondary text uses the primary text color and
+   boundaries are drawn in a strong mix of it, in light and dark themes. */
+[data-contrast="more"],
+[data-contrast="more"] * {
+  --muted-foreground: var(--foreground);
+  --ink-soft: var(--ink);
+  --border: color-mix(in srgb, var(--foreground) 55%, transparent);
+  --input: color-mix(in srgb, var(--foreground) 80%, transparent);
+}
+/* Underlined links: every text link shows its underline, not only on hover.
+   Links presented as buttons keep their button styling. */
+[data-links="underline"] a:not(.inline-flex) {
+  text-decoration-line: underline;
+}

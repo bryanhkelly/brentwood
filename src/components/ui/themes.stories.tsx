@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { Button, Field, Input, ProgressBar, Stack, StatusBadge, Surface, Typography, Notice } from "../../index";
+import { Button, Field, Input, Link, ProgressBar, Stack, StatusBadge, Surface, Typography, Notice } from "../../index";
 
 const meta = { title: "01 Foundations/Themes and density", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -95,5 +95,71 @@ export const NestedDensity: Story = {
       await expect(gap(id)).toBe(gap("baseline"));
       await expect(height(name)).toBe(height("Baseline"));
     }
+  },
+};
+
+function AccessibilitySample({ name }: { name: string }) {
+  return (
+    <Surface className="min-w-0">
+      <Stack>
+        <Typography as="h3" variant="subheading">
+          {name}
+        </Typography>
+        <Typography as="p">
+          Body text with a <Link href="#details">text link</Link>.
+        </Typography>
+        <Typography as="p" tone="muted">
+          Secondary text
+        </Typography>
+        <Field label={name + " email"}>
+          <Input defaultValue="jordan@example.org" />
+        </Field>
+        <div className="flex flex-wrap gap-2">
+          <Button>Save</Button>
+          <Button variant="outline">Cancel</Button>
+        </div>
+      </Stack>
+    </Surface>
+  );
+}
+
+/**
+ * Personal accessibility preferences, set on <html> beside the theme:
+ * data-text-size="large", data-contrast="more" and data-links="underline".
+ */
+export const AccessibilityPreferences: Story = {
+  render: () => (
+    <div className="grid gap-4 md:grid-cols-2">
+      <div data-testid="standard" className="bg-background p-4 text-foreground">
+        <AccessibilitySample name="Standard" />
+      </div>
+      <div data-text-size="large" data-testid="large" className="bg-background p-4 text-foreground">
+        <AccessibilitySample name="Larger text" />
+      </div>
+      <div data-contrast="more" data-testid="contrast" className="bg-background p-4 text-foreground">
+        <AccessibilitySample name="More contrast" />
+      </div>
+      <div
+        data-theme="dark"
+        data-contrast="more"
+        data-links="underline"
+        data-testid="dark-contrast"
+        className="bg-background p-4 text-foreground"
+      >
+        <AccessibilitySample name="Dark, more contrast, underlined links" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const size = (id: string) => parseFloat(getComputedStyle(canvas.getByTestId(id)).fontSize);
+    await expect(size("large")).toBeGreaterThan(size("standard"));
+    const secondary = (id: string) =>
+      getComputedStyle(within(canvas.getByTestId(id)).getByText("Secondary text")).color;
+    const body = (id: string) => getComputedStyle(within(canvas.getByTestId(id)).getByText(/^Body text with a/)).color;
+    await expect(secondary("contrast")).toBe(body("contrast"));
+    await expect(secondary("standard")).not.toBe(body("standard"));
+    const link = within(canvas.getByTestId("dark-contrast")).getByRole("link", { name: "text link" });
+    await expect(getComputedStyle(link).textDecorationLine).toContain("underline");
   },
 };
