@@ -13,6 +13,7 @@ import {
   Panel,
   PlatformAccountsPage,
   ProgramsOverviewPage,
+  SiteCreationPage,
   SiteSettingsPage,
   Typography,
   WebsiteBrandPage,
@@ -24,6 +25,7 @@ import {
   type CredentialVersionChoiceDraft,
   type PageCommandState,
   type SelectedEntity,
+  type SiteFoundingDraft,
   type SiteLearningSpace,
   type SiteLearningSpaceDraft,
   type SiteProfileDraft,
@@ -61,6 +63,7 @@ const frameId = "main-content";
 const kinds = new Set([
   "siteSettings",
   "websiteTemplates",
+  "siteCreation",
   "credentialAdministration",
   "programsOverview",
   "relationships",
@@ -113,6 +116,7 @@ export function renderAdministrationPageRoute({
         }))}
       />
     );
+  if (route.kind === "siteCreation") return <SiteCreationRoute key={key} />;
   if (route.kind === "credentialAdministration")
     return <CredentialAdministrationRoute key={key} scope={route.recordKind} state={state} update={update} />;
   if (route.kind === "programsOverview") return <ProgramsOverviewPage frameId={frameId} destinations={programSetup} />;
@@ -120,6 +124,40 @@ export function renderAdministrationPageRoute({
   if (route.kind === "classification") return <ClassificationRoute key={key} state={state} />;
   if (route.kind === "course") return <CourseProfileRoute key={key} state={state} />;
   return null;
+}
+
+/* ---------- Site creation ---------- */
+
+/** A signed-in person founds a new site. The reference only validates the name; nothing is created. */
+function SiteCreationRoute() {
+  const [draft, setDraft] = useState<SiteFoundingDraft>({
+    siteName: "",
+    organizationName: "",
+    delivery: "in-person",
+    timeZone: "America/Chicago",
+  });
+  const [siteNameError, setSiteNameError] = useState<string>();
+  return (
+    <SiteCreationPage
+      frameId={frameId}
+      subtitle="Start with the basics. Launch Studio guides you through the rest. Fictional: nothing is created."
+      draft={draft}
+      onChange={(next) => {
+        setDraft(next);
+        setSiteNameError(undefined);
+      }}
+      siteNameError={siteNameError}
+      ownershipNote="You will administer the new organization that holds this site. It is separate from any organization you already belong to."
+      cancel={{ label: "Back to organizations", href: "#" + routes.organizations.path }}
+      onSubmit={() => {
+        if (draft.siteName.trim().length < 2) {
+          setSiteNameError("Enter a site name of at least 2 characters.");
+          return;
+        }
+        navigate(routes.organizations.path);
+      }}
+    />
+  );
 }
 
 /* ---------- Browser-local page records ---------- */

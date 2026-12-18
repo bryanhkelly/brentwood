@@ -5,7 +5,13 @@ export { useBrentwood, defaultStrings } from "../components/ui/full-context";
 export { FormErrorSummary, type FormErrorItem } from "../components/ui/form-error-summary";
 export { UnsavedChangesNotice, UnsavedChangesDialog } from "../components/ui/unsaved-changes";
 export * from "../components/workspace/page-frame";
-export { AccountAccessPage, type AccountAccessPageProps } from "../components/workspace/account-access-page";
+export {
+  AccountAccessPage,
+  type AccountAccessMethod,
+  type AccountAccessPageProps,
+  type SiteFoundingDraft,
+} from "../components/workspace/account-access-page";
+export { SiteCreationPage, type SiteCreationPageProps } from "../components/workspace/site-creation-page";
 export * from "../components/workspace/workspace-shell";
 export * from "../components/workspace/contextual-report-page";
 export * from "../components/workspace/directory-bulk-actions";

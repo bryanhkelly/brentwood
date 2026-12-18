@@ -264,6 +264,12 @@ export const routes = {
     label: "Site settings",
     icon: "settings",
   },
+  siteCreation: {
+    path: "/sites/new",
+    catalogId: "administration.site-creation",
+    label: "Create a site",
+    icon: "site",
+  },
   websiteTemplates: {
     path: "/website-templates",
     catalogId: "administration.website-templates",
@@ -1369,6 +1375,7 @@ export function resolveRoute(path: string) {
   if (siteSettings)
     return { kind: "siteSettings", organizationId: siteSettings[1]!, siteId: siteSettings[2]! } as const;
   if (path === routes.websiteTemplates.path) return { kind: "websiteTemplates" } as const;
+  if (path === routes.siteCreation.path) return { kind: "siteCreation" } as const;
   const credentialRecord = /^\/(classes\/digital|deployments\/pilot)\/credentials$/.exec(path);
   if (credentialRecord)
     return {

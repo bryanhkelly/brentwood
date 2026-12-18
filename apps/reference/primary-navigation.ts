@@ -194,6 +194,7 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "websiteBrand",
         "websitePreview",
         "websiteTemplates",
+        "siteCreation",
         "siteSettings",
         "relationships",
         "classification",

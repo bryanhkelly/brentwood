@@ -1720,7 +1720,7 @@
         "src/routes/account.index.tsx",
         "src/routes/account.sessions.tsx"
       ],
-      "requirements": "Sign-in, personal registration, verification, recovery and session restoration. The application owns identity and navigation.",
+      "requirements": "Sign-in with a password or an emailed code, password recovery, invitation acceptance, personal registration, site registration (site details and names, then an emailed code and a chosen password), verification and session restoration, with separate entry points and footer links. The application owns identity and navigation.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
@@ -2279,6 +2279,34 @@
         {
           "path": "/organizations/:organizationId/sites/:siteId/settings",
           "component": "SiteSettingsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.site-creation",
+      "title": "Create a site",
+      "section": "07 Product pages/Administration/Site creation",
+      "group": "Administration",
+      "template": "Form",
+      "components": ["SiteCreationPage"],
+      "requirements": "A signed-in person founds a new site: site name, optional responsible organization name, in-person or online delivery and the time zone the host will use, with field errors, a creation failure and a stated ownership consequence. The host owns validation, ownership and creation, then opens the site's Launch Studio.",
+      "productionExport": "SiteCreationPage",
+      "productionSource": "src/components/workspace/site-creation-page.tsx",
+      "referenceStories": ["src/reference/site-creation-page.stories.tsx"],
+      "surface": {
+        "kind": "dedicated",
+        "note": "Separate task: it creates a new organization and site before any workspace exists for it."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/site/new",
+          "component": "SiteCreationPage",
           "source": "consolidation"
         }
       ]
@@ -3542,6 +3570,12 @@
       "component": "WorkspaceHomePage",
       "source": "consolidation",
       "pageId": "shared.dashboard"
+    },
+    {
+      "path": "/site/new",
+      "component": "SiteCreationPage",
+      "source": "consolidation",
+      "pageId": "administration.site-creation"
     }
   ],
   "legacyRoutes": [

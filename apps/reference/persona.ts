@@ -130,6 +130,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
               "settings",
               "siteSettings",
               "websiteTemplates",
+              "siteCreation",
               "credentialAdministration",
               "programsOverview",
               "surveys",

@@ -404,7 +404,7 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
                   updateEmail(demoEmail("siteHome"));
                   setAccessView("sign-in");
                   setShowSignIn(true);
-                  navigate(routes.organizations.path + "?create=organization");
+                  navigate(routes.siteCreation.path);
                 }}
               >
                 Create a site
