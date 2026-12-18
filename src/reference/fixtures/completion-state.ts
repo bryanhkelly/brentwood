@@ -13,7 +13,45 @@ export type CredentialVersion = {
   kind: CredentialKind;
   state: "draft" | "published" | "retired";
   authorId: string;
+  /**
+   * Program credentials only: the classes whose evidence the award requires and, for verified activity
+   * time, the minimum verified minutes (`null` means program completion). Class credentials omit both.
+   */
+  evidence?: CredentialEvidence;
 };
+
+export type CredentialEvidence = { requiredClassIds: string[]; minimumVerifiedMinutes: number | null };
+
+/** Evidence a program credential draft records, or undefined when it is not valid evidence. */
+function credentialEvidence(value: unknown): CredentialEvidence | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { requiredClassIds, minimumVerifiedMinutes } = value as Record<string, unknown>;
+  if (
+    !Array.isArray(requiredClassIds) ||
+    !requiredClassIds.length ||
+    !requiredClassIds.every((id) => typeof id === "string" && id) ||
+    new Set(requiredClassIds).size !== requiredClassIds.length
+  )
+    return undefined;
+  if (
+    minimumVerifiedMinutes !== null &&
+    (typeof minimumVerifiedMinutes !== "number" ||
+      !Number.isFinite(minimumVerifiedMinutes) ||
+      minimumVerifiedMinutes <= 0 ||
+      minimumVerifiedMinutes > 1000000)
+  )
+    return undefined;
+  return { requiredClassIds: [...requiredClassIds], minimumVerifiedMinutes };
+}
+
+/** The evidence column of a credential definition, as Becomuna formats it. */
+export function credentialEvidenceLabel(version: CredentialVersion) {
+  if (!version.evidence) return "Class completion";
+  const { requiredClassIds, minimumVerifiedMinutes } = version.evidence;
+  return minimumVerifiedMinutes === null
+    ? requiredClassIds.length + (requiredClassIds.length === 1 ? " completed Class" : " completed Classes")
+    : minimumVerifiedMinutes + " verified minutes";
+}
 
 const legacyVersion: CredentialVersion = {
   id: "completion-1",
@@ -77,11 +115,15 @@ export function createCredentialDraft(
   kind: CredentialKind,
   authorId: string,
   definitionId?: string,
+  /** Program credentials record the classes and verified time they require. */
+  evidence?: CredentialEvidence,
 ): CompletionSnapshot {
   const versions = credentialVersions(state);
   title = title.trim();
   if (!title || title.length > 150 || !authorId || !["completion_certificate", "digital_badge"].includes(kind))
     return state;
+  const recorded = evidence === undefined ? undefined : credentialEvidence(evidence);
+  if (evidence !== undefined && !recorded) return state;
   const prior = versions.filter((version) => version.definitionId === definitionId).at(-1);
   if (definitionId && (!prior || prior.kind !== kind || prior.state === "draft")) return state;
   const definition = prior?.definitionId ?? "definition-" + versions.length;
@@ -90,7 +132,16 @@ export function createCredentialDraft(
     ...state,
     credentialVersions: [
       ...versions,
-      { id: definition + "-" + revision, definitionId: definition, revision, title, kind, state: "draft", authorId },
+      {
+        id: definition + "-" + revision,
+        definitionId: definition,
+        revision,
+        title,
+        kind,
+        state: "draft",
+        authorId,
+        ...(recorded ? { evidence: recorded } : {}),
+      },
     ],
   };
 }
@@ -216,7 +267,9 @@ export function restoreCompletion(raw: unknown, required: readonly string[]): Co
       continue;
     const prior = versions.filter((version) => version.definitionId === item.definitionId).at(-1);
     if (item.revision !== (prior?.revision ?? 0) + 1 || (prior && prior.kind !== item.kind)) continue;
-    versions.push({ ...item, title: item.title.slice(0, 150) });
+    const { evidence, ...version } = item;
+    const recorded = credentialEvidence(evidence);
+    versions.push({ ...version, title: item.title.slice(0, 150), ...(recorded ? { evidence: recorded } : {}) });
   }
   const available = versions.length ? versions : [legacyVersion];
   const awards: CompletionAward[] = [];

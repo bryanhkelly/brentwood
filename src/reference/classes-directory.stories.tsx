@@ -155,3 +155,67 @@ export const VisualReview: Story = { render: () => <Example /> };
 export const Empty: Story = { render: () => <Example state="empty" /> };
 export const Loading: Story = { render: () => <Example state="loading" /> };
 export const Error: Story = { render: () => <Example state="error" /> };
+
+function CreationExample() {
+  const empty = {
+    deploymentId: "",
+    title: "",
+    deliveryMode: "onsite",
+    capacity: "",
+    sessionCount: "1",
+    startsAt: "",
+    endsAt: "",
+  };
+  const [draft, setDraft] = useState(empty);
+  const [created, setCreated] = useState(false);
+  return (
+    <ClassDirectoryPage
+      title="Class directory"
+      subtitle="Credit and noncredit classes across your programs."
+      summary="2 authorized Classes"
+      table={{
+        label: "Class directory",
+        caption: "Classes in your program deployments.",
+        rows: records.slice(0, 2).map((row, index) => ({
+          ...row,
+          policy: index ? "Noncredit" : "Credit eligible",
+          deploymentHref: "#deployments/" + row.id,
+          messagesHref: "#messages?classId=" + row.id,
+        })),
+      }}
+      create={{
+        draft,
+        onDraftChange: setDraft,
+        command: created ? { kind: "accepted", detail: "Class created." } : { kind: "idle" },
+        onSubmit: () => setCreated(true),
+        deploymentOptions: [{ value: "d1", label: "Central Learning Center · Winter" }],
+        deliveryOptions: [
+          { value: "onsite", label: "On-site" },
+          { value: "facilitated", label: "Facilitated" },
+        ],
+        nextActions: created
+          ? [
+              { label: "Open the new class", href: "#classes/new" },
+              { label: "Enroll learners", href: "#enrollments?classId=new" },
+            ]
+          : undefined,
+      }}
+    />
+  );
+}
+
+/** Policy, deployment and messages links, and the class creation form with its next steps. */
+export const Creation: Story = {
+  render: () => <CreationExample />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("heading", { name: "Class directory", level: 1 })).toBeVisible();
+    await expect(c.getByRole("columnheader", { name: "Policy" })).toBeVisible();
+    await expect(c.getByRole("link", { name: "Messages for AI & Digital Skills" })).toBeVisible();
+    await userEvent.selectOptions(c.getByRole("combobox", { name: /Program offering/ }), "d1");
+    await userEvent.type(c.getByRole("textbox", { name: /Class title/ }), "Spring robotics");
+    await userEvent.click(c.getByRole("button", { name: "Create class" }));
+    await expect(c.getByText("Class created.")).toBeVisible();
+    await expect(c.getByRole("link", { name: "Open the new class" })).toBeVisible();
+  },
+};

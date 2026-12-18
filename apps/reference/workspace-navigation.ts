@@ -51,7 +51,6 @@ export function projectWorkspaceNavigation({
             routes.groups,
             routes.conferences,
             { ...routes.classAnnouncements, path: classAnnouncementsPath(pilotClassId) },
-            routes.communityEvents,
             routes.surveyResponse,
             routes.studentCare,
             routes.discovery,
@@ -81,7 +80,6 @@ export function projectWorkspaceNavigation({
                 routes.conferences,
                 { ...routes.classAnnouncements, path: classAnnouncementsPath(pilotClassId) },
                 routes.calendar,
-                routes.communityEvents,
                 routes.myPurchases,
               ]
             : activeRole === "registrar"
@@ -109,12 +107,12 @@ export function projectWorkspaceNavigation({
                     routes.curriculumMarketplace,
                     routes.siteLicensing,
                     routes.completion,
+                    routes.completionPolicies,
+                    routes.offeringCatalog,
                     routes.fieldTrips,
                     routes.schoolYears,
                     routes.enrichment,
                     routes.safeguarding,
-                    routes.events,
-                    routes.schoolCalendar,
                     routes.calendar,
                     routes.services,
                     routes.procurement,
@@ -153,7 +151,6 @@ export function projectWorkspaceNavigation({
                         routes.messages,
                         routes.conferences,
                         { ...routes.classAnnouncements, path: classAnnouncementsPath(pilotClassId) },
-                        routes.communityEvents,
                       ]
                     : activeRole === "practice"
                       ? [
@@ -167,7 +164,6 @@ export function projectWorkspaceNavigation({
                           routes.educatorAgreements,
                           routes.educatorOpportunities,
                           routes.educatorServices,
-                          routes.communityEvents,
                           routes.educatorEarnings,
                           routes.calendar,
                           routes.messages,
@@ -185,14 +181,13 @@ export function projectWorkspaceNavigation({
   // An acting staff member works only in their own teaching home and Classes.
   // Site leaders always work in the siteHome workspace; the org-admin primary strip applies only off siteHome.
   const primary = actingInstructor
-    ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }, routes.communityEvents]
+    ? [{ ...routes.staffTeaching, path: staffTeachingPath(actingInstructor) }, routes.calendar]
     : actingLeader && activeRole !== "siteHome"
       ? [
           { ...routes.organization, path: organizationPath(actingOrganization) },
           { ...routes.people, path: organizationPath(actingOrganization) + "/people" },
           { ...routes.curriculum, path: curriculumLibraryPath(actingOrganization) },
           routes.programs,
-          routes.events,
           routes.organizations,
         ]
       : actingRegistrar
@@ -205,9 +200,6 @@ export function projectWorkspaceNavigation({
     // Becomuna's generic workspace home and the viewer's own calendar report are available in every workspace.
     routes.workspaceHome,
     routes.personalPeriod,
-    // My Calendar and My Events are the viewer's own, across organizations, in every workspace.
-    routes.personalCalendar,
-    routes.personalEvents,
     ...(activeRole === "shcuExecutive" || navEntries.some((entry) => entry.path === routes.learning.path)
       ? []
       : [routes.learning]),
@@ -231,11 +223,6 @@ export function projectWorkspaceNavigation({
         routes.guardianGroups.path,
         routes.guardianFieldTrips.path,
         routes.conferences.path,
-        routes.events.path,
-        routes.communityEvents.path,
-        routes.personalCalendar.path,
-        routes.personalEvents.path,
-        routes.schoolCalendar.path,
         classAnnouncementsPath(pilotClassId),
       ],
     },

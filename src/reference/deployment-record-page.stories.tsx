@@ -93,3 +93,51 @@ export const Error: Story = {
     />
   ),
 };
+
+/** A deployment without classes: the host's caption, description and empty-state action. */
+export const NoClasses: Story = {
+  render: () => (
+    <DeploymentRecordPage
+      state={{
+        kind: "ready",
+        record: {
+          name: "Spring cohort",
+          subtitle: "dep-spring",
+          status: { label: "active", tone: "neutral" },
+          facts: [{ label: "Timezone", value: "America/Los_Angeles" }],
+          classes: {
+            rows: [],
+            description:
+              "Classes projected from this deployment. The offering version does not itself authorize local operation.",
+            caption: "Classes in this deployment.",
+            empty: {
+              title: "No Classes deployed",
+              description: "Create a class once the deployment, curriculum and schedule are ready.",
+              action: { label: "Create class", href: "#classes?deployment=dep-spring" },
+            },
+          },
+        },
+      }}
+      selectedTab="classes"
+      onTabChange={() => undefined}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("No Classes deployed")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Create class" })).toHaveAttribute(
+      "href",
+      "#classes?deployment=dep-spring",
+    );
+  },
+};
+
+export const LoadingMessage: Story = {
+  render: () => (
+    <DeploymentRecordPage
+      state={{ kind: "loading", message: "Loading deployment..." }}
+      selectedTab="overview"
+      onTabChange={() => undefined}
+    />
+  ),
+};

@@ -1,5 +1,6 @@
 import { BusinessOperationsRoute, ownsBusinessOperationsRoute } from "./business-operations-routes";
 import { ownsAdministrationPageRoute, renderAdministrationPageRoute } from "./administration-pages";
+import { ownsLearningAdministrationRoute, renderLearningAdministrationRoute } from "./learning-administration-pages";
 import { ClassroomRoute, ownsClassroomRoute } from "./classroom-routes";
 import { ownsIntelligencePageRoute, renderIntelligencePageRoute } from "./intelligence-pages";
 import { LearnerSupportRoute, ownsLearnerSupportRoute } from "./learner-support-routes";
@@ -25,6 +26,7 @@ import { ClassroomDisplayRoute, ownsSharedPageRoute, renderSharedPageRoute } fro
 import { ownsTeachingRoute, renderTeachingRoute } from "./teaching-routes";
 import { ownsEducatorRoute, renderEducatorRoute } from "./educator-routes";
 import { ownsCommercePageRoute, renderCommercePageRoute } from "./commerce-pages";
+import { ownsCommandPageRoute, renderCommandPageRoute } from "./command-pages";
 import { renderLaunchRoute } from "./launch-routes";
 import { ClassExperience } from "./learner-class-experience";
 import { ReferenceGate } from "./reference-gate";
@@ -770,14 +772,12 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     "notifications",
     "calendar",
     "personalAccount",
-    "personalCalendar",
     "personalAppointment",
     "newPersonalAppointment",
-    "personalEvents",
     "classAnnouncements",
   ];
   /** Organizers (Instructors and Site leaders) run their own community events. */
-  const eventRoutes = ["events", "eventDirectory", "communityEvents", "communityEvent"];
+  const eventRoutes = ["communityEvent"];
   const learnerRecordRoute = route.kind === "personRecord" && isLearnerRecordId(route.personId);
   /** Seeded community site leaders retain the pilot siteHome routes their grants replace. */
   const communitySiteLeaderRoute =
@@ -984,6 +984,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           messagesPresentation: "embedded",
         }),
     });
+  } else if (ownsLearningAdministrationRoute(route)) {
+    page = renderLearningAdministrationRoute({ route, state, epoch });
   } else if (ownsAdministrationPageRoute(route)) {
     page = renderAdministrationPageRoute({ route, state, update, path, epoch, authority });
   } else if (ownsCalendarPageRoute(route)) {
@@ -1186,6 +1188,8 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
     );
   } else if (ownsCommercePageRoute(route)) {
     page = renderCommercePageRoute({ route, state, update, epoch, actorName: identity.name });
+  } else if (ownsCommandPageRoute(route)) {
+    page = renderCommandPageRoute({ route, epoch });
   } else if (ownsBusinessOperationsRoute(route)) {
     page = (
       <BusinessOperationsRoute

@@ -9,7 +9,7 @@ import { ActionFooter } from "./action-footer";
 import { FilterBar } from "./filter-bar";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { PageSection } from "./page-section";
-import { QueryState } from "./query-state";
+import { QueryState, type QueryViewState } from "./query-state";
 import { CardCollection } from "./record-layout";
 
 export type DiscoveryFilterOption = {
@@ -224,6 +224,14 @@ export type DiscoveryPageProps = PageFrameOptions & {
   browse?: ReactNode;
   focused?: boolean;
   children: ReactNode;
+  /**
+   * One read behind every section, as the caller observes it. While it is not ready the sections are replaced by
+   * its loading, error or restricted presentation; a ready, empty read shows `empty`; a partial read keeps the
+   * sections and says more may exist.
+   */
+  state?: QueryViewState;
+  onRetry?: () => void;
+  empty?: ReactNode;
 };
 
 /** Full discovery page; compose editorial, focused search and contextual sections with DiscoveryCollection. */
@@ -235,6 +243,9 @@ export function DiscoveryPage({
   browse,
   focused,
   children,
+  state,
+  onRetry,
+  empty,
   frameId,
 }: DiscoveryPageProps) {
   const titleId = useId();
@@ -248,10 +259,19 @@ export function DiscoveryPage({
         actions={actions}
         breadcrumbs={breadcrumbs}
       />
-      <Stack gap="section">
-        {!focused && browse}
-        {children}
-      </Stack>
+      {state ? (
+        <QueryState state={state} onRetry={onRetry} empty={empty}>
+          <Stack gap="section">
+            {!focused && browse}
+            {children}
+          </Stack>
+        </QueryState>
+      ) : (
+        <Stack gap="section">
+          {!focused && browse}
+          {children}
+        </Stack>
+      )}
     </PageFrame>
   );
 }

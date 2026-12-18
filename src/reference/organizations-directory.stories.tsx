@@ -10,6 +10,7 @@ import {
   OrganizationDirectoryPage,
   type OrganizationDirectoryRow,
   type DirectorySort,
+  type PageCommandState,
 } from "../index";
 
 const meta = {
@@ -148,3 +149,85 @@ export const VisualReview: Story = { render: () => <Example /> };
 export const Empty: Story = { render: () => <Example state="empty" /> };
 export const Loading: Story = { render: () => <Example state="loading" /> };
 export const Error: Story = { render: () => <Example state="error" /> };
+
+function CreationExample() {
+  const [rows, setRows] = useState<OrganizationDirectoryRow[]>(
+    records.map((row) => ({ ...row, reference: "ref-" + row.id, status: { label: "active", tone: "neutral" } })),
+  );
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState({ name: "", legalName: "" });
+  const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  return (
+    <OrganizationDirectoryPage
+      subtitle="Authorized organizations for the current workspace."
+      detailColumns={["reference"]}
+      recordHref={(id) => "#organization-" + id}
+      table={{
+        label: "Organizations",
+        caption: "Authorized organization records in deterministic order.",
+        rows,
+        state: { kind: "ready" },
+        empty: <EmptyState title="No organizations found" kind="records" />,
+      }}
+      paging={{ onNextPage: () => undefined }}
+      create={{
+        open,
+        onOpenChange: (next) => {
+          setOpen(next);
+          if (next) setCommand({ kind: "idle" });
+        },
+        draft,
+        onDraftChange: setDraft,
+        command,
+        onSubmit: () => {
+          if (rows.some((row) => row.name === draft.name.trim())) {
+            setCommand({ kind: "failed", detail: "An organization with this name already exists." });
+            return;
+          }
+          setRows([...rows, { id: "4", name: draft.name.trim(), reference: "ref-4", openAllowed: true }]);
+          setCommand({ kind: "accepted", detail: `${draft.name.trim()} was created.` });
+          setDraft({ name: "", legalName: "" });
+          setOpen(false);
+        },
+      }}
+    />
+  );
+}
+
+/** No search, a reference column, cursor pages and the create command with its outcomes. */
+export const CreateOrganization: Story = {
+  render: () => <CreationExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(canvas.queryByRole("searchbox")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("columnheader", { name: "Reference" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Previous" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Create organization" }));
+    const dialog = body.getByRole("dialog", { name: "Create organization" });
+    await userEvent.type(within(dialog).getByLabelText(/^Name/), "North Learning Center");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create organization" }));
+    await expect(within(dialog).getByText("An organization with this name already exists.")).toBeVisible();
+    await userEvent.clear(within(dialog).getByLabelText(/^Name/));
+    await userEvent.type(within(dialog).getByLabelText(/^Name/), "South Learning Center");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create organization" }));
+    await expect(canvas.getByText("South Learning Center was created.")).toBeVisible();
+  },
+};
+
+/** The workspace may not administer organizations. */
+export const Restricted: Story = {
+  render: () => (
+    <OrganizationDirectoryPage
+      table={{
+        label: "Organizations",
+        caption: "Authorized organization records in deterministic order.",
+        rows: [],
+        state: {
+          kind: "restricted",
+          message: "Your current workspace does not authorize organization administration.",
+        },
+      }}
+    />
+  ),
+};

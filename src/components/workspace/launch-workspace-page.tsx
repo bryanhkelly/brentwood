@@ -13,6 +13,12 @@ import { Grid, Inline, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
 import { Link } from "../ui/link";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
+import { PageCommandNotice, type PageCommandState } from "./page-command";
+import { OperationFormPanel, type OperationFormState } from "./operation-command-form";
+import { QueryState, type QueryViewState } from "./query-state";
+import { Notice } from "./notice";
+import { EmptyState } from "./empty-state";
+import { RecordList, RecordRow } from "./record-list";
 import { CardCollection, EntityCard, RecordFacts } from "./record-layout";
 import { StatusBadge, Panel } from "./workspace-panel";
 import { Typography } from "../ui/typography";
@@ -154,7 +160,7 @@ function LaunchReadiness({ items, opening }: { items: readonly LaunchReadinessIt
   );
 }
 
-export type LaunchWorkspacePageProps = PageFrameOptions & {
+type LaunchStudioProps = PageFrameOptions & {
   stage: LaunchStage;
   onStageChange: (stage: LaunchStage) => void;
   name: string;
@@ -190,8 +196,301 @@ export type LaunchWorkspacePageProps = PageFrameOptions & {
   footnote?: string;
 };
 
+/** Keys of the other presentations, absent from this one. */
+type Absent<T> = { [K in keyof T]?: never };
+
+/** A site before its launch is opened: the site read and the application's create and open forms. */
+export type LaunchEntry = {
+  siteSettingsHref: string;
+  site: QueryViewState;
+  onRetrySite?: () => void;
+  /** The loaded site, every value already formatted. */
+  details?: { name: string; timezone: string; status: string };
+  /** Establishes a launch for this site; it has no fields. */
+  createForm?: OperationFormState<Record<string, never>>;
+  /** Opens an existing launch by reference. */
+  openForm?: OperationFormState<{ launchId: string }>;
+};
+
+/** The persisted launch lifecycle stages, as the launch overview read returns them. */
+export type LaunchStageSummary = {
+  overview: { state: string };
+  establish: { ready: boolean; qualified: boolean };
+  introduce: { ready: boolean; published: boolean };
+  prepare: { ready: boolean };
+  open: { ready: boolean; enrollmentAvailable: boolean };
+};
+
+export type LaunchTaskRow = { id: string; title: string; state: string; completed: boolean };
+export type LaunchTaskHistoryRow = { id: string; action: string; occurred: string; taskId: string; actorId: string };
+
+/** One page of a cursor-paged list. A missing callback disables its button. */
+export type LaunchListPaging = { onFirstPage?: () => void; onNextPage?: () => void };
+
+/** One persisted launch: its stages, readiness, tasks, task history and the application's task forms. */
+export type LaunchOverview = {
+  /** Related launch destinations, in navigation order. */
+  links: { siteLaunchHref: string; websiteHref: string; templatesHref: string; catalogHref: string };
+  overview: QueryViewState;
+  onRetryOverview?: () => void;
+  stages?: LaunchStageSummary;
+  blockers?: readonly string[];
+  /** The application's Launch Studio workstreams, shown once the overview has loaded. */
+  studio?: ReactNode;
+  readiness: QueryViewState;
+  onRetryReadiness?: () => void;
+  readinessSummary?: { completed: number; total: number; blocked: number };
+  tasks: QueryViewState;
+  taskItems: readonly LaunchTaskRow[];
+  onRetryTasks?: () => void;
+  taskPaging: LaunchListPaging;
+  /** Called after the person confirms completing a task. */
+  onCompleteTask: (id: string) => void;
+  /** The last task completion; `completingTaskId` is the task it applies to. */
+  completion: PageCommandState;
+  completingTaskId?: string;
+  /** Adds a prerequisite to a task, both by task reference. */
+  dependencyForm?: OperationFormState<{ taskId: string; prerequisiteId: string }>;
+  history: QueryViewState;
+  historyItems: readonly LaunchTaskHistoryRow[];
+  onRetryHistory?: () => void;
+  historyPaging: LaunchListPaging;
+  /** Creates a launch task. */
+  taskForm?: OperationFormState<{ title: string }>;
+};
+
+type LaunchVariant =
+  | (LaunchStudioProps & { entry?: never; overview?: never })
+  | (Absent<LaunchStudioProps> & { entry: LaunchEntry; overview?: never })
+  | (Absent<LaunchStudioProps> & { entry?: never; overview: LaunchOverview });
+
+export type LaunchWorkspacePageProps = PageFrameOptions & LaunchVariant;
+
+const yesNo = (value: boolean) => (value ? "Yes" : "No");
+
+function LaunchEntryPage({ entry, frameId }: PageFrameOptions & { entry: LaunchEntry }) {
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader title="Site launch" subtitle={entry.details?.name ?? "Site launch settings"} />
+      <Link href={entry.siteSettingsHref}>Site settings</Link>
+      <QueryState state={entry.site} onRetry={entry.onRetrySite}>
+        {entry.details ? (
+          <Stack>
+            <Notice tone="info">
+              {entry.details.name} · {entry.details.timezone} · {entry.details.status}
+            </Notice>
+            <OperationFormPanel
+              title="Establish a launch"
+              state={entry.createForm}
+              fields={[]}
+              submitLabel="Create launch"
+            />
+            <OperationFormPanel
+              title="Open an existing launch"
+              state={entry.openForm}
+              fields={[{ key: "launchId", label: "Launch ID", required: true }]}
+              submitLabel="Open launch"
+            />
+          </Stack>
+        ) : null}
+      </QueryState>
+    </PageFrame>
+  );
+}
+
+function LaunchListPager({ paging, loading }: { paging: LaunchListPaging; loading: boolean }) {
+  return (
+    <Inline>
+      <Button type="button" variant="outline" disabled={!paging.onFirstPage || loading} onClick={paging.onFirstPage}>
+        First page
+      </Button>
+      <Button type="button" variant="outline" disabled={!paging.onNextPage || loading} onClick={paging.onNextPage}>
+        Next page
+      </Button>
+    </Inline>
+  );
+}
+
+function LaunchOverviewPage({ overview, frameId }: PageFrameOptions & { overview: LaunchOverview }) {
+  const [confirmTask, setConfirmTask] = useState<string>();
+  const { completion } = overview;
+  const completing = completion.kind === "pending";
+  const [settled, setSettled] = useState(completion);
+  // An accepted completion closes the confirmation, as the task list refreshes behind it.
+  if (settled !== completion) {
+    setSettled(completion);
+    if (completion.kind === "accepted") setConfirmTask(undefined);
+  }
+  const tasksLoading = overview.tasks.kind === "loading";
+  const historyLoading = overview.history.kind === "loading";
+  const { stages, links } = overview;
+  const loaded = overview.overview.kind === "ready";
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader
+        title="Launch overview"
+        subtitle="Readiness and lifecycle state are determined by the canonical API."
+      />
+      <nav aria-label="Launch navigation">
+        <Inline>
+          <Link href={links.siteLaunchHref}>Site launch</Link>
+          <Link href={links.websiteHref}>Website &amp; Brand</Link>
+          <Link href={links.templatesHref}>Website templates</Link>
+          <Link href={links.catalogHref}>Program catalog</Link>
+        </Inline>
+      </nav>
+      <Stack gap="relaxed" className="mt-[var(--space-section)]">
+        <QueryState state={overview.overview} onRetry={overview.onRetryOverview}>
+          {stages ? (
+            <Grid columns={3}>
+              <Panel title="Overview">
+                <Typography>State: {stages.overview.state}</Typography>
+              </Panel>
+              <Panel title="Establish">
+                <Typography>Ready: {yesNo(stages.establish.ready)}</Typography>
+                <Typography>Qualified: {yesNo(stages.establish.qualified)}</Typography>
+              </Panel>
+              <Panel title="Introduce">
+                <Typography>Ready: {yesNo(stages.introduce.ready)}</Typography>
+                <Typography>Published: {yesNo(stages.introduce.published)}</Typography>
+              </Panel>
+              <Panel title="Prepare">
+                <Typography>Ready: {yesNo(stages.prepare.ready)}</Typography>
+              </Panel>
+              <Panel title="Open">
+                <Typography>Ready: {yesNo(stages.open.ready)}</Typography>
+                <Typography>Enrollment available: {yesNo(stages.open.enrollmentAvailable)}</Typography>
+              </Panel>
+              <Panel title="Blockers">
+                {overview.blockers?.length ? (
+                  <RecordList label="Blockers" presentation="plain">
+                    {overview.blockers.map((blocker, index) => (
+                      <RecordRow key={index + ":" + blocker} title={blocker} />
+                    ))}
+                  </RecordList>
+                ) : (
+                  <Typography>No blockers returned.</Typography>
+                )}
+              </Panel>
+            </Grid>
+          ) : null}
+        </QueryState>
+        {loaded && stages ? (
+          <>
+            {overview.studio}
+            <Panel title="Readiness">
+              <QueryState state={overview.readiness} onRetry={overview.onRetryReadiness}>
+                {overview.readinessSummary ? (
+                  <Typography>
+                    {overview.readinessSummary.completed} of {overview.readinessSummary.total} tasks complete;{" "}
+                    {overview.readinessSummary.blocked} blocked.
+                  </Typography>
+                ) : null}
+              </QueryState>
+            </Panel>
+            <Panel title="Launch tasks">
+              <PageCommandNotice state={completion} />
+              <QueryState
+                state={overview.tasks}
+                onRetry={overview.onRetryTasks}
+                empty={<EmptyState title="No launch tasks" kind="records" />}
+              >
+                <Stack>
+                  <RecordList label="Launch tasks">
+                    {overview.taskItems.map((task) => (
+                      <RecordRow
+                        key={task.id}
+                        title={task.title}
+                        detail={"Task reference: " + task.id}
+                        status={<StatusBadge>{task.state}</StatusBadge>}
+                        actions={
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={completing || tasksLoading || task.completed}
+                            loading={completing && overview.completingTaskId === task.id}
+                            onClick={() => setConfirmTask(task.id)}
+                          >
+                            Mark complete
+                          </Button>
+                        }
+                      />
+                    ))}
+                  </RecordList>
+                  <LaunchListPager paging={overview.taskPaging} loading={tasksLoading} />
+                </Stack>
+              </QueryState>
+            </Panel>
+            <OperationFormPanel
+              title="Task dependencies"
+              state={overview.dependencyForm}
+              fields={[
+                { key: "taskId", label: "Task reference", required: true },
+                { key: "prerequisiteId", label: "Prerequisite task reference", required: true },
+              ]}
+              submitLabel="Add prerequisite"
+            />
+            <Panel title="Task history">
+              <QueryState
+                state={overview.history}
+                onRetry={overview.onRetryHistory}
+                empty={<EmptyState title="No task history" kind="records" />}
+              >
+                <Stack>
+                  <RecordList label="Task history">
+                    {overview.historyItems.map((event) => (
+                      <RecordRow
+                        key={event.id}
+                        title={event.action}
+                        context={event.occurred}
+                        detail={"Task: " + event.taskId + " · Actor: " + event.actorId}
+                      />
+                    ))}
+                  </RecordList>
+                  <LaunchListPager paging={overview.historyPaging} loading={historyLoading} />
+                </Stack>
+              </QueryState>
+            </Panel>
+            <OperationFormPanel
+              title="Create launch task"
+              state={overview.taskForm}
+              fields={[{ key: "title", label: "Task title", required: true }]}
+              submitLabel="Create task"
+            />
+          </>
+        ) : null}
+      </Stack>
+      <ActionDialog
+        open={Boolean(confirmTask)}
+        title="Mark launch task complete?"
+        description="Confirm completion of the selected launch task."
+        confirmLabel="Mark complete"
+        pending={completing}
+        onConfirm={() => {
+          if (confirmTask) overview.onCompleteTask(confirmTask);
+        }}
+        onClose={() => setConfirmTask(undefined)}
+      >
+        {completion.kind === "failed" ? <PageCommandNotice state={completion} /> : null}
+      </ActionDialog>
+    </PageFrame>
+  );
+}
+
+/**
+ * Launch Studio. With `entry`, a site's launch entry; with `overview`, one persisted launch's stages,
+ * tasks and history; otherwise the staged launch studio. Readiness, persistence and permission
+ * decisions belong to the caller.
+ */
+export function LaunchWorkspacePage(props: LaunchWorkspacePageProps) {
+  if (props.entry) return <LaunchEntryPage entry={props.entry} frameId={props.frameId} />;
+  if (props.overview) return <LaunchOverviewPage overview={props.overview} frameId={props.frameId} />;
+  return <LaunchStudio {...props} />;
+}
+
 /** Controlled launch presentation. Readiness, persistence and permission decisions belong to the caller. */
-export function LaunchWorkspacePage({
+function LaunchStudio({
   stage,
   onStageChange,
   name,
@@ -226,7 +525,7 @@ export function LaunchWorkspacePage({
   stageContent,
   footnote,
   frameId,
-}: LaunchWorkspacePageProps) {
+}: LaunchStudioProps) {
   const titleId = useId();
   const [confirm, setConfirm] = useState<"publish" | "enroll" | "pause" | null>(null);
   const stageState = [

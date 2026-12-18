@@ -1,7 +1,18 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { ActionDialog, Button, Checkbox, ClassRegistrationPage, Field, Notice, Panel, Select, Stack } from "../index";
+import {
+  ActionDialog,
+  Button,
+  Checkbox,
+  ClassRegistrationPage,
+  Field,
+  Notice,
+  Panel,
+  Select,
+  Stack,
+  type PageCommandState,
+} from "../index";
 import { exampleClassArtwork } from "./fixtures/example-record-images";
 const meta = { title: "07 Product pages/Shared/Registration", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -146,5 +157,89 @@ export const RegistrationConsent: Story = {
       within(c.getByRole("dialog", { name: "Confirm registration" })).getByRole("button", { name: "Confirm" }),
     );
     await expect(c.getByText("Active enrollment confirmed in the example readback.")).toBeVisible();
+  },
+};
+
+function RevocableConsent() {
+  const [consented, setConsented] = useState(true);
+  const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  return (
+    <ClassRegistrationPage
+      state={{
+        kind: "ready",
+        data: {
+          title: "AI & Digital Skills",
+          subtitle: "Central Community Learning · Adult education · Four-session workshop",
+          status: { label: "Registration open", tone: "success" },
+          availability: [
+            { label: "Remaining", value: "7" },
+            { label: "Occupied", value: "16" },
+          ],
+          participant: <Notice tone="info">Registering yourself.</Notice>,
+          consent: (
+            <Stack>
+              <p>Policy version: 3</p>
+              {consented ? (
+                <Notice tone="success">Current consent is recorded for this learner.</Notice>
+              ) : (
+                <Notice tone="info">Consent is required before registering.</Notice>
+              )}
+            </Stack>
+          ),
+          registrationStatus: <p>No active enrollment is recorded for this learner.</p>,
+        },
+      }}
+      command={command}
+      consentRevocation={
+        consented
+          ? {
+              allowed: true,
+              pending: command.kind === "pending",
+              onRevoke: () => {
+                setConsented(false);
+                setCommand({ kind: "accepted", detail: "Consent decision: revoked." });
+              },
+            }
+          : undefined
+      }
+    />
+  );
+}
+
+export const RevokeConsent: Story = {
+  render: () => <RevocableConsent />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await userEvent.click(c.getByRole("button", { name: "Revoke consent" }));
+    const dialog = within(c.getByRole("dialog", { name: "Revoke this enrollment consent?" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Revoke consent" }));
+    await expect(c.getByText("Consent decision: revoked.")).toBeVisible();
+    await expect(c.queryByRole("button", { name: "Revoke consent" })).not.toBeInTheDocument();
+  },
+};
+
+function OwnContextRequired() {
+  const [switching, setSwitching] = useState(false);
+  return (
+    <ClassRegistrationPage
+      state={{ kind: "loading" }}
+      contextRequired={{
+        message:
+          "Registration must be attributed to the signed-in person. Guardians can select an authorized dependent after switching to their own context.",
+        switchAllowed: true,
+        switching,
+        onSwitch: () => setSwitching(true),
+      }}
+    />
+  );
+}
+
+export const RegistrationNeedsOwnContext: Story = {
+  render: () => <OwnContextRequired />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await expect(c.getByRole("heading", { name: "Choose your own context" })).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Switch to my own context" }));
+    await expect(c.getByRole("button", { name: /Switch to my own context/ })).toBeDisabled();
   },
 };

@@ -112,7 +112,7 @@ function useConfirmation(state: PageCommandState) {
   return [open, setOpen] as const;
 }
 
-/** A personal appointment on My Calendar: facts, reply, changes and participants. */
+/** A personal appointment on the calendar: facts, reply, changes and participants. */
 export function PersonalCalendarEventPage({
   frameId,
   calendarHref,
@@ -151,7 +151,7 @@ export function PersonalCalendarEventPage({
         subtitle="A personal appointment. This record is not a community event and it is not attendance."
         actions={
           <Button asChild variant="outline">
-            <a href={calendarHref}>Back to My Calendar</a>
+            <a href={calendarHref}>Back to calendar</a>
           </Button>
         }
       />

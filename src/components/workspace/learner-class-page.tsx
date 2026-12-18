@@ -64,8 +64,9 @@ export type LearnerClassPageProps = PageFrameOptions & {
           /** Contextual communication is preferred when the owner provides a panel action. */
           messageAllowed?: boolean;
         }[];
-        session: { title: string; detail?: string; description?: string };
-        delivery: LearnerClassDelivery;
+        /** The current session and its delivery. Omit both for a Class workspace without a session player. */
+        session?: { title: string; detail?: string; description?: string };
+        delivery?: LearnerClassDelivery;
         /** Owner-selected virtual session content, rendered only for live delivery. */
         liveClassroom?: ReactNode;
         sessionActions?: ReactNode;
@@ -81,6 +82,10 @@ export type LearnerClassPageProps = PageFrameOptions & {
         /** Retained for caller compatibility. Session delivery now remains above the single tab bar. */
         sessionTabId?: string;
         actions?: ReactNode;
+        /** Class-scoped connections and report links shown between the header and the Class content. */
+        related?: ReactNode;
+        /** Accessible name of the Class content tabs; defaults to "Class content". */
+        tabsLabel?: string;
       };
   /** Controlled by the workspace owner; retains all authorized Class tabs and activity access. */
   focused?: boolean;
@@ -164,12 +169,12 @@ export function LearnerClassPage({
   }, [selectedActivityId]);
   const participation = state.kind === "ready" && state.experiencePresentation === "participation";
   const activityOutline = state.kind === "ready" && state.activities.length > 0;
-  const live = state.kind === "ready" && state.delivery.kind === "live";
+  const live = state.kind === "ready" && state.delivery?.kind === "live";
   const hasTools = activityOutline || (state.kind === "ready" && !!state.lessonTools);
   const activities = state.kind === "ready" ? state.activities : [];
-  const videoFocus = focused && state.kind === "ready" && state.delivery.kind === "recorded" && !participation;
+  const videoFocus = focused && state.kind === "ready" && state.delivery?.kind === "recorded" && !participation;
   const readyRecording =
-    state.kind === "ready" && state.delivery.kind === "recorded" && state.delivery.media.state.kind === "ready";
+    state.kind === "ready" && state.delivery?.kind === "recorded" && state.delivery.media.state.kind === "ready";
   const toolsVisible = live || (videoFocus ? !chaptersHidden : focused ? outlineOpen : !toolsHidden);
   const playerContext = JSON.stringify([selectedActivityId, videoFocus, live, readyRecording]);
   const [player, setPlayer] = useState({ context: playerContext, above: false, dismissed: false });
@@ -308,7 +313,7 @@ export function LearnerClassPage({
       </Stack>
     ) : undefined;
   const sessionContent =
-    state.kind === "ready" ? (
+    state.kind === "ready" && state.session && state.delivery ? (
       <>
         <Inline justify="between" align="center">
           <Inline gap="standard" align="center">
@@ -469,6 +474,7 @@ export function LearnerClassPage({
         <QueryState state={{ kind: "restricted", message: state.message }} />
       ) : (
         <Stack gap="relaxed" className="mt-[var(--space-section)]">
+          {state.related}
           <RailLayout
             railId={outlineId}
             railLabel="Classroom tools"
@@ -499,7 +505,7 @@ export function LearnerClassPage({
               {sessionContent}
               {state.tabs.length > 0 && (
                 <ContentTabs
-                  label="Class content"
+                  label={state.tabsLabel ?? "Class content"}
                   tabs={state.tabs}
                   selected={state.selectedTab}
                   onChange={onTabChange}

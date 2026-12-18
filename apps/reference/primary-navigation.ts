@@ -60,16 +60,10 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
       "event",
       "communityEvent",
       "publicEvent",
-      "communityEvents",
-      "events",
-      "eventDirectory",
       "conferences",
       "conferenceBookings",
-      "personalCalendar",
       "personalAppointment",
       "newPersonalAppointment",
-      "personalEvents",
-      "schoolCalendar",
     )
   )
     target = routes.calendar.path;
@@ -209,6 +203,8 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "enrollmentPolicy",
         "studentServices",
         "completion",
+        "completionPolicies",
+        "offeringCatalog",
         "services",
         "procurement",
         "billing",

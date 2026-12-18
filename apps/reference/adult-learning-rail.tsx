@@ -11,7 +11,7 @@ import {
   accountSectionPath,
   assignmentPath,
   calendarPath,
-  communityEventPath,
+  calendarRecordPath,
   myLearningSectionPath,
   routes,
 } from "./routes";
@@ -138,7 +138,7 @@ export function AdultLearningRail({
       subtitle: "Community event",
       description: shortDate(event.date) + " · " + time(event.start) + " " + communityZoneName(),
       meta: reason,
-      href: "#" + communityEventPath(event.id),
+      href: "#" + calendarRecordPath(event.id),
     }));
   return section === "schedule" ? (
     <DashboardPanel title="Your agenda" action={<Link href={"#" + routes.calendar.path}>View calendar</Link>}>

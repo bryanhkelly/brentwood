@@ -743,6 +743,7 @@ function OrganizationFunding({ state }: { state: PilotState }) {
   };
   return (
     <FundingWorkspacePage
+      width="dashboard"
       title="Community Learning Network funding"
       funding
       document={false}
@@ -774,6 +775,7 @@ function OrganizationFunding({ state }: { state: PilotState }) {
           <Inline>
             <Link href={"#" + routes.networkOpportunities.path}>Sponsored opportunities</Link>
             <Link href={"#" + routes.funding.path}>Partnerships &amp; funding intelligence</Link>
+            <Link href={"#" + routes.organizationFundingLedger.path}>{routes.organizationFundingLedger.label}</Link>
           </Inline>
         </DashboardPanel>
       }

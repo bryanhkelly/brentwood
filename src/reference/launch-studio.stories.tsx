@@ -1,7 +1,16 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { OutreachWorkspace, type LaunchReadinessItem, type OutreachDraft, type OutreachRecord } from "../index";
+import {
+  LaunchWorkspacePage,
+  OutreachWorkspace,
+  type LaunchReadinessItem,
+  type LaunchTaskRow,
+  type OutreachDraft,
+  type OutreachRecord,
+  type PageCommandState,
+} from "../index";
+import { useExampleOperationForm } from "./fixtures/operation-form-example";
 import { LaunchExample } from "./fixtures/launch-example";
 import {
   composeOutreach,
@@ -161,5 +170,131 @@ export const OutreachMaterials: Story = {
     await expect(canvas.getByLabelText(/Outreach plan name/)).toHaveValue("Workshop invitation copy");
     await userEvent.click(canvas.getByRole("button", { name: "Archive plan" }));
     await expect(canvas.getByText("Archived", { exact: true })).toBeVisible();
+  },
+};
+
+function LaunchEntryExample() {
+  const createForm = useExampleOperationForm({}, { accepted: "Launch created." });
+  const openForm = useExampleOperationForm({ launchId: "" }, { required: ["launchId"], accepted: "Launch opened." });
+  return (
+    <LaunchWorkspacePage
+      entry={{
+        siteSettingsHref: "#site-settings",
+        site: { kind: "ready" },
+        details: { name: "Community Learning Center", timezone: "America/Chicago", status: "active" },
+        createForm,
+        openForm,
+      }}
+    />
+  );
+}
+
+/** A site's launch entry: establish a launch or open an existing one by reference. */
+export const SiteLaunchEntry: Story = {
+  render: () => <LaunchEntryExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Site launch" })).toBeVisible();
+    await expect(canvas.getByText("Community Learning Center · America/Chicago · active")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Create launch" }));
+    await expect(canvas.getByText("Launch created.")).toBeVisible();
+    await userEvent.type(canvas.getByLabelText(/^Launch ID/), "opening");
+    await userEvent.click(canvas.getByRole("button", { name: "Open launch" }));
+    await expect(canvas.getByText("Launch opened.")).toBeVisible();
+  },
+};
+
+const launchTasks: LaunchTaskRow[] = [
+  { id: "task-website", title: "Publish the site website", state: "open", completed: false },
+  { id: "task-staff", title: "Confirm the lead instructor", state: "completed", completed: true },
+];
+
+function LaunchOverviewExample({ initialCompletion }: { initialCompletion?: PageCommandState }) {
+  const [tasks, setTasks] = useState(launchTasks);
+  const [completion, setCompletion] = useState<PageCommandState>(initialCompletion ?? { kind: "idle" });
+  const taskForm = useExampleOperationForm({ title: "" }, { required: ["title"], accepted: "Launch task created." });
+  const dependencyForm = useExampleOperationForm(
+    { taskId: "", prerequisiteId: "" },
+    { required: ["taskId", "prerequisiteId"], accepted: "Prerequisite added." },
+  );
+  return (
+    <LaunchWorkspacePage
+      overview={{
+        links: {
+          siteLaunchHref: "#site-launch",
+          websiteHref: "#website",
+          templatesHref: "#website-templates",
+          catalogHref: "#catalog",
+        },
+        overview: { kind: "ready" },
+        stages: {
+          overview: { state: "preparing" },
+          establish: { ready: true, qualified: true },
+          introduce: { ready: true, published: false },
+          prepare: { ready: false },
+          open: { ready: false, enrollmentAvailable: false },
+        },
+        blockers: ["Publish an approved website revision."],
+        readiness: { kind: "ready" },
+        readinessSummary: {
+          completed: tasks.filter((task) => task.completed).length,
+          total: tasks.length,
+          blocked: 0,
+        },
+        tasks: { kind: "ready", isEmpty: tasks.length === 0 },
+        taskItems: tasks,
+        taskPaging: { onNextPage: () => {} },
+        onCompleteTask: (id) => {
+          setTasks((current) =>
+            current.map((task) => (task.id === id ? { ...task, state: "completed", completed: true } : task)),
+          );
+          setCompletion({ kind: "accepted", detail: "Launch task marked complete." });
+        },
+        completion,
+        dependencyForm,
+        history: { kind: "ready" },
+        historyItems: [
+          {
+            id: "event-1",
+            action: "completed",
+            occurred: "Dec 14, 2026, 10:12 AM",
+            taskId: "task-staff",
+            actorId: "site-leader",
+          },
+        ],
+        historyPaging: {},
+        taskForm,
+      }}
+    />
+  );
+}
+
+/** One persisted launch: stages, blockers, readiness, tasks and their history. */
+export const LaunchOverview: Story = {
+  render: () => <LaunchOverviewExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Launch overview" })).toBeVisible();
+    await expect(canvas.getByText("1 of 2 tasks complete; 0 blocked.")).toBeVisible();
+    await userEvent.click(canvas.getAllByRole("button", { name: "Mark complete" })[0]!);
+    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Mark launch task complete?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Mark complete" }));
+    await expect(canvas.getByText("Launch task marked complete.")).toBeVisible();
+    await expect(canvas.getByText("2 of 2 tasks complete; 0 blocked.")).toBeVisible();
+    await userEvent.type(canvas.getByLabelText(/^Task title/), "Order signage");
+    await userEvent.click(canvas.getByRole("button", { name: "Create task" }));
+    await expect(canvas.getByText("Launch task created.")).toBeVisible();
+  },
+};
+
+export const LaunchOverviewCompletionFailed: Story = {
+  render: () => (
+    <LaunchOverviewExample
+      initialCompletion={{ kind: "failed", detail: "Task was not completed. A prerequisite is open." }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Task was not completed. A prerequisite is open.")).toBeVisible();
   },
 };

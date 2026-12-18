@@ -13,6 +13,13 @@ import { Field } from "../ui/field";
 import { Grid, Inline, Stack } from "../ui/layout";
 import { Input } from "../ui/input";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
+import { PageCommandNotice, type PageCommandState } from "./page-command";
+import { OperationCommandForm, OperationFormPanel, type OperationFormState } from "./operation-command-form";
+import { QueryState, type QueryViewState } from "./query-state";
+import { Notice } from "./notice";
+import { EmptyState } from "./empty-state";
+import { RecordList, RecordRow } from "./record-list";
+import { Link } from "../ui/link";
 import { Panel, StatusBadge } from "./workspace-panel";
 import { Select } from "../ui/select";
 import { SegmentedControl } from "../ui/segmented-control";
@@ -42,7 +49,7 @@ export type WebsiteBrandDraft = {
   designId: string;
 };
 
-export type WebsiteBrandPageProps = PageFrameOptions & {
+type WebsiteBrandStudioProps = PageFrameOptions & {
   draft: WebsiteBrandDraft;
   onDraftChange: (draft: WebsiteBrandDraft) => void;
   templates: readonly { code: string; name: string }[];
@@ -77,6 +84,353 @@ export type WebsiteBrandPageProps = PageFrameOptions & {
   publicationControls?: ReactNode;
 };
 
+/** Keys of the other presentation, absent from this one. */
+type Absent<T> = { [K in keyof T]?: never };
+
+/** A site website's private preview: the application's grant form, the grant's commands and the preview read. */
+export type WebsiteBrandPreview = {
+  /** Creates a preview grant for a revision until a local expiration time. */
+  form: OperationFormState<{ revisionId: string; expiresAt: string }>;
+  /** A preview grant is held, so it can be refreshed and revoked. */
+  granted: boolean;
+  onRefresh: () => void;
+  /** Called after the person confirms revoking the grant. */
+  onRevoke: () => void;
+  revocation: PageCommandState;
+  /** The preview read through the grant. */
+  state: QueryViewState;
+  /** The application's rendering of the previewed website. */
+  content?: ReactNode;
+};
+
+export type WebsitePublicationRow = { id: string; revision: string; state: string; published: string };
+
+/** A draft website revision as typed. List fields hold one entry per line. */
+export type WebsiteRevisionDraft = {
+  templateVersionId: string;
+  brandVersionId: string;
+  identity: string;
+  about: string;
+  programs: string;
+  audiences: string;
+  /** The application's contributor selection, held by its own control in `controls`. */
+  featuredProfileSelections: unknown;
+  contact: string;
+  actions: string;
+};
+
+/** A brand version as typed. Colors are six-digit hexadecimal values. */
+export type WebsiteBrandVersionDraft = {
+  name: string;
+  primary: string;
+  secondary: string;
+  heading: string;
+  body: string;
+  parent: string;
+};
+
+type Confirmed = { confirmed: boolean };
+
+/** One website's revisions, review, publication, distribution and history. */
+export type WebsiteBrandWebsite = {
+  /** The website reference the commands below act on. */
+  reference: string;
+  /** Creates a draft revision from a legacy template; absent when no legacy templates are available. */
+  revisionForm?: OperationFormState<WebsiteRevisionDraft> & {
+    templates: readonly { value: string; label: string }[];
+  };
+  /** The application's versioned draft authoring, compiled from the persisted launch brief. */
+  versionedDraftForm?: ReactNode;
+  /** Versioned templates exist, but this page was not opened from Launch Studio. */
+  versionedDraftNeedsLaunch?: boolean;
+  preview: WebsiteBrandPreview;
+  approveForm?: OperationFormState<{ revisionId: string; evidenceId: string } & Confirmed>;
+  publishForm?: OperationFormState<{ revisionId: string } & Confirmed>;
+  domainForm?: OperationFormState<{ hostname: string }>;
+  /** Creates a website Go Link; `expiresAt` is a local `datetime-local` value or empty. */
+  goLinkForm?: OperationFormState<{ code: string; destination: string; expiresAt: string }>;
+  /** The Go Link this page created, to test its resolution. */
+  createdGoLinkHref?: string;
+  revokeGoLinkForm?: OperationFormState<{ linkId: string } & Confirmed>;
+  publications: QueryViewState;
+  publicationItems: readonly WebsitePublicationRow[];
+  /** Only the first page of publication records is shown. */
+  publicationsIncomplete?: boolean;
+  onRetryPublications?: () => void;
+  withdrawForm?: OperationFormState<Confirmed>;
+};
+
+/** Website and brand authoring over persisted, immutable revisions, with the application's command forms. */
+export type WebsiteBrandWorkspace = {
+  links: {
+    siteLaunchHref: string;
+    /** The launch brief workspace. Absent when the page was not opened from Launch Studio. */
+    launchHref?: string;
+    templatesHref: string;
+  };
+  brandForm?: OperationFormState<WebsiteBrandVersionDraft>;
+  /** The application's versioned brand authoring, shown when versioned templates exist. */
+  versionedBrandForm?: ReactNode;
+  createWebsiteForm?: OperationFormState<{ name: string }>;
+  openWebsiteForm?: OperationFormState<{ websiteId: string }>;
+  /** Present once a website has been created or opened. */
+  website?: WebsiteBrandWebsite;
+  templates: QueryViewState;
+  templateCount: number;
+  onRetryTemplates?: () => void;
+};
+
+export type WebsiteBrandPageProps =
+  | (WebsiteBrandStudioProps & { workspace?: never })
+  | (PageFrameOptions & Absent<Omit<WebsiteBrandStudioProps, "frameId">> & { workspace: WebsiteBrandWorkspace });
+
+function WebsitePreviewPanel({ preview }: { preview: WebsiteBrandPreview }) {
+  const [confirming, setConfirming] = useState(false);
+  const { revocation } = preview;
+  const [settled, setSettled] = useState(revocation);
+  if (settled !== revocation) {
+    setSettled(revocation);
+    if (revocation.kind === "accepted") setConfirming(false);
+  }
+  const busy = preview.state.kind === "loading" || revocation.kind === "pending";
+  return (
+    <Panel
+      title="Private preview"
+      description="A purpose-bound grant resolves a specific revision without using the signed-in session. The preview token is held only in memory."
+    >
+      <Stack>
+        <OperationCommandForm
+          label="Create preview grant"
+          state={preview.form}
+          fields={[
+            { key: "revisionId", label: "Revision reference", required: true },
+            { key: "expiresAt", label: "Preview expiration (local time)", kind: "datetime-local", required: true },
+          ]}
+          submitLabel="Create preview grant"
+        />
+        {preview.granted ? (
+          <Inline>
+            <Button type="button" variant="outline" disabled={busy} onClick={preview.onRefresh}>
+              Refresh private preview
+            </Button>
+            <Button type="button" variant="destructive" disabled={busy} onClick={() => setConfirming(true)}>
+              Revoke preview
+            </Button>
+          </Inline>
+        ) : null}
+        {revocation.kind === "accepted" ? <PageCommandNotice state={revocation} /> : null}
+        <QueryState state={preview.state}>{preview.content}</QueryState>
+      </Stack>
+      <ActionDialog
+        open={confirming}
+        title="Revoke this preview grant?"
+        description="The current preview link will no longer grant access."
+        confirmLabel="Revoke preview"
+        destructive
+        pending={revocation.kind === "pending"}
+        onConfirm={preview.onRevoke}
+        onClose={() => setConfirming(false)}
+      >
+        {revocation.kind === "failed" ? <PageCommandNotice state={revocation} /> : null}
+      </ActionDialog>
+    </Panel>
+  );
+}
+
+function WebsiteRevisionRegion({ website }: { website: WebsiteBrandWebsite }) {
+  return (
+    <>
+      <Panel title="Website revision">
+        <Stack>
+          <Typography>Website reference: {website.reference}</Typography>
+          {website.revisionForm ? (
+            <OperationCommandForm
+              label="Website revision"
+              state={website.revisionForm}
+              fields={[
+                {
+                  key: "templateVersionId",
+                  label: "Template",
+                  kind: "select",
+                  options: website.revisionForm.templates,
+                  required: true,
+                },
+                { key: "brandVersionId", label: "Brand version reference", required: true },
+                { key: "identity", label: "Site identity", required: true },
+                { key: "about", label: "About", kind: "textarea", required: true },
+                { key: "programs", label: "Programs (one per line)", kind: "textarea" },
+                { key: "audiences", label: "Audiences (one per line)", kind: "textarea" },
+                { key: "featuredProfileSelections", label: "Featured faculty and contributors" },
+                { key: "contact", label: "Public contact", required: true },
+                { key: "actions", label: "Local action paths (one per line)", kind: "textarea" },
+              ]}
+              submitLabel="Create draft revision"
+            />
+          ) : (
+            <Typography>No legacy templates are available.</Typography>
+          )}
+        </Stack>
+      </Panel>
+      {website.versionedDraftForm ??
+        (website.versionedDraftNeedsLaunch ? (
+          <Notice tone="attention">
+            Link this page from Launch Studio to compile a versioned draft from the persisted brief.
+          </Notice>
+        ) : null)}
+      <WebsitePreviewPanel preview={website.preview} />
+      <OperationFormPanel
+        title="Review and approve revision"
+        state={website.approveForm}
+        fields={[
+          { key: "revisionId", label: "Revision reference", required: true },
+          { key: "evidenceId", label: "Review evidence reference (optional)" },
+          { key: "confirmed", label: "Confirm review and approval", kind: "checkbox" },
+        ]}
+        submitLabel="Approve revision"
+      />
+      <OperationFormPanel
+        title="Publish approved revision"
+        state={website.publishForm}
+        fields={[
+          { key: "revisionId", label: "Revision reference", required: true },
+          { key: "confirmed", label: "Confirm public publication", kind: "checkbox" },
+        ]}
+        submitLabel="Publish website"
+      />
+      <OperationFormPanel
+        title="Website domain"
+        description="Request a hostname. Registration does not establish ownership, DNS configuration, TLS, or domain activation."
+        state={website.domainForm}
+        fields={[{ key: "hostname", label: "Hostname", required: true }]}
+        submitLabel="Request domain"
+      />
+      <OperationFormPanel
+        title="Create Go Link"
+        description="A managed code resolves only under the canonical publication and expiration rules. The API validates the destination."
+        state={website.goLinkForm}
+        fields={[
+          { key: "code", label: "Link code", required: true },
+          { key: "destination", label: "Local destination path", required: true },
+          { key: "expiresAt", label: "Expiration (optional, local time)", kind: "datetime-local" },
+        ]}
+        submitLabel="Create Go Link"
+      />
+      {website.createdGoLinkHref ? (
+        <Panel title="Open managed link">
+          <Stack>
+            <Link href={website.createdGoLinkHref}>Test managed link</Link>
+            <Typography>
+              The destination is checked independently of this signed-in workspace. Publication and expiration rules
+              still apply.
+            </Typography>
+          </Stack>
+        </Panel>
+      ) : null}
+      <OperationFormPanel
+        title="Revoke Go Link"
+        state={website.revokeGoLinkForm}
+        fields={[
+          { key: "linkId", label: "Go Link reference", required: true },
+          { key: "confirmed", label: "Confirm revocation", kind: "checkbox" },
+        ]}
+        submitLabel="Revoke Go Link"
+        destructive
+      />
+      <Panel title="Publication history">
+        <QueryState
+          state={website.publications}
+          onRetry={website.onRetryPublications}
+          empty={<EmptyState title="No publications" kind="records" />}
+        >
+          <Stack>
+            <RecordList label="Publication history">
+              {website.publicationItems.map((item) => (
+                <RecordRow
+                  key={item.id}
+                  title={"Revision " + item.revision}
+                  detail={item.published}
+                  status={item.state}
+                />
+              ))}
+            </RecordList>
+            {website.publicationsIncomplete ? <Typography>Showing the first 50 publication records.</Typography> : null}
+          </Stack>
+        </QueryState>
+      </Panel>
+      <OperationFormPanel
+        title="Withdraw publication"
+        state={website.withdrawForm}
+        fields={[{ key: "confirmed", label: "Confirm withdrawal from public access", kind: "checkbox" }]}
+        submitLabel="Withdraw website"
+        destructive
+      />
+    </>
+  );
+}
+
+function WebsiteBrandWorkspacePage({ workspace, frameId }: PageFrameOptions & { workspace: WebsiteBrandWorkspace }) {
+  const { links } = workspace;
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader
+        title="Website & Brand"
+        subtitle="Create immutable brand and website revisions, review them, and publish authorized versions."
+      />
+      <Stack gap="relaxed">
+        <nav aria-label="Website navigation">
+          <Inline>
+            <Link href={links.siteLaunchHref}>Site launch</Link>
+            {links.launchHref ? (
+              <Link href={links.launchHref}>Launch brief workspace</Link>
+            ) : (
+              <Notice tone="attention">
+                Open Website &amp; Brand from Launch Studio so drafts compile from the persisted brief, not duplicate
+                form fields.
+              </Notice>
+            )}
+            <Link href={links.templatesHref}>Website templates</Link>
+          </Inline>
+        </nav>
+        <OperationFormPanel
+          title="Brand identity"
+          state={workspace.brandForm}
+          fields={[
+            { key: "name", label: "Brand name", required: true },
+            { key: "primary", label: "Primary color (hex)", required: true },
+            { key: "secondary", label: "Secondary color (hex)", required: true },
+            { key: "heading", label: "Heading font", required: true },
+            { key: "body", label: "Body font", required: true },
+            { key: "parent", label: "Parent brand version reference (optional)" },
+          ]}
+          submitLabel="Publish brand version"
+        />
+        {workspace.versionedBrandForm}
+        <OperationFormPanel
+          title="Create website"
+          state={workspace.createWebsiteForm}
+          fields={[{ key: "name", label: "Website name", required: true }]}
+          submitLabel="Create website"
+        />
+        <OperationFormPanel
+          title="Open existing website"
+          description="Website directory discovery is not yet provided by the canonical API. Verify an existing reference before opening it."
+          state={workspace.openWebsiteForm}
+          fields={[{ key: "websiteId", label: "Website reference", required: true }]}
+          submitLabel="Open website"
+        />
+        {workspace.website ? <WebsiteRevisionRegion website={workspace.website} /> : null}
+        <QueryState
+          state={workspace.templates}
+          onRetry={workspace.onRetryTemplates}
+          empty={<EmptyState title="No available templates" kind="records" />}
+        >
+          <Typography>{workspace.templateCount} published template versions available.</Typography>
+        </QueryState>
+      </Stack>
+    </PageFrame>
+  );
+}
+
 // Keep shared controls in the initial consumer graph; deferred chunks contain only feature composition.
 const websiteStepControls = {
   ArtifactPreview,
@@ -104,8 +458,17 @@ const loadWebsiteContent = () =>
 const loadWebsiteReview = () =>
   import("./website-brand-secondary-steps").then((module) => ({ default: module.WebsiteReviewStep }));
 
+/**
+ * Website and brand. With `workspace`, authoring over persisted revisions with the application's command
+ * forms; otherwise the guided website editor. Not a public site renderer or publication service.
+ */
+export function WebsiteBrandPage(props: WebsiteBrandPageProps) {
+  if (props.workspace) return <WebsiteBrandWorkspacePage workspace={props.workspace} frameId={props.frameId} />;
+  return <WebsiteBrandStudio {...props} />;
+}
+
 /** Controlled website editing presentation, not a public site renderer or publication service. */
-export function WebsiteBrandPage({
+function WebsiteBrandStudio({
   draft,
   onDraftChange,
   templates,
@@ -139,7 +502,7 @@ export function WebsiteBrandPage({
   footnote,
   publicationControls,
   frameId,
-}: WebsiteBrandPageProps) {
+}: WebsiteBrandStudioProps) {
   const titleId = useId();
   const steps = [
     "Brand Identity",
