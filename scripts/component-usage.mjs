@@ -21,6 +21,11 @@ export const COMPONENT_USAGE = {
     avoid: "Institutional settings, identity profiles, and duplicate product-specific settings layouts.",
     instead: [["AccountSettingsDirectory", "an embedded settings navigation surface without a page header"]],
   },
+  ClassAnnouncementsPage: {
+    use: "A class's announcements: teachers post and withdraw; learners and guardians read.",
+    avoid: "Organization campaigns, direct messages and notification inboxes.",
+    instead: [["CommunicationsPage", "organization-wide communications and campaigns"]],
+  },
   // Account sessions
   AccountSessionList: {
     use: "Where a person's account is signed in, with confirmed sign-out of one other session or all other sessions.",

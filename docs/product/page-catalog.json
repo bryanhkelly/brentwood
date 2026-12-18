@@ -2225,6 +2225,35 @@
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
       }
+    },
+    {
+      "id": "communications.class-announcements",
+      "title": "Class announcements",
+      "section": "07 Product pages/Communications/Class announcements",
+      "group": "Communications",
+      "template": "Collection",
+      "components": ["ClassAnnouncementsPage"],
+      "requirements": "Teachers and organization administrators post and withdraw a class's announcements; learners and guardians read them.",
+      "productionExport": "ClassAnnouncementsPage",
+      "productionSource": "src/components/workspace/class-announcements-page.tsx",
+      "referenceStories": ["src/reference/class-announcements-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "instruction.class",
+        "note": "Opened from a class."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/classes/:classId/announcements",
+          "component": "ClassAnnouncementsPage",
+          "source": "consolidation"
+        }
+      ]
     }
   ],
   "routes": [
@@ -2809,6 +2838,12 @@
       "component": "NotFoundPage",
       "source": "consolidation",
       "pageId": "shared.not-found"
+    },
+    {
+      "path": "/classes/:classId/announcements",
+      "component": "ClassAnnouncementsPage",
+      "source": "consolidation",
+      "pageId": "communications.class-announcements"
     }
   ],
   "legacyRoutes": [

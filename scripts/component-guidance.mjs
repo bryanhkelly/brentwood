@@ -37,7 +37,7 @@ const groups = [
     "Preserve semantic landmarks and heading order; allow content reflow and named regions.",
   ],
   [
-    "ui/progress ui/toast ui/skeleton ui/announcement-banner ui/form-error-summary workspace/notice workspace/empty-state workspace/query-state workspace/action-state workspace/operation-feedback workflow/status-timeline",
+    "ui/progress ui/toast ui/skeleton ui/announcement-banner ui/form-error-summary workspace/notice workspace/empty-state workspace/query-state workspace/action-state workspace/page-command workspace/operation-feedback workflow/status-timeline",
     "Feedback",
     "Present caller-observed progress, status and recovery.",
     "Inferring success, completion, or permissions from presentation alone.",
@@ -86,7 +86,7 @@ const groups = [
     "Expose readable learning state, row/control labels, keyboard access and alternatives to visual-only evidence.",
   ],
   [
-    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/commerce-pages workspace/operational-administration-pages workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/assistant-message workspace/assistant-workspace-page workspace/conversation-studio workspace/link-sharing workspace/external-integration",
+    "workspace/communication-fields workspace/communications-pages workspace/campaign-detail-page workspace/commerce-pages workspace/operational-administration-pages workspace/recipient-selection workspace/notification-feed workspace/notifications-page workspace/class-announcements-page workspace/assistant-message workspace/assistant-workspace-page workspace/conversation-studio workspace/link-sharing workspace/external-integration",
     "Communication",
     "Compose caller-authorized messaging, recipient and integration experiences.",
     "Sending messages, inferring consent, or granting integration access within the view.",

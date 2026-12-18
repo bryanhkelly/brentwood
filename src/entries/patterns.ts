@@ -108,3 +108,5 @@ export * from "../components/workspace/questionnaire-model";
 export * from "../components/workspace/question-response-field";
 export * from "../components/workspace/questionnaire";
 export * from "../components/workspace/questionnaire-authoring";
+export type { PageCommandState } from "../components/workspace/page-command";
+export * from "../components/workspace/class-announcements-page";
