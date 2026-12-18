@@ -109,6 +109,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   procurement: guided,
   staffAttendance: collection,
   accountAccess: ["form", "focused"],
+  // DocumentPage is public reading text in headed sections.
+  accountHelp: ["document", "single"],
   billing: record,
   organizationInvoice: record,
   onlineSales: collection,

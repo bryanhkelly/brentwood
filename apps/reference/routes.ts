@@ -395,6 +395,12 @@ export const routes = {
     label: "Account access",
     icon: "settings",
   },
+  accountHelp: {
+    path: "/account/help",
+    catalogId: "shared.document",
+    label: "Account help",
+    icon: "settings",
+  },
   websiteBrand: {
     path: "/organizations/community/sites/center/website",
     catalogId: "administration.website-editor",
@@ -1341,6 +1347,7 @@ export function resolveRoute(path: string) {
   if (path === routes.websitePreview.path) return { kind: "websitePreview" } as const;
   if (path === routes.staffAttendance.path) return { kind: "staffAttendance" } as const;
   if (path === routes.accountAccess.path) return { kind: "accountAccess" } as const;
+  if (path === routes.accountHelp.path) return { kind: "accountHelp" } as const;
   if (path === routes.purchase.path) return { kind: "purchase" } as const;
   if (path === routes.procurement.path) return { kind: "procurement" } as const;
   if (path === routes.billing.path) return { kind: "billing" } as const;
