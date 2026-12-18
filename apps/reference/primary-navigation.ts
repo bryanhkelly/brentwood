@@ -13,9 +13,9 @@ export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
       return [home, routes.learning, routes.assignments, routes.calendar, routes.messages, routes.discovery];
     case "adult":
     case "olderAdult":
-      return [home, routes.learning, routes.calendar, routes.messages];
+      return [home, routes.learning, routes.calendar, routes.messages, routes.discovery];
     case "family":
-      return [home, routes.familyMembers, routes.calendar, routes.messages];
+      return [home, routes.familyMembers, routes.calendar, routes.messages, routes.discovery];
     case "teaching":
       return [home, routes.myTeaching, routes.teachingQueue, routes.calendar, routes.messages];
     case "practice":
@@ -60,16 +60,10 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
       "event",
       "communityEvent",
       "publicEvent",
-      "communityEvents",
-      "events",
-      "eventDirectory",
       "conferences",
       "conferenceBookings",
-      "personalCalendar",
       "personalAppointment",
       "newPersonalAppointment",
-      "personalEvents",
-      "schoolCalendar",
     )
   )
     target = routes.calendar.path;
@@ -110,7 +104,12 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "serviceDiscovery",
       )
     )
-      target = role === "dashboard" ? routes.discovery.path : routes.learning.path;
+      target = routes.discovery.path;
+  } else if (
+    role === "family" &&
+    owns("discovery", "discoveryDetail", "registration", "educatorRegistration", "serviceDiscovery")
+  ) {
+    target = routes.discovery.path;
   } else if (
     role === "family" &&
     owns(
@@ -194,6 +193,7 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "websiteBrand",
         "websitePreview",
         "websiteTemplates",
+        "siteCreation",
         "siteSettings",
         "relationships",
         "classification",
@@ -209,6 +209,8 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "enrollmentPolicy",
         "studentServices",
         "completion",
+        "completionPolicies",
+        "offeringCatalog",
         "services",
         "procurement",
         "billing",

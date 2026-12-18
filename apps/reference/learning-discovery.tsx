@@ -57,7 +57,7 @@ import {
   collectionProgress,
   discoverCommunityEvents,
 } from "./community-discovery";
-import { communityEventPath, publicEventPath } from "./routes";
+import { calendarRecordPath, publicEventPath } from "./routes";
 import {
   publicInstitutionAnnouncements,
   publicCommunityProfile,
@@ -899,7 +899,7 @@ export function CommunityDiscovery({
             <CommunityEventCard
               key={event.id}
               event={event}
-              href={"#" + communityEventPath(event.id)}
+              href={"#" + calendarRecordPath(event.id)}
               reason={reason}
             />
           ))}

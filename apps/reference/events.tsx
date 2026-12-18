@@ -2,7 +2,6 @@ import { workspaceName } from "./learner-account-state";
 import { useState } from "react";
 import {
   Button,
-  CollaborationDirectoryPage,
   Drawer,
   EventProfilePage,
   Field,
@@ -20,8 +19,6 @@ import {
 } from "@becomuna/brentwood";
 import { launchRooms, launchSchedule, launchSessionRoom } from "../../src/reference/fixtures/site-launch-state";
 import {
-  blankEvent,
-  canManageEvents,
   canRegisterEvent,
   canViewEvent,
   changeEvent,
@@ -31,8 +28,8 @@ import {
   type EventCommand,
   type EventDraft,
 } from "./event-state";
-import { calendarPath, communityEventPath, publicEventPath, routes, type CalendarScope } from "./routes";
-import { isStaffWorkspace, workspacePersona, type Persona, type Workspace } from "./persona";
+import { calendarPath, publicEventPath, type CalendarScope } from "./routes";
+import { isStaffWorkspace, type Persona, type Workspace } from "./persona";
 import type { PilotState } from "./state";
 import { AddToCalendar, downloadCalendar } from "./calendar";
 import { SharePublicProfile } from "./learning-discovery";
@@ -82,22 +79,17 @@ export function CommunityEventsExperience({
   state,
   persona: workspace,
   update,
-  go,
 }: {
-  id?: string;
+  id: string;
   scope?: CalendarScope;
   publicOnly?: boolean;
   state: PilotState;
   /** A persona or a created learner; registrations belong to the workspace. */
   persona: Workspace;
   update: (next: PilotState) => void;
-  go: (path: string) => void;
 }) {
-  const persona = workspacePersona(workspace);
   /** A seeded persona, a created learner, or a created staff member by their own record. */
   const personName = (key: string) => workspaceName(state, key, names);
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("all");
   const [tab, setTab] = useState("overview");
   const [draft, setDraft] = useState<EventDraft>();
   const [error, setError] = useState("");
@@ -112,7 +104,6 @@ export function CommunityEventsExperience({
   );
   const owner = event?.owner === workspace && !publicOnly;
   const scheduling = event?.status === "published";
-  const visible = state.communityEvents.filter((row) => canViewEvent(row, workspace));
   // The community's rooms and public site belong to its seeded organizers; created staff name their location.
   const rooms = isStaffWorkspace(workspace) ? [] : launchRooms(state.launch);
   const resources = {
@@ -133,7 +124,7 @@ export function CommunityEventsExperience({
   const editor = (
     <Drawer
       open={!!draft}
-      title={scheduling ? "Reschedule event" : event ? "Edit event draft" : "Create event"}
+      title={scheduling ? "Reschedule event" : "Edit event draft"}
       onClose={() => {
         setDraft(undefined);
         setError("");
@@ -232,11 +223,8 @@ export function CommunityEventsExperience({
           <Inline>
             <Button
               onClick={() => {
-                const nextId = event?.id ?? "event-" + crypto.randomUUID();
-                if (apply({ kind: scheduling ? "reschedule" : event ? "edit" : "create", id: nextId, draft })) {
+                if (event && apply({ kind: scheduling ? "reschedule" : "edit", id: event.id, draft }))
                   setDraft(undefined);
-                  if (!event) go(communityEventPath(nextId));
-                }
               }}
             >
               {scheduling ? "Save schedule" : "Save draft"}
@@ -249,68 +237,6 @@ export function CommunityEventsExperience({
       )}
     </Drawer>
   );
-  if (!id)
-    return (
-      <>
-        <CollaborationDirectoryPage
-          kind="events"
-          context="Community events"
-          query={query}
-          onQueryChange={setQuery}
-          filters={
-            <Field label="Event status">
-              <Select value={filter} onChange={(e) => setFilter(e.target.value)}>
-                <option value="all">All events</option>
-                {Object.entries(statusLabels).map(([key, value]) => (
-                  <option key={key} value={key}>
-                    {value}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          }
-          actions={
-            canManageEvents(workspace) && (
-              <Button
-                onClick={() => {
-                  setError("");
-                  setDraft(blankEvent());
-                }}
-              >
-                Create event
-              </Button>
-            )
-          }
-          summary={[
-            { label: "Published", value: String(visible.filter((row) => row.status === "published").length) },
-            { label: "Completed", value: String(visible.filter((row) => row.status === "completed").length) },
-          ]}
-          state={{
-            kind: "ready",
-            rows: visible
-              .filter(
-                (row) =>
-                  (filter === "all" || row.status === filter) &&
-                  (row.title + " " + row.type).toLowerCase().includes(query.toLowerCase()),
-              )
-              .map((row) => ({
-                id: row.id,
-                title: row.title,
-                href: "#" + communityEventPath(row.id),
-                detail: row.type,
-                person: personName(row.owner),
-                date: schedule(row),
-                context: row.location,
-                status: status(row),
-                participation: eventCounts(row).confirmed + " / " + row.capacity,
-                openAllowed: true,
-              })),
-          }}
-          onOpen={(eventId) => go(communityEventPath(eventId))}
-        />
-        {editor}
-      </>
-    );
   if (!event)
     return (
       <EventProfilePage
@@ -329,9 +255,7 @@ export function CommunityEventsExperience({
       <EventProfilePage
         selectedTab={tab}
         onTabChange={setTab}
-        breadcrumbs={
-          <Link href={"#" + (persona === "siteHome" ? routes.events.path : routes.communityEvents.path)}>Events</Link>
-        }
+        breadcrumbs={<Link href={"#" + back}>Calendar</Link>}
         state={{
           kind: "ready",
           record: {

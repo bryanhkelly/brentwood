@@ -130,12 +130,15 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
               "settings",
               "siteSettings",
               "websiteTemplates",
+              "siteCreation",
               "credentialAdministration",
               "programsOverview",
               "surveys",
               "studentServices",
               "catalog",
               "completion",
+              "completionPolicies",
+              "offeringCatalog",
               "fieldTrips",
               "schoolYears",
               "goLinks",
@@ -152,9 +155,6 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
               "curriculum",
               "curriculumDetail",
               "course",
-              "events",
-              "eventDirectory",
-              "schoolCalendar",
             ].includes(route.kind)
           ? "siteHome"
           : [

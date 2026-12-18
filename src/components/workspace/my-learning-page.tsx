@@ -30,6 +30,8 @@ export type MyLearningClass = {
   openAllowed: boolean;
   href?: string;
   relatedActions?: ReactNode;
+  /** The class card's open command in the class list, such as "Continue learning"; defaults to "Open class". */
+  openLabel?: string;
 } & Pick<LearnerDashboardClass, "next" | "resumeHref" | "instructors" | "instructorProfiles" | "scheduledDate">;
 
 export type MyLearningPageProps = PageFrameOptions & {
@@ -128,7 +130,14 @@ export function MyLearningPage({
       >
         <CardCollection size="lg">
           {visible.map((item) => (
-            <EnrolledClassCard key={item.id} item={item} onOpen={onOpen} presentation="history" headingLevel="h2" />
+            <EnrolledClassCard
+              key={item.id}
+              item={item}
+              onOpen={onOpen}
+              presentation="history"
+              headingLevel="h2"
+              openLabel={item.openLabel}
+            />
           ))}
         </CardCollection>
       </QueryState>

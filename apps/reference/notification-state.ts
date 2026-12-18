@@ -16,8 +16,9 @@ import {
   type Workspace,
 } from "./persona.ts";
 import { instructorFor, type PilotState } from "./state.ts";
-import { calendarPath, communityEventPath, personRecordPath, routes } from "./routes.ts";
+import { calendarPath, calendarRecordPath, personRecordPath, routes } from "./routes.ts";
 import { canViewEvent } from "./event-state.ts";
+import { initialCommercePages, readCommercePages } from "./commerce-pages-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import { homeEditorial } from "./home-editorial.ts";
 import { followedAnnouncements } from "./public-community.ts";
@@ -46,6 +47,13 @@ const item = (
   occurredAt,
   status: "unread",
 });
+
+/** Alerts sent from the organization's urgent alerts page in this browser; the seeded history is not delivered. */
+function sentAlerts() {
+  if (typeof window === "undefined") return [];
+  const seeded = new Set(initialCommercePages().alerts.map((alert) => alert.id));
+  return readCommercePages().alerts.filter((alert) => !seeded.has(alert.id));
+}
 
 // Audiences of in-app site announcement campaigns, mapped to the reference personas they include.
 const activeLearners = new Set<Persona>(["dashboard"]);
@@ -160,6 +168,16 @@ export function notificationItems(
       }
     }
   }
+  // Urgent alerts reach the members of the site they were sent to (or every site), whatever their preferences.
+  if (siteMembers.has(workspacePersona(persona))) {
+    for (const alert of sentAlerts()) {
+      rows.push({
+        ...item("urgent-alert:" + alert.id, alert.title, alert.body, routes.notifications.path, alert.sentAt),
+        sender: { name: alert.authorName },
+        context: "Urgent alert",
+      });
+    }
+  }
   // In-app invitation projection; no external delivery is implied.
   if (values["Calendar & scheduling:In-app"] !== "off") {
     for (const event of state.communityEvents) {
@@ -169,7 +187,7 @@ export function notificationItems(
       const site = siteAttribution(event.publicSiteId, state.website);
       const eventContext = {
         context: site?.name ?? event.title,
-        contextHref: site?.href ?? "#" + communityEventPath(event.id),
+        contextHref: site?.href ?? "#" + calendarRecordPath(event.id),
       };
       const status = event.status === "cancelled" ? "cancelled" : registration.status;
       const title =
@@ -179,7 +197,7 @@ export function notificationItems(
             ? "Event registration confirmed"
             : "Event waitlist";
       rows.push({
-        ...item("community-event:" + event.id + ":" + status, title, event.title, communityEventPath(event.id)),
+        ...item("community-event:" + event.id + ":" + status, title, event.title, calendarRecordPath(event.id)),
         ...eventContext,
       });
       if (event.status === "published" && event.scheduleRevision > 0)
@@ -188,7 +206,7 @@ export function notificationItems(
             "community-event:" + event.id + ":schedule:" + event.scheduleRevision,
             "Event rescheduled",
             event.title + " · " + event.date + " " + event.start + " " + communityZoneName(),
-            communityEventPath(event.id),
+            calendarRecordPath(event.id),
           ),
           ...eventContext,
         });
@@ -198,7 +216,7 @@ export function notificationItems(
             "community-event:" + event.id + ":followup",
             "Event follow-up available",
             event.title,
-            communityEventPath(event.id),
+            calendarRecordPath(event.id),
           ),
           ...eventContext,
         });

@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   AttendancePage,
   Button,
-  Drawer,
   Field,
   Inline,
   LearnerRecordsPage,
@@ -52,6 +51,7 @@ export function DailyAttendanceExperience({
   const [reason, setReason] = useState("");
   const [reviewReason, setReviewReason] = useState("");
   const [closureReason, setClosureReason] = useState("");
+  const [accepted, setAccepted] = useState<string>();
   const evidenceCheck = useFormValidation(
     evidence.trim()
       ? []
@@ -102,6 +102,7 @@ export function DailyAttendanceExperience({
         priorId: record?.id,
       })
     ) {
+      setAccepted(record ? "Correction accepted." : "Attendance accepted.");
       setSelected("");
     }
   };
@@ -321,6 +322,7 @@ export function DailyAttendanceExperience({
             status: status(item.state),
             revision: "Current · revision " + item.revision,
             evidence: item.evidence,
+            currency: "Current",
             correctionAllowed: true,
           })),
       }}
@@ -347,6 +349,7 @@ export function DailyAttendanceExperience({
         <Button
           onClick={() => {
             setSelected("new");
+            setAccepted(undefined);
             setEvidence("");
             setValue("present");
           }}
@@ -356,6 +359,7 @@ export function DailyAttendanceExperience({
       }
       onCorrect={(id) => {
         setSelected(id);
+        setAccepted(undefined);
         setEvidence("");
         setValue(current.find((item) => item.id === id)!.state);
       }}
@@ -363,68 +367,80 @@ export function DailyAttendanceExperience({
         <Stack>
           {notes}
           {excuses}
-          <Drawer
-            open={!!selected}
-            title={record ? "Correct daily attendance" : "Record daily attendance"}
-            onClose={() => setSelected("")}
-          >
-            <Stack>
-              {!record ? (
-                <>
-                  <Field label="Learner">
-                    <Select value={person} onChange={(event) => setPerson(event.target.value)}>
-                      {dailyPeople.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
+        </Stack>
+      }
+      recording={
+        selected || accepted
+          ? {
+              mode: record ? "correct" : "record",
+              correction: record
+                ? "Correcting " +
+                  dailyDate(record.date) +
+                  " for " +
+                  dailyPeople.find((item) => item.id === record.person)!.name +
+                  "."
+                : undefined,
+              onCancelCorrection: () => setSelected(""),
+              form: selected ? (
+                <Stack>
+                  {!record ? (
+                    <>
+                      <Field label="Learner">
+                        <Select value={person} onChange={(event) => setPerson(event.target.value)}>
+                          {dailyPeople.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                      <Field label="Attendance date">
+                        <Select value={day} onChange={(event) => setDay(event.target.value)}>
+                          <option value="2026-12-07">Dec 7, 2026</option>
+                          <option value="2026-12-04">Dec 4, 2026</option>
+                        </Select>
+                      </Field>
+                    </>
+                  ) : (
+                    <RecordFacts
+                      items={state.records
+                        .filter((item) => item.person === record.person && item.date === record.date)
+                        .map((item) => ({
+                          label: "Revision " + item.revision,
+                          value: dailyLabel(item.state) + " · " + item.evidence,
+                        }))}
+                    />
+                  )}
+                  <Field label="New attendance state">
+                    <Select value={value} onChange={(event) => setValue(event.target.value as DailyStatus)}>
+                      {dailyStates.map((item) => (
+                        <option key={item} value={item}>
+                          {dailyLabel(item)}
                         </option>
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Attendance date">
-                    <Select value={day} onChange={(event) => setDay(event.target.value)}>
-                      <option value="2026-12-07">Dec 7, 2026</option>
-                      <option value="2026-12-04">Dec 4, 2026</option>
-                    </Select>
+                  <Field label="Attendance evidence" required error={attendanceCheck.error("attendance-evidence")}>
+                    <Textarea
+                      id="attendance-evidence"
+                      value={evidence}
+                      onChange={(event) => setEvidence(event.target.value)}
+                    />
                   </Field>
-                </>
-              ) : (
-                <RecordFacts
-                  items={state.records
-                    .filter((item) => item.person === record.person && item.date === record.date)
-                    .map((item) => ({
-                      label: "Revision " + item.revision,
-                      value: dailyLabel(item.state) + " · " + item.evidence,
-                    }))}
-                />
-              )}
-              <Field label="New attendance state">
-                <Select value={value} onChange={(event) => setValue(event.target.value as DailyStatus)}>
-                  {dailyStates.map((item) => (
-                    <option key={item} value={item}>
-                      {dailyLabel(item)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Attendance evidence" required error={attendanceCheck.error("attendance-evidence")}>
-                <Textarea
-                  id="attendance-evidence"
-                  value={evidence}
-                  onChange={(event) => setEvidence(event.target.value)}
-                />
-              </Field>
-              {!record && current.some((item) => item.person === person && item.date === day) && (
-                <Notice>Use correction for an existing record.</Notice>
-              )}
-              <Button
-                disabled={!record && current.some((item) => item.person === person && item.date === day)}
-                onClick={() => attendanceCheck.check() && save()}
-              >
-                {record ? "Save correction" : "Save attendance record"}
-              </Button>
-            </Stack>
-          </Drawer>
-        </Stack>
+                  {!record && current.some((item) => item.person === person && item.date === day) && (
+                    <Notice>Use correction for an existing record.</Notice>
+                  )}
+                  <Button
+                    disabled={!record && current.some((item) => item.person === person && item.date === day)}
+                    onClick={() => attendanceCheck.check() && save()}
+                  >
+                    {record ? "Save correction" : "Save attendance record"}
+                  </Button>
+                </Stack>
+              ) : undefined,
+              command: accepted ? { kind: "accepted", detail: accepted } : undefined,
+            }
+          : undefined
       }
     />
   );

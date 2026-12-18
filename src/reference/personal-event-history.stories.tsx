@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { PersonalEventsPage, type PersonalEventRegistration, type PersonalEventsPageProps } from "../index";
+import { PersonalEventHistory, type PersonalEventHistoryProps, type PersonalEventRegistration } from "../index";
 
 const meta = {
-  title: "07 Product pages/Shared/My events",
-  parameters: { layout: "fullscreen" },
+  title: "03 Components/Personal event history",
+  parameters: { layout: "padded" },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -43,11 +43,10 @@ const pages: PersonalEventRegistration[][] = [
   ],
 ];
 
-function Example(overrides: Partial<PersonalEventsPageProps>) {
+function Example(overrides: Partial<PersonalEventHistoryProps>) {
   const [page, setPage] = useState(1);
   return (
-    <PersonalEventsPage
-      personalContext
+    <PersonalEventHistory
       history={{ kind: "ready" }}
       items={pages[page - 1] ?? []}
       page={page}
@@ -72,9 +71,7 @@ export const Default: Story = {
   },
 };
 
-export const Empty: Story = {
-  render: () => <Example items={[]} canGoNext={false} />,
-};
+export const Empty: Story = { render: () => <Example items={[]} canGoNext={false} /> };
 
 export const LoadFailed: Story = {
   render: () => (
@@ -84,8 +81,4 @@ export const LoadFailed: Story = {
       onRetry={() => {}}
     />
   ),
-};
-
-export const OtherAccountContext: Story = {
-  render: () => <Example personalContext={false} />,
 };

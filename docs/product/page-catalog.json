@@ -268,7 +268,7 @@
       "group": "Guardian",
       "generation": "assisted",
       "template": "Guardian home",
-      "components": ["FamilyPage"],
+      "components": ["GuardianDashboardPage"],
       "legacySources": [
         "src/routes/guardian.students.tsx",
         "src/routes/guardian.experiences.tsx",
@@ -279,7 +279,13 @@
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": [],
+      "routes": [
+        {
+          "path": "/family",
+          "component": "GuardianDashboardPage",
+          "source": "consolidation"
+        }
+      ],
       "referenceStories": ["src/reference/guardian-home.stories.tsx"],
       "productionExport": "GuardianDashboardPage",
       "productionSource": "src/components/workspace/guardian-dashboard-page.tsx",
@@ -595,15 +601,34 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": [
-        "src/reference/program-administrator.stories.tsx",
-        "src/reference/programs-overview-page.stories.tsx"
-      ],
+      "referenceStories": ["src/reference/programs-overview-page.stories.tsx"],
       "productionExport": "ProgramsOverviewPage",
       "productionSource": "src/components/workspace/programs-overview-page.tsx",
       "surface": {
         "kind": "page",
-        "note": "Full product experience; verify actual authorized route and navigation."
+        "note": "The program setup hub: links to each place program setup happens. Program records and their offerings are administration.program-portfolio."
+      }
+    },
+    {
+      "id": "administration.program-portfolio",
+      "title": "Program portfolio",
+      "section": "07 Product pages/Administration/Program portfolio",
+      "group": "Administration",
+      "generation": "generated",
+      "template": "Program administration",
+      "components": ["ProgramAdministrationPage"],
+      "legacySources": [],
+      "requirements": "The organization's programs with the selected program's record and its offering versions; published versions and local operating authorization are supplied independently.",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "referenceStories": ["src/reference/program-administrator.stories.tsx"],
+      "productionExport": "ProgramAdministrationPage",
+      "productionSource": "src/components/workspace/program-administration-page.tsx",
+      "surface": {
+        "kind": "page",
+        "note": "Reached from the program setup hub (administration.programs). Becomuna has no route for it yet; its programs and offerings are read on the catalog page."
       }
     },
     {
@@ -668,6 +693,34 @@
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
       }
+    },
+    {
+      "id": "administration.curriculum-library",
+      "title": "Curriculum library",
+      "section": "07 Product pages/Administration/Curriculum library",
+      "group": "Administration",
+      "template": "Collection",
+      "components": ["CurriculumLibraryPage"],
+      "requirements": "The organization's courses with search and creation, and the governed curriculum workflow: asset rights, authoring, independent review, publication, class adoption, withdrawal and supplements.",
+      "productionExport": "CurriculumLibraryPage",
+      "productionSource": "src/components/workspace/curriculum-page.tsx",
+      "referenceStories": ["src/reference/curriculum-library-page.stories.tsx"],
+      "surface": {
+        "kind": "page",
+        "note": "The curriculum entry point; a course opens in the curriculum studio."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/curriculum",
+          "component": "CurriculumLibraryPage",
+          "source": "consolidation"
+        }
+      ]
     },
     {
       "id": "administration.deployments",
@@ -870,6 +923,62 @@
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
       }
+    },
+    {
+      "id": "administration.completion-policies",
+      "title": "Completion policies",
+      "section": "07 Product pages/Administration/Completion policies",
+      "group": "Administration",
+      "template": "Form",
+      "components": ["CompletionPolicyPage"],
+      "requirements": "Publish a completion policy and adopt one for a Class, keeping participation, released grades, completion and awarded credit distinct; command outcomes are shown, and no learner completion is recorded.",
+      "productionExport": "CompletionPolicyPage",
+      "productionSource": "src/components/workspace/completion-policy-page.tsx",
+      "referenceStories": ["src/reference/completion-policy-page.stories.tsx"],
+      "surface": {
+        "kind": "page",
+        "note": "Becomuna renders it at /completion; the reference keeps /completion for the learner completion review."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/completion/policies",
+          "component": "CompletionPolicyPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
+      "id": "administration.offering-catalog",
+      "title": "Programs and offerings",
+      "section": "07 Product pages/Administration/Programs and offerings",
+      "group": "Administration",
+      "template": "Collection",
+      "components": ["OfferingCatalogPage"],
+      "requirements": "Published programs and immutable offering versions, each paged by cursor with loading, error and empty states, deploy and price destinations, and offering publication with its outcome.",
+      "productionExport": "OfferingCatalogPage",
+      "productionSource": "src/components/workspace/offering-catalog-page.tsx",
+      "referenceStories": ["src/reference/offering-catalog-page.stories.tsx"],
+      "surface": {
+        "kind": "page",
+        "note": "Becomuna renders it at /catalog; the reference keeps /catalog for curriculum adoption and local deployment."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/catalog/offerings",
+          "component": "OfferingCatalogPage",
+          "source": "consolidation"
+        }
+      ]
     },
     {
       "id": "administration.organizations",
@@ -1233,7 +1342,8 @@
       ],
       "referenceStories": [
         "src/reference/brentwood-operational-experiences.stories.tsx",
-        "src/reference/recipient-distribution.stories.tsx"
+        "src/reference/recipient-distribution.stories.tsx",
+        "src/reference/campaign-records-page.stories.tsx"
       ],
       "surface": {
         "kind": "page-family",
@@ -1386,9 +1496,9 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Calendar views",
-      "components": ["CalendarPage", "CalendarEventPage", "PersonalCalendarPage", "PersonalEventsPage"],
+      "components": ["CalendarPage", "EventProfilePage", "PersonalCalendarEventPage", "PersonalCalendarNewPage"],
       "legacySources": ["src/routes/calendar.tsx"],
-      "requirements": "Calendar/list/detail and personal/workspace context variants; distinguish scheduling ownership.",
+      "requirements": "One calendar for every person: every event scheduled, planned or available and relevant to them, from each source they may read (classes, assignments, registered and organization events, study groups, conferences, observances including school closures, years and terms, personal appointments, professional services). Month, week, day and agenda views with a mini month, source toggles with colour and icon, search, an .ics export and a subscription address shown only once; a partial range is never shown as empty and a failed read is never empty. Create event offers only the kinds the person may create: a personal appointment (its own page), an organization draft event or repeating series in the viewer's time zone, and, for catalog managers, days with no classes, academic years and terms. Entry detail shows capability-gated actions (registration, invitation reply, confirmed closure withdrawal) with accepted feedback. Every event record lives under /calendar: organization events publish, start and complete on their record.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
@@ -1399,18 +1509,24 @@
           "source": "consolidation"
         },
         {
+          "path": "/calendar/events/:eventId",
+          "component": "EventProfilePage",
+          "source": "consolidation"
+        },
+        {
           "path": "/calendar/:source/:eventId",
-          "component": "CalendarEventPage",
+          "component": "EventProfilePage",
           "source": "consolidation"
         }
       ],
       "referenceStories": [
+        "src/reference/calendar-page.stories.tsx",
         "src/reference/calendar-views.stories.tsx",
         "src/reference/schedule.stories.tsx",
-        "src/reference/collaboration-pages.stories.tsx"
+        "src/reference/event-profile-page.stories.tsx"
       ],
       "productionExport": "CalendarPage",
-      "productionSource": "src/components/workspace/collaboration-pages.tsx",
+      "productionSource": "src/components/workspace/calendar-page.tsx",
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
@@ -1720,7 +1836,7 @@
         "src/routes/account.index.tsx",
         "src/routes/account.sessions.tsx"
       ],
-      "requirements": "Sign-in, personal registration, verification, recovery and session restoration. The application owns identity and navigation.",
+      "requirements": "Sign-in with a password or an emailed code, password recovery, invitation acceptance, personal registration, site registration (site details and names, then an emailed code and a chosen password), verification and session restoration, with separate entry points and footer links. The application owns identity and navigation.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
@@ -1823,7 +1939,10 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/institutional-reporting.stories.tsx"],
+      "referenceStories": [
+        "src/reference/institutional-reporting.stories.tsx",
+        "src/reference/funding-ledger-page.stories.tsx"
+      ],
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
@@ -1925,7 +2044,8 @@
       "referenceStories": [
         "src/reference/executive-dashboard.stories.tsx",
         "src/reference/geographic-reporting.stories.tsx",
-        "src/reference/institutional-reporting.stories.tsx"
+        "src/reference/institutional-reporting.stories.tsx",
+        "src/reference/intelligence-page.stories.tsx"
       ],
       "surface": {
         "kind": "page-family",
@@ -1959,7 +2079,11 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/analytical-report.stories.tsx", "src/reference/report-document.stories.tsx"],
+      "referenceStories": [
+        "src/reference/analytical-report.stories.tsx",
+        "src/reference/report-document.stories.tsx",
+        "src/reference/report-center-page.stories.tsx"
+      ],
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
@@ -2284,6 +2408,34 @@
       ]
     },
     {
+      "id": "administration.site-creation",
+      "title": "Create a site",
+      "section": "07 Product pages/Administration/Site creation",
+      "group": "Administration",
+      "template": "Form",
+      "components": ["SiteCreationPage"],
+      "requirements": "A signed-in person founds a new site: site name, optional responsible organization name, in-person or online delivery and the time zone the host will use, with field errors, a creation failure and a stated ownership consequence. The host owns validation, ownership and creation, then opens the site's Launch Studio.",
+      "productionExport": "SiteCreationPage",
+      "productionSource": "src/components/workspace/site-creation-page.tsx",
+      "referenceStories": ["src/reference/site-creation-page.stories.tsx"],
+      "surface": {
+        "kind": "dedicated",
+        "note": "Separate task: it creates a new organization and site before any workspace exists for it."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/site/new",
+          "component": "SiteCreationPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
       "id": "administration.website-templates",
       "title": "Website templates",
       "section": "07 Product pages/Administration/Website templates",
@@ -2345,33 +2497,6 @@
       ]
     },
     {
-      "id": "personal.calendar",
-      "title": "My calendar",
-      "section": "07 Product pages/Shared/My calendar",
-      "group": "Shared",
-      "template": "Calendar views",
-      "components": ["PersonalCalendarPage"],
-      "requirements": "Own-context month and week calendar with an activity-type filter, an agenda that never shows a partial range as empty, a download, and a subscription address shown only once.",
-      "productionExport": "PersonalCalendarPage",
-      "productionSource": "src/components/workspace/personal-calendar-page.tsx",
-      "referenceStories": ["src/reference/personal-calendar-page.stories.tsx"],
-      "surface": {
-        "kind": "page"
-      },
-      "legacySources": [],
-      "generation": "engineered",
-      "status": "implementation-candidate",
-      "integration": "not-cut-over",
-      "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/me/calendar",
-          "component": "PersonalCalendarPage",
-          "source": "consolidation"
-        }
-      ]
-    },
-    {
       "id": "personal.calendar-appointment",
       "title": "Appointment",
       "section": "07 Product pages/Shared/Appointment",
@@ -2384,7 +2509,7 @@
       "referenceStories": ["src/reference/personal-calendar-event-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
-        "parentPageId": "personal.calendar"
+        "parentPageId": "shared.calendar"
       },
       "legacySources": [],
       "generation": "engineered",
@@ -2393,7 +2518,7 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/me/calendar/events/:eventId",
+          "path": "/calendar/appointments/:appointmentId",
           "component": "PersonalCalendarEventPage",
           "source": "consolidation"
         }
@@ -2412,7 +2537,7 @@
       "referenceStories": ["src/reference/personal-calendar-new-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
-        "parentPageId": "personal.calendar"
+        "parentPageId": "shared.calendar"
       },
       "legacySources": [],
       "generation": "engineered",
@@ -2421,62 +2546,8 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/me/calendar/events/new",
+          "path": "/calendar/new",
           "component": "PersonalCalendarNewPage",
-          "source": "consolidation"
-        }
-      ]
-    },
-    {
-      "id": "administration.school-calendar",
-      "title": "School calendar",
-      "section": "07 Product pages/Administration/School calendar",
-      "group": "Administration",
-      "template": "Administrative collection",
-      "components": ["SchoolCalendarPage"],
-      "requirements": "Years, terms and closures for the chosen operation; managers add closures, years and terms and withdraw closures after confirmation.",
-      "productionExport": "SchoolCalendarPage",
-      "productionSource": "src/components/workspace/school-calendar-page.tsx",
-      "referenceStories": ["src/reference/school-calendar-page.stories.tsx"],
-      "surface": {
-        "kind": "page"
-      },
-      "legacySources": [],
-      "generation": "engineered",
-      "status": "implementation-candidate",
-      "integration": "not-cut-over",
-      "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/school-calendar",
-          "component": "SchoolCalendarPage",
-          "source": "consolidation"
-        }
-      ]
-    },
-    {
-      "id": "personal.events",
-      "title": "My events",
-      "section": "07 Product pages/Shared/My events",
-      "group": "Shared",
-      "template": "Collection",
-      "components": ["PersonalEventsPage", "PersonalEventHistoryPage"],
-      "requirements": "Own-context, cursor-paged registrations with registration and event state, organization link and times in the event's time zone; a failed read is never shown as empty.",
-      "productionExport": "PersonalEventsPage",
-      "productionSource": "src/components/workspace/personal-events-page.tsx",
-      "referenceStories": ["src/reference/personal-events-page.stories.tsx"],
-      "surface": {
-        "kind": "page"
-      },
-      "legacySources": [],
-      "generation": "engineered",
-      "status": "implementation-candidate",
-      "integration": "not-cut-over",
-      "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/me/events",
-          "component": "PersonalEventsPage",
           "source": "consolidation"
         }
       ]
@@ -2532,33 +2603,6 @@
         {
           "path": "/catalog/organizations/:organizationId/offering-versions/:offeringVersionId/prices",
           "component": "OfferingPricesPage",
-          "source": "consolidation"
-        }
-      ]
-    },
-    {
-      "id": "administration.organization-events",
-      "title": "Organization events",
-      "section": "07 Product pages/Administration/Organization events",
-      "group": "Administration",
-      "template": "Collection / Record",
-      "components": ["OrganizationEventsPage"],
-      "requirements": "Shows the operation's events in each event's own time zone and plans a draft event or repeating series in the viewer's time zone; asks for an operation when none is chosen.",
-      "productionExport": "OrganizationEventsPage",
-      "productionSource": "src/components/workspace/organization-events-page.tsx",
-      "referenceStories": ["src/reference/organization-events-page.stories.tsx"],
-      "surface": {
-        "kind": "page"
-      },
-      "legacySources": [],
-      "generation": "engineered",
-      "status": "implementation-candidate",
-      "integration": "not-cut-over",
-      "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/events",
-          "component": "OrganizationEventsPage",
           "source": "consolidation"
         }
       ]
@@ -2667,7 +2711,9 @@
       "productionSource": "src/components/workspace/family-page.tsx",
       "referenceStories": ["src/reference/family-page.stories.tsx"],
       "surface": {
-        "kind": "page"
+        "kind": "contextual",
+        "parentPageId": "guardian.dashboard",
+        "note": "Opened from the guardian home at /family, which is the family workspace's landing page."
       },
       "legacySources": [],
       "generation": "engineered",
@@ -2676,7 +2722,7 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/family",
+          "path": "/family/dependents",
           "component": "FamilyPage",
           "source": "consolidation"
         }
@@ -3064,8 +3110,14 @@
       "pageId": "shared.calendar"
     },
     {
+      "path": "/calendar/events/:eventId",
+      "component": "EventProfilePage",
+      "source": "consolidation",
+      "pageId": "shared.calendar"
+    },
+    {
       "path": "/calendar/:source/:eventId",
-      "component": "CalendarEventPage",
+      "component": "EventProfilePage",
       "source": "consolidation",
       "pageId": "shared.calendar"
     },
@@ -3160,10 +3212,22 @@
       "pageId": "administration.catalog"
     },
     {
+      "path": "/catalog/offerings",
+      "component": "OfferingCatalogPage",
+      "source": "consolidation",
+      "pageId": "administration.offering-catalog"
+    },
+    {
       "path": "/curriculum",
       "component": "CurriculumPage",
       "source": "consolidation",
       "pageId": "administration.curriculum"
+    },
+    {
+      "path": "/curriculum",
+      "component": "CurriculumLibraryPage",
+      "source": "consolidation",
+      "pageId": "administration.curriculum-library"
     },
     {
       "path": "/deployments",
@@ -3266,6 +3330,12 @@
       "component": "CompletionPage",
       "source": "consolidation",
       "pageId": "administration.completion"
+    },
+    {
+      "path": "/completion/policies",
+      "component": "CompletionPolicyPage",
+      "source": "consolidation",
+      "pageId": "administration.completion-policies"
     },
     {
       "path": "/organizations",
@@ -3388,34 +3458,16 @@
       "pageId": "administration.credential-administration"
     },
     {
-      "path": "/me/calendar",
-      "component": "PersonalCalendarPage",
-      "source": "consolidation",
-      "pageId": "personal.calendar"
-    },
-    {
-      "path": "/me/calendar/events/:eventId",
+      "path": "/calendar/appointments/:appointmentId",
       "component": "PersonalCalendarEventPage",
       "source": "consolidation",
       "pageId": "personal.calendar-appointment"
     },
     {
-      "path": "/me/calendar/events/new",
+      "path": "/calendar/new",
       "component": "PersonalCalendarNewPage",
       "source": "consolidation",
       "pageId": "personal.calendar-new-appointment"
-    },
-    {
-      "path": "/school-calendar",
-      "component": "SchoolCalendarPage",
-      "source": "consolidation",
-      "pageId": "administration.school-calendar"
-    },
-    {
-      "path": "/me/events",
-      "component": "PersonalEventsPage",
-      "source": "consolidation",
-      "pageId": "personal.events"
     },
     {
       "path": "/organizations/:organizationId/online-sales",
@@ -3428,12 +3480,6 @@
       "component": "OfferingPricesPage",
       "source": "consolidation",
       "pageId": "commerce.offering-prices"
-    },
-    {
-      "path": "/events",
-      "component": "OrganizationEventsPage",
-      "source": "consolidation",
-      "pageId": "administration.organization-events"
     },
     {
       "path": "/organizations/:organizationId/alerts",
@@ -3467,6 +3513,12 @@
     },
     {
       "path": "/family",
+      "component": "GuardianDashboardPage",
+      "source": "consolidation",
+      "pageId": "guardian.dashboard"
+    },
+    {
+      "path": "/family/dependents",
       "component": "FamilyPage",
       "source": "consolidation",
       "pageId": "guardian.dependent-context"
@@ -3542,6 +3594,12 @@
       "component": "WorkspaceHomePage",
       "source": "consolidation",
       "pageId": "shared.dashboard"
+    },
+    {
+      "path": "/site/new",
+      "component": "SiteCreationPage",
+      "source": "consolidation",
+      "pageId": "administration.site-creation"
     }
   ],
   "legacyRoutes": [

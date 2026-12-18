@@ -157,3 +157,69 @@ export const Restricted: Story = {
     />
   ),
 };
+
+export const IssuedTranscripts: Story = {
+  render: () => (
+    <LearnerRecordsPage
+      view="transcripts"
+      subtitle="Maya Ortiz"
+      state={{ kind: "ready", rows: [] }}
+      navigation={<a href="#learning">Back to My Learning</a>}
+      transcripts={[
+        {
+          id: "tr-2",
+          issued: "Dec 4, 2026, 10:00 AM",
+          student: "Maya Ortiz",
+          issuer: "Riverside Community School",
+          studentNumber: "S-10442",
+          status: "Corrected issuance",
+          reference: "tr-2",
+          supersedes: "tr-1",
+          coursework: [
+            {
+              id: "g1",
+              className: "Algebra I",
+              term: "2026-2027 / Fall",
+              checkpoint: "Semester grade",
+              grade: "A-",
+              credits: "1",
+              creditEvidence: ["Mathematics: 1"],
+            },
+          ],
+        },
+        {
+          id: "tr-1",
+          issued: "Nov 20, 2026, 9:00 AM",
+          studentNumber: "S-10442",
+          status: "Superseded in returned history",
+          reference: "tr-1",
+          coursework: [],
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText("Maya Ortiz")[0]).toBeVisible();
+    await expect(canvas.getAllByRole("heading", { name: /^Official transcript · / })).toHaveLength(2);
+    await expect(canvas.getByText("Supersedes issuance: tr-1")).toBeVisible();
+    await expect(canvas.getByText("No coursework recorded in this issuance")).toBeVisible();
+  },
+};
+
+export const CallerOwnedAttendance: Story = {
+  render: () => (
+    <LearnerRecordsPage
+      view="attendance"
+      family
+      subtitle="Leo Ortiz"
+      state={{ kind: "ready", rows: [] }}
+      records={<p>Attendance and excuse requests from the application's reader.</p>}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Attendance and excuse requests from the application's reader.")).toBeVisible();
+    await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
+  },
+};

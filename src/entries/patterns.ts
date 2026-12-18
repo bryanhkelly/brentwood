@@ -5,7 +5,13 @@ export { useBrentwood, defaultStrings } from "../components/ui/full-context";
 export { FormErrorSummary, type FormErrorItem } from "../components/ui/form-error-summary";
 export { UnsavedChangesNotice, UnsavedChangesDialog } from "../components/ui/unsaved-changes";
 export * from "../components/workspace/page-frame";
-export { AccountAccessPage, type AccountAccessPageProps } from "../components/workspace/account-access-page";
+export {
+  AccountAccessPage,
+  type AccountAccessMethod,
+  type AccountAccessPageProps,
+  type SiteFoundingDraft,
+} from "../components/workspace/account-access-page";
+export { SiteCreationPage, type SiteCreationPageProps } from "../components/workspace/site-creation-page";
 export * from "../components/workspace/workspace-shell";
 export * from "../components/workspace/contextual-report-page";
 export * from "../components/workspace/directory-bulk-actions";
@@ -111,6 +117,9 @@ export * from "../components/workspace/questionnaire";
 export * from "../components/workspace/questionnaire-authoring";
 export type { PageCommandState } from "../components/workspace/page-command";
 export * from "../components/workspace/class-announcements-page";
+export type { OwnContextRequirement } from "../components/workspace/own-context-panel";
+export * from "../components/workspace/offering-catalog-page";
+export * from "../components/workspace/completion-policy-page";
 export * from "../components/workspace/extracted/calendar";
 export * from "../components/workspace/extracted/commerce";
 export * from "../components/workspace/extracted/reports";

@@ -68,10 +68,10 @@ export function PersonalCalendarNewPage({
     <PageFrame id={frameId} width="reading">
       <PageHeader
         title="New appointment"
-        subtitle={`A personal appointment on My Calendar. Times use your time zone, ${timezone}.`}
+        subtitle={`A personal appointment on your calendar. Times use your time zone, ${timezone}.`}
         actions={
           <Button asChild variant="outline">
-            <a href={calendarHref}>Back to My Calendar</a>
+            <a href={calendarHref}>Back to calendar</a>
           </Button>
         }
       />

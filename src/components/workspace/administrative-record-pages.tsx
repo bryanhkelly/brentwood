@@ -21,6 +21,11 @@ import {
 import { Avatar, Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { queryProps } from "./window-state";
 import { recordTarget } from "./record-command";
+import type { AdministrationFormState } from "./administration-command-form";
+import { AdministrationFieldForm, type AdministrationFieldOption } from "./administration-field-form";
+import { Notice } from "./notice";
+import { RelatedNavigation } from "./workspace-link-navigation";
+import { Link } from "../ui/link";
 
 type RecordIdentity = {
   name: string;
@@ -41,7 +46,13 @@ type RecordIdentity = {
 };
 
 type RecordState<T> =
-  { kind: "ready"; record: T } | { kind: "loading" } | { kind: "restricted" | "error"; message: string };
+  | { kind: "ready"; record: T }
+  | {
+      kind: "loading";
+      /** Replaces the default loading message. */
+      message?: string;
+    }
+  | { kind: "restricted" | "error"; message: string };
 
 type RecordControls<T> = PageFrameOptions & {
   state: RecordState<T>;
@@ -64,6 +75,8 @@ type RelatedRow = {
   status?: { label: string; tone: StatusTone };
   openAllowed?: boolean;
   href?: string;
+  /** Caller-authorized related record destinations, shown under the name. */
+  recordLinks?: readonly { label: string; href: string }[];
 };
 
 type RelatedCollection<T extends RelatedRow> = {
@@ -75,6 +88,18 @@ type RelatedCollection<T extends RelatedRow> = {
   rowActions?: readonly DirectoryRowAction<T>[];
   pagination?: ReactNode;
   actions?: ReactNode;
+  /** Short explanation of what the collection contains. */
+  description?: string;
+  /** Caller-owned filter controls for the loaded rows. */
+  filters?: ReactNode;
+  /** The read was bounded: more authorized rows may exist. */
+  partial?: string;
+  /** The viewer's access excludes this collection; replaces the table. */
+  restricted?: string;
+  /** Replaces the default "N records shown" table caption. */
+  caption?: string;
+  /** Replaces the default empty state of an authorized, empty collection. */
+  empty?: { title: string; description?: string; action?: { label: string; href: string } };
 };
 
 function RelatedRecords<T extends RelatedRow>({
@@ -90,49 +115,84 @@ function RelatedRecords<T extends RelatedRow>({
   columns: readonly DirectoryColumn<T>[];
   people?: boolean;
 }) {
-  const { rows, onOpen, rowActions, actions, ...table } = collection;
+  const { rows, onOpen, rowActions, actions, description, filters, partial, restricted, caption, empty, ...table } =
+    collection;
   return (
-    <Panel title={title} actions={actions}>
-      <DirectoryTable
-        {...table}
-        label={title}
-        caption={rows.length + " records shown"}
-        rows={rows}
-        rowKey={(row) => row.id}
-        rowActions={rowActions}
-        rowActionsPresentation="menu"
-        rowLabel={(row) => row.name}
-        columns={[
-          {
-            id: "name",
-            title: identity,
-            render: (row) => {
-              const identity = {
-                name: row.name,
-                kind: people ? ("person" as const) : undefined,
-                imageSrc: row.photoSrc,
-                detail: row.detail,
-              };
-              return (
-                <EntityIdentity
-                  {...identity}
-                  {...recordTarget(
-                    row.openAllowed ? row.href : undefined,
-                    row.openAllowed && onOpen ? () => onOpen(row.id) : undefined,
-                  )}
-                />
-              );
-            },
-          },
-          ...columns,
-          {
-            id: "status",
-            title: "Status",
-            render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-          },
-        ]}
-        empty={<EmptyState title={"No " + title.toLowerCase() + " found"} />}
-      />
+    <Panel title={title} description={description} actions={actions}>
+      {restricted ? (
+        <Notice tone="info">{restricted}</Notice>
+      ) : (
+        <Stack>
+          {filters}
+          {partial && <Notice tone="attention">{partial}</Notice>}
+          <DirectoryTable
+            {...table}
+            label={title}
+            caption={caption ?? rows.length + " records shown"}
+            rows={rows}
+            rowKey={(row) => row.id}
+            rowActions={rowActions}
+            rowActionsPresentation="menu"
+            rowLabel={(row) => row.name}
+            columns={[
+              {
+                id: "name",
+                title: identity,
+                render: (row) => {
+                  const identity = {
+                    name: row.name,
+                    kind: people ? ("person" as const) : undefined,
+                    imageSrc: row.photoSrc,
+                    detail: row.detail,
+                  };
+                  const entity = (
+                    <EntityIdentity
+                      {...identity}
+                      {...recordTarget(
+                        row.openAllowed ? row.href : undefined,
+                        row.openAllowed && onOpen ? () => onOpen(row.id) : undefined,
+                      )}
+                    />
+                  );
+                  return row.recordLinks?.length ? (
+                    <Stack gap="compact">
+                      {entity}
+                      <RelatedNavigation surface="plain" label={"Records for " + row.name}>
+                        {row.recordLinks.map((link) => (
+                          <Link key={link.href} variant="standalone" href={link.href}>
+                            {link.label}
+                          </Link>
+                        ))}
+                      </RelatedNavigation>
+                    </Stack>
+                  ) : (
+                    entity
+                  );
+                },
+              },
+              ...columns,
+              {
+                id: "status",
+                title: "Status",
+                render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+              },
+            ]}
+            empty={
+              <EmptyState
+                title={empty?.title ?? "No " + title.toLowerCase() + " found"}
+                description={empty?.description}
+                actions={
+                  empty?.action && (
+                    <Button asChild variant="outline">
+                      <a href={empty.action.href}>{empty.action.label}</a>
+                    </Button>
+                  )
+                }
+              />
+            }
+          />
+        </Stack>
+      )}
     </Panel>
   );
 }
@@ -152,7 +212,8 @@ function RelatedPreview<T extends RelatedRow>({
   people?: boolean;
   onViewAll: () => void;
 }) {
-  if (!collection || collection.loading || collection.error || !collection.rows.length) return null;
+  if (!collection || collection.loading || collection.error || collection.restricted || !collection.rows.length)
+    return null;
   return (
     <Panel
       title={title}
@@ -213,10 +274,13 @@ function AdministrativeRecord<T extends RecordIdentity>({
   additionalTabs = [],
   overviewContent,
   overviewPreview,
+  lead,
   onRetry,
   frameId = "main-content",
 }: RecordControls<T> & {
   overviewPreview?: ReactNode;
+  /** Record-level context shown above the sections in every tab. */
+  lead?: ReactNode;
   label: string;
   identityKind: "organization" | "deployment" | "class" | "site" | "program" | "event" | "study-group" | "course";
   sections: readonly ContentTab[];
@@ -285,27 +349,62 @@ function AdministrativeRecord<T extends RecordIdentity>({
               breadcrumbs={breadcrumbs}
             />
           }
-          main={panels}
+          main={
+            lead ? (
+              <Stack gap="relaxed">
+                {lead}
+                {panels}
+              </Stack>
+            ) : (
+              panels
+            )
+          }
           rail={rail}
         />
       ) : (
         <>
           <PageHeader title={label} titleId={titleId} breadcrumbs={breadcrumbs} />
-          <QueryState {...queryProps(state, "Loading record…", false, onRetry)} />
+          <QueryState
+            {...queryProps(state, (state.kind === "loading" && state.message) || "Loading record…", false, onRetry)}
+          />
         </>
       )}
     </PageFrame>
   );
 }
 
+export type OrganizationOperationDraft = { name: string; kind: string };
+export type OrganizationSiteDraft = { operationId: string; name: string; kind: string; timezone: string };
+
+/** Commands that establish the organization's operations and sites, shown in the side rail. */
+export type OrganizationRecordCommands = {
+  establishOperation?: AdministrationFormState<OrganizationOperationDraft> & {
+    kindOptions: readonly AdministrationFieldOption[];
+  };
+  createSite?: AdministrationFormState<OrganizationSiteDraft> & {
+    operationOptions: readonly AdministrationFieldOption[];
+    kindOptions: readonly AdministrationFieldOption[];
+  };
+};
+
 export type OrganizationRecordPageProps = RecordControls<
   RecordIdentity & {
-    operations?: RelatedCollection<RelatedRow & { kind: string }>;
+    operations?: RelatedCollection<
+      RelatedRow & {
+        kind: string;
+        /** Operation reference, shown in a "Reference" column when any row has one. */
+        reference?: string;
+      }
+    >;
     sites?: RelatedCollection<RelatedRow & { kind: string; timezone: string }>;
   }
->;
+> & {
+  /** The organization's administration destinations, shown above the sections in every tab. */
+  administrationLinks?: readonly { label: string; href: string }[];
+  commands?: OrganizationRecordCommands;
+};
 
-export function OrganizationRecordPage(props: OrganizationRecordPageProps) {
+export function OrganizationRecordPage({ administrationLinks, commands, ...props }: OrganizationRecordPageProps) {
   const record = props.state.kind === "ready" ? props.state.record : undefined;
   const sections: ContentTab[] = [];
   if (record?.operations) {
@@ -317,7 +416,18 @@ export function OrganizationRecordPage(props: OrganizationRecordPageProps) {
           title="Operations"
           identity="Operation"
           collection={record.operations}
-          columns={[{ id: "kind", title: "Kind", render: (row) => row.kind }]}
+          columns={[
+            { id: "kind", title: "Kind", render: (row) => row.kind },
+            ...(record.operations.rows.some((row) => row.reference !== undefined)
+              ? [
+                  {
+                    id: "reference",
+                    title: "Reference",
+                    render: (row: (typeof record.operations.rows)[number]) => <code>{row.reference}</code>,
+                  },
+                ]
+              : []),
+          ]}
         />
       ),
     });
@@ -345,6 +455,66 @@ export function OrganizationRecordPage(props: OrganizationRecordPageProps) {
       label="Organization"
       identityKind="organization"
       sections={sections}
+      lead={
+        administrationLinks?.length ? (
+          <DestinationLinks label="Institutional administration" links={administrationLinks} />
+        ) : undefined
+      }
+      rail={
+        commands?.establishOperation || commands?.createSite ? (
+          <Stack>
+            {props.rail}
+            {commands.establishOperation && (
+              <Panel title="Establish operation">
+                <AdministrationFieldForm
+                  label="Establish operation"
+                  state={commands.establishOperation}
+                  submitLabel="Create operation"
+                  fields={[
+                    { key: "name", label: "Operation name", required: true },
+                    {
+                      key: "kind",
+                      label: "Kind",
+                      kind: "select",
+                      options: commands.establishOperation.kindOptions,
+                      required: true,
+                    },
+                  ]}
+                />
+              </Panel>
+            )}
+            {commands.createSite && (
+              <Panel title="Create site">
+                <AdministrationFieldForm
+                  label="Create site"
+                  state={commands.createSite}
+                  submitLabel="Create site"
+                  fields={[
+                    {
+                      key: "operationId",
+                      label: "Operation",
+                      kind: "select",
+                      options: commands.createSite.operationOptions,
+                      required: true,
+                    },
+                    { key: "name", label: "Site name", required: true },
+                    {
+                      key: "kind",
+                      label: "Kind",
+                      kind: "select",
+                      options: commands.createSite.kindOptions,
+                      required: true,
+                    },
+                    { key: "timezone", label: "Timezone", required: true },
+                  ]}
+                />
+              </Panel>
+            )}
+          </Stack>
+        ) : (
+          props.rail
+        )
+      }
       overviewPreview={
         <>
           <RelatedPreview
@@ -416,17 +586,87 @@ export function DeploymentRecordPage(props: DeploymentRecordPageProps) {
   );
 }
 
+type ClassManagementPanel = {
+  /** The caller-owned command form. */
+  form: ReactNode;
+  /** Conditions the caller reports about the form's inputs, such as a partially loaded option list. */
+  notices?: readonly string[];
+};
+
+const classManagementPanels = [
+  { id: "registrationWindow", title: "Registration window" },
+  {
+    id: "staffAssignment",
+    title: "Assign instructional staff",
+    description: "Choose a staff member who already has a program staff placement.",
+  },
+  {
+    id: "sessionScheduling",
+    title: "Schedule a Class occurrence",
+    description:
+      "Schedule an authorized Class Session. A meeting link can be attached without creating a separate Class.",
+  },
+  { id: "roomReservation", title: "Reserve instruction room" },
+  { id: "reschedule", title: "Reschedule occurrence" },
+  { id: "cancellation", title: "Cancel occurrence" },
+  { id: "consentPolicy", title: "Versioned consent policy" },
+  { id: "trackPublishing", title: "Publish instructional track" },
+] as const;
+
 export type ClassAdministrationPageProps = RecordControls<
   RecordIdentity & {
     curriculum?: RelatedCollection<RelatedRow & { version: string; adoption: string }>;
-    roster?: RelatedCollection<RelatedRow & { mode: string }>;
-    schedule?: RelatedCollection<RelatedRow & { planned: string; actual: string }>;
+    roster?: RelatedCollection<RelatedRow & { mode: string; person?: string }>;
+    schedule?: RelatedCollection<
+      RelatedRow & {
+        planned: string;
+        actual: string;
+        /** Occurrence reference used by scheduling commands. */
+        occurrence?: string;
+        /** Caller-owned meeting launch for this session. */
+        launch?: ReactNode;
+      }
+    >;
     tracks?: RelatedCollection<RelatedRow & { version: string; choice: string; switching: string }>;
     staff?: RelatedCollection<RelatedRow & { role: string; interval: string }>;
+    /** Facts of the exactly pinned curriculum version, shown on the overview. */
+    pinnedCurriculum?: readonly RecordFact[];
   }
->;
+> & {
+  /** Related class destinations, such as announcements or the teaching workspace. */
+  connections?: readonly { label: string; href: string }[];
+  /** Contextual reports for this class. */
+  relatedReports?: readonly { label: string; href: string }[];
+  /** Caller-owned registration link sharing, shown on the overview. */
+  registrationLink?: ReactNode;
+  /** Caller-owned age and departure policy, shown first in the side rail. */
+  agePolicy?: ReactNode;
+  /** Caller-owned class commands, each framed by the page in the side rail in a fixed order. */
+  management?: Partial<Record<(typeof classManagementPanels)[number]["id"], ClassManagementPanel>>;
+};
 
-export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
+/** Related destinations as a compact labelled link group. */
+function DestinationLinks({ label, links }: { label: string; links?: readonly { label: string; href: string }[] }) {
+  if (!links?.length) return null;
+  return (
+    <RelatedNavigation surface="plain" label={label}>
+      {links.map((link) => (
+        <Link key={link.href} variant="standalone" href={link.href}>
+          {link.label}
+        </Link>
+      ))}
+    </RelatedNavigation>
+  );
+}
+
+export function ClassAdministrationPage({
+  connections,
+  relatedReports,
+  registrationLink,
+  agePolicy,
+  management,
+  ...props
+}: ClassAdministrationPageProps) {
   const record = props.state.kind === "ready" ? props.state.record : undefined;
   const sections: ContentTab[] = [];
   if (record?.curriculum) {
@@ -456,7 +696,12 @@ export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
           identity="Learner"
           collection={record.roster}
           people
-          columns={[{ id: "mode", title: "Participation", render: (row) => row.mode }]}
+          columns={[
+            ...(record.roster.rows.some((row) => row.person !== undefined)
+              ? [{ id: "person", title: "Person ID", render: (row: (typeof record.roster.rows)[number]) => row.person }]
+              : []),
+            { id: "mode", title: "Participation", render: (row) => row.mode },
+          ]}
         />
       ),
     });
@@ -473,6 +718,24 @@ export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
           columns={[
             { id: "planned", title: "Scheduled", render: (row) => row.planned },
             { id: "actual", title: "Actual", render: (row) => row.actual },
+            ...(record.schedule.rows.some((row) => row.occurrence !== undefined)
+              ? [
+                  {
+                    id: "occurrence",
+                    title: "Occurrence",
+                    render: (row: (typeof record.schedule.rows)[number]) => row.occurrence,
+                  },
+                ]
+              : []),
+            ...(record.schedule.rows.some((row) => row.launch !== undefined)
+              ? [
+                  {
+                    id: "launch",
+                    title: "Meeting",
+                    render: (row: (typeof record.schedule.rows)[number]) => row.launch,
+                  },
+                ]
+              : []),
           ]}
         />
       ),
@@ -514,12 +777,70 @@ export function ClassAdministrationPage(props: ClassAdministrationPageProps) {
       ),
     });
   }
+  const managementPanels = classManagementPanels.flatMap((panel) => {
+    const entry = management?.[panel.id];
+    if (!entry) return [];
+    return [
+      <Panel
+        key={panel.id}
+        id={panel.id === "staffAssignment" ? "assign-staff" : undefined}
+        title={panel.title}
+        description={"description" in panel ? panel.description : undefined}
+      >
+        <Stack>
+          {entry.notices?.map((notice) => (
+            <Notice key={notice} tone="attention">
+              {notice}
+            </Notice>
+          ))}
+          {entry.form}
+        </Stack>
+      </Panel>,
+    ];
+  });
+  const rail =
+    agePolicy || managementPanels.length ? (
+      <Stack gap="relaxed">
+        {agePolicy}
+        {managementPanels}
+        {props.rail}
+      </Stack>
+    ) : (
+      props.rail
+    );
+  const lead =
+    connections?.length || relatedReports?.length ? (
+      <Stack gap="compact">
+        <DestinationLinks label="Related class records" links={connections} />
+        <DestinationLinks label="Related reports" links={relatedReports} />
+      </Stack>
+    ) : undefined;
   return (
     <AdministrativeRecord
       {...props}
+      rail={rail}
+      lead={lead}
       label="Class"
       identityKind="class"
       sections={sections}
+      overviewContent={
+        record?.pinnedCurriculum || registrationLink ? (
+          <>
+            {record?.pinnedCurriculum && (
+              <Panel
+                title="Pinned curriculum"
+                description="This version does not change silently when a newer curriculum is published."
+              >
+                <RecordFacts items={record.pinnedCurriculum} />
+              </Panel>
+            )}
+            {registrationLink}
+            {props.overviewContent}
+          </>
+        ) : (
+          props.overviewContent
+        )
+      }
       overviewPreview={
         <>
           <RelatedPreview

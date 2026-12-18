@@ -1,6 +1,18 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { SurveyAdministrationPage } from "../index";
+import { expect, userEvent, within } from "storybook/test";
+import {
+  SurveyAdministrationPage,
+  type SurveyBranchDraft,
+  type SurveyCampaignDraft,
+  type SurveyCampaignOpeningDraft,
+  type SurveyDefinitionDraft,
+  type SurveyInvitationDraft,
+  type SurveyPublicationDraft,
+  type SurveyQuestionDraft,
+  type SurveyQuestionReceipt,
+} from "../index";
+import { useExampleCommand } from "./fixtures/command-form-example";
 
 const meta = {
   title: "07 Product pages/Administration/Survey administration",
@@ -41,4 +53,113 @@ export const PublishedVersion: Story = {
       }}
     />
   ),
+};
+
+const confirm = { key: "confirmed", message: "Confirm the action first." } as const;
+
+function Commands() {
+  const [receipts, setReceipts] = useState<SurveyQuestionReceipt[]>([]);
+  const definition = useExampleCommand<SurveyDefinitionDraft>({
+    initial: { code: "", title: "", purpose: "feedback", locale: "en-US" },
+    required: ["code", "title", "purpose", "locale"],
+    accept: () => {
+      question.reset({ ...question.draft, versionId: "sv-7" });
+      publication.reset({ ...publication.draft, versionId: "sv-7" });
+      return { detail: "Changes saved.", receipt: [{ label: "Version", value: "sv-7" }] };
+    },
+  });
+  const question = useExampleCommand<SurveyQuestionDraft>({
+    initial: {
+      versionId: "",
+      key: "",
+      position: "1",
+      prompt: "",
+      kind: "text",
+      options: "",
+      minimum: "1",
+      maximum: "5",
+      required: false,
+    },
+    required: ["versionId", "key", "position", "prompt"],
+    accept: (draft) => {
+      setReceipts((current) => [...current, { id: "q-" + draft.key, position: draft.position, prompt: draft.prompt }]);
+      return { detail: "Changes saved." };
+    },
+  });
+  const branch = useExampleCommand<SurveyBranchDraft>({
+    initial: { versionId: "", sourceId: "", targetId: "", valueKind: "string", value: "" },
+    required: ["versionId", "sourceId", "targetId", "value"],
+    accept: () => ({ detail: "Changes saved." }),
+  });
+  const publication = useExampleCommand<SurveyPublicationDraft>({
+    initial: { versionId: "", confirmed: false },
+    required: ["versionId"],
+    confirm,
+    accept: () => ({ detail: "Changes saved." }),
+  });
+  const campaign = useExampleCommand<SurveyCampaignDraft>({
+    initial: {
+      versionId: "",
+      scopeId: "",
+      mode: "anonymous",
+      startsAt: "",
+      endsAt: "",
+      minCellSize: "5",
+      confirmed: false,
+    },
+    required: ["versionId", "scopeId", "startsAt", "minCellSize"],
+    confirm,
+    accept: () => ({ detail: "Changes saved." }),
+  });
+  const opening = useExampleCommand<SurveyCampaignOpeningDraft>({
+    initial: { campaignId: "", confirmed: false },
+    required: ["campaignId"],
+    confirm,
+    accept: () => ({ detail: "Changes saved." }),
+  });
+  const invitation = useExampleCommand<SurveyInvitationDraft>({
+    initial: { campaignId: "", recipientId: "", expiresAt: "", confirmed: false },
+    required: ["campaignId", "recipientId", "expiresAt"],
+    confirm,
+    accept: () => ({ detail: "Invitation recorded. External delivery is not confirmed." }),
+  });
+  return (
+    <SurveyAdministrationPage
+      presentation="commands"
+      campaignsHref="#campaigns"
+      definition={definition}
+      question={question}
+      questionReceipts={receipts}
+      branch={branch}
+      publication={publication}
+      campaign={campaign}
+      opening={opening}
+      invitation={invitation}
+    />
+  );
+}
+
+/** Author a draft, add a question and see its receipt; the version reference carries forward. */
+export const AuthoringCommands: Story = {
+  render: () => <Commands />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const draft = within(canvas.getByRole("form", { name: "Create survey draft" }));
+    await userEvent.type(draft.getByRole("textbox", { name: /Survey code/ }), "WS-FEEDBACK");
+    await userEvent.type(draft.getByRole("textbox", { name: /^Title/ }), "Workshop feedback");
+    await userEvent.click(draft.getByRole("button", { name: "Create draft" }));
+    await expect(draft.getByText("sv-7")).toBeVisible();
+    const question = within(canvas.getByRole("form", { name: "Add question" }));
+    await expect(question.getByRole("textbox", { name: /Survey version reference/ })).toHaveValue("sv-7");
+    await userEvent.type(question.getByRole("textbox", { name: /Question key/ }), "helped");
+    await userEvent.type(question.getByRole("textbox", { name: /^Question(?! key)/ }), "What helped you learn?");
+    await userEvent.click(question.getByRole("button", { name: "Add question" }));
+    await expect(canvas.getByRole("list", { name: "Question receipts" })).toHaveTextContent(
+      "1. What helped you learn? — q-helped",
+    );
+  },
+};
+
+export const CommandsUnavailable: Story = {
+  render: () => <SurveyAdministrationPage presentation="commands" unavailable />,
 };

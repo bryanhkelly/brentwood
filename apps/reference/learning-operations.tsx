@@ -9,12 +9,12 @@ import {
   NotFoundPage,
   PageFrame,
   PageHeader,
-  PersonalActivityPage,
   Stack,
   StatusBadge,
   Typography,
 } from "@becomuna/brentwood";
 import { LearningOfferingCard } from "./community-cards";
+import { PersonalActivityRoute } from "./personal-activity";
 import { LearningActions } from "./learning-discovery";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { classPath, personRecordPath, routes } from "./routes";
@@ -139,18 +139,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
     );
   }
   if (kind === "activity") {
-    return (
-      <PersonalActivityPage
-        offering="AI & Digital Skills"
-        items={pilotLessons.map((lesson) => ({
-          id: lesson.id,
-          title: lesson.title,
-          complete: state.completed.includes(lesson.id),
-        }))}
-        completionConfirmed={state.completionAwarded}
-        onReturn={() => go(routes.learning.path)}
-      />
-    );
+    return <PersonalActivityRoute state={state} go={go} />;
   }
   const pilot: DemoOffering = {
     id: pilotClass.id,

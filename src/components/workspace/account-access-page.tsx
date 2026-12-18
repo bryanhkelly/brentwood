@@ -4,14 +4,42 @@ import { CheckboxField } from "./checkbox-field";
 import { Field } from "../ui/field";
 import { FormErrorSummary } from "../ui/form-error-summary";
 import { Input } from "../ui/input";
-import { Grid, Stack, Surface } from "../ui/layout";
+import { Inline, Grid, Stack, Surface } from "../ui/layout";
+import { Link } from "../ui/link";
+import { Typography } from "../ui/typography";
 import { PageFrame, PageHeader } from "./page-frame";
 import { Notice } from "./notice";
+import { SiteFoundingFields, type SiteFoundingDraft } from "./site-founding-fields";
+
+export type { SiteFoundingDraft } from "./site-founding-fields";
+
+/**
+ * - `password`, `access-code`: email and a secret.
+ * - `access-link`: email only; the host sends a link.
+ * - `email-code`, `password-reset`, `site-registration`: a request step (email, plus site and name for
+ *   site registration), then, once the host supplies `oneTimeCode`, a confirmation step with the emailed
+ *   code (and, for reset and site registration, a new password).
+ * - `registration`: names, email and adult acknowledgement for a personal account.
+ * - `invitation`: email, invitation code and the secret the invited person chooses.
+ * - `verification`: completes an access link.
+ */
+export type AccountAccessMethod =
+  | "access-link"
+  | "access-code"
+  | "password"
+  | "email-code"
+  | "password-reset"
+  | "registration"
+  | "site-registration"
+  | "verification"
+  | "invitation";
 
 export type AccountAccessPageProps = {
   title?: string;
   subtitle?: string;
-  method: "access-link" | "access-code" | "password" | "registration" | "verification" | "invitation";
+  /** Short product or context label above the title. */
+  eyebrow?: string;
+  method: AccountAccessMethod;
   /** Optional root identifier for the host application skip/focus destination. */
   frameId?: string;
   invitation?: {
@@ -19,17 +47,46 @@ export type AccountAccessPageProps = {
     onCodeChange: (code: string) => void;
     error?: string;
   };
+  /** Names for personal or site registration. The adult acknowledgement applies to personal registration only. */
   registration?: {
     firstName: string;
     lastName: string;
-    adultConfirmed: boolean;
+    adultConfirmed?: boolean;
     onFirstNameChange: (value: string) => void;
     onLastNameChange: (value: string) => void;
-    onAdultConfirmedChange: (value: boolean) => void;
+    onAdultConfirmedChange?: (value: boolean) => void;
+    firstNameError?: string;
+    lastNameError?: string;
+  };
+  /** The new site's details on the request step of `site-registration`. */
+  site?: {
+    draft: SiteFoundingDraft;
+    onChange: (draft: SiteFoundingDraft) => void;
+    siteNameError?: string;
+    organizationNameError?: string;
+  };
+  /** Supplying this moves `email-code`, `password-reset` and `site-registration` to their confirmation step. */
+  oneTimeCode?: {
+    value: string;
+    onChange: (value: string) => void;
+    error?: string;
+  };
+  /** The password chosen on the confirmation step of `password-reset` and `site-registration`. */
+  newPassword?: {
+    value: string;
+    confirmation: string;
+    onChange: (value: string) => void;
+    onConfirmationChange: (value: string) => void;
+    /** Requirements shown beneath the field, such as length. */
+    requirement?: string;
+    error?: string;
+    confirmationError?: string;
   };
   verificationAvailable?: boolean;
   email: string;
   credential?: string;
+  /** Overrides the secret's label, for example when an invited person chooses a password. */
+  credentialLabel?: string;
   onEmailChange: (email: string) => void;
   onCredentialChange?: (credential: string) => void;
   onSubmit: () => void;
@@ -39,20 +96,31 @@ export type AccountAccessPageProps = {
   submitLabel?: string;
   pendingLabel?: string;
   feedback?: ReactNode;
+  /** Other ways to complete this step, shown beneath the submit action (for example "Forgot password?"). */
+  alternatives?: readonly { label: string; onSelect: () => void }[];
   secondaryActions?: ReactNode;
+  /** Separate journeys, each with a short prompt (for example "New to Becomuna?" → "Create a site"). */
+  entryPoints?: readonly { id: string; prompt: string; label: string; href: string }[];
+  /** Privacy, terms and help links at the foot of the page. */
+  footerLinks?: readonly { label: string; href: string }[];
 };
 
 /** Caller-controlled account entry. The application owns identity, eligibility and authentication outcomes. */
 export function AccountAccessPage({
   title = "Sign in",
   subtitle,
+  eyebrow,
   method,
   frameId,
   invitation,
   registration,
+  site,
+  oneTimeCode,
+  newPassword,
   verificationAvailable = false,
   email,
   credential = "",
+  credentialLabel: credentialLabelProp,
   onEmailChange,
   onCredentialChange,
   onSubmit,
@@ -62,7 +130,10 @@ export function AccountAccessPage({
   submitLabel,
   pendingLabel,
   feedback,
+  alternatives,
   secondaryActions,
+  entryPoints,
+  footerLinks,
 }: AccountAccessPageProps) {
   const id = useId();
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -70,7 +141,12 @@ export function AccountAccessPage({
   const acceptingInvitation = method === "invitation";
   const hasCredential = method === "access-code" || method === "password" || acceptingInvitation;
   const registering = method === "registration";
+  const foundingSite = method === "site-registration";
   const verifying = method === "verification";
+  const confirming = Boolean(oneTimeCode) && (method === "email-code" || method === "password-reset" || foundingSite);
+  const choosingPassword = confirming && Boolean(newPassword) && (method === "password-reset" || foundingSite);
+  const showNames = Boolean(registration) && (registering || (foundingSite && !confirming));
+  const showSite = Boolean(site) && foundingSite && !confirming;
   const blocked =
     pending ||
     (registering && !registration?.adultConfirmed) ||
@@ -84,9 +160,42 @@ export function AccountAccessPage({
         ? "Accept access invitation"
         : hasCredential
           ? "Sign in"
-          : "Email me an access link";
-  const credentialLabel = method === "password" ? "Password" : "Access code";
+          : method === "access-link"
+            ? "Email me an access link"
+            : !confirming
+              ? "Email me a code"
+              : method === "password-reset"
+                ? "Reset password"
+                : foundingSite
+                  ? "Create site"
+                  : "Sign in";
+  const busy = confirming
+    ? method === "password-reset"
+      ? "Resetting password"
+      : foundingSite
+        ? "Creating site"
+        : "Signing in"
+    : acceptingInvitation
+      ? "Accepting invitation"
+      : hasCredential
+        ? "Signing in"
+        : "Working…";
+  const credentialLabel = credentialLabelProp ?? (method === "password" ? "Password" : "Access code");
+  const passwordLabel = foundingSite ? "Choose a password" : "New password";
+  const confirmationLabel = foundingSite ? "Confirm password" : "Confirm new password";
   const errors = [
+    ...(showSite && site?.siteNameError
+      ? [{ id: id + "-site-name", label: "Site name", message: site.siteNameError }]
+      : []),
+    ...(showSite && site?.organizationNameError
+      ? [{ id: id + "-organization-name", label: "Organization name", message: site.organizationNameError }]
+      : []),
+    ...(showNames && registration?.firstNameError
+      ? [{ id: id + "-first-name", label: "First name", message: registration.firstNameError }]
+      : []),
+    ...(showNames && registration?.lastNameError
+      ? [{ id: id + "-last-name", label: "Last name", message: registration.lastNameError }]
+      : []),
     ...(!verifying && emailError ? [{ id: id + "-email", label: "Email address", message: emailError }] : []),
     ...(acceptingInvitation && invitation?.error
       ? [{ id: id + "-invitation", label: "Invitation code", message: invitation.error }]
@@ -94,15 +203,24 @@ export function AccountAccessPage({
     ...(hasCredential && credentialError
       ? [{ id: id + "-credential", label: credentialLabel, message: credentialError }]
       : []),
+    ...(confirming && oneTimeCode?.error
+      ? [{ id: id + "-one-time-code", label: "One-time code", message: oneTimeCode.error }]
+      : []),
+    ...(choosingPassword && newPassword?.error
+      ? [{ id: id + "-new-password", label: passwordLabel, message: newPassword.error }]
+      : []),
+    ...(choosingPassword && newPassword?.confirmationError
+      ? [{ id: id + "-confirmation", label: confirmationLabel, message: newPassword.confirmationError }]
+      : []),
   ];
+  const errorKey = errors.map((error) => error.id + error.message).join("|");
   useEffect(() => {
-    if ((!verifying && emailError) || (hasCredential && credentialError) || (acceptingInvitation && invitation?.error))
-      summaryRef.current?.focus();
-  }, [emailError, credentialError, invitation?.error, hasCredential, verifying, acceptingInvitation]);
+    if (errorKey) summaryRef.current?.focus();
+  }, [errorKey]);
 
   return (
     <PageFrame id={frameId} width="reading" aria-labelledby={id + "-title"}>
-      <PageHeader titleId={id + "-title"} title={title} subtitle={subtitle} />
+      <PageHeader titleId={id + "-title"} title={title} subtitle={subtitle} eyebrow={eyebrow} />
       <Surface tone="panel" padding="relaxed" role="region" aria-label="Account access">
         <Stack gap="relaxed">
           {errors.length > 0 && <FormErrorSummary ref={summaryRef} errors={errors} />}
@@ -115,10 +233,21 @@ export function AccountAccessPage({
             }}
           >
             <Stack gap="standard">
-              {registering && registration && (
+              {showSite && site && (
+                <SiteFoundingFields
+                  idPrefix={id}
+                  draft={site.draft}
+                  onChange={site.onChange}
+                  disabled={pending}
+                  siteNameError={site.siteNameError}
+                  organizationNameError={site.organizationNameError}
+                />
+              )}
+              {showNames && registration && (
                 <Grid columns={2}>
-                  <Field label="First name" required>
+                  <Field label="First name" required error={registration.firstNameError}>
                     <Input
+                      id={id + "-first-name"}
                       name="given-name"
                       autoComplete="given-name"
                       maxLength={80}
@@ -127,8 +256,9 @@ export function AccountAccessPage({
                       onChange={(event) => registration.onFirstNameChange(event.target.value)}
                     />
                   </Field>
-                  <Field label="Last name" required>
+                  <Field label="Last name" required error={registration.lastNameError}>
                     <Input
+                      id={id + "-last-name"}
                       name="family-name"
                       autoComplete="family-name"
                       maxLength={80}
@@ -164,8 +294,8 @@ export function AccountAccessPage({
                   <CheckboxField
                     required
                     disabled={pending}
-                    checked={registration.adultConfirmed}
-                    onChange={(event) => registration.onAdultConfirmedChange(event.target.checked)}
+                    checked={Boolean(registration.adultConfirmed)}
+                    onChange={(event) => registration.onAdultConfirmedChange?.(event.target.checked)}
                     label="I am at least 18 years old."
                     description="Student accounts for minors are set up through an authorized school or guardian."
                   />
@@ -185,20 +315,71 @@ export function AccountAccessPage({
                   />
                 </Field>
               )}
-              {hasCredential && (
+              {confirming && oneTimeCode && (
+                <Field label="One-time code" error={oneTimeCode.error} required>
+                  <Input
+                    id={id + "-one-time-code"}
+                    name="one-time-code"
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    spellCheck={false}
+                    maxLength={8}
+                    disabled={pending}
+                    value={oneTimeCode.value}
+                    onChange={(event) => oneTimeCode.onChange(event.target.value)}
+                  />
+                </Field>
+              )}
+              {(hasCredential || choosingPassword) && (
                 <>
-                  <Field label={credentialLabel} error={credentialError}>
-                    <Input
-                      id={id + "-credential"}
-                      type={visible ? "text" : "password"}
-                      name={method === "password" ? "password" : "code"}
-                      autoComplete={acceptingInvitation ? "new-password" : "current-password"}
-                      spellCheck={false}
-                      disabled={pending}
-                      value={credential}
-                      onChange={(event) => onCredentialChange?.(event.target.value)}
-                    />
-                  </Field>
+                  {hasCredential ? (
+                    <Field label={credentialLabel} error={credentialError}>
+                      <Input
+                        id={id + "-credential"}
+                        type={visible ? "text" : "password"}
+                        name={method === "password" ? "password" : "code"}
+                        autoComplete={acceptingInvitation ? "new-password" : "current-password"}
+                        spellCheck={false}
+                        disabled={pending}
+                        value={credential}
+                        onChange={(event) => onCredentialChange?.(event.target.value)}
+                      />
+                    </Field>
+                  ) : (
+                    newPassword && (
+                      <>
+                        <Field
+                          label={passwordLabel}
+                          required
+                          description={newPassword.requirement}
+                          error={newPassword.error}
+                        >
+                          <Input
+                            id={id + "-new-password"}
+                            type={visible ? "text" : "password"}
+                            name="new-password"
+                            autoComplete="new-password"
+                            spellCheck={false}
+                            disabled={pending}
+                            value={newPassword.value}
+                            onChange={(event) => newPassword.onChange(event.target.value)}
+                          />
+                        </Field>
+                        <Field label={confirmationLabel} required error={newPassword.confirmationError}>
+                          <Input
+                            id={id + "-confirmation"}
+                            type={visible ? "text" : "password"}
+                            name="confirm-password"
+                            autoComplete="new-password"
+                            spellCheck={false}
+                            disabled={pending}
+                            value={newPassword.confirmation}
+                            onChange={(event) => newPassword.onConfirmationChange(event.target.value)}
+                          />
+                        </Field>
+                      </>
+                    )
+                  )}
                   <Button
                     type="button"
                     variant="ghost"
@@ -206,27 +387,57 @@ export function AccountAccessPage({
                     aria-pressed={visible}
                     onClick={() => setVisible(!visible)}
                   >
-                    {visible ? "Hide" : "Show"} {credentialLabel.toLowerCase()}
+                    {visible ? "Hide" : "Show"} {hasCredential ? credentialLabel.toLowerCase() : "passwords"}
                   </Button>
                 </>
               )}
-              <Button
-                type="submit"
-                disabled={blocked}
-                loading={pending}
-                loadingLabel={
-                  pendingLabel ??
-                  (acceptingInvitation ? "Accepting invitation" : hasCredential ? "Signing in" : "Working…")
-                }
-              >
+              <Button type="submit" disabled={blocked} loading={pending} loadingLabel={pendingLabel ?? busy}>
                 {submitLabel ?? action}
               </Button>
+              {alternatives && alternatives.length > 0 && (
+                <Inline>
+                  {alternatives.map((alternative) => (
+                    <Button
+                      key={alternative.label}
+                      type="button"
+                      variant="ghost"
+                      disabled={pending}
+                      onClick={alternative.onSelect}
+                    >
+                      {alternative.label}
+                    </Button>
+                  ))}
+                </Inline>
+              )}
             </Stack>
           </form>
           {feedback}
           {secondaryActions && <Stack gap="compact">{secondaryActions}</Stack>}
         </Stack>
       </Surface>
+      {entryPoints && entryPoints.length > 0 && (
+        <Stack gap="compact">
+          {entryPoints.map((entry) => (
+            <Typography key={entry.id} as="p">
+              {entry.prompt}{" "}
+              <Link variant="inline" href={entry.href}>
+                {entry.label}
+              </Link>
+            </Typography>
+          ))}
+        </Stack>
+      )}
+      {footerLinks && footerLinks.length > 0 && (
+        <nav aria-label="Account help">
+          <Inline>
+            {footerLinks.map((link) => (
+              <Link key={link.href} variant="standalone" href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+          </Inline>
+        </nav>
+      )}
     </PageFrame>
   );
 }

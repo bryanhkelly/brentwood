@@ -1,11 +1,12 @@
 import { Link } from "../ui/link";
 import { useId, type ReactNode } from "react";
+import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Inline, Stack } from "../ui/layout";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
-import { DirectoryTable } from "./directory-table";
+import { DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
@@ -14,7 +15,7 @@ import { OperationalMetricCard } from "./metric-card-layout";
 import { QueryState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import { CredentialCollection, type AchievementKind, type AchievementMotif } from "./credential-card";
-import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { queryProps, type WindowState } from "./window-state";
 import { recordTarget } from "./record-command";
 
@@ -57,11 +58,21 @@ type CommonProps = PageFrameOptions & {
   onOpen?: (id: string) => void;
 };
 
+/** One Class's work, read by a caller-owned component with its own queries, such as a Class's assignments. */
+export type LearnerWorkClassSection = {
+  id: string;
+  title: string;
+  /** Class state or term, already formatted. */
+  detail?: string;
+  content: ReactNode;
+};
+
 export type LearnerWorkPageProps = CommonProps & {
   view: WorkView;
   state: WindowState<WorkRow>;
-  query: string;
-  onQueryChange: (query: string) => void;
+  /** Search is offered with the cross-Class table; per-Class `sections` need neither. */
+  query?: string;
+  onQueryChange?: (query: string) => void;
   assignmentHref?: (id: string) => string | undefined;
   classHref?: (id: string) => string | undefined;
   context?: string;
@@ -76,6 +87,40 @@ export type LearnerWorkPageProps = CommonProps & {
   detailFacts?: readonly { id: string; icon: ProductIconName; value: ReactNode }[];
   /** Page commands that stay beside the return navigation, such as help. */
   detailActions?: ReactNode;
+  /**
+   * Per-Class sections in place of the cross-Class table, for work each Class reads separately. `state` then
+   * describes the Class list read; `onShowMore` reveals further Classes already returned.
+   */
+  sections?: readonly LearnerWorkClassSection[];
+  onShowMore?: () => void;
+};
+
+/** One course line in an issued transcript snapshot, already formatted; missing provenance reads "Not recorded". */
+export type LearnerTranscriptCourse = {
+  id: string;
+  className: string;
+  term: string;
+  checkpoint: string;
+  grade: string;
+  credits: string;
+  /** Credit awards behind the recorded units, such as "Mathematics: 1". */
+  creditEvidence: readonly string[];
+};
+
+/** One immutable transcript issuance. A correction is a new issuance that supersedes the earlier one. */
+export type LearnerTranscriptIssuance = {
+  id: string;
+  /** Issue date, already formatted; omitted for a record with no issuance date, which is not a transcript. */
+  issued?: string;
+  student?: string;
+  issuer?: string;
+  studentNumber: string;
+  /** Such as "Initial issuance", "Corrected issuance" or "Superseded in returned history". */
+  status: string;
+  /** Issuance reference; with `supersedes`, the reference of the issuance it corrects. */
+  reference: string;
+  supersedes?: string;
+  coursework: readonly LearnerTranscriptCourse[];
 };
 
 export type LearnerRecordsPageProps = CommonProps & {
@@ -84,7 +129,83 @@ export type LearnerRecordsPageProps = CommonProps & {
   recordHref?: (id: string) => string | undefined;
   person?: { name: string; photoSrc?: string; subtitle?: string; metadata?: readonly RecordFact[] };
   family?: boolean;
+  /** The represented learner or context, shown under the title when no `person` header is used. */
+  subtitle?: ReactNode;
+  /**
+   * Caller-owned record content, such as an attendance reader with its own queries and excuse commands. It replaces
+   * the record table and its states; `state` then describes only the page-level read.
+   */
+  records?: ReactNode;
+  /** Issued transcript snapshots, newest first, shown in place of the record table on the transcripts view. */
+  transcripts?: readonly LearnerTranscriptIssuance[];
 };
+
+const courseworkColumns: DirectoryColumn<LearnerTranscriptCourse>[] = [
+  { id: "class", title: "Class", render: (row) => row.className },
+  { id: "term", title: "Academic term", render: (row) => row.term },
+  { id: "checkpoint", title: "Grade checkpoint", render: (row) => row.checkpoint },
+  { id: "grade", title: "Recorded grade", render: (row) => row.grade },
+  { id: "credits", title: "Recorded credit units", render: (row) => row.credits },
+  {
+    id: "credit-source",
+    title: "Credit evidence",
+    render: (row) =>
+      row.creditEvidence.length ? (
+        <ul>
+          {row.creditEvidence.map((award) => (
+            <li key={award}>{award}</li>
+          ))}
+        </ul>
+      ) : (
+        "Not recorded"
+      ),
+  },
+];
+
+function TranscriptIssuance({ transcript }: { transcript: LearnerTranscriptIssuance }) {
+  return (
+    <Panel
+      title={
+        transcript.issued ? "Official transcript · " + transcript.issued : "Unissued record · " + transcript.reference
+      }
+    >
+      {transcript.issued ? (
+        <Stack>
+          {transcript.student && (
+            <Typography as="p">
+              Student: <strong>{transcript.student}</strong>
+            </Typography>
+          )}
+          {transcript.issuer && <Typography as="p">Issuing institution: {transcript.issuer}</Typography>}
+          <Typography as="p">
+            Student number: <strong>{transcript.studentNumber}</strong>
+          </Typography>
+          <Typography as="p">Issued {transcript.issued}</Typography>
+          <div>
+            <StatusBadge>{transcript.status}</StatusBadge>
+          </div>
+          <Typography as="p">Issuance reference: {transcript.reference}</Typography>
+          {transcript.supersedes && <Typography as="p">Supersedes issuance: {transcript.supersedes}</Typography>}
+          <DirectoryTable
+            label="Transcript coursework"
+            caption="Grades and credit units recorded in this immutable issuance."
+            rows={transcript.coursework}
+            columns={courseworkColumns}
+            rowKey={(row) => row.id}
+            empty={<EmptyState title="No coursework recorded in this issuance" />}
+          />
+          <Notice tone="info">
+            This is a view of the issued snapshot, not a certified document or graduation decision. Coursework credits
+            exclude recognition-only awards. Historical snapshots may lack course, term, institution or credit
+            provenance; missing historical information is not inferred.
+          </Notice>
+        </Stack>
+      ) : (
+        <Notice tone="attention">This record has no issuance date and is not an issued transcript.</Notice>
+      )}
+    </Panel>
+  );
+}
 
 function Summary({ items }: { items?: readonly SummaryItem[] }) {
   if (!items?.length) return null;
@@ -101,11 +222,14 @@ function RecordWindow<T>({
   state,
   emptyTitle,
   onRetry,
+  count,
   children,
 }: {
   state: WindowState<T>;
   emptyTitle: string;
   onRetry?: () => void;
+  /** Number of records shown, when they are not the window's rows. */
+  count?: number;
   children: ReactNode;
 }) {
   return (
@@ -113,7 +237,7 @@ function RecordWindow<T>({
       {...queryProps(
         state,
         "Loading records…",
-        state.kind === "ready" && !state.rows.length && !state.partial,
+        state.kind === "ready" && !(count ?? state.rows.length) && !state.partial,
         onRetry,
       )}
       empty={<EmptyState title={emptyTitle} />}
@@ -146,6 +270,8 @@ export function LearnerWorkPage({
   actions,
   onRetry,
   onOpen,
+  sections,
+  onShowMore,
   frameId = "main-content",
 }: LearnerWorkPageProps) {
   const titleId = useId();
@@ -203,56 +329,76 @@ export function LearnerWorkPage({
       <Stack gap="relaxed" className="mt-6">
         {navigation}
         {state.kind === "ready" && detail}
-        {state.kind === "ready" && (
+        {state.kind === "ready" && !sections && (
           <>
             <Summary items={summary} />
             <Inline align="end">
               <Field label="Search work">
-                <Input value={query} onChange={(event) => onQueryChange(event.target.value)} />
+                <Input value={query ?? ""} onChange={(event) => onQueryChange?.(event.target.value)} />
               </Field>
               {filters}
             </Inline>
           </>
         )}
-        <RecordWindow state={state} emptyTitle="No matching work" onRetry={onRetry}>
-          <DirectoryTable
-            label={title}
-            caption={view === "assignments" ? "Published assignments in the current view" : "Released results only"}
-            rows={rows}
-            rowKey={(row) => row.id}
-            pagination={pagination}
-            columns={[
-              {
-                id: "work",
-                title: "Activity",
-                render: (row) => {
-                  const href = row.openAllowed ? assignmentHref?.(row.id) : undefined;
-                  return (
-                    <EntityIdentity
-                      name={row.title}
-                      detail={row.detail}
-                      {...recordTarget(href, row.openAllowed && onOpen ? () => onOpen(row.id) : undefined)}
-                    />
-                  );
+        {sections ? (
+          <RecordWindow state={state} emptyTitle="No authorized Classes" onRetry={onRetry} count={sections.length}>
+            <Stack gap="relaxed">
+              {sections.map((section) => (
+                <Panel key={section.id} title={section.title} description={section.detail}>
+                  {section.content}
+                </Panel>
+              ))}
+              {onShowMore && (
+                <div>
+                  <Button variant="secondary" onClick={onShowMore}>
+                    Show more Classes
+                  </Button>
+                </div>
+              )}
+              {pagination}
+            </Stack>
+          </RecordWindow>
+        ) : (
+          <RecordWindow state={state} emptyTitle="No matching work" onRetry={onRetry}>
+            <DirectoryTable
+              label={title}
+              caption={view === "assignments" ? "Published assignments in the current view" : "Released results only"}
+              rows={rows}
+              rowKey={(row) => row.id}
+              pagination={pagination}
+              columns={[
+                {
+                  id: "work",
+                  title: "Activity",
+                  render: (row) => {
+                    const href = row.openAllowed ? assignmentHref?.(row.id) : undefined;
+                    return (
+                      <EntityIdentity
+                        name={row.title}
+                        detail={row.detail}
+                        {...recordTarget(href, row.openAllowed && onOpen ? () => onOpen(row.id) : undefined)}
+                      />
+                    );
+                  },
                 },
-              },
-              {
-                id: "class",
-                title: "Class",
-                render: (row) => <RecordAttribution name={row.className} href={classHref?.(row.id)} />,
-              },
-              ...(view === "assignments"
-                ? [{ id: "due", title: "Due", render: (row: WorkRow) => row.due ?? "—" }]
-                : [{ id: "result", title: "Released result", render: (row: WorkRow) => row.releasedResult ?? "—" }]),
-              {
-                id: "status",
-                title: "Status",
-                render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-              },
-              { id: "feedback", title: "Feedback", render: (row) => row.feedback ?? "—" },
-            ]}
-          />
-        </RecordWindow>
+                {
+                  id: "class",
+                  title: "Class",
+                  render: (row) => <RecordAttribution name={row.className} href={classHref?.(row.id)} />,
+                },
+                ...(view === "assignments"
+                  ? [{ id: "due", title: "Due", render: (row: WorkRow) => row.due ?? "—" }]
+                  : [{ id: "result", title: "Released result", render: (row: WorkRow) => row.releasedResult ?? "—" }]),
+                {
+                  id: "status",
+                  title: "Status",
+                  render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+                },
+                { id: "feedback", title: "Feedback", render: (row) => row.feedback ?? "—" },
+              ]}
+            />
+          </RecordWindow>
+        )}
       </Stack>
     </PageFrame>
   );
@@ -279,6 +425,9 @@ export function LearnerRecordsPage({
   actions,
   onRetry,
   onOpen,
+  subtitle,
+  records,
+  transcripts,
   frameId = "main-content",
 }: LearnerRecordsPageProps) {
   const titleId = useId();
@@ -299,7 +448,13 @@ export function LearnerRecordsPage({
           actions={actions}
         />
       ) : (
-        <PageHeader title={title} titleId={titleId} presentation="collection" actions={ready ? actions : undefined} />
+        <PageHeader
+          title={title}
+          titleId={titleId}
+          subtitle={subtitle}
+          presentation="collection"
+          actions={ready ? actions : undefined}
+        />
       )}
       <Stack gap="relaxed" className="mt-6">
         {navigation}
@@ -313,82 +468,96 @@ export function LearnerRecordsPage({
             Issued transcripts are distinct from report cards and noncredit completion records.
           </Notice>
         )}
-        <RecordWindow
-          state={state}
-          emptyTitle={view === "credentials" ? "No credentials earned yet" : "No " + title.toLowerCase() + " available"}
-          onRetry={onRetry}
-        >
-          <Typography as="h2" variant="subheading">
-            {title}
-          </Typography>
-          {view === "credentials" ? (
-            <Stack>
-              <CredentialCollection records={rows} recordHref={recordHref} onOpen={onOpen} />
-              {pagination}
-            </Stack>
-          ) : (
-            <DirectoryTable
-              label={title}
-              caption="Authorized records in the current view"
-              rows={rows}
-              rowKey={(row) => row.id}
-              pagination={pagination}
-              columns={[
-                {
-                  id: "record",
-                  title: "Record",
-                  render: (row) => (
-                    <Stack gap="none">
-                      {recordHref?.(row.id) ? (
-                        <Link variant="entity" href={recordHref(row.id)}>
-                          {row.title}
-                        </Link>
-                      ) : (
-                        <Typography>{row.title}</Typography>
-                      )}
-                      {row.detail && (
-                        <Typography variant="caption" tone="muted">
-                          {row.detail}
-                        </Typography>
-                      )}
-                      {row.issuer && (
-                        <Typography variant="caption" tone="muted">
-                          Issued by{" "}
-                          <RecordAttribution name={row.issuer} href={row.issuerHref} imageSrc={row.issuerImageSrc} />
-                        </Typography>
-                      )}
-                    </Stack>
-                  ),
-                },
-                {
-                  id: "period",
-                  title: view === "attendance" ? "Date" : "Period / issued",
-                  render: (row) => row.period,
-                },
-                { id: "result", title: "Result / detail", render: (row) => row.result ?? "—" },
-                {
-                  id: "status",
-                  title: "Status",
-                  render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-                },
-              ]}
-              rowActions={
-                onOpen
-                  ? [
-                      {
-                        id: "open",
-                        label: "View record",
-                        allowed: (row) => !!row.openAllowed,
-                        onClick: (row) => onOpen(row.id),
-                      },
-                    ]
-                  : undefined
-              }
-              rowActionsPresentation="menu"
-              rowLabel={(row) => row.title}
-            />
-          )}
-        </RecordWindow>
+        {records ? (
+          ready && records
+        ) : (
+          <RecordWindow
+            state={state}
+            emptyTitle={
+              view === "credentials" ? "No credentials earned yet" : "No " + title.toLowerCase() + " available"
+            }
+            onRetry={onRetry}
+            count={view === "transcripts" ? transcripts?.length : undefined}
+          >
+            <Typography as="h2" variant="subheading">
+              {title}
+            </Typography>
+            {view === "transcripts" && transcripts ? (
+              <Stack>
+                {transcripts.map((transcript) => (
+                  <TranscriptIssuance key={transcript.id} transcript={transcript} />
+                ))}
+                {pagination}
+              </Stack>
+            ) : view === "credentials" ? (
+              <Stack>
+                <CredentialCollection records={rows} recordHref={recordHref} onOpen={onOpen} />
+                {pagination}
+              </Stack>
+            ) : (
+              <DirectoryTable
+                label={title}
+                caption="Authorized records in the current view"
+                rows={rows}
+                rowKey={(row) => row.id}
+                pagination={pagination}
+                columns={[
+                  {
+                    id: "record",
+                    title: "Record",
+                    render: (row) => (
+                      <Stack gap="none">
+                        {recordHref?.(row.id) ? (
+                          <Link variant="entity" href={recordHref(row.id)}>
+                            {row.title}
+                          </Link>
+                        ) : (
+                          <Typography>{row.title}</Typography>
+                        )}
+                        {row.detail && (
+                          <Typography variant="caption" tone="muted">
+                            {row.detail}
+                          </Typography>
+                        )}
+                        {row.issuer && (
+                          <Typography variant="caption" tone="muted">
+                            Issued by{" "}
+                            <RecordAttribution name={row.issuer} href={row.issuerHref} imageSrc={row.issuerImageSrc} />
+                          </Typography>
+                        )}
+                      </Stack>
+                    ),
+                  },
+                  {
+                    id: "period",
+                    title: view === "attendance" ? "Date" : "Period / issued",
+                    render: (row) => row.period,
+                  },
+                  { id: "result", title: "Result / detail", render: (row) => row.result ?? "—" },
+                  {
+                    id: "status",
+                    title: "Status",
+                    render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+                  },
+                ]}
+                rowActions={
+                  onOpen
+                    ? [
+                        {
+                          id: "open",
+                          label: "View record",
+                          allowed: (row) => !!row.openAllowed,
+                          onClick: (row) => onOpen(row.id),
+                        },
+                      ]
+                    : undefined
+                }
+                rowActionsPresentation="menu"
+                rowLabel={(row) => row.title}
+              />
+            )}
+          </RecordWindow>
+        )}
       </Stack>
     </PageFrame>
   );

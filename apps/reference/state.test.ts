@@ -1454,7 +1454,7 @@ test("calendar and assignment deep links resolve the selected record", async () 
     kind: "event",
     eventId: "personal-1:2026-12-03:1",
   });
-  assert.deepEqual(resolveRoute("/calendar/session/m3"), { kind: "event", eventId: "m3" });
+  assert.deepEqual(resolveRoute("/calendar/events/m3"), { kind: "event", eventId: "m3" });
   const assignment = resolveRoute(assignmentPath("a2"));
   assert.deepEqual(assignment, { kind: "assignments", assignmentId: "a2" });
   assert.equal(routePersona(selected), undefined);
@@ -1518,7 +1518,7 @@ test("directory configuration validates pinned columns and custom schemas", () =
 
 test("community event lifecycle preserves identity, queue order, attendance and feedback", async () => {
   const { changeEvent, eventCounts, blankEvent, canViewEvent } = await import("./event-state.ts");
-  const { communityEventPath } = await import("./routes.ts");
+  const { calendarRecordPath } = await import("./routes.ts");
   let rows = initialState().communityEvents;
   const apply = (actor: Parameters<typeof changeEvent>[1], command: Parameters<typeof changeEvent>[2]) => {
     const result = changeEvent(rows, actor, command);
@@ -1554,7 +1554,7 @@ test("community event lifecycle preserves identity, queue order, attendance and 
   apply("siteHome", { kind: "followup", id: "event-test", text: "Thanks for attending." });
   apply("family", { kind: "feedback", id: "event-test", text: "Useful workshop." });
   assert.deepEqual(restoreState(JSON.stringify({ ...initialState(), communityEvents: rows })).communityEvents, rows);
-  assert.deepEqual(resolveRoute(communityEventPath("event-test", "site")), {
+  assert.deepEqual(resolveRoute(calendarRecordPath("event-test", "site")), {
     kind: "communityEvent",
     id: "event-test",
     scope: "site",
@@ -2106,6 +2106,41 @@ test("credential version governance, issuance, replacement and revocation preser
   const revoked = revokeCredential(replaced, 2, "Issuer correction");
   assert.equal(credentialAwardStatus(revoked, revoked.awards[1]!, true), "Revoked");
   assert.deepEqual(restoreCompletion(revoked, required), revoked);
+});
+
+test("program credential drafts record their required classes and verified activity time", async () => {
+  const { initialCompletion, createCredentialDraft, credentialVersions, credentialEvidenceLabel, restoreCompletion } =
+    await import("../../src/reference/fixtures/completion-state.ts");
+  const timed = createCredentialDraft(initialCompletion, "Digital hours", "digital_badge", "author", undefined, {
+    requiredClassIds: ["digital"],
+    minimumVerifiedMinutes: 240,
+  });
+  const version = credentialVersions(timed).at(-1)!;
+  assert.deepEqual(version.evidence, { requiredClassIds: ["digital"], minimumVerifiedMinutes: 240 });
+  assert.equal(credentialEvidenceLabel(version), "240 verified minutes");
+  assert.deepEqual(restoreCompletion(timed, ["intro"]), timed);
+  const completion = createCredentialDraft(
+    initialCompletion,
+    "Program certificate",
+    "completion_certificate",
+    "a",
+    "",
+    {
+      requiredClassIds: ["digital", "career"],
+      minimumVerifiedMinutes: null,
+    },
+  );
+  assert.equal(credentialEvidenceLabel(credentialVersions(completion).at(-1)!), "2 completed Classes");
+  for (const evidence of [
+    { requiredClassIds: [], minimumVerifiedMinutes: null },
+    { requiredClassIds: ["digital"], minimumVerifiedMinutes: 0 },
+    { requiredClassIds: ["digital", "digital"], minimumVerifiedMinutes: null },
+  ])
+    assert.equal(
+      createCredentialDraft(initialCompletion, "Invalid", "digital_badge", "author", undefined, evidence),
+      initialCompletion,
+    );
+  assert.equal(credentialEvidenceLabel(credentialVersions(initialCompletion)[0]!), "Class completion");
 });
 
 test("identity binding, scoped assignment acceptance and suspension are distinct", async () => {

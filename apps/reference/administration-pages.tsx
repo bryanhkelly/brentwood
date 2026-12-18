@@ -13,6 +13,7 @@ import {
   Panel,
   PlatformAccountsPage,
   ProgramsOverviewPage,
+  SiteCreationPage,
   SiteSettingsPage,
   Typography,
   WebsiteBrandPage,
@@ -24,14 +25,17 @@ import {
   type CredentialVersionChoiceDraft,
   type PageCommandState,
   type SelectedEntity,
+  type SiteFoundingDraft,
   type SiteLearningSpace,
   type SiteLearningSpaceDraft,
   type SiteProfileDraft,
+  type AddressValue,
   type SiteRouteIdentityDraft,
 } from "@becomuna/brentwood";
 import {
   completionConfirmed,
   createCredentialDraft,
+  credentialEvidenceLabel,
   credentialVersions,
   issueCompletion,
   revokeCredential,
@@ -61,6 +65,7 @@ const frameId = "main-content";
 const kinds = new Set([
   "siteSettings",
   "websiteTemplates",
+  "siteCreation",
   "credentialAdministration",
   "programsOverview",
   "relationships",
@@ -113,6 +118,7 @@ export function renderAdministrationPageRoute({
         }))}
       />
     );
+  if (route.kind === "siteCreation") return <SiteCreationRoute key={key} />;
   if (route.kind === "credentialAdministration")
     return <CredentialAdministrationRoute key={key} scope={route.recordKind} state={state} update={update} />;
   if (route.kind === "programsOverview") return <ProgramsOverviewPage frameId={frameId} destinations={programSetup} />;
@@ -120,6 +126,40 @@ export function renderAdministrationPageRoute({
   if (route.kind === "classification") return <ClassificationRoute key={key} state={state} />;
   if (route.kind === "course") return <CourseProfileRoute key={key} state={state} />;
   return null;
+}
+
+/* ---------- Site creation ---------- */
+
+/** A signed-in person founds a new site. The reference only validates the name; nothing is created. */
+function SiteCreationRoute() {
+  const [draft, setDraft] = useState<SiteFoundingDraft>({
+    siteName: "",
+    organizationName: "",
+    delivery: "in-person",
+    timeZone: "America/Chicago",
+  });
+  const [siteNameError, setSiteNameError] = useState<string>();
+  return (
+    <SiteCreationPage
+      frameId={frameId}
+      subtitle="Start with the basics. Launch Studio guides you through the rest. Fictional: nothing is created."
+      draft={draft}
+      onChange={(next) => {
+        setDraft(next);
+        setSiteNameError(undefined);
+      }}
+      siteNameError={siteNameError}
+      ownershipNote="You will administer the new organization that holds this site. It is separate from any organization you already belong to."
+      cancel={{ label: "Back to organizations", href: "#" + routes.organizations.path }}
+      onSubmit={() => {
+        if (draft.siteName.trim().length < 2) {
+          setSiteNameError("Enter a site name of at least 2 characters.");
+          return;
+        }
+        navigate(routes.organizations.path);
+      }}
+    />
+  );
 }
 
 /* ---------- Browser-local page records ---------- */
@@ -186,6 +226,33 @@ function restoreSpaces(raw: unknown): Record<string, SiteLearningSpace[]> | unde
   );
 }
 
+const emptyAddress: AddressValue = { line1: "", line2: "", locality: "", region: "", postalCode: "", country: "" };
+const addressKeys = Object.keys(emptyAddress) as (keyof AddressValue)[];
+
+function restoreAddresses(raw: unknown): Record<string, AddressValue> | undefined {
+  if (!isRecord(raw)) return undefined;
+  return Object.fromEntries(
+    Object.entries(raw).flatMap(([site, value]) =>
+      isRecord(value) && addressKeys.every((key) => typeof value[key] === "string")
+        ? [
+            [
+              site,
+              Object.fromEntries(addressKeys.map((key) => [key, String(value[key]).slice(0, 200)])) as AddressValue,
+            ],
+          ]
+        : [],
+    ),
+  );
+}
+
+const addressLabel = (address: AddressValue | undefined) =>
+  (address &&
+    [address.line1, address.line2, address.locality, address.region, address.postalCode, address.country]
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join(", ")) ||
+  "Not specified";
+
 function SiteSettingsRoute({
   organizationId,
   siteId,
@@ -208,7 +275,13 @@ function SiteSettingsRoute({
     (raw) => (isRecord(raw) ? { organizations: stringMap(raw.organizations), sites: stringMap(raw.sites) } : undefined),
   );
   const [storedSpaces, saveSpaces] = usePersisted<Record<string, SiteLearningSpace[]>>("spaces", {}, restoreSpaces);
-  const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({ name, timezone: site?.timezone ?? "" });
+  const [addresses, saveAddresses] = usePersisted<Record<string, AddressValue>>("site-addresses", {}, restoreAddresses);
+  const savedAddress = addresses[siteId] ?? emptyAddress;
+  const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({
+    name,
+    timezone: site?.timezone ?? "",
+    address: savedAddress,
+  });
   const [profileCommand, setProfileCommand] = useState<PageCommandState>({ kind: "idle" });
   const [routeDraft, setRouteDraft] = useState<SiteRouteIdentityDraft>({
     organizationSlug: routeNames.organizations[organizationId] ?? organizationId,
@@ -279,7 +352,7 @@ function SiteSettingsRoute({
         organization: organization.name,
         organizationRoute: routeNames.organizations[organizationId] ?? "Unclaimed",
         siteRoute: siteRoute ?? "Unclaimed",
-        address: "Not specified",
+        address: addressLabel(addresses[siteId]),
       }}
       profileForm={
         closed
@@ -302,11 +375,20 @@ function SiteSettingsRoute({
                       timezone: "Keep " + site.timezone + ". Published Class schedules are pinned to this time zone.",
                     }),
               },
-              dirty: profileDraft.name.trim() !== name,
+              dirty:
+                profileDraft.name.trim() !== name ||
+                JSON.stringify(profileDraft.address ?? emptyAddress) !== JSON.stringify(savedAddress),
               command: profileCommand,
               onSubmit: () => {
                 const next = profileDraft.name.trim();
+                const address = profileDraft.address ?? emptyAddress;
+                const addressChanged = JSON.stringify(address) !== JSON.stringify(savedAddress);
+                if (addressChanged) saveAddresses({ ...addresses, [siteId]: address });
                 if (next === name) {
+                  if (addressChanged) {
+                    setProfileCommand({ kind: "accepted", detail: "Site profile saved." });
+                    return;
+                  }
                   setProfileCommand({ kind: "accepted", detail: "No changes to save." });
                   return;
                 }
@@ -468,6 +550,8 @@ const emptyDefinition: CredentialDefinitionDraft = {
   minutes: "",
 };
 const learner = { id: "dashboard", name: "Alex Morgan" };
+/** Fictional length of one pilot session, the verified activity time a completed session records. */
+const pilotSessionMinutes = 90;
 
 /**
  * The AI & Digital Skills Class (and its pilot deployment) issues the credentials Alex Morgan sees in their
@@ -513,7 +597,13 @@ function CredentialAdministrationRoute({
   const heads = current.awards.filter((item) => !current.awards.some((other) => other.priorIssuanceId === item.id));
   const awardLabel = (item: (typeof current.awards)[number]) =>
     learner.name + " · " + (item.title ?? "Completion achievement");
-  const eligible = completionConfirmed(current, required, state.completed);
+  const minimumMinutes = draft.minutes.trim() === "" ? NaN : Number(draft.minutes);
+  // Verified activity time: each completed pilot session records its full fictional session length.
+  const verifiedMinutes = state.completed.filter((id) => required.includes(id)).length * pilotSessionMinutes;
+  const issuing = versions.find((item) => item.id === (program ? award : issue.versionId));
+  const minimum = issuing?.evidence?.minimumVerifiedMinutes ?? null;
+  const eligible =
+    completionConfirmed(current, required, state.completed) && (minimum === null || verifiedMinutes >= minimum);
   const prior = latest.find((item) => item.definitionId === draft.definitionId);
   const nextRevision = String((prior?.revision ?? 0) + 1);
   const issueVersion = program ? award : issue.versionId;
@@ -531,7 +621,7 @@ function CredentialAdministrationRoute({
         id: version.id,
         title: version.title,
         type: version.kind === "digital_badge" ? "Badge" : "Certificate",
-        evidence: program ? "1 completed Class" : "Class completion",
+        evidence: credentialEvidenceLabel(version),
         revision: String(version.revision),
         state: version.state,
       }))}
@@ -569,8 +659,8 @@ function CredentialAdministrationRoute({
           ...(prior?.state === "draft" ? { definitionId: "Publish or discard the open draft first." } : {}),
           ...(program && !draft.requiredClassIds.length ? { requiredClassIds: "Select at least one Class." } : {}),
           ...(program && !draft.source ? { source: "Choose an evidence requirement." } : {}),
-          ...(program && draft.source === "verified_activity_time"
-            ? { source: "Verified activity time is not recorded for this deployment. Use Class completion." }
+          ...(program && draft.source === "verified_activity_time" && !(minimumMinutes > 0 && minimumMinutes <= 1000000)
+            ? { minutes: "Enter positive verified minutes." }
             : {}),
         },
         dirty: draft.title !== "",
@@ -582,6 +672,12 @@ function CredentialAdministrationRoute({
             draft.kind as CredentialKind,
             actor,
             draft.definitionId || undefined,
+            program
+              ? {
+                  requiredClassIds: [...draft.requiredClassIds],
+                  minimumVerifiedMinutes: draft.source === "verified_activity_time" ? minimumMinutes : null,
+                }
+              : undefined,
           );
           if (next === current) {
             setDraftCommand({ kind: "failed", detail: "Changes were not saved. Check the definition and title." });
@@ -818,6 +914,15 @@ function RelationshipsRoute({ state }: { state: PilotState }) {
         : undefined,
   );
   const [query, setQuery] = useState("");
+  // The picker edits a draft; nothing is recorded until the person saves it.
+  const [draft, setDraft] = useState(saved);
+  const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  const edit = (next: typeof draft) => {
+    setDraft(next);
+    setCommand({ kind: "idle" });
+  };
+  const known = (selected: readonly string[]) => selected.filter((id) => people.some((person) => person.id === id));
+  const dirty = draft.typeId !== saved.typeId || known(draft.selected).join() !== known(saved.selected).join();
   const organization = findOrganization(state.institutions, "community")?.name ?? "Community Learning Network";
   return (
     <InstitutionalRelationshipsPage
@@ -828,15 +933,27 @@ function RelationshipsRoute({ state }: { state: PilotState }) {
           { id: "co-instructor", label: "Co-instructor" },
           { id: "reviewer", label: "Curriculum reviewer", disabled: true },
         ],
-        typeId: saved.typeId,
-        onTypeChange: (typeId) => save({ typeId, selected: [] }),
+        typeId: draft.typeId,
+        onTypeChange: (typeId) => edit({ typeId, selected: [] }),
         target: {
           label: "Target person",
           options: people.filter(matches(query)).map((person) => ({ ...person, disabled: !person.removable })),
           query,
           onQueryChange: setQuery,
-          selected: saved.selected.filter((id) => people.some((person) => person.id === id)),
-          onChange: (selected) => save({ ...saved, selected: [...selected] }),
+          selected: known(draft.selected),
+          onChange: (selected) => edit({ ...draft, selected: [...selected] }),
+        },
+      }}
+      save={{
+        command,
+        dirty,
+        onSave: () => {
+          if (!draft.typeId && draft.selected.length) {
+            setCommand({ kind: "failed", detail: "Changes were not saved. Choose a relationship type first." });
+            return;
+          }
+          save({ typeId: draft.typeId, selected: known(draft.selected) });
+          setCommand({ kind: "accepted", detail: "Relationships saved." });
         },
       }}
     />
@@ -866,8 +983,17 @@ function ClassificationRoute({ state }: { state: PilotState }) {
   );
   const [query, setQuery] = useState("");
   const [tagQuery, setTagQuery] = useState("");
+  // The pickers edit a draft; the assigned tags are the saved classification.
+  const [draft, setDraft] = useState(saved);
+  const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  const edit = (next: typeof draft) => {
+    setDraft(next);
+    setCommand({ kind: "idle" });
+  };
   const organization = findOrganization(state.institutions, "community")?.name ?? "Community Learning Network";
-  const selected = saved.people.filter((id) => people.some((person) => person.id === id));
+  const known = (ids: readonly string[]) => ids.filter((id) => people.some((person) => person.id === id));
+  const selected = known(draft.people);
+  const dirty = selected.join() !== known(saved.people).join() || draft.tags.join() !== saved.tags.join();
   return (
     <InstitutionalTagsPage
       organization={organization}
@@ -877,24 +1003,36 @@ function ClassificationRoute({ state }: { state: PilotState }) {
         query,
         onQueryChange: setQuery,
         selected,
-        onChange: (next) => save({ ...saved, people: [...next] }),
+        onChange: (next) => edit({ ...draft, people: [...next] }),
         multiple: true,
       }}
       selectedPeople={{
         label: "Selected people",
         items: people.filter((person) => selected.includes(person.id)),
-        onRemove: (id) => save({ ...saved, people: saved.people.filter((item) => item !== id) }),
+        onRemove: (id) => edit({ ...draft, people: draft.people.filter((item) => item !== id) }),
       }}
       tags={{
         options: classificationTags.filter((tag) => tag.label.toLowerCase().includes(tagQuery.trim().toLowerCase())),
         query: tagQuery,
         onQueryChange: setTagQuery,
-        selected: saved.tags,
-        onChange: (tags) => save({ ...saved, tags: [...tags] }),
+        selected: draft.tags,
+        onChange: (tags) => edit({ ...draft, tags: [...tags] }),
       }}
       assignedTags={{
         label: "Assigned tags",
         tags: classificationTags.filter((tag) => saved.tags.includes(tag.id)),
+      }}
+      save={{
+        command,
+        dirty,
+        onSave: () => {
+          if (draft.tags.length && !selected.length) {
+            setCommand({ kind: "failed", detail: "Changes were not saved. Choose the people these tags classify." });
+            return;
+          }
+          save({ people: selected, tags: draft.tags });
+          setCommand({ kind: "accepted", detail: "Classification saved." });
+        },
       }}
     />
   );

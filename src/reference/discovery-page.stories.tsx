@@ -250,3 +250,69 @@ export const EditorialArrangements: Story = {
     </DiscoveryPage>
   ),
 };
+
+export const PageReadLoading: Story = {
+  render: () => (
+    <DiscoveryPage
+      title="Programs and Classes"
+      state={{ kind: "loading", message: "Loading authorized learning opportunities." }}
+    >
+      {null}
+    </DiscoveryPage>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Loading authorized learning opportunities.")).toBeVisible();
+  },
+};
+
+export const PageReadEmpty: Story = {
+  render: () => (
+    <DiscoveryPage
+      title="Programs and Classes"
+      state={{ kind: "ready", isEmpty: true }}
+      empty={
+        <EmptyState
+          title="No learning opportunities in scope"
+          description="Published programs and deployed Classes appear only where the active account has discovery access."
+        />
+      }
+    >
+      {null}
+    </DiscoveryPage>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("No learning opportunities in scope")).toBeVisible();
+  },
+};
+
+export const PageReadPartial: Story = {
+  render: () => (
+    <DiscoveryPage
+      title="Programs and Classes"
+      state={{
+        kind: "ready",
+        retained: {
+          kind: "partial",
+          detail: "More programs or deployments may exist beyond this bounded discovery read.",
+        },
+      }}
+    >
+      <DiscoveryCollection title="Deployed Classes">
+        <EntityCard
+          title="Digital confidence"
+          subtitle="Deployment open"
+          href="#digital"
+          actions={<Button variant="outline">View Classes</Button>}
+        />
+      </DiscoveryCollection>
+    </DiscoveryPage>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText("More programs or deployments may exist beyond this bounded discovery read."),
+    ).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Deployed Classes" })).toBeVisible();
+  },
+};

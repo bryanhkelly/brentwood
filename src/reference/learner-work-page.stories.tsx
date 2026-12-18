@@ -296,3 +296,36 @@ export const DetailInteractive: Story = {
     await expect(canvas.getByText("Submitted", { exact: true })).toBeVisible();
   },
 };
+
+function ClassSections() {
+  const [shown, setShown] = useState(1);
+  const classes = [
+    { id: "algebra", title: "Algebra I", detail: "active" },
+    { id: "history", title: "World History", detail: "active" },
+  ];
+  return (
+    <LearnerWorkPage
+      view="assignments"
+      context="Learning records for the selected, authorized account context."
+      state={{ kind: "ready", rows: [], partial: "Additional authorized Classes exist beyond this bounded read." }}
+      navigation={<Link href="#learning">Back to My Learning</Link>}
+      sections={classes.slice(0, shown).map((item) => ({
+        ...item,
+        content: <Typography as="p">Assignments for {item.title}.</Typography>,
+      }))}
+      onShowMore={shown < classes.length ? () => setShown(shown + 1) : undefined}
+    />
+  );
+}
+
+export const PerClassSections: Story = {
+  render: () => <ClassSections />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("textbox", { name: "Search work" })).not.toBeInTheDocument();
+    await expect(canvas.getByText("Additional authorized Classes exist beyond this bounded read.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Show more Classes" }));
+    await expect(canvas.getByRole("heading", { name: "World History" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Show more Classes" })).not.toBeInTheDocument();
+  },
+};

@@ -6,6 +6,33 @@ import { QueryState, type QueryViewState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { DirectoryPage, DirectoryTable } from "./directory-table";
+import {
+  PeopleAdministrationSections,
+  PeopleDirectoryControls,
+  PeopleDirectoryLead,
+  type PeopleAdministration,
+} from "./people-administration";
+
+export type {
+  PeopleAdministration,
+  PeopleDirectoryFilter,
+  PeopleInvitationDraft,
+  PeopleRecordReference,
+  PeopleRoleAssignmentDraft,
+  PeopleRoleAssignmentRow,
+  PeopleStaffInvitationRow,
+} from "./people-administration";
+
+/** One of a person's roles and where it applies, already formatted by the caller. */
+export type PeopleDirectoryRoleAssignment = {
+  id: string;
+  role: string;
+  /** Where the role applies, such as "Site: North campus". */
+  scope: string;
+  scopeHref?: string;
+  /** Shown after the scope when the role is not active, such as "invited". */
+  state?: string;
+};
 
 export type PeopleDirectoryRow = {
   id: string;
@@ -17,6 +44,8 @@ export type PeopleDirectoryRow = {
   profileHref?: string;
   scopeHref?: string;
   status?: { label: string; tone: StatusTone };
+  /** Every role the person holds or was invited to, for the "assignments" role presentation. */
+  roles?: readonly PeopleDirectoryRoleAssignment[];
 };
 
 export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>, "children" | "titleId"> & {
@@ -27,11 +56,38 @@ export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>
   overlays?: ReactNode;
   /** Browse-only alternative. Keep operational selection and commands in the table. */
   enableCardView?: boolean;
+  /**
+   * "single" (default) shows the row's role and scope in their own columns. "assignments" lists each
+   * row's `roles` in one "Roles and where they apply" column and omits the status column.
+   */
+  rolePresentation?: "single" | "assignments";
+  /** Organization administration around the directory: filters, export, assignments, invitations and commands. */
+  administration?: PeopleAdministration;
 };
+
+function RoleAssignments({ roles }: { roles: readonly PeopleDirectoryRoleAssignment[] }) {
+  return (
+    <Stack gap="compact">
+      {roles.map((role) => (
+        <span key={role.id}>
+          {role.role} · <RecordAttribution name={role.scope} href={role.scopeHref} />
+          {role.state ? ` (${role.state})` : null}
+        </span>
+      ))}
+    </Stack>
+  );
+}
 
 /** Standard people directory. Identity, role, scope, status and permitted
  * commands are caller projections; no account or role lifecycle is inferred. */
-export function PeopleDirectoryPage({ table, overlays, enableCardView = false, ...page }: PeopleDirectoryPageProps) {
+export function PeopleDirectoryPage({
+  table,
+  overlays,
+  enableCardView = false,
+  rolePresentation = "single",
+  administration,
+  ...page
+}: PeopleDirectoryPageProps) {
   const titleId = useId();
   const [view, setView] = useState<"list" | "cards">("list");
   const canBrowseCards = enableCardView && !table.onSelectionChange && !table.bulkActions?.length;
@@ -41,7 +97,21 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
       ? { ...table.state, isEmpty: !table.rows.length }
       : (table.state ?? { kind: "ready", isEmpty: !table.rows.length });
   return (
-    <DirectoryPage {...page} titleId={titleId}>
+    <DirectoryPage
+      {...page}
+      titleId={titleId}
+      filters={
+        administration ? (
+          <>
+            <PeopleDirectoryControls administration={administration} />
+            {page.filters}
+          </>
+        ) : (
+          page.filters
+        )
+      }
+    >
+      {administration && <PeopleDirectoryLead administration={administration} />}
       {canBrowseCards && (
         <SegmentedControl
           label="People view"
@@ -99,22 +169,34 @@ export function PeopleDirectoryPage({ table, overlays, enableCardView = false, .
                 />
               ),
             },
-            { id: "role", title: "Role", sortable: true, render: (row) => row.role },
-            {
-              id: "scope",
-              title: "Scope",
-              sortable: true,
-              render: (row) => <RecordAttribution name={row.scope} href={row.scopeHref} />,
-            },
-            {
-              id: "status",
-              title: "Status",
-              sortable: true,
-              render: (row) => row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-            },
+            ...(rolePresentation === "assignments"
+              ? [
+                  {
+                    id: "roles",
+                    title: "Roles and where they apply",
+                    render: (row: PeopleDirectoryRow) => <RoleAssignments roles={row.roles ?? []} />,
+                  },
+                ]
+              : [
+                  { id: "role", title: "Role", sortable: true, render: (row: PeopleDirectoryRow) => row.role },
+                  {
+                    id: "scope",
+                    title: "Scope",
+                    sortable: true,
+                    render: (row: PeopleDirectoryRow) => <RecordAttribution name={row.scope} href={row.scopeHref} />,
+                  },
+                  {
+                    id: "status",
+                    title: "Status",
+                    sortable: true,
+                    render: (row: PeopleDirectoryRow) =>
+                      row.status && <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+                  },
+                ]),
           ]}
         />
       )}
+      {administration && <PeopleAdministrationSections administration={administration} />}
       {overlays}
     </DirectoryPage>
   );

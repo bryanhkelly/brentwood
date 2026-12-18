@@ -290,3 +290,48 @@ export const InstructionalFocus: Story = {
     await expect(canvas.getByRole("textbox", { name: "Session notes" })).toBeVisible();
   },
 };
+
+function ClassWorkspace() {
+  const [tab, setTab] = useState("overview");
+  return (
+    <LearnerClassPage
+      onTabChange={setTab}
+      state={{
+        kind: "ready",
+        title: "Algebra I",
+        description:
+          "Details, pinned curriculum, schedule, learner work, and released outcomes in one Class experience.",
+        instructors: [],
+        activities: [],
+        actions: (
+          <Button asChild variant="secondary">
+            <a href="#learning">Back to My Learning</a>
+          </Button>
+        ),
+        related: (
+          <Typography as="p" tone="muted">
+            Class connections and report links appear here.
+          </Typography>
+        ),
+        tabsLabel: "Class workspace views",
+        selectedTab: tab,
+        tabs: [
+          { id: "overview", label: "Overview", content: <Typography as="p">Resume where you left off.</Typography> },
+          { id: "grades", label: "Released grades", content: <Typography as="p">No released grades yet.</Typography> },
+        ],
+      }}
+    />
+  );
+}
+
+export const WorkspaceWithoutSession: Story = {
+  render: () => <ClassWorkspace />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Algebra I" })).toBeVisible();
+    await expect(canvas.getByText("Class connections and report links appear here.")).toBeVisible();
+    const tabs = canvas.getByRole("tablist", { name: "Class workspace views" });
+    await userEvent.click(within(tabs).getByRole("tab", { name: "Released grades" }));
+    await expect(canvas.getByText("No released grades yet.")).toBeVisible();
+  },
+};
