@@ -3,13 +3,14 @@ import { Button } from "../ui/button";
 import { Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
+import { CredentialArtwork, type AchievementMotif } from "./credential-card";
 import { DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState, type QueryViewState } from "./query-state";
-import { Panel, StatusBadge } from "./workspace-panel";
+import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type LearnerReportCardGrade = {
   id: string;
@@ -23,6 +24,25 @@ export type LearnerReportCardGrade = {
   finalized: string;
   /** True when this record corrects an earlier one. */
   corrected: boolean;
+  /** The issued report card document that carries this grade. */
+  documentHref?: string;
+  /** The earlier revision this corrected record replaces. */
+  correctedHref?: string;
+};
+
+/** One issued report card document. Each revision is its own document; superseded ones stay on the record. */
+export type LearnerReportCardDocument = {
+  id: string;
+  title: string;
+  /** Grading period or issue date, already formatted. */
+  period: string;
+  /** Revision and class context, such as "Academic planning · Revision 2". */
+  detail?: string;
+  /** Result summary, already formatted. */
+  result?: string;
+  status: { label: string; tone: StatusTone };
+  /** The issued document's record page. */
+  href: string;
 };
 
 export type LearnerReportCardPeriod = {
@@ -48,7 +68,33 @@ export type LearnerReportCardsPageProps = {
   incomplete?: boolean;
   /** Optional page-level commands, such as a link to the issued report card documents. */
   actions?: ReactNode;
+  /** Issued report card documents, every revision included, each linking to its record. */
+  documents?: readonly LearnerReportCardDocument[];
 };
+
+const documentColumns: DirectoryColumn<LearnerReportCardDocument>[] = [
+  {
+    id: "document",
+    title: "Document",
+    render: (row) => (
+      <Stack gap="none">
+        <Link href={row.href}>{row.title}</Link>
+        {row.detail && (
+          <Typography variant="caption" tone="muted">
+            {row.detail}
+          </Typography>
+        )}
+      </Stack>
+    ),
+  },
+  { id: "period", title: "Period / issued", render: (row) => row.period },
+  { id: "result", title: "Result", render: (row) => row.result ?? "—" },
+  {
+    id: "status",
+    title: "Status",
+    render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
+  },
+];
 
 const gradeColumns: DirectoryColumn<LearnerReportCardGrade>[] = [
   { id: "class", title: "Class", render: (row) => <Link href={row.classHref}>{row.classTitle}</Link> },
@@ -56,7 +102,26 @@ const gradeColumns: DirectoryColumn<LearnerReportCardGrade>[] = [
   { id: "grade", title: "Grade", render: (row) => row.grade },
   { id: "kind", title: "Type", render: (row) => row.checkpointKind },
   { id: "issued", title: "Finalized", render: (row) => row.finalized },
-  { id: "revision", title: "Record", render: (row) => (row.corrected ? "Corrected" : "Original") },
+  {
+    id: "revision",
+    title: "Record",
+    render: (row) => (
+      <Stack gap="none">
+        {row.corrected && row.correctedHref ? (
+          <Link href={row.correctedHref}>
+            Corrected<span className="sr-only"> {row.classTitle}: view the earlier revision</span>
+          </Link>
+        ) : (
+          <Typography as="span">{row.corrected ? "Corrected" : "Original"}</Typography>
+        )}
+        {row.documentHref && (
+          <Link href={row.documentHref}>
+            Issued report card<span className="sr-only"> for {row.classTitle}</span>
+          </Link>
+        )}
+      </Stack>
+    ),
+  },
 ];
 
 function readyState(state: QueryViewState, isEmpty: boolean): QueryViewState {
@@ -74,6 +139,7 @@ export function LearnerReportCardsPage({
   onRetry,
   incomplete,
   actions,
+  documents,
 }: LearnerReportCardsPageProps) {
   return (
     <PageFrame id={frameId} width="wide">
@@ -87,7 +153,7 @@ export function LearnerReportCardsPage({
         <Notice tone="info">Select an authorized operation and learner context.</Notice>
       ) : (
         <QueryState
-          state={readyState(grades, periods.length === 0 && !incomplete)}
+          state={readyState(grades, periods.length === 0 && !documents?.length && !incomplete)}
           empty={<EmptyState title="No finalized academic grades" />}
           onRetry={onRetry}
         >
@@ -106,6 +172,20 @@ export function LearnerReportCardsPage({
                 />
               </Panel>
             ))}
+            {!!documents?.length && (
+              <Panel
+                title="Issued report cards"
+                description="Every issued revision stays on the record; a correction supersedes the earlier document."
+              >
+                <DirectoryTable
+                  label="Issued report cards"
+                  caption="Issued report card documents and revisions"
+                  rows={documents}
+                  columns={documentColumns}
+                  rowKey={(row) => row.id}
+                />
+              </Panel>
+            )}
           </Stack>
         </QueryState>
       )}
@@ -135,6 +215,15 @@ export type LearnerCredentialRecord = {
   revoked?: string;
   /** True when this issuance replaces an earlier one. */
   replacement: boolean;
+  /** Decorative artwork motif; with `artworkSrc`, the issuer's own artwork. */
+  motif?: AchievementMotif;
+  artworkSrc?: string;
+  /** The credential's record page. */
+  href?: string;
+  /** The earlier issuance this replacement supersedes. */
+  replacesHref?: string;
+  /** The later issuance that superseded this one. */
+  replacedByHref?: string;
 };
 
 export type CredentialWalletPageProps = {
@@ -208,6 +297,14 @@ export function CredentialWalletPage({
             {items.map((item) => (
               <Panel key={item.id} title={item.title} description={credentialDescription[item.kind]}>
                 <Stack gap="compact" align="start">
+                  {(item.motif || item.artworkSrc) && (
+                    <CredentialArtwork
+                      kind={item.kind === "digital_badge" ? "digital_badge" : "completion_certificate"}
+                      motif={item.motif}
+                      imageSrc={item.artworkSrc}
+                      size="compact"
+                    />
+                  )}
                   <StatusBadge>{item.statusLabel}</StatusBadge>
                   <Typography as="p">{item.issuerName}</Typography>
                   <Typography as="p">
@@ -219,7 +316,25 @@ export function CredentialWalletPage({
                   <Typography as="p">Issued: {item.issued}</Typography>
                   {item.expires && <Typography as="p">Expires: {item.expires}</Typography>}
                   {item.revoked && <Typography as="p">Revoked: {item.revoked}</Typography>}
-                  {item.replacement && <Typography as="p">Replacement issuance</Typography>}
+                  {item.replacement &&
+                    (item.replacesHref ? (
+                      <Link href={item.replacesHref}>
+                        Replacement issuance
+                        <span className="sr-only"> for {item.title}: view the earlier issuance</span>
+                      </Link>
+                    ) : (
+                      <Typography as="p">Replacement issuance</Typography>
+                    ))}
+                  {item.replacedByHref && (
+                    <Link href={item.replacedByHref}>
+                      View the replacement issuance<span className="sr-only"> for {item.title}</span>
+                    </Link>
+                  )}
+                  {item.href && (
+                    <Link href={item.href}>
+                      View credential record<span className="sr-only"> for {item.title}</span>
+                    </Link>
+                  )}
                   {item.current ? (
                     <Button
                       type="button"

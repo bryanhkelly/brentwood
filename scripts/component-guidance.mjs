@@ -30,7 +30,7 @@ const groups = [
     "Use named destinations and expose current state; preserve native link behavior and keyboard navigation.",
   ],
   [
-    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/account-sessions workspace/shared-reference-pages workspace/document-page workspace/discovery-page workspace/editorial-feature workspace/page-frame workspace/contextual-report-page workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/page-section workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace workspace/programs-overview-page workspace/website-templates-page workspace/discovery-detail-page",
+    "ui/layout ui/typography workspace/account-access-page workspace/account-settings workspace/account-sessions workspace/shared-reference-pages workspace/document-page workspace/discovery-page workspace/editorial-feature workspace/page-frame workspace/contextual-report-page workspace/workspace-panel workspace/dashboard-layout workspace/record-layout workspace/administrative-record-pages workspace/page-section workspace/profile-layout workspace/profile-pages workspace/studio-layout workspace/curriculum-page workspace/catalog-page workspace/offering-catalog-page workspace/launch-workspace-page workspace/outreach-workspace workspace/website-brand-page workspace/master-detail-workspace workspace/programs-overview-page workspace/website-templates-page workspace/discovery-detail-page",
     "Composition",
     "Compose semantic content regions with Brentwood geometry and typography.",
     "Applying local visual overrides or embedding routing and business logic.",
@@ -65,7 +65,7 @@ const groups = [
     "Name actions and regions; represent empty and unavailable states; respect reduced motion.",
   ],
   [
-    "workspace/schedule-week workspace/calendar-views workspace/collaboration-pages workspace/scheduling-fields workflow/recorded-time workspace/personal-calendar-page workspace/personal-calendar-event-page workspace/personal-calendar-new-page workspace/school-calendar-page workspace/personal-events-page workspace/organization-events-page workspace/conferences-page",
+    "workspace/schedule-week workspace/calendar-views workspace/collaboration-pages workspace/scheduling-fields workflow/recorded-time workspace/calendar-page workspace/calendar-create-forms workspace/personal-calendar-event-page workspace/personal-calendar-new-page workspace/personal-event-history workspace/conferences-page",
     "Scheduling",
     "Present dates, time zones, calendar entries and controlled scheduling selections.",
     "Inferring timezone conversion or writing schedules without caller authority.",
@@ -79,7 +79,7 @@ const groups = [
     "Supply meaningful alternative text, readable failure states, keyboard editing and text equivalents for media.",
   ],
   [
-    "workspace/education-records workspace/credential-card workspace/enrollment-pages workspace/facilitated-learning workspace/room-supervision workspace/rubric-score-fields workspace/instructional-media workspace/instructional-knowledge-check workspace/question-response-field workspace/questionnaire workspace/questionnaire-authoring workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/completion-page workspace/participation-pages workspace/student-care-pages workspace/institutional-settings-page workspace/site-operations-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields workspace/site-settings-page workspace/site-creation-page workspace/credential-administration-page workspace/family-page workspace/award-records-pages",
+    "workspace/education-records workspace/credential-card workspace/enrollment-pages workspace/facilitated-learning workspace/room-supervision workspace/rubric-score-fields workspace/instructional-media workspace/instructional-knowledge-check workspace/question-response-field workspace/questionnaire workspace/questionnaire-authoring workspace/learner-class-page workspace/my-learning-page workspace/learner-records-pages workspace/completion-page workspace/participation-pages workspace/student-care-pages workspace/institutional-settings-page workspace/site-operations-pages workspace/staff-instruction-pages workspace/learner-dashboard-page workspace/guardian-dashboard-page workspace/site-leader-dashboard-page workspace/teaching-dashboard-page workspace/registrar-dashboard-page workspace/program-administration-page workspace/visual-choice-fields workspace/site-settings-page workspace/site-creation-page workspace/credential-administration-page workspace/family-page workspace/award-records-pages workspace/completion-policy-page",
     "Education",
     "Compose controlled learning, instruction or assessment presentation.",
     "Computing grades, attendance, credentials or enrollment authority in the component.",

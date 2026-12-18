@@ -11,6 +11,7 @@ import {
   type DeploymentDirectoryRow,
   type DirectorySort,
 } from "../index";
+import { useStoryCommand } from "./fixtures/administration-command";
 
 const meta = {
   title: "07 Product pages/Administration/Deployments",
@@ -155,3 +156,64 @@ export const VisualReview: Story = { render: () => <Example /> };
 export const Empty: Story = { render: () => <Example state="empty" /> };
 export const Loading: Story = { render: () => <Example state="loading" /> };
 export const Error: Story = { render: () => <Example state="error" /> };
+
+function DeployExample({ operationSelected = true }: { operationSelected?: boolean }) {
+  const deploy = useStoryCommand(
+    { offeringVersionId: "", authorizationId: "", name: "", startsAt: "", endsAt: "" },
+    {
+      required: ["offeringVersionId", "name", "startsAt", "endsAt"],
+      accepted: (draft) => `${draft.name} deployed.`,
+      refuse: (draft) =>
+        draft.endsAt <= draft.startsAt ? "Changes were not saved. End time must follow start time." : undefined,
+    },
+  );
+  return (
+    <DeploymentDirectoryPage
+      title="Institutional deployments"
+      subtitle="Local operating authority is a separate fact from publication, qualification, entitlement, or site discovery."
+      recordHref={(id) => "#deployment-" + id}
+      table={{
+        label: "Deployment directory",
+        caption: "Offerings deployed for the current institutional operation.",
+        rows: records.map((row) => ({
+          ...row,
+          classesHref: "#classes?deployment=" + row.id,
+          classes: "Open directory",
+        })),
+        state: { kind: "ready" },
+      }}
+      paging={{ onNextPage: () => undefined, previousLabel: "First page", nextLabel: "Next page" }}
+      deploy={{
+        ...deploy,
+        offerings: { kind: "ready" },
+        offeringOptions: [{ value: "ov-1", label: "Digital Skills (revision 2)" }],
+        operationSelected,
+        offeringPaging: { onNextPage: () => undefined },
+      }}
+    />
+  );
+}
+
+/** A title from the host, linked classes, cursor pages and the deploy command with its outcomes. */
+export const DeployOffering: Story = {
+  render: () => <DeployExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Institutional deployments" })).toBeVisible();
+    await expect(canvas.getAllByRole("link", { name: "Open directory" }).length).toBeGreaterThan(0);
+    await expect(canvas.getByRole("button", { name: "First offerings page" })).toBeDisabled();
+    const form = canvas.getByRole("form", { name: "Deploy an offering" });
+    await userEvent.selectOptions(within(form).getByLabelText(/^Published offering version/), "ov-1");
+    await userEvent.type(within(form).getByLabelText(/^Deployment name/), "Spring cohort");
+    await userEvent.type(within(form).getByLabelText(/^Starts at/), "2027-02-01T09:00");
+    await userEvent.type(within(form).getByLabelText(/^Ends at/), "2027-01-01T09:00");
+    await userEvent.click(within(form).getByRole("button", { name: "Deploy offering" }));
+    await expect(within(form).getByText(/End time must follow start time/)).toBeVisible();
+    await userEvent.clear(within(form).getByLabelText(/^Ends at/));
+    await userEvent.type(within(form).getByLabelText(/^Ends at/), "2027-06-01T09:00");
+    await userEvent.click(within(form).getByRole("button", { name: "Deploy offering" }));
+    await expect(within(form).getByText("Spring cohort deployed.")).toBeVisible();
+  },
+};
+
+export const DeployWithoutOperation: Story = { render: () => <DeployExample operationSelected={false} /> };

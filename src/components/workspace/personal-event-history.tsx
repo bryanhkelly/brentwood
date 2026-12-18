@@ -3,8 +3,6 @@ import { Inline } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
-import { Notice } from "./notice";
-import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RecordList, RecordRow } from "./record-list";
 import { StatusBadge } from "./workspace-panel";
@@ -26,7 +24,7 @@ export type PersonalEventRegistration = {
   timezone: string;
 };
 
-export type PersonalEventHistoryPageProps = {
+export type PersonalEventHistoryProps = {
   history: QueryViewState;
   items: readonly PersonalEventRegistration[];
   onRetry?: () => void;
@@ -38,17 +36,11 @@ export type PersonalEventHistoryPageProps = {
   onNext: () => void;
 };
 
-export type PersonalEventsPageProps = PersonalEventHistoryPageProps & {
-  frameId?: string;
-  /** False when the person is acting in another account's context. */
-  personalContext: boolean;
-};
-
 /**
- * The paged list of a person's linked community event registrations, without a page frame.
- * Used inside My Events and the person's activity page.
+ * The paged list of a person's linked community event registrations, without a page frame, for the person's
+ * activity page. Registered events also appear on the calendar as a source.
  */
-export function PersonalEventHistoryPage({
+export function PersonalEventHistory({
   history,
   items,
   onRetry,
@@ -57,7 +49,7 @@ export function PersonalEventHistoryPage({
   canGoNext,
   onPrevious,
   onNext,
-}: PersonalEventHistoryPageProps) {
+}: PersonalEventHistoryProps) {
   const loading = history.kind === "loading";
   return (
     <>
@@ -93,19 +85,5 @@ export function PersonalEventHistoryPage({
         </Button>
       </Inline>
     </>
-  );
-}
-
-/** My Events: linked community event registrations across organizations. */
-export function PersonalEventsPage({ frameId, personalContext, ...history }: PersonalEventsPageProps) {
-  return (
-    <PageFrame id={frameId} width="wide">
-      <PageHeader title="My Events" subtitle="Your linked community event registrations across organizations." />
-      {personalContext ? (
-        <PersonalEventHistoryPage {...history} />
-      ) : (
-        <Notice tone="info">Switch to your own account context to see your event history.</Notice>
-      )}
-    </PageFrame>
   );
 }

@@ -23,8 +23,6 @@ const kinds = new Set([
   "billing",
   "services",
   "platform",
-  "events",
-  "communityEvents",
   "communityEvent",
   "publicEvent",
 ]);
@@ -112,22 +110,16 @@ export function BusinessOperationsRoute({
         onChange={(grantRegistry) => update({ ...state, grantRegistry })}
       />
     );
-  } else if (
-    route.kind === "events" ||
-    route.kind === "communityEvents" ||
-    route.kind === "communityEvent" ||
-    route.kind === "publicEvent"
-  ) {
+  } else if (route.kind === "communityEvent" || route.kind === "publicEvent") {
     return (
       <CommunityEventsExperience
         key={path + epoch}
-        id={route.kind === "communityEvent" || route.kind === "publicEvent" ? route.id : undefined}
+        id={route.id}
         publicOnly={route.kind === "publicEvent"}
         scope={route.kind === "communityEvent" && "scope" in route ? route.scope : undefined}
         state={state}
         persona={dataKey}
         update={update}
-        go={navigate}
       />
     );
   }

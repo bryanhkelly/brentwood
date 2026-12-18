@@ -8,6 +8,7 @@ import { Typography } from "../ui/typography";
 import { Form, useFormValidation } from "./form";
 import type { ContentTab } from "./content-tabs";
 import { headerTabs } from "./tab-list";
+import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { CardCollection, EntityCard, RecordFacts, RecordHeader, RecordLayout, type RecordFact } from "./record-layout";
@@ -258,7 +259,16 @@ export type ProfessionalProfileDraft = {
 };
 
 export type ProfessionalProfilePageProps = PageFrameOptions & {
-  state: PersonProfilePageProps["state"];
+  /**
+   * The saved profile. In the `editor` presentation a ready state may omit the profile when the
+   * person has not created one yet; the `record` presentation then shows the editor too.
+   */
+  state: PersonProfilePageProps["state"] | { kind: "ready"; profile?: undefined };
+  /**
+   * `record` (default) shows the profile as a record with Overview, Edit and Publication tabs.
+   * `editor` is the private-version editor alone, under a "My professional profile" header.
+   */
+  presentation?: "record" | "editor";
   draft?: ProfessionalProfileDraft;
   onDraftChange?: (draft: ProfessionalProfileDraft) => void;
   onSave?: () => void;
@@ -273,6 +283,8 @@ export type ProfessionalProfilePageProps = PageFrameOptions & {
   onTabChange: (id: string) => void;
   onRetry?: () => void;
 };
+
+const editorDescription = "Maintain one personal profile across your institutional relationships.";
 
 /** Private version editing is distinct from publication. Caller persists and
  * validates commands against the current version, never the story fixture. */
@@ -291,6 +303,7 @@ export function ProfessionalProfilePage({
   selectedTab,
   onTabChange,
   onRetry,
+  presentation = "record",
   frameId,
 }: ProfessionalProfilePageProps) {
   const editable = !!draft && !!onDraftChange && !!onSave;
@@ -321,7 +334,103 @@ export function ProfessionalProfilePage({
         ]
       : [],
   );
-  const status = savedMessage ?? revisionLabel;
+  const editorPresentation = presentation === "editor" || (state.kind === "ready" && !state.profile);
+  // The editor states the saved version in its own notice; the form confirms only a new save.
+  const status = editorPresentation ? savedMessage : (savedMessage ?? revisionLabel);
+  const form = editable && (
+    <Form
+      validation={validation}
+      dirty={dirty}
+      saveState={
+        saving
+          ? { kind: "saving" }
+          : saveError
+            ? { kind: "failed", detail: saveError }
+            : status
+              ? { kind: "saved" }
+              : undefined
+      }
+      savedLabel={status}
+      onSubmit={onSave}
+      actions={
+        <Button type="submit" loading={saving} disabled={!dirty}>
+          Save profile version
+        </Button>
+      }
+    >
+      <Stack gap="relaxed">
+        {photoActions}
+        <Grid columns={2}>
+          <Field label="Professional name" required error={validation.error(ids + "name")}>
+            <Input
+              id={ids + "name"}
+              autoComplete="name"
+              value={draft.displayName}
+              maxLength={200}
+              disabled={saving}
+              onChange={(event) => onDraftChange({ ...draft, displayName: event.target.value })}
+            />
+          </Field>
+          <Field label="Professional title" required error={validation.error(ids + "title")}>
+            <Input
+              id={ids + "title"}
+              autoComplete="organization-title"
+              value={draft.title}
+              maxLength={200}
+              disabled={saving}
+              onChange={(event) => onDraftChange({ ...draft, title: event.target.value })}
+            />
+          </Field>
+        </Grid>
+        <Field label="Biography" description="Up to 4,000 characters.">
+          <Textarea
+            rows={6}
+            maxLength={4000}
+            value={draft.biography}
+            disabled={saving}
+            onChange={(event) => onDraftChange({ ...draft, biography: event.target.value })}
+          />
+        </Field>
+        <Field
+          label="Areas of expertise"
+          description="One topic per line; up to 20 topics, each up to 100 characters."
+          error={validation.error(ids + "expertise")}
+        >
+          <Textarea
+            id={ids + "expertise"}
+            rows={4}
+            value={draft.expertise}
+            disabled={saving}
+            onChange={(event) => onDraftChange({ ...draft, expertise: event.target.value })}
+          />
+        </Field>
+      </Stack>
+    </Form>
+  );
+  if (editorPresentation) {
+    return (
+      <PageFrame id={frameId ?? "main-content"} width="wide">
+        <PageHeader
+          title="My professional profile"
+          subtitle="Your reusable professional identity, independent of teaching assignments."
+        />
+        {state.kind === "ready" ? (
+          <Panel title="Professional information" description={editorDescription}>
+            <Stack>
+              <Notice tone="info">
+                {revisionLabel ?? "You have not created a professional profile yet."} Saving creates a private version.
+                It does not publish this information or change your teaching assignments.
+              </Notice>
+              {form}
+            </Stack>
+          </Panel>
+        ) : (
+          <QueryState {...queryProps(state, "Loading your profile.", false, onRetry)} />
+        )}
+      </PageFrame>
+    );
+  }
+  const profileState = state as PersonProfilePageProps["state"];
   const tabs: ContentTab[] = [];
   if (editable) {
     tabs.push({
@@ -329,74 +438,7 @@ export function ProfessionalProfilePage({
       label: "Edit profile",
       content: (
         <Panel title="Professional information" description="Saving creates a private version. It does not publish it.">
-          <Form
-            validation={validation}
-            dirty={dirty}
-            saveState={
-              saving
-                ? { kind: "saving" }
-                : saveError
-                  ? { kind: "failed", detail: saveError }
-                  : status
-                    ? { kind: "saved" }
-                    : undefined
-            }
-            savedLabel={status}
-            onSubmit={onSave}
-            actions={
-              <Button type="submit" loading={saving} disabled={!dirty}>
-                Save profile version
-              </Button>
-            }
-          >
-            <Stack gap="relaxed">
-              {photoActions}
-              <Grid columns={2}>
-                <Field label="Professional name" required error={validation.error(ids + "name")}>
-                  <Input
-                    id={ids + "name"}
-                    autoComplete="name"
-                    value={draft.displayName}
-                    maxLength={200}
-                    disabled={saving}
-                    onChange={(event) => onDraftChange({ ...draft, displayName: event.target.value })}
-                  />
-                </Field>
-                <Field label="Professional title" required error={validation.error(ids + "title")}>
-                  <Input
-                    id={ids + "title"}
-                    autoComplete="organization-title"
-                    value={draft.title}
-                    maxLength={200}
-                    disabled={saving}
-                    onChange={(event) => onDraftChange({ ...draft, title: event.target.value })}
-                  />
-                </Field>
-              </Grid>
-              <Field label="Biography" description="Up to 4,000 characters.">
-                <Textarea
-                  rows={6}
-                  maxLength={4000}
-                  value={draft.biography}
-                  disabled={saving}
-                  onChange={(event) => onDraftChange({ ...draft, biography: event.target.value })}
-                />
-              </Field>
-              <Field
-                label="Areas of expertise"
-                description="One topic per line; up to 20 topics, each up to 100 characters."
-                error={validation.error(ids + "expertise")}
-              >
-                <Textarea
-                  id={ids + "expertise"}
-                  rows={4}
-                  value={draft.expertise}
-                  disabled={saving}
-                  onChange={(event) => onDraftChange({ ...draft, expertise: event.target.value })}
-                />
-              </Field>
-            </Stack>
-          </Form>
+          {form}
         </Panel>
       ),
     });
@@ -405,7 +447,7 @@ export function ProfessionalProfilePage({
   return (
     <PersonProfilePage
       frameId={frameId}
-      state={state}
+      state={profileState}
       tabs={tabs}
       selectedTab={selectedTab}
       onTabChange={onTabChange}

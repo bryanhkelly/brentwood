@@ -1,8 +1,22 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Typography } from "../ui/typography";
+import { Field } from "../ui/field";
+import { Input } from "../ui/input";
+import { Stack } from "../ui/layout";
+import { Link } from "../ui/link";
+import { ActionDialog } from "./action-dialog";
+import type { AdministrationFormState } from "./administration-command-form";
+import { AdministrationFieldForm } from "./administration-field-form";
+import { CursorPageControls } from "./cursor-page-controls";
+import { EmptyState } from "./empty-state";
+import { PageCommandNotice, type PageCommandState } from "./page-command";
+import { QueryState, type QueryViewState } from "./query-state";
 import { DirectoryPage, DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { EntityIdentity } from "./record-list";
-import { StatusBadge, type StatusTone } from "./workspace-panel";
+import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { recordTarget } from "./record-command";
+import { WorkspaceShell } from "./workspace-shell";
 
 type EntityRow = {
   id: string;
@@ -15,13 +29,28 @@ type EntityRow = {
 
 export type ProductDirectoryProps<T extends EntityRow> = Omit<
   ComponentProps<typeof DirectoryPage>,
-  "children" | "titleId" | "title"
+  "children" | "titleId" | "title" | "query" | "onQueryChange"
 > & {
+  /** The search text. Omit both `query` and `onQueryChange` when the directory has no search. */
+  query?: string;
+  onQueryChange?: (query: string) => void;
+  /** Replaces the page's default title. */
+  title?: string;
   table: Omit<ComponentProps<typeof DirectoryTable<T>>, "columns" | "rowKey" | "rowActionsPresentation" | "rowLabel">;
   onOpen?: (id: string) => void;
   /** Caller-authorized record destination. */
   recordHref?: (id: string) => string | undefined;
   overlays?: ReactNode;
+  /** Cursor pages of the table. Ignored when `table.pagination` is given. */
+  paging?: {
+    onPreviousPage?: () => void;
+    onNextPage?: () => void;
+    loading?: boolean;
+    /** Defaults to "Previous". */
+    previousLabel?: string;
+    /** Defaults to "Next". */
+    nextLabel?: string;
+  };
 };
 
 function EntityDirectory<T extends EntityRow>({
@@ -33,19 +62,35 @@ function EntityDirectory<T extends EntityRow>({
   onOpen,
   recordHref,
   overlays,
+  query,
+  onQueryChange,
+  after,
+  before,
+  paging,
   ...page
 }: ProductDirectoryProps<T> & {
+  /** Page-specific content before the table, such as command feedback. */
+  before?: ReactNode;
+  /** Page-specific sections after the table. */
+  after?: ReactNode;
   title: string;
   identity: string;
   kind: "class" | "organization" | "deployment";
   columns: readonly DirectoryColumn<T>[];
 }) {
   const titleId = useId();
-  return (
-    <DirectoryPage {...page} title={title} titleId={titleId}>
+  const content = (
+    <>
+      {before}
       <DirectoryTable
         stickyHeader
         {...table}
+        pagination={
+          table.pagination ??
+          (paging && (
+            <CursorPageControls paging={paging} previousLabel={paging.previousLabel} nextLabel={paging.nextLabel} />
+          ))
+        }
         rowKey={(row) => row.id}
         rowActionsPresentation="menu"
         rowLabel={(row) => row.name}
@@ -74,8 +119,30 @@ function EntityDirectory<T extends EntityRow>({
           },
         ]}
       />
+      {after}
       {overlays}
-    </DirectoryPage>
+    </>
+  );
+  if (query !== undefined && onQueryChange)
+    return (
+      <DirectoryPage {...page} title={title} titleId={titleId} query={query} onQueryChange={onQueryChange}>
+        {content}
+      </DirectoryPage>
+    );
+  const {
+    searchLabel: _label,
+    searchPlaceholder: _placeholder,
+    filters,
+    views: _views,
+    view: _view,
+    onViewChange: _change,
+    ...shell
+  } = page;
+  return (
+    <WorkspaceShell width="wide" {...shell} title={title} titleId={titleId} headerPresentation="collection">
+      {filters}
+      {content}
+    </WorkspaceShell>
   );
 }
 
@@ -84,39 +151,230 @@ export type ClassDirectoryRow = EntityRow & {
   sessions: string;
   capacity: string;
   deployment: string;
+  /** Credit policy, such as "Credit eligible"; adds a Policy column when any row supplies it. */
+  policy?: string;
+  /** When present, the deployment cell links to the deployment record. */
+  deploymentHref?: string;
+  /** When present, a Messages link follows the class name. */
+  messagesHref?: string;
+};
+
+type ClassDraft = {
+  deploymentId: string;
+  title: string;
+  deliveryMode: string;
+  /** Whole number; empty or zero means no capacity limit. */
+  capacity: string;
+  sessionCount: string;
+  /** `datetime-local` values. */
+  startsAt: string;
+  endsAt: string;
+};
+
+/** Creates a class on a deployment. One class serves credit and noncredit learners. */
+type ClassCreation = AdministrationFormState<ClassDraft> & {
+  /** Deployments the class can be created on. Ignored when `deploymentControl` is given. */
+  deploymentOptions?: readonly { value: string; label: string }[];
+  /** A caller record search in place of the deployment select; it reports changes through the draft. */
+  deploymentControl?: ReactElement<{ id?: string; disabled?: boolean }>;
+  deliveryOptions: readonly { value: string; label: string }[];
+  /** Destinations offered once the class is created, such as the new class and enrollment. */
+  nextActions?: readonly { label: string; href: string }[];
+};
+
+type ClassDirectoryPageProps = ProductDirectoryProps<ClassDirectoryRow> & {
+  /** Collection description, such as the number of authorized classes. */
+  summary?: string;
+  /** Adds the class creation form after the directory. */
+  create?: ClassCreation;
 };
 
 /** Caller supplies authorized classes and their independently verified state. */
-export function ClassDirectoryPage(props: ProductDirectoryProps<ClassDirectoryRow>) {
+export function ClassDirectoryPage({ summary, create, ...props }: ClassDirectoryPageProps) {
+  const rows = props.table.rows;
   return (
     <EntityDirectory<ClassDirectoryRow>
       {...props}
-      title="Classes"
+      title={props.title ?? "Classes"}
       identity="Class"
       kind="class"
+      before={summary && <Typography as="p">{summary}</Typography>}
       columns={[
+        ...(rows.some((row) => row.messagesHref)
+          ? [
+              {
+                id: "messages",
+                title: "Messages",
+                render: (row: ClassDirectoryRow) =>
+                  row.messagesHref && (
+                    <Link href={row.messagesHref}>
+                      Messages<span className="sr-only"> for {row.name}</span>
+                    </Link>
+                  ),
+              },
+            ]
+          : []),
         { id: "delivery", title: "Delivery", sortable: true, render: (row) => row.delivery },
         { id: "sessions", title: "Sessions", sortable: true, render: (row) => row.sessions },
         { id: "capacity", title: "Capacity", sortable: true, render: (row) => row.capacity },
-        { id: "deployment", title: "Deployment", sortable: true, render: (row) => row.deployment },
+        ...(rows.some((row) => row.policy !== undefined)
+          ? [{ id: "policy", title: "Policy", sortable: true, render: (row: ClassDirectoryRow) => row.policy }]
+          : []),
+        {
+          id: "deployment",
+          title: "Deployment",
+          sortable: true,
+          render: (row) =>
+            row.deploymentHref ? <Link href={row.deploymentHref}>{row.deployment}</Link> : row.deployment,
+        },
       ]}
+      after={create && <ClassCreationPanel create={create} />}
     />
   );
 }
 
+function ClassCreationPanel({ create }: { create: ClassCreation }) {
+  return (
+    <Panel title="Create class" description="One class serves credit and noncredit learners.">
+      <AdministrationFieldForm
+        label="Create class"
+        state={create}
+        submitLabel="Create class"
+        result={
+          !!create.nextActions?.length && (
+            <Stack gap="compact">
+              {create.nextActions.map((action) => (
+                <Link key={action.href} href={action.href} variant="standalone">
+                  {action.label}
+                </Link>
+              ))}
+            </Stack>
+          )
+        }
+        fields={[
+          {
+            key: "deploymentId",
+            label: "Program offering",
+            required: true,
+            kind: "select",
+            options: create.deploymentOptions ?? [],
+            placeholder: "Choose a program offering",
+            control: create.deploymentControl,
+          },
+          { key: "title", label: "Class title", required: true },
+          {
+            key: "deliveryMode",
+            label: "Delivery mode",
+            required: true,
+            kind: "select",
+            options: create.deliveryOptions,
+          },
+          { key: "capacity", label: "Capacity", description: "Leave empty or zero for no capacity limit." },
+          { key: "sessionCount", label: "Session count", required: true },
+          { key: "startsAt", label: "Starts at", kind: "datetime-local" },
+          { key: "endsAt", label: "Ends at", kind: "datetime-local" },
+        ]}
+      />
+    </Panel>
+  );
+}
+
 export type OrganizationDirectoryRow = EntityRow & {
-  legalName: string;
+  /** Shown in the "legalName" column. */
+  legalName?: string;
+  /** Canonical entity reference, shown in the "reference" column. */
+  reference?: string;
+};
+
+/** Optional organization columns between the identity and status. */
+export type OrganizationDirectoryColumn = "legalName" | "reference";
+
+export type OrganizationCreationDraft = { name: string; legalName: string };
+
+/**
+ * Establishes an organization from a dialog. The caller owns the draft, the request and its retry identity,
+ * and where the person goes once the command is accepted.
+ */
+export type OrganizationCreation = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  draft: OrganizationCreationDraft;
+  onDraftChange: (draft: OrganizationCreationDraft) => void;
+  command: PageCommandState;
+  onSubmit: () => void;
+};
+
+export type OrganizationDirectoryPageProps = ProductDirectoryProps<OrganizationDirectoryRow> & {
+  /** Defaults to `["legalName"]`. */
+  detailColumns?: readonly OrganizationDirectoryColumn[];
+  /** Adds "Create organization" to the page actions. */
+  create?: OrganizationCreation;
+};
+
+const organizationColumns: Record<OrganizationDirectoryColumn, DirectoryColumn<OrganizationDirectoryRow>> = {
+  legalName: { id: "legalName", title: "Legal name", sortable: true, render: (row) => row.legalName },
+  reference: { id: "reference", title: "Reference", sortable: true, render: (row) => row.reference },
 };
 
 /** Caller supplies authorized organizations and their independently verified state. */
-export function OrganizationDirectoryPage(props: ProductDirectoryProps<OrganizationDirectoryRow>) {
+export function OrganizationDirectoryPage({
+  detailColumns = ["legalName"],
+  create,
+  ...props
+}: OrganizationDirectoryPageProps) {
+  const pending = create?.command.kind === "pending";
   return (
     <EntityDirectory<OrganizationDirectoryRow>
       {...props}
-      title="Organizations"
+      title={props.title ?? "Organizations"}
       identity="Organization"
       kind="organization"
-      columns={[{ id: "legalName", title: "Legal name", sortable: true, render: (row) => row.legalName }]}
+      columns={detailColumns.map((column) => organizationColumns[column])}
+      actions={
+        create || props.actions ? (
+          <>
+            {create && (
+              <Button type="button" onClick={() => create.onOpenChange(true)}>
+                Create organization
+              </Button>
+            )}
+            {props.actions}
+          </>
+        ) : undefined
+      }
+      before={create && !create.open && <PageCommandNotice state={create.command} />}
+      after={
+        create && (
+          <ActionDialog
+            open={create.open}
+            title="Create organization"
+            description="The server will validate authorization and persist the record before this workflow continues."
+            confirmLabel="Create organization"
+            pending={pending}
+            pendingLabel="Creating organization"
+            confirmDisabled={!create.draft.name.trim()}
+            onClose={() => create.onOpenChange(false)}
+            onConfirm={create.onSubmit}
+          >
+            <Stack>
+              <Field label="Name" required>
+                <Input
+                  value={create.draft.name}
+                  required
+                  onChange={(event) => create.onDraftChange({ ...create.draft, name: event.target.value })}
+                />
+              </Field>
+              <Field label="Legal name">
+                <Input
+                  value={create.draft.legalName}
+                  onChange={(event) => create.onDraftChange({ ...create.draft, legalName: event.target.value })}
+                />
+              </Field>
+              {create.command.kind === "failed" && <PageCommandNotice state={create.command} />}
+            </Stack>
+          </ActionDialog>
+        )
+      }
     />
   );
 }
@@ -125,21 +383,110 @@ export type DeploymentDirectoryRow = EntityRow & {
   offering: string;
   operation: string;
   classes: string;
+  /** When present, the classes cell links to this deployment's classes. */
+  classesHref?: string;
+};
+
+export type DeploymentDraft = {
+  offeringVersionId: string;
+  /** Optional when the operation can derive an existing authorization. */
+  authorizationId: string;
+  name: string;
+  /** `datetime-local` values. */
+  startsAt: string;
+  endsAt: string;
+};
+
+/** Deploys a published offering version for the selected operation. */
+export type DeploymentLaunch = AdministrationFormState<DeploymentDraft> & {
+  /** The read of offering versions the form chooses from. */
+  offerings: QueryViewState;
+  onRetryOfferings?: () => void;
+  /** Published offering versions on the current page of the read. */
+  offeringOptions: readonly { value: string; label: string }[];
+  /** False when no authorized operation is selected; the form is not offered. */
+  operationSelected: boolean;
+  /** Cursor pages of the offering read. */
+  offeringPaging?: { onFirstPage?: () => void; onNextPage?: () => void; loading?: boolean };
+};
+
+export type DeploymentDirectoryPageProps = ProductDirectoryProps<DeploymentDirectoryRow> & {
+  deploy?: DeploymentLaunch;
 };
 
 /** Caller supplies authorized deployments and their independently verified state. */
-export function DeploymentDirectoryPage(props: ProductDirectoryProps<DeploymentDirectoryRow>) {
+export function DeploymentDirectoryPage({ deploy, ...props }: DeploymentDirectoryPageProps) {
   return (
     <EntityDirectory<DeploymentDirectoryRow>
       {...props}
-      title="Deployments"
+      title={props.title ?? "Deployments"}
       identity="Deployment"
       kind="deployment"
       columns={[
         { id: "offering", title: "Offering version", sortable: true, render: (row) => row.offering },
         { id: "operation", title: "Operation", sortable: true, render: (row) => row.operation },
-        { id: "classes", title: "Classes", sortable: true, render: (row) => row.classes },
+        {
+          id: "classes",
+          title: "Classes",
+          sortable: true,
+          render: (row) => (row.classesHref ? <Link href={row.classesHref}>{row.classes}</Link> : row.classes),
+        },
       ]}
+      after={deploy && <DeploymentLaunchPanel deploy={deploy} />}
     />
+  );
+}
+
+function DeploymentLaunchPanel({ deploy }: { deploy: DeploymentLaunch }) {
+  const ready = deploy.offerings.kind === "ready";
+  return (
+    <Panel
+      title="Deploy an offering"
+      description="Only a verified offering version and approved institutional authorization may be deployed."
+    >
+      <Stack>
+        <QueryState state={deploy.offerings} onRetry={deploy.onRetryOfferings}>
+          {!deploy.operationSelected ? (
+            <EmptyState title="Select an authorized operation" />
+          ) : deploy.offeringOptions.length ? (
+            <AdministrationFieldForm
+              label="Deploy an offering"
+              state={deploy}
+              submitLabel="Deploy offering"
+              fields={[
+                {
+                  key: "offeringVersionId",
+                  label: "Published offering version",
+                  kind: "select",
+                  options: deploy.offeringOptions,
+                  required: true,
+                },
+                {
+                  key: "authorizationId",
+                  label: "Authorization ID",
+                  description: "Required when the operation cannot derive an existing authorization.",
+                },
+                { key: "name", label: "Deployment name", required: true },
+                { key: "startsAt", label: "Starts at", kind: "datetime-local", required: true },
+                { key: "endsAt", label: "Ends at", kind: "datetime-local", required: true },
+              ]}
+            />
+          ) : (
+            ready && <EmptyState title="No published offering versions on this page" />
+          )}
+        </QueryState>
+        {deploy.offeringPaging && (
+          <CursorPageControls
+            paging={{
+              onPreviousPage: deploy.offeringPaging.onFirstPage,
+              onNextPage: deploy.offeringPaging.onNextPage,
+              loading: deploy.offeringPaging.loading,
+            }}
+            previousLabel="First offerings page"
+            nextLabel="Next offerings page"
+          />
+        )}
+      </Stack>
+    </Panel>
   );
 }

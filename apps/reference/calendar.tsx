@@ -4,58 +4,57 @@ import { useEffect, useState } from "react";
 import {
   Button,
   CalendarPage,
-  DropdownMenu,
   ProductIcon,
   Tooltip,
   DashboardPanel,
-  CalendarEventDetails,
   UpcomingEvents,
+  type AcademicTermDraft,
+  type AcademicYearDraft,
   type ActivityType,
+  type CalendarCreateForm,
+  type CalendarEntryDetail,
   type CalendarRecordReference,
+  type CalendarView,
+  type OrganizationEventDraft,
+  type PageCommandState,
+  type SchoolClosureDraft,
   EventProfilePage,
   RecordAttribution,
   Link,
-  CalendarSourceFilter,
-  Select,
-  ScheduleConflictList,
-  SchedulingAssistant,
-  Drawer,
-  Field,
-  Input,
   Inline,
   MonthCalendar,
   Panel,
-  Stack,
-  Textarea,
   Typography,
-  type CalendarPageProps,
   type ScheduleEntry,
   type ScheduleColor,
-  CheckboxField,
-  PageSection,
 } from "@becomuna/brentwood";
+import { timeZoneLabel, useStored } from "./calendar-hooks";
+import {
+  addClosure,
+  addTerm,
+  addYear,
+  closureDates,
+  effectiveAppointments,
+  planAppointments,
+  replyToAppointment,
+  restoreSchoolCalendar,
+  schoolCalendarStorageKey,
+  storeAppointments,
+  withdrawClosure,
+  type SchoolCalendarState,
+} from "./calendar-pages-state";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { launchSchedule } from "../../src/reference/fixtures/site-launch-state";
-import { personas, workspacePersona, type Persona, type Workspace } from "./persona";
-import {
-  calendarOccurrences,
-  commonAvailability,
-  calendarBusyInterval,
-  overlappingCalendarEntries,
-  exportCalendarIcs,
-  respondToCalendarEvent,
-  restoreCalendarEvents,
-  validCalendarDate,
-  visiblePersonalEvents,
-  type CalendarResponse,
-  type PersonalCalendarEvent,
-} from "./calendar-state";
+import { workspacePersona, type Persona, type Workspace } from "./persona";
+import { calendarOccurrences, exportCalendarIcs, validCalendarDate, visiblePersonalEvents } from "./calendar-state";
 import { communityDateTile, communityZoneName } from "./community-schedule";
 import {
   assignmentPath,
   calendarPath,
   calendarRecordPath,
   classPath,
+  newAppointmentPath,
+  personalAppointmentPath,
   routes,
   serviceEngagementPath,
   staffClassPath,
@@ -64,21 +63,12 @@ import {
 } from "./routes";
 import { instructorFor, type PilotState } from "./state";
 import { personalReferenceOfferings, referenceOfferings } from "./reference-offerings";
-import { canViewEvent, canRegisterEvent, changeEvent, eventCounts } from "./event-state";
-import { communityEventPath } from "./routes";
+import { canManageEvents, canViewEvent, canRegisterEvent, changeEvent, eventCounts, eventTypes } from "./event-state";
 import { engagementLabels, serviceSlots } from "./professional-state";
 import { roomAssignments, roomName } from "./room-supervision";
 import { liveRoomPath } from "./routes";
 import { allConferenceSlots } from "./conference-state";
-import {
-  learningRecommendationReason,
-  publicLearningPath,
-  toggleSavedLearning,
-  sendLearningShare,
-  learningSharePeople,
-} from "./ecosystem-state";
-import { LearningActions } from "./learning-discovery";
-import { LearningOfferingCard, CommunityEventCard } from "./community-cards";
+import { learningRecommendationReason, publicLearningPath } from "./ecosystem-state";
 import { offeringAttribution, siteAttribution } from "./profile-brand";
 
 const demoToday = "2026-12-06";
@@ -121,6 +111,8 @@ type Entry = ScheduleEntry & {
   locationImageSrc?: string;
   blocksTime?: boolean;
   learningOfferingId?: string;
+  /** The school closure an observance comes from. */
+  closureId?: string;
 };
 const sourceColors: Record<Source, ScheduleColor> = {
   "Room assignments": "community",
@@ -225,20 +217,6 @@ export function HomeCalendar({ state, persona }: { state: PilotState; persona: W
       />
     </DashboardPanel>
   );
-}
-
-function newDraft(owner: Workspace, date: string): PersonalCalendarEvent {
-  return {
-    id: "",
-    owner,
-    date,
-    title: "",
-    description: "",
-    start: "09:00",
-    end: "10:00",
-    invitees: [],
-    cancelled: false,
-  };
 }
 
 export function projectCalendar(state: PilotState, workspace: Workspace, includeDiscovery = false): Entry[] {
@@ -399,11 +377,12 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
   }
   rows.push(
     ...state.communityEvents
-      .filter((event) => event.publishedOnce && canViewEvent(event, workspace))
+      .filter((event) => event.owner === workspace || (event.publishedOnce && canViewEvent(event, workspace)))
       .map((event): Entry => ({
         id: event.id,
         date: event.date,
-        title: event.title + (event.status === "cancelled" ? " (Cancelled)" : ""),
+        title:
+          event.title + (event.status === "cancelled" ? " (Cancelled)" : event.status === "draft" ? " (Draft)" : ""),
         description: event.description,
         blocksTime:
           event.owner === workspace ||
@@ -419,7 +398,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
         endMinute: minute(event.end),
         sourceLabel: "Site events",
         cancelled: event.status === "cancelled",
-        destination: communityEventPath(event.id),
+        destination: calendarRecordPath(event.id),
       })),
   );
   if ((persona === "dashboard" || persona === "family" || persona === "teaching") && state.groupPermission) {
@@ -465,7 +444,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
     { id: "holiday-2", date: "2027-01-01", title: "New Year's Day", timeLabel: "All day", sourceLabel: "Observances" },
   );
   rows.push(
-    ...visiblePersonalEvents(state.calendarEvents ?? [], workspace).flatMap((event) =>
+    ...visiblePersonalEvents(effectiveAppointments(state.calendarEvents), workspace).flatMap((event) =>
       calendarOccurrences(event).map((occurrence): Entry => ({
         id: occurrence.id,
         date: occurrence.date,
@@ -533,6 +512,59 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
     .sort((a, b) => a.date.localeCompare(b.date) || (a.startMinute ?? -1) - (b.startMinute ?? -1));
 }
 
+type StoredFeed = { active: boolean; createdLabel?: string };
+const idle: PageCommandState = { kind: "idle" };
+const blankEventDraft: OrganizationEventDraft = {
+  title: "",
+  purpose: "Workshop",
+  visibility: "community",
+  description: "",
+  start: "",
+  end: "",
+  repeat: "none",
+  interval: "1",
+  count: "2",
+};
+const blankClosure: SchoolClosureDraft = { name: "", kind: "holiday", startsOn: "", endsOn: "" };
+const blankYear: AcademicYearDraft = { name: "", startsOn: "", endsOn: "" };
+const blankTerm: AcademicTermDraft = { yearId: "", name: "", startsOn: "", endsOn: "" };
+const responseLabels = { accepted: "Accept", tentative: "Maybe", declined: "Decline" } as const;
+
+function changed<T extends object>(draft: T, blank: T) {
+  return (Object.keys(draft) as (keyof T)[]).some((name) => draft[name] !== blank[name]);
+}
+
+/** Closures, years and terms from the school calendar, as observances on everyone's calendar. */
+function schoolObservances(school: SchoolCalendarState): Entry[] {
+  return [
+    ...closureDates(school).map((closure): Entry => ({
+      id: "school-" + closure.id,
+      date: closure.date,
+      title: closure.title + " (no classes)",
+      timeLabel: "All day",
+      allDay: true,
+      sourceLabel: "Observances",
+      closureId: closure.id.split(":")[0],
+    })),
+    ...school.periods.flatMap((period): Entry[] =>
+      (
+        [
+          ["start", period.startsOn, " begins"],
+          ["end", period.endsOn, " ends"],
+        ] as const
+      ).map(([edge, date, suffix]) => ({
+        id: "period-" + period.id + "-" + edge,
+        date,
+        title: period.name + suffix,
+        description: period.kind === "year" ? "Academic year" : "Term",
+        timeLabel: "All day",
+        allDay: true,
+        sourceLabel: "Observances",
+      })),
+    ),
+  ];
+}
+
 export function ReferenceCalendar({
   persona: workspace,
   state,
@@ -556,16 +588,14 @@ export function ReferenceCalendar({
   const setDate = (value: string) => go(calendarPath(value, undefined, scope));
   const preferenceKey = "brentwood-reference:calendar:" + workspace;
   const adult = persona === "adult" || persona === "olderAdult";
-  const defaultView = (): CalendarPageProps["view"] =>
+  const defaultView = (): CalendarView =>
     adult || window.matchMedia("(max-width: 639px)").matches ? "agenda" : "month";
   const defaultSources = sources.filter((source) => source !== "Discover classes");
   const [discoveryMode, setDiscoveryMode] = useState<"schedule" | "recommended" | "all">("schedule");
   const [preferences] = useState(() => {
     try {
       const raw = JSON.parse(referenceStorage.local.getItem(preferenceKey) ?? "{}");
-      const view: CalendarPageProps["view"] = ["month", "week", "day", "agenda"].includes(raw.view)
-        ? raw.view
-        : defaultView();
+      const view: CalendarView = ["month", "week", "day", "agenda"].includes(raw.view) ? raw.view : defaultView();
       const active: Source[] = Array.isArray(raw.sources)
         ? sources.filter((source) => raw.sources.includes(source))
         : [...defaultSources];
@@ -574,9 +604,8 @@ export function ReferenceCalendar({
       return { view: defaultView(), active: [...defaultSources], query: "" };
     }
   });
-  const [view, setView] = useState<CalendarPageProps["view"]>(preferences.view);
+  const [view, setView] = useState<CalendarView>(preferences.view);
   const [query, setQuery] = useState(preferences.query);
-  const [searchExpanded, setSearchExpanded] = useState(Boolean(preferences.query));
   const [activeSources, setActiveSources] = useState<Source[]>(preferences.active);
   useEffect(() => {
     try {
@@ -585,13 +614,39 @@ export function ReferenceCalendar({
       // The calendar remains usable if storage is unavailable.
     }
   }, [preferenceKey, view, activeSources, query]);
-  const opened = eventId;
-  const setOpened = (id?: string) => go(calendarPath(date, id, scope));
-  const [draft, setDraft] = useState<PersonalCalendarEvent>();
-  const [error, setError] = useState("");
-  const [showAvailability, setShowAvailability] = useState(false);
-  const events = projectCalendar(state, workspace, adult && !scope);
-  const learningOfferings = personalReferenceOfferings(state);
+  const [school, saveSchool, schoolFailed] = useStored(schoolCalendarStorageKey, restoreSchoolCalendar);
+  const [entryCommand, setEntryCommand] = useState<PageCommandState>(idle);
+  const [creating, setCreating] = useState<string>();
+  const [eventDraft, setEventDraft] = useState(blankEventDraft);
+  const [eventErrors, setEventErrors] = useState<Partial<Record<keyof OrganizationEventDraft, string>>>({});
+  const [closure, setClosure] = useState(blankClosure);
+  const [year, setYear] = useState(blankYear);
+  const [term, setTerm] = useState(blankTerm);
+  const [schoolErrors, setSchoolErrors] = useState<Record<string, string>>({});
+  const [createCommand, setCreateCommand] = useState<PageCommandState>(idle);
+  const [storedFeed, saveFeed, feedFailed] = useStored<StoredFeed>(
+    "brentwood-reference:calendar-feed:" + workspace,
+    (raw) =>
+      raw && typeof raw === "object" && (raw as StoredFeed).active === true
+        ? {
+            active: true,
+            createdLabel:
+              typeof (raw as StoredFeed).createdLabel === "string" ? (raw as StoredFeed).createdLabel : undefined,
+          }
+        : { active: false },
+  );
+  const [feedAddress, setFeedAddress] = useState<string>();
+  const [feedCreate, setFeedCreate] = useState<PageCommandState>(idle);
+  const [feedRevoke, setFeedRevoke] = useState<PageCommandState>(idle);
+  const manager = persona === "siteHome";
+  const organizer = canManageEvents(workspace);
+  const events = [...projectCalendar(state, workspace, adult && !scope), ...(scope ? [] : schoolObservances(school))]
+    .map((entry): Entry => ({
+      ...entry,
+      color: entry.color ?? sourceColors[entry.sourceLabel],
+      activity: entry.activity ?? sourceActivities[entry.sourceLabel],
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.startMinute ?? -1) - (b.startMinute ?? -1));
   const scopedEvents = scope ? events.filter((entry) => entry.scopes?.includes(scope)) : events;
   const availableScopes = calendarScopes.filter(
     (item) => item === scope || events.some((entry) => entry.scopes?.includes(item)),
@@ -613,34 +668,8 @@ export function ReferenceCalendar({
     const cell = dateCell(shift(weekStart, i));
     return { ...cell, shortLabel: weekdays[i] + " " + cell.shortLabel };
   });
-  const selected = scopedEvents.find((event) => event.id === opened);
-  const primaryLink = selected ? calendarDestination(selected, scope) : undefined;
-  const previewOffering = selected?.learningOfferingId
-    ? learningOfferings.find((offering) => offering.id === selected.learningOfferingId)
-    : undefined;
-  const previewEvent =
-    selected?.sourceLabel === "Site events"
-      ? state.communityEvents.find((event) => event.id === selected.id && canViewEvent(event, workspace))
-      : undefined;
-  const relatedLinks = selected ? calendarRelatedLinks(selected) : [];
-  const visibleDraft = draft?.owner === workspace ? draft : undefined;
-  const related = visiblePersonalEvents(state.calendarEvents ?? [], workspace).find(
-    (event) => event.id === selected?.seriesId,
-  );
-  const personal = related?.owner === workspace ? related : undefined;
-  const conflicts = visibleDraft ? overlappingCalendarEntries(events, visibleDraft) : [];
-  const participants = visibleDraft
-    ? [workspace, ...visibleDraft.invitees].map((participant) => ({
-        id: participant,
-        name: workspaceName(state, participant, personaNames),
-        busy: projectCalendar(state, participant).flatMap((entry) => {
-          const interval = calendarBusyInterval(entry, visibleDraft.date, visibleDraft.id);
-          return interval ? [interval] : [];
-        }),
-      }))
-    : [];
-  const duration = visibleDraft ? minute(visibleDraft.end) - minute(visibleDraft.start) : 0;
-  const suggestions = commonAvailability(participants, duration).slice(0, 8);
+  const selected = eventId ? (scopedEvents.find((event) => event.id === eventId) ?? "unavailable") : undefined;
+  const appointments = effectiveAppointments(state.calendarEvents);
   function navigate(delta: number) {
     if (view === "month") {
       const next = day(date.slice(0, 7) + "-01");
@@ -650,81 +679,308 @@ export function ReferenceCalendar({
       setDate(shift(date, delta * (view === "day" ? 1 : 7)));
     }
   }
-  function edit(value: PersonalCalendarEvent) {
-    setOpened(undefined);
-    setError("");
-    setShowAvailability(false);
-    setDraft(value);
-  }
-  function save() {
-    if (!draft || draft.owner !== workspace) return;
-    if (draft.repeat && (!Number.isInteger(draft.count ?? 2) || (draft.count ?? 2) < 2 || (draft.count ?? 2) > 52)) {
-      setError("Choose between 2 and 52 occurrences.");
-      return;
-    }
-    if (
-      draft.allDay &&
-      draft.through &&
-      (draft.through < draft.date || Date.parse(draft.through) - Date.parse(draft.date) > 30 * 86400000)
-    ) {
-      setError("Choose a through date within 30 days of the start.");
-      return;
-    }
-    const event = restoreCalendarEvents(
-      [{ ...draft, id: draft.id || "personal-" + crypto.randomUUID() }],
-      state.learnerAccounts.map((row) => row.id),
-    )[0];
-    if (!event) {
-      setError("Enter a title, valid date and an end time after the start.");
-      return;
-    }
-    update({
-      ...state,
-      calendarEvents: [...(state.calendarEvents ?? []).filter((item) => item.id !== event.id), event],
-    });
-    setDraft(undefined);
-    go(calendarPath(event.date, calendarOccurrences(event)[0]?.id));
-  }
-  function respond(response: CalendarResponse) {
-    if (!related) return;
-    update({
-      ...state,
-      calendarEvents: (state.calendarEvents ?? []).map((event) =>
-        event.id === related.id ? respondToCalendarEvent(event, workspace, response) : event,
-      ),
-    });
-  }
-  function cancelOccurrence() {
-    if (!personal || !selected?.occurrenceStart) return;
-    const date = selected.occurrenceStart;
-    update({
-      ...state,
-      calendarEvents: (state.calendarEvents ?? []).map((event) =>
-        event.id === personal.id
-          ? { ...event, excludedDates: [...new Set([...(event.excludedDates ?? []), date])] }
-          : event,
-      ),
-    });
-    setOpened(undefined);
-  }
   function exportVisible() {
     const dates =
       view === "month"
         ? cells.flatMap((cell) => (cell ? [cell.date] : []))
         : view === "day"
           ? [date]
-          : week.map((day) => day.date);
+          : week.map((item) => item.date);
     downloadCalendar(rows.filter((entry) => dates.includes(entry.date) && entry.sourceLabel !== "Discover classes"));
   }
-  function cancelEvent() {
-    if (!personal) return;
-    update({
-      ...state,
-      calendarEvents: (state.calendarEvents ?? []).map((item) =>
-        item.id === personal.id ? { ...item, cancelled: true } : item,
-      ),
+  const saved = (detail: string): PageCommandState =>
+    schoolFailed ? { kind: "failed", detail: "This browser could not save the change." } : { kind: "accepted", detail };
+  function createOrganizationEvent() {
+    const repeat = eventDraft.repeat || "none";
+    const plan = planAppointments(
+      {
+        title: eventDraft.title,
+        start: eventDraft.start,
+        end: eventDraft.end,
+        repeat,
+        interval: eventDraft.interval,
+        count: eventDraft.count,
+      },
+      workspace,
+      [],
+      "event",
+    );
+    const errors: Partial<Record<keyof OrganizationEventDraft, string>> = { ...plan.errors };
+    const type = eventTypes.find((item) => item === eventDraft.purpose);
+    if (!type) errors.purpose = "Choose a kind of event.";
+    if (eventDraft.visibility !== "community" && eventDraft.visibility !== "public")
+      errors.visibility = "Choose who can see it.";
+    if (!eventDraft.repeat) errors.repeat = "Choose how the event repeats.";
+    setEventErrors(errors);
+    if (Object.keys(errors).length || !type || !plan.events.length)
+      return setCreateCommand({ kind: "failed", detail: "Check the highlighted fields and try again." });
+    let communityEvents = state.communityEvents;
+    const base = "event-" + crypto.randomUUID();
+    const ids: string[] = [];
+    for (const [index, occurrence] of plan.events.entries()) {
+      const id = plan.events.length > 1 ? base + "-" + (index + 1) : base;
+      const result = changeEvent(
+        communityEvents,
+        workspace,
+        {
+          kind: "create",
+          id,
+          draft: {
+            title: occurrence.title,
+            type,
+            description: eventDraft.description.slice(0, 2000),
+            date: occurrence.date,
+            start: occurrence.start,
+            end: occurrence.end,
+            location: "Location to be confirmed",
+            roomId: "",
+            capacity: 20,
+            audience: eventDraft.visibility === "public" ? "public" : "community",
+          },
+        },
+        {
+          ...(workspace === "siteHome" ? { publicSiteId: "community-learning-center" as const } : {}),
+          rooms: [],
+          bookings: [],
+        },
+      );
+      if (result.error) return setCreateCommand({ kind: "failed", detail: result.error });
+      communityEvents = result.rows;
+      ids.push(id);
+    }
+    update({ ...state, communityEvents });
+    setEventDraft(blankEventDraft);
+    if (ids.length === 1) {
+      setCreating(undefined);
+      go(calendarRecordPath(ids[0]!));
+      return;
+    }
+    setCreateCommand({
+      kind: "accepted",
+      detail: ids.length + " draft events created. Open each event to set its location and publish it.",
     });
-    setOpened(undefined);
+  }
+  function createSchoolRecord() {
+    if (creating === "closure") {
+      const sessions = projectCalendar(state, "teaching").filter(
+        (entry) =>
+          entry.sourceLabel === "Classes" &&
+          entry.date >= closure.startsOn &&
+          entry.date <= closure.endsOn &&
+          entry.date >= demoToday,
+      ).length;
+      const result = addClosure(school, closure, sessions);
+      setSchoolErrors(result.errors);
+      if (Object.keys(result.errors).length)
+        return setCreateCommand({ kind: "failed", detail: "Check the highlighted fields." });
+      saveSchool(result.state);
+      setClosure(blankClosure);
+      setCreateCommand(
+        saved(
+          closure.name.trim() +
+            " added." +
+            (sessions ? " " + sessions + " class sessions were cancelled and learners notified." : ""),
+        ),
+      );
+    } else if (creating === "academic-year") {
+      const result = addYear(school, year);
+      setSchoolErrors(result.errors);
+      if (Object.keys(result.errors).length)
+        return setCreateCommand({ kind: "failed", detail: "Check the highlighted fields." });
+      saveSchool(result.state);
+      setYear(blankYear);
+      setCreateCommand(saved(year.name.trim() + " added."));
+    } else if (creating === "academic-term") {
+      const result = addTerm(school, term);
+      setSchoolErrors(result.errors);
+      if (Object.keys(result.errors).length)
+        return setCreateCommand({ kind: "failed", detail: "Check the highlighted fields." });
+      saveSchool(result.state);
+      setTerm(blankTerm);
+      setCreateCommand(saved(term.name.trim() + " added."));
+    }
+  }
+  const years = school.periods.filter((row) => row.kind === "year").map((row) => ({ id: row.id, name: row.name }));
+  const form = <T,>(draft: T, onDraftChange: (value: T) => void, blank: T, onSubmit: () => void) => ({
+    draft,
+    onDraftChange,
+    errors: (creating === "organization-event" ? eventErrors : schoolErrors) as Partial<Record<keyof T, string>>,
+    dirty: changed(draft as object, blank as object) && createCommand.kind !== "accepted",
+    command: createCommand,
+    onSubmit,
+  });
+  const createForm: CalendarCreateForm | undefined =
+    creating === "organization-event"
+      ? {
+          kind: "organization-event",
+          timezone: timeZoneLabel("America/Los_Angeles"),
+          purposeOptions: eventTypes.map((type) => ({ value: type, label: type })),
+          visibilityOptions: [
+            { value: "community", label: "Community members" },
+            { value: "public", label: "Anyone on the public site" },
+          ],
+          form: form(eventDraft, setEventDraft, blankEventDraft, createOrganizationEvent),
+        }
+      : creating === "closure"
+        ? {
+            kind: "closure",
+            timezone: timeZoneLabel("America/Los_Angeles"),
+            form: form(closure, setClosure, blankClosure, createSchoolRecord),
+          }
+        : creating === "academic-year"
+          ? { kind: "academic-year", form: form(year, setYear, blankYear, createSchoolRecord) }
+          : creating === "academic-term"
+            ? { kind: "academic-term", years, form: form(term, setTerm, blankTerm, createSchoolRecord) }
+            : undefined;
+  function entryDetail(item: ScheduleEntry): CalendarEntryDetail {
+    const entry = scopedEvents.find((row) => row.id === item.id);
+    if (!entry) return {};
+    const facts = [
+      ...(entry.location
+        ? [
+            {
+              label: "Location",
+              value: (
+                <RecordAttribution name={entry.location} href={entry.locationHref} imageSrc={entry.locationImageSrc} />
+              ),
+            },
+          ]
+        : []),
+      ...(entry.organizer
+        ? [
+            {
+              label: entry.organizerLabel ?? "Organizer",
+              value: (
+                <RecordAttribution
+                  name={entry.organizer}
+                  href={entry.organizerHref}
+                  imageSrc={entry.organizerImageSrc}
+                />
+              ),
+            },
+          ]
+        : []),
+    ];
+    const base = {
+      primaryLink: calendarDestination(entry, scope),
+      relatedLinks: calendarRelatedLinks(entry),
+      facts,
+      command: entryCommand,
+    };
+    const community = state.communityEvents.find((row) => row.id === entry.id && canViewEvent(row, workspace));
+    if (community) {
+      const registration = community.registrations.find(
+        (row) => row.person === workspace && row.status !== "cancelled",
+      );
+      return {
+        ...base,
+        facts: [
+          ...facts,
+          ...(registration
+            ? [{ label: "Your registration", value: registration.status === "confirmed" ? "Confirmed" : "Waitlisted" }]
+            : []),
+        ],
+        actions:
+          community.status === "published" && canRegisterEvent(community, workspace)
+            ? [
+                {
+                  id: "registration",
+                  label: registration
+                    ? "Withdraw registration"
+                    : eventCounts(community).available
+                      ? "Register"
+                      : "Join waitlist",
+                  variant: registration ? ("outline" as const) : ("default" as const),
+                  onSelect: () => {
+                    const result = changeEvent(state.communityEvents, workspace, {
+                      kind: registration ? "withdraw" : "register",
+                      id: community.id,
+                    });
+                    if (result.error) return setEntryCommand({ kind: "failed", detail: result.error });
+                    update({ ...state, communityEvents: result.rows });
+                    setEntryCommand({
+                      kind: "accepted",
+                      detail: registration ? "Registration withdrawn." : "Registration recorded.",
+                    });
+                  },
+                },
+              ]
+            : [],
+      };
+    }
+    const appointment = entry.seriesId ? appointments.find((row) => row.id === entry.seriesId) : undefined;
+    if (appointment) {
+      const invited = !appointment.cancelled && appointment.invitees.includes(workspace) && entry.date >= demoToday;
+      return {
+        ...base,
+        facts: [
+          ...facts,
+          { label: "Organizer", value: workspaceName(state, appointment.owner, personaNames) },
+          {
+            label: "Invited",
+            value:
+              appointment.invitees
+                .map(
+                  (invitee) =>
+                    workspaceName(state, invitee, personaNames) +
+                    " (" +
+                    (appointment.responses?.[invitee] ?? "Awaiting response") +
+                    ")",
+                )
+                .join(", ") || "None",
+          },
+        ],
+        ...(invited
+          ? {
+              actionsLabel: "Your invitation",
+              actions: (["accepted", "tentative", "declined"] as const).map((response) => ({
+                id: response,
+                label: responseLabels[response],
+                pressed: appointment.responses?.[workspace] === response,
+                onSelect: () => {
+                  const next = replyToAppointment(appointment, workspace, response);
+                  if (!next)
+                    return setEntryCommand({ kind: "failed", detail: "This appointment no longer takes replies." });
+                  update({ ...state, calendarEvents: storeAppointments(state.calendarEvents, [next]) });
+                  setEntryCommand({ kind: "accepted", detail: "Reply sent: " + responseLabels[response] + "." });
+                },
+              })),
+            }
+          : {}),
+      };
+    }
+    if (entry.closureId && manager) {
+      const closureId = entry.closureId;
+      return {
+        ...base,
+        primaryLink: undefined,
+        actions: [
+          {
+            id: "withdraw",
+            label: "Withdraw these days",
+            confirm: {
+              title: "Withdraw these days?",
+              description:
+                "The days come off everyone's calendar. Class sessions already cancelled stay cancelled; reschedule them from each class.",
+              confirmLabel: "Withdraw",
+              destructive: true,
+            },
+            onSelect: () => {
+              const next = withdrawClosure(school, closureId);
+              if (!next) return setEntryCommand({ kind: "failed", detail: "These days were already withdrawn." });
+              saveSchool(next);
+              setEntryCommand(
+                saved(
+                  (school.closures.find((row) => row.id === closureId)?.name ?? "The days") +
+                    " withdrawn from every calendar.",
+                ),
+              );
+            },
+          },
+        ],
+      };
+    }
+    return entry.sourceLabel === "Observances" ? { ...base, primaryLink: undefined } : base;
   }
   const period =
     view === "month"
@@ -734,649 +990,130 @@ export function ReferenceCalendar({
         : label(weekStart) + " – " + label(shift(weekStart, 6));
   return (
     <CalendarPage
-      context={scope ? scopeLabels[scope] : ""}
-      state={{ kind: "ready", rows }}
+      frameId="main-content"
+      context={scope ? scopeLabels[scope] : undefined}
+      calendar={{ kind: "ready" }}
+      entries={rows}
       period={period}
       timezone={communityZoneName() + " time"}
       weekdays={weekdays}
       cells={cells}
       weekDays={week}
       selectedDate={date}
+      onDateChange={setDate}
       view={view}
       onViewChange={setView}
-      preview={(item) => {
-        const entry = scopedEvents.find((event) => event.id === item.id);
-        const community = state.communityEvents.find(
-          (event) => event.id === entry?.id && canViewEvent(event, workspace),
-        );
-        const registration = community?.registrations.find(
-          (row) => row.person === workspace && row.status !== "cancelled",
-        );
-        const invitation = visiblePersonalEvents(state.calendarEvents ?? [], workspace).find(
-          (event) => event.id === entry?.seriesId,
-        );
-        return (
-          entry && (
-            <Stack gap="compact">
-              <Typography variant="caption" tone="muted">
-                {entry.sourceLabel} · {label(entry.date)}
-              </Typography>
-              <Typography>{entry.timeLabel}</Typography>
-              {entry.location && (
-                <Typography>
-                  <RecordAttribution
-                    name={entry.location}
-                    href={entry.locationHref}
-                    imageSrc={entry.locationImageSrc}
-                  />
-                </Typography>
-              )}
-              {entry.organizer && (
-                <Typography variant="caption" tone="muted">
-                  <RecordAttribution
-                    name={entry.organizer}
-                    href={entry.organizerHref}
-                    imageSrc={entry.organizerImageSrc}
-                  />
-                </Typography>
-              )}
-              {entry.description && <Typography as="p">{entry.description}</Typography>}
-              <Link variant="entity" href={calendarDestination(entry, scope).href}>
-                {entry.title}
-              </Link>
-              <Link href={calendarDestination(entry, scope).href}>{calendarDestination(entry, scope).label}</Link>
-              {entry.learningOfferingId && (
-                <LearningActions
-                  id={entry.learningOfferingId}
-                  offering={learningOfferings.find((offering) => offering.id === entry.learningOfferingId)}
-                  saved={(state.savedLearning?.[workspace] ?? []).includes(entry.learningOfferingId)}
-                  onToggle={(id) =>
-                    update({
-                      ...state,
-                      savedLearning: toggleSavedLearning(state.savedLearning ?? {}, workspace, id, learningOfferings),
-                    })
-                  }
-                  internal={{
-                    sender: workspace,
-                    recipients: [
-                      ...learningSharePeople,
-                      ...state.learnerAccounts.map((row) => ({ id: row.id, label: row.name })),
-                    ],
-                    onSend: (id, recipient) => {
-                      const previous = state.learningShares ?? [];
-                      const next = sendLearningShare(
-                        previous,
-                        workspace,
-                        recipient,
-                        id,
-                        "learning-share-" + crypto.randomUUID(),
-                        new Date().toISOString(),
-                        learningOfferings,
-                      );
-                      if (next.length === previous.length) return false;
-                      update({ ...state, learningShares: next });
-                      return true;
-                    },
-                  }}
-                />
-              )}
-              {calendarRelatedLinks(entry).map((link) => (
-                <Link key={link.href} href={link.href}>
-                  {link.label}
-                </Link>
-              ))}
-              {community && community.status === "published" && canRegisterEvent(community, workspace) && (
-                <Stack gap="compact">
-                  {registration && (
-                    <Typography variant="caption" tone="muted">
-                      {registration.status === "confirmed" ? "Registration confirmed" : "Waitlisted"}
-                    </Typography>
-                  )}
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      const result = changeEvent(state.communityEvents, workspace, {
-                        kind: registration ? "withdraw" : "register",
-                        id: community.id,
-                      });
-                      if (!result.error) update({ ...state, communityEvents: result.rows });
-                    }}
-                  >
-                    {registration
-                      ? "Withdraw registration"
-                      : eventCounts(community).available
-                        ? "Register"
-                        : "Join waitlist"}
-                  </Button>
-                </Stack>
-              )}
-              {invitation && !invitation.cancelled && invitation.invitees.includes(workspace) && (
-                <Inline>
-                  {(["accepted", "tentative", "declined"] as const).map((response) => (
-                    <Button
-                      key={response}
-                      variant={invitation.responses?.[workspace] === response ? "outline-selected" : "outline"}
-                      size="sm"
-                      aria-pressed={invitation.responses?.[workspace] === response}
-                      onClick={() =>
-                        update({
-                          ...state,
-                          calendarEvents: (state.calendarEvents ?? []).map((event) =>
-                            event.id === invitation.id ? respondToCalendarEvent(event, workspace, response) : event,
-                          ),
-                        })
-                      }
-                    >
-                      {response === "accepted" ? "Accept" : response === "tentative" ? "Maybe" : "Decline"}
-                    </Button>
-                  ))}
-                </Inline>
-              )}
-              {invitation && !invitation.cancelled && invitation.owner === workspace && (
-                <Button variant="outline" onClick={() => edit(invitation)}>
-                  Edit event
-                </Button>
-              )}
-              <Link href={"#" + calendarPath(entry.date, entry.id, scope)}>View calendar details</Link>
-            </Stack>
-          )
-        );
-      }}
-      onDateChange={setDate}
-      onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
       onPrevious={() => navigate(-1)}
       onNext={() => navigate(1)}
       onToday={() => setDate(demoToday)}
       timeGrid
-      onSlotSelect={(day, start) =>
-        edit({ ...newDraft(workspace, day), start: clock(start), end: clock(Math.min(start + 60, 1439)) })
-      }
-      actions={
-        <Inline>
-          <Button onClick={() => edit(newDraft(workspace, date))}>
-            <ProductIcon name="add" />
-            Create event
-          </Button>
-          <DropdownMenu
-            label="Calendar options"
-            appearance="ghost"
-            iconOnly
-            items={[{ id: "export", label: "Export calendar" }]}
-            onSelect={(id) => {
-              if (id === "export") exportVisible();
-            }}
-          />
-        </Inline>
-      }
-      filters={
-        <Inline align="center">
-          <Field label="Calendar scope" visuallyHiddenLabel>
-            <Select
-              value={scope ?? ""}
-              onChange={(event) =>
-                go(
-                  calendarPath(
-                    date,
-                    undefined,
-                    calendarScopes.find((item) => item === event.target.value),
-                  ),
-                )
-              }
-            >
-              <option value="">My calendars</option>
-              {availableScopes.map((item) => (
-                <option key={item} value={item}>
-                  {scopeLabels[item]}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {adult && !scope && (
-            <Field label="Learning opportunities" visuallyHiddenLabel>
-              <Select
-                value={discoveryMode}
-                onChange={(event) => {
-                  const value = event.target.value;
+      onSlotSelect={(slotDate, start) => go(newAppointmentPath(slotDate + "T" + clock(start)))}
+      sources={defaultSources.map((source) => ({
+        id: source,
+        label: source,
+        color: sourceColors[source],
+        activity: sourceActivities[source],
+        checked: activeSources.includes(source),
+      }))}
+      onSourceChange={(id, checked) => {
+        const source = sources.find((item) => item === id);
+        if (source)
+          setActiveSources((current) => (checked ? [...current, source] : current.filter((item) => item !== source)));
+      }}
+      onShowAllSources={() => setActiveSources([...sources])}
+      query={query}
+      onQueryChange={setQuery}
+      filters={[
+        {
+          id: "scope",
+          label: "Calendar scope",
+          value: scope ?? "",
+          options: [
+            { value: "", label: "My calendars" },
+            ...availableScopes.map((item) => ({ value: item, label: scopeLabels[item] })),
+          ],
+          onChange: (value) =>
+            go(
+              calendarPath(
+                date,
+                undefined,
+                calendarScopes.find((item) => item === value),
+              ),
+            ),
+        },
+        ...(adult && !scope
+          ? [
+              {
+                id: "discovery",
+                label: "Learning opportunities",
+                value: discoveryMode,
+                options: [
+                  { value: "schedule", label: "My schedule" },
+                  { value: "recommended", label: "My schedule + recommended classes" },
+                  { value: "all", label: "My schedule + all classes" },
+                ],
+                onChange: (value: string) => {
                   if (value === "schedule" || value === "recommended" || value === "all") setDiscoveryMode(value);
-                }}
-              >
-                <option value="schedule">My schedule</option>
-                <option value="recommended">My schedule + recommended classes</option>
-                <option value="all">My schedule + all classes</option>
-              </Select>
-            </Field>
-          )}
-          <Tooltip content="Search events" describe={false}>
-            <Button
-              variant={searchExpanded ? "secondary" : "ghost"}
-              size="icon"
-              aria-label="Search events"
-              aria-expanded={searchExpanded}
-              onClick={() => {
-                if (searchExpanded) setQuery("");
-                setSearchExpanded(!searchExpanded);
-              }}
-            >
-              <ProductIcon name="search" />
-            </Button>
-          </Tooltip>
-          {searchExpanded && (
-            <Field label="Search events" visuallyHiddenLabel>
-              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search calendar" />
-            </Field>
-          )}
-        </Inline>
-      }
-      sidebar={
-        <Stack>
-          <MonthCalendar
-            density="compact"
-            showSelectedAgenda={false}
-            label={monthName(date)}
-            weekdays={weekdays}
-            cells={cells}
-            entries={rows}
-            selectedDate={date}
-            onDateChange={setDate}
-            onEntryOpen={(entry) => go(calendarPath(entry.date, entry.id, scope))}
-          />
-          <PageSection title="My calendars" gap="compact">
-            <Stack gap="compact">
-              <CalendarSourceFilter
-                sources={defaultSources.map((source) => ({
-                  id: source,
-                  label: source,
-                  color: sourceColors[source],
-                  activity: sourceActivities[source],
-                  checked: activeSources.includes(source),
-                }))}
-                onChange={(id, checked) => {
-                  const source = sources.find((item) => item === id);
-                  if (source)
-                    setActiveSources((current) =>
-                      checked ? [...current, source] : current.filter((item) => item !== source),
-                    );
-                }}
-              />
-              <Button variant="ghost" onClick={() => setActiveSources([...sources])}>
-                Show all
-              </Button>
-            </Stack>
-          </PageSection>
-          <PageSection title="Selected date" gap="compact">
-            <Stack gap="compact">
-              <Typography variant="caption">{label(date)}</Typography>
-              {rows
-                .filter((entry) => entry.date === date)
-                .map((entry) => (
-                  <Inline key={entry.id} justify="between">
-                    <Link variant="entity" href={calendarDestination(entry, scope).href}>
-                      {entry.title}
-                    </Link>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-label={"Preview " + entry.title}
-                      onClick={() => setOpened(entry.id)}
-                    >
-                      Preview
-                    </Button>
-                  </Inline>
-                ))}
-              {!rows.some((entry) => entry.date === date) && (
-                <Typography variant="caption" tone="muted">
-                  Nothing scheduled.
-                </Typography>
-              )}
-            </Stack>
-          </PageSection>
-        </Stack>
-      }
-      detail={
-        <>
-          <Drawer open={!!opened} title={selected?.title ?? "Event details"} onClose={() => setOpened(undefined)}>
-            {opened && !selected && (
-              <Typography as="p" tone="muted">
-                This event is unavailable in your current workspace.
-              </Typography>
-            )}
-            {selected && (
-              <CalendarEventDetails
-                activity={selected.activity}
-                primaryLink={previewOffering ? undefined : primaryLink}
-                relatedLinks={relatedLinks}
-                facts={[
-                  { label: "Date", value: label(selected.date) },
-                  { label: "Time", value: selected.timeLabel },
-                  { label: "Calendar", value: selected.sourceLabel },
-                  ...(!previewOffering && !previewEvent
-                    ? [{ label: "Details", value: selected.description || "No additional details" }]
-                    : []),
-                  ...(selected.location
-                    ? [
-                        {
-                          label: "Location",
-                          value: (
-                            <RecordAttribution
-                              name={selected.location}
-                              href={selected.locationHref}
-                              imageSrc={selected.locationImageSrc}
-                            />
-                          ),
-                        },
-                      ]
-                    : []),
-                  ...(selected.organizer
-                    ? [
-                        {
-                          label: selected.organizerLabel ?? "Organizer",
-                          value: (
-                            <RecordAttribution
-                              name={selected.organizer}
-                              href={selected.organizerHref}
-                              imageSrc={selected.organizerImageSrc}
-                            />
-                          ),
-                        },
-                      ]
-                    : []),
-                  ...(related
-                    ? [
-                        {
-                          label: "Organizer",
-                          value: workspaceName(state, related.owner, personaNames),
-                        },
-                        {
-                          label: "Invited",
-                          value:
-                            related.invitees
-                              .map(
-                                (invitee) =>
-                                  workspaceName(state, invitee, personaNames) +
-                                  " (" +
-                                  (related.responses?.[invitee] ?? "Awaiting response") +
-                                  ")",
-                              )
-                              .join(", ") || "None",
-                        },
-                        {
-                          label: "Repeat",
-                          value: related.repeat
-                            ? related.repeat + " · " + related.count + " occurrences"
-                            : "Does not repeat",
-                        },
-                      ]
-                    : []),
-                ]}
-              >
-                {previewOffering && primaryLink && (
-                  <LearningOfferingCard
-                    offering={previewOffering}
-                    href={primaryLink.href}
-                    headerActions={
-                      <LearningActions
-                        id={previewOffering.id}
-                        offering={previewOffering}
-                        iconOnly
-                        showDetails={false}
-                        saved={(state.savedLearning?.[workspace] ?? []).includes(previewOffering.id)}
-                        onToggle={(id) =>
-                          update({
-                            ...state,
-                            savedLearning: toggleSavedLearning(
-                              state.savedLearning ?? {},
-                              workspace,
-                              id,
-                              learningOfferings,
-                            ),
-                          })
-                        }
-                        internal={{
-                          sender: workspace,
-                          recipients: [
-                            ...learningSharePeople,
-                            ...state.learnerAccounts.map((row) => ({ id: row.id, label: row.name })),
-                          ],
-                          onSend: (id, recipient) => {
-                            const previous = state.learningShares ?? [];
-                            const next = sendLearningShare(
-                              previous,
-                              workspace,
-                              recipient,
-                              id,
-                              "learning-share-" + crypto.randomUUID(),
-                              new Date().toISOString(),
-                              learningOfferings,
-                            );
-                            if (next.length === previous.length) return false;
-                            update({ ...state, learningShares: next });
-                            return true;
-                          },
-                        }}
-                      />
-                    }
-                    actions={
-                      <Button asChild>
-                        <Link variant="standalone" href={primaryLink.href}>
-                          {Object.hasOwn(state.personalLearning[workspace] ?? {}, previewOffering.id)
-                            ? "Open class"
-                            : ["dashboard", "adult", "olderAdult", "teaching"].includes(persona)
-                              ? previewOffering.experienceProfile === "community-workshop"
-                                ? "Register"
-                                : "Enroll"
-                              : "View class details"}
-                        </Link>
-                      </Button>
-                    }
-                  />
-                )}
-                {previewEvent && primaryLink && <CommunityEventCard event={previewEvent} href={primaryLink.href} />}
-                {related && !related.cancelled && related.invitees.includes(workspace) && (
-                  <Panel title="Your invitation">
-                    <Inline>
-                      {(["accepted", "tentative", "declined"] as const).map((response) => (
-                        <Button
-                          key={response}
-                          variant={related.responses?.[workspace] === response ? "outline-selected" : "outline"}
-                          aria-pressed={related.responses?.[workspace] === response}
-                          onClick={() => respond(response)}
-                        >
-                          {response === "accepted" ? "Accept" : response === "tentative" ? "Maybe" : "Decline"}
-                        </Button>
-                      ))}
-                    </Inline>
-                  </Panel>
-                )}
-                {personal && !personal.cancelled && (
-                  <Inline>
-                    <Button onClick={() => edit(personal)}>
-                      {personal.repeat ? "Edit series" : "Edit or reschedule"}
-                    </Button>
-                    {personal.repeat && (
-                      <Button variant="outline" onClick={cancelOccurrence}>
-                        Cancel occurrence
-                      </Button>
-                    )}
-                    <Button variant="outline" onClick={cancelEvent}>
-                      {personal.repeat ? "Cancel series" : "Cancel event"}
-                    </Button>
-                  </Inline>
-                )}
-              </CalendarEventDetails>
-            )}
-          </Drawer>
-          <Drawer
-            open={!!visibleDraft}
-            title={visibleDraft?.id ? "Edit event" : "Create event"}
-            onClose={() => setDraft(undefined)}
-          >
-            {visibleDraft && draft && (
-              <Stack>
-                <Field label="Title" required>
-                  <Input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
-                </Field>
-                <Field label="Description">
-                  <Textarea
-                    value={draft.description}
-                    onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-                  />
-                </Field>
-                <Field label="Date" required>
-                  <Input
-                    type="date"
-                    value={draft.date}
-                    onChange={(event) => setDraft({ ...draft, date: event.target.value })}
-                  />
-                </Field>
-                <CheckboxField
-                  label="All-day event"
-                  checked={draft.allDay === true}
-                  onChange={(event) => setDraft({ ...draft, allDay: event.target.checked, through: undefined })}
-                />
-                {draft.allDay ? (
-                  <Field label="Through date" description="Inclusive; leave blank for one day.">
-                    <Input
-                      type="date"
-                      min={draft.date}
-                      value={draft.through ?? ""}
-                      onChange={(event) => setDraft({ ...draft, through: event.target.value })}
-                    />
-                  </Field>
-                ) : (
-                  <>
-                    <Field label="Starts" required>
-                      <Input
-                        type="time"
-                        value={draft.start}
-                        onChange={(event) => setDraft({ ...draft, start: event.target.value })}
-                      />
-                    </Field>
-                    <Field label="Ends" required>
-                      <Input
-                        type="time"
-                        value={draft.end}
-                        onChange={(event) => setDraft({ ...draft, end: event.target.value })}
-                      />
-                    </Field>
-                  </>
-                )}
-                <Field label="Repeat">
-                  <Select
-                    value={draft.repeat ?? "none"}
-                    onChange={(event) =>
-                      setDraft({
-                        ...draft,
-                        repeat:
-                          event.target.value === "daily" || event.target.value === "weekly"
-                            ? event.target.value
-                            : undefined,
-                      })
-                    }
-                  >
-                    <option value="none">Does not repeat</option>
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                  </Select>
-                </Field>
-                {draft.repeat && (
-                  <Field label="Occurrences" description="2–52 occurrences.">
-                    <Input
-                      type="number"
-                      min={2}
-                      max={52}
-                      value={draft.count ?? 2}
-                      onChange={(event) => setDraft({ ...draft, count: Number(event.target.value) })}
-                    />
-                  </Field>
-                )}
-                <ScheduleConflictList
-                  items={conflicts.map((entry) => ({
-                    id: entry.id,
-                    title: entry.title,
-                    detail: entry.timeLabel + " · Overlaps the requested time",
-                    severity: "warning",
-                  }))}
-                />
-                <Panel
-                  title="Invite participants"
-                  description="Invitations appear in participants’ calendars. No external invitations are sent."
-                >
-                  <Stack gap="compact">
-                    {[...personas, ...state.learnerAccounts.map((row) => row.id as Workspace)]
-                      .filter((item) => item !== workspace)
-                      .map((item) => (
-                        <Button
-                          key={item}
-                          variant={draft.invitees.includes(item) ? "outline-selected" : "outline"}
-                          aria-pressed={draft.invitees.includes(item)}
-                          onClick={() =>
-                            setDraft({
-                              ...draft,
-                              invitees: draft.invitees.includes(item)
-                                ? draft.invitees.filter((invitee) => invitee !== item)
-                                : [...draft.invitees, item],
-                            })
-                          }
-                        >
-                          {workspaceName(state, item, personaNames)}
-                        </Button>
-                      ))}
-                  </Stack>
-                </Panel>
-                {!draft.allDay && (
-                  <Panel
-                    title="Scheduling assistant"
-                    description={
-                      "Check fictional participants' recorded availability from 8 AM–6 PM " +
-                      communityZoneName() +
-                      ". No room reservation is made."
-                    }
-                  >
-                    <Stack>
-                      <Button
-                        variant="outline"
-                        aria-expanded={showAvailability}
-                        onClick={() => setShowAvailability((value) => !value)}
-                      >
-                        {showAvailability ? "Hide availability" : "Find a time"}
-                      </Button>
-                      {showAvailability && (
-                        <SchedulingAssistant
-                          participants={participants}
-                          slots={Array.from({ length: 20 }, (_, index) => ({
-                            minute: 480 + index * 30,
-                            label: clock(480 + index * 30),
-                          }))}
-                          suggestions={suggestions.map((start) => ({
-                            minute: start,
-                            label: clock(start) + "–" + clock(start + duration),
-                          }))}
-                          selected={minute(draft.start)}
-                          timezone={communityZoneName() + " time"}
-                          onSelect={(start) =>
-                            setDraft({ ...draft, start: clock(start), end: clock(start + duration) })
-                          }
-                        />
-                      )}
-                    </Stack>
-                  </Panel>
-                )}
-                {error && (
-                  <Typography as="p" tone="muted">
-                    {error}
-                  </Typography>
-                )}
-                <Inline>
-                  <Button onClick={save}>Save event</Button>
-                  <Button variant="outline" onClick={() => setDraft(undefined)}>
-                    Discard
-                  </Button>
-                </Inline>
-              </Stack>
-            )}
-          </Drawer>
-        </>
-      }
+                },
+              },
+            ]
+          : []),
+      ]}
+      createOptions={[
+        { id: "appointment", label: "Appointment", href: "#" + newAppointmentPath() },
+        ...(organizer ? [{ id: "organization-event", label: "Organization event" }] : []),
+        ...(manager
+          ? [
+              { id: "closure", label: "Days with no classes" },
+              { id: "academic-year", label: "Academic year" },
+              ...(years.length ? [{ id: "academic-term", label: "Term" }] : []),
+            ]
+          : []),
+      ]}
+      onCreate={(id) => {
+        setCreateCommand(idle);
+        setEventErrors({});
+        setSchoolErrors({});
+        setCreating(id);
+      }}
+      createForm={createForm}
+      onCreateClose={() => setCreating(undefined)}
+      onEntryOpen={(entry) => {
+        setEntryCommand(idle);
+        go(calendarPath(entry.date, entry.id, scope));
+      }}
+      opened={selected}
+      onEntryClose={() => go(calendarPath(date, undefined, scope))}
+      entryDetail={entryDetail}
+      onExport={exportVisible}
+      subscription={{
+        loading: false,
+        ...(feedFailed ? { error: "The subscription setting could not be saved in this browser." } : {}),
+        active: storedFeed.active,
+        createdLabel: storedFeed.createdLabel,
+        address: feedAddress,
+        create: feedCreate,
+        revoke: feedRevoke,
+        onCreate: () => {
+          const createdLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(
+            new Date(),
+          );
+          setFeedAddress("https://calendar.example.org/feeds/" + crypto.randomUUID().replace(/-/g, "") + ".ics");
+          saveFeed({ active: true, createdLabel });
+          setFeedRevoke(idle);
+          setFeedCreate({ kind: "accepted", detail: "Subscription address created." });
+        },
+        onCopy: (value) => {
+          void navigator.clipboard?.writeText(value).catch(() => undefined);
+          setFeedCreate({ kind: "accepted", detail: "Subscription address copied." });
+        },
+        onTurnOff: () => {
+          setFeedAddress(undefined);
+          saveFeed({ active: false });
+          setFeedCreate(idle);
+          setFeedRevoke({ kind: "accepted", detail: "Subscription address turned off." });
+        },
+      }}
     />
   );
 }
@@ -1397,7 +1134,9 @@ function calendarDestination(entry: Entry, scope?: CalendarScope) {
   if (entry.sourceLabel === "Room assignments" && entry.destination)
     return { label: "Open room assignment", href: "#" + entry.destination };
   if (entry.sourceLabel === "Site events" && entry.destination)
-    return { label: "Open event details", href: "#" + communityEventPath(entry.id, scope) };
+    return { label: "Open event details", href: "#" + calendarRecordPath(entry.id, scope) };
+  if (entry.sourceLabel === "Personal" && entry.seriesId)
+    return { label: "Open appointment", href: "#" + personalAppointmentPath(entry.seriesId) };
   if (entry.assignmentId) return { label: "Open assignment", href: "#" + assignmentPath(entry.assignmentId, scope) };
   if (entry.sourceLabel === "Professional services" && entry.destination) {
     return { label: "Open appointment", href: "#" + entry.destination };

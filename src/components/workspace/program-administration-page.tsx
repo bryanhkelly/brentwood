@@ -8,7 +8,7 @@ import { DirectoryTable } from "./directory-table";
 import { PageSection } from "./page-section";
 import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
-import { PageFrame, PageHeader } from "./page-frame";
+import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { EntityIdentity } from "./record-list";
@@ -26,7 +26,7 @@ export type ProgramOfferingRow = {
   editAllowed: boolean;
 };
 
-export type ProgramAdministrationPageProps = {
+export type ProgramAdministrationPageProps = PageFrameOptions & {
   programs: readonly { id: string; name: string }[];
   selectedProgramId: string;
   program?: { name: string; description: string; facts: readonly RecordFact[] };
@@ -69,10 +69,11 @@ export function ProgramAdministrationPage({
   loading,
   error,
   onRetry,
+  frameId = "portfolio",
 }: ProgramAdministrationPageProps) {
   const titleId = useId();
   return (
-    <PageFrame id="portfolio" width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Program administration"

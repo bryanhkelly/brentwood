@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Field } from "../ui/field";
@@ -13,6 +13,13 @@ import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
 import { QRCodePanel, type QRCodeState } from "./link-sharing";
 import { useBrentwood } from "../ui/full-context";
+import { Link } from "../ui/link";
+import { ActionDialog } from "./action-dialog";
+import { EmptyState } from "./empty-state";
+import { PageCommandNotice, type PageCommandState } from "./page-command";
+import { QueryState, type QueryViewState } from "./query-state";
+import { RecordFacts, type RecordFact } from "./record-layout";
+import { queryProps, type WindowState } from "./window-state";
 
 export type ClassroomConnectionState =
   | { kind: "checking" | "not-connected" }
@@ -137,6 +144,25 @@ export function PairingCodePanel({
   );
 }
 export type PairingCommandState = { kind: "idle" | "pending" } | { kind: "failed" | "accepted"; detail: string };
+
+/** How the learner's device joins: a personal device at an allowed location, or this site-registered device. */
+type ClassroomDeviceChoice = {
+  mode: "personal" | "registered";
+  onModeChange: (mode: "personal" | "registered") => void;
+  /** Learning locations whose room policy allows personal devices. */
+  locations: readonly { id: string; name: string }[];
+  location: string;
+  onLocationChange: (id: string) => void;
+  /** Personal device categories the selected location allows. */
+  categories: readonly string[];
+  category: string;
+  onCategoryChange: (category: string) => void;
+  /** Label of this browser's site registration; absent when the browser is not a registered classroom device. */
+  registeredDevice?: string;
+  /** The room policy authorizes no personal devices. */
+  personalUnavailable?: boolean;
+};
+
 /** Pair/leave intents remain separate from the authoritative connection readback. */
 export function DevicePairingPanel({
   code,
@@ -149,6 +175,12 @@ export function DevicePairingPanel({
   canPair = false,
   canLeave = false,
   disabled = false,
+  device,
+  ready,
+  codeLabel,
+  codeHint,
+  pairLabel,
+  leaveLabel,
 }: {
   code: string;
   onCodeChange: (code: string) => void;
@@ -160,11 +192,22 @@ export function DevicePairingPanel({
   canPair?: boolean;
   canLeave?: boolean;
   disabled?: boolean;
+  /** Device selection inside the join form. */
+  device?: ClassroomDeviceChoice;
+  /** The caller's join readiness (code, run and device policy); defaults to a non-empty code. */
+  ready?: boolean;
+  /** Code field label; defaults to the facilitator code label. */
+  codeLabel?: string;
+  /** Guidance for an entered code the caller cannot use. */
+  codeHint?: string;
+  pairLabel?: string;
+  leaveLabel?: string;
 }) {
   const { strings } = useBrentwood();
   const locked =
     disabled || command.kind === "pending" || connection.kind === "checking" || connection.kind === "unavailable";
   const join = canPair && connection.kind === "not-connected" && !!onPair;
+  const canSubmit = ready ?? !!code.trim();
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
@@ -180,11 +223,11 @@ export function DevicePairingPanel({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (!locked && code.trim()) onPair?.();
+              if (!locked && canSubmit) onPair?.();
             }}
           >
             <Stack>
-              <Field label={strings.classroom.facilitatorCode}>
+              <Field label={codeLabel ?? strings.classroom.facilitatorCode}>
                 <Input
                   presentation="code"
                   value={code}
@@ -194,15 +237,17 @@ export function DevicePairingPanel({
                   onChange={(event) => onCodeChange(event.target.value)}
                 />
               </Field>
-              <Button type="submit" disabled={locked || !code.trim()} className="self-start">
-                {strings.classroom.pair}
+              {codeHint && <Notice tone="attention">{codeHint}</Notice>}
+              {device && <DeviceChoiceFields device={device} disabled={locked} />}
+              <Button type="submit" disabled={locked || !canSubmit} className="self-start">
+                {pairLabel ?? strings.classroom.pair}
               </Button>
             </Stack>
           </form>
         )}
         {connection.kind === "connected" && canLeave && onLeave && (
           <Button variant="outline" disabled={locked} onClick={onLeave} className="self-start">
-            {strings.classroom.leave}
+            {leaveLabel ?? strings.classroom.leave}
           </Button>
         )}
         {command.kind === "pending" && (
@@ -215,6 +260,67 @@ export function DevicePairingPanel({
     </Surface>
   );
 }
+function DeviceChoiceFields({ device, disabled }: { device: ClassroomDeviceChoice; disabled: boolean }) {
+  return (
+    <>
+      <Field label="Device type">
+        <Select
+          value={device.mode}
+          disabled={disabled}
+          onChange={(event) => device.onModeChange(event.target.value === "registered" ? "registered" : "personal")}
+        >
+          <option value="personal">My own device</option>
+          <option value="registered">Site-registered device</option>
+        </Select>
+      </Field>
+      {device.mode === "personal" ? (
+        <>
+          <Field label="Learning location">
+            <Select
+              value={device.location}
+              disabled={disabled}
+              onChange={(event) => device.onLocationChange(event.target.value)}
+            >
+              <option value="">Choose a location</option>
+              {device.locations.map((location) => (
+                <option key={location.id} value={location.id}>
+                  {location.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Personal device">
+            <Select
+              value={device.category}
+              disabled={disabled || !device.location}
+              onChange={(event) => device.onCategoryChange(event.target.value)}
+            >
+              <option value="">Choose a device</option>
+              {device.categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {device.personalUnavailable && (
+            <Notice tone="attention">
+              Personal devices are not authorized by the current room policy. Ask your facilitator for a registered
+              device.
+            </Notice>
+          )}
+        </>
+      ) : device.registeredDevice ? (
+        <Notice tone="info">This is the site-registered device {device.registeredDevice}.</Notice>
+      ) : (
+        <Notice tone="attention">
+          This browser is not registered as a classroom device. A site device manager registers it in Site settings.
+        </Notice>
+      )}
+    </>
+  );
+}
+
 export type PlaybackCommandKind = "load" | "play" | "pause" | "seek" | "stop";
 export type PlaybackMediaOption = {
   id: string;
@@ -531,17 +637,449 @@ export function ClassroomPromptResponse({
   );
 }
 
+/** Opening and finishing the live run. Each command needs a receipt; a retry repeats the same request. */
+type FacilitatorRunControls = {
+  hasRun: boolean;
+  running: boolean;
+  pending?: "open" | "finish";
+  /** Another console command is pending, so run commands wait. */
+  busy?: boolean;
+  retryOpen?: boolean;
+  retryFinish?: boolean;
+  /** Why the run cannot open yet, such as an unsynchronized activity plan. */
+  openBlockedReason?: string;
+  onOpen: () => void;
+  onFinish: () => void;
+};
+
+/** Server-recorded connections and released activities; never inferred presence or attendance. */
+type FacilitatorLiveClassroom =
+  | { kind: "idle" }
+  | { kind: "unavailable" }
+  | {
+      kind: "ready";
+      openConnections: string;
+      recentContacts: string;
+      activities: readonly {
+        id: string;
+        title: string;
+        /** Response count and open state, already formatted. */
+        summary: string;
+        open: boolean;
+        /** Public-safe aggregate results, such as a compact ReportChart. */
+        results?: ReactNode;
+        closePending?: boolean;
+      }[];
+      /** Closing is possible only while the run is live and no other command is pending. */
+      canClose: boolean;
+      onClose: (id: string) => void;
+    };
+
+type FacilitatorParticipant = {
+  id: string;
+  name: string;
+  /** Participant reference, already formatted. */
+  reference: string;
+  /** Device contact, such as "Recent device contact"; absent before the run opens. */
+  contact?: string;
+  connections: readonly { id: string; label: string; pending?: boolean }[];
+  supportHref?: string;
+  /** Current attendance revision state, or why it is unknown. */
+  attendanceStatus: string;
+  /** Chosen attendance decision. */
+  attendance: string;
+  /** Independent verification explanation, when verification is required. */
+  explanation: string;
+  attendancePending?: boolean;
+  participationPending?: boolean;
+  canRecordAttendance: boolean;
+  canRecordParticipation: boolean;
+  canDisconnect: boolean;
+  /** Another console command is pending, so this row's controls wait. */
+  locked?: boolean;
+};
+
+/** Session roster with separate presence, participation and attendance commands. */
+type FacilitatorParticipants = {
+  state: WindowState<FacilitatorParticipant>;
+  onRetry?: () => void;
+  attendanceOptions: readonly { value: string; label: string }[];
+  verification?: { open: boolean };
+  onAttendanceChange: (id: string, value: string) => void;
+  onExplanationChange: (id: string, value: string) => void;
+  onRecordAttendance: (id: string) => void;
+  onRecordParticipation: (id: string) => void;
+  onDisconnect: (connectionId: string) => void;
+};
+
+/** Sharing Classroom Connect entry with learners. Copying is caller-owned. */
+type FacilitatorJoinSharing = {
+  onCopyCode?: () => void;
+  onCopyLink?: () => void;
+  onCopyEntry?: () => void;
+};
+
+/** The facilitator's view of the public presentation. Content must be public-safe. */
+type FacilitatorDisplay = {
+  title: string;
+  state: PresentationDisplayState;
+  content?: ReactNode;
+  join?: { code: string; qr: QRCodeState; expiresLabel: string };
+  /** Receives the display element; the caller requests full screen and reports failure. */
+  onFullscreen?: (element: HTMLElement | null) => void;
+  fullscreenDisabled?: boolean;
+  onCopyLink?: () => void;
+  /** Public presentation window destination, opened in a new tab. */
+  windowHref?: string;
+};
+
 export type FacilitatorSessionPageProps = PageFrameOptions & {
   title?: string;
   subtitle: string;
-  pairing: ComponentProps<typeof PairingCodePanel>;
-  connection: ComponentProps<typeof DevicePairingPanel>;
-  playback: ComponentProps<typeof SharedPlaybackControls>;
-  prompt: ComponentProps<typeof ClassroomPromptComposer>;
+  /** Pairing code generation. */
+  pairing?: ComponentProps<typeof PairingCodePanel>;
+  /** The facilitator's own device connection. */
+  connection?: ComponentProps<typeof DevicePairingPanel>;
+  /** Shared playback controls. */
+  playback?: ComponentProps<typeof SharedPlaybackControls>;
+  /** Activity release. */
+  prompt?: ComponentProps<typeof ClassroomPromptComposer>;
   actions?: ReactNode;
   feedback?: ReactNode;
   participation?: ReactNode;
+  /** The authorized session read; the console renders only once it is ready. */
+  state?: QueryViewState;
+  onRetry?: () => void;
+  /** Session facts, such as state, times, class, site and run. */
+  facts?: readonly RecordFact[];
+  /** Caller-owned meeting launch for this session. */
+  meeting?: ReactNode;
+  /** Caller-owned room supervision. */
+  supervision?: ReactNode;
+  /** Caller-owned session activity plan. */
+  plan?: ReactNode;
+  /** Caller-owned rehearsal. */
+  rehearsal?: ReactNode;
+  run?: FacilitatorRunControls;
+  /** Ask before opening or finishing the run; the run callbacks run only after confirmation. */
+  confirmRun?: boolean;
+  /** Caller-owned shared media controls, used in place of `playback`. */
+  media?: ReactNode;
+  liveClassroom?: FacilitatorLiveClassroom;
+  /** Caller-owned assisted response for the released prompt. */
+  assistedResponse?: ReactNode;
+  /** Independent attendance verification window facts. */
+  verification?: readonly RecordFact[];
+  /** Persisted attendance revisions, newest first. */
+  attendanceReceipts?: readonly {
+    id: string;
+    name: string;
+    state: string;
+    revision: string;
+    observed: string;
+    current: boolean;
+  }[];
+  /** Accepted or failed attendance recording. */
+  attendanceCommand?: PageCommandState;
+  /** Current attendance could not be read, so corrections wait. */
+  attendanceUnavailable?: boolean;
+  participants?: FacilitatorParticipants;
+  share?: FacilitatorJoinSharing;
+  /** Caller-owned session conversation. */
+  conversation?: ReactNode;
+  display?: FacilitatorDisplay;
+  /** Accepted or failed console command feedback. */
+  command?: PageCommandState;
 };
+
+function RunControlsPanel({
+  run,
+  onOpen,
+  onFinish,
+}: {
+  run: FacilitatorRunControls;
+  onOpen: () => void;
+  onFinish: () => void;
+}) {
+  const waiting = !!run.pending || !!run.busy;
+  return (
+    <Panel
+      title="Run control"
+      description="Every action requires an API receipt and can be safely refreshed."
+      actions={
+        <Inline>
+          <Button
+            loading={run.pending === "open"}
+            disabled={run.hasRun || waiting || !!run.openBlockedReason}
+            onClick={onOpen}
+          >
+            {run.retryOpen ? "Retry open run" : "Open run"}
+          </Button>
+          <Button
+            variant="outline"
+            loading={run.pending === "finish"}
+            disabled={!run.running || waiting}
+            onClick={onFinish}
+          >
+            {run.retryFinish ? "Retry finish run" : "Finish run"}
+          </Button>
+        </Inline>
+      }
+    >
+      <Stack>
+        <Typography as="p">Actual room or device placement is not inferred from a reservation.</Typography>
+        {run.openBlockedReason && <Notice tone="attention">{run.openBlockedReason}</Notice>}
+      </Stack>
+    </Panel>
+  );
+}
+
+function LiveClassroomPanel({ live }: { live: FacilitatorLiveClassroom }) {
+  return (
+    <Panel
+      title="Live classroom"
+      description="Server-recorded connections and responses, not inferred presence or attendance."
+    >
+      {live.kind === "unavailable" ? (
+        <Notice tone="attention">Classroom state unavailable. Retrying.</Notice>
+      ) : live.kind === "idle" ? (
+        <Typography as="p">Open the instructional run to monitor classroom activity.</Typography>
+      ) : (
+        <Stack>
+          <RecordFacts
+            items={[
+              { label: "Recorded open connections", value: live.openConnections },
+              { label: "Recent device contacts", value: live.recentContacts },
+            ]}
+          />
+          <ul className="space-y-[var(--space-relaxed)]">
+            {live.activities.map((activity) => (
+              <li key={activity.id}>
+                <Stack gap="compact">
+                  <Typography as="p" weight="strong">
+                    {activity.title}
+                  </Typography>
+                  <Typography as="p" tone="muted">
+                    {activity.summary}
+                  </Typography>
+                  {activity.results}
+                  {activity.open && (
+                    <Button
+                      variant="outline"
+                      className="self-start"
+                      disabled={!live.canClose}
+                      loading={activity.closePending}
+                      onClick={() => live.onClose(activity.id)}
+                    >
+                      Close activity<span className="sr-only"> {activity.title}</span>
+                    </Button>
+                  )}
+                </Stack>
+              </li>
+            ))}
+          </ul>
+        </Stack>
+      )}
+    </Panel>
+  );
+}
+
+function ParticipantsPanel({ participants }: { participants: FacilitatorParticipants }) {
+  const { state, onRetry, attendanceOptions, verification } = participants;
+  const rows = state.kind === "ready" ? state.rows : [];
+  return (
+    <Panel
+      title="Participants"
+      description="Physical presence, session participation and official attendance are separate actions with separate receipts."
+    >
+      <QueryState
+        {...queryProps(state, "Loading session participants…", state.kind === "ready" && !rows.length, onRetry)}
+        empty={<EmptyState title="No session participants" />}
+      >
+        <Stack>
+          <ul className="space-y-[var(--space-relaxed)]">
+            {rows.map((row) => (
+              <li key={row.id} className="border-t border-border pt-[var(--space-standard)]">
+                <Stack gap="compact">
+                  <Typography as="p" weight="strong">
+                    {row.name}
+                  </Typography>
+                  <Typography as="p" variant="caption" tone="muted">
+                    {row.reference}
+                    {row.contact ? " · " + row.contact : ""}
+                  </Typography>
+                  <Inline>
+                    {row.connections.map((connection) => (
+                      <Button
+                        key={connection.id}
+                        size="sm"
+                        variant="outline"
+                        disabled={!row.canDisconnect || row.locked}
+                        loading={connection.pending}
+                        onClick={() => participants.onDisconnect(connection.id)}
+                      >
+                        {"Disconnect " + connection.label}
+                      </Button>
+                    ))}
+                    {row.supportHref && (
+                      <Link href={row.supportHref} variant="inline">
+                        Support and safety<span className="sr-only"> for {row.name}</span>
+                      </Link>
+                    )}
+                  </Inline>
+                  <Inline align="end">
+                    <StatusBadge tone="neutral">{row.attendanceStatus}</StatusBadge>
+                    <Select
+                      aria-label={"Attendance for " + row.name}
+                      disabled={row.locked || row.attendancePending}
+                      value={row.attendance}
+                      onChange={(event) => participants.onAttendanceChange(row.id, event.target.value)}
+                    >
+                      <option value="">Choose a decision</option>
+                      {attendanceOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </Select>
+                    {verification && (
+                      <Textarea
+                        aria-label={"Verification explanation for " + row.name}
+                        placeholder="How you independently verified attendance"
+                        maxLength={2000}
+                        disabled={row.locked || row.attendancePending || !verification.open}
+                        value={row.explanation}
+                        onChange={(event) => participants.onExplanationChange(row.id, event.target.value)}
+                      />
+                    )}
+                    <Button
+                      size="sm"
+                      loading={row.attendancePending}
+                      disabled={!row.canRecordAttendance}
+                      onClick={() => participants.onRecordAttendance(row.id)}
+                    >
+                      Record attendance
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      loading={row.participationPending}
+                      disabled={!row.canRecordParticipation}
+                      onClick={() => participants.onRecordParticipation(row.id)}
+                    >
+                      Record observed participation
+                    </Button>
+                  </Inline>
+                </Stack>
+              </li>
+            ))}
+          </ul>
+        </Stack>
+      </QueryState>
+    </Panel>
+  );
+}
+
+function SharingPanel({ share }: { share: FacilitatorJoinSharing }) {
+  const any = share.onCopyCode || share.onCopyLink || share.onCopyEntry;
+  return (
+    <Panel
+      title="Share Classroom Connect"
+      description="The join code exists only in this page state. Learners open this classroom before entering the pairing code."
+      actions={
+        any && (
+          <Inline gap="compact">
+            {share.onCopyCode && (
+              <Button variant="outline" onClick={share.onCopyCode}>
+                Copy join code
+              </Button>
+            )}
+            {share.onCopyLink && (
+              <Button variant="outline" onClick={share.onCopyLink}>
+                Copy join link
+              </Button>
+            )}
+            {share.onCopyEntry && (
+              <Button variant="outline" onClick={share.onCopyEntry}>
+                Copy classroom entry link
+              </Button>
+            )}
+          </Inline>
+        )
+      }
+    >
+      <Stack gap="compact">
+        <Typography as="p">
+          Learners scan the QR code or open the full join link. They can also open the classroom entry page and enter
+          the pairing code. Sign-in and eligible device selection are still required.
+        </Typography>
+        <Notice tone="attention">
+          Device policies determine whether personal or registered devices can join. An open connection is not
+          attendance or a learning outcome.
+        </Notice>
+      </Stack>
+    </Panel>
+  );
+}
+
+function DisplayPanel({ display }: { display: FacilitatorDisplay }) {
+  const { strings } = useBrentwood();
+  const element = useRef<HTMLDivElement>(null);
+  return (
+    <Panel
+      title="Classroom display"
+      description="Project the accepted prompt and current join code without exposing the roster or staff controls."
+      actions={
+        <Inline gap="compact">
+          {display.onFullscreen && (
+            <Button
+              variant="outline"
+              disabled={display.fullscreenDisabled}
+              onClick={() => display.onFullscreen?.(element.current)}
+            >
+              Fullscreen display
+            </Button>
+          )}
+          {display.onCopyLink && (
+            <Button variant="outline" onClick={display.onCopyLink}>
+              Copy presentation link
+            </Button>
+          )}
+          {display.windowHref && (
+            <Button asChild variant="outline">
+              <a href={display.windowHref} target="_blank" rel="noopener noreferrer">
+                Open presentation window
+              </a>
+            </Button>
+          )}
+        </Inline>
+      }
+    >
+      <div ref={element}>
+        <PresentationDisplay title={display.title} state={display.state}>
+          <Stack gap="relaxed">
+            {display.content}
+            {display.join && (
+              <Stack gap="compact">
+                <Typography as="h3" variant="subheading">
+                  Join Classroom Connect
+                </Typography>
+                <QRCodePanel title={strings.classroom.joinTitle} state={display.join.qr} allowed />
+                <Typography as="p" variant="section">
+                  {display.join.code}
+                </Typography>
+                <Typography as="p" tone="muted">
+                  Scan the QR code or open the classroom entry link on your eligible device before entering the code.
+                  Code expires in {display.join.expiresLabel}.
+                </Typography>
+              </Stack>
+            )}
+          </Stack>
+        </PresentationDisplay>
+      </div>
+    </Panel>
+  );
+}
 
 /** The facilitator console uses the canonical classroom controls. Command outcomes, access and evidence are caller-owned. */
 export function FacilitatorSessionPage({
@@ -554,24 +1092,156 @@ export function FacilitatorSessionPage({
   actions,
   feedback,
   participation,
+  state,
+  onRetry,
+  facts,
+  meeting,
+  supervision,
+  plan,
+  rehearsal,
+  run,
+  confirmRun = false,
+  media,
+  liveClassroom,
+  assistedResponse,
+  verification,
+  attendanceReceipts,
+  attendanceCommand,
+  attendanceUnavailable,
+  participants,
+  share,
+  conversation,
+  display,
+  command,
   frameId,
 }: FacilitatorSessionPageProps) {
   const titleId = useId();
-  return (
-    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
-      <PageHeader titleId={titleId} title={title} subtitle={subtitle} actions={actions} />
-      <Stack gap="section">
-        {feedback}
+  const [confirming, setConfirming] = useState<"open" | "finish">();
+  const consoleContent = (
+    <Stack gap="section">
+      {feedback}
+      {run && (
+        <Notice tone="info">
+          Opening or finishing a run does not mark attendance, participation, completion or a grade. The presentation
+          panel is a read-only view of the current server-recorded prompt.
+        </Notice>
+      )}
+      {meeting}
+      {facts && <RecordFacts columns={3} items={facts} />}
+      {supervision}
+      {plan}
+      {rehearsal}
+      {pairing && connection && (
         <Grid columns={2}>
           <PairingCodePanel {...pairing} />
           <DevicePairingPanel {...connection} />
         </Grid>
+      )}
+      {run && (
+        <RunControlsPanel
+          run={run}
+          onOpen={() => (confirmRun ? setConfirming("open") : run.onOpen())}
+          onFinish={() => (confirmRun ? setConfirming("finish") : run.onFinish())}
+        />
+      )}
+      {media}
+      {playback && prompt ? (
         <Grid columns={2}>
           <SharedPlaybackControls {...playback} />
           <ClassroomPromptComposer {...prompt} />
         </Grid>
-        {participation}
-      </Stack>
+      ) : (
+        <>
+          {playback && <SharedPlaybackControls {...playback} />}
+          {prompt && <ClassroomPromptComposer {...prompt} />}
+        </>
+      )}
+      {liveClassroom && <LiveClassroomPanel live={liveClassroom} />}
+      {assistedResponse}
+      {verification && (
+        <Panel
+          title="Independent verification"
+          description="Facilitated attendance requires the exact run and your own explanation while verification is open."
+        >
+          <RecordFacts items={verification} />
+        </Panel>
+      )}
+      {!!attendanceReceipts?.length && (
+        <Panel
+          title="Persisted attendance receipts"
+          description="Corrections name the current revision as their expected head."
+        >
+          <ul className="space-y-[var(--space-standard)]">
+            {attendanceReceipts.map((receipt) => (
+              <li key={receipt.id}>
+                <Inline>
+                  <StatusBadge tone={receipt.current ? "success" : "neutral"}>
+                    {receipt.current ? "Current" : "Superseded"}
+                  </StatusBadge>
+                  <Typography as="span" weight="strong">
+                    {receipt.name}
+                  </Typography>
+                  <Typography as="span" variant="caption" tone="muted">
+                    {receipt.state} · {receipt.revision} · {receipt.observed}
+                  </Typography>
+                </Inline>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+      {attendanceCommand && <PageCommandNotice state={attendanceCommand} />}
+      {attendanceUnavailable && (
+        <Notice tone="attention">
+          Current attendance could not be loaded, so corrections are unavailable until it is refreshed.
+        </Notice>
+      )}
+      {participants && <ParticipantsPanel participants={participants} />}
+      {participation}
+      {pairing && !connection && <PairingCodePanel {...pairing} />}
+      {share && <SharingPanel share={share} />}
+      {conversation}
+      {display && <DisplayPanel display={display} />}
+      {command && <PageCommandNotice state={command} />}
+    </Stack>
+  );
+  return (
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
+      <PageHeader titleId={titleId} title={title} subtitle={subtitle} actions={actions} />
+      {state ? (
+        <QueryState
+          state={state}
+          onRetry={onRetry}
+          empty={
+            <EmptyState
+              title="Session not available"
+              description="No facilitated session with this occurrence is in the current authorization."
+            />
+          }
+        >
+          {consoleContent}
+        </QueryState>
+      ) : (
+        consoleContent
+      )}
+      {run && (
+        <ActionDialog
+          open={!!confirming}
+          title={confirming === "finish" ? "Finish this instructional run?" : "Open this scheduled instructional run?"}
+          description={
+            confirming === "finish"
+              ? "Finishing does not mark attendance or grades."
+              : "Learners can connect and respond once the run is open."
+          }
+          confirmLabel={confirming === "finish" ? "Finish run" : "Open run"}
+          onClose={() => setConfirming(undefined)}
+          onConfirm={() => {
+            if (confirming === "finish") run.onFinish();
+            else if (confirming === "open") run.onOpen();
+            setConfirming(undefined);
+          }}
+        />
+      )}
     </PageFrame>
   );
 }
@@ -701,14 +1371,124 @@ export function ClassroomDisplayPage({
   );
 }
 
+/** One released classroom activity as the learner sees it. Responses are private to the learner. */
+type ClassroomLearnerActivity = {
+  id: string;
+  title: string;
+  body: string;
+  /** `recorded`: the server holds this learner's response. `closed`: the facilitator closed the activity. */
+  state: "open" | "recorded" | "closed";
+  /** Choices of a single-choice poll; absent for a written response. */
+  options?: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+  /** The learner may respond now (connected, contact confirmed, activity open). */
+  enabled: boolean;
+  pending?: boolean;
+  /** An earlier submission is unconfirmed: the answer is frozen and the command repeats it. */
+  retry?: boolean;
+  error?: string;
+  /** Public-safe aggregate results shown once the activity closes, such as a compact ReportChart. Never individual answers. */
+  results?: ReactNode;
+};
+
 export type ClassroomConnectPageProps = PageFrameOptions & {
   title: string;
   connection: ComponentProps<typeof DevicePairingPanel>;
-  response: ComponentProps<typeof ClassroomPromptResponse>;
+  /** A single released prompt. Use `activities` for several released activities. */
+  response?: ComponentProps<typeof ClassroomPromptResponse>;
   onOpenClass?: () => void;
+  /** Header actions, such as a return link. */
+  actions?: ReactNode;
+  /** Released activities in order; replaces the single `response`. */
+  activities?: readonly ClassroomLearnerActivity[];
+  /** Caller-owned shared playback, shown while media is in focus. */
+  playback?: ReactNode;
+  /** Caller-owned session conversation. */
+  conversation?: ReactNode;
 };
 
-export function ClassroomConnectPage({ title, connection, response, onOpenClass, frameId }: ClassroomConnectPageProps) {
+function LearnerActivityPanel({ activity }: { activity: ClassroomLearnerActivity }) {
+  const locked = !!activity.retry || !activity.enabled || !!activity.pending;
+  return (
+    <Panel title={activity.title}>
+      <Stack>
+        <Typography as="p" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+          {activity.body}
+        </Typography>
+        {activity.state === "recorded" ? (
+          <Notice tone="success">Response recorded.</Notice>
+        ) : activity.state === "closed" ? (
+          <>
+            <Notice tone="info">This activity has closed.</Notice>
+            {activity.results}
+          </>
+        ) : (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (activity.enabled && !activity.pending && activity.value.trim()) activity.onSubmit();
+            }}
+          >
+            <Stack>
+              <Field label="Your response" required>
+                {activity.options?.length ? (
+                  <Select
+                    value={activity.value}
+                    required
+                    disabled={locked}
+                    onChange={(event) => activity.onChange(event.target.value)}
+                  >
+                    <option value="">Choose one response</option>
+                    {activity.options.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </Select>
+                ) : (
+                  <Textarea
+                    required
+                    maxLength={4000}
+                    value={activity.value}
+                    readOnly={locked}
+                    onChange={(event) => activity.onChange(event.target.value)}
+                  />
+                )}
+              </Field>
+              <Button
+                type="submit"
+                className="self-start"
+                loading={activity.pending}
+                disabled={!activity.enabled || !!activity.pending || !activity.value.trim()}
+              >
+                {activity.retry ? "Retry response" : "Submit response"}
+              </Button>
+            </Stack>
+          </form>
+        )}
+        {activity.error && activity.state !== "recorded" && (
+          <Notice tone="danger" announcement="assertive">
+            {activity.error}
+          </Notice>
+        )}
+      </Stack>
+    </Panel>
+  );
+}
+
+export function ClassroomConnectPage({
+  title,
+  connection,
+  response,
+  onOpenClass,
+  actions,
+  activities,
+  playback,
+  conversation,
+  frameId,
+}: ClassroomConnectPageProps) {
   const titleId = useId();
   return (
     <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
@@ -717,17 +1497,33 @@ export function ClassroomConnectPage({ title, connection, response, onOpenClass,
         title="Classroom Connect"
         subtitle={title}
         actions={
-          onOpenClass && (
-            <Button variant="outline" onClick={onOpenClass}>
-              Return to class
-            </Button>
+          (actions || onOpenClass) && (
+            <Inline>
+              {actions}
+              {onOpenClass && (
+                <Button variant="outline" onClick={onOpenClass}>
+                  Return to class
+                </Button>
+              )}
+            </Inline>
           )
         }
       />
-      <Grid columns={2} gap="relaxed">
-        <DevicePairingPanel {...connection} />
-        <ClassroomPromptResponse {...response} />
-      </Grid>
+      {activities ? (
+        <Stack gap="relaxed">
+          <DevicePairingPanel {...connection} />
+          {playback}
+          {activities.map((activity) => (
+            <LearnerActivityPanel key={activity.id} activity={activity} />
+          ))}
+          {conversation}
+        </Stack>
+      ) : (
+        <Grid columns={2} gap="relaxed">
+          <DevicePairingPanel {...connection} />
+          {response && <ClassroomPromptResponse {...response} />}
+        </Grid>
+      )}
       <Typography as="p" variant="caption" tone="muted">
         Device pairing and submitted responses are not attendance or official assessment results.
       </Typography>

@@ -5,6 +5,7 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Select } from "../ui/select";
+import { AddressFields, type AddressValue } from "../ui/structured-fields";
 import { AdministrationCommandForm, type AdministrationFormState } from "./administration-command-form";
 import { CheckboxField } from "./checkbox-field";
 import { DirectoryTable, type DirectoryColumn } from "./directory-table";
@@ -38,7 +39,11 @@ export type SiteSettingsProfile = {
   address: string;
 };
 
-export type SiteProfileDraft = { name: string; timezone: string };
+/**
+ * `address` is present when the caller's profile command records the site's postal address. Leave it out
+ * where the address is read-only; `profileFacts.address` still shows it.
+ */
+export type SiteProfileDraft = { name: string; timezone: string; address?: AddressValue };
 export type SiteRouteIdentityDraft = { organizationSlug: string; siteSlug: string };
 export type SiteLifecycleDraft = { confirmed: boolean };
 /** `capacity` is the typed text; the caller parses and validates it. */
@@ -274,6 +279,7 @@ function ProfileForm({ state }: { state: AdministrationFormState<SiteProfileDraf
       fields={[
         { key: "name", label: "Site display name", id: id + "name" },
         { key: "timezone", label: "IANA time zone", id: id + "timezone" },
+        ...(draft.address ? [{ key: "address", label: "Site address", id: id + "address-line1" }] : []),
       ]}
     >
       {(error) => (
@@ -296,6 +302,16 @@ function ProfileForm({ state }: { state: AdministrationFormState<SiteProfileDraf
               onChange={(event) => onDraftChange({ ...draft, timezone: event.target.value })}
             />
           </Field>
+          {draft.address ? (
+            <AddressFields
+              label="Site address"
+              idPrefix={id + "address"}
+              value={draft.address}
+              disabled={pending}
+              errors={{ line1: error("address") }}
+              onChange={(address) => onDraftChange({ ...draft, address })}
+            />
+          ) : null}
         </>
       )}
     </AdministrationCommandForm>

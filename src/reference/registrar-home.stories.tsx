@@ -14,8 +14,11 @@ import {
   Stack,
   Typography,
   Notice,
+  Link,
+  Panel,
   type DirectorySort,
 } from "../index";
+import { useExampleOperationForm } from "./fixtures/operation-form-example";
 
 const meta = {
   title: "07 Product pages/Administration/Registrar dashboard",
@@ -266,3 +269,118 @@ export const Interactive: Story = {
   },
 };
 export const VisualReview: Story = { render: () => <RegistrarHome /> };
+
+function StudentInformationSystem({ learner = false, operationMissing = false }) {
+  const createYear = useExampleOperationForm(
+    { name: "", startsOn: "", endsOn: "" },
+    { required: ["name", "startsOn", "endsOn"], accepted: "Academic year created." },
+  );
+  const checkEligibility = useExampleOperationForm(
+    { studentRecordId: "", requirementId: "" },
+    { required: ["studentRecordId", "requirementId"], accepted: "Eligibility read complete." },
+  );
+  const createTerm = useExampleOperationForm({ academicYearId: "", name: "", startsOn: "", endsOn: "" });
+  const createStudent = useExampleOperationForm({ personId: "", studentNumber: "" });
+  const placeStudent = useExampleOperationForm({
+    studentRecordId: "",
+    enrollmentId: "",
+    academicYearId: "",
+    gradeLevel: "",
+    validFrom: "",
+    validTo: "",
+  });
+  const adoptGrade = useExampleOperationForm({ studentRecordId: "", outcomeId: "", termId: "", priorGradeId: "" });
+  const awardCredit = useExampleOperationForm({ officialGradeId: "", credits: "", subject: "" });
+  const recordGraduation = useExampleOperationForm({
+    studentRecordId: "",
+    requirementId: "",
+    decision: "",
+    priorDecisionId: "",
+  });
+  return (
+    <RegistrarDashboardPage
+      records={{
+        links: { attendanceHref: "#attendance", servicesHref: "#student-services" },
+        operationMissing,
+        learnerFilter: learner ? { clearHref: "#registrar" } : undefined,
+        placements: { kind: "ready" },
+        placementItems: [
+          {
+            id: "class-enrollment-1",
+            classPlacement: { label: "class-digital", href: "#class-digital" },
+            deployment: { label: "deployment-pilot", href: "#deployment-pilot" },
+            enrollment: "enrollment-1",
+            state: "active",
+            mode: "credit",
+          },
+        ],
+        placementsIncomplete: true,
+        students: { kind: "ready" },
+        studentItems: [
+          {
+            id: "student-1",
+            studentNumber: "S-1042",
+            person: "Alex Morgan",
+            records: <Link href="#records">Records for student S-1042</Link>,
+            status: "active",
+          },
+        ],
+        admissions: (
+          <Panel title="Admission review">
+            <Notice>The application's admission queue renders here.</Notice>
+          </Panel>
+        ),
+        transcripts: { kind: "ready" },
+        transcriptItems: [
+          {
+            id: "transcript-1",
+            issued: "Dec 1, 2026, 9:00 AM",
+            student: "S-1042",
+            supersedes: "Initial issuance",
+            snapshot: <Typography>Credit: 3.0 · Digital skills</Typography>,
+          },
+        ],
+        issuance: { availability: "incomplete" },
+        forms: {
+          createYear,
+          createTerm,
+          createStudent,
+          placeStudent,
+          adoptGrade,
+          awardCredit,
+          checkEligibility: { ...checkEligibility, decision: { eligible: false, fulfilled: 2, required: 3 } },
+          recordGraduation,
+        },
+      }}
+    />
+  );
+}
+
+/** The student information system: placements, academic students, transcripts and registrar commands. */
+export const StudentRecords: Story = {
+  render: () => <StudentInformationSystem />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Student information system" })).toBeVisible();
+    await expect(canvas.getByText(/More placements exist beyond the bounded collection/)).toBeVisible();
+    await expect(canvas.getByText(/exceed the current search bound/)).toBeVisible();
+    await userEvent.click(canvas.getByText("View server-issued snapshot"));
+    await expect(canvas.getByText("Credit: 3.0 · Digital skills")).toBeVisible();
+    const check = within(canvas.getByRole("form", { name: "Check graduation eligibility" }));
+    await userEvent.type(check.getByLabelText(/^Academic student ID/), "student-1");
+    await userEvent.type(check.getByLabelText(/^Requirement ID/), "requirement-1");
+    await userEvent.click(check.getByRole("button", { name: "Check server eligibility" }));
+    await expect(canvas.getByText("Eligibility read complete.")).toBeVisible();
+    await expect(canvas.getByText(/2 of 3/)).toBeVisible();
+    await expect(canvas.getByText("Not eligible")).toBeVisible();
+  },
+};
+
+export const StudentRecordsForOneLearner: Story = {
+  render: () => <StudentInformationSystem learner operationMissing />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Show every loaded record" })).toBeVisible();
+    await expect(canvas.getByText(/Select an operation workspace before using registrar records/)).toBeVisible();
+  },
+};

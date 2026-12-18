@@ -1609,15 +1609,11 @@ export function AdminExperience({
                 </Button>
               )
             }
-            overviewContent={
-              <Panel title="Organization management">
-                <Stack>
-                  <Link href={"#" + routes.relationships.path}>Relationships</Link>
-                  <Link href={"#" + routes.classification.path}>Classification</Link>
-                  <Link href={"#" + routes.settings.path}>Settings</Link>
-                </Stack>
-              </Panel>
-            }
+            administrationLinks={[
+              { label: "Relationships", href: "#" + routes.relationships.path },
+              { label: "Classification", href: "#" + routes.classification.path },
+              { label: "Settings", href: "#" + routes.settings.path },
+            ]}
           />
           {institutionDialogs}
         </>
@@ -2505,6 +2501,7 @@ export function AdminExperience({
                 offering: adopted,
                 operation: site,
                 classes: "1",
+                classesHref: "#" + routes.classes.path,
                 status: active,
                 openAllowed: true,
               },

@@ -17,6 +17,14 @@ import { OverflowMenu } from "../ui/menu";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import { Panel, StatusBadge } from "./workspace-panel";
+import { ProfessionalServiceRequest, type ProfessionalServiceRequestPageProps } from "./professional-service-request";
+import { PlatformAccountStatus, type PlatformAccountStatusPageProps } from "./platform-account-status";
+export type { PlatformAccountStatusDraft, PlatformAccountStatusPageProps } from "./platform-account-status";
+
+export type {
+  ProfessionalServiceRequestDraft,
+  ProfessionalServiceRequestPageProps,
+} from "./professional-service-request";
 
 export type EngagementStatus =
   "none" | "requested" | "accepted" | "scheduled" | "delivered" | "reviewed" | "settled" | "cancelled";
@@ -31,7 +39,9 @@ const engagementLabel: Record<EngagementStatus, string> = {
   settled: "Settled",
   cancelled: "Cancelled",
 };
-export type ProfessionalServicesPageProps = PageFrameOptions & {
+/** The engagement lifecycle across its stages. The default presentation. */
+export type ProfessionalEngagementPageProps = PageFrameOptions & {
+  presentation?: "engagement";
   view: EngagementView;
   status: EngagementStatus;
   viewpoint: "organization" | "provider";
@@ -62,7 +72,18 @@ export type ProfessionalServicesPageProps = PageFrameOptions & {
   onAgreeSchedule: () => void;
   onAdvance: (status: EngagementStatus) => void;
 };
-export function ProfessionalServicesPage({
+export type ProfessionalServicesPageProps = ProfessionalEngagementPageProps | ProfessionalServiceRequestPageProps;
+
+/**
+ * Professional services: the engagement lifecycle by default, or a service request for an authorized
+ * deployment with `presentation="request"`.
+ */
+export function ProfessionalServicesPage(props: ProfessionalServicesPageProps) {
+  if (props.presentation === "request") return <ProfessionalServiceRequest {...props} />;
+  return <ProfessionalEngagement {...props} />;
+}
+
+function ProfessionalEngagement({
   view,
   status,
   viewpoint,
@@ -96,7 +117,7 @@ export function ProfessionalServicesPage({
   onAgreeSchedule,
   onAdvance,
   frameId,
-}: ProfessionalServicesPageProps) {
+}: ProfessionalEngagementPageProps) {
   const titleId = useId();
   const [confirm, setConfirm] = useState(false);
   const providerName = providers.find((item) => item.value === provider)?.label ?? "Provider unavailable";
@@ -429,7 +450,15 @@ export type PlatformAccountsPageProps = PageFrameOptions & {
   invitationAllowed?: boolean;
   revokeAllowed?: boolean;
 };
-export function PlatformAccountsPage({
+/**
+ * Platform account administration. Pass `accountStatus` for the global account status command, or the
+ * role-grant registry props for the scoped directory of grants.
+ */
+export function PlatformAccountsPage(props: PlatformAccountsPageProps | PlatformAccountStatusPageProps) {
+  return "accountStatus" in props ? <PlatformAccountStatus {...props} /> : <PlatformGrantRegistry {...props} />;
+}
+
+function PlatformGrantRegistry({
   subtitle,
   people,
   personId,

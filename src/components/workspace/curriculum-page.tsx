@@ -14,7 +14,7 @@ import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { BackNavigation } from "./page-navigation";
 import { Notice } from "./notice";
 import { StudioLayout } from "./studio-layout";
-import { StatusBadge } from "./workspace-panel";
+import { Panel, StatusBadge } from "./workspace-panel";
 import { DirectoryTable } from "./directory-table";
 
 export type CurriculumContent = {
@@ -260,23 +260,87 @@ export type CurriculumLibraryRow = {
   items: number;
 };
 
-export type CurriculumLibraryPageProps = {
-  rows: readonly CurriculumLibraryRow[];
-  query: string;
-  onQueryChange: (query: string) => void;
-  onOpen: (id: string) => void;
-  onCreate: (course: { code: string; title: string; subject: string }) => void;
-  existingCodes: readonly string[];
+const curriculumWorkflowPanels = [
+  {
+    id: "importPlan",
+    title: "Import curriculum plan",
+    description:
+      "Start with a complete external plan, inspect the course and asset inventory, and prepare the private manifest for ingestion.",
+  },
+  {
+    id: "assetUpload",
+    title: "Upload curriculum asset",
+    description: "Private upload, byte verification and quarantine clearance are required before use.",
+  },
+  {
+    id: "assetRegistration",
+    title: "Register existing approved asset",
+    description: "For existing approved storage references only. New private uploads use the upload workflow above.",
+  },
+  { id: "rights", title: "Grant content rights" },
+  {
+    id: "authoring",
+    title: "Author curriculum",
+    description: "A draft is unapproved until an independent review succeeds.",
+  },
+  { id: "review", title: "Independent review" },
+  { id: "publication", title: "Publish curriculum", description: "Requires an accepted review and verified rights." },
+  {
+    id: "adoption",
+    title: "Adopt exact version",
+    description: "Uses this version for one class. Learners already in the class keep their current version.",
+  },
+  {
+    id: "withdrawal",
+    title: "Withdraw curriculum",
+    description: "Withdrawal is read explicitly; existing Class adoptions remain pinned.",
+  },
+  {
+    id: "supplement",
+    title: "Publish local supplement",
+    description: "A supplement is provider curriculum plus an approved local addition, not a replacement store.",
+  },
+] as const;
+
+type CurriculumWorkflowStep = (typeof curriculumWorkflowPanels)[number]["id"];
+
+/** One governed curriculum step: the caller-owned command form and any condition it reports. */
+type CurriculumWorkflowPanel = { form: ReactNode; notice?: string };
+
+export type CurriculumLibraryPageProps = PageFrameOptions & {
+  /** Courses in the library. Omit the library props when the page offers only the governed workflow. */
+  rows?: readonly CurriculumLibraryRow[];
+  query?: string;
+  onQueryChange?: (query: string) => void;
+  onOpen?: (id: string) => void;
+  /** Adds "Create course" to the header. */
+  onCreate?: (course: { code: string; title: string; subject: string }) => void;
+  existingCodes?: readonly string[];
+  /** Page title; defaults to "Curriculum library". */
+  title?: string;
+  subtitle?: string;
+  /**
+   * The governed curriculum workflow: asset rights, authoring, independent review, immutable publication,
+   * explicit class adoption, withdrawal and local supplements. The page frames each supplied step in order.
+   */
+  workflow?: Partial<Record<CurriculumWorkflowStep, CurriculumWorkflowPanel>>;
+  /** Workflow capabilities the server does not offer yet. */
+  unavailable?: string;
 };
 
 /** Course collection and creation; authorship and persistence remain caller-owned. */
 export function CurriculumLibraryPage({
   rows,
-  query,
+  query = "",
   onQueryChange,
   onOpen,
   onCreate,
-  existingCodes,
+  existingCodes = [],
+  title: pageTitle = "Curriculum library",
+  subtitle = "Create courses, edit saved drafts and review published versions.",
+  workflow,
+  unavailable,
+  frameId,
 }: CurriculumLibraryPageProps) {
   const titleId = useId();
   const [creating, setCreating] = useState(false);
@@ -285,55 +349,85 @@ export function CurriculumLibraryPage({
   const [subject, setSubject] = useState("");
   const duplicate = existingCodes.some((value) => value.toLowerCase() === code.trim().toLowerCase());
   const canCreate = !!code.trim() && !!title.trim() && !!subject.trim() && !duplicate;
+  const steps = curriculumWorkflowPanels.flatMap((panel) => {
+    const step = workflow?.[panel.id];
+    if (!step) return [];
+    return [
+      <Panel key={panel.id} title={panel.title} description={"description" in panel ? panel.description : undefined}>
+        <Stack>
+          {step.form}
+          {step.notice && <Notice tone="attention">{step.notice}</Notice>}
+        </Stack>
+      </Panel>,
+    ];
+  });
   return (
-    <PageFrame width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        title="Curriculum library"
+        title={pageTitle}
         presentation="collection"
-        subtitle="Create courses, edit saved drafts and review published versions."
-        actions={<Button onClick={() => setCreating(true)}>Create course</Button>}
+        subtitle={subtitle}
+        actions={onCreate && <Button onClick={() => setCreating(true)}>Create course</Button>}
       />
       <Stack gap="relaxed">
-        <Field label="Search curriculum">
-          <Input value={query} onChange={(event) => onQueryChange(event.target.value)} />
-        </Field>
-        <DirectoryTable
-          label="Curriculum library"
-          caption="Courses and their latest published versions"
-          rows={rows}
-          rowKey={(row) => row.id}
-          columns={[
-            {
-              id: "title",
-              title: "Course",
-              render: (row) =>
-                row.href ? (
-                  <Link variant="entity" href={row.href}>
-                    {row.title}
-                  </Link>
-                ) : (
-                  <Button variant="ghost" onClick={() => onOpen(row.id)}>
-                    {row.title}
-                  </Button>
+        {workflow && (
+          <Notice tone="info">
+            Author and reviewer authority is enforced by the server. Publishing an approved curriculum never silently
+            repins an existing Class.
+          </Notice>
+        )}
+        {rows && onQueryChange && (
+          <Field label="Search curriculum">
+            <Input value={query} onChange={(event) => onQueryChange(event.target.value)} />
+          </Field>
+        )}
+        {rows && (
+          <DirectoryTable
+            label="Curriculum library"
+            caption="Courses and their latest published versions"
+            rows={rows}
+            rowKey={(row) => row.id}
+            columns={[
+              {
+                id: "title",
+                title: "Course",
+                render: (row) =>
+                  row.href ? (
+                    <Link variant="entity" href={row.href}>
+                      {row.title}
+                    </Link>
+                  ) : onOpen ? (
+                    <Button variant="ghost" onClick={() => onOpen(row.id)}>
+                      {row.title}
+                    </Button>
+                  ) : (
+                    row.title
+                  ),
+              },
+              { id: "code", title: "Code", render: (row) => row.code },
+              { id: "subject", title: "Subject", render: (row) => row.subject },
+              { id: "items", title: "Content items", render: (row) => String(row.items) },
+              {
+                id: "publication",
+                title: "Publication",
+                render: (row) => (
+                  <StatusBadge tone={row.published === null ? "neutral" : "success"}>
+                    {row.published === null ? "Unpublished" : "Version " + row.published}
+                  </StatusBadge>
                 ),
-            },
-            { id: "code", title: "Code", render: (row) => row.code },
-            { id: "subject", title: "Subject", render: (row) => row.subject },
-            { id: "items", title: "Content items", render: (row) => String(row.items) },
-            {
-              id: "publication",
-              title: "Publication",
-              render: (row) => (
-                <StatusBadge tone={row.published === null ? "neutral" : "success"}>
-                  {row.published === null ? "Unpublished" : "Version " + row.published}
-                </StatusBadge>
-              ),
-            },
-          ]}
-          rowActionsPresentation="menu"
-          rowActions={[{ id: "open", label: "Edit course", allowed: () => true, onClick: (row) => onOpen(row.id) }]}
-        />
+              },
+            ]}
+            rowActionsPresentation="menu"
+            rowActions={
+              onOpen
+                ? [{ id: "open", label: "Edit course", allowed: () => true, onClick: (row) => onOpen(row.id) }]
+                : undefined
+            }
+          />
+        )}
+        {steps.length > 0 && <Grid columns={2}>{steps}</Grid>}
+        {unavailable && <Notice tone="attention">{unavailable}</Notice>}
       </Stack>
       <ActionDialog
         open={creating}
@@ -344,7 +438,7 @@ export function CurriculumLibraryPage({
         onClose={() => setCreating(false)}
         onConfirm={() => {
           if (!canCreate) return;
-          onCreate({ code: code.trim(), title: title.trim(), subject: subject.trim() });
+          onCreate?.({ code: code.trim(), title: title.trim(), subject: subject.trim() });
           setCreating(false);
           setCode("");
           setTitle("");

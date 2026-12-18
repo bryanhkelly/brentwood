@@ -423,6 +423,9 @@ export function AssessmentExperience({
         },
       ]}
       onFinalize={() => run(assessmentOperations.finalize, undefined)}
+      finalizeCommand={
+        state.finalized ? { kind: "accepted", detail: "Result finalized: " + state.score + " / 5." } : undefined
+      }
       notice={
         <Panel title="Result governance" description="Review, gradebook adoption and release are separate commands.">
           <Stack>

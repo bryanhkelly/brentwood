@@ -38,15 +38,32 @@ const kinds = [
 const slug = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const slugMessage = "Use lowercase letters, numbers and single hyphens.";
 
+const savedAddress = {
+  line1: "120 River Street",
+  line2: "",
+  locality: "Springfield",
+  region: "IL",
+  postalCode: "62701",
+  country: "United States",
+};
+
 function Example({
   organizationAdministrator,
   closed = false,
+  editableAddress = false,
 }: {
   organizationAdministrator: boolean;
   closed?: boolean;
+  /** The profile command records the site address. */
+  editableAddress?: boolean;
 }) {
   const [name, setName] = useState("Riverside Learning Center");
-  const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({ name, timezone: "America/Chicago" });
+  const [address, setAddress] = useState(savedAddress);
+  const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({
+    name,
+    timezone: "America/Chicago",
+    ...(editableAddress ? { address } : {}),
+  });
   const [profileCommand, setProfileCommand] = useState<PageCommandState>({ kind: "idle" });
   const [routeDraft, setRouteDraft] = useState<SiteRouteIdentityDraft>({ organizationSlug: "northwind", siteSlug: "" });
   const [routeCommand, setRouteCommand] = useState<PageCommandState>({ kind: "idle" });
@@ -70,7 +87,9 @@ function Example({
         organization: "Northwind Learning Cooperative",
         organizationRoute: "northwind",
         siteRoute,
-        address: "120 River Street, Springfield, IL, 62701",
+        address: [address.line1, address.line2, address.locality, address.region, address.postalCode]
+          .filter(Boolean)
+          .join(", "),
       }}
       profileForm={
         closed
@@ -84,11 +103,17 @@ function Example({
               errors: {
                 ...(profileDraft.name.trim() ? {} : { name: "Enter a site display name." }),
                 ...(profileDraft.timezone.trim() ? {} : { timezone: "Enter an IANA time zone." }),
+                ...(profileDraft.address && !profileDraft.address.line1.trim()
+                  ? { address: "Enter the first address line." }
+                  : {}),
               },
-              dirty: profileDraft.name !== name,
+              dirty:
+                profileDraft.name !== name ||
+                (!!profileDraft.address && JSON.stringify(profileDraft.address) !== JSON.stringify(address)),
               command: profileCommand,
               onSubmit: () => {
                 setName(profileDraft.name.trim());
+                if (profileDraft.address) setAddress(profileDraft.address);
                 setProfileCommand({ kind: "accepted", detail: "Site profile saved." });
               },
             }
@@ -263,4 +288,20 @@ export const Loading: Story = {
       organizationHref="#organization"
     />
   ),
+};
+
+/** Where the profile command records the postal address, the profile form edits it. */
+export const EditableAddress: Story = {
+  render: () => <Example organizationAdministrator editableAddress />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const line1 = canvas.getByRole("textbox", { name: /Address line 1/ });
+    await userEvent.clear(line1);
+    await userEvent.click(canvas.getByRole("button", { name: "Save site profile" }));
+    await expect(canvas.getAllByText("Enter the first address line.").length).toBeGreaterThan(0);
+    await userEvent.type(line1, "44 Mill Road");
+    await userEvent.click(canvas.getByRole("button", { name: "Save site profile" }));
+    await expect(canvas.getByText("Site profile saved.")).toBeVisible();
+    await expect(canvas.getByText("44 Mill Road, Springfield, IL, 62701")).toBeVisible();
+  },
 };

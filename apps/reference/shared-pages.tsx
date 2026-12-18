@@ -329,6 +329,9 @@ function ReportCardsRoute({
   const reports = state.academicRecord.reports;
   const current = reports.at(-1);
   const issued = academicRecordRows(state.academicRecord, "reportCards");
+  const documentHref = (id: string) => "#" + learnerRecordPath("reportCards", id, family);
+  const latest = issued.at(-1);
+  const previous = issued.at(-2);
   return (
     <LearnerReportCardsPage
       frameId={frameId}
@@ -353,22 +356,15 @@ function ReportCardsRoute({
                     checkpointKind: "grading_period",
                     finalized: "December 2026",
                     corrected: reports.length > 1,
+                    ...(latest ? { documentHref: documentHref(latest.id) } : {}),
+                    ...(previous ? { correctedHref: documentHref(previous.id) } : {}),
                   },
                 ],
               },
             ]
           : []
       }
-      actions={
-        issued.length ? (
-          <Link
-            variant="standalone"
-            href={"#" + (family ? "/family/report-cards" : routes.reportCards.path) + "?view=issued"}
-          >
-            Issued report cards ({issued.length})
-          </Link>
-        ) : undefined
-      }
+      documents={issued.map((row) => ({ ...row, href: documentHref(row.id) }))}
     />
   );
 }
@@ -426,6 +422,8 @@ function CredentialsRoute({ state, family, dataKey }: { state: PilotState; famil
       issued: row.period,
       ...(row.status.label === "Revoked" ? { revoked: row.period } : {}),
       replacement: false,
+      motif: row.motif,
+      href: "#" + learnerRecordPath("credentials", row.id),
     };
   });
   return (
@@ -453,11 +451,6 @@ function CredentialsRoute({ state, family, dataKey }: { state: PilotState; famil
           setDownload({ kind: "failed", detail: "The browser could not save the credential artifact." });
         }
       }}
-      actions={
-        <Link variant="standalone" href={"#" + routes.credentials.path + "?view=wallet"}>
-          Open achievement wallet
-        </Link>
-      }
     />
   );
 }
