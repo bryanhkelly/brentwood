@@ -6,6 +6,7 @@ import { QueryState, type QueryViewState } from "./query-state";
 import { EntityIdentity } from "./record-list";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { DirectoryPage, DirectoryTable } from "./directory-table";
+import { CursorPageControls } from "./cursor-page-controls";
 import {
   PeopleAdministrationSections,
   PeopleDirectoryControls,
@@ -41,6 +42,10 @@ export type PeopleDirectoryRow = {
   secondary?: string;
   role: string;
   scope: string;
+  /**
+   * The person's link, rendered as a native anchor in the list and card views. The caller owns it and may
+   * carry its own state in it, such as the applied directory search in a query string.
+   */
   profileHref?: string;
   scopeHref?: string;
   status?: { label: string; tone: StatusTone };
@@ -63,6 +68,19 @@ export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>
   rolePresentation?: "single" | "assignments";
   /** Organization administration around the directory: filters, export, assignments, invitations and commands. */
   administration?: PeopleAdministration;
+  /** Cursor pages of the directory, in the list and card views. Ignored when `table.pagination` is given. */
+  paging?: {
+    /** Omit when there is no previous page. */
+    onPreviousPage?: () => void;
+    /** Omit when there is no next page. */
+    onNextPage?: () => void;
+    /** Disables both while a page loads. */
+    loading?: boolean;
+    /** Defaults to "Previous". */
+    previousLabel?: string;
+    /** Defaults to "Next". */
+    nextLabel?: string;
+  };
 };
 
 function RoleAssignments({ roles }: { roles: readonly PeopleDirectoryRoleAssignment[] }) {
@@ -86,12 +104,16 @@ export function PeopleDirectoryPage({
   enableCardView = false,
   rolePresentation = "single",
   administration,
+  paging,
   ...page
 }: PeopleDirectoryPageProps) {
   const titleId = useId();
   const [view, setView] = useState<"list" | "cards">("list");
   const canBrowseCards = enableCardView && !table.onSelectionChange && !table.bulkActions?.length;
   const showCards = canBrowseCards && view === "cards";
+  const pagination =
+    table.pagination ??
+    (paging && <CursorPageControls paging={paging} previousLabel={paging.previousLabel} nextLabel={paging.nextLabel} />);
   const cardState: QueryViewState =
     table.state?.kind === "ready"
       ? { ...table.state, isEmpty: !table.rows.length }
@@ -144,13 +166,14 @@ export function PeopleDirectoryPage({
                 </PersonCard>
               ))}
             </CardCollection>
-            {table.pagination}
+            {pagination}
           </Stack>
         </QueryState>
       ) : (
         <DirectoryTable
           stickyHeader
           {...table}
+          pagination={pagination}
           rowKey={(row) => row.id}
           rowActionsPresentation="menu"
           rowLabel={(row) => row.name}

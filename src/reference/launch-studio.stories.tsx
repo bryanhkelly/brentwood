@@ -178,6 +178,7 @@ function LaunchEntryExample() {
   const openForm = useExampleOperationForm({ launchId: "" }, { required: ["launchId"], accepted: "Launch opened." });
   return (
     <LaunchWorkspacePage
+      frameId="site-launch"
       entry={{
         siteSettingsHref: "#site-settings",
         site: { kind: "ready" },
@@ -195,6 +196,7 @@ export const SiteLaunchEntry: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Site launch" })).toBeVisible();
+    await expect(canvasElement.querySelector("#site-launch")).not.toBeNull();
     await expect(canvas.getByText("Community Learning Center · America/Chicago · active")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Create launch" }));
     await expect(canvas.getByText("Launch created.")).toBeVisible();

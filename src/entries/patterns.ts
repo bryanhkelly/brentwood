@@ -116,6 +116,7 @@ export * from "../components/workspace/question-response-field";
 export * from "../components/workspace/questionnaire";
 export * from "../components/workspace/questionnaire-authoring";
 export type { PageCommandState } from "../components/workspace/page-command";
+export type { WindowState } from "../components/workspace/window-state";
 export * from "../components/workspace/class-announcements-page";
 export type { OwnContextRequirement } from "../components/workspace/own-context-panel";
 export * from "../components/workspace/offering-catalog-page";

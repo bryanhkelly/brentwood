@@ -993,6 +993,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "WebsiteRevisionDraft",
   "WebsiteTemplate",
   "WebsiteTemplatesPageProps",
+  "WindowState",
   "WorkflowDecision",
   "WorkspaceHomeClass",
   "WorkspaceHomeHighlight",

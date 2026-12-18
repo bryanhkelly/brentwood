@@ -69,6 +69,10 @@ export type LearnerWorkClassSection = {
 
 export type LearnerWorkPageProps = CommonProps & {
   view: WorkView;
+  /** Page title in place of the view's own ("Assignments" or "Released grades"), such as "Released learning results". */
+  title?: string;
+  /** Collection header subtitle; defaults to `context`, then the view's description. */
+  subtitle?: string;
   state: WindowState<WorkRow>;
   /** Search is offered with the cross-Class table; per-Class `sections` need neither. */
   query?: string;
@@ -250,6 +254,8 @@ function RecordWindow<T>({
 /** Controlled cross-Class work index. The application supplies filtered rows and released-only results. */
 export function LearnerWorkPage({
   view,
+  title: titleOverride,
+  subtitle,
   state,
   query,
   onQueryChange,
@@ -275,7 +281,7 @@ export function LearnerWorkPage({
   frameId = "main-content",
 }: LearnerWorkPageProps) {
   const titleId = useId();
-  const title = view === "assignments" ? "Assignments" : "Released grades";
+  const title = titleOverride ?? (view === "assignments" ? "Assignments" : "Released grades");
   const rows = state.kind === "ready" ? state.rows : [];
   if (state.kind === "ready" && detailTitle && detail) {
     return (
@@ -323,7 +329,7 @@ export function LearnerWorkPage({
         presentation="collection"
         title={title}
         titleId={titleId}
-        subtitle={context ?? "Review your work and released learning results across Classes."}
+        subtitle={subtitle ?? context ?? "Review your work and released learning results across Classes."}
         actions={state.kind === "ready" ? actions : undefined}
       />
       <Stack gap="relaxed" className="mt-6">

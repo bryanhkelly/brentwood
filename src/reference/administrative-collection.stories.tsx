@@ -470,3 +470,90 @@ export const PeopleAndAccess: Story = {
     await expect(canvas.getByText(/Signed Alex Morgan out of 2 sessions/)).toBeVisible();
   },
 };
+
+const pagedPeople = [sample.slice(0, 2), sample.slice(2)];
+
+/** Cursor pages, with each person's link carrying the applied search so the record can lead back to it. */
+function PagedDirectory() {
+  const [query, setQuery] = useState("instructor");
+  const [page, setPage] = useState(0);
+  const search = new URLSearchParams({ q: query, ...(page ? { cursor: "page-" + page } : {}) }).toString();
+  return (
+    <PeopleDirectoryPage
+      title="People directory"
+      query={query}
+      onQueryChange={setQuery}
+      searchLabel="Search people"
+      enableCardView
+      table={{
+        label: "People",
+        caption: "People on this page",
+        rows: pagedPeople[page]!.map((person) => ({
+          id: person.id,
+          name: person.name,
+          role: person.team,
+          scope: "Central Learning Center",
+          profileHref: "#/people/" + person.id + "?" + search,
+        })),
+      }}
+      paging={{
+        onPreviousPage: page > 0 ? () => setPage(page - 1) : undefined,
+        onNextPage: page < pagedPeople.length - 1 ? () => setPage(page + 1) : undefined,
+      }}
+    />
+  );
+}
+
+export const CursorPaging: Story = {
+  render: () => <PagedDirectory />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Previous" })).toBeDisabled();
+    await expect(canvas.getByRole("link", { name: /Alex Morgan/ })).toHaveAttribute(
+      "href",
+      "#/people/P-101?q=instructor",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Next" }));
+    await expect(canvas.getByRole("link", { name: /Sam Rivera/ })).toHaveAttribute(
+      "href",
+      "#/people/P-103?q=instructor&cursor=page-1",
+    );
+    await expect(canvas.queryByText("Alex Morgan")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Next" })).toBeDisabled();
+    await userEvent.click(within(canvas.getByRole("group", { name: "People view" })).getByText("Card view"));
+    await expect(canvas.getByRole("link", { name: /Taylor Brooks/ })).toHaveAttribute(
+      "href",
+      "#/people/P-104?q=instructor&cursor=page-1",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Previous" }));
+    await expect(canvas.getByRole("heading", { level: 2, name: "Alex Morgan" })).toBeVisible();
+  },
+};
+
+/** While a page loads, both paging commands are unavailable. */
+export const CursorPagingLoading: Story = {
+  render: () => (
+    <PeopleDirectoryPage
+      title="People directory"
+      query=""
+      onQueryChange={() => undefined}
+      searchLabel="Search people"
+      table={{
+        label: "People",
+        caption: "People on this page",
+        rows: sample.slice(0, 2).map((person) => ({
+          id: person.id,
+          name: person.name,
+          role: person.team,
+          scope: "Central Learning Center",
+        })),
+      }}
+      paging={{ onPreviousPage: () => undefined, onNextPage: () => undefined, loading: true }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Previous" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Next" })).toBeDisabled();
+  },
+};

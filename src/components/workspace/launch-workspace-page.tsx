@@ -261,8 +261,8 @@ export type LaunchOverview = {
 
 type LaunchVariant =
   | (LaunchStudioProps & { entry?: never; overview?: never })
-  | (Absent<LaunchStudioProps> & { entry: LaunchEntry; overview?: never })
-  | (Absent<LaunchStudioProps> & { entry?: never; overview: LaunchOverview });
+  | (Absent<Omit<LaunchStudioProps, keyof PageFrameOptions>> & { entry: LaunchEntry; overview?: never })
+  | (Absent<Omit<LaunchStudioProps, keyof PageFrameOptions>> & { entry?: never; overview: LaunchOverview });
 
 export type LaunchWorkspacePageProps = PageFrameOptions & LaunchVariant;
 

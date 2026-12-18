@@ -275,23 +275,17 @@
         "src/routes/guardian.watching.tsx",
         "src/routes/guardian.native-classes.tsx"
       ],
-      "requirements": "Represented child and purpose-bound access.",
+      "requirements": "Role variant of the shared home route; represented child and purpose-bound access.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/family",
-          "component": "GuardianDashboardPage",
-          "source": "consolidation"
-        }
-      ],
+      "routes": [],
       "referenceStories": ["src/reference/guardian-home.stories.tsx"],
       "productionExport": "GuardianDashboardPage",
       "productionSource": "src/components/workspace/guardian-dashboard-page.tsx",
       "surface": {
         "kind": "page",
-        "note": "Full product experience; verify actual authorized route and navigation."
+        "note": "Role variant of the shared home. Becomuna renders a guardian's home at / with WorkspaceHomePage (shared.dashboard) and has no route for this page; /family is the dependent context (guardian.dependent-context)."
       }
     },
     {
@@ -319,7 +313,7 @@
       "referenceStories": ["src/reference/study-groups-page.stories.tsx"],
       "surface": {
         "kind": "contextual",
-        "parentPageId": "guardian.dashboard",
+        "parentPageId": "guardian.dependent-context",
         "note": "Class-scoped guardian permissions; preserve deep link."
       }
     },
@@ -681,17 +675,11 @@
       "productionSource": "src/components/workspace/curriculum-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/curriculum",
-          "component": "CurriculumPage",
-          "source": "consolidation"
-        }
-      ],
+      "routes": [],
       "referenceStories": ["src/reference/editor-studio.stories.tsx"],
       "surface": {
         "kind": "dedicated",
-        "note": "Separate task or presentation experience; shell policy depends on entry context."
+        "note": "Course editor opened from the curriculum library (administration.curriculum-library), which owns /curriculum. Becomuna has no route for it yet."
       }
     },
     {
@@ -2711,9 +2699,8 @@
       "productionSource": "src/components/workspace/family-page.tsx",
       "referenceStories": ["src/reference/family-page.stories.tsx"],
       "surface": {
-        "kind": "contextual",
-        "parentPageId": "guardian.dashboard",
-        "note": "Opened from the guardian home at /family, which is the family workspace's landing page."
+        "kind": "page",
+        "note": "The family workspace's landing page; Becomuna renders it at /family."
       },
       "legacySources": [],
       "generation": "engineered",
@@ -2722,7 +2709,7 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/family/dependents",
+          "path": "/family",
           "component": "FamilyPage",
           "source": "consolidation"
         }
@@ -3219,12 +3206,6 @@
     },
     {
       "path": "/curriculum",
-      "component": "CurriculumPage",
-      "source": "consolidation",
-      "pageId": "administration.curriculum"
-    },
-    {
-      "path": "/curriculum",
       "component": "CurriculumLibraryPage",
       "source": "consolidation",
       "pageId": "administration.curriculum-library"
@@ -3513,12 +3494,6 @@
     },
     {
       "path": "/family",
-      "component": "GuardianDashboardPage",
-      "source": "consolidation",
-      "pageId": "guardian.dashboard"
-    },
-    {
-      "path": "/family/dependents",
       "component": "FamilyPage",
       "source": "consolidation",
       "pageId": "guardian.dependent-context"

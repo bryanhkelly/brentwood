@@ -329,3 +329,32 @@ export const PerClassSections: Story = {
     await expect(canvas.queryByRole("button", { name: "Show more Classes" })).not.toBeInTheDocument();
   },
 };
+
+/** A guardian reads one Class's released results for the selected dependent. */
+export const FamilyClassGrades: Story = {
+  render: () => (
+    <LearnerWorkPage
+      view="grades"
+      title="Released learning results"
+      subtitle="Selected account context: Alex Morgan"
+      state={{ kind: "ready", rows: [] }}
+      navigation={<Link href="#family">Back to Family</Link>}
+      sections={[
+        {
+          id: "algebra",
+          title: "Algebra I",
+          detail: "active",
+          content: <Typography as="p">Foundations quiz: 9 / 10, released.</Typography>,
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Released learning results" })).toBeVisible();
+    await expect(canvas.getByText("Selected account context: Alex Morgan")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Back to Family" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Algebra I" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { level: 1, name: "Released grades" })).not.toBeInTheDocument();
+  },
+};
