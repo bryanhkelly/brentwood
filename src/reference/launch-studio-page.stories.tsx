@@ -118,6 +118,11 @@ export const Forms: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
     await expect(canvas.getAllByText("Enter the street address.").length).toBeGreaterThan(0);
 
+    // The country is chosen from a list of countries.
+    const country = canvas.getByRole("combobox", { name: /Country/ });
+    await userEvent.selectOptions(country, "CA");
+    await expect(country).toHaveValue("CA");
+
     // An online site has no address.
     await userEvent.click(canvas.getByRole("radio", { name: "Online" }));
     await expect(canvas.queryByRole("textbox", { name: /Address line 1/ })).toBeNull();
@@ -127,6 +132,7 @@ export const Forms: Story = {
     // Other sections open where that part of setup is done.
     await userEvent.click(canvas.getByRole("button", { name: /Your team/ }));
     await expect(canvas.getByRole("link", { name: "Invite people" })).toBeVisible();
+    await expect(canvas.getByText("3 invitations sent, 1 accepted")).toBeVisible();
 
     // The toggle switches to the assistant.
     await userEvent.click(within(toggle).getByRole("radio", { name: "Assistant" }));
@@ -135,5 +141,29 @@ export const Forms: Story = {
       within(canvas.getByRole("group", { name: "Set up with" })).getByRole("radio", { name: "Forms" }),
     );
     await expect(canvas.getByRole("heading", { name: "Your team" })).toBeVisible();
+  },
+};
+
+export const FormsWhileInPerson: Story = {
+  render: () => (
+    <LaunchStudioExample
+      initialMode="forms"
+      assistantAvailable={false}
+      onlineBlocked={{
+        message: "Retire the site's in-person learning spaces before it moves online.",
+        action: { label: "Review learning spaces", href: "#spaces" },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // Without an assistant, the toggle offers forms only and says why.
+    const toggle = canvas.getByRole("group", { name: "Set up with" });
+    await expect(within(toggle).getByRole("radio", { name: "Assistant" })).toBeDisabled();
+    await expect(canvas.getByText(/assistant isn't available right now/)).toBeVisible();
+    // A site with in-person spaces stays in person, and the page says where to change that.
+    await expect(canvas.getByRole("radio", { name: "Online" })).toBeDisabled();
+    await expect(canvas.getByText(/Retire the site's in-person learning spaces/)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Review learning spaces" })).toBeVisible();
   },
 };

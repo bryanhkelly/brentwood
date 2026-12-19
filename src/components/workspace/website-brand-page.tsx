@@ -182,7 +182,12 @@ export type WebsiteBrandWorkspace = {
 
 export type WebsiteBrandPageProps =
   | (WebsiteBrandStudioProps & { workspace?: never })
-  | (PageFrameOptions & Absent<Omit<WebsiteBrandStudioProps, "frameId">> & { workspace: WebsiteBrandWorkspace });
+  | (PageFrameOptions &
+      Absent<Omit<WebsiteBrandStudioProps, "frameId">> & {
+        workspace: WebsiteBrandWorkspace;
+        /** Present when the person came from Launch Studio; the header links back to it. */
+        returnToLaunchHref?: string | undefined;
+      });
 
 function WebsitePreviewPanel({ preview }: { preview: WebsiteBrandPreview }) {
   const [confirming, setConfirming] = useState(false);
@@ -368,13 +373,18 @@ function WebsiteRevisionRegion({ website }: { website: WebsiteBrandWebsite }) {
   );
 }
 
-function WebsiteBrandWorkspacePage({ workspace, frameId }: PageFrameOptions & { workspace: WebsiteBrandWorkspace }) {
+function WebsiteBrandWorkspacePage({
+  workspace,
+  frameId,
+  returnToLaunchHref,
+}: PageFrameOptions & { workspace: WebsiteBrandWorkspace; returnToLaunchHref?: string | undefined }) {
   const { links } = workspace;
   return (
     <PageFrame id={frameId} width="wide">
       <PageHeader
         title="Website & Brand"
         subtitle="Create immutable brand and website revisions, review them, and publish authorized versions."
+        breadcrumbs={returnToLaunchHref ? <Link href={returnToLaunchHref}>Return to Launch Studio</Link> : undefined}
       />
       <Stack gap="relaxed">
         <nav aria-label="Website navigation">
@@ -463,7 +473,14 @@ const loadWebsiteReview = () =>
  * forms; otherwise the guided website editor. Not a public site renderer or publication service.
  */
 export function WebsiteBrandPage(props: WebsiteBrandPageProps) {
-  if (props.workspace) return <WebsiteBrandWorkspacePage workspace={props.workspace} frameId={props.frameId} />;
+  if (props.workspace)
+    return (
+      <WebsiteBrandWorkspacePage
+        workspace={props.workspace}
+        frameId={props.frameId}
+        returnToLaunchHref={props.returnToLaunchHref}
+      />
+    );
   return <WebsiteBrandStudio {...props} />;
 }
 

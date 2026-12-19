@@ -45,8 +45,37 @@ const savedAddress = {
   locality: "Springfield",
   region: "IL",
   postalCode: "62701",
-  country: "United States",
+  country: "US",
 };
+
+const setupItems = [
+  {
+    id: "website",
+    title: "Website and brand",
+    description: "The site's look and public pages.",
+    summary: "Draft",
+    action: { label: "Edit website and brand", href: "#website" },
+  },
+  {
+    id: "team",
+    title: "Your team",
+    description: "Teachers, administrators, families and learners.",
+    summary: "3 invitations sent, 1 accepted",
+    action: { label: "Invite people", href: "#people" },
+  },
+  {
+    id: "programs",
+    title: "Programs and classes",
+    description: "The programs, courses and classes the site offers.",
+    action: { label: "Edit programs", href: "#programs" },
+  },
+  {
+    id: "answers",
+    title: "Launch answers",
+    description: "Delivery, network, outreach, enrollment and the other launch sections.",
+    action: { label: "Edit launch answers", href: "#launch" },
+  },
+] as const;
 
 function Example({
   organizationAdministrator,
@@ -224,6 +253,7 @@ function Example({
             }
           : undefined
       }
+      setupItems={setupItems}
       launchStudioHref="#launch"
       peopleHref="#people"
       organizationHref="#organization"
@@ -329,5 +359,19 @@ export const SiteDetails: Story = {
     // Online sites have no address to enter.
     await userEvent.click(canvas.getByRole("radio", { name: "Online" }));
     await expect(canvas.queryByRole("textbox", { name: /Address line 1/ })).toBeNull();
+  },
+};
+
+export const SetUpAndLaunch: Story = {
+  render: () => <Example organizationAdministrator />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // Every part of Launch Studio can be changed from site settings.
+    await expect(canvas.getByRole("heading", { name: "Set up and launch" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Edit website and brand" })).toHaveAttribute("href", "#website");
+    await expect(canvas.getByRole("link", { name: "Invite people" })).toBeVisible();
+    await expect(canvas.getByText("3 invitations sent, 1 accepted")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Edit launch answers" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Open Launch Studio" })).toBeVisible();
   },
 };

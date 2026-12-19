@@ -959,6 +959,8 @@ export const FROZEN_FOUNDATION_TYPES = [
   "SiteSettingsPageProps",
   "SiteSettingsProfile",
   "SiteSetupDetailsDraft",
+  "SiteSetupItem",
+  "SiteSetupOnlineBlock",
   "SkeletonKind",
   "StaffClassWorkspacePageProps",
   "StaffStudentCarePageProps",

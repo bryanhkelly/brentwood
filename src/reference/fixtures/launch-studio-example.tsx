@@ -38,7 +38,7 @@ export const launchStudioFormSections = [
   ["readiness", "Opening readiness", "Details for review before you go live"],
 ] as const;
 
-const formDestinations: Record<string, { purpose: string; description: string; label: string }> = {
+const formDestinations: Record<string, { purpose: string; description: string; label: string; summary?: string }> = {
   website_brand: {
     purpose: "Choose a look for your site and shape its public pages.",
     description: "Your brand and website are built in the website studio and published when you are ready.",
@@ -48,11 +48,13 @@ const formDestinations: Record<string, { purpose: string; description: string; l
     purpose: "Bring in the people who will run and use the site.",
     description: "Invite teachers, administrators, families and learners from People.",
     label: "Invite people",
+    summary: "3 invitations sent, 1 accepted",
   },
   programs: {
     purpose: "Add the programs, courses and classes you will offer.",
     description: "Programs and classes are set up in Programs.",
     label: "Open programs",
+    summary: "1 program, no classes yet",
   },
   readiness: {
     purpose: "Review what is ready before the site goes live.",
@@ -133,6 +135,10 @@ type ExampleProps = Partial<
   overviewHref?: string;
   /** Where the section's form is answered instead; defaults to the overview. */
   formHref?: string;
+  /** False shows forms only, as when no assistant is configured. */
+  assistantAvailable?: boolean;
+  /** Present when the site has in-person spaces and can't move online yet. */
+  onlineBlocked?: { message: string; action?: { label: string; href: string } };
 };
 
 /** Browser-local Launch Studio: nothing is sent to an assistant or saved. */
@@ -151,6 +157,8 @@ export function useLaunchStudioProps({
   overviewHref = "#",
   formHref = overviewHref,
   initialMode = "assistant",
+  assistantAvailable,
+  onlineBlocked,
 }: ExampleProps = {}): LaunchStudioPageProps {
   const [mode, setMode] = useState<LaunchStudioMode>(initialMode);
   const [formCurrent, setFormCurrent] = useState<string>("site_details");
@@ -198,9 +206,15 @@ export function useLaunchStudioProps({
     }));
     const destination = formDestinations[formCurrent];
     const setup: LaunchStudioSetupSection = destination
-      ? { kind: "destination", description: destination.description, action: { label: destination.label, href: "#" } }
+      ? {
+          kind: "destination",
+          description: destination.description,
+          action: { label: destination.label, href: "#" },
+          ...(destination.summary ? { summary: destination.summary } : {}),
+        }
       : {
           kind: "siteDetails",
+          ...(onlineBlocked ? { onlineBlocked } : {}),
           form: {
             draft: details,
             onDraftChange: (draft) => {
@@ -226,6 +240,7 @@ export function useLaunchStudioProps({
       sections: formSectionRows,
       onSectionChange: setFormCurrent,
       onModeChange,
+      ...(assistantAvailable === undefined ? {} : { assistantAvailable }),
       section: {
         title: formSectionRows.find((row) => row.id === formCurrent)!.title,
         purpose:

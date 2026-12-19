@@ -546,6 +546,38 @@ function SiteSettingsRoute({
           : undefined
       }
       launchStudioHref={"#" + siteLaunchPath(siteId, organizationId)}
+      setupItems={
+        siteId === "center"
+          ? [
+              {
+                id: "website",
+                title: "Website and brand",
+                description: "Brand, pages and publishing for this site's public website.",
+                action: { label: "Edit website", href: "#" + routes.websiteBrand.path },
+              },
+              {
+                id: "team",
+                title: "Team",
+                description: "Invite staff, families and learners.",
+                summary: activeStaff ? activeStaff + " invited" : undefined,
+                action: { label: "Manage people", href: "#" + routes.people.path },
+              },
+              {
+                id: "programs",
+                title: "Programs and classes",
+                description: "Choose programs and attach classes.",
+                summary: openClasses ? openClasses + " classes" : undefined,
+                action: { label: "Open programs", href: "#" + routes.programsOverview.path },
+              },
+              {
+                id: "readiness",
+                title: "Launch answers and readiness",
+                description: "Review launch answers and what is still needed to go live.",
+                action: { label: "Review readiness", href: "#" + routes.launchWorkspace.path },
+              },
+            ]
+          : undefined
+      }
       peopleHref={
         "#" + (organizationId === "community" ? routes.people.path : organizationPath(organizationId) + "/people")
       }

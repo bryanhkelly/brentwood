@@ -14,7 +14,7 @@ import { QueryState, type QueryViewState } from "./query-state";
 import { RailLayout } from "./rail-layout";
 import { RecordFacts } from "./record-layout";
 import { type AdministrationFormState } from "./administration-command-form";
-import { SiteSetupDetailsForm, type SiteSetupDetailsDraft } from "./site-setup-details-form";
+import { SiteSetupDetailsForm, type SiteSetupDetailsDraft, type SiteSetupOnlineBlock } from "./site-setup-details-form";
 import { Panel, StatusBadge } from "./workspace-panel";
 
 export type LaunchStudioSection = {
@@ -63,8 +63,20 @@ export type LaunchStudioMode = "forms" | "assistant";
 
 /** What a form-mode section shows: the shared site details form, or where that part of setup is done. */
 export type LaunchStudioSetupSection =
-  | { kind: "siteDetails"; form?: AdministrationFormState<SiteSetupDetailsDraft>; locked?: string }
-  | { kind: "destination"; description: string; action: { label: string; href: string } };
+  | {
+      kind: "siteDetails";
+      form?: AdministrationFormState<SiteSetupDetailsDraft>;
+      locked?: string;
+      /** Present while the site must stay in person. */
+      onlineBlocked?: SiteSetupOnlineBlock | undefined;
+    }
+  | {
+      kind: "destination";
+      description: string;
+      action: { label: string; href: string };
+      /** What is already set up there, such as "3 invitations sent, 1 accepted". */
+      summary?: string | undefined;
+    };
 
 type LaunchStudioCommonProps = PageFrameOptions & {
   title?: string;
@@ -74,6 +86,8 @@ type LaunchStudioCommonProps = PageFrameOptions & {
   onSectionChange: (id: string) => void;
   /** Present when the person can switch between forms and the assistant; the page shows the toggle. */
   onModeChange?: (mode: LaunchStudioMode) => void;
+  /** False when the assistant isn't configured; the toggle then offers forms only. Defaults to true. */
+  assistantAvailable?: boolean | undefined;
   /** Where the launch overview lives. */
   overview?: { label: string; href: string };
 };
@@ -201,7 +215,21 @@ const modes = [
  * owns the assistant, persistence and authority, and decides which mode is shown.
  */
 export function LaunchStudioPage(props: LaunchStudioPageProps) {
-  const { frameId, title = "Launch Studio", siteName, sections, onSectionChange, onModeChange, overview } = props;
+  const {
+    frameId,
+    title = "Launch Studio",
+    siteName,
+    sections,
+    onSectionChange,
+    onModeChange,
+    assistantAvailable = true,
+    overview,
+  } = props;
+  const modeOptions = modes.map((option) =>
+    option.value === "assistant" && !assistantAvailable && props.mode !== "assistant"
+      ? { ...option, disabled: true }
+      : option,
+  );
   const id = useId();
   return (
     <PageFrame id={frameId} width="wide" aria-labelledby={id + "-title"}>
@@ -219,13 +247,20 @@ export function LaunchStudioPage(props: LaunchStudioPageProps) {
       />
       <Stack gap="relaxed">
         {onModeChange && (
-          <SegmentedControl
-            label="Set up with"
-            options={modes}
-            value={props.mode}
-            size="compact"
-            onValueChange={(value) => onModeChange(value === "assistant" ? "assistant" : "forms")}
-          />
+          <Stack gap="compact">
+            <SegmentedControl
+              label="Set up with"
+              options={modeOptions}
+              value={props.mode}
+              size="compact"
+              onValueChange={(value) => onModeChange(value === "assistant" ? "assistant" : "forms")}
+            />
+            {!assistantAvailable && (
+              <Typography as="p" variant="caption" tone="muted">
+                The assistant isn't available right now, so Launch Studio uses forms.
+              </Typography>
+            )}
+          </Stack>
         )}
         <GuidedSetupProgress label="Launch sections" steps={sections} onStepChange={onSectionChange} />
         {props.mode === "forms" ? <FormsSection page={props} /> : <AssistantSection page={props} />}
@@ -244,7 +279,7 @@ function FormsSection({ page }: { page: LaunchStudioFormsProps }) {
             <Typography as="p" variant="caption" tone="muted">
               These are the same details as in site settings; saving here updates both.
             </Typography>
-            <SiteSetupDetailsForm state={setup.form} />
+            <SiteSetupDetailsForm state={setup.form} onlineBlocked={setup.onlineBlocked} />
           </Stack>
         ) : (
           <Notice tone="info">{setup.locked ?? "These details can't be changed right now."}</Notice>
@@ -252,6 +287,7 @@ function FormsSection({ page }: { page: LaunchStudioFormsProps }) {
       ) : (
         <Stack gap="compact">
           <Typography as="p">{setup.description}</Typography>
+          {setup.summary ? <StatusBadge tone="info">{setup.summary}</StatusBadge> : null}
           <Inline>
             <Button asChild variant="secondary">
               <a href={setup.action.href}>{setup.action.label}</a>

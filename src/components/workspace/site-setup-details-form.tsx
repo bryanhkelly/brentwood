@@ -1,4 +1,6 @@
-import { useId } from "react";
+import { useId, useMemo } from "react";
+import { Link } from "../ui/link";
+import { Notice } from "./notice";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { SegmentedControl } from "../ui/segmented-control";
@@ -21,10 +23,28 @@ export type SiteSetupDetailsDraft = {
   websiteUrl: string;
 };
 
-const kinds = [
-  { value: "physical", label: "In person" },
-  { value: "virtual", label: "Online" },
-] as const;
+/** Why an in-person site can't move online yet, and where to fix it. */
+export type SiteSetupOnlineBlock = { message: string; action?: { label: string; href: string } };
+
+/** ISO 3166-1 alpha-2 codes; names come from the browser in the person's language. */
+const countryCodes =
+  "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(
+    " ",
+  );
+
+function useCountries() {
+  return useMemo(() => {
+    let names: Intl.DisplayNames | undefined;
+    try {
+      names = new Intl.DisplayNames(undefined, { type: "region" });
+    } catch {
+      names = undefined;
+    }
+    return countryCodes
+      .map((code) => ({ value: code, label: names?.of(code) ?? code }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, []);
+}
 
 /**
  * One form for a site's setup details, rendered by both Launch Studio and site settings so the two ways in
@@ -33,11 +53,19 @@ const kinds = [
 export function SiteSetupDetailsForm({
   state,
   submitLabel = "Save site details",
+  onlineBlocked,
 }: {
   state: AdministrationFormState<SiteSetupDetailsDraft>;
   submitLabel?: string;
+  /** Present while the site must stay in person; Online can't be chosen. */
+  onlineBlocked?: SiteSetupOnlineBlock | undefined;
 }) {
   const id = useId();
+  const countries = useCountries();
+  const kinds = [
+    { value: "physical", label: "In person" },
+    { value: "virtual", label: "Online", disabled: Boolean(onlineBlocked) && state.draft.kind === "physical" },
+  ];
   const pending = state.command.kind === "pending";
   const { draft, onDraftChange } = state;
   const inPerson = draft.kind === "physical";
@@ -68,6 +96,12 @@ export function SiteSetupDetailsForm({
             disabled={pending}
             onValueChange={(value) => set("kind", value === "virtual" ? "virtual" : "physical")}
           />
+          {onlineBlocked && inPerson ? (
+            <Notice tone="info">
+              {onlineBlocked.message}{" "}
+              {onlineBlocked.action ? <Link href={onlineBlocked.action.href}>{onlineBlocked.action.label}</Link> : null}
+            </Notice>
+          ) : null}
           {inPerson ? (
             <AddressFields
               label="Site address"
@@ -75,7 +109,7 @@ export function SiteSetupDetailsForm({
               value={draft.address}
               disabled={pending}
               required={["line1", "locality", "country"]}
-              labels={{ country: "Country (two-letter code)" }}
+              countries={countries}
               errors={{ line1: error("address") }}
               onChange={(address) => set("address", address)}
             />

@@ -3,7 +3,7 @@ import { Breadcrumbs } from "../ui/breadcrumbs";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Select } from "../ui/select";
 import { AdministrationCommandForm, type AdministrationFormState } from "./administration-command-form";
 import { CheckboxField } from "./checkbox-field";
@@ -13,8 +13,26 @@ import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
-import { SiteSetupDetailsForm, type SiteSetupDetailsDraft } from "./site-setup-details-form";
+import { Link } from "../ui/link";
+import { RecordList, RecordRow } from "./record-list";
+import { SiteSetupDetailsForm, type SiteSetupDetailsDraft, type SiteSetupOnlineBlock } from "./site-setup-details-form";
+import { StatusBadge } from "./workspace-panel";
 import { Panel } from "./workspace-panel";
+
+export type { SiteSetupOnlineBlock };
+
+/**
+ * One part of setting up and launching the site, edited where it lives. Site settings lists every part Launch
+ * Studio covers, so each can be changed from here.
+ */
+export type SiteSetupItem = {
+  id: string;
+  title: string;
+  description: string;
+  /** What is set up so far, such as "Published" or "3 invitations sent". */
+  summary?: string | undefined;
+  action: { label: string; href: string };
+};
 
 export type { AdministrationFormState } from "./administration-command-form";
 export type { SiteSetupDetailsDraft } from "./site-setup-details-form";
@@ -70,6 +88,13 @@ export type SiteSettingsPageProps = {
    * form sections render the same form and save through the same command. Present while they can be edited.
    */
   setupDetailsForm?: AdministrationFormState<SiteSetupDetailsDraft>;
+  /** Present while the site must stay in person. */
+  setupDetailsOnlineBlocked?: SiteSetupOnlineBlock | undefined;
+  /**
+   * Every other part of setting up and launching the site, in Launch Studio's order, each with a link to
+   * where it is changed. Without it the page links to Launch Studio only.
+   */
+  setupItems?: readonly SiteSetupItem[] | undefined;
   /** Present when the site belongs to an operation with a website. */
   websiteHref?: string;
   /** Present while the site's route names can be claimed. */
@@ -116,6 +141,8 @@ export function SiteSettingsPage({
   profileForm,
   profileLockedStatus,
   setupDetailsForm,
+  setupDetailsOnlineBlocked,
+  setupItems,
   websiteHref,
   routeIdentityForm,
   lifecycle,
@@ -194,7 +221,7 @@ export function SiteSettingsPage({
                     title="Site details"
                     description="Shared with Launch Studio: saving here updates the same details there."
                   >
-                    <SiteSetupDetailsForm state={setupDetailsForm} />
+                    <SiteSetupDetailsForm state={setupDetailsForm} onlineBlocked={setupDetailsOnlineBlocked} />
                   </Panel>
                 ) : null}
                 {websiteHref ? (
@@ -248,10 +275,30 @@ export function SiteSettingsPage({
                     <SpaceForm state={spaceForm} />
                   </Panel>
                 ) : null}
-                <Panel title="Launch Studio">
-                  <Button asChild variant="secondary">
-                    <a href={launchStudioHref}>Open Launch Studio</a>
-                  </Button>
+                <Panel
+                  title="Set up and launch"
+                  description="Everything Launch Studio covers. Change any part here, or work through it in Launch Studio."
+                >
+                  <Stack>
+                    {setupItems?.length ? (
+                      <RecordList label="Setup">
+                        {setupItems.map((item) => (
+                          <RecordRow
+                            key={item.id}
+                            title={item.title}
+                            detail={item.description}
+                            status={item.summary ? <StatusBadge tone="info">{item.summary}</StatusBadge> : undefined}
+                            actions={<Link href={item.action.href}>{item.action.label}</Link>}
+                          />
+                        ))}
+                      </RecordList>
+                    ) : null}
+                    <Inline>
+                      <Button asChild variant="secondary">
+                        <a href={launchStudioHref}>Open Launch Studio</a>
+                      </Button>
+                    </Inline>
+                  </Stack>
                 </Panel>
                 {canManageOrganization ? (
                   <Panel title="People and access">

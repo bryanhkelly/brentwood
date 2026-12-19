@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { Field } from "./field";
 import { Input } from "./input";
+import { Select } from "./select";
 import { Button } from "./button";
 import { Stack, Inline, Grid, Surface } from "./layout";
 import { Typography } from "./typography";
@@ -105,6 +106,7 @@ export function AddressFields({
   readOnly = false,
   idPrefix,
   autoCompleteSection,
+  countries,
 }: {
   label?: string;
   value: AddressValue;
@@ -116,6 +118,11 @@ export function AddressFields({
   readOnly?: boolean;
   idPrefix?: string;
   autoCompleteSection?: string;
+  /**
+   * When given, the country is chosen from this list and its value is the option's `value`, such as an
+   * ISO 3166 code. Without it the country is typed.
+   */
+  countries?: readonly { value: string; label: string }[];
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.forms.address;
@@ -130,6 +137,32 @@ export function AddressFields({
     country: { label: strings.forms.address_country, auto: "country-name" },
   };
   function render(key: AddressFieldKey) {
+    if (key === "country" && countries) {
+      const known = countries.some((country) => country.value === value.country);
+      return (
+        <Field
+          label={labels.country ?? fields.country.label}
+          error={errors.country}
+          required={required.includes("country")}
+        >
+          <Select
+            id={prefix + "-country"}
+            autoComplete={(autoCompleteSection ? "section-" + autoCompleteSection + " " : "") + "country"}
+            value={value.country}
+            disabled={disabled || readOnly}
+            onChange={(event) => onChange({ ...value, country: event.target.value })}
+          >
+            <option value="">{strings.forms.address_country}</option>
+            {!known && value.country ? <option value={value.country}>{value.country}</option> : null}
+            {countries.map((country) => (
+              <option key={country.value} value={country.value}>
+                {country.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      );
+    }
     return (
       <Field label={labels[key] ?? fields[key].label} error={errors[key]} required={required.includes(key)}>
         <Input

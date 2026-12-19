@@ -51,3 +51,14 @@ export const Overview: Story = {
     await expect(canvas.getAllByRole("link")).toHaveLength(destinations.length);
   },
 };
+
+export const ReturnToLaunchStudio: Story = {
+  render: () => <ProgramsOverviewPage destinations={destinations} returnToLaunchHref="#launch-studio" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Return to Launch Studio" })).toHaveAttribute(
+      "href",
+      "#launch-studio",
+    );
+  },
+};

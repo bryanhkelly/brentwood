@@ -1,3 +1,4 @@
+import { Link } from "../ui/link";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
@@ -77,6 +78,8 @@ export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>
   rolePresentation?: "single" | "assignments";
   /** Extra columns after the person: how to reach them and their tags. */
   detailColumns?: readonly ("contact" | "tags")[];
+  /** Present when the person came from Launch Studio; the header links back to it unless `breadcrumbs` is given. */
+  returnToLaunchHref?: string | undefined;
   /**
    * Opens a person beside the directory, such as in a drawer with a PersonInspector. The person's
    * name becomes a button; without it the name follows `profileHref`.
@@ -142,6 +145,7 @@ export function PeopleDirectoryPage({
   detailColumns = [],
   onOpenPerson,
   currentPersonId,
+  returnToLaunchHref,
   ...page
 }: PeopleDirectoryPageProps) {
   const titleId = useId();
@@ -160,6 +164,10 @@ export function PeopleDirectoryPage({
   return (
     <DirectoryPage
       {...page}
+      breadcrumbs={
+        page.breadcrumbs ??
+        (returnToLaunchHref ? <Link href={returnToLaunchHref}>Return to Launch Studio</Link> : undefined)
+      }
       titleId={titleId}
       filters={
         administration ? (
