@@ -1268,6 +1268,22 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(var(--workspace-rail-min), var(--workspace-rail-max));
   }
 }
+/* A collapsible navigation column folds behind its disclosure until it sits beside the content. */
+.can-rail-start[data-rail-collapsed="true"] > .can-rail-start-body {
+  display: none;
+}
+.can-rail-start[data-rail-collapsed="false"] > .can-rail-start-body {
+  padding-top: var(--space-standard);
+}
+@container workspace-rail (min-width: 48rem) {
+  .can-rail-start-toggle {
+    display: none;
+  }
+  .can-rail-start[data-rail-collapsed] > .can-rail-start-body {
+    display: block;
+    padding-top: 0;
+  }
+}
 /* A navigation column leads the content once both have room; it is navigation, not a
    supporting rail, so the stacked-rail preference does not move it. */
 @container workspace-rail (min-width: 48rem) {

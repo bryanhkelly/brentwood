@@ -44,7 +44,7 @@ const groups = [
     "Communicate status in text, announce meaningful changes without repeated alerts, and provide labeled recovery when applicable.",
   ],
   [
-    "ui/table workspace/directory-table workspace/record-list workspace/people-directory-page workspace/product-directories workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/institutional-relationships-pages workspace/selection-chip workspace/selection-card",
+    "ui/table workspace/directory-table workspace/record-list workspace/people-directory-page workspace/person-inspector workspace/rail-navigation workspace/product-directories workspace/directory-bulk-actions workspace/filter-bar workspace/record-matrix workspace/record-workflow workspace/collection-operations workspace/import-review workspace/operational-records workspace/entity-picker workspace/entity-relationships workspace/institutional-relationships-pages workspace/selection-chip workspace/selection-card",
     "Records",
     "Display, filter, select or edit caller-owned structured records.",
     "Fetching unauthorized data, implementing an alternate record lifecycle, or hiding significant state.",

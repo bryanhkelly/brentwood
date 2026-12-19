@@ -30,6 +30,15 @@ export type PatternStrings = {
     search: string;
     directory: string;
     directoryView: string;
+    views: string;
+    personActions: string;
+    editTags: string;
+    contact: string;
+    rolesAndScopes: string;
+    lists: string;
+    protectedSections: (count: number) => string;
+    openFullProfile: string;
+    deactivate: string;
     noRecordsOnPage: string;
     actions: string;
     recordsSelected: (count: number) => string;
@@ -863,6 +872,16 @@ export const defaultPatternStrings: PatternStrings = {
     search: "Search",
     directory: "Directory",
     directoryView: "Directory view",
+    views: "Views",
+    personActions: "Person actions",
+    editTags: "Edit tags",
+    contact: "Contact",
+    rolesAndScopes: "Roles and where they apply",
+    lists: "Lists",
+    protectedSections: (count) =>
+      count === 1 ? "1 protected section on the full profile" : count + " protected sections on the full profile",
+    openFullProfile: "Open full profile",
+    deactivate: "Deactivate",
     noRecordsOnPage: "No records on this page.",
     actions: "Actions",
     recordsSelected: (count) => (count === 1 ? "1 record selected" : count + " records selected"),

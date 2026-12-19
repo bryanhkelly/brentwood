@@ -1049,7 +1049,10 @@
           "source": "consolidation"
         }
       ],
-      "referenceStories": ["src/reference/administrative-collection.stories.tsx"],
+      "referenceStories": [
+        "src/reference/administrative-collection.stories.tsx",
+        "src/reference/people-circles.stories.tsx"
+      ],
       "productionExport": "PeopleDirectoryPage",
       "productionSource": "src/components/workspace/people-directory-page.tsx",
       "surface": {

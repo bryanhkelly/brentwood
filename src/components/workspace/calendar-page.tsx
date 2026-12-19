@@ -475,6 +475,7 @@ export function CalendarPage(props: CalendarPageProps) {
               )}
             </Inline>
           }
+          sidebarDisclosure={{ label: "Calendars", summary: dayLabel(props.cells, props.weekDays, props.selectedDate) }}
           sidebar={
             <aside aria-label="Calendar sources">
               <Stack>

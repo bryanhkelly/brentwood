@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { ProductIcon } from "../ui/product-icon";
+import { Typography } from "../ui/typography";
 
 type RailLayoutProps = {
   children: ReactNode;
@@ -16,12 +18,19 @@ type RailLayoutProps = {
       railLabel: string;
       /** Keeps the rail in view while primary content scrolls, only while it sits beside it. */
       stickyRail?: boolean;
+      collapsible?: never;
       /** Separates the rail with an inline-start rule, only while it sits beside the content. */
       dividedRail?: boolean;
     }
   | {
       /** Navigation column before the primary content. The caller supplies its landmark (nav or aside). */
       placement: "start";
+      /**
+       * Below the side-by-side width, the column folds behind a disclosure with this label instead of
+       * stacking in full above the content. `summary` names what the column currently shows, such as
+       * the current view. Beside the content the column is always shown.
+       */
+      collapsible?: { label: string; summary?: string };
       railLabel?: never;
       stickyRail?: never;
       dividedRail?: never;
@@ -42,12 +51,46 @@ type RailLayoutProps = {
 export function RailLayout(props: RailLayoutProps) {
   const { children, rail, railId, railHidden = false, gap = "standard" } = props;
   const start = props.placement === "start";
+  const collapsible = props.placement === "start" ? props.collapsible : undefined;
+  const generatedId = useId();
+  const [open, setOpen] = useState(false);
   const beside = !!rail && !railHidden;
+  const bodyId = generatedId + "-rail";
   const column =
     rail &&
     (start ? (
-      <div id={railId} hidden={railHidden} className="min-w-0">
-        {rail}
+      <div
+        id={railId}
+        hidden={railHidden}
+        className="can-rail-start min-w-0"
+        data-rail-collapsed={collapsible ? !open : undefined}
+      >
+        {collapsible && (
+          <button
+            type="button"
+            className="can-rail-start-toggle flex min-h-10 w-full items-center gap-[var(--space-compact)] border border-border bg-card px-[var(--space-standard)] text-start"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <ProductIcon name="expand" size="compact" className={cn("transition-transform", open && "rotate-180")} />
+            <Typography weight="medium" tone="inherit">
+              {collapsible.label}
+            </Typography>
+            {collapsible.summary && (
+              <Typography tone="muted" className="min-w-0 truncate">
+                {collapsible.summary}
+              </Typography>
+            )}
+          </button>
+        )}
+        {collapsible ? (
+          <div id={bodyId} className="can-rail-start-body min-w-0">
+            {rail}
+          </div>
+        ) : (
+          rail
+        )}
       </div>
     ) : (
       <aside
