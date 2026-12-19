@@ -1,6 +1,6 @@
 # Launch Studio forms mode and shared site details
 
-Date: 2026-12-19. Product owner directed, for Becomuna work item `0148-launch-studio-site-setup`. Launch Studio can now be completed with forms, with a toggle in Launch Studio for the assistant. The site details it collects are the same details as in site settings, edited with one shared form. Committed to `claude/dazzling-keller-eebth6`.
+Date: 2026-12-19. Product owner directed, for Becomuna work item `0148-launch-studio-site-setup`. Launch Studio can now be completed with forms, with a toggle in Launch Studio for the assistant. The site details it collects are the same details as in site settings, edited with one shared form. Committed to `claude/dazzling-keller-eebth6` and merged to `main` (product owner directed), with `main` at `7e37328` merged in first.
 
 ## Page contracts
 
@@ -19,4 +19,4 @@ Date: 2026-12-19. Product owner directed, for Becomuna work item `0148-launch-st
 ## Verification
 
 - **Pass:** `typecheck` on both configs, lint, format, the launch studio and site settings stories (12 tests), `test:package`, `build-storybook` and `test:storybook` (full suite), and the full `check` up to `test:size`.
-- **`test:size`:** fails on `main` at `59f09ef` with or without this change. On `main`: Patterns 243.4 kB gzip (budget 160), Domain 95.3 (68) and Analytics 79.9 (63). With this change, Patterns is 244.4 kB, about 1 kB more for the shared form and the forms mode.
+- **`test:size`:** fails on `main` at `59f09ef` and `7e37328` with or without this change; after merging `7e37328`, Patterns is 246.4 kB. On `main`: Patterns 243.4 kB gzip (budget 160), Domain 95.3 (68) and Analytics 79.9 (63). With this change, Patterns is 244.4 kB, about 1 kB more for the shared form and the forms mode.
