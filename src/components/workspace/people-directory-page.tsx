@@ -113,7 +113,9 @@ export function PeopleDirectoryPage({
   const showCards = canBrowseCards && view === "cards";
   const pagination =
     table.pagination ??
-    (paging && <CursorPageControls paging={paging} previousLabel={paging.previousLabel} nextLabel={paging.nextLabel} />);
+    (paging && (
+      <CursorPageControls paging={paging} previousLabel={paging.previousLabel} nextLabel={paging.nextLabel} />
+    ));
   const cardState: QueryViewState =
     table.state?.kind === "ready"
       ? { ...table.state, isEmpty: !table.rows.length }

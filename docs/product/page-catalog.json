@@ -640,17 +640,11 @@
       "productionSource": "src/components/workspace/catalog-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/catalog",
-          "component": "CatalogPage",
-          "source": "consolidation"
-        }
-      ],
+      "routes": [],
       "referenceStories": ["src/reference/catalog-page.stories.tsx"],
       "surface": {
-        "kind": "page",
-        "note": "Full product experience; verify actual authorized route and navigation."
+        "kind": "dedicated",
+        "note": "Curriculum adoption and local deployment view. administration.offering-catalog owns /catalog; Becomuna has no route for this page yet."
       }
     },
     {
@@ -899,17 +893,11 @@
       "productionSource": "src/components/workspace/completion-page.tsx",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
-      "routes": [
-        {
-          "path": "/completion",
-          "component": "CompletionPage",
-          "source": "consolidation"
-        }
-      ],
+      "routes": [],
       "referenceStories": ["src/reference/completion-page.stories.tsx"],
       "surface": {
-        "kind": "page",
-        "note": "Full product experience; verify actual authorized route and navigation."
+        "kind": "dedicated",
+        "note": "Learner completion review. administration.completion-policies owns /completion; Becomuna has no route for this page yet."
       }
     },
     {
@@ -925,7 +913,7 @@
       "referenceStories": ["src/reference/completion-policy-page.stories.tsx"],
       "surface": {
         "kind": "page",
-        "note": "Becomuna renders it at /completion; the reference keeps /completion for the learner completion review."
+        "note": "Completion and academic distinction policies, served by Becomuna at /completion. The reference keeps it at /completion/policies beside its learner completion review."
       },
       "legacySources": [],
       "generation": "engineered",
@@ -934,7 +922,7 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/completion/policies",
+          "path": "/completion",
           "component": "CompletionPolicyPage",
           "source": "consolidation"
         }
@@ -953,7 +941,7 @@
       "referenceStories": ["src/reference/offering-catalog-page.stories.tsx"],
       "surface": {
         "kind": "page",
-        "note": "Becomuna renders it at /catalog; the reference keeps /catalog for curriculum adoption and local deployment."
+        "note": "Programs and offerings: the catalog entry point Becomuna serves at /catalog. The reference keeps it at /catalog/offerings beside its curriculum adoption view."
       },
       "legacySources": [],
       "generation": "engineered",
@@ -962,7 +950,7 @@
       "acceptance": "not-verified",
       "routes": [
         {
-          "path": "/catalog/offerings",
+          "path": "/catalog",
           "component": "OfferingCatalogPage",
           "source": "consolidation"
         }
@@ -3279,12 +3267,6 @@
     },
     {
       "path": "/catalog",
-      "component": "CatalogPage",
-      "source": "consolidation",
-      "pageId": "administration.catalog"
-    },
-    {
-      "path": "/catalog/offerings",
       "component": "OfferingCatalogPage",
       "source": "consolidation",
       "pageId": "administration.offering-catalog"
@@ -3393,12 +3375,6 @@
     },
     {
       "path": "/completion",
-      "component": "CompletionPage",
-      "source": "consolidation",
-      "pageId": "administration.completion"
-    },
-    {
-      "path": "/completion/policies",
       "component": "CompletionPolicyPage",
       "source": "consolidation",
       "pageId": "administration.completion-policies"
