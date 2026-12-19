@@ -12,7 +12,6 @@ type Story = StoryObj<typeof meta>;
 export const PrivacyNotice: Story = {
   render: () => (
     <DocumentPage
-      eyebrow="Fictional Learning Network"
       title="Privacy notice"
       subtitle="How we collect, use and protect personal information. Fictional reference text."
       updated="December 18, 2026"

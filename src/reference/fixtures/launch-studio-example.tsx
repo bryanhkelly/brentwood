@@ -76,17 +76,28 @@ type ExampleProps = Partial<Pick<LaunchStudioPageProps, "assistant" | "conversat
   initialTurns?: LaunchStudioTurn[];
   /** How the fictional assistant answers the next message. */
   replies?: "suggest" | "fail" | "uncertain";
+  /** The launch overview. */
+  overviewHref?: string;
+  /** Where the section's form is answered instead; defaults to the overview. */
+  formHref?: string;
 };
 
 /** Browser-local Launch Studio: nothing is sent to an assistant or saved. */
-export function LaunchStudioExample({
+export function LaunchStudioExample(props: ExampleProps) {
+  return <LaunchStudioPage {...useLaunchStudioProps(props)} />;
+}
+
+/** Browser-local Launch Studio state, shared by the stories and the reference application. */
+export function useLaunchStudioProps({
   assistant = "available",
   conversation = { kind: "ready" },
   sendError,
   frameId,
   initialTurns = launchStudioConversation,
   replies = "suggest",
-}: ExampleProps) {
+  overviewHref = "#",
+  formHref = overviewHref,
+}: ExampleProps = {}): LaunchStudioPageProps {
   const [current, setCurrent] = useState<string>("site_identity");
   const [turnsBySection, setTurnsBySection] = useState<Record<string, LaunchStudioTurn[]>>({
     site_identity: initialTurns,
@@ -111,80 +122,75 @@ export function LaunchStudioExample({
   }));
   const setTurns = (next: LaunchStudioTurn[]) => setTurnsBySection({ ...turnsBySection, [current]: next });
 
-  return (
-    <LaunchStudioPage
-      frameId={frameId}
-      siteName="Harbor Learning"
-      sections={sections}
-      onSectionChange={(id) => {
-        setCurrent(id);
-        setDraft("");
-      }}
-      section={{ title: sections.find((row) => row.id === current)!.title, ...details }}
-      conversation={conversation}
-      turns={turns}
-      assistant={assistant}
-      draft={draft}
-      onDraftChange={setDraft}
-      sending={sending}
-      sendError={sendError}
-      onSend={() => {
-        const body = draft.trim();
-        setDraft("");
-        setSending(body);
-        window.setTimeout(() => {
-          setSending(undefined);
-          const index = turns.length;
-          const person: LaunchStudioTurn = { id: "t" + (index + 1), author: "person", state: "completed", body };
-          const reply: LaunchStudioTurn =
-            replies === "suggest"
-              ? {
-                  id: "t" + (index + 2),
-                  author: "assistant",
-                  state: "completed",
-                  body: "Thank you. I've suggested that for your brief.",
-                  proposal: {
-                    id: "p" + (index + 2),
-                    state: "submitted",
-                    changes: [{ label: "Community served", value: body }],
-                  },
-                }
-              : {
-                  id: "t" + (index + 2),
-                  author: "assistant",
-                  state: replies === "fail" ? "failed" : "uncertain",
-                  body: null,
-                };
-          setTurns([...turns, person, reply]);
-        }, 300);
-      }}
-      onAcceptProposal={(id) => {
-        const turn = turns.find((row) => row.proposal?.id === id);
-        if (!turn?.proposal) return;
-        const accepted = turn.proposal.changes;
-        setBriefs({
-          ...briefs,
-          [current]: brief.map((fact) => {
-            const change = accepted.find((row) => row.label === fact.label);
-            return change ? { ...fact, value: change.value, state: "confirmed" } : fact;
-          }),
-        });
-        setTurns(
-          turns.map((row) =>
-            row.id === turn.id ? { ...row, proposal: { ...turn.proposal!, state: "applied" } } : row,
-          ),
-        );
-      }}
-      onDeclineProposal={(id) =>
-        setTurns(
-          turns.map((row) =>
-            row.proposal?.id === id ? { ...row, proposal: { ...row.proposal, state: "rejected" } } : row,
-          ),
-        )
-      }
-      brief={brief}
-      manualEntry={{ label: "Answer with the form instead", href: "#" }}
-      overview={{ label: "Launch overview", href: "#" }}
-    />
-  );
+  return {
+    frameId,
+    siteName: "Harbor Learning",
+    sections,
+    onSectionChange: (id) => {
+      setCurrent(id);
+      setDraft("");
+    },
+    section: { title: sections.find((row) => row.id === current)!.title, ...details },
+    conversation,
+    turns,
+    assistant,
+    draft,
+    onDraftChange: setDraft,
+    sending,
+    sendError,
+    onSend: () => {
+      const body = draft.trim();
+      setDraft("");
+      setSending(body);
+      window.setTimeout(() => {
+        setSending(undefined);
+        const index = turns.length;
+        const person: LaunchStudioTurn = { id: "t" + (index + 1), author: "person", state: "completed", body };
+        const reply: LaunchStudioTurn =
+          replies === "suggest"
+            ? {
+                id: "t" + (index + 2),
+                author: "assistant",
+                state: "completed",
+                body: "Thank you. I've suggested that for your brief.",
+                proposal: {
+                  id: "p" + (index + 2),
+                  state: "submitted",
+                  changes: [{ label: "Community served", value: body }],
+                },
+              }
+            : {
+                id: "t" + (index + 2),
+                author: "assistant",
+                state: replies === "fail" ? "failed" : "uncertain",
+                body: null,
+              };
+        setTurns([...turns, person, reply]);
+      }, 300);
+    },
+    onAcceptProposal: (id) => {
+      const turn = turns.find((row) => row.proposal?.id === id);
+      if (!turn?.proposal) return;
+      const accepted = turn.proposal.changes;
+      setBriefs({
+        ...briefs,
+        [current]: brief.map((fact) => {
+          const change = accepted.find((row) => row.label === fact.label);
+          return change ? { ...fact, value: change.value, state: "confirmed" } : fact;
+        }),
+      });
+      setTurns(
+        turns.map((row) => (row.id === turn.id ? { ...row, proposal: { ...turn.proposal!, state: "applied" } } : row)),
+      );
+    },
+    onDeclineProposal: (id) =>
+      setTurns(
+        turns.map((row) =>
+          row.proposal?.id === id ? { ...row, proposal: { ...row.proposal, state: "rejected" } } : row,
+        ),
+      ),
+    brief,
+    manualEntry: { label: "Answer with the form instead", href: formHref },
+    overview: { label: "Launch overview", href: overviewHref },
+  };
 }

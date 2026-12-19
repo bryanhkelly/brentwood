@@ -172,6 +172,10 @@ try {
         await page.getByRole("button", { name: "Create a site", exact: true }).click();
         await page.getByLabel("Access code").fill("000000");
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        // Create a site opens the site founding page; this journey establishes the organization from the directory.
+        await page.getByRole("heading", { name: "Create a site", level: 1 }).waitFor();
+        await page.getByRole("link", { name: "Back to organizations", exact: true }).click();
+        await page.getByRole("button", { name: "Create organization", exact: true }).click();
         const createOrganization = page.getByRole("dialog", { name: "Create organization" });
         await createOrganization.getByRole("button", { name: "Create organization", exact: true }).click();
         await createOrganization.getByText("Enter the organization name.", { exact: true }).waitFor();
@@ -1641,9 +1645,9 @@ try {
         assert.equal(await page.getByLabel("Account", { exact: true }).inputValue(), "siteHome");
         await page.getByLabel("Access code").fill("000000");
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
-        // Creating a site starts by establishing its organization (journey blank-slate-institution continues it).
-        await page.getByRole("dialog", { name: "Create organization" }).getByLabel("Organization name").waitFor();
-        await page.getByRole("button", { name: "Close Create organization" }).click();
+        // Creating a site opens the site founding page (journey blank-slate-institution continues from it).
+        await page.getByRole("heading", { name: "Create a site", level: 1 }).waitFor();
+        await page.getByRole("textbox", { name: /^Site name/ }).waitFor();
         await signOut();
         await page.getByLabel("Access code").fill("111111");
         await page.getByRole("button", { name: "Sign in", exact: true }).click();

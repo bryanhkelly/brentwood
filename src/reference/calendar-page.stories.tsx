@@ -204,6 +204,7 @@ function CalendarExample({
   const openedEntry = opened ? (allEntries.find((entry) => entry.id === opened) ?? "unavailable") : undefined;
   return (
     <CalendarPage
+      timeGrid
       calendar={calendar}
       onRetry={() => {}}
       entries={entries}
@@ -437,5 +438,18 @@ export const SubscriptionInAccountSettings: Story = {
       "https://calendar.example/feed/private.ics",
     );
     await expect(canvas.getByRole("button", { name: "Create a new address" })).toBeVisible();
+  },
+};
+
+/** The week's hour grid: overlapping entries share the column, and each name starts with its visible text. */
+export const WeekTimeGrid: Story = {
+  render: () => <CalendarExample initialView="week" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const grid = within(canvas.getByRole("region", { name: "Week calendar" }));
+    const first = grid.getByRole("button", { name: /^Digital skills class\s*, 9:00–10:00 AM\s*, Classes$/ });
+    const second = grid.getByRole("button", { name: /^Faculty planning\s*, 9:30–10:30 AM\s*, Personal$/ });
+    await expect(first.getAttribute("style")).toContain("width: 50%");
+    await expect(second.getAttribute("style")).toContain("width: 50%");
   },
 };

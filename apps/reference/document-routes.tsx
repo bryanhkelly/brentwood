@@ -6,7 +6,6 @@ export function AccountHelpRoute() {
   return (
     <DocumentPage
       frameId="main-content"
-      eyebrow="Help"
       title="Account help"
       subtitle="Signing in, codes and passwords. Fictional reference text."
       updated="December 18, 2026"

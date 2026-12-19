@@ -460,7 +460,6 @@ function CalendarTimeGrid({
                   key={entry.id}
                   variant="outline"
                   size="sm"
-                  aria-label={entry.title + ", " + entry.timeLabel + ", " + (entry.sourceLabel ?? day.label)}
                   title={activityText(strings.activity, entry.activity, entry.title + " · " + entry.timeLabel)}
                   className={cn(
                     "absolute z-10 flex min-h-0 flex-col items-start justify-start gap-0 overflow-hidden rounded-sm border-s-4 p-1 text-start",
@@ -480,10 +479,13 @@ function CalendarTimeGrid({
                     {entry.activity && <ActivityIcon type={entry.activity} size="compact" />}
                     <Typography variant="caption" weight="medium" tone="inherit" className="min-w-0 truncate">
                       {entry.title}
+                      <span className="sr-only">,</span>
                     </Typography>
                   </span>
+                  {/* The name comes from the visible title and time, so it always contains the visible text. */}
                   <Typography variant="caption" tone="inherit" className="w-full truncate">
                     {entry.timeLabel}
+                    <span className="sr-only">, {entry.sourceLabel ?? day.label}</span>
                   </Typography>
                 </CalendarEventPreview>
               ))}

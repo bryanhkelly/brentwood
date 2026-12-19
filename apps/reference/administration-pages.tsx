@@ -7,6 +7,7 @@ import {
   CurriculumPage,
   InstitutionalRelationshipsPage,
   InstitutionalTagsPage,
+  LaunchStudioPage,
   LaunchWorkspacePage,
   Link,
   NotFoundPage,
@@ -52,7 +53,7 @@ import { launchRooms } from "../../src/reference/fixtures/site-launch-state";
 import { useWebsiteBrandProps } from "../../src/reference/fixtures/website-brand-example";
 import { siteTemplateContracts } from "../../src/reference/fixtures/website-template-catalog";
 import { findOrganization, findSite, setSiteStatus, updateSite, type InstitutionAuthority } from "./institution-state";
-import { LaunchStudioExample } from "../../src/reference/fixtures/launch-studio-example";
+import { useLaunchStudioProps } from "../../src/reference/fixtures/launch-studio-example";
 import { navigate } from "./reference-navigation";
 import { referenceStorage } from "./reference-storage";
 import { curriculumPath, organizationPath, routes, siteLaunchPath, type resolveRoute } from "./routes";
@@ -121,7 +122,7 @@ export function renderAdministrationPageRoute({
       />
     );
   if (route.kind === "siteCreation") return <SiteCreationRoute key={key} />;
-  if (route.kind === "launchStudio") return <LaunchStudioExample key={key} frameId={frameId} />;
+  if (route.kind === "launchStudio") return <LaunchStudioRoute key={key} />;
   if (route.kind === "credentialAdministration")
     return <CredentialAdministrationRoute key={key} scope={route.recordKind} state={state} update={update} />;
   if (route.kind === "programsOverview") return <ProgramsOverviewPage frameId={frameId} destinations={programSetup} />;
@@ -1185,6 +1186,19 @@ export function PlatformAccountsRoute(props: Parameters<typeof usePlatformAccoun
 /** Curriculum studio: CurriculumPage with the application's curriculum commands. */
 export function CurriculumEditorRoute(props: Parameters<typeof useCurriculumEditorProps>[0]) {
   return <CurriculumPage {...useCurriculumEditorProps(props)} />;
+}
+
+/** Launch Studio guided setup: one conversation per launch section, answered by a fictional local assistant. */
+function LaunchStudioRoute() {
+  return (
+    <LaunchStudioPage
+      {...useLaunchStudioProps({
+        frameId,
+        overviewHref: "#" + routes.launchWorkspace.path,
+        formHref: "#" + routes.launch.path,
+      })}
+    />
+  );
 }
 
 /** Launch Studio's operational workspace: LaunchWorkspacePage over the persisted launch snapshot. */

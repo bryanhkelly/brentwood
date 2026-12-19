@@ -30,7 +30,13 @@ export const Interactive: Story = {
 
     // Sending keeps the message visible while the reply is written.
     const composer = canvas.getByRole("textbox", { name: "Message about Your site" });
+    // Send stays available; an empty message is explained on the message box.
+    await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+    await expect(canvas.getByText("Write a message before sending.")).toBeVisible();
+    await expect(composer).toHaveAttribute("aria-invalid", "true");
+    await expect(composer).toHaveFocus();
     await userEvent.type(composer, "Working adults in Harbor County");
+    await expect(canvas.queryByText("Write a message before sending.")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
     await expect(canvas.getAllByText("Writing a reply…").length).toBeGreaterThan(0);
     await waitFor(() => expect(canvas.getAllByRole("button", { name: "Add to brief" })).toHaveLength(1));

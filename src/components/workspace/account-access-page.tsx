@@ -37,8 +37,6 @@ export type AccountAccessMethod =
 export type AccountAccessPageProps = {
   title?: string;
   subtitle?: string;
-  /** Short product or context label above the title. */
-  eyebrow?: string;
   method: AccountAccessMethod;
   /** Optional root identifier for the host application skip/focus destination. */
   frameId?: string;
@@ -109,7 +107,6 @@ export type AccountAccessPageProps = {
 export function AccountAccessPage({
   title = "Sign in",
   subtitle,
-  eyebrow,
   method,
   frameId,
   invitation,
@@ -220,7 +217,7 @@ export function AccountAccessPage({
 
   return (
     <PageFrame id={frameId} width="reading" aria-labelledby={id + "-title"}>
-      <PageHeader titleId={id + "-title"} title={title} subtitle={subtitle} eyebrow={eyebrow} />
+      <PageHeader titleId={id + "-title"} title={title} subtitle={subtitle} />
       <Surface tone="panel" padding="relaxed" role="region" aria-label="Account access">
         <Stack gap="relaxed">
           {errors.length > 0 && <FormErrorSummary ref={summaryRef} errors={errors} />}

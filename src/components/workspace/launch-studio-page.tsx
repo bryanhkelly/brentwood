@@ -8,6 +8,7 @@ import { ConversationComposer } from "./conversation-composer";
 import { GuidedSetupProgress } from "../workflow/guided-setup-shell";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
+import { PageSection } from "./page-section";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RailLayout } from "./rail-layout";
 import { RecordFacts } from "./record-layout";
@@ -252,15 +253,12 @@ export function LaunchStudioPage({
       <Stack gap="relaxed">
         <GuidedSetupProgress label="Launch sections" steps={sections} onStepChange={onSectionChange} />
         <RailLayout gap="relaxed" rail={rail} railLabel="Your brief" dividedRail>
-          <section aria-labelledby={id + "-section"} className="flex min-h-[30rem] min-w-0 flex-col">
-            <Stack gap="compact">
-              <Typography as="h2" id={id + "-section"} variant="section">
-                {section.title}
-              </Typography>
-              <Typography as="p" tone="muted">
-                {section.purpose}
-              </Typography>
-            </Stack>
+          <PageSection
+            title={section.title}
+            description={section.purpose}
+            gap="compact"
+            className="flex min-h-[30rem] flex-col [&>*]:flex-1"
+          >
             <QueryState state={conversation} onRetry={onRetry}>
               <div
                 ref={stream}
@@ -317,13 +315,14 @@ export function LaunchStudioPage({
                   draft={draft}
                   onDraftChange={onDraftChange}
                   onSubmit={onSend}
-                  canSend={ready && draft.trim().length > 0}
+                  canSend={draft.trim().length > 0}
+                  disabled={!ready}
                   busy={sending !== undefined}
                   maxLength={4000}
                 />
               )}
             </Stack>
-          </section>
+          </PageSection>
         </RailLayout>
       </Stack>
     </PageFrame>

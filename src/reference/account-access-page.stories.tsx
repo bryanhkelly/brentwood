@@ -285,7 +285,6 @@ function PasswordAccess() {
   const back = { label: "Back to sign in", onSelect: () => choose("password") };
   return (
     <AccountAccessPage
-      eyebrow="Becomuna"
       title={
         method === "password-reset"
           ? "Reset your password"
@@ -361,7 +360,6 @@ export const PasswordCodeAndRecovery: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Sign in to Becomuna", level: 1 })).toBeVisible();
-    await expect(canvas.getByText("Becomuna", { selector: "p" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Create a site" })).toHaveAttribute("href", "#site");
     await expect(canvas.getByRole("link", { name: "Accept an invitation" })).toHaveAttribute("href", "#invitation");
     const help = canvas.getByRole("navigation", { name: "Account help" });
@@ -423,7 +421,6 @@ function SiteRegistration() {
     );
   return (
     <AccountAccessPage
-      eyebrow="Becomuna"
       title="Create your site"
       subtitle="Start with the basics. Launch Studio guides you through the rest. Fictional: nothing is created."
       method="site-registration"

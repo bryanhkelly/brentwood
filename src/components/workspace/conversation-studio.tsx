@@ -189,6 +189,11 @@ export function ConversationStudio({
               draft={draft}
               onDraftChange={onDraftChange}
               canSend={canSend}
+              emptyMessage={
+                choices.length > 0
+                  ? "Write a message or choose an option before sending."
+                  : "Write a message before sending."
+              }
               inputRef={composer}
               onSubmit={() => {
                 onSubmit();
