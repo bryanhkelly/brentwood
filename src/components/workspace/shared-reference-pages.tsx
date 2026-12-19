@@ -276,6 +276,39 @@ function SessionActivitySection({ activity }: { activity: PersonalSessionActivit
   );
 }
 
+export type PersonalActivityContentProps = Pick<
+  PersonalActivityPageProps,
+  "restriction" | "classHistory" | "eventHistory" | "sessionActivity"
+>;
+
+/**
+ * The person's participation history without a page frame, for hosting inside another page such as
+ * account settings. Shows `restriction` in place of the history when supplied.
+ */
+export function PersonalActivityContent({
+  restriction,
+  classHistory,
+  eventHistory,
+  sessionActivity,
+}: PersonalActivityContentProps) {
+  if (restriction) return <Notice tone="info">{restriction}</Notice>;
+  return (
+    <Stack gap="relaxed">
+      {classHistory && (
+        <PageSection title="Classes">
+          <ClassHistorySection history={classHistory} />
+        </PageSection>
+      )}
+      {eventHistory && <PageSection title="Events">{eventHistory}</PageSection>}
+      {sessionActivity && (
+        <PageSection title="This session">
+          <SessionActivitySection activity={sessionActivity} />
+        </PageSection>
+      )}
+    </Stack>
+  );
+}
+
 /**
  * The person's own activity: completion evidence for one offering, and their participation history
  * (classes, events and pages recorded this sign-in). Each region shows only when supplied; the caller
@@ -316,24 +349,13 @@ export function PersonalActivityPage({
             </Stack>
           </Surface>
         )}
-        {restriction ? (
-          <Notice tone="info">{restriction}</Notice>
-        ) : (
-          hasHistory && (
-            <>
-              {classHistory && (
-                <PageSection title="Classes">
-                  <ClassHistorySection history={classHistory} />
-                </PageSection>
-              )}
-              {eventHistory && <PageSection title="Events">{eventHistory}</PageSection>}
-              {sessionActivity && (
-                <PageSection title="This session">
-                  <SessionActivitySection activity={sessionActivity} />
-                </PageSection>
-              )}
-            </>
-          )
+        {(restriction || hasHistory) && (
+          <PersonalActivityContent
+            restriction={restriction}
+            classHistory={classHistory}
+            eventHistory={eventHistory}
+            sessionActivity={sessionActivity}
+          />
         )}
       </Stack>
     </PageFrame>

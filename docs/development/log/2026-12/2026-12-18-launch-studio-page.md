@@ -28,3 +28,7 @@ The product owner directed that Launch Studio become a guided setup in which eac
 - Attachments are not part of the section conversation.
 - At phone widths the eleven sections are a long list above the conversation, as `GuidedSetupProgress` lays out any long step list; a compact section picker would serve narrow screens better.
 - Independent review of the rendered page is still needed.
+
+## Integration (December 19)
+
+Becomuna main had pinned `b3ef3f8` from branch `claude/cool-pasteur-ojz4se` (account settings exports: `MyPurchasesContent`, `PersonalActivityContent`, `CalendarSubscriptionPanel` and accessibility preference attributes), which was not on Brentwood main. Brentwood main merges that branch so one revision carries both it and `LaunchStudioPage`. The merge is clean; the [foundation routing record](../../FOUNDATION-ROUTING.md) counts one more routed ENFORCEMENT finding, the prop spread in `MyPurchasesContent`. Check passes except the size budget main already fails; 208 Storybook files and 969 tests pass.

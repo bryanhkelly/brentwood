@@ -212,7 +212,11 @@ function EntryActions({ detail }: { detail: CalendarEntryDetail }) {
   );
 }
 
-function SubscriptionPanel({ subscription }: { subscription: CalendarSubscription }) {
+/**
+ * The private subscription address controls on their own, for hosting in another page such as the Calendar & scheduling
+ * section of AccountSettingsPage. CalendarPage shows the same controls in its Subscribe drawer.
+ */
+export function CalendarSubscriptionPanel({ subscription }: { subscription: CalendarSubscription }) {
   const [confirmOff, setConfirmOff] = useState(false);
   const { revoke, create } = subscription;
   const busy = create.kind === "pending" || revoke.kind === "pending";
@@ -622,7 +626,7 @@ export function CalendarPage(props: CalendarPageProps) {
       )}
       {props.subscription && (
         <Drawer open={subscribing} title="Subscribe in another calendar" onClose={() => setSubscribing(false)}>
-          <SubscriptionPanel subscription={props.subscription} />
+          <CalendarSubscriptionPanel subscription={props.subscription} />
         </Drawer>
       )}
     </PageFrame>

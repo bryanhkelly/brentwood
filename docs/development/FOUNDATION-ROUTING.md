@@ -19,7 +19,7 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | CALENDAR             | 25                   | 0                            |
 | CARD-CLOSURE         | 24                   | 0                            |
 | COMMUNICATIONS       | 49                   | 0                            |
-| ENFORCEMENT          | 305                  | 0                            |
+| ENFORCEMENT          | 306                  | 0                            |
 | FORMS                | 21                   | 17                           |
 | FOUNDATIONS          | 0                    | 4                            |
 | HEADERS              | 21                   | 0                            |

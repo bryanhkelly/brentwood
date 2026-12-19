@@ -31,8 +31,7 @@ export type MyPurchaseInvoice = {
   issuedAt?: string;
 };
 
-export type MyPurchasesPageProps = {
-  frameId?: string;
+export type MyPurchasesContentProps = {
   access: QueryViewState;
   accessItems: readonly MyPurchaseAccess[];
   onRetryAccess?: () => void;
@@ -45,13 +44,29 @@ export type MyPurchasesPageProps = {
   onNextPage: () => void;
 };
 
+export type MyPurchasesPageProps = MyPurchasesContentProps & {
+  frameId?: string;
+};
+
 function ready(state: QueryViewState, isEmpty: boolean): QueryViewState {
   return state.kind === "ready" ? { ...state, isEmpty } : state;
 }
 
 /** The signed-in person's own access, invoices and receipts. */
-export function MyPurchasesPage({
-  frameId,
+export function MyPurchasesPage({ frameId, ...content }: MyPurchasesPageProps) {
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader title="My purchases" subtitle="Receipts and balances for purchases you made." />
+      <MyPurchasesContent {...content} />
+    </PageFrame>
+  );
+}
+
+/**
+ * The access and receipt panels without a page frame, for hosting inside another page
+ * such as the Billing & payments section of AccountSettingsPage.
+ */
+export function MyPurchasesContent({
   access,
   accessItems,
   onRetryAccess,
@@ -62,10 +77,9 @@ export function MyPurchasesPage({
   canGoToNextPage,
   onFirstPage,
   onNextPage,
-}: MyPurchasesPageProps) {
+}: MyPurchasesContentProps) {
   return (
-    <PageFrame id={frameId} width="wide">
-      <PageHeader title="My purchases" subtitle="Receipts and balances for purchases you made." />
+    <>
       <Panel
         title="My access"
         description="Offerings you are entitled to use. Access is granted only after the server records payment or a free purchase."
@@ -128,7 +142,7 @@ export function MyPurchasesPage({
           </Stack>
         </QueryState>
       </Panel>
-    </PageFrame>
+    </>
   );
 }
 
