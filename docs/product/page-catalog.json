@@ -1236,6 +1236,35 @@
       }
     },
     {
+      "id": "administration.launch-studio",
+      "title": "Launch Studio guided setup",
+      "section": "07 Product pages/Administration/Launch Studio guided setup",
+      "group": "Administration",
+      "template": "Launch Studio",
+      "components": ["LaunchStudioPage"],
+      "requirements": "A site founder completes each launch section by conversation: section progress, the section's opening, the conversation with pending, failed and uncertain replies, suggested facts the person adds to the brief or declines, the section's working brief with required answers, an unavailable-assistant state that points to the section's form, and send and decision failures. The host owns the assistant, persistence, authorization and what counts as complete.",
+      "productionExport": "LaunchStudioPage",
+      "productionSource": "src/components/workspace/launch-studio-page.tsx",
+      "referenceStories": ["src/reference/launch-studio-page.stories.tsx"],
+      "surface": {
+        "kind": "contextual",
+        "parentPageId": "administration.launch",
+        "note": "Entered from site creation and the launch overview; one section at a time."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/organizations/:organizationId/operations/:operationId/sites/:siteId/launches/:launchId/studio",
+          "component": "LaunchStudioPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
       "id": "administration.website-editor",
       "title": "Website and brand",
       "section": "07 Product pages/Administration/Website and brand",
@@ -1873,6 +1902,44 @@
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
       }
+    },
+    {
+      "id": "shared.document",
+      "title": "Public document",
+      "section": "07 Product pages/Shared/Public document",
+      "group": "Shared",
+      "template": "Document",
+      "components": ["DocumentPage"],
+      "requirements": "A public, read-only document anyone can open without signing in: privacy notice, terms of use and account help. Headed sections of paragraphs and lists, the date the text last changed, an on-page contents list, related documents and a way back. The host owns the text.",
+      "productionExport": "DocumentPage",
+      "productionSource": "src/components/workspace/document-page.tsx",
+      "referenceStories": ["src/reference/document-page.stories.tsx"],
+      "surface": {
+        "kind": "dedicated",
+        "note": "Public reading page reached from account access before any workspace exists."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/privacy",
+          "component": "DocumentPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/terms",
+          "component": "DocumentPage",
+          "source": "consolidation"
+        },
+        {
+          "path": "/help",
+          "component": "DocumentPage",
+          "source": "consolidation"
+        }
+      ]
     },
     {
       "id": "commerce.services",
@@ -2920,6 +2987,24 @@
       "pageId": "shared.account"
     },
     {
+      "path": "/privacy",
+      "component": "DocumentPage",
+      "source": "consolidation",
+      "pageId": "shared.document"
+    },
+    {
+      "path": "/terms",
+      "component": "DocumentPage",
+      "source": "consolidation",
+      "pageId": "shared.document"
+    },
+    {
+      "path": "/help",
+      "component": "DocumentPage",
+      "source": "consolidation",
+      "pageId": "shared.document"
+    },
+    {
       "path": "/classroom/display/:runId",
       "component": "ClassroomDisplayPage",
       "source": "consolidation",
@@ -3575,6 +3660,12 @@
       "component": "SiteCreationPage",
       "source": "consolidation",
       "pageId": "administration.site-creation"
+    },
+    {
+      "path": "/organizations/:organizationId/operations/:operationId/sites/:siteId/launches/:launchId/studio",
+      "component": "LaunchStudioPage",
+      "source": "consolidation",
+      "pageId": "administration.launch-studio"
     }
   ],
   "legacyRoutes": [

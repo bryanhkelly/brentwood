@@ -2,7 +2,10 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
+  AccountSettingsPage,
   CalendarPage,
+  CalendarSubscriptionPanel,
+  ProductIcon,
   type CalendarCreateForm,
   type CalendarPageProps,
   type CalendarView,
@@ -370,5 +373,69 @@ export const ManagerCreatesAndWithdraws: Story = {
       }),
     );
     await expect(drawer.getByText("Winter break withdrawn from every calendar.")).toBeVisible();
+  },
+};
+
+function SettingsSubscriptionExample() {
+  const [active, setActive] = useState(false);
+  const [address, setAddress] = useState<string>();
+  return (
+    <AccountSettingsPage
+      title="Calendar & scheduling"
+      subtitle="Add your calendar to another calendar app."
+      currentId="calendar"
+      overviewHref="#settings"
+      workspaceHref="#"
+      query=""
+      onQueryChange={() => {}}
+      groups={[
+        {
+          title: "Communications",
+          description: "How Becomuna reaches you",
+          items: [
+            {
+              id: "calendar",
+              label: "Calendar & scheduling",
+              description: "Add your calendar to another calendar app.",
+              href: "#settings/calendar",
+              icon: <ProductIcon name="calendar" />,
+            },
+          ],
+        },
+      ]}
+    >
+      <CalendarSubscriptionPanel
+        subscription={{
+          loading: false,
+          active,
+          ...(active ? { createdLabel: "Dec 18, 2026, 9:00 AM" } : {}),
+          ...(address ? { address } : {}),
+          create: address ? { kind: "accepted", detail: "Subscription address created." } : { kind: "idle" },
+          revoke: { kind: "idle" },
+          onCreate: () => {
+            setActive(true);
+            setAddress("https://calendar.example/feed/private.ics");
+          },
+          onCopy: () => {},
+          onTurnOff: () => {
+            setActive(false);
+            setAddress(undefined);
+          },
+        }}
+      />
+    </AccountSettingsPage>
+  );
+}
+
+/** The same subscription controls hosted in the Calendar & scheduling section of account settings. */
+export const SubscriptionInAccountSettings: Story = {
+  render: () => <SettingsSubscriptionExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Create subscription address" }));
+    await expect(canvas.getByLabelText("Subscription address")).toHaveValue(
+      "https://calendar.example/feed/private.ics",
+    );
+    await expect(canvas.getByRole("button", { name: "Create a new address" })).toBeVisible();
   },
 };

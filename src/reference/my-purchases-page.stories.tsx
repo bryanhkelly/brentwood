@@ -2,8 +2,11 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
+  AccountSettingsPage,
   MyPurchaseReceiptPage,
+  MyPurchasesContent,
   MyPurchasesPage,
+  ProductIcon,
   type MyPurchaseAccess,
   type MyPurchaseInvoice,
   type PurchaseReceiptDetails,
@@ -87,6 +90,52 @@ export const Loading: Story = {
       onNextPage={() => {}}
     />
   ),
+};
+
+/** The same panels hosted in the Billing & payments section of account settings. */
+export const InAccountSettings: Story = {
+  render: () => (
+    <AccountSettingsPage
+      title="Billing & payments"
+      subtitle="Review your purchases, receipts and access."
+      currentId="billing"
+      overviewHref="#settings"
+      workspaceHref="#"
+      query=""
+      onQueryChange={() => {}}
+      groups={[
+        {
+          title: "Billing",
+          description: "Your payments and purchases",
+          items: [
+            {
+              id: "billing",
+              label: "Billing & payments",
+              description: "Review your purchases, receipts and access.",
+              href: "#settings/billing",
+              icon: <ProductIcon name="billing" />,
+            },
+          ],
+        },
+      ]}
+    >
+      <MyPurchasesContent
+        access={{ kind: "ready" }}
+        accessItems={access}
+        receipts={{ kind: "ready" }}
+        receiptItems={pages[0] ?? []}
+        canGoToFirstPage={false}
+        canGoToNextPage={false}
+        onFirstPage={() => {}}
+        onNextPage={() => {}}
+      />
+    </AccountSettingsPage>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Billing & payments" })).toBeVisible();
+    await expect(canvas.getByText("Due $60.00")).toBeVisible();
+  },
 };
 
 const receipt: PurchaseReceiptDetails = {

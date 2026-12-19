@@ -12,6 +12,7 @@ export {
   type SiteFoundingDraft,
 } from "../components/workspace/account-access-page";
 export { SiteCreationPage, type SiteCreationPageProps } from "../components/workspace/site-creation-page";
+export { DocumentPage, type DocumentPageProps, type DocumentSection } from "../components/workspace/document-page";
 export * from "../components/workspace/workspace-shell";
 export * from "../components/workspace/contextual-report-page";
 export * from "../components/workspace/directory-bulk-actions";
@@ -111,6 +112,7 @@ export * from "../components/workspace/operational-administration-pages";
 export * from "../components/workspace/account-settings";
 export * from "../components/workspace/account-sessions";
 export * from "../components/workspace/conversation-studio";
+export * from "../components/workspace/launch-studio-page";
 export * from "../components/workspace/questionnaire-model";
 export * from "../components/workspace/question-response-field";
 export * from "../components/workspace/questionnaire";

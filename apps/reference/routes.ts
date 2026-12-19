@@ -306,6 +306,12 @@ export const routes = {
     label: "Program setup",
     icon: "program",
   },
+  launchStudio: {
+    path: "/organizations/community/operations/community-launch/sites/center/launches/opening/studio",
+    catalogId: "administration.launch-studio",
+    label: "Launch Studio guided setup",
+    icon: "settings",
+  },
   launchWorkspace: {
     path: "/organizations/community/operations/community-launch/sites/center/launches/opening",
     catalogId: "administration.launch",
@@ -453,6 +459,12 @@ export const routes = {
     path: "/account/security/access",
     catalogId: "shared.account",
     label: "Account access",
+    icon: "settings",
+  },
+  accountHelp: {
+    path: "/account/help",
+    catalogId: "shared.document",
+    label: "Account help",
     icon: "settings",
   },
   websiteBrand: {
@@ -1373,6 +1385,7 @@ export function resolveRoute(path: string) {
   if (path === routes.websitePreview.path) return { kind: "websitePreview" } as const;
   if (path === routes.staffAttendance.path) return { kind: "staffAttendance" } as const;
   if (path === routes.accountAccess.path) return { kind: "accountAccess" } as const;
+  if (path === routes.accountHelp.path) return { kind: "accountHelp" } as const;
   if (path === routes.purchase.path) return { kind: "purchase" } as const;
   if (path === routes.procurement.path) return { kind: "procurement" } as const;
   if (path === routes.billing.path) return { kind: "billing" } as const;
@@ -1418,6 +1431,7 @@ export function resolveRoute(path: string) {
     return { kind: "siteSettings", organizationId: siteSettings[1]!, siteId: siteSettings[2]! } as const;
   if (path === routes.websiteTemplates.path) return { kind: "websiteTemplates" } as const;
   if (path === routes.siteCreation.path) return { kind: "siteCreation" } as const;
+  if (path === routes.launchStudio.path) return { kind: "launchStudio" } as const;
   const credentialRecord = /^\/(classes\/digital|deployments\/pilot)\/credentials$/.exec(path);
   if (credentialRecord)
     return {

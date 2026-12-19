@@ -16,6 +16,11 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  CalendarSubscriptionPanel: {
+    use: "The person's private calendar subscription address hosted in another page, such as the Calendar & scheduling section of AccountSettingsPage.",
+    avoid: "Browsing or creating events.",
+    instead: [["CalendarPage", "the one calendar, which offers the same controls in its Subscribe drawer"]],
+  },
   CalendarPage: {
     use: "The one calendar: every event scheduled, planned or available to the person from the sources they may read, with month, week, day and agenda views, a mini month, search, Create event (appointments, organization events, school closures, years and terms), entry detail with capability-gated actions, export and a subscription address.",
     avoid: "Separate personal, workspace, school or organization event calendars, or one event's full record.",
@@ -105,6 +110,16 @@ export const COMPONENT_USAGE = {
     avoid: "The landing page after hosted checkout.",
     instead: [["PurchaseReturnPage", "confirming payment after the provider redirect"]],
   },
+  PersonalActivityContent: {
+    use: "The person's own class, event and session history hosted in another page, such as the My activity section of AccountSettingsPage.",
+    avoid: "A standalone activity page with its own header, or completion evidence for one offering.",
+    instead: [["PersonalActivityPage", "the standalone activity page"]],
+  },
+  MyPurchasesContent: {
+    use: "The person's own access and paged receipts hosted in another page, such as the Billing & payments section of AccountSettingsPage.",
+    avoid: "A standalone purchases page with its own header.",
+    instead: [["MyPurchasesPage", "the standalone purchases page"]],
+  },
   MyPurchasesPage: {
     use: "The signed-in person's own access entitlements and paged receipts.",
     avoid: "Organization finance or institutional invoices.",
@@ -187,6 +202,19 @@ export const COMPONENT_USAGE = {
     use: "Landing page after hosted checkout that reports the ledger's payment status, waiting, not-confirmed, cancelled and incomplete-link states, with the receipt.",
     avoid: "Treating a provider redirect as proof of payment, or browsing past purchases.",
     instead: [["MyPurchasesPage", "the person's purchase history"]],
+  },
+  DocumentPage: {
+    use: "A public, read-only document: a privacy notice, terms of use or help text in headed sections, with an optional list of contents, related links and a way back.",
+    avoid: "Editable content, authored curriculum, or a page that needs a signed-in workspace.",
+    instead: [["NotFoundPage", "an address that names nothing"]],
+  },
+  LaunchStudioPage: {
+    use: "Launch Studio's guided setup: one assistant conversation per launch section, the section's working brief beside it, and suggested facts the person adds to the brief or declines.",
+    avoid: "Editing brief fields directly, or the launch overview's tasks and readiness.",
+    instead: [
+      ["LaunchWorkspacePage", "the launch overview, tasks and readiness"],
+      ["ConversationStudio", "a conversation with quick choices and attachments but no brief"],
+    ],
   },
   SiteCreationPage: {
     use: "A signed-in person founds a new site: its name, the responsible organization's name, in-person or online delivery and time zone, with the ownership consequence stated before creation.",
