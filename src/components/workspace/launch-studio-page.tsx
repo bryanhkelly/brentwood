@@ -91,6 +91,9 @@ const factState: Record<
   unknown: { label: "Not known yet", tone: "neutral" },
   missing: { label: "Needed", tone: "attention" },
 };
+/** An unanswered optional fact is not a gap. */
+const factBadge = (fact: LaunchStudioFact) =>
+  fact.state === "missing" && !fact.required ? { label: "Optional", tone: "neutral" as const } : factState[fact.state];
 
 function ProposalReview({
   proposal,
@@ -208,10 +211,10 @@ export function LaunchStudioPage({
             columns={1}
             items={brief.map((fact) => ({
               id: fact.id,
-              label: fact.label + (fact.required ? "" : " (optional)"),
+              label: fact.label,
               value: (
                 <Stack gap="compact">
-                  <StatusBadge tone={factState[fact.state].tone}>{factState[fact.state].label}</StatusBadge>
+                  <StatusBadge tone={factBadge(fact).tone}>{factBadge(fact).label}</StatusBadge>
                   <Typography as="span" tone={fact.value ? "default" : "muted"} className="whitespace-pre-wrap">
                     {fact.value ?? "No answer yet"}
                   </Typography>

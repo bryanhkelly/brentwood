@@ -8,7 +8,7 @@ The product owner directed that Launch Studio become a guided setup in which eac
   - section progress across the launch's sections, with complete, current and upcoming states and section navigation;
   - the current section's purpose, opening question and conversation, including a reply being written and failed and uncertain replies;
   - suggestions inside assistant replies that list the proposed brief answers, which the person adds to the brief or declines, with a busy state and a decision failure;
-  - the section's working brief beside the conversation, with each answer marked confirmed, approved, not known yet or needed and a count of required answers confirmed;
+  - the section's working brief beside the conversation, with each answer marked confirmed, approved, not known yet, needed or (when unanswered and not required) optional, and a count of required answers confirmed;
   - an unavailable assistant, which replaces the message box with a pointer to the section's form;
   - loading and load-failure states, a send failure that keeps the draft with the host, and links to the form and the launch overview.
 - The message box shared by `ConversationStudio` and the new page moves into an internal `ConversationComposer`; it gains a busy state. `ConversationStudio`'s behavior is unchanged.

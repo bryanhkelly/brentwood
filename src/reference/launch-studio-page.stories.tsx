@@ -18,6 +18,9 @@ export const Interactive: Story = {
     await expect(canvas.getByRole("list", { name: "Launch sections" })).toBeVisible();
     const brief = canvas.getByRole("complementary", { name: "Your brief" });
     await expect(within(brief).getByText("0 of 4 required answers confirmed")).toBeVisible();
+    // An unanswered optional answer is marked optional, not needed.
+    await expect(within(brief).getAllByText("Needed")).toHaveLength(4);
+    await expect(within(brief).getByText("Optional")).toBeVisible();
 
     // Nothing reaches the brief until the person adds it.
     await userEvent.click(canvas.getByRole("button", { name: "Add to brief" }));
