@@ -51,6 +51,7 @@ const shellReviewTitles = new Set([
   "07 Product pages/Administration/Interest events",
   "07 Product pages/Shared/Study groups",
   "07 Product pages/Shared/Collaboration and scheduling",
+  "07 Product pages/Shared/Calendar and event detail",
   "07 Product pages/Shared/Person profile",
   "07 Product pages/Shared/Professional profile",
   "07 Product pages/Shared/Notifications",
