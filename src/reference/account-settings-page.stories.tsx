@@ -70,8 +70,10 @@ export const Directory: Story = {
     const frame = group.getBoundingClientRect();
     const heading = within(group).getByRole("heading", { name: "Preferences" }).getBoundingClientRect();
     const row = group.querySelector("[data-record-row]")!.getBoundingClientRect();
-    await expect(row.left - frame.left).toBeGreaterThanOrEqual(heading.left - frame.left);
-    await expect(frame.right - row.right).toBeGreaterThanOrEqual(heading.left - frame.left);
+    // The heading sits at the group's inline start, which is the right edge in RTL.
+    const inset = Math.min(heading.left - frame.left, frame.right - heading.right);
+    await expect(row.left - frame.left).toBeGreaterThanOrEqual(inset);
+    await expect(frame.right - row.right).toBeGreaterThanOrEqual(inset);
     await expect(row.top - heading.bottom).toBeGreaterThan(16);
     await userEvent.type(search, "channel");
     await expect(canvas.getByRole("link", { name: "Communication" })).toBeVisible();
