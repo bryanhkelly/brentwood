@@ -98,3 +98,42 @@ export const LoadFailed: Story = {
     await expect(within(canvasElement).getByText("The conversation could not be loaded.")).toBeVisible();
   },
 };
+
+/**
+ * Forms mode: each section saves to the site's own records, the same forms as site settings. The toggle
+ * switches to the assistant and back without losing the forms.
+ */
+export const Forms: Story = {
+  render: () => <LaunchStudioExample initialMode="forms" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("group", { name: "Set up with" });
+    await expect(within(toggle).getByRole("radio", { name: "Forms" })).toBeChecked();
+    await expect(canvas.getByRole("heading", { name: "Site details" })).toBeVisible();
+    await expect(canvas.getByText(/same details as in site settings/)).toBeVisible();
+
+    // The address is required for an in-person site and checked before saving.
+    await userEvent.type(canvas.getByRole("textbox", { name: /What the site is/ }), "An adult learning center.");
+    await userEvent.type(canvas.getByRole("textbox", { name: /Community served/ }), "Working adults in Harbor County");
+    await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
+    await expect(canvas.getAllByText("Enter the street address.").length).toBeGreaterThan(0);
+
+    // An online site has no address.
+    await userEvent.click(canvas.getByRole("radio", { name: "Online" }));
+    await expect(canvas.queryByRole("textbox", { name: /Address line 1/ })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
+    await expect(await canvas.findByText("Site details saved.")).toBeVisible();
+
+    // Other sections open where that part of setup is done.
+    await userEvent.click(canvas.getByRole("button", { name: /Your team/ }));
+    await expect(canvas.getByRole("link", { name: "Invite people" })).toBeVisible();
+
+    // The toggle switches to the assistant.
+    await userEvent.click(within(toggle).getByRole("radio", { name: "Assistant" }));
+    await expect(canvas.getByRole("complementary", { name: "Your brief" })).toBeVisible();
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "Set up with" })).getByRole("radio", { name: "Forms" }),
+    );
+    await expect(canvas.getByRole("heading", { name: "Your team" })).toBeVisible();
+  },
+};

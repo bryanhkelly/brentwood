@@ -1,11 +1,18 @@
 import { useState } from "react";
 import {
   LaunchStudioPage,
+  type LaunchStudioAssistantProps,
   type LaunchStudioFact,
+  type LaunchStudioMode,
   type LaunchStudioPageProps,
   type LaunchStudioSection,
+  type LaunchStudioSetupSection,
   type LaunchStudioTurn,
+  type SiteSetupDetailsDraft,
+  type AdministrationFormState,
 } from "../../index";
+
+type PageCommandState = AdministrationFormState<SiteSetupDetailsDraft>["command"];
 
 /** Fictional launch sections; the host derives these from its own launch. */
 export const launchStudioSections = [
@@ -21,6 +28,48 @@ export const launchStudioSections = [
   ["opening_readiness_review", "Readiness", "Ready to open"],
   ["site_operations_transition", "Handoff to operations", "Running day to day"],
 ] as const;
+
+/** Fictional form-mode sections: each saves to the site's own records or opens where that work is done. */
+export const launchStudioFormSections = [
+  ["site_details", "Site details", "Where you meet, who you serve and how to reach you"],
+  ["website_brand", "Website and brand", "Look, voice and public pages"],
+  ["team", "Your team", "Invite teachers, staff and families"],
+  ["programs", "Programs and classes", "What you will offer first"],
+  ["readiness", "Opening readiness", "Details for review before you go live"],
+] as const;
+
+const formDestinations: Record<string, { purpose: string; description: string; label: string }> = {
+  website_brand: {
+    purpose: "Choose a look for your site and shape its public pages.",
+    description: "Your brand and website are built in the website studio and published when you are ready.",
+    label: "Open website and brand",
+  },
+  team: {
+    purpose: "Bring in the people who will run and use the site.",
+    description: "Invite teachers, administrators, families and learners from People.",
+    label: "Invite people",
+  },
+  programs: {
+    purpose: "Add the programs, courses and classes you will offer.",
+    description: "Programs and classes are set up in Programs.",
+    label: "Open programs",
+  },
+  readiness: {
+    purpose: "Review what is ready before the site goes live.",
+    description: "Opening readiness is reviewed in the launch overview.",
+    label: "Open the launch overview",
+  },
+};
+
+const emptyDetails: SiteSetupDetailsDraft = {
+  kind: "physical",
+  address: { line1: "", line2: "", locality: "", region: "", postalCode: "", country: "" },
+  description: "",
+  communityServed: "",
+  contactEmail: "",
+  contactPhone: "",
+  websiteUrl: "",
+};
 
 const sectionDetails: Record<string, { purpose: string; opening: string; brief: LaunchStudioFact[] }> = {
   site_identity: {
@@ -72,7 +121,11 @@ export const launchStudioConversation: LaunchStudioTurn[] = [
   },
 ];
 
-type ExampleProps = Partial<Pick<LaunchStudioPageProps, "assistant" | "conversation" | "sendError" | "frameId">> & {
+type ExampleProps = Partial<
+  Pick<LaunchStudioAssistantProps, "assistant" | "conversation" | "sendError" | "frameId">
+> & {
+  /** The mode shown first; the toggle switches between them. */
+  initialMode?: LaunchStudioMode;
   initialTurns?: LaunchStudioTurn[];
   /** How the fictional assistant answers the next message. */
   replies?: "suggest" | "fail" | "uncertain";
@@ -97,7 +150,13 @@ export function useLaunchStudioProps({
   replies = "suggest",
   overviewHref = "#",
   formHref = overviewHref,
+  initialMode = "assistant",
 }: ExampleProps = {}): LaunchStudioPageProps {
+  const [mode, setMode] = useState<LaunchStudioMode>(initialMode);
+  const [formCurrent, setFormCurrent] = useState<string>("site_details");
+  const [details, setDetailsDraft] = useState<SiteSetupDetailsDraft>(emptyDetails);
+  const [saved, setSaved] = useState<SiteSetupDetailsDraft>(emptyDetails);
+  const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
   const [current, setCurrent] = useState<string>("site_identity");
   const [turnsBySection, setTurnsBySection] = useState<Record<string, LaunchStudioTurn[]>>({
     site_identity: initialTurns,
@@ -109,7 +168,7 @@ export function useLaunchStudioProps({
   const [sending, setSending] = useState<string>();
   const turns = turnsBySection[current] ?? [];
   const brief = briefs[current] ?? [];
-  const details = sectionDetails[current] ?? fallbackDetails;
+  const sectionCopy = sectionDetails[current] ?? fallbackDetails;
   const complete = (key: string) => {
     const facts = briefs[key] ?? [];
     return facts.length > 0 && facts.every((fact) => !fact.required || fact.state === "confirmed");
@@ -121,8 +180,65 @@ export function useLaunchStudioProps({
     status: id === current ? "current" : complete(id) ? "complete" : "upcoming",
   }));
   const setTurns = (next: LaunchStudioTurn[]) => setTurnsBySection({ ...turnsBySection, [current]: next });
+  const onModeChange = (next: LaunchStudioMode) => setMode(next);
+
+  if (mode === "forms") {
+    const errors: Partial<Record<keyof SiteSetupDetailsDraft, string>> = {};
+    if (details.kind === "physical" && !details.address.line1.trim()) errors.address = "Enter the street address.";
+    if (details.contactEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(details.contactEmail.trim()))
+      errors.contactEmail = "Enter an email address like name@example.org.";
+    if (details.websiteUrl.trim() && !details.websiteUrl.trim().startsWith("https://"))
+      errors.websiteUrl = "Enter an address that starts with https://.";
+    const detailsComplete = Boolean(saved.description && saved.communityServed);
+    const formSectionRows: LaunchStudioSection[] = launchStudioFormSections.map(([id, title, description]) => ({
+      id,
+      title,
+      description,
+      status: id === formCurrent ? "current" : id === "site_details" && detailsComplete ? "complete" : "upcoming",
+    }));
+    const destination = formDestinations[formCurrent];
+    const setup: LaunchStudioSetupSection = destination
+      ? { kind: "destination", description: destination.description, action: { label: destination.label, href: "#" } }
+      : {
+          kind: "siteDetails",
+          form: {
+            draft: details,
+            onDraftChange: (draft) => {
+              setDetailsDraft(draft);
+              if (command.kind !== "pending") setCommand({ kind: "idle" });
+            },
+            errors,
+            dirty: JSON.stringify(details) !== JSON.stringify(saved),
+            command,
+            onSubmit: () => {
+              setCommand({ kind: "pending" });
+              window.setTimeout(() => {
+                setSaved(details);
+                setCommand({ kind: "accepted", detail: "Site details saved." });
+              }, 300);
+            },
+          },
+        };
+    return {
+      mode: "forms",
+      frameId,
+      siteName: "Harbor Learning",
+      sections: formSectionRows,
+      onSectionChange: setFormCurrent,
+      onModeChange,
+      section: {
+        title: formSectionRows.find((row) => row.id === formCurrent)!.title,
+        purpose:
+          destination?.purpose ?? "Tell families and learners where you meet, who you serve and how to reach you.",
+      },
+      setup,
+      overview: { label: "Launch overview", href: overviewHref },
+    };
+  }
 
   return {
+    mode: "assistant",
+    onModeChange,
     frameId,
     siteName: "Harbor Learning",
     sections,
@@ -130,7 +246,7 @@ export function useLaunchStudioProps({
       setCurrent(id);
       setDraft("");
     },
-    section: { title: sections.find((row) => row.id === current)!.title, ...details },
+    section: { title: sections.find((row) => row.id === current)!.title, ...sectionCopy },
     conversation,
     turns,
     assistant,

@@ -10,6 +10,7 @@ import {
   type SiteLearningSpaceDraft,
   type SiteProfileDraft,
   type SiteRouteIdentityDraft,
+  type SiteSetupDetailsDraft,
 } from "../index";
 
 const meta = {
@@ -50,20 +51,26 @@ const savedAddress = {
 function Example({
   organizationAdministrator,
   closed = false,
-  editableAddress = false,
 }: {
   organizationAdministrator: boolean;
   closed?: boolean;
-  /** The profile command records the site address. */
-  editableAddress?: boolean;
 }) {
   const [name, setName] = useState("Riverside Learning Center");
   const [address, setAddress] = useState(savedAddress);
   const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({
     name,
     timezone: "America/Chicago",
-    ...(editableAddress ? { address } : {}),
   });
+  const [detailsDraft, setDetailsDraft] = useState<SiteSetupDetailsDraft>({
+    kind: "physical",
+    address: savedAddress,
+    description: "An after-school and weekend learning center by the river.",
+    communityServed: "Families in Springfield",
+    contactEmail: "hello@riverside.example",
+    contactPhone: "",
+    websiteUrl: "",
+  });
+  const [detailsCommand, setDetailsCommand] = useState<PageCommandState>({ kind: "idle" });
   const [profileCommand, setProfileCommand] = useState<PageCommandState>({ kind: "idle" });
   const [routeDraft, setRouteDraft] = useState<SiteRouteIdentityDraft>({ organizationSlug: "northwind", siteSlug: "" });
   const [routeCommand, setRouteCommand] = useState<PageCommandState>({ kind: "idle" });
@@ -103,22 +110,37 @@ function Example({
               errors: {
                 ...(profileDraft.name.trim() ? {} : { name: "Enter a site display name." }),
                 ...(profileDraft.timezone.trim() ? {} : { timezone: "Enter an IANA time zone." }),
-                ...(profileDraft.address && !profileDraft.address.line1.trim()
-                  ? { address: "Enter the first address line." }
-                  : {}),
               },
-              dirty:
-                profileDraft.name !== name ||
-                (!!profileDraft.address && JSON.stringify(profileDraft.address) !== JSON.stringify(address)),
+              dirty: profileDraft.name !== name,
               command: profileCommand,
               onSubmit: () => {
                 setName(profileDraft.name.trim());
-                if (profileDraft.address) setAddress(profileDraft.address);
                 setProfileCommand({ kind: "accepted", detail: "Site profile saved." });
               },
             }
       }
       profileLockedStatus="closed"
+      setupDetailsForm={
+        closed
+          ? undefined
+          : {
+              draft: detailsDraft,
+              onDraftChange: (draft) => {
+                setDetailsDraft(draft);
+                setDetailsCommand({ kind: "idle" });
+              },
+              errors:
+                detailsDraft.kind === "physical" && !detailsDraft.address.line1.trim()
+                  ? { address: "Enter the first address line." }
+                  : {},
+              dirty: JSON.stringify(detailsDraft.address) !== JSON.stringify(address),
+              command: detailsCommand,
+              onSubmit: () => {
+                setAddress(detailsDraft.address);
+                setDetailsCommand({ kind: "accepted", detail: "Site details saved." });
+              },
+            }
+      }
       websiteHref="#website"
       routeIdentityForm={
         organizationAdministrator && siteRoute === "Unclaimed" && !closed
@@ -290,18 +312,22 @@ export const Loading: Story = {
   ),
 };
 
-/** Where the profile command records the postal address, the profile form edits it. */
-export const EditableAddress: Story = {
-  render: () => <Example organizationAdministrator editableAddress />,
+/** The site details form is the same one Launch Studio shows; it edits the address and public contact. */
+export const SiteDetails: Story = {
+  render: () => <Example organizationAdministrator />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Shared with Launch Studio/)).toBeVisible();
     const line1 = canvas.getByRole("textbox", { name: /Address line 1/ });
     await userEvent.clear(line1);
-    await userEvent.click(canvas.getByRole("button", { name: "Save site profile" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
     await expect(canvas.getAllByText("Enter the first address line.").length).toBeGreaterThan(0);
     await userEvent.type(line1, "44 Mill Road");
-    await userEvent.click(canvas.getByRole("button", { name: "Save site profile" }));
-    await expect(canvas.getByText("Site profile saved.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
+    await expect(canvas.getByText("Site details saved.")).toBeVisible();
     await expect(canvas.getByText("44 Mill Road, Springfield, IL, 62701")).toBeVisible();
+    // Online sites have no address to enter.
+    await userEvent.click(canvas.getByRole("radio", { name: "Online" }));
+    await expect(canvas.queryByRole("textbox", { name: /Address line 1/ })).toBeNull();
   },
 };

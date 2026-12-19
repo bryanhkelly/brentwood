@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { Button } from "../ui/button";
+import { SegmentedControl } from "../ui/segmented-control";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
@@ -12,6 +13,8 @@ import { PageSection } from "./page-section";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RailLayout } from "./rail-layout";
 import { RecordFacts } from "./record-layout";
+import { type AdministrationFormState } from "./administration-command-form";
+import { SiteSetupDetailsForm, type SiteSetupDetailsDraft } from "./site-setup-details-form";
 import { Panel, StatusBadge } from "./workspace-panel";
 
 export type LaunchStudioSection = {
@@ -52,12 +55,37 @@ export type LaunchStudioFact = {
   state: "confirmed" | "decided" | "unknown" | "missing";
 };
 
-export type LaunchStudioPageProps = PageFrameOptions & {
+/**
+ * forms: each section is a form that saves to the site's own records, the same forms as site settings.
+ * assistant: each section is a conversation with the platform assistant that suggests answers for a brief.
+ */
+export type LaunchStudioMode = "forms" | "assistant";
+
+/** What a form-mode section shows: the shared site details form, or where that part of setup is done. */
+export type LaunchStudioSetupSection =
+  | { kind: "siteDetails"; form?: AdministrationFormState<SiteSetupDetailsDraft>; locked?: string }
+  | { kind: "destination"; description: string; action: { label: string; href: string } };
+
+type LaunchStudioCommonProps = PageFrameOptions & {
   title?: string;
   /** The site being launched. */
   siteName: string;
   sections: readonly LaunchStudioSection[];
   onSectionChange: (id: string) => void;
+  /** Present when the person can switch between forms and the assistant; the page shows the toggle. */
+  onModeChange?: (mode: LaunchStudioMode) => void;
+  /** Where the launch overview lives. */
+  overview?: { label: string; href: string };
+};
+
+export type LaunchStudioFormsProps = LaunchStudioCommonProps & {
+  mode: "forms";
+  section: { title: string; purpose: string };
+  setup: LaunchStudioSetupSection;
+};
+
+export type LaunchStudioAssistantProps = LaunchStudioCommonProps & {
+  mode: "assistant";
   section: { title: string; purpose: string; opening: string };
   /** The conversation's loading state; the page renders turns only when ready. */
   conversation: QueryViewState;
@@ -79,9 +107,9 @@ export type LaunchStudioPageProps = PageFrameOptions & {
   brief: readonly LaunchStudioFact[];
   /** The section's form, for answering without the assistant. */
   manualEntry?: { label: string; href: string };
-  /** Where the launch overview lives. */
-  overview?: { label: string; href: string };
 };
+
+export type LaunchStudioPageProps = LaunchStudioFormsProps | LaunchStudioAssistantProps;
 
 const factState: Record<
   LaunchStudioFact["state"],
@@ -161,36 +189,99 @@ function turnBody(turn: LaunchStudioTurn) {
   return turn.body ?? "";
 }
 
+const modes = [
+  { value: "forms", label: "Forms" },
+  { value: "assistant", label: "Assistant" },
+] as const;
+
 /**
- * Launch Studio's guided setup: one conversation per launch section, a
- * working brief beside it, and suggestions the person accepts before they
- * reach the brief. The host owns the assistant, persistence and authority.
+ * Launch Studio's guided setup. In forms mode each section is a form that saves to the site's own records,
+ * shared with site settings. In assistant mode each section is a conversation with the platform assistant,
+ * with a working brief beside it and suggestions the person accepts before they reach the brief. The host
+ * owns the assistant, persistence and authority, and decides which mode is shown.
  */
-export function LaunchStudioPage({
-  frameId,
-  title = "Launch Studio",
-  siteName,
-  sections,
-  onSectionChange,
-  section,
-  conversation,
-  onRetry,
-  turns,
-  assistant,
-  draft,
-  onDraftChange,
-  onSend,
-  sending,
-  sendError,
-  onAcceptProposal,
-  onDeclineProposal,
-  decidingProposalId,
-  decisionError,
-  brief,
-  manualEntry,
-  overview,
-}: LaunchStudioPageProps) {
+export function LaunchStudioPage(props: LaunchStudioPageProps) {
+  const { frameId, title = "Launch Studio", siteName, sections, onSectionChange, onModeChange, overview } = props;
   const id = useId();
+  return (
+    <PageFrame id={frameId} width="wide" aria-labelledby={id + "-title"}>
+      <PageHeader
+        titleId={id + "-title"}
+        title={title}
+        subtitle={siteName}
+        actions={
+          overview && (
+            <Link variant="standalone" href={overview.href}>
+              {overview.label}
+            </Link>
+          )
+        }
+      />
+      <Stack gap="relaxed">
+        {onModeChange && (
+          <SegmentedControl
+            label="Set up with"
+            options={modes}
+            value={props.mode}
+            size="compact"
+            onValueChange={(value) => onModeChange(value === "assistant" ? "assistant" : "forms")}
+          />
+        )}
+        <GuidedSetupProgress label="Launch sections" steps={sections} onStepChange={onSectionChange} />
+        {props.mode === "forms" ? <FormsSection page={props} /> : <AssistantSection page={props} />}
+      </Stack>
+    </PageFrame>
+  );
+}
+
+function FormsSection({ page }: { page: LaunchStudioFormsProps }) {
+  const { section, setup } = page;
+  return (
+    <PageSection title={section.title} description={section.purpose}>
+      {setup.kind === "siteDetails" ? (
+        setup.form ? (
+          <Stack gap="compact">
+            <Typography as="p" variant="caption" tone="muted">
+              These are the same details as in site settings; saving here updates both.
+            </Typography>
+            <SiteSetupDetailsForm state={setup.form} />
+          </Stack>
+        ) : (
+          <Notice tone="info">{setup.locked ?? "These details can't be changed right now."}</Notice>
+        )
+      ) : (
+        <Stack gap="compact">
+          <Typography as="p">{setup.description}</Typography>
+          <Inline>
+            <Button asChild variant="secondary">
+              <a href={setup.action.href}>{setup.action.label}</a>
+            </Button>
+          </Inline>
+        </Stack>
+      )}
+    </PageSection>
+  );
+}
+
+function AssistantSection({ page }: { page: LaunchStudioAssistantProps }) {
+  const {
+    section,
+    conversation,
+    onRetry,
+    turns,
+    assistant,
+    draft,
+    onDraftChange,
+    onSend,
+    sending,
+    sendError,
+    onAcceptProposal,
+    onDeclineProposal,
+    decidingProposalId,
+    decisionError,
+    brief,
+    manualEntry,
+  } = page;
   const stream = useRef<HTMLDivElement>(null);
   const lastId = turns.at(-1)?.id;
   useEffect(() => {
@@ -199,7 +290,6 @@ export function LaunchStudioPage({
   const required = brief.filter((fact) => fact.required);
   const settled = required.filter((fact) => fact.state === "confirmed" || fact.state === "decided").length;
   const ready = conversation.kind === "ready";
-
   const rail = (
     <Panel title="Your brief" description={`${settled} of ${required.length} required answers confirmed`}>
       <Stack gap="relaxed">
@@ -237,94 +327,74 @@ export function LaunchStudioPage({
   );
 
   return (
-    <PageFrame id={frameId} width="wide" aria-labelledby={id + "-title"}>
-      <PageHeader
-        titleId={id + "-title"}
-        title={title}
-        subtitle={siteName}
-        actions={
-          overview && (
-            <Link variant="standalone" href={overview.href}>
-              {overview.label}
-            </Link>
-          )
-        }
-      />
-      <Stack gap="relaxed">
-        <GuidedSetupProgress label="Launch sections" steps={sections} onStepChange={onSectionChange} />
-        <RailLayout gap="relaxed" rail={rail} railLabel="Your brief" dividedRail>
-          <PageSection
-            title={section.title}
-            description={section.purpose}
-            gap="compact"
-            className="flex min-h-[30rem] flex-col [&>*]:flex-1"
-          >
-            <QueryState state={conversation} onRetry={onRetry}>
-              <div
-                ref={stream}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-[var(--space-standard)]"
-              >
-                <section aria-label="Conversation" role="log" aria-live="polite">
-                  <Stack gap="relaxed">
-                    <AssistantMessage author="assistant" presentation="conversation" body={section.opening} />
-                    {turns.map((turn) => (
-                      <AssistantMessage
-                        key={turn.id}
-                        author={turn.author === "person" ? "user" : turn.state === "completed" ? "assistant" : "system"}
-                        presentation="conversation"
-                        body={turnBody(turn)}
-                      >
-                        {turn.proposal && turn.proposal.changes.length > 0 && (
-                          <ProposalReview
-                            proposal={turn.proposal}
-                            busy={decidingProposalId === turn.proposal.id}
-                            onAccept={onAcceptProposal}
-                            onDecline={onDeclineProposal}
-                          />
-                        )}
-                      </AssistantMessage>
-                    ))}
-                    {sending !== undefined && (
-                      <>
-                        <AssistantMessage author="user" presentation="conversation" body={sending} />
-                        <AssistantMessage author="assistant" presentation="conversation" body="Writing a reply…" />
-                      </>
+    <RailLayout gap="relaxed" rail={rail} railLabel="Your brief" dividedRail>
+      <PageSection
+        title={section.title}
+        description={section.purpose}
+        gap="compact"
+        className="flex min-h-[30rem] flex-col [&>*]:flex-1"
+      >
+        <QueryState state={conversation} onRetry={onRetry}>
+          <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-[var(--space-standard)]">
+            <section aria-label="Conversation" role="log" aria-live="polite">
+              <Stack gap="relaxed">
+                <AssistantMessage author="assistant" presentation="conversation" body={section.opening} />
+                {turns.map((turn) => (
+                  <AssistantMessage
+                    key={turn.id}
+                    author={turn.author === "person" ? "user" : turn.state === "completed" ? "assistant" : "system"}
+                    presentation="conversation"
+                    body={turnBody(turn)}
+                  >
+                    {turn.proposal && turn.proposal.changes.length > 0 && (
+                      <ProposalReview
+                        proposal={turn.proposal}
+                        busy={decidingProposalId === turn.proposal.id}
+                        onAccept={onAcceptProposal}
+                        onDecline={onDeclineProposal}
+                      />
                     )}
-                  </Stack>
-                </section>
-              </div>
-            </QueryState>
-            <Stack gap="compact">
-              {decisionError && <Notice tone="danger">{decisionError}</Notice>}
-              {sendError && <Notice tone="danger">{sendError}</Notice>}
-              {assistant === "unavailable" ? (
-                <Notice tone="attention">
-                  The assistant isn't available right now.{" "}
-                  {manualEntry ? (
-                    <Link variant="inline" href={manualEntry.href}>
-                      {manualEntry.label}
-                    </Link>
-                  ) : (
-                    "Try again later."
-                  )}
-                </Notice>
+                  </AssistantMessage>
+                ))}
+                {sending !== undefined && (
+                  <>
+                    <AssistantMessage author="user" presentation="conversation" body={sending} />
+                    <AssistantMessage author="assistant" presentation="conversation" body="Writing a reply…" />
+                  </>
+                )}
+              </Stack>
+            </section>
+          </div>
+        </QueryState>
+        <Stack gap="compact">
+          {decisionError && <Notice tone="danger">{decisionError}</Notice>}
+          {sendError && <Notice tone="danger">{sendError}</Notice>}
+          {assistant === "unavailable" ? (
+            <Notice tone="attention">
+              The assistant isn't available right now.{" "}
+              {manualEntry ? (
+                <Link variant="inline" href={manualEntry.href}>
+                  {manualEntry.label}
+                </Link>
               ) : (
-                <ConversationComposer
-                  label={"Message about " + section.title}
-                  placeholder="Answer in your own words, or ask a question…"
-                  draft={draft}
-                  onDraftChange={onDraftChange}
-                  onSubmit={onSend}
-                  canSend={draft.trim().length > 0}
-                  disabled={!ready}
-                  busy={sending !== undefined}
-                  maxLength={4000}
-                />
+                "Try again later."
               )}
-            </Stack>
-          </PageSection>
-        </RailLayout>
-      </Stack>
-    </PageFrame>
+            </Notice>
+          ) : (
+            <ConversationComposer
+              label={"Message about " + section.title}
+              placeholder="Answer in your own words, or ask a question…"
+              draft={draft}
+              onDraftChange={onDraftChange}
+              onSubmit={onSend}
+              canSend={draft.trim().length > 0}
+              disabled={!ready}
+              busy={sending !== undefined}
+              maxLength={4000}
+            />
+          )}
+        </Stack>
+      </PageSection>
+    </RailLayout>
   );
 }

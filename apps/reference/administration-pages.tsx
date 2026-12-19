@@ -29,6 +29,7 @@ import {
   type SiteFoundingDraft,
   type SiteLearningSpace,
   type SiteLearningSpaceDraft,
+  type SiteSetupDetailsDraft,
   type SiteProfileDraft,
   type AddressValue,
   type SiteRouteIdentityDraft,
@@ -284,8 +285,17 @@ function SiteSettingsRoute({
   const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({
     name,
     timezone: site?.timezone ?? "",
-    address: savedAddress,
   });
+  const [detailsDraft, setDetailsDraft] = useState<SiteSetupDetailsDraft>({
+    kind: site?.kind === "virtual" ? "virtual" : "physical",
+    address: savedAddress,
+    description: "",
+    communityServed: "",
+    contactEmail: "",
+    contactPhone: "",
+    websiteUrl: "",
+  });
+  const [detailsCommand, setDetailsCommand] = useState<PageCommandState>({ kind: "idle" });
   const [profileCommand, setProfileCommand] = useState<PageCommandState>({ kind: "idle" });
   const [routeDraft, setRouteDraft] = useState<SiteRouteIdentityDraft>({
     organizationSlug: routeNames.organizations[organizationId] ?? organizationId,
@@ -379,20 +389,11 @@ function SiteSettingsRoute({
                       timezone: "Keep " + site.timezone + ". Published Class schedules are pinned to this time zone.",
                     }),
               },
-              dirty:
-                profileDraft.name.trim() !== name ||
-                JSON.stringify(profileDraft.address ?? emptyAddress) !== JSON.stringify(savedAddress),
+              dirty: profileDraft.name.trim() !== name,
               command: profileCommand,
               onSubmit: () => {
                 const next = profileDraft.name.trim();
-                const address = profileDraft.address ?? emptyAddress;
-                const addressChanged = JSON.stringify(address) !== JSON.stringify(savedAddress);
-                if (addressChanged) saveAddresses({ ...addresses, [siteId]: address });
                 if (next === name) {
-                  if (addressChanged) {
-                    setProfileCommand({ kind: "accepted", detail: "Site profile saved." });
-                    return;
-                  }
                   setProfileCommand({ kind: "accepted", detail: "No changes to save." });
                   return;
                 }
@@ -416,6 +417,30 @@ function SiteSettingsRoute({
             }
       }
       profileLockedStatus="closed"
+      setupDetailsForm={
+        closed
+          ? undefined
+          : {
+              draft: detailsDraft,
+              onDraftChange: (draft) => {
+                setDetailsDraft(draft);
+                setDetailsCommand({ kind: "idle" });
+              },
+              errors:
+                detailsDraft.kind === "physical" && !detailsDraft.address.line1.trim()
+                  ? { address: "Enter the first address line." }
+                  : {},
+              dirty: JSON.stringify(detailsDraft.address) !== JSON.stringify(savedAddress),
+              command: detailsCommand,
+              onSubmit: () => {
+                saveAddresses({
+                  ...addresses,
+                  [siteId]: detailsDraft.kind === "physical" ? detailsDraft.address : emptyAddress,
+                });
+                setDetailsCommand({ kind: "accepted", detail: "Site details saved." });
+              },
+            }
+      }
       websiteHref={siteId === "center" ? "#" + routes.websiteBrand.path : undefined}
       routeIdentityForm={
         // The form stays while its accepted command is shown; a claimed route name cannot be renamed here.

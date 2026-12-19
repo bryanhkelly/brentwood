@@ -5,7 +5,6 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Select } from "../ui/select";
-import { AddressFields, type AddressValue } from "../ui/structured-fields";
 import { AdministrationCommandForm, type AdministrationFormState } from "./administration-command-form";
 import { CheckboxField } from "./checkbox-field";
 import { DirectoryTable, type DirectoryColumn } from "./directory-table";
@@ -14,9 +13,11 @@ import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
+import { SiteSetupDetailsForm, type SiteSetupDetailsDraft } from "./site-setup-details-form";
 import { Panel } from "./workspace-panel";
 
 export type { AdministrationFormState } from "./administration-command-form";
+export type { SiteSetupDetailsDraft } from "./site-setup-details-form";
 
 /** A learning space at the site, with every value already formatted by the caller. */
 export type SiteLearningSpace = {
@@ -39,11 +40,8 @@ export type SiteSettingsProfile = {
   address: string;
 };
 
-/**
- * `address` is present when the caller's profile command records the site's postal address. Leave it out
- * where the address is read-only; `profileFacts.address` still shows it.
- */
-export type SiteProfileDraft = { name: string; timezone: string; address?: AddressValue };
+/** The site profile command changes the name and time zone; the address is part of `setupDetailsForm`. */
+export type SiteProfileDraft = { name: string; timezone: string };
 export type SiteRouteIdentityDraft = { organizationSlug: string; siteSlug: string };
 export type SiteLifecycleDraft = { confirmed: boolean };
 /** `capacity` is the typed text; the caller parses and validates it. */
@@ -67,6 +65,11 @@ export type SiteSettingsPageProps = {
   profileForm?: AdministrationFormState<SiteProfileDraft>;
   /** The profile status that prevents editing, shown when `profileForm` is absent. */
   profileLockedStatus?: string;
+  /**
+   * The site's setup details: in person or online, address, description and public contact. Launch Studio's
+   * form sections render the same form and save through the same command. Present while they can be edited.
+   */
+  setupDetailsForm?: AdministrationFormState<SiteSetupDetailsDraft>;
   /** Present when the site belongs to an operation with a website. */
   websiteHref?: string;
   /** Present while the site's route names can be claimed. */
@@ -112,6 +115,7 @@ export function SiteSettingsPage({
   profileFacts,
   profileForm,
   profileLockedStatus,
+  setupDetailsForm,
   websiteHref,
   routeIdentityForm,
   lifecycle,
@@ -185,6 +189,14 @@ export function SiteSettingsPage({
             </Panel>
             {canManageSite ? (
               <>
+                {setupDetailsForm ? (
+                  <Panel
+                    title="Site details"
+                    description="Shared with Launch Studio: saving here updates the same details there."
+                  >
+                    <SiteSetupDetailsForm state={setupDetailsForm} />
+                  </Panel>
+                ) : null}
                 {websiteHref ? (
                   <Panel title="Brand and website">
                     <Button asChild variant="secondary">
@@ -279,7 +291,6 @@ function ProfileForm({ state }: { state: AdministrationFormState<SiteProfileDraf
       fields={[
         { key: "name", label: "Site display name", id: id + "name" },
         { key: "timezone", label: "IANA time zone", id: id + "timezone" },
-        ...(draft.address ? [{ key: "address", label: "Site address", id: id + "address-line1" }] : []),
       ]}
     >
       {(error) => (
@@ -302,16 +313,6 @@ function ProfileForm({ state }: { state: AdministrationFormState<SiteProfileDraf
               onChange={(event) => onDraftChange({ ...draft, timezone: event.target.value })}
             />
           </Field>
-          {draft.address ? (
-            <AddressFields
-              label="Site address"
-              idPrefix={id + "address"}
-              value={draft.address}
-              disabled={pending}
-              errors={{ line1: error("address") }}
-              onChange={(address) => onDraftChange({ ...draft, address })}
-            />
-          ) : null}
         </>
       )}
     </AdministrationCommandForm>
