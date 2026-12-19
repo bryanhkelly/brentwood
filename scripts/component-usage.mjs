@@ -16,6 +16,23 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  PersonInspector: {
+    use: "One person at a glance in a drawer beside a people directory: identity, the commands the viewer may use, tags, contact, roles, lists and a count of protected profile sections.",
+    avoid: "A person's full record, or showing health, safeguarding, custody or other protected sections.",
+    instead: [
+      ["PersonProfilePage", "the full profile, where protected sections live"],
+      ["PersonCard", "a person in a browsable card collection"],
+    ],
+  },
+  RailNavigation: {
+    use: "Grouped views in a start rail beside a collection, such as everyday views, circles, saved lists and tags, each with an optional count and the current view marked.",
+    avoid: "Application navigation, links to other pages' destinations, or tabs within one record.",
+    instead: [
+      ["ProductNavigation", "the application's primary navigation"],
+      ["RelatedNavigation", "links to related destinations"],
+      ["ContentTabs", "views of one record's content"],
+    ],
+  },
   CalendarSubscriptionPanel: {
     use: "The person's private calendar subscription address hosted in another page, such as the Calendar & scheduling section of AccountSettingsPage.",
     avoid: "Browsing or creating events.",

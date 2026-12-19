@@ -19,6 +19,8 @@ export * from "../components/workspace/directory-bulk-actions";
 export * from "../components/workspace/filter-bar";
 export * from "../components/workspace/directory-table";
 export * from "../components/workspace/people-directory-page";
+export * from "../components/workspace/person-inspector";
+export * from "../components/workspace/rail-navigation";
 export * from "../components/workspace/product-directories";
 export * from "../components/workspace/my-learning-page";
 export * from "../components/workspace/learner-dashboard-page";

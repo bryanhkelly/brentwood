@@ -15,6 +15,13 @@
         "discussion-moderation-320.png",
         "profile-layout-768.png"
       ]
+    },
+    {
+      "baselineRun": 50266203497,
+      "revision": "8c71362d99474d819893d61b8ec58c9bd377411b",
+      "reason": "People circles slice 1 (7cfa426 through 8c71362): the shared start rail folds behind a disclosure below 48rem, so the calendar's sources, mini month and selected day start folded behind a \"Calendars\" button on narrow widths. Wide widths are unchanged. The new People circles and component stories are not captured views. Reviewed and accepted by the owner.",
+      "approvedBy": "owner (bryanhkelly), in chat 2026-12-19",
+      "views": ["calendar-product-agenda-*.png", "calendar-product-month-*.png", "calendar-product-week-*.png"]
     }
   ],
   "knownUnstable": [

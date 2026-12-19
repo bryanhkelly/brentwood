@@ -5535,7 +5535,8 @@ try {
         await page.getByText("Engagement status: Settled", { exact: true }).waitFor();
         await page.getByText("$150.00 simulated settlement", { exact: true }).waitFor();
         await page.goto(origin + "/#/calendar?date=2027-01-12");
-        await page.getByText("Tuesday, January 12, 2027", { exact: true }).first().waitFor();
+        // The folded rail's disclosure repeats the date but is hidden beside the calendar.
+        await page.getByText("Tuesday, January 12, 2027", { exact: true }).filter({ visible: true }).first().waitFor();
         await page.getByRole("button", { name: "Preview " + service, exact: true }).click();
         await page
           .getByRole("dialog")

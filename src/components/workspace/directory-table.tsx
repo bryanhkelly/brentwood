@@ -21,6 +21,7 @@ import { FilterBar } from "./filter-bar";
 import { DirectoryBulkActions, type DirectoryBulkAction } from "./directory-bulk-actions";
 import { WorkspaceShell, type WorkspaceShellProps } from "./workspace-shell";
 import { useBrentwood } from "../ui/full-context";
+import { RailLayout } from "./rail-layout";
 
 export function DirectoryPage({
   query,
@@ -31,6 +32,8 @@ export function DirectoryPage({
   views,
   view,
   onViewChange,
+  navigation,
+  navigationSummary,
   children,
   ...shell
 }: Omit<WorkspaceShellProps, "children"> & {
@@ -42,12 +45,19 @@ export function DirectoryPage({
   views?: readonly { value: string; label: string; icon: ReactNode }[];
   view?: string;
   onViewChange?: (view: string) => void;
+  /**
+   * Views of the directory in a start rail, usually a RailNavigation of everyday views, circles,
+   * lists and tags. On narrow screens it folds behind a "Views" disclosure above the records.
+   */
+  navigation?: ReactNode;
+  /** The current view's name, shown on the folded disclosure. */
+  navigationSummary?: string;
   children: ReactNode;
 }) {
   const { strings } = useBrentwood();
   const searchLabel = searchLabelProp ?? strings.collection.search;
-  return (
-    <WorkspaceShell width="wide" {...shell} headerPresentation="collection">
+  const records = (
+    <>
       <FilterBar
         label={typeof shell.title === "string" ? shell.title : strings.collection.directory}
         query={query}
@@ -60,6 +70,21 @@ export function DirectoryPage({
         onViewChange={onViewChange}
       />
       {children}
+    </>
+  );
+  return (
+    <WorkspaceShell width="wide" {...shell} headerPresentation="collection">
+      {navigation ? (
+        <RailLayout
+          placement="start"
+          rail={navigation}
+          collapsible={{ label: strings.collection.views, summary: navigationSummary }}
+        >
+          <div className="flex min-w-0 flex-col gap-[var(--space-standard)]">{records}</div>
+        </RailLayout>
+      ) : (
+        records
+      )}
     </WorkspaceShell>
   );
 }
@@ -141,6 +166,7 @@ export function DirectoryTable<T>({
   rowActions,
   rowActionsPresentation = "inline",
   rowLabel,
+  currentKey,
   bulkActions,
   bulkPending,
   density = "standard",
@@ -178,6 +204,8 @@ export function DirectoryTable<T>({
   rowActionsPresentation?: "inline" | "menu";
   /** Names the record in selection and row menus. Defaults to its key. */
   rowLabel?: (row: T) => string;
+  /** The record open beside the table, such as in an inspector drawer; its row is marked as current. */
+  currentKey?: string;
   bulkActions?: readonly DirectoryBulkAction[];
   bulkPending?: boolean;
   density?: TableDensity;
@@ -334,7 +362,12 @@ export function DirectoryTable<T>({
                 const selected = selectedKeys?.has(key) ?? false;
                 const permittedActions = rowActions?.filter((action) => action.allowed(row)) ?? [];
                 return (
-                  <TableRow key={key} data-state={selected ? "selected" : undefined}>
+                  <TableRow
+                    key={key}
+                    data-state={selected ? "selected" : undefined}
+                    aria-current={currentKey === key ? "true" : undefined}
+                    className="aria-[current=true]:bg-selection-surface aria-[current=true]:shadow-[inset_3px_0_0_var(--selection)] rtl:aria-[current=true]:shadow-[inset_-3px_0_0_var(--selection)]"
+                  >
                     {selectable && (
                       <TableCell data-directory-cell="select" className="px-1">
                         <SelectionCheckbox

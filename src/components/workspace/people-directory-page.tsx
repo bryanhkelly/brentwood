@@ -1,9 +1,11 @@
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Stack } from "../ui/layout";
+import { Typography } from "../ui/typography";
 import { SegmentedControl } from "../ui/segmented-control";
 import { CardCollection, PersonCard, RecordAttribution } from "./record-layout";
 import { QueryState, type QueryViewState } from "./query-state";
 import { EntityIdentity } from "./record-list";
+import { TagCollection, type TagOption } from "./entity-relationships";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { DirectoryPage, DirectoryTable } from "./directory-table";
 import { CursorPageControls } from "./cursor-page-controls";
@@ -51,6 +53,13 @@ export type PeopleDirectoryRow = {
   status?: { label: string; tone: StatusTone };
   /** Every role the person holds or was invited to, for the "assignments" role presentation. */
   roles?: readonly PeopleDirectoryRoleAssignment[];
+  /**
+   * What the viewer may use to reach the person, for the "contact" detail column. `note` stands in
+   * when the person is reached through someone else, such as "Contact through their guardian".
+   */
+  contact?: { email?: string; phone?: string; note?: string };
+  /** Plain labels, for the "tags" detail column. */
+  tags?: readonly TagOption[];
 };
 
 export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>, "children" | "titleId"> & {
@@ -66,6 +75,15 @@ export type PeopleDirectoryPageProps = Omit<ComponentProps<typeof DirectoryPage>
    * row's `roles` in one "Roles and where they apply" column and omits the status column.
    */
   rolePresentation?: "single" | "assignments";
+  /** Extra columns after the person: how to reach them and their tags. */
+  detailColumns?: readonly ("contact" | "tags")[];
+  /**
+   * Opens a person beside the directory, such as in a drawer with a PersonInspector. The person's
+   * name becomes a button; without it the name follows `profileHref`.
+   */
+  onOpenPerson?: (row: PeopleDirectoryRow) => void;
+  /** The person open beside the directory; their row is marked as current. */
+  currentPersonId?: string;
   /** Organization administration around the directory: filters, export, assignments, invitations and commands. */
   administration?: PeopleAdministration;
   /** Cursor pages of the directory, in the list and card views. Ignored when `table.pagination` is given. */
@@ -96,6 +114,22 @@ function RoleAssignments({ roles }: { roles: readonly PeopleDirectoryRoleAssignm
   );
 }
 
+function ContactCell({ row }: { row: PeopleDirectoryRow }) {
+  const contact = row.contact;
+  if (!contact) return null;
+  return (
+    <Stack gap="compact" className="min-w-0 [overflow-wrap:anywhere]">
+      {contact.email && <a href={"mailto:" + contact.email}>{contact.email}</a>}
+      {contact.phone && <a href={"tel:" + contact.phone.replace(/[^+\d]/g, "")}>{contact.phone}</a>}
+      {contact.note && (
+        <Typography variant="caption" tone="muted">
+          {contact.note}
+        </Typography>
+      )}
+    </Stack>
+  );
+}
+
 /** Standard people directory. Identity, role, scope, status and permitted
  * commands are caller projections; no account or role lifecycle is inferred. */
 export function PeopleDirectoryPage({
@@ -105,6 +139,9 @@ export function PeopleDirectoryPage({
   rolePresentation = "single",
   administration,
   paging,
+  detailColumns = [],
+  onOpenPerson,
+  currentPersonId,
   ...page
 }: PeopleDirectoryPageProps) {
   const titleId = useId();
@@ -179,21 +216,44 @@ export function PeopleDirectoryPage({
           rowKey={(row) => row.id}
           rowActionsPresentation="menu"
           rowLabel={(row) => row.name}
+          currentKey={currentPersonId}
           columns={[
             {
               id: "name",
               title: "Person",
               sortable: true,
-              render: (row) => (
-                <EntityIdentity
-                  name={row.name}
-                  kind="person"
-                  imageSrc={row.photoSrc}
-                  detail={row.secondary}
-                  href={row.profileHref}
-                />
-              ),
+              render: (row) =>
+                onOpenPerson ? (
+                  <EntityIdentity
+                    name={row.name}
+                    kind="person"
+                    imageSrc={row.photoSrc}
+                    detail={row.secondary}
+                    onOpen={() => onOpenPerson(row)}
+                  />
+                ) : (
+                  <EntityIdentity
+                    name={row.name}
+                    kind="person"
+                    imageSrc={row.photoSrc}
+                    detail={row.secondary}
+                    href={row.profileHref}
+                  />
+                ),
             },
+            ...(detailColumns.includes("contact")
+              ? [{ id: "contact", title: "Contact", render: (row: PeopleDirectoryRow) => <ContactCell row={row} /> }]
+              : []),
+            ...(detailColumns.includes("tags")
+              ? [
+                  {
+                    id: "tags",
+                    title: "Tags",
+                    render: (row: PeopleDirectoryRow) =>
+                      row.tags?.length ? <TagCollection tags={row.tags} label={"Tags for " + row.name} /> : null,
+                  },
+                ]
+              : []),
             ...(rolePresentation === "assignments"
               ? [
                   {

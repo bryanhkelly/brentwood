@@ -360,6 +360,22 @@
       "replacement": "Provide title with prompt, kind and choices.",
       "source": "Classroom Connect components on main through 7e7b82f",
       "downstreamMigration": "Done: becomuna main 36e8cb44 pins Brentwood 7e7b82f, and apps/web/src/components/classroom-activity-release.tsx builds against the new contract (both canonical jobs green on becomuna #248)."
+    },
+    {
+      "export": "BrentwoodSettings",
+      "finding": "incompatible",
+      "change": "Adds pattern strings for the People circles work: collection.views, personActions, editTags, contact, rolesAndScopes, lists, protectedSections, openFullProfile and deactivate. The approved strings type is no longer assignable to the candidate type because the new keys are required in the complete dictionary.",
+      "replacement": "None needed for applications that override strings through BrentwoodProvider, which takes a partial dictionary.",
+      "source": "People circles and the upgraded start rail on main (7cfa426)",
+      "downstreamMigration": "None: Becomuna does not construct BrentwoodStrings or BrentwoodSettings; it overrides strings partially, if at all."
+    },
+    {
+      "export": "BrentwoodStrings",
+      "finding": "incompatible",
+      "change": "Adds pattern strings for the People circles work: collection.views, personActions, editTags, contact, rolesAndScopes, lists, protectedSections, openFullProfile and deactivate. The approved strings type is no longer assignable to the candidate type because the new keys are required in the complete dictionary.",
+      "replacement": "None needed for applications that override strings through BrentwoodProvider, which takes a partial dictionary.",
+      "source": "People circles and the upgraded start rail on main (7cfa426)",
+      "downstreamMigration": "None: Becomuna does not construct BrentwoodStrings or BrentwoodSettings; it overrides strings partially, if at all."
     }
   ]
 }
