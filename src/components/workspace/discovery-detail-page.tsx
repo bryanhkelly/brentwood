@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Inline, Stack } from "../ui/layout";
@@ -102,6 +103,12 @@ export type DiscoveryDetailAdmission =
       canSubmit: boolean;
       submission: PageCommandState;
       onSubmit: () => void;
+      /**
+       * The selected applicant's application and offer workspace, owned by the caller: drafts, the school's
+       * requests and notes, withdrawal and the offer response. When given, it replaces the read-only application
+       * facts and the submit command once history is ready.
+       */
+      workspace?: ReactNode;
     };
 
 export type DiscoveryDetailPageProps = {
@@ -275,6 +282,8 @@ function AdmissionSection({
               Retry
             </Button>
           </Notice>
+        ) : admission.workspace ? (
+          admission.workspace
         ) : (
           <>
             {admission.historyIncomplete && (

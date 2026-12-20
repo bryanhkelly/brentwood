@@ -2,7 +2,12 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
+  Button,
   DiscoveryDetailPage,
+  Inline,
+  Notice,
+  RecordFacts,
+  Stack,
   type DiscoveryDetailAdmission,
   type DiscoveryDetailApplication,
   type DiscoveryDetailOpportunity,
@@ -186,4 +191,85 @@ export const Loading: Story = {
       }}
     />
   ),
+};
+
+/** The caller supplies the applicant's application and offer workspace through `admission.workspace`. */
+function OfferWorkspace() {
+  const [response, setResponse] = useState<"open" | "accepted">("open");
+  const [conditionMet, setConditionMet] = useState(false);
+  return (
+    <Stack>
+      <RecordFacts
+        columns={2}
+        items={[
+          { label: "Application state", value: "Decided" },
+          { label: "Decision", value: "Admit" },
+          { label: "Offer state", value: response === "accepted" ? "Accepted" : "Open" },
+          { label: "Offer expiry", value: "Jan 15, 2027" },
+        ]}
+      />
+      <RecordFacts
+        columns={1}
+        items={[{ label: "Condition: proof of residency", value: conditionMet ? "Met" : "Open" }]}
+      />
+      {response === "accepted" ? (
+        <Notice tone="success">Offer accepted. Choose a Class to register.</Notice>
+      ) : (
+        <Inline>
+          {!conditionMet && (
+            <Button type="button" variant="secondary" onClick={() => setConditionMet(true)}>
+              Mark condition met
+            </Button>
+          )}
+          <Button type="button" disabled={!conditionMet} onClick={() => setResponse("accepted")}>
+            Accept offer
+          </Button>
+          <Button type="button" variant="secondary">
+            Decline offer
+          </Button>
+        </Inline>
+      )}
+    </Stack>
+  );
+}
+
+export const ApplicationWorkspace: Story = {
+  render: () => (
+    <DiscoveryDetailPage
+      discoveryHref="#discover"
+      title="Digital confidence for everyday life"
+      detail={{ kind: "ready" }}
+      opportunity={opportunity}
+      purchase={{
+        ...purchaseBase,
+        beneficiary: "",
+        onBeneficiaryChange: () => {},
+        state: { kind: "idle" },
+        onBuy: () => {},
+      }}
+      admission={{
+        kind: "application",
+        applicantOptions: [{ value: "person-maya", label: "Maya Ortiz" }],
+        applicant: "",
+        onApplicantChange: () => {},
+        authority: "ready",
+        allowed: true,
+        history: "ready",
+        onRefreshHistory: () => {},
+        applications: [],
+        canSubmit: false,
+        submission: { kind: "idle" },
+        onSubmit: () => {},
+        workspace: <OfferWorkspace />,
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("button", { name: "Submit application" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Accept offer" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Mark condition met" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Accept offer" }));
+    await expect(canvas.getByText("Offer accepted. Choose a Class to register.")).toBeVisible();
+  },
 };
