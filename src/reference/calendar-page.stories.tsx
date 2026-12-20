@@ -5,10 +5,13 @@ import {
   AccountSettingsPage,
   CalendarPage,
   CalendarSubscriptionPanel,
+  Field,
   ProductIcon,
+  Select,
   type CalendarCreateForm,
   type CalendarPageProps,
   type CalendarView,
+  type NewPersonalAppointmentDraft,
   type OrganizationEventDraft,
   type PageCommandState,
   type QueryViewState,
@@ -140,6 +143,15 @@ const blankEvent: OrganizationEventDraft = {
   count: "2",
 };
 
+const blankAppointment: NewPersonalAppointmentDraft = {
+  title: "",
+  start: "2026-12-15T18:00",
+  end: "2026-12-15T19:00",
+  repeat: "none",
+  interval: "1",
+  count: "10",
+};
+
 function CalendarExample({
   initialView = "month",
   calendar = { kind: "ready" },
@@ -163,6 +175,7 @@ function CalendarExample({
   const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
   const [creating, setCreating] = useState<string>();
   const [eventDraft, setEventDraft] = useState(blankEvent);
+  const [appointment, setAppointment] = useState(blankAppointment);
   const [created, setCreated] = useState<PageCommandState>({ kind: "idle" });
   const entries = allEntries.filter(
     (entry) =>
@@ -200,7 +213,26 @@ function CalendarExample({
               ),
           },
         }
-      : undefined;
+      : creating === "appointment"
+        ? {
+            kind: "appointment",
+            timezone: "Pacific Time (America/Los_Angeles)",
+            placement: (
+              <Field label="Organization" required>
+                <Select defaultValue="harbor">
+                  <option value="harbor">Harbor Learning Center</option>
+                  <option value="cedar">Cedar Academy</option>
+                </Select>
+              </Field>
+            ),
+            form: {
+              draft: appointment,
+              onDraftChange: setAppointment,
+              command: created,
+              onSubmit: () => setCreated({ kind: "accepted", detail: "Appointment added." }),
+            },
+          }
+        : undefined;
   const openedEntry = opened ? (allEntries.find((entry) => entry.id === opened) ?? "unavailable") : undefined;
   return (
     <CalendarPage
@@ -240,7 +272,7 @@ function CalendarExample({
         },
       ]}
       createOptions={[
-        { id: "appointment", label: "Appointment", href: "#new-appointment" },
+        { id: "appointment", label: "Appointment" },
         ...(manager
           ? [
               { id: "organization-event", label: "Organization event" },
@@ -451,5 +483,21 @@ export const WeekTimeGrid: Story = {
     const second = grid.getByRole("button", { name: /^Faculty planning\s*, 9:30–10:30 AM\s*, Personal$/ });
     await expect(first.getAttribute("style")).toContain("width: 50%");
     await expect(second.getAttribute("style")).toContain("width: 50%");
+  },
+};
+
+/** "Create event" opens the new appointment beside the calendar; repeating fields appear when it repeats. */
+export const NewAppointmentDrawer: Story = {
+  render: () => <CalendarExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Create event" }));
+    const drawer = within(await within(document.body).findByRole("dialog", { name: "New appointment" }));
+    await userEvent.type(drawer.getByLabelText(/^Title/), "Advising");
+    await expect(drawer.queryByLabelText(/^Number of appointments/)).not.toBeInTheDocument();
+    await userEvent.selectOptions(drawer.getByLabelText(/^Repeats/), "weekly");
+    await expect(drawer.getByLabelText(/^Number of appointments/)).toHaveValue(10);
+    await userEvent.click(drawer.getByRole("button", { name: "Add appointment" }));
+    await expect(drawer.getByText("Appointment added.")).toBeVisible();
   },
 };

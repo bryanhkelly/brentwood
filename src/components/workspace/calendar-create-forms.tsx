@@ -9,6 +9,7 @@ import { UnsavedChangesNotice } from "../ui/unsaved-changes";
 import { ActionFooter } from "./action-footer";
 import { CommerceOptionSelect } from "./commerce-page-form";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
+import type { NewPersonalAppointmentDraft } from "./personal-calendar-new-page";
 
 /** A planned organization event. Times are `datetime-local` values in the viewer's time zone; numbers stay as typed. */
 export type OrganizationEventDraft = {
@@ -42,9 +43,19 @@ export type CalendarForm<TDraft> = {
 
 /**
  * The create form "Create event" opened in the calendar, chosen by the caller from the person's create
- * options. Personal appointments have their own page; these are the kinds an organization manages.
+ * options: the person's own appointment, or one of the kinds an organization manages.
  */
 export type CalendarCreateForm =
+  | {
+      kind: "appointment";
+      /** The viewer's time zone name, used for the form's local times. */
+      timezone: string;
+      /** Chooses the organization the appointment belongs to, when the person has to say. */
+      placement?: ReactNode;
+      /** The invitee search and chosen invitees, owned by the application. */
+      invitees?: ReactNode;
+      form: CalendarForm<NewPersonalAppointmentDraft>;
+    }
   | {
       kind: "organization-event";
       /** The viewer's time zone name, used for the form's local times. */
@@ -68,6 +79,7 @@ export type CalendarCreateForm =
     };
 
 export const calendarCreateTitles: Record<CalendarCreateForm["kind"], string> = {
+  appointment: "New appointment",
   "organization-event": "Plan an event",
   closure: "Add days with no classes",
   "academic-year": "Add an academic year",
@@ -89,6 +101,7 @@ const closureKinds: readonly { value: SchoolClosureKind; label: string }[] = [
 ];
 
 const descriptions: Partial<Record<CalendarCreateForm["kind"], (timezone: string) => string>> = {
+  appointment: (timezone) => `A personal appointment on your calendar. Times use your time zone, ${timezone}.`,
   "organization-event": (timezone) =>
     `The event starts as a draft and stays off other people's calendars until you publish it. Times use your time zone, ${timezone}.`,
   closure: (timezone) =>
@@ -259,9 +272,99 @@ function OrganizationEventFields({ create }: { create: Extract<CalendarCreateFor
   );
 }
 
+function AppointmentFields({ create }: { create: Extract<CalendarCreateForm, { kind: "appointment" }> }) {
+  const { form } = create;
+  const { draft, errors = {} } = form;
+  const pending = form.command.kind === "pending";
+  const set = <K extends keyof NewPersonalAppointmentDraft>(name: K, value: NewPersonalAppointmentDraft[K]) =>
+    form.onDraftChange({ ...draft, [name]: value });
+  return (
+    <Stack>
+      {create.placement}
+      {create.invitees}
+      <FormShell form={form} submitLabel="Add appointment">
+        <Field label="Title" required error={errors.title}>
+          <Input
+            value={draft.title}
+            required
+            disabled={pending}
+            onChange={(event) => set("title", event.target.value)}
+          />
+        </Field>
+        <Field label="Start (local time)" required error={errors.start}>
+          <Input
+            type="datetime-local"
+            value={draft.start}
+            required
+            disabled={pending}
+            onChange={(event) => set("start", event.target.value)}
+          />
+        </Field>
+        <Field label="End (local time)" required error={errors.end}>
+          <Input
+            type="datetime-local"
+            value={draft.end}
+            required
+            disabled={pending}
+            onChange={(event) => set("end", event.target.value)}
+          />
+        </Field>
+        <Field label="Repeats" error={errors.repeat}>
+          <Select
+            disabled={pending}
+            value={draft.repeat}
+            onChange={(event) => {
+              const match = repeatChoices.find((choice) => choice.value === event.target.value);
+              if (match) set("repeat", match.value);
+            }}
+          >
+            {repeatChoices.map((choice) => (
+              <option key={choice.value} value={choice.value}>
+                {choice.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {draft.repeat !== "none" && (
+          <>
+            <Field
+              label="Every"
+              description="Days, weeks or months between appointments, from 1 to 12."
+              error={errors.interval}
+            >
+              <Input
+                type="number"
+                value={draft.interval}
+
+                disabled={pending}
+                onChange={(event) => set("interval", event.target.value)}
+              />
+            </Field>
+            <Field
+              label="Number of appointments"
+              description="Each appointment is a separate dated entry, up to 52 within two years."
+              error={errors.count}
+            >
+              <Input
+                type="number"
+                value={draft.count}
+
+                disabled={pending}
+                onChange={(event) => set("count", event.target.value)}
+              />
+            </Field>
+          </>
+        )}
+      </FormShell>
+    </Stack>
+  );
+}
+
 /** The fields of the create form the caller opened. */
 export function CalendarCreateFields({ create }: { create: CalendarCreateForm }) {
   switch (create.kind) {
+    case "appointment":
+      return <AppointmentFields create={create} />;
     case "organization-event":
       return <OrganizationEventFields create={create} />;
     case "closure": {
