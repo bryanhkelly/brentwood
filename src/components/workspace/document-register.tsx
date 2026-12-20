@@ -1,7 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
-import { Link } from "../ui/link";
 import { AdministrationCommandForm, type AdministrationFormState } from "./administration-command-form";
 import {
   DocumentUploadField,
@@ -37,6 +36,8 @@ export type TrackedDocument = {
   /** A plain phrase such as "Expires in 10 days" or "Expired 3 days ago". */
   statusDetail: string;
   notes?: string | undefined;
+  /** The name of the stored copy, when the document has one. */
+  fileName?: string | undefined;
 };
 
 /** The form's typed details and the chosen file; the caller parses and validates them. */
@@ -77,8 +78,10 @@ export type DocumentRegisterProps = {
   accept?: string | undefined;
   /** Guidance under the file input, such as the size limit. */
   fileDescription?: string | undefined;
-  /** Present when the file can be downloaded; the caller authorizes it. */
-  documentFileHref?: ((id: string) => string | undefined) | undefined;
+  /** Opens a document's stored copy, such as through a short-lived signed link the caller fetches. */
+  onOpenFile?: ((id: string) => void) | undefined;
+  /** The document whose copy is being opened. */
+  openingFileId?: string | undefined;
   /** Shown in place of the form when it is absent. */
   formUnavailable?: string | undefined;
   /** Starts updating a document in the form. */
@@ -114,7 +117,8 @@ export function DocumentRegister({
   formDescription,
   accept,
   fileDescription,
-  documentFileHref,
+  onOpenFile,
+  openingFileId,
   formUnavailable = "Recording documents requires permission to manage them.",
   onEdit,
   onRecordMissing,
@@ -179,6 +183,7 @@ export function DocumentRegister({
                       document.referenceNumber ? `No. ${document.referenceNumber}` : undefined,
                       document.issuedOn ? `Issued ${document.issuedOn}` : undefined,
                       `Expires: ${document.expiresOn}`,
+                      document.fileName ? `Copy: ${document.fileName}` : undefined,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
@@ -189,12 +194,18 @@ export function DocumentRegister({
                       </StatusBadge>
                     }
                     actions={
-                      onEdit || onArchive || documentFileHref?.(document.id) ? (
+                      onEdit || onArchive || (onOpenFile && document.fileName) ? (
                         <Inline>
-                          {documentFileHref?.(document.id) ? (
-                            <Link href={documentFileHref(document.id) ?? ""}>
-                              <span className="sr-only">{document.title}: </span>View copy
-                            </Link>
+                          {onOpenFile && document.fileName ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`View copy of ${document.title}`}
+                              loading={openingFileId === document.id}
+                              onClick={() => onOpenFile(document.id)}
+                            >
+                              View copy
+                            </Button>
                           ) : null}
                           {onEdit ? (
                             <Button

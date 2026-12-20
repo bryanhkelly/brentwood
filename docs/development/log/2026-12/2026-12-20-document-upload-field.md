@@ -16,8 +16,9 @@ uses.
   no transport, hashing or scanning; the caller reports progress.
 - `DocumentRegister` (`src/components/workspace/document-register.tsx`, replacing
   `site-compliance-documents.tsx`) is the generic register of tracked documents: status summary, advised types
-  not yet recorded, documents with expiry status and a "View copy" link, Update and Archive, and a record form
-  built on `DocumentUploadField`. Its wording is supplied by the caller.
+  not yet recorded, documents with expiry status and the stored copy's name, a "View copy" command
+  (`onOpenFile`, with `openingFileId` while the caller fetches a short-lived signed link), Update and Archive, and
+  a record form built on `DocumentUploadField`. Its wording is supplied by the caller.
 - `SiteSettingsPage`'s "Documents and compliance" section renders `DocumentRegister` with the site's wording;
   its `compliance` prop is typed `SiteDocumentsProps`. The draft now carries `file`, and type groups are
   display labels.

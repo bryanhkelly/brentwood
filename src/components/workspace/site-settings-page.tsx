@@ -476,7 +476,8 @@ export function SiteSettingsPage({
             form={compliance.form}
             accept={compliance.accept}
             fileDescription={compliance.fileDescription}
-            documentFileHref={compliance.documentFileHref}
+            onOpenFile={compliance.onOpenFile}
+            openingFileId={compliance.openingFileId}
             onEdit={compliance.onEdit}
             onRecordMissing={compliance.onRecordMissing}
             onArchive={compliance.onArchive}

@@ -169,6 +169,7 @@ function useCompliance(): SiteDocumentsProps {
   const [draft, setDraft] = useState<TrackedDocumentDraft>(emptyDocument);
   const [copies, setCopies] = useState<Record<string, string>>({ d1: "certificate-of-occupancy.pdf" });
   const [editing, setEditing] = useState<string>();
+  const [, setOpened] = useState<string>();
   const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
   const current = documents.filter((document) => document.status !== "expired");
   const missing = advised
@@ -183,7 +184,7 @@ function useCompliance(): SiteDocumentsProps {
       expired: documents.filter((document) => document.status === "expired").length,
       missing: missing.length,
     },
-    documents,
+    documents: documents.map((document) => ({ ...document, fileName: copies[document.id] })),
     missing,
     form: {
       draft,
@@ -202,6 +203,7 @@ function useCompliance(): SiteDocumentsProps {
       dirty: JSON.stringify(draft) !== JSON.stringify(emptyDocument),
       command,
       types: documentTypes,
+      currentFile: editing && copies[editing] ? { name: copies[editing] } : undefined,
       editing: editing ? documents.find((document) => document.id === editing)?.title : undefined,
       onCancelEdit: () => {
         setEditing(undefined);
@@ -247,7 +249,8 @@ function useCompliance(): SiteDocumentsProps {
     },
     accept: "application/pdf,image/*",
     fileDescription: "A PDF or photo, up to 100 MB. It is checked for malware before it is kept.",
-    documentFileHref: (id) => (copies[id] ? "#copy-" + id : undefined),
+    onOpenFile: (id) => setOpened(copies[id]),
+    openingFileId: undefined,
     onArchive: (id) => setDocuments((all) => all.filter((document) => document.id !== id)),
   };
 }
@@ -564,6 +567,9 @@ export const DocumentsAndCompliance: Story = {
     const register = within(canvas.getByRole("list", { name: "Site documents" }));
     await expect(register.getByText(/Expiring soon · Expires in 13 days/)).toBeVisible();
     await expect(register.getByText(/Expired · Expired 3 days ago/)).toBeVisible();
+    // A document with a stored copy offers it.
+    await expect(register.getByText(/Copy: certificate-of-occupancy\.pdf/)).toBeVisible();
+    await expect(register.getAllByRole("button", { name: /^View copy of / })).toHaveLength(1);
     // An expired policy is still advised and missing.
     const advisedList = within(canvas.getByRole("list", { name: "Advised documents not yet recorded" }));
     await expect(advisedList.getByText("General liability insurance")).toBeVisible();
