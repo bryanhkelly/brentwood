@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import {
   AccountSettingsPage,
   CalendarPage,
@@ -488,7 +488,7 @@ export const Interactive: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Search events" }));
     await userEvent.click(canvas.getByRole("button", { name: "Preview Faculty planning" }));
     const drawer = within(canvas.getByRole("dialog", { name: "Faculty planning" }));
-    await expect(drawer.getByRole("link", { name: "Open appointment" })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Open details" })).toBeVisible();
     await expect(drawer.getByRole("heading", { name: "Guests" })).toBeVisible();
     await userEvent.click(drawer.getByRole("radio", { name: "Yes" }));
     await expect(drawer.getByRole("radio", { name: "Yes" })).toBeChecked();
@@ -640,5 +640,17 @@ export const EditAppointmentInPanel: Story = {
     );
     await expect(updated.getByText("Appointment cancelled.")).toBeVisible();
     await expect(updated.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+  },
+};
+
+const createAt = fn();
+
+/** Choosing an empty part of a day in the month starts an event that day, as in the week and day views. */
+export const CreateFromDay: Story = {
+  render: () => <CalendarExample overrides={{ onSlotSelect: createAt }} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Create event on Tuesday, December 15, 2026" }));
+    await expect(createAt).toHaveBeenCalledWith("2026-12-15", 9 * 60);
   },
 };

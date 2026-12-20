@@ -79,6 +79,7 @@ export function MonthCalendar({
   onEntryOpen,
   preview,
   onDayOverflow,
+  onSlotSelect,
   density = "standard",
   showSelectedAgenda = true,
   hideHeading = false,
@@ -86,6 +87,8 @@ export function MonthCalendar({
   density?: "standard" | "compact";
   showSelectedAgenda?: boolean;
   hideHeading?: boolean;
+  /** An empty part of a day was chosen, to create an event that day; the time is 9:00. */
+  onSlotSelect?: (date: string, startMinute: number) => void;
   weekdays: readonly string[];
   cells: readonly (ScheduleDay | null)[];
 }) {
@@ -232,7 +235,7 @@ export function MonthCalendar({
                       )}
                     >
                       {day && (
-                        <Stack gap="compact">
+                        <Stack gap="compact" className="h-full">
                           <Button
                             size="sm"
                             variant={day.date === selectedDate ? "outline-selected" : "ghost"}
@@ -278,6 +281,17 @@ export function MonthCalendar({
                           {onDayOverflow && items.length > 3 && (
                             <Button size="sm" variant="ghost" onClick={() => onDayOverflow(day.date)}>
                               +{items.length - 3} more
+                            </Button>
+                          )}
+                          {onSlotSelect && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="min-h-8 w-full flex-1 justify-start opacity-0 hover:opacity-100 focus-visible:opacity-100"
+                              aria-label={"Create event on " + day.label}
+                              onClick={() => onSlotSelect(day.date, 9 * 60)}
+                            >
+                              + Create event
                             </Button>
                           )}
                         </Stack>

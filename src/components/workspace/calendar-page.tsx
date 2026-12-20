@@ -253,17 +253,11 @@ function EntryActions({ detail }: { detail: CalendarEntryDetail }) {
   );
 }
 
-/** Edit, delete and open: the panel's commands, as icon buttons above its details. */
-function EntryToolbar({
-  detail,
-  primaryLink,
-}: {
-  detail: CalendarEntryDetail;
-  primaryLink?: { href: string; label: string };
-}) {
+/** Edit and delete: the panel's commands, as icon buttons above its details. */
+function EntryToolbar({ detail }: { detail: CalendarEntryDetail }) {
   const [confirming, setConfirming] = useState(false);
   const remove = detail.remove;
-  if (!detail.onEdit && !remove && !primaryLink) return null;
+  if (!detail.onEdit && !remove) return null;
   const busy = detail.command?.kind === "pending";
   return (
     <Inline role="toolbar" aria-label="Event commands" gap="compact" justify="end">
@@ -288,15 +282,6 @@ function EntryToolbar({
           </Button>
         </Tooltip>
       )}
-      {primaryLink && (
-        <Tooltip content={primaryLink.label}>
-          <Button asChild variant="ghost" size="icon">
-            <Link href={primaryLink.href} aria-label={primaryLink.label}>
-              <ProductIcon name="focus" />
-            </Link>
-          </Button>
-        </Tooltip>
-      )}
       {remove?.confirm && (
         <ActionDialog
           open={confirming}
@@ -312,6 +297,33 @@ function EntryToolbar({
         />
       )}
     </Inline>
+  );
+}
+
+/**
+ * The panel's pinned footer: the viewer's reply when they were invited, and a labelled way to the
+ * event's own page, so the full record is always one step away.
+ */
+function EntryFooter({
+  reply,
+  primaryLink,
+}: {
+  reply?: CalendarEntryDetail["reply"];
+  primaryLink?: { href: string; label: string };
+}) {
+  if (!reply && !primaryLink) return null;
+  return (
+    <Stack gap="standard">
+      {reply && <EntryReply reply={reply} />}
+      {primaryLink && (
+        <Button asChild variant="outline" className="w-full">
+          <Link href={primaryLink.href} title={primaryLink.label}>
+            <ProductIcon name="focus" />
+            Open details
+          </Link>
+        </Button>
+      )}
+    </Stack>
   );
 }
 
@@ -493,7 +505,7 @@ export function CalendarPage(props: CalendarPageProps) {
   const detail = openedEntry ? (props.entryDetail?.(openedEntry) ?? {}) : undefined;
   const primaryLink =
     detail?.primaryLink ??
-    (openedEntry?.recordHref ? { href: openedEntry.recordHref, label: "Open record" } : undefined);
+    (openedEntry?.recordHref ? { href: openedEntry.recordHref, label: "Open details" } : undefined);
   const selectedEntries = ready ? props.entries.filter((entry) => entry.date === props.selectedDate) : [];
   const optionItems = [
     ...(props.onExport ? [{ id: "export", label: "Export calendar" }] : []),
@@ -667,6 +679,7 @@ export function CalendarPage(props: CalendarPageProps) {
                   hideHeading
                   weekdays={props.weekdays}
                   cells={props.cells}
+                  onSlotSelect={props.onSlotSelect}
                   onDayOverflow={(date) => {
                     props.onDateChange(date);
                     props.onViewChange("day");
@@ -718,7 +731,11 @@ export function CalendarPage(props: CalendarPageProps) {
         title={detail?.edit ? "Edit appointment" : (openedEntry?.title ?? "Event details")}
         onClose={() => props.onEntryClose?.()}
         pending={detail?.edit?.form.command.kind === "pending"}
-        footer={openedEntry && detail && !detail.edit && detail.reply ? <EntryReply reply={detail.reply} /> : undefined}
+        footer={
+          openedEntry && detail && !detail.edit ? (
+            <EntryFooter reply={detail.reply} primaryLink={primaryLink} />
+          ) : undefined
+        }
       >
         {opened === "unavailable" && (
           <Typography as="p" tone="muted">
@@ -742,7 +759,7 @@ export function CalendarPage(props: CalendarPageProps) {
         {openedEntry && detail && !detail.edit && (
           <CalendarEventDetails
             activity={openedEntry.activity}
-            toolbar={<EntryToolbar key={openedEntry.id} detail={detail} primaryLink={primaryLink} />}
+            toolbar={<EntryToolbar key={openedEntry.id} detail={detail} />}
             when={{
               date: openedEntry.dateLabel ?? dayLabel(props.cells, props.weekDays, openedEntry.date),
               time: openedEntry.timeLabel,
