@@ -51,6 +51,8 @@ export * from "../components/workspace/system-announcement-channel";
 export * from "../components/workspace/schedule-week";
 export * from "../components/workspace/record-matrix";
 export * from "../components/workspace/file-selection-field";
+export * from "../components/workspace/document-upload-field";
+export * from "../components/workspace/document-register";
 export * from "../components/workspace/studio-layout";
 export * from "../components/workspace/curriculum-page";
 export * from "../components/workspace/catalog-page";

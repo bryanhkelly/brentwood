@@ -17,7 +17,7 @@ import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
 import { Link } from "../ui/link";
 import { RecordList, RecordRow } from "./record-list";
-import { SiteComplianceDocuments, type SiteComplianceDocumentsProps } from "./site-compliance-documents";
+import { DocumentRegister, type DocumentRegisterProps } from "./document-register";
 import { SiteSetupDetailsForm, type SiteSetupDetailsDraft, type SiteSetupOnlineBlock } from "./site-setup-details-form";
 import { StatusBadge } from "./workspace-panel";
 import { Panel } from "./workspace-panel";
@@ -39,12 +39,13 @@ export type SiteSetupItem = {
 
 export type { AdministrationFormState } from "./administration-command-form";
 export type { SiteDelivery, SiteSetupDetailsDraft } from "./site-setup-details-form";
-export type {
-  SiteComplianceDocument,
-  SiteComplianceDocumentDraft,
-  SiteComplianceDocumentsProps,
-  SiteComplianceStatus,
-} from "./site-compliance-documents";
+/**
+ * A site's documents and compliance: the register's records and commands. Site settings supplies the wording.
+ */
+export type SiteDocumentsProps = Omit<
+  DocumentRegisterProps,
+  "title" | "description" | "listLabel" | "missingNote" | "emptyDescription" | "formDescription" | "formUnavailable"
+>;
 
 /** A learning space at the site, with every value already formatted by the caller. */
 export type SiteLearningSpace = {
@@ -113,7 +114,7 @@ export type SiteSettingsPageProps = {
    */
   roomsBlocked?: "online" | "address" | undefined;
   /** The site's compliance documents: permits, inspections, insurance and policies. Shown to site managers. */
-  compliance?: SiteComplianceDocumentsProps | undefined;
+  compliance?: SiteDocumentsProps | undefined;
   /**
    * Every other part of setting up and launching the site, in Launch Studio's order, each with a link to
    * where it is changed. Without it the page links to Launch Studio only.
@@ -460,13 +461,22 @@ export function SiteSettingsPage({
         break;
       case "documents":
         content = compliance ? (
-          <SiteComplianceDocuments
+          <DocumentRegister
+            title="Documents and compliance"
+            description="Certificates, inspections, insurance and policies the site keeps. You are reminded before each one expires."
+            listLabel="Site documents"
+            missingNote="Sites like this one usually keep these. Requirements vary by city, state and program, so check with your local authorities."
+            emptyDescription="Record the site's certificate of occupancy, inspections and insurance to track their expiry."
+            formUnavailable="Recording documents requires permission to manage this site."
             state={compliance.state}
             onRetry={compliance.onRetry}
             summary={compliance.summary}
             documents={compliance.documents}
             missing={compliance.missing}
             form={compliance.form}
+            accept={compliance.accept}
+            fileDescription={compliance.fileDescription}
+            documentFileHref={compliance.documentFileHref}
             onEdit={compliance.onEdit}
             onRecordMissing={compliance.onRecordMissing}
             onArchive={compliance.onArchive}

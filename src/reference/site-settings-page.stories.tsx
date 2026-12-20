@@ -6,9 +6,9 @@ import {
   SiteSettingsPage,
   Typography,
   type PageCommandState,
-  type SiteComplianceDocument,
-  type SiteComplianceDocumentDraft,
-  type SiteComplianceDocumentsProps,
+  type SiteDocumentsProps,
+  type TrackedDocument,
+  type TrackedDocumentDraft,
   type SiteLearningSpace,
   type SiteLearningSpaceDraft,
   type SiteProfileDraft,
@@ -100,13 +100,13 @@ const setupItems = [
 ] as const;
 
 const documentTypes = [
-  { value: "certificate_of_occupancy", label: "Certificate of occupancy", group: "building" },
-  { value: "fire_inspection", label: "Fire inspection", group: "building" },
-  { value: "emergency_plan", label: "Emergency and evacuation plan", group: "building" },
-  { value: "general_liability_insurance", label: "General liability insurance", group: "insurance" },
-  { value: "lease_or_deed", label: "Lease or deed", group: "insurance" },
-  { value: "background_check_policy", label: "Background check policy", group: "minors" },
-  { value: "other", label: "Other document", group: "other" },
+  { value: "certificate_of_occupancy", label: "Certificate of occupancy", group: "Building and safety" },
+  { value: "fire_inspection", label: "Fire inspection", group: "Building and safety" },
+  { value: "emergency_plan", label: "Emergency and evacuation plan", group: "Building and safety" },
+  { value: "general_liability_insurance", label: "General liability insurance", group: "Insurance and legal" },
+  { value: "lease_or_deed", label: "Lease or deed", group: "Insurance and legal" },
+  { value: "background_check_policy", label: "Background check policy", group: "Programs with minors" },
+  { value: "other", label: "Other document", group: "Other" },
 ];
 const advised = [
   "certificate_of_occupancy",
@@ -117,7 +117,7 @@ const advised = [
   "background_check_policy",
 ];
 const typeLabel = (value: string) => documentTypes.find((type) => type.value === value)?.label ?? value;
-const emptyDocument: SiteComplianceDocumentDraft = {
+const emptyDocument: TrackedDocumentDraft = {
   documentType: "",
   title: "",
   issuer: "",
@@ -126,11 +126,12 @@ const emptyDocument: SiteComplianceDocumentDraft = {
   expiresOn: "",
   remindDays: "30",
   notes: "",
+  file: null,
 };
 
 /** A site's documents kept in story state, as the application keeps them in the API. */
-function useCompliance(): SiteComplianceDocumentsProps {
-  const [documents, setDocuments] = useState<SiteComplianceDocument[]>([
+function useCompliance(): SiteDocumentsProps {
+  const [documents, setDocuments] = useState<TrackedDocument[]>([
     {
       id: "d1",
       title: "Certificate of occupancy",
@@ -165,7 +166,8 @@ function useCompliance(): SiteComplianceDocumentsProps {
     d2: "fire_inspection",
     d3: "general_liability_insurance",
   });
-  const [draft, setDraft] = useState<SiteComplianceDocumentDraft>(emptyDocument);
+  const [draft, setDraft] = useState<TrackedDocumentDraft>(emptyDocument);
+  const [copies, setCopies] = useState<Record<string, string>>({ d1: "certificate-of-occupancy.pdf" });
   const [editing, setEditing] = useState<string>();
   const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
   const current = documents.filter((document) => document.status !== "expired");
@@ -207,7 +209,7 @@ function useCompliance(): SiteComplianceDocumentsProps {
       },
       onSubmit: () => {
         const id = editing ?? "d" + String(documents.length + 10);
-        const saved: SiteComplianceDocument = {
+        const saved: TrackedDocument = {
           id,
           title: draft.title.trim(),
           typeLabel: typeLabel(draft.documentType),
@@ -220,6 +222,8 @@ function useCompliance(): SiteComplianceDocumentsProps {
         };
         setDocuments((all) => [...all.filter((document) => document.id !== id), saved]);
         setTypes((all) => ({ ...all, [id]: draft.documentType }));
+        const copy = draft.file?.name;
+        if (copy) setCopies((all) => ({ ...all, [id]: copy }));
         setEditing(undefined);
         setDraft(emptyDocument);
         setCommand({ kind: "accepted", detail: editing ? "Document saved." : "Document recorded." });
@@ -241,6 +245,9 @@ function useCompliance(): SiteComplianceDocumentsProps {
       setEditing(undefined);
       setDraft({ ...emptyDocument, documentType: key, title: typeLabel(key) });
     },
+    accept: "application/pdf,image/*",
+    fileDescription: "A PDF or photo, up to 100 MB. It is checked for malware before it is kept.",
+    documentFileHref: (id) => (copies[id] ? "#copy-" + id : undefined),
     onArchive: (id) => setDocuments((all) => all.filter((document) => document.id !== id)),
   };
 }
@@ -562,9 +569,7 @@ export const DocumentsAndCompliance: Story = {
     await expect(advisedList.getByText("General liability insurance")).toBeVisible();
     await expect(advisedList.getByText("Lease or deed")).toBeVisible();
     // Record a missing document; the type fills the title.
-    await userEvent.click(
-      within(advisedList.getByText("Lease or deed").closest("li")!).getByRole("button", { name: "Record" }),
-    );
+    await userEvent.click(advisedList.getByRole("button", { name: "Record Lease or deed" }));
     await expect(canvas.getByRole("textbox", { name: /Title/ })).toHaveValue("Lease or deed");
     await userEvent.type(canvas.getByRole("textbox", { name: /Issued by/ }), "Riverside Properties");
     await userEvent.click(canvas.getByRole("button", { name: "Record document" }));

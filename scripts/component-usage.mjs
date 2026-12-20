@@ -16,6 +16,22 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  DocumentUploadField: {
+    use: "Every document upload: the file, optional document details with issue and expiry dates and a reminder window, the stored copy, and where the upload and its malware check stand.",
+    avoid: "Uploading, hashing or scanning the file itself, or images and media that need a preview.",
+    instead: [
+      [
+        "DocumentRegister",
+        "a list of tracked documents with expiry status, advised types and a form that uses this field",
+      ],
+      ["FileUploader", "a dropzone for several media files"],
+    ],
+  },
+  DocumentRegister: {
+    use: "A register of documents an owner keeps current, such as a site's certificate of occupancy or a staff member's certifications: status summary, advised types not yet recorded, the documents with expiry state and copies, and a record form built on DocumentUploadField.",
+    avoid: "One-off attachments, or documents with no expiry or reminder to track.",
+    instead: [["DocumentUploadField", "a single document upload inside another form"]],
+  },
   PersonInspector: {
     use: "One person at a glance in a drawer beside a people directory: identity, the commands the viewer may use, tags, contact, roles, lists and a count of protected profile sections.",
     avoid: "A person's full record, or showing health, safeguarding, custody or other protected sections.",

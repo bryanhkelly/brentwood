@@ -72,7 +72,7 @@ const groups = [
     "Expose explicit dates, selected state and labels; provide keyboard access to date controls and nonvisual time context.",
   ],
   [
-    "workspace/file-selection-field workspace/file-uploader workspace/media-image workspace/media-assets workspace/rich-content workspace/formatted-text-field workspace/artifact-preview workspace/text-annotations",
+    "workspace/file-selection-field workspace/document-upload-field workspace/document-register workspace/file-uploader workspace/media-image workspace/media-assets workspace/rich-content workspace/formatted-text-field workspace/artifact-preview workspace/text-annotations",
     "Media and content",
     "Display or edit authorized content and owner-reported file state.",
     "Interpreting arbitrary HTML, fetching protected content, or performing transport and persistence.",

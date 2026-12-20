@@ -66,7 +66,7 @@ export function categoryOf(modulePath, name) {
   )
     return "Media and content";
   if (
-    /^(ui\/(field|structured-fields|number-field|date-range|combobox|multiselect|choice|select|input|textarea|label)|workspace\/(scheduling-fields|communication-fields|file-selection-field|recipient-selection))/.test(
+    /^(ui\/(field|structured-fields|number-field|date-range|combobox|multiselect|choice|select|input|textarea|label)|workspace\/(scheduling-fields|communication-fields|file-selection-field|document-upload-field|recipient-selection))/.test(
       modulePath,
     )
   )
