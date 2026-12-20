@@ -6,6 +6,9 @@ import {
   SiteSettingsPage,
   Typography,
   type PageCommandState,
+  type SiteComplianceDocument,
+  type SiteComplianceDocumentDraft,
+  type SiteComplianceDocumentsProps,
   type SiteLearningSpace,
   type SiteLearningSpaceDraft,
   type SiteProfileDraft,
@@ -96,6 +99,152 @@ const setupItems = [
   },
 ] as const;
 
+const documentTypes = [
+  { value: "certificate_of_occupancy", label: "Certificate of occupancy", group: "building" },
+  { value: "fire_inspection", label: "Fire inspection", group: "building" },
+  { value: "emergency_plan", label: "Emergency and evacuation plan", group: "building" },
+  { value: "general_liability_insurance", label: "General liability insurance", group: "insurance" },
+  { value: "lease_or_deed", label: "Lease or deed", group: "insurance" },
+  { value: "background_check_policy", label: "Background check policy", group: "minors" },
+  { value: "other", label: "Other document", group: "other" },
+];
+const advised = [
+  "certificate_of_occupancy",
+  "fire_inspection",
+  "emergency_plan",
+  "general_liability_insurance",
+  "lease_or_deed",
+  "background_check_policy",
+];
+const typeLabel = (value: string) => documentTypes.find((type) => type.value === value)?.label ?? value;
+const emptyDocument: SiteComplianceDocumentDraft = {
+  documentType: "",
+  title: "",
+  issuer: "",
+  referenceNumber: "",
+  issuedOn: "",
+  expiresOn: "",
+  remindDays: "30",
+  notes: "",
+};
+
+/** A site's documents kept in story state, as the application keeps them in the API. */
+function useCompliance(): SiteComplianceDocumentsProps {
+  const [documents, setDocuments] = useState<SiteComplianceDocument[]>([
+    {
+      id: "d1",
+      title: "Certificate of occupancy",
+      typeLabel: "Certificate of occupancy",
+      issuer: "Springfield Building Department",
+      referenceNumber: "CO-2024-118",
+      issuedOn: "Mar 1, 2024",
+      expiresOn: "No expiry",
+      status: "valid",
+      statusDetail: "Does not expire",
+    },
+    {
+      id: "d2",
+      title: "Annual fire inspection",
+      typeLabel: "Fire inspection",
+      issuer: "Springfield Fire Marshal",
+      expiresOn: "Jan 2, 2027",
+      status: "expiring",
+      statusDetail: "Expires in 13 days",
+    },
+    {
+      id: "d3",
+      title: "Liability policy",
+      typeLabel: "General liability insurance",
+      expiresOn: "Dec 17, 2026",
+      status: "expired",
+      statusDetail: "Expired 3 days ago",
+    },
+  ]);
+  const [types, setTypes] = useState<Record<string, string>>({
+    d1: "certificate_of_occupancy",
+    d2: "fire_inspection",
+    d3: "general_liability_insurance",
+  });
+  const [draft, setDraft] = useState<SiteComplianceDocumentDraft>(emptyDocument);
+  const [editing, setEditing] = useState<string>();
+  const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  const current = documents.filter((document) => document.status !== "expired");
+  const missing = advised
+    .filter((key) => !current.some((document) => types[document.id] === key))
+    .map((key) => ({ key, label: typeLabel(key) }));
+  const remind = Number(draft.remindDays);
+  return {
+    state: { kind: "ready" },
+    summary: {
+      valid: documents.filter((document) => document.status === "valid").length,
+      expiring: documents.filter((document) => document.status === "expiring").length,
+      expired: documents.filter((document) => document.status === "expired").length,
+      missing: missing.length,
+    },
+    documents,
+    missing,
+    form: {
+      draft,
+      onDraftChange: (next) => {
+        setDraft(next);
+        setCommand({ kind: "idle" });
+      },
+      errors: {
+        ...(draft.documentType ? {} : { documentType: "Choose the document type." }),
+        ...(draft.title.trim() ? {} : { title: "Enter a title." }),
+        ...(Number.isInteger(remind) && remind >= 0 && remind <= 365 ? {} : { remindDays: "Enter 0 to 365 days." }),
+        ...(draft.issuedOn && draft.expiresOn && draft.expiresOn < draft.issuedOn
+          ? { expiresOn: "The expiry date can't be before the issue date." }
+          : {}),
+      },
+      dirty: JSON.stringify(draft) !== JSON.stringify(emptyDocument),
+      command,
+      types: documentTypes,
+      editing: editing ? documents.find((document) => document.id === editing)?.title : undefined,
+      onCancelEdit: () => {
+        setEditing(undefined);
+        setDraft(emptyDocument);
+      },
+      onSubmit: () => {
+        const id = editing ?? "d" + String(documents.length + 10);
+        const saved: SiteComplianceDocument = {
+          id,
+          title: draft.title.trim(),
+          typeLabel: typeLabel(draft.documentType),
+          issuer: draft.issuer.trim() || undefined,
+          referenceNumber: draft.referenceNumber.trim() || undefined,
+          issuedOn: draft.issuedOn || undefined,
+          expiresOn: draft.expiresOn || "No expiry",
+          status: "valid",
+          statusDetail: draft.expiresOn ? "Current" : "Does not expire",
+        };
+        setDocuments((all) => [...all.filter((document) => document.id !== id), saved]);
+        setTypes((all) => ({ ...all, [id]: draft.documentType }));
+        setEditing(undefined);
+        setDraft(emptyDocument);
+        setCommand({ kind: "accepted", detail: editing ? "Document saved." : "Document recorded." });
+      },
+    },
+    onEdit: (id) => {
+      const document = documents.find((item) => item.id === id);
+      if (!document) return;
+      setEditing(id);
+      setDraft({
+        ...emptyDocument,
+        documentType: types[id] ?? "",
+        title: document.title,
+        issuer: document.issuer ?? "",
+        referenceNumber: document.referenceNumber ?? "",
+      });
+    },
+    onRecordMissing: (key) => {
+      setEditing(undefined);
+      setDraft({ ...emptyDocument, documentType: key, title: typeLabel(key) });
+    },
+    onArchive: (id) => setDocuments((all) => all.filter((document) => document.id !== id)),
+  };
+}
+
 function Example({
   organizationAdministrator,
   closed = false,
@@ -108,6 +257,7 @@ function Example({
   online?: boolean;
 }) {
   const section = useSection(initialSection);
+  const compliance = useCompliance();
   const [name, setName] = useState("Riverside Learning Center");
   const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({
     name,
@@ -142,6 +292,7 @@ function Example({
     <SiteSettingsPage
       section={section}
       sectionHref={sectionHref}
+      compliance={compliance}
       organizationSettingsHref="#organization-settings"
       site={{ kind: "ready" }}
       details={{
@@ -309,6 +460,7 @@ export const OrganizationAdministrator: Story = {
       "Profile",
       "Location and delivery",
       "Rooms and spaces",
+      "Documents and compliance",
       "Website and brand",
       "Site address (URL)",
       "People and access",
@@ -393,6 +545,51 @@ export const RoomsAtAnOnlineSite: Story = {
     await expect(canvas.queryByRole("button", { name: "Create space" })).toBeNull();
     // The notice links to the section where delivery is changed.
     await expect(canvas.getAllByRole("link", { name: "Location and delivery" })).toHaveLength(2);
+  },
+};
+
+/** Certificates, inspections and insurance, with expiry status and the advised documents still missing. */
+export const DocumentsAndCompliance: Story = {
+  render: () => <Example organizationAdministrator section="documents" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Documents and compliance" })).toBeVisible();
+    const register = within(canvas.getByRole("list", { name: "Site documents" }));
+    await expect(register.getByText(/Expiring soon · Expires in 13 days/)).toBeVisible();
+    await expect(register.getByText(/Expired · Expired 3 days ago/)).toBeVisible();
+    // An expired policy is still advised and missing.
+    const advisedList = within(canvas.getByRole("list", { name: "Advised documents not yet recorded" }));
+    await expect(advisedList.getByText("General liability insurance")).toBeVisible();
+    await expect(advisedList.getByText("Lease or deed")).toBeVisible();
+    // Record a missing document; the type fills the title.
+    await userEvent.click(
+      within(advisedList.getByText("Lease or deed").closest("li")!).getByRole("button", { name: "Record" }),
+    );
+    await expect(canvas.getByRole("textbox", { name: /Title/ })).toHaveValue("Lease or deed");
+    await userEvent.type(canvas.getByRole("textbox", { name: /Issued by/ }), "Riverside Properties");
+    await userEvent.click(canvas.getByRole("button", { name: "Record document" }));
+    await expect(canvas.getByText("Document recorded.")).toBeVisible();
+    await expect(advisedList.queryByText("Lease or deed")).toBeNull();
+    // Update one in place.
+    await userEvent.click(canvas.getByRole("button", { name: "Update Annual fire inspection" }));
+    await expect(canvas.getByRole("heading", { name: "Update Annual fire inspection" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel update" }));
+    // Archive one that no longer applies.
+    await userEvent.click(canvas.getByRole("button", { name: "Archive Liability policy" }));
+    await expect(register.queryByText("Liability policy")).toBeNull();
+  },
+};
+
+/** The form refuses an expiry before the issue date. */
+export const DocumentDates: Story = {
+  render: () => <Example organizationAdministrator section="documents" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Document type/ }), "fire_inspection");
+    await userEvent.type(canvas.getByLabelText(/Issued on/), "2026-06-01");
+    await userEvent.type(canvas.getByLabelText(/Expires on/), "2026-01-01");
+    await userEvent.click(canvas.getByRole("button", { name: "Record document" }));
+    await expect(canvas.getAllByText("The expiry date can't be before the issue date.").length).toBeGreaterThan(0);
   },
 };
 

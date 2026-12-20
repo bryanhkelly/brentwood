@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { DoorOpen, Globe, IdCard, LayoutDashboard, Link2, MapPin, Power, Users } from "lucide-react";
+import { DoorOpen, FileCheck, Globe, IdCard, LayoutDashboard, Link2, MapPin, Power, Users } from "lucide-react";
 import { AccountSettingsDirectory, type AccountSettingsGroup } from "./account-settings";
 import { Breadcrumbs } from "../ui/breadcrumbs";
 import { Button } from "../ui/button";
@@ -17,6 +17,7 @@ import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
 import { Link } from "../ui/link";
 import { RecordList, RecordRow } from "./record-list";
+import { SiteComplianceDocuments, type SiteComplianceDocumentsProps } from "./site-compliance-documents";
 import { SiteSetupDetailsForm, type SiteSetupDetailsDraft, type SiteSetupOnlineBlock } from "./site-setup-details-form";
 import { StatusBadge } from "./workspace-panel";
 import { Panel } from "./workspace-panel";
@@ -38,6 +39,12 @@ export type SiteSetupItem = {
 
 export type { AdministrationFormState } from "./administration-command-form";
 export type { SiteDelivery, SiteSetupDetailsDraft } from "./site-setup-details-form";
+export type {
+  SiteComplianceDocument,
+  SiteComplianceDocumentDraft,
+  SiteComplianceDocumentsProps,
+  SiteComplianceStatus,
+} from "./site-compliance-documents";
 
 /** A learning space at the site, with every value already formatted by the caller. */
 export type SiteLearningSpace = {
@@ -62,7 +69,7 @@ export type SiteSettingsProfile = {
 
 /** The sections of site settings, each a page of its own like personal settings. */
 export type SiteSettingsSection =
-  "overview" | "profile" | "location" | "rooms" | "website" | "routes" | "people" | "close";
+  "overview" | "profile" | "location" | "rooms" | "documents" | "website" | "routes" | "people" | "close";
 
 /** The site profile command changes the name and time zone; the address is part of `setupDetailsForm`. */
 export type SiteProfileDraft = { name: string; timezone: string };
@@ -105,6 +112,8 @@ export type SiteSettingsPageProps = {
    * physical; online classes get meeting links when they are scheduled.
    */
   roomsBlocked?: "online" | "address" | undefined;
+  /** The site's compliance documents: permits, inspections, insurance and policies. Shown to site managers. */
+  compliance?: SiteComplianceDocumentsProps | undefined;
   /**
    * Every other part of setting up and launching the site, in Launch Studio's order, each with a link to
    * where it is changed. Without it the page links to Launch Studio only.
@@ -145,7 +154,14 @@ const sectionIcon = "size-5";
 
 function sectionGroups(
   sectionHref: SiteSettingsPageProps["sectionHref"],
-  options: { manage: boolean; organization: boolean; website: boolean; routes: boolean; lifecycle: boolean },
+  options: {
+    manage: boolean;
+    organization: boolean;
+    website: boolean;
+    routes: boolean;
+    lifecycle: boolean;
+    documents: boolean;
+  },
 ): AccountSettingsGroup[] {
   const item = (id: SiteSettingsSection, label: string, description: string, icon: ReactNode) => ({
     id,
@@ -180,6 +196,16 @@ function sectionGroups(
                 <MapPin className={sectionIcon} />,
               ),
               item("rooms", "Rooms and spaces", "The rooms learning happens in.", <DoorOpen className={sectionIcon} />),
+            ]
+          : []),
+        ...(options.manage && options.documents
+          ? [
+              item(
+                "documents",
+                "Documents and compliance",
+                "Certificates, inspections, insurance and their expiry.",
+                <FileCheck className={sectionIcon} />,
+              ),
             ]
           : []),
       ],
@@ -220,7 +246,8 @@ function sectionGroups(
 
 /**
  * A site's settings, arranged like personal settings: a menu of sections beside the section shown. The
- * overview, profile, location and delivery, rooms, website, site address, people and closing the site.
+ * overview, profile, location and delivery, rooms, documents and compliance, website, site address, people and
+ * closing the site.
  */
 export function SiteSettingsPage({
   frameId,
@@ -240,6 +267,7 @@ export function SiteSettingsPage({
   setupDetailsForm,
   setupDetailsOnlineBlocked,
   roomsBlocked,
+  compliance,
   setupItems,
   websiteHref,
   routeIdentityForm,
@@ -260,6 +288,7 @@ export function SiteSettingsPage({
     website: Boolean(websiteHref),
     routes: canManageOrganization,
     lifecycle: Boolean(lifecycle),
+    documents: Boolean(compliance),
   });
   const available = groups.flatMap((group) => group.items.map((item) => item.id));
   const current: SiteSettingsSection = available.includes(section) ? section : "overview";
@@ -428,6 +457,22 @@ export function SiteSettingsPage({
             ) : null}
           </Stack>
         );
+        break;
+      case "documents":
+        content = compliance ? (
+          <SiteComplianceDocuments
+            state={compliance.state}
+            onRetry={compliance.onRetry}
+            summary={compliance.summary}
+            documents={compliance.documents}
+            missing={compliance.missing}
+            form={compliance.form}
+            onEdit={compliance.onEdit}
+            onRecordMissing={compliance.onRecordMissing}
+            onArchive={compliance.onArchive}
+            archivingId={compliance.archivingId}
+          />
+        ) : null;
         break;
       case "website":
         content = (
