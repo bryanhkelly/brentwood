@@ -1424,11 +1424,17 @@ export function resolveRoute(path: string) {
   if (surveyInvitation) return { kind: "surveyInvitation", invitationId: surveyInvitation[1]! } as const;
   if (path === routes.session.path) return { kind: "session" } as const;
   if (path === routes.display.path) return { kind: "display" } as const;
-  const siteSettings = /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(center|east-bay|site-[1-9]\d*)\/settings$/.exec(
-    path,
-  );
+  const siteSettings =
+    /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(center|east-bay|site-[1-9]\d*)\/settings(?:\/(profile|location|rooms|website|routes|people|close))?$/.exec(
+      path,
+    );
   if (siteSettings)
-    return { kind: "siteSettings", organizationId: siteSettings[1]!, siteId: siteSettings[2]! } as const;
+    return {
+      kind: "siteSettings",
+      organizationId: siteSettings[1]!,
+      siteId: siteSettings[2]!,
+      section: siteSettings[3] ?? "overview",
+    } as const;
   if (path === routes.websiteTemplates.path) return { kind: "websiteTemplates" } as const;
   if (path === routes.siteCreation.path) return { kind: "siteCreation" } as const;
   if (path === routes.launchStudio.path) return { kind: "launchStudio" } as const;

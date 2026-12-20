@@ -1,4 +1,6 @@
 import { useId, type ReactNode } from "react";
+import { DoorOpen, Globe, IdCard, LayoutDashboard, Link2, MapPin, Power, Users } from "lucide-react";
+import { AccountSettingsDirectory, type AccountSettingsGroup } from "./account-settings";
 import { Breadcrumbs } from "../ui/breadcrumbs";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -35,7 +37,7 @@ export type SiteSetupItem = {
 };
 
 export type { AdministrationFormState } from "./administration-command-form";
-export type { SiteSetupDetailsDraft } from "./site-setup-details-form";
+export type { SiteDelivery, SiteSetupDetailsDraft } from "./site-setup-details-form";
 
 /** A learning space at the site, with every value already formatted by the caller. */
 export type SiteLearningSpace = {
@@ -54,9 +56,13 @@ export type SiteSettingsProfile = {
   /** "Unclaimed" when the route name has not been claimed. */
   organizationRoute: string;
   siteRoute: string;
-  /** "Not specified" when no address is recorded. */
-  address: string;
+  /** No longer shown: the addresses are edited in Location and delivery. */
+  address?: string | undefined;
 };
+
+/** The sections of site settings, each a page of its own like personal settings. */
+export type SiteSettingsSection =
+  "overview" | "profile" | "location" | "rooms" | "website" | "routes" | "people" | "close";
 
 /** The site profile command changes the name and time zone; the address is part of `setupDetailsForm`. */
 export type SiteProfileDraft = { name: string; timezone: string };
@@ -67,6 +73,10 @@ export type SiteLearningSpaceDraft = { name: string; kind: string; capacity: str
 
 export type SiteSettingsPageProps = {
   frameId?: string;
+  /** The section shown; the overview when absent. */
+  section?: SiteSettingsSection | undefined;
+  /** Where each section lives. Every section is a real link. */
+  sectionHref: (section: SiteSettingsSection) => string;
   organizationSettingsHref: string;
   /** The site read. Its loaded details are `details`. */
   site: QueryViewState;
@@ -90,6 +100,11 @@ export type SiteSettingsPageProps = {
   setupDetailsForm?: AdministrationFormState<SiteSetupDetailsDraft>;
   /** Present while the site must stay in person. */
   setupDetailsOnlineBlocked?: SiteSetupOnlineBlock | undefined;
+  /**
+   * Why rooms can't be added yet: the site teaches only online, or it has no physical address. Rooms are
+   * physical; online classes get meeting links when they are scheduled.
+   */
+  roomsBlocked?: "online" | "address" | undefined;
   /**
    * Every other part of setting up and launching the site, in Launch Studio's order, each with a link to
    * where it is changed. Without it the page links to Launch Studio only.
@@ -126,9 +141,91 @@ const spaceColumns: DirectoryColumn<SiteLearningSpace>[] = [
   { id: "status", title: "Status", render: (space) => space.status },
 ];
 
-/** A site's settings: general details, profile, route identity, lifecycle, spaces and related tools. */
+const sectionIcon = "size-5";
+
+function sectionGroups(
+  sectionHref: SiteSettingsPageProps["sectionHref"],
+  options: { manage: boolean; organization: boolean; website: boolean; routes: boolean; lifecycle: boolean },
+): AccountSettingsGroup[] {
+  const item = (id: SiteSettingsSection, label: string, description: string, icon: ReactNode) => ({
+    id,
+    label,
+    description,
+    href: sectionHref(id),
+    icon,
+  });
+  return [
+    {
+      title: "Site",
+      description: "The site and where it teaches.",
+      items: [
+        item(
+          "overview",
+          "Overview",
+          "The site at a glance and what is left to set up.",
+          <LayoutDashboard className={sectionIcon} />,
+        ),
+        ...(options.manage
+          ? [
+              item(
+                "profile",
+                "Profile",
+                "Name, time zone, description and public contact.",
+                <IdCard className={sectionIcon} />,
+              ),
+              item(
+                "location",
+                "Location and delivery",
+                "In person, hybrid or online, and the site's addresses.",
+                <MapPin className={sectionIcon} />,
+              ),
+              item("rooms", "Rooms and spaces", "The rooms learning happens in.", <DoorOpen className={sectionIcon} />),
+            ]
+          : []),
+      ],
+    },
+    {
+      title: "Presence",
+      description: "How people find the site.",
+      items: [
+        ...(options.manage && options.website
+          ? [item("website", "Website and brand", "The site's public website.", <Globe className={sectionIcon} />)]
+          : []),
+        ...(options.manage && options.routes
+          ? [
+              item(
+                "routes",
+                "Site address (URL)",
+                "The names in the site's web address.",
+                <Link2 className={sectionIcon} />,
+              ),
+            ]
+          : []),
+      ],
+    },
+    {
+      title: "Administration",
+      description: "People and the site's lifecycle.",
+      items: [
+        ...(options.manage && options.organization
+          ? [item("people", "People and access", "Staff, roles and permissions.", <Users className={sectionIcon} />)]
+          : []),
+        ...(options.manage && options.lifecycle
+          ? [item("close", "Close site", "Close or reopen the site.", <Power className={sectionIcon} />)]
+          : []),
+      ],
+    },
+  ];
+}
+
+/**
+ * A site's settings, arranged like personal settings: a menu of sections beside the section shown. The
+ * overview, profile, location and delivery, rooms, website, site address, people and closing the site.
+ */
 export function SiteSettingsPage({
   frameId,
+  section = "overview",
+  sectionHref,
   organizationSettingsHref,
   site,
   onRetrySite,
@@ -142,6 +239,7 @@ export function SiteSettingsPage({
   profileLockedStatus,
   setupDetailsForm,
   setupDetailsOnlineBlocked,
+  roomsBlocked,
   setupItems,
   websiteHref,
   routeIdentityForm,
@@ -156,6 +254,243 @@ export function SiteSettingsPage({
   peopleHref,
   organizationHref,
 }: SiteSettingsPageProps) {
+  const groups = sectionGroups(sectionHref, {
+    manage: canManageSite,
+    organization: canManageOrganization,
+    website: Boolean(websiteHref),
+    routes: canManageOrganization,
+    lifecycle: Boolean(lifecycle),
+  });
+  const available = groups.flatMap((group) => group.items.map((item) => item.id));
+  const current: SiteSettingsSection = available.includes(section) ? section : "overview";
+  const title = groups.flatMap((group) => group.items).find((item) => item.id === current)?.label ?? "Overview";
+  const locationLink = <Link href={sectionHref("location")}>Location and delivery</Link>;
+  const profileState = (content: (facts: SiteSettingsProfile) => ReactNode) => (
+    <QueryState state={profile} onRetry={onRetryProfile}>
+      {profileFacts ? content(profileFacts) : null}
+    </QueryState>
+  );
+  const setupLocked = (
+    <Notice tone="info">These details can't be changed while this site is {profileLockedStatus ?? "closed"}.</Notice>
+  );
+
+  let content: ReactNode = null;
+  if (details) {
+    switch (current) {
+      case "overview":
+        content = (
+          <Stack>
+            <Panel title="Overview">
+              <RecordFacts
+                label="Site details"
+                columns={2}
+                items={[
+                  { id: "name", label: "Site name", value: details.name },
+                  { id: "kind", label: "Delivery", value: details.kind },
+                  { id: "timezone", label: "Time zone", value: details.timezone },
+                  { id: "status", label: "Status", value: details.status },
+                ]}
+              />
+            </Panel>
+            {canManageSite ? (
+              <Panel
+                title="Set up and launch"
+                description="Everything Launch Studio covers. Change any part here, or work through it in Launch Studio."
+              >
+                <Stack>
+                  {setupItems?.length ? (
+                    <RecordList label="Setup">
+                      {setupItems.map((item) => (
+                        <RecordRow
+                          key={item.id}
+                          title={item.title}
+                          detail={item.description}
+                          status={item.summary ? <StatusBadge tone="info">{item.summary}</StatusBadge> : undefined}
+                          actions={<Link href={item.action.href}>{item.action.label}</Link>}
+                        />
+                      ))}
+                    </RecordList>
+                  ) : null}
+                  <Inline>
+                    <Button asChild variant="secondary">
+                      <a href={launchStudioHref}>Open Launch Studio</a>
+                    </Button>
+                  </Inline>
+                </Stack>
+              </Panel>
+            ) : (
+              <Notice tone="attention">Your current workspace does not authorize site changes.</Notice>
+            )}
+          </Stack>
+        );
+        break;
+      case "profile":
+        content = (
+          <Stack>
+            <Panel title="Name and time zone">
+              {profileState((facts) => (
+                <Stack>
+                  <RecordFacts
+                    label="Organization"
+                    columns={2}
+                    items={[{ id: "organization", label: "Organization", value: facts.organization }]}
+                  />
+                  {profileForm ? (
+                    <ProfileForm state={profileForm} />
+                  ) : (
+                    <Notice tone="info">
+                      Profile editing is unavailable while this site is {profileLockedStatus}.
+                    </Notice>
+                  )}
+                </Stack>
+              ))}
+            </Panel>
+            <Panel
+              title="Description and public contact"
+              description="Shared with Launch Studio: saving here updates the same details there."
+            >
+              {setupDetailsForm ? (
+                <SiteSetupDetailsForm
+                  state={setupDetailsForm}
+                  part="profile"
+                  submitLabel="Save profile"
+                  locationHref={sectionHref("location")}
+                />
+              ) : (
+                setupLocked
+              )}
+            </Panel>
+          </Stack>
+        );
+        break;
+      case "location":
+        content = (
+          <Panel title="Location and delivery" description="How the site teaches and where. Shared with Launch Studio.">
+            {setupDetailsForm ? (
+              <SiteSetupDetailsForm
+                state={setupDetailsForm}
+                part="location"
+                submitLabel="Save location and delivery"
+                onlineBlocked={setupDetailsOnlineBlocked}
+              />
+            ) : (
+              setupLocked
+            )}
+          </Panel>
+        );
+        break;
+      case "rooms":
+        content = (
+          <Stack>
+            <Panel
+              title="Rooms and spaces"
+              description="The rooms learning happens in. Classes and sessions are assigned to them when they are scheduled."
+            >
+              <Stack>
+                {roomsBlocked === "online" ? (
+                  <Notice tone="info">
+                    This site teaches online, so it has no rooms. Online classes get a meeting link when they are
+                    scheduled. To add rooms, make the site in person or hybrid in {locationLink}.
+                  </Notice>
+                ) : roomsBlocked === "address" ? (
+                  <Notice tone="attention">
+                    Add the site's physical address in {locationLink} before adding rooms.
+                  </Notice>
+                ) : null}
+                {spacesIncomplete ? (
+                  <Notice tone="attention">Additional spaces may exist outside the loaded directory.</Notice>
+                ) : null}
+                <DirectoryTable
+                  label="Rooms and spaces"
+                  caption="Rooms and spaces at this site."
+                  rows={spaceItems}
+                  columns={spaceColumns}
+                  rowKey={(space) => space.id}
+                  state={spaces}
+                  onRetry={onRetrySpaces}
+                  empty={
+                    <EmptyState
+                      title={spacesIncomplete ? "No spaces in the loaded portion" : "No rooms yet"}
+                      kind="records"
+                    />
+                  }
+                />
+              </Stack>
+            </Panel>
+            {deviceAdministration}
+            {spaceForm && !roomsBlocked ? (
+              <Panel title="Add a room">
+                <SpaceForm state={spaceForm} />
+              </Panel>
+            ) : null}
+            {!canManageOrganization ? (
+              <Notice tone="attention">Adding rooms requires an organization administrator.</Notice>
+            ) : null}
+          </Stack>
+        );
+        break;
+      case "website":
+        content = (
+          <Panel title="Website and brand" description="The site's public website, its pages and its brand.">
+            {websiteHref ? (
+              <Inline>
+                <Button asChild variant="secondary">
+                  <a href={websiteHref}>Manage website and brand</a>
+                </Button>
+              </Inline>
+            ) : null}
+          </Panel>
+        );
+        break;
+      case "routes":
+        content = (
+          <Panel
+            title="Site address (URL)"
+            description="Claim stable route names, not DNS domains. Existing route names cannot be renamed here."
+          >
+            {profileState((facts) => (
+              <Stack>
+                <RecordFacts
+                  label="Route names"
+                  columns={2}
+                  items={[
+                    { id: "organizationSlug", label: "Organization route", value: facts.organizationRoute },
+                    { id: "siteSlug", label: "Site route", value: facts.siteRoute },
+                  ]}
+                />
+                {routeIdentityForm ? <RouteIdentityForm state={routeIdentityForm} /> : null}
+              </Stack>
+            ))}
+          </Panel>
+        );
+        break;
+      case "people":
+        content = (
+          <Panel title="People and access" description="Staff, their roles and what they may do here.">
+            <Inline>
+              <Button asChild variant="secondary">
+                <a href={peopleHref}>Manage staff and permissions</a>
+              </Button>
+              <Button asChild variant="secondary">
+                <a href={organizationHref}>Manage organization and operations</a>
+              </Button>
+            </Inline>
+          </Panel>
+        );
+        break;
+      case "close":
+        content = lifecycle ? (
+          <Panel
+            title={lifecycle.closed ? "Reopen site" : "Close site"}
+            description="Closing requires no active staff or open learning. Existing records are retained."
+          >
+            <LifecycleForm closed={lifecycle.closed} state={lifecycle.form} />
+          </Panel>
+        ) : null;
+        break;
+    }
+  }
+
   return (
     <PageFrame id={frameId} width="wide">
       <PageHeader
@@ -165,161 +500,17 @@ export function SiteSettingsPage({
           <Breadcrumbs
             items={[
               { id: "organization", label: "Organization settings", href: organizationSettingsHref },
-              { id: "site", label: "Site settings", current: true },
+              { id: "site", label: "Site settings", href: sectionHref("overview") },
+              ...(current === "overview" ? [] : [{ id: current, label: title, current: true }]),
             ]}
           />
         }
       />
       <QueryState state={site} onRetry={onRetrySite}>
         {details ? (
-          <Stack>
-            <Panel title="General">
-              <RecordFacts
-                label="Site details"
-                columns={2}
-                items={[
-                  { id: "name", label: "Site name", value: details.name },
-                  { id: "kind", label: "Site type", value: details.kind },
-                  { id: "timezone", label: "Time zone", value: details.timezone },
-                  { id: "status", label: "Status", value: details.status },
-                ]}
-              />
-              {canManageSite ? (
-                <QueryState state={profile} onRetry={onRetryProfile}>
-                  {profileFacts ? (
-                    <Stack>
-                      <RecordFacts
-                        label="Institution and routes"
-                        columns={2}
-                        items={[
-                          { id: "organization", label: "Organization", value: profileFacts.organization },
-                          {
-                            id: "organizationSlug",
-                            label: "Organization route",
-                            value: profileFacts.organizationRoute,
-                          },
-                          { id: "siteSlug", label: "Site route", value: profileFacts.siteRoute },
-                          { id: "address", label: "Address", value: profileFacts.address },
-                        ]}
-                      />
-                      {profileForm ? (
-                        <ProfileForm state={profileForm} />
-                      ) : (
-                        <Notice tone="info">
-                          Profile editing is unavailable while this site is {profileLockedStatus}.
-                        </Notice>
-                      )}
-                    </Stack>
-                  ) : null}
-                </QueryState>
-              ) : null}
-            </Panel>
-            {canManageSite ? (
-              <>
-                {setupDetailsForm ? (
-                  <Panel
-                    title="Site details"
-                    description="Shared with Launch Studio: saving here updates the same details there."
-                  >
-                    <SiteSetupDetailsForm state={setupDetailsForm} onlineBlocked={setupDetailsOnlineBlocked} />
-                  </Panel>
-                ) : null}
-                {websiteHref ? (
-                  <Panel title="Brand and website">
-                    <Button asChild variant="secondary">
-                      <a href={websiteHref}>Manage website and brand</a>
-                    </Button>
-                  </Panel>
-                ) : null}
-                {routeIdentityForm ? (
-                  <Panel
-                    title="Site URL identity"
-                    description="Claim stable route names, not DNS domains. Existing route names cannot be renamed here."
-                  >
-                    <RouteIdentityForm state={routeIdentityForm} />
-                  </Panel>
-                ) : null}
-                {lifecycle ? (
-                  <Panel
-                    title="Site lifecycle"
-                    description="Closing requires no active staff or open learning. Existing records are retained."
-                  >
-                    <LifecycleForm closed={lifecycle.closed} state={lifecycle.form} />
-                  </Panel>
-                ) : null}
-                <Panel title="Learning spaces">
-                  <Stack>
-                    {spacesIncomplete ? (
-                      <Notice tone="attention">Additional spaces may exist outside the loaded directory.</Notice>
-                    ) : null}
-                    <DirectoryTable
-                      label="Learning spaces"
-                      caption="Persisted spaces at this site."
-                      rows={spaceItems}
-                      columns={spaceColumns}
-                      rowKey={(space) => space.id}
-                      state={spaces}
-                      onRetry={onRetrySpaces}
-                      empty={
-                        <EmptyState
-                          title={spacesIncomplete ? "No spaces in the loaded portion" : "No learning spaces"}
-                          kind="records"
-                        />
-                      }
-                    />
-                  </Stack>
-                </Panel>
-                {deviceAdministration}
-                {spaceForm ? (
-                  <Panel title="Create learning space">
-                    <SpaceForm state={spaceForm} />
-                  </Panel>
-                ) : null}
-                <Panel
-                  title="Set up and launch"
-                  description="Everything Launch Studio covers. Change any part here, or work through it in Launch Studio."
-                >
-                  <Stack>
-                    {setupItems?.length ? (
-                      <RecordList label="Setup">
-                        {setupItems.map((item) => (
-                          <RecordRow
-                            key={item.id}
-                            title={item.title}
-                            detail={item.description}
-                            status={item.summary ? <StatusBadge tone="info">{item.summary}</StatusBadge> : undefined}
-                            actions={<Link href={item.action.href}>{item.action.label}</Link>}
-                          />
-                        ))}
-                      </RecordList>
-                    ) : null}
-                    <Inline>
-                      <Button asChild variant="secondary">
-                        <a href={launchStudioHref}>Open Launch Studio</a>
-                      </Button>
-                    </Inline>
-                  </Stack>
-                </Panel>
-                {canManageOrganization ? (
-                  <Panel title="People and access">
-                    <Button asChild variant="secondary">
-                      <a href={peopleHref}>Manage staff and permissions</a>
-                    </Button>
-                    <Button asChild variant="secondary">
-                      <a href={organizationHref}>Manage organization and operations</a>
-                    </Button>
-                  </Panel>
-                ) : (
-                  <Notice tone="attention">
-                    Organization-level route identity, facilities, lifecycle and staff commands require an organization
-                    administrator.
-                  </Notice>
-                )}
-              </>
-            ) : (
-              <Notice tone="attention">Your current workspace does not authorize site changes.</Notice>
-            )}
-          </Stack>
+          <AccountSettingsDirectory groups={groups} currentId={current} emptyMessage="No settings available.">
+            {content}
+          </AccountSettingsDirectory>
         ) : null}
       </QueryState>
     </PageFrame>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
@@ -10,6 +10,7 @@ import {
   type SiteLearningSpaceDraft,
   type SiteProfileDraft,
   type SiteRouteIdentityDraft,
+  type SiteSettingsSection,
   type SiteSetupDetailsDraft,
 } from "../index";
 
@@ -23,7 +24,6 @@ type Story = StoryObj<typeof meta>;
 const initialSpaces: SiteLearningSpace[] = [
   { id: "s1", name: "Room 204", kind: "classroom", capacity: "28", status: "active" },
   { id: "s2", name: "Maker lab", kind: "lab", capacity: "16", status: "active" },
-  { id: "s3", name: "Online studio", kind: "virtual", capacity: "Not specified", status: "active" },
 ];
 
 const kinds = [
@@ -32,7 +32,6 @@ const kinds = [
   { value: "lab", label: "Lab" },
   { value: "office", label: "Office" },
   { value: "outdoor", label: "Outdoor" },
-  { value: "virtual", label: "Virtual" },
   { value: "other", label: "Other" },
 ];
 
@@ -47,6 +46,26 @@ const savedAddress = {
   postalCode: "62701",
   country: "US",
 };
+
+const emptyAddress = { line1: "", line2: "", locality: "", region: "", postalCode: "", country: "" };
+
+const sectionHref = (section: SiteSettingsSection) => "#site-settings-" + section;
+
+/** Follows the section links, as the application's router does. */
+function useSection(initial: SiteSettingsSection) {
+  const [section, setSection] = useState<SiteSettingsSection>(initial);
+  useEffect(() => {
+    const follow = () => {
+      const match = /^#site-settings-(\w+)$/.exec(window.location.hash);
+      if (match) setSection(match[1] as SiteSettingsSection);
+    };
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
+  return section;
+}
+
+const deliveryLabel = { in_person: "In person", hybrid: "Hybrid", online: "Online" } as const;
 
 const setupItems = [
   {
@@ -80,19 +99,25 @@ const setupItems = [
 function Example({
   organizationAdministrator,
   closed = false,
+  section: initialSection = "overview",
+  online = false,
 }: {
   organizationAdministrator: boolean;
   closed?: boolean;
+  section?: SiteSettingsSection;
+  online?: boolean;
 }) {
+  const section = useSection(initialSection);
   const [name, setName] = useState("Riverside Learning Center");
-  const [address, setAddress] = useState(savedAddress);
   const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({
     name,
     timezone: "America/Chicago",
   });
   const [detailsDraft, setDetailsDraft] = useState<SiteSetupDetailsDraft>({
-    kind: "physical",
-    address: savedAddress,
+    delivery: online ? "online" : "in_person",
+    address: online ? emptyAddress : savedAddress,
+    mailingSameAsPhysical: !online,
+    mailingAddress: emptyAddress,
     description: "An after-school and weekend learning center by the river.",
     communityServed: "Families in Springfield",
     contactEmail: "hello@riverside.example",
@@ -110,12 +135,21 @@ function Example({
   const [spaceDraft, setSpaceDraft] = useState<SiteLearningSpaceDraft>({ name: "", kind: "", capacity: "" });
   const [spaceCommand, setSpaceCommand] = useState<PageCommandState>({ kind: "idle" });
   const [created, setCreated] = useState<SiteLearningSpace>();
+  const [saved, setSaved] = useState(detailsDraft);
   const capacity = spaceDraft.capacity.trim();
+  const separateMail = detailsDraft.delivery === "online" || !detailsDraft.mailingSameAsPhysical;
   return (
     <SiteSettingsPage
+      section={section}
+      sectionHref={sectionHref}
       organizationSettingsHref="#organization-settings"
       site={{ kind: "ready" }}
-      details={{ name, kind: "learning_center", timezone: profileDraft.timezone, status: closed ? "closed" : "active" }}
+      details={{
+        name,
+        kind: deliveryLabel[saved.delivery],
+        timezone: profileDraft.timezone,
+        status: closed ? "closed" : "active",
+      }}
       canManageSite
       canManageOrganization={organizationAdministrator}
       profile={{ kind: "ready" }}
@@ -123,9 +157,6 @@ function Example({
         organization: "Northwind Learning Cooperative",
         organizationRoute: "northwind",
         siteRoute,
-        address: [address.line1, address.line2, address.locality, address.region, address.postalCode]
-          .filter(Boolean)
-          .join(", "),
       }}
       profileForm={
         closed
@@ -158,14 +189,18 @@ function Example({
                 setDetailsDraft(draft);
                 setDetailsCommand({ kind: "idle" });
               },
-              errors:
-                detailsDraft.kind === "physical" && !detailsDraft.address.line1.trim()
-                  ? { address: "Enter the first address line." }
-                  : {},
-              dirty: JSON.stringify(detailsDraft.address) !== JSON.stringify(address),
+              errors: {
+                ...(detailsDraft.delivery !== "online" && !detailsDraft.address.line1.trim()
+                  ? { address: "Enter the physical address." }
+                  : {}),
+                ...(separateMail && !detailsDraft.mailingAddress.line1.trim()
+                  ? { mailingAddress: "Enter the mailing address." }
+                  : {}),
+              },
+              dirty: JSON.stringify(detailsDraft) !== JSON.stringify(saved),
               command: detailsCommand,
               onSubmit: () => {
-                setAddress(detailsDraft.address);
+                setSaved(detailsDraft);
                 setDetailsCommand({ kind: "accepted", detail: "Site details saved." });
               },
             }
@@ -212,8 +247,9 @@ function Example({
             }
           : undefined
       }
+      roomsBlocked={saved.delivery === "online" ? "online" : saved.address.line1.trim() ? undefined : "address"}
       spaces={{ kind: "ready" }}
-      spaceItems={spaces}
+      spaceItems={saved.delivery === "online" ? [] : spaces}
       deviceAdministration={
         <Panel title="Classroom devices">
           <Typography as="p">Device registration is provided by the application.</Typography>
@@ -265,13 +301,79 @@ export const OrganizationAdministrator: Story = {
   render: () => <Example organizationAdministrator />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Site settings" })).toBeVisible();
+    // A menu of sections, like personal settings.
+    const menu = within(canvas.getByRole("navigation", { name: "Settings categories" }));
+    for (const label of [
+      "Overview",
+      "Profile",
+      "Location and delivery",
+      "Rooms and spaces",
+      "Website and brand",
+      "Site address (URL)",
+      "People and access",
+      "Close site",
+    ]) {
+      await expect(menu.getByRole("link", { name: label })).toBeVisible();
+    }
+    await expect(menu.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("heading", { name: "Set up and launch" })).toBeVisible();
+  },
+};
+
+export const Profile: Story = {
+  render: () => <Example organizationAdministrator section="profile" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
     const name = canvas.getByRole("textbox", { name: /Site display name/ });
     await userEvent.clear(name);
     await userEvent.type(name, "Riverside Campus");
     await userEvent.click(canvas.getByRole("button", { name: "Save site profile" }));
     await expect(canvas.getByText("Site profile saved.")).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Site settings" })).toBeVisible();
+    await expect(canvas.getByText(/Shared with Launch Studio/)).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: /What the site is/ })).toBeVisible();
+    // The addresses live in Location and delivery.
+    await expect(canvas.queryByRole("textbox", { name: /Address line 1/ })).toBeNull();
+  },
+};
 
+/** In person, hybrid or online, with the physical and mailing addresses. */
+export const LocationAndDelivery: Story = {
+  render: () => <Example organizationAdministrator section="location" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Hybrid" })).toBeVisible();
+    const line1 = canvas.getAllByRole("textbox", { name: /Address line 1/ })[0];
+    await userEvent.clear(line1);
+    await userEvent.click(canvas.getByRole("button", { name: "Save location and delivery" }));
+    await expect(canvas.getAllByText("Enter the physical address.").length).toBeGreaterThan(0);
+    await userEvent.type(line1, "44 Mill Road");
+    // Mail can go somewhere else.
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Mail goes to the physical address" }));
+    await expect(canvas.getAllByRole("textbox", { name: /Address line 1/ })).toHaveLength(2);
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Mail goes to the physical address" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Hybrid" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save location and delivery" }));
+    await expect(canvas.getByText("Site details saved.")).toBeVisible();
+  },
+};
+
+/** An online site needs a mailing address; its physical address is optional and never public. */
+export const OnlineSite: Story = {
+  render: () => <Example organizationAdministrator section="location" online />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/not a learning location/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save location and delivery" }));
+    await expect(canvas.getAllByText("Enter the mailing address.").length).toBeGreaterThan(0);
+  },
+};
+
+export const Rooms: Story = {
+  render: () => <Example organizationAdministrator section="rooms" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("option", { name: "Virtual" })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Create space" }));
     await expect(canvas.getAllByText("Enter a space name.").length).toBeGreaterThan(0);
     await userEvent.type(canvas.getByRole("textbox", { name: /Space name/ }), "Garden classroom");
@@ -282,29 +384,42 @@ export const OrganizationAdministrator: Story = {
   },
 };
 
+/** Online sites have no rooms; online classes get meeting links when scheduled. */
+export const RoomsAtAnOnlineSite: Story = {
+  render: () => <Example organizationAdministrator section="rooms" online />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/This site teaches online, so it has no rooms/)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Create space" })).toBeNull();
+    // The notice links to the section where delivery is changed.
+    await expect(canvas.getAllByRole("link", { name: "Location and delivery" })).toHaveLength(2);
+  },
+};
+
 export const SiteLeader: Story = {
   render: () => <Example organizationAdministrator={false} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("button", { name: "Close site" })).not.toBeInTheDocument();
-    await expect(
-      canvas.getByText(/Organization-level route identity, facilities, lifecycle and staff commands/),
-    ).toBeVisible();
+    const menu = within(canvas.getByRole("navigation", { name: "Settings categories" }));
+    await expect(menu.queryByRole("link", { name: "Close site" })).toBeNull();
+    await expect(menu.queryByRole("link", { name: "People and access" })).toBeNull();
+    await expect(menu.getByRole("link", { name: "Location and delivery" })).toBeVisible();
   },
 };
 
 export const ClosedSite: Story = {
-  render: () => <Example organizationAdministrator closed />,
+  render: () => <Example organizationAdministrator closed section="close" />,
 };
 
 export const Unauthorized: Story = {
   render: () => (
     <SiteSettingsPage
+      sectionHref={sectionHref}
       organizationSettingsHref="#organization-settings"
       site={{ kind: "ready" }}
       details={{
         name: "Riverside Learning Center",
-        kind: "learning_center",
+        kind: "In person",
         timezone: "America/Chicago",
         status: "active",
       }}
@@ -328,6 +443,7 @@ export const Unauthorized: Story = {
 export const Loading: Story = {
   render: () => (
     <SiteSettingsPage
+      sectionHref={sectionHref}
       organizationSettingsHref="#organization-settings"
       site={{ kind: "loading", message: "Reading site settings." }}
       canManageSite={false}
@@ -340,26 +456,6 @@ export const Loading: Story = {
       organizationHref="#organization"
     />
   ),
-};
-
-/** The site details form is the same one Launch Studio shows; it edits the address and public contact. */
-export const SiteDetails: Story = {
-  render: () => <Example organizationAdministrator />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/Shared with Launch Studio/)).toBeVisible();
-    const line1 = canvas.getByRole("textbox", { name: /Address line 1/ });
-    await userEvent.clear(line1);
-    await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
-    await expect(canvas.getAllByText("Enter the first address line.").length).toBeGreaterThan(0);
-    await userEvent.type(line1, "44 Mill Road");
-    await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
-    await expect(canvas.getByText("Site details saved.")).toBeVisible();
-    await expect(canvas.getByText("44 Mill Road, Springfield, IL, 62701")).toBeVisible();
-    // Online sites have no address to enter.
-    await userEvent.click(canvas.getByRole("radio", { name: "Online" }));
-    await expect(canvas.queryByRole("textbox", { name: /Address line 1/ })).toBeNull();
-  },
 };
 
 export const SetUpAndLaunch: Story = {

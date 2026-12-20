@@ -30,6 +30,7 @@ import {
   type SiteLearningSpace,
   type SiteLearningSpaceDraft,
   type SiteSetupDetailsDraft,
+  type SiteSettingsSection,
   type SiteProfileDraft,
   type AddressValue,
   type SiteRouteIdentityDraft,
@@ -101,9 +102,11 @@ export function renderAdministrationPageRoute({
   if (route.kind === "siteSettings")
     return (
       <SiteSettingsRoute
-        key={key}
+        // Moving between sections keeps the drafts.
+        key={route.organizationId + "/" + route.siteId + ":" + epoch}
         organizationId={route.organizationId}
         siteId={route.siteId}
+        section={route.section as SiteSettingsSection}
         state={state}
         update={update}
         authority={authority}
@@ -250,23 +253,17 @@ function restoreAddresses(raw: unknown): Record<string, AddressValue> | undefine
   );
 }
 
-const addressLabel = (address: AddressValue | undefined) =>
-  (address &&
-    [address.line1, address.line2, address.locality, address.region, address.postalCode, address.country]
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .join(", ")) ||
-  "Not specified";
-
 function SiteSettingsRoute({
   organizationId,
   siteId,
+  section,
   state,
   update,
   authority,
 }: {
   organizationId: string;
   siteId: string;
+  section: SiteSettingsSection;
   state: PilotState;
   update: (next: PilotState) => void;
   authority: InstitutionAuthority;
@@ -287,8 +284,10 @@ function SiteSettingsRoute({
     timezone: site?.timezone ?? "",
   });
   const [detailsDraft, setDetailsDraft] = useState<SiteSetupDetailsDraft>({
-    kind: site?.kind === "virtual" ? "virtual" : "physical",
+    delivery: site?.kind === "virtual" ? "online" : "in_person",
     address: savedAddress,
+    mailingSameAsPhysical: site?.kind !== "virtual",
+    mailingAddress: emptyAddress,
     description: "",
     communityServed: "",
     contactEmail: "",
@@ -354,6 +353,11 @@ function SiteSettingsRoute({
   return (
     <SiteSettingsPage
       frameId={frameId}
+      section={section}
+      sectionHref={(next) =>
+        "#/organizations/" + organizationId + "/sites/" + siteId + "/settings" + (next === "overview" ? "" : "/" + next)
+      }
+      roomsBlocked={detailsDraft.delivery === "online" ? "online" : savedAddress.line1.trim() ? undefined : "address"}
       organizationSettingsHref={
         "#" + (organizationId === "community" ? routes.settings.path : organizationPath(organizationId))
       }
@@ -366,7 +370,6 @@ function SiteSettingsRoute({
         organization: organization.name,
         organizationRoute: routeNames.organizations[organizationId] ?? "Unclaimed",
         siteRoute: siteRoute ?? "Unclaimed",
-        address: addressLabel(addresses[siteId]),
       }}
       profileForm={
         closed
@@ -426,16 +429,21 @@ function SiteSettingsRoute({
                 setDetailsDraft(draft);
                 setDetailsCommand({ kind: "idle" });
               },
-              errors:
-                detailsDraft.kind === "physical" && !detailsDraft.address.line1.trim()
-                  ? { address: "Enter the first address line." }
-                  : {},
+              errors: {
+                ...(detailsDraft.delivery !== "online" && !detailsDraft.address.line1.trim()
+                  ? { address: "Enter the physical address." }
+                  : {}),
+                ...((detailsDraft.delivery === "online" || !detailsDraft.mailingSameAsPhysical) &&
+                !detailsDraft.mailingAddress.line1.trim()
+                  ? { mailingAddress: "Enter the mailing address." }
+                  : {}),
+              },
               dirty: JSON.stringify(detailsDraft.address) !== JSON.stringify(savedAddress),
               command: detailsCommand,
               onSubmit: () => {
                 saveAddresses({
                   ...addresses,
-                  [siteId]: detailsDraft.kind === "physical" ? detailsDraft.address : emptyAddress,
+                  [siteId]: detailsDraft.address,
                 });
                 setDetailsCommand({ kind: "accepted", detail: "Site details saved." });
               },

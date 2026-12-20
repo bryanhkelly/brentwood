@@ -64,8 +64,10 @@ const formDestinations: Record<string, { purpose: string; description: string; l
 };
 
 const emptyDetails: SiteSetupDetailsDraft = {
-  kind: "physical",
+  delivery: "in_person",
   address: { line1: "", line2: "", locality: "", region: "", postalCode: "", country: "" },
+  mailingSameAsPhysical: true,
+  mailingAddress: { line1: "", line2: "", locality: "", region: "", postalCode: "", country: "" },
   description: "",
   communityServed: "",
   contactEmail: "",
@@ -192,7 +194,9 @@ export function useLaunchStudioProps({
 
   if (mode === "forms") {
     const errors: Partial<Record<keyof SiteSetupDetailsDraft, string>> = {};
-    if (details.kind === "physical" && !details.address.line1.trim()) errors.address = "Enter the street address.";
+    if (details.delivery !== "online" && !details.address.line1.trim()) errors.address = "Enter the street address.";
+    if ((details.delivery === "online" || !details.mailingSameAsPhysical) && !details.mailingAddress.line1.trim())
+      errors.mailingAddress = "Enter the mailing address.";
     if (details.contactEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(details.contactEmail.trim()))
       errors.contactEmail = "Enter an email address like name@example.org.";
     if (details.websiteUrl.trim() && !details.websiteUrl.trim().startsWith("https://"))

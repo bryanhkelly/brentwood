@@ -123,9 +123,12 @@ export const Forms: Story = {
     await userEvent.selectOptions(country, "CA");
     await expect(country).toHaveValue("CA");
 
-    // An online site has no address.
+    // An online site needs a mailing address; its physical address is optional.
     await userEvent.click(canvas.getByRole("radio", { name: "Online" }));
-    await expect(canvas.queryByRole("textbox", { name: /Address line 1/ })).toBeNull();
+    await expect(canvas.getByText(/not a learning location/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
+    await expect(canvas.getAllByText("Enter the mailing address.").length).toBeGreaterThan(0);
+    await userEvent.type(canvas.getAllByRole("textbox", { name: /Address line 1/ })[1]!, "PO Box 12");
     await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
     await expect(await canvas.findByText("Site details saved.")).toBeVisible();
 

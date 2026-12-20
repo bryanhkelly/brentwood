@@ -2432,7 +2432,7 @@
       "group": "Administration",
       "template": "Form",
       "components": ["SiteSettingsPage"],
-      "requirements": "Capability-gated site details, profile, route identity, lifecycle and learning spaces for one site. The site details panel is the same shared form Launch Studio uses in forms mode. A Set up and launch panel lists every Launch Studio item with its progress and a link to where it is changed, and opens Launch Studio.",
+      "requirements": "Site settings arranged like personal settings: a menu of sections beside the section shown, each a real link. Overview (site facts and a Set up and launch list of every Launch Studio item with its progress and a link to where it is changed), Profile (name, time zone, description and public contact), Location and delivery (in person, hybrid or online; a physical address required in person and hybrid and optional online, where it is not a learning location; a mailing address required online and optional otherwise), Rooms and spaces (physical rooms only, gated on an in-person or hybrid site with a physical address), Website and brand, Site address (URL), People and access and Close site, each capability-gated. The site details are the same shared form Launch Studio uses in forms mode.",
       "productionExport": "SiteSettingsPage",
       "productionSource": "src/components/workspace/site-settings-page.tsx",
       "referenceStories": ["src/reference/site-settings-page.stories.tsx"],
