@@ -13,6 +13,7 @@ import {
   type CalendarView,
   type NewPersonalAppointmentDraft,
   type OrganizationEventDraft,
+  type PersonalAppointmentDraft,
   type PageCommandState,
   type QueryViewState,
   type ScheduleDay,
@@ -64,6 +65,19 @@ const allEntries: Entry[] = [
     startMinute: 570,
     endMinute: 630,
     recordHref: "#appointment",
+  },
+  {
+    id: "advising",
+    source: "personal",
+    sourceLabel: "Personal",
+    activity: "personal",
+    color: "personal",
+    title: "Advising with Sam Rivera",
+    date: "2026-12-09",
+    timeLabel: "2:00–2:30 PM",
+    startMinute: 840,
+    endMinute: 870,
+    recordHref: "#advising",
   },
   {
     id: "due",
@@ -177,7 +191,15 @@ function CalendarExample({
   const [eventDraft, setEventDraft] = useState(blankEvent);
   const [appointment, setAppointment] = useState(blankAppointment);
   const [created, setCreated] = useState<PageCommandState>({ kind: "idle" });
-  const entries = allEntries.filter(
+  const [advising, setAdvising] = useState({ title: "Advising with Sam Rivera", cancelled: false });
+  const [editing, setEditing] = useState<PersonalAppointmentDraft>();
+  const [changed, setChanged] = useState<PageCommandState>({ kind: "idle" });
+  const shown = allEntries.map((entry) =>
+    entry.id === "advising"
+      ? { ...entry, title: advising.title, ...(advising.cancelled ? { description: "Cancelled" } : {}) }
+      : entry,
+  );
+  const entries = shown.filter(
     (entry) =>
       checked.includes(entry.source) &&
       !(withdrawn && entry.id === "closure") &&
@@ -233,7 +255,7 @@ function CalendarExample({
             },
           }
         : undefined;
-  const openedEntry = opened ? (allEntries.find((entry) => entry.id === opened) ?? "unavailable") : undefined;
+  const openedEntry = opened ? (shown.find((entry) => entry.id === opened) ?? "unavailable") : undefined;
   return (
     <CalendarPage
       timeGrid
@@ -288,6 +310,7 @@ function CalendarExample({
       onCreateClose={() => setCreating(undefined)}
       onEntryOpen={(entry) => {
         setCommand({ kind: "idle" });
+        setEditing(undefined);
         setOpened(entry.id);
       }}
       opened={openedEntry}
@@ -296,42 +319,132 @@ function CalendarExample({
         entry.id === "overlap"
           ? {
               primaryLink: { href: "#appointment", label: "Open appointment" },
-              facts: [{ label: "Organizer", value: "Jordan Williams" }],
-              actionsLabel: "Your invitation",
-              actions: (["Accept", "Maybe", "Decline"] as const).map((label) => ({
-                id: label,
-                label,
-                pressed: reply === label,
-                onSelect: () => {
-                  setReply(label);
-                  setCommand({ kind: "accepted", detail: "Reply sent: " + label + "." });
-                },
-              })),
-              command,
-            }
-          : entry.id === "closure" && manager
-            ? {
-                actions: [
+              people: {
+                summary: "3 guests · 2 accepted, 1 awaiting",
+                items: [
                   {
-                    id: "withdraw",
-                    label: "Withdraw",
-                    confirm: {
-                      title: "Withdraw these days?",
-                      description: "The days come off everyone's calendar.",
-                      confirmLabel: "Withdraw",
-                      destructive: true,
-                    },
-                    onSelect: () => {
-                      setWithdrawn(true);
-                      setCommand({ kind: "accepted", detail: "Winter break withdrawn from every calendar." });
-                    },
+                    id: "jordan",
+                    name: "Jordan Williams",
+                    roleLabel: "Organizer",
+                    response: "accepted",
+                    responseLabel: "Accepted",
+                  },
+                  { id: "alex", name: "Alex Kim", response: "accepted", responseLabel: "Accepted" },
+                  {
+                    id: "you",
+                    name: "Taylor Morgan (you)",
+                    response:
+                      reply === "accepted" || reply === "tentative" || reply === "declined" ? reply : "awaiting",
+                    responseLabel:
+                      reply === "accepted"
+                        ? "Accepted"
+                        : reply === "tentative"
+                          ? "Maybe"
+                          : reply === "declined"
+                            ? "Declined"
+                            : "Awaiting reply",
                   },
                 ],
+              },
+              reply: {
+                value: reply === "accepted" || reply === "tentative" || reply === "declined" ? reply : undefined,
+                onReply: (value) => {
+                  setReply(value);
+                  setCommand({ kind: "accepted", detail: "Your reply was sent." });
+                },
+              },
+              command,
+            }
+          : entry.id === "advising"
+            ? {
+                primaryLink: { href: "#advising", label: "Open appointment" },
+                people: {
+                  summary: "2 guests · 1 accepted, 1 awaiting",
+                  items: [
+                    {
+                      id: "you",
+                      name: "Taylor Morgan (you)",
+                      roleLabel: "Organizer",
+                      response: "accepted",
+                      responseLabel: "Accepted",
+                    },
+                    { id: "sam", name: "Sam Rivera", response: "awaiting", responseLabel: "Awaiting reply" },
+                  ],
+                },
+                ...(advising.cancelled
+                  ? {}
+                  : {
+                      onEdit: () => {
+                        setChanged({ kind: "idle" });
+                        setEditing({
+                          title: advising.title,
+                          start: "2026-12-09T14:00",
+                          end: "2026-12-09T14:30",
+                          scope: "this",
+                        });
+                      },
+                      remove: {
+                        id: "cancel",
+                        label: "Cancel appointment",
+                        confirm: {
+                          title: "Cancel this appointment?",
+                          description: "It stays on each guest's calendar as cancelled, and guests are told.",
+                          confirmLabel: "Cancel appointment",
+                          destructive: true,
+                        },
+                        onSelect: () => {
+                          setAdvising((current) => ({ ...current, cancelled: true }));
+                          setCommand({ kind: "accepted", detail: "Appointment cancelled." });
+                        },
+                      },
+                    }),
+                ...(editing
+                  ? {
+                      edit: {
+                        form: {
+                          draft: editing,
+                          onDraftChange: setEditing,
+                          dirty: editing.title !== advising.title,
+                          command: changed,
+                          onSubmit: () => {
+                            if (!editing.title.trim()) {
+                              setChanged({ kind: "failed", detail: "Enter a title." });
+                              return;
+                            }
+                            setAdvising((current) => ({ ...current, title: editing.title.trim() }));
+                            setEditing(undefined);
+                            setCommand({ kind: "accepted", detail: "Appointment updated." });
+                          },
+                        },
+                        onCancel: () => setEditing(undefined),
+                      },
+                    }
+                  : {}),
                 command,
               }
-            : {
-                primaryLink: entry.recordHref ? { href: entry.recordHref, label: "Open record" } : undefined,
-              }
+            : entry.id === "closure" && manager
+              ? {
+                  actions: [
+                    {
+                      id: "withdraw",
+                      label: "Withdraw",
+                      confirm: {
+                        title: "Withdraw these days?",
+                        description: "The days come off everyone's calendar.",
+                        confirmLabel: "Withdraw",
+                        destructive: true,
+                      },
+                      onSelect: () => {
+                        setWithdrawn(true);
+                        setCommand({ kind: "accepted", detail: "Winter break withdrawn from every calendar." });
+                      },
+                    },
+                  ],
+                  command,
+                }
+              : {
+                  primaryLink: entry.recordHref ? { href: entry.recordHref, label: "Open record" } : undefined,
+                }
       }
       onExport={() => {}}
       subscription={{
@@ -376,9 +489,10 @@ export const Interactive: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Preview Faculty planning" }));
     const drawer = within(canvas.getByRole("dialog", { name: "Faculty planning" }));
     await expect(drawer.getByRole("link", { name: "Open appointment" })).toBeVisible();
-    await userEvent.click(drawer.getByRole("button", { name: "Accept" }));
-    await expect(drawer.getByRole("button", { name: "Accept" })).toHaveAttribute("aria-pressed", "true");
-    await expect(drawer.getByText("Reply sent: Accept.")).toBeVisible();
+    await expect(drawer.getByRole("heading", { name: "Guests" })).toBeVisible();
+    await userEvent.click(drawer.getByRole("radio", { name: "Yes" }));
+    await expect(drawer.getByRole("radio", { name: "Yes" })).toBeChecked();
+    await expect(drawer.getByText("Your reply was sent.")).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(canvas.getByRole("tab", { name: "Week" }));
     await expect(canvas.getByRole("region", { name: "Week calendar" })).toBeVisible();
@@ -500,5 +614,31 @@ export const NewAppointmentDrawer: Story = {
     await expect(drawer.getByLabelText(/^Related to/)).toHaveValue("");
     await userEvent.click(drawer.getByRole("button", { name: "Add appointment" }));
     await expect(drawer.getByText("Appointment added.")).toBeVisible();
+  },
+};
+
+/** The organizer edits and cancels their appointment from the event panel without leaving the calendar. */
+export const EditAppointmentInPanel: Story = {
+  render: () => <CalendarExample initialOpened="advising" />,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const drawer = within(await body.findByRole("dialog", { name: "Advising with Sam Rivera" }));
+    const toolbar = within(drawer.getByRole("toolbar", { name: "Event commands" }));
+    await userEvent.click(toolbar.getByRole("button", { name: "Edit" }));
+    const form = within(await body.findByRole("dialog", { name: "Edit appointment" }));
+    const title = form.getByLabelText(/^Title/);
+    await userEvent.clear(title);
+    await userEvent.type(title, "Advising with Sam and family");
+    await userEvent.click(form.getByRole("button", { name: "Save" }));
+    const updated = within(await body.findByRole("dialog", { name: "Advising with Sam and family" }));
+    await expect(updated.getByText("Appointment updated.")).toBeVisible();
+    await userEvent.click(updated.getByRole("button", { name: "Cancel appointment" }));
+    await userEvent.click(
+      within(body.getByRole("dialog", { name: "Cancel this appointment?" })).getByRole("button", {
+        name: "Cancel appointment",
+      }),
+    );
+    await expect(updated.getByText("Appointment cancelled.")).toBeVisible();
+    await expect(updated.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
   },
 };

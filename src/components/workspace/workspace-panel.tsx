@@ -59,7 +59,7 @@ export function Avatar({
 }: {
   name: string;
   photoSrc?: string;
-  size?: "standard" | "profile" | "record";
+  size?: "compact" | "standard" | "profile" | "record";
   shape?: "circle" | "square";
   fallbackIcon?: ProductIconName;
   photoFit?: "cover" | "contain";
@@ -76,10 +76,23 @@ export function Avatar({
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-border bg-muted font-semibold",
         shape === "circle" && "rounded-full",
-        size === "record" ? "size-20 text-2xl sm:size-28" : size === "profile" ? "size-20 text-xl" : "size-11 text-sm",
+        size === "record"
+          ? "size-20 text-2xl sm:size-28"
+          : size === "profile"
+            ? "size-20 text-xl"
+            : size === "compact"
+              ? "size-8 text-sm"
+              : "size-11 text-sm",
       )}
     >
-      {fallbackIcon ? <ProductIcon name={fallbackIcon} size={size === "record" ? "display" : "prominent"} /> : initials}
+      {fallbackIcon ? (
+        <ProductIcon
+          name={fallbackIcon}
+          size={size === "record" ? "display" : size === "compact" ? "standard" : "prominent"}
+        />
+      ) : (
+        initials
+      )}
       {photoSrc && (
         <MediaImage
           src={photoSrc}

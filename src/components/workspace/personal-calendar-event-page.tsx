@@ -1,13 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
-import { Input } from "../ui/input";
-import { Grid, Inline, Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
-import { Select } from "../ui/select";
-import { UnsavedChangesNotice } from "../ui/unsaved-changes";
+import { ProductIcon } from "../ui/product-icon";
+import { SegmentedControl } from "../ui/segmented-control";
 import { ActionDialog } from "./action-dialog";
-import { ActionFooter } from "./action-footer";
+import { AppointmentChangeForm } from "./appointment-change-form";
+import { EventPeopleList } from "./calendar-event-people";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
@@ -15,8 +14,7 @@ import { PageFrame, PageHeader } from "./page-frame";
 import { PageSection } from "./page-section";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
-import { RecordList, RecordRow } from "./record-list";
-import { Panel, StatusBadge } from "./workspace-panel";
+import { Panel } from "./workspace-panel";
 
 export type PersonalAppointmentResponse = "accepted" | "tentative" | "declined";
 
@@ -24,6 +22,8 @@ export type PersonalAppointmentParticipant = {
   id: string;
   name: string;
   role: "organizer" | "invitee";
+  /** The reply, which selects its mark. Omitted reads as not yet answered. */
+  response?: PersonalAppointmentResponse | "invited";
   /** Response, already labelled by the caller (Accepted, Invited...). */
   responseLabel: string;
   /** ISO instant of the response, when there was one. */
@@ -69,7 +69,7 @@ export type PersonalCalendarEventPageProps = {
   /** Undefined once loaded means the appointment is unavailable. */
   event?: PersonalAppointment;
   onRetry?: () => void;
-  /** The appointment is scheduled and has not ended. */
+  /** The appointment is scheduled and has not ended; it can be added to another calendar and replied to. */
   open: boolean;
   onAddToCalendar: () => void;
   /** The meeting link region, owned by the application. */
@@ -79,7 +79,7 @@ export type PersonalCalendarEventPageProps = {
   currentResponse?: PersonalAppointmentResponse | "invited";
   reply: PageCommandState;
   onReply: (response: PersonalAppointmentResponse) => void;
-  /** The viewer organizes the appointment and it is open. */
+  /** The viewer organizes the appointment and it is scheduled, including after it has ended. */
   canManage: boolean;
   /** Scheduled appointments from this one onward in its series; more than one offers series actions. */
   followingCount?: number;
@@ -98,11 +98,22 @@ export type PersonalCalendarEventPageProps = {
   onCancelFollowing: () => void;
 };
 
-const responses: readonly [PersonalAppointmentResponse, string][] = [
-  ["accepted", "Accept"],
-  ["tentative", "Tentative"],
-  ["declined", "Decline"],
-];
+const replyChoices = [
+  { value: "accepted", label: "Yes" },
+  { value: "tentative", label: "Maybe" },
+  { value: "declined", label: "No" },
+] as const;
+
+/** The edit form stays open until its save is accepted. */
+function useEditing(state: PageCommandState) {
+  const [editing, setEditing] = useState(false);
+  const [observed, setObserved] = useState(state.kind);
+  if (observed !== state.kind) {
+    setObserved(state.kind);
+    if (state.kind === "accepted") setEditing(false);
+  }
+  return [editing, setEditing] as const;
+}
 
 /** Closes a confirmation once its command is accepted; failures stay in the dialog. */
 function useConfirmation(state: PageCommandState) {
@@ -145,7 +156,7 @@ export function PersonalCalendarEventPage({
 }: PersonalCalendarEventPageProps) {
   const [confirmCancel, setConfirmCancel] = useConfirmation(cancellation);
   const [confirmSeriesCancel, setConfirmSeriesCancel] = useConfirmation(seriesCancellation);
-  const saving = change.kind === "pending";
+  const [editing, setEditing] = useEditing(change);
   const series = followingCount > 1;
   return (
     <PageFrame id={frameId} width="reading">
@@ -153,9 +164,37 @@ export function PersonalCalendarEventPage({
         title={event?.title ?? "Appointment"}
         subtitle="A personal appointment. This record is not a community event and it is not attendance."
         actions={
-          <Button asChild variant="outline">
-            <a href={calendarHref}>Back to calendar</a>
-          </Button>
+          <Inline>
+            {event && canManage && !editing && (
+              <>
+                <Button type="button" onClick={() => setEditing(true)}>
+                  <ProductIcon name="edit" />
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={cancellation.kind === "pending"}
+                  onClick={() => setConfirmCancel(true)}
+                >
+                  Cancel appointment
+                </Button>
+                {series && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={seriesCancellation.kind === "pending"}
+                    onClick={() => setConfirmSeriesCancel(true)}
+                  >
+                    Cancel this and following
+                  </Button>
+                )}
+              </>
+            )}
+            <Button asChild variant="outline">
+              <a href={calendarHref}>Back to calendar</a>
+            </Button>
+          </Inline>
         }
       />
       {!personalContext ? (
@@ -167,47 +206,65 @@ export function PersonalCalendarEventPage({
           onRetry={onRetry}
         >
           {event && (
-            <Stack>
-              <RecordFacts
-                items={[
-                  { label: "Type", value: "Personal appointment" },
-                  { label: "Status", value: event.statusLabel },
-                  ...(event.organizationName
-                    ? [
-                        {
-                          label: "Organization",
-                          value: event.organizationHref ? (
-                            <Link variant="standalone" href={event.organizationHref}>
-                              {event.organizationName}
-                            </Link>
-                          ) : (
-                            event.organizationName
-                          ),
-                        },
-                      ]
-                    : []),
-                  ...(event.related
-                    ? [
-                        {
-                          label: event.related.kindLabel,
-                          value: event.related.href ? (
-                            <Link variant="standalone" href={event.related.href}>
-                              {event.related.label}
-                            </Link>
-                          ) : (
-                            event.related.label
-                          ),
-                        },
-                      ]
-                    : []),
-                  { label: "Starts", value: <time dateTime={event.startsAt}>{event.startsLabel}</time> },
-                  { label: "Ends", value: <time dateTime={event.endsAt}>{event.endsLabel}</time> },
-                  { label: "Time zone", value: event.timezone },
-                  ...(event.repeatsLabel ? [{ label: "Repeats", value: event.repeatsLabel }] : []),
-                  { label: "Your response", value: event.yourResponseLabel ?? "Hidden" },
-                ]}
-              />
-              {open && (
+            <Stack gap="relaxed">
+              {change.kind === "accepted" && !editing && <PageCommandNotice state={change} />}
+              {editing && canManage ? (
+                <Panel
+                  title="Edit appointment"
+                  description="Times are in your local time. Moving an upcoming appointment asks guests to answer again."
+                >
+                  <AppointmentChangeForm
+                    draft={draft}
+                    onDraftChange={onDraftChange}
+                    errors={draftErrors}
+                    dirty={dirty}
+                    command={change}
+                    onSubmit={onSaveChange}
+                    onCancel={() => setEditing(false)}
+                    followingCount={followingCount}
+                  />
+                </Panel>
+              ) : (
+                <RecordFacts
+                  items={[
+                    { label: "Starts", value: <time dateTime={event.startsAt}>{event.startsLabel}</time> },
+                    { label: "Ends", value: <time dateTime={event.endsAt}>{event.endsLabel}</time> },
+                    { label: "Time zone", value: event.timezone },
+                    ...(event.repeatsLabel ? [{ label: "Repeats", value: event.repeatsLabel }] : []),
+                    { label: "Status", value: event.statusLabel },
+                    ...(event.yourResponseLabel ? [{ label: "Your response", value: event.yourResponseLabel }] : []),
+                    ...(event.organizationName
+                      ? [
+                          {
+                            label: "Organization",
+                            value: event.organizationHref ? (
+                              <Link variant="standalone" href={event.organizationHref}>
+                                {event.organizationName}
+                              </Link>
+                            ) : (
+                              event.organizationName
+                            ),
+                          },
+                        ]
+                      : []),
+                    ...(event.related
+                      ? [
+                          {
+                            label: event.related.kindLabel,
+                            value: event.related.href ? (
+                              <Link variant="standalone" href={event.related.href}>
+                                {event.related.label}
+                              </Link>
+                            ) : (
+                              event.related.label
+                            ),
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              )}
+              {open && !editing && (
                 <Inline>
                   <Button type="button" variant="outline" onClick={onAddToCalendar}>
                     Add to calendar
@@ -216,115 +273,21 @@ export function PersonalCalendarEventPage({
               )}
               {meetingLink}
               {canReply && (
-                <Inline role="group" aria-label="Reply">
-                  {responses.map(([value, label]) => (
-                    <Button
-                      key={value}
-                      type="button"
-                      variant={currentResponse === value ? "secondary" : "outline"}
-                      aria-pressed={currentResponse === value}
-                      disabled={reply.kind === "pending"}
-                      onClick={() => onReply(value)}
-                    >
-                      {label}
-                    </Button>
-                  ))}
-                </Inline>
+                <SegmentedControl
+                  label="Going?"
+                  options={replyChoices}
+                  value={currentResponse === "invited" || !currentResponse ? "" : currentResponse}
+                  disabled={reply.kind === "pending"}
+                  onValueChange={(value) => {
+                    const choice = replyChoices.find((item) => item.value === value);
+                    if (choice) onReply(choice.value);
+                  }}
+                />
               )}
               {reply.kind === "failed" && <Notice tone="attention">{reply.detail}</Notice>}
               {reply.kind === "accepted" && <Notice tone="success">{reply.detail}</Notice>}
-              {canManage && (
-                <Panel
-                  title="Change appointment"
-                  description="Times are in your local time. Moving the time asks invitees to answer again."
-                >
-                  <form
-                    onSubmit={(formEvent) => {
-                      formEvent.preventDefault();
-                      if (!saving) onSaveChange();
-                    }}
-                  >
-                    <Stack>
-                      <Grid columns={2}>
-                        <Field label="Title" required error={draftErrors.title}>
-                          <Input
-                            required
-                            disabled={saving}
-                            value={draft.title}
-                            onChange={(e) => onDraftChange({ ...draft, title: e.target.value })}
-                          />
-                        </Field>
-                        <Field label="Start (local time)" required error={draftErrors.start}>
-                          <Input
-                            type="datetime-local"
-                            required
-                            disabled={saving}
-                            value={draft.start}
-                            onChange={(e) => onDraftChange({ ...draft, start: e.target.value })}
-                          />
-                        </Field>
-                        <Field label="End (local time)" required error={draftErrors.end}>
-                          <Input
-                            type="datetime-local"
-                            required
-                            disabled={saving}
-                            value={draft.end}
-                            onChange={(e) => onDraftChange({ ...draft, end: e.target.value })}
-                          />
-                        </Field>
-                        {series && (
-                          <Field
-                            label="Apply to"
-                            description="Later appointments keep their place in the pattern at the new time."
-                            error={draftErrors.scope}
-                          >
-                            <Select
-                              disabled={saving}
-                              value={draft.scope}
-                              onChange={(e) =>
-                                onDraftChange({
-                                  ...draft,
-                                  scope: e.target.value === "following" ? "following" : "this",
-                                })
-                              }
-                            >
-                              <option value="this">This appointment</option>
-                              <option value="following">This and following ({followingCount})</option>
-                            </Select>
-                          </Field>
-                        )}
-                      </Grid>
-                      {dirty && !saving && <UnsavedChangesNotice />}
-                      <PageCommandNotice state={change} />
-                      <ActionFooter layout="form">
-                        <Button type="submit" disabled={saving} loading={saving}>
-                          {saving ? "Saving..." : "Save changes"}
-                        </Button>
-                      </ActionFooter>
-                    </Stack>
-                  </form>
-                  <Inline>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={cancellation.kind === "pending"}
-                      onClick={() => setConfirmCancel(true)}
-                    >
-                      Cancel appointment
-                    </Button>
-                    {series && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={seriesCancellation.kind === "pending"}
-                        onClick={() => setConfirmSeriesCancel(true)}
-                      >
-                        Cancel this and following
-                      </Button>
-                    )}
-                  </Inline>
-                </Panel>
-              )}
+              {cancellation.kind === "accepted" && <PageCommandNotice state={cancellation} />}
+              {seriesCancellation.kind === "accepted" && <PageCommandNotice state={seriesCancellation} />}
               <ActionDialog
                 open={confirmCancel}
                 title="Cancel this appointment?"
@@ -350,26 +313,26 @@ export function PersonalCalendarEventPage({
                 {seriesCancellation.kind === "failed" && <Notice tone="danger">{seriesCancellation.detail}</Notice>}
               </ActionDialog>
               <PageSection title="Participants">
-                <RecordList label="Participants" presentation="plain">
-                  {event.participants.map((participant) => (
-                    <RecordRow
-                      key={participant.id}
-                      title={participant.name}
-                      status={<StatusBadge>{participant.role === "organizer" ? "Organizer" : "Invitee"}</StatusBadge>}
-                      detail={
-                        <>
-                          {participant.responseLabel}
-                          {participant.respondedAt && (
-                            <>
-                              {" · "}
-                              <time dateTime={participant.respondedAt}>{participant.respondedLabel}</time>
-                            </>
-                          )}
-                        </>
-                      }
-                    />
-                  ))}
-                </RecordList>
+                <EventPeopleList
+                  label="Participants"
+                  people={event.participants.map((participant) => ({
+                    id: participant.id,
+                    name: participant.name,
+                    ...(participant.role === "organizer" ? { roleLabel: "Organizer" } : {}),
+                    response:
+                      participant.response === "accepted" ||
+                      participant.response === "tentative" ||
+                      participant.response === "declined"
+                        ? participant.response
+                        : "awaiting",
+                    responseLabel: participant.responseLabel,
+                    ...(participant.respondedAt
+                      ? {
+                          detail: <time dateTime={participant.respondedAt}>{participant.respondedLabel}</time>,
+                        }
+                      : {}),
+                  }))}
+                />
               </PageSection>
             </Stack>
           )}

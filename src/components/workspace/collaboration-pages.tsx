@@ -4,6 +4,8 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Link } from "../ui/link";
 import { Inline, Stack } from "../ui/layout";
+import { ProductIcon, type ProductIconName } from "../ui/product-icon";
+import { Typography } from "../ui/typography";
 import { DirectoryTable, type DirectoryRowAction } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader } from "./page-frame";
@@ -14,6 +16,7 @@ import { AgendaList, type ScheduleEntry } from "./schedule-week";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { queryProps, type WindowState } from "./window-state";
 import { recordTarget } from "./record-command";
+import { EventPeopleList, type CalendarEventPerson } from "./calendar-event-people";
 
 type Status = { label: string; tone: StatusTone };
 type Row = {
@@ -166,47 +169,92 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
     </PageFrame>
   );
 }
-/** Calendar previews use the owner-supplied, authorized canonical destinations. */
+function DetailRow({ icon, children }: { icon: ProductIconName; children: ReactNode }) {
+  return (
+    <Inline gap="standard" align="start" wrap={false}>
+      <span className="text-muted-foreground">
+        <ProductIcon name={icon} />
+      </span>
+      <Stack gap="none">{children}</Stack>
+    </Inline>
+  );
+}
+
+/**
+ * The calendar's event panel: what the event is, when it happens, who is coming and what the viewer can do,
+ * in the order a person reads an event in any calendar. Callers own every link and command.
+ */
 export function CalendarEventDetails({
   activity,
-  facts,
-  primaryLink,
+  when,
+  facts = [],
+  people,
   relatedLinks = [],
+  toolbar,
   children,
 }: {
   /** Names the kind of event ahead of its facts. */
   activity?: ActivityType;
-  facts: readonly RecordFact[];
-  primaryLink?: { href: string; label: string };
+  /** Commands on the event, such as Edit, shown at the end of the first row. */
+  toolbar?: ReactNode;
+  /** The date and time, already formatted. */
+  when?: { date: string; time?: string; timezone?: string; repeat?: string };
+  facts?: readonly RecordFact[];
+  people?: { title?: string; summary?: string; items: readonly CalendarEventPerson[] };
   relatedLinks?: readonly { href: string; label: string }[];
+  /** Commands, such as joining an online meeting. */
   children?: ReactNode;
 }) {
+  const peopleId = useId();
   return (
     <Stack gap="relaxed">
-      {activity && <ActivityLabel type={activity} size="emphasis" />}
-      {primaryLink && <SurfaceLink href={primaryLink.href} label={primaryLink.label} />}
-      <RecordFacts items={facts} />
-      {relatedLinks.length > 0 && (
-        <Panel title="Related records">
-          <Stack gap="compact">
-            {relatedLinks.map((link) => (
-              <Link key={link.href} href={link.href}>
-                {link.label}
-              </Link>
-            ))}
-          </Stack>
-        </Panel>
+      {(activity || toolbar) && (
+        <Inline justify="between" wrap={false}>
+          {activity ? <ActivityLabel type={activity} /> : <span />}
+          {toolbar}
+        </Inline>
       )}
+      {when && (
+        <DetailRow icon="session">
+          <Typography variant="label">{when.date}</Typography>
+          {when.time && <Typography variant="body">{when.time}</Typography>}
+          {(when.timezone || when.repeat) && (
+            <Typography variant="caption" tone="muted">
+              {[when.repeat, when.timezone].filter(Boolean).join(" · ")}
+            </Typography>
+          )}
+        </DetailRow>
+      )}
+      {facts.length > 0 && <RecordFacts items={facts} columns={1} density="compact" />}
       {children}
+      {people && people.items.length > 0 && (
+        <section aria-labelledby={peopleId}>
+          <Stack gap="compact">
+            <DetailRow icon="people">
+              <Typography as="h3" id={peopleId} variant="label">
+                {people.title ?? "Guests"}
+              </Typography>
+              {people.summary && (
+                <Typography variant="caption" tone="muted">
+                  {people.summary}
+                </Typography>
+              )}
+            </DetailRow>
+            <EventPeopleList people={people.items} />
+          </Stack>
+        </section>
+      )}
+      {relatedLinks.length > 0 && (
+        <DetailRow icon="document">
+          <Typography variant="label">Related records</Typography>
+          {relatedLinks.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
+            </Link>
+          ))}
+        </DetailRow>
+      )}
     </Stack>
-  );
-}
-
-function SurfaceLink({ href, label }: { href: string; label: string }) {
-  return (
-    <div className="border border-border bg-muted/30 p-[var(--space-standard)]">
-      <Link href={href}>{label}</Link>
-    </div>
   );
 }
 

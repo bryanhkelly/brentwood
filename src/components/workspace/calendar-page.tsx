@@ -17,8 +17,11 @@ import {
   calendarCreateDescription,
   calendarCreateTitles,
   type CalendarCreateForm,
+  type CalendarForm,
 } from "./calendar-create-forms";
 import { CalendarSourceFilter, MonthCalendar, WeekCalendar } from "./calendar-views";
+import { AppointmentChangeForm } from "./appointment-change-form";
+import type { CalendarEventPerson } from "./calendar-event-people";
 import { CalendarEventDetails } from "./collaboration-pages";
 import { ContentTabs } from "./content-tabs";
 import { Drawer } from "./drawer";
@@ -29,7 +32,8 @@ import { PageSection } from "./page-section";
 import { QueryState, type QueryViewState } from "./query-state";
 import type { RecordFact } from "./record-layout";
 import { WeeklyAgenda, type ScheduleColor, type ScheduleDay, type ScheduleEntry } from "./schedule-week";
-import { Panel } from "./workspace-panel";
+import type { PersonalAppointmentDraft, PersonalAppointmentResponse } from "./personal-calendar-event-page";
+import { SegmentedControl } from "../ui/segmented-control";
 
 export type {
   AcademicTermDraft,
@@ -89,6 +93,35 @@ export type CalendarEntryDetail = {
   actions?: readonly CalendarEntryAction[];
   /** The result of the last entry action. */
   command?: PageCommandState;
+  /** Repeat pattern shown under the time, such as "Weekly on Monday". */
+  repeatLabel?: string;
+  /** Who is invited and how each person replied. */
+  people?: {
+    /** Defaults to "Guests". */
+    title?: string;
+    /** Such as "2 guests · 1 accepted, 1 awaiting". */
+    summary?: string;
+    items: readonly CalendarEventPerson[];
+  };
+  /** Offers Edit in the panel's toolbar; the caller then supplies `edit`. */
+  onEdit?: () => void;
+  /** A destructive toolbar command, such as cancelling the appointment. Asks first when `confirm` is set. */
+  remove?: CalendarEntryAction;
+  /** The viewer's reply to an invitation, pinned to the bottom of the panel. */
+  reply?: {
+    /** Defaults to "Going?". */
+    label?: string;
+    value?: PersonalAppointmentResponse;
+    onReply: (value: PersonalAppointmentResponse) => void;
+    disabled?: boolean;
+  };
+  /** The open edit form. While it is present the panel shows the form in place of the details. */
+  edit?: {
+    form: CalendarForm<PersonalAppointmentDraft>;
+    /** Scheduled appointments from this one onward in its series; more than one offers "This and following". */
+    followingCount?: number;
+    onCancel: () => void;
+  };
 };
 
 /** The private subscription address for external calendar apps, as the caller observed it. */
@@ -194,7 +227,15 @@ function EntryActions({ detail }: { detail: CalendarEntryDetail }) {
   );
   return (
     <>
-      {actions.length > 0 && (detail.actionsLabel ? <Panel title={detail.actionsLabel}>{buttons}</Panel> : buttons)}
+      {actions.length > 0 &&
+        (detail.actionsLabel ? (
+          <Stack gap="compact">
+            <Typography variant="label">{detail.actionsLabel}</Typography>
+            {buttons}
+          </Stack>
+        ) : (
+          buttons
+        ))}
       {detail.command && <PageCommandNotice state={detail.command} />}
       <ActionDialog
         open={!!confirming}
@@ -209,6 +250,90 @@ function EntryActions({ detail }: { detail: CalendarEntryDetail }) {
         onClose={() => setConfirming(undefined)}
       />
     </>
+  );
+}
+
+/** Edit, delete and open: the panel's commands, as icon buttons above its details. */
+function EntryToolbar({
+  detail,
+  primaryLink,
+}: {
+  detail: CalendarEntryDetail;
+  primaryLink?: { href: string; label: string };
+}) {
+  const [confirming, setConfirming] = useState(false);
+  const remove = detail.remove;
+  if (!detail.onEdit && !remove && !primaryLink) return null;
+  const busy = detail.command?.kind === "pending";
+  return (
+    <Inline role="toolbar" aria-label="Event commands" gap="compact" justify="end">
+      {detail.onEdit && (
+        <Tooltip content="Edit">
+          <Button type="button" variant="ghost" size="icon" aria-label="Edit" disabled={busy} onClick={detail.onEdit}>
+            <ProductIcon name="edit" />
+          </Button>
+        </Tooltip>
+      )}
+      {remove && (
+        <Tooltip content={remove.label}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={remove.label}
+            disabled={busy || remove.disabled}
+            onClick={() => (remove.confirm ? setConfirming(true) : remove.onSelect?.())}
+          >
+            <ProductIcon name="remove" />
+          </Button>
+        </Tooltip>
+      )}
+      {primaryLink && (
+        <Tooltip content={primaryLink.label}>
+          <Button asChild variant="ghost" size="icon">
+            <Link href={primaryLink.href} aria-label={primaryLink.label}>
+              <ProductIcon name="focus" />
+            </Link>
+          </Button>
+        </Tooltip>
+      )}
+      {remove?.confirm && (
+        <ActionDialog
+          open={confirming}
+          title={remove.confirm.title}
+          description={remove.confirm.description}
+          confirmLabel={remove.confirm.confirmLabel}
+          destructive={remove.confirm.destructive}
+          onConfirm={() => {
+            remove.onSelect?.();
+            setConfirming(false);
+          }}
+          onClose={() => setConfirming(false)}
+        />
+      )}
+    </Inline>
+  );
+}
+
+const replyChoices = [
+  { value: "accepted", label: "Yes" },
+  { value: "tentative", label: "Maybe" },
+  { value: "declined", label: "No" },
+] as const;
+
+/** The viewer's reply, pinned to the bottom of the event panel. */
+function EntryReply({ reply }: { reply: NonNullable<CalendarEntryDetail["reply"]> }) {
+  return (
+    <SegmentedControl
+      label={reply.label ?? "Going?"}
+      options={replyChoices}
+      value={reply.value ?? ""}
+      disabled={reply.disabled}
+      onValueChange={(value) => {
+        const choice = replyChoices.find((item) => item.value === value);
+        if (choice) reply.onReply(choice.value);
+      }}
+    />
   );
 }
 
@@ -588,24 +713,49 @@ export function CalendarPage(props: CalendarPageProps) {
           {props.timezone}
         </Typography>
       </Stack>
-      <Drawer open={!!opened} title={openedEntry?.title ?? "Event details"} onClose={() => props.onEntryClose?.()}>
+      <Drawer
+        open={!!opened}
+        title={detail?.edit ? "Edit appointment" : (openedEntry?.title ?? "Event details")}
+        onClose={() => props.onEntryClose?.()}
+        pending={detail?.edit?.form.command.kind === "pending"}
+        footer={openedEntry && detail && !detail.edit && detail.reply ? <EntryReply reply={detail.reply} /> : undefined}
+      >
         {opened === "unavailable" && (
           <Typography as="p" tone="muted">
             This event is unavailable in your current workspace.
           </Typography>
         )}
-        {openedEntry && detail && (
+        {openedEntry && detail?.edit && (
+          <AppointmentChangeForm
+            key={openedEntry.id}
+            columns={1}
+            draft={detail.edit.form.draft}
+            onDraftChange={detail.edit.form.onDraftChange}
+            errors={detail.edit.form.errors}
+            dirty={detail.edit.form.dirty}
+            command={detail.edit.form.command}
+            onSubmit={detail.edit.form.onSubmit}
+            onCancel={detail.edit.onCancel}
+            followingCount={detail.edit.followingCount}
+          />
+        )}
+        {openedEntry && detail && !detail.edit && (
           <CalendarEventDetails
             activity={openedEntry.activity}
-            primaryLink={primaryLink}
+            toolbar={<EntryToolbar key={openedEntry.id} detail={detail} primaryLink={primaryLink} />}
+            when={{
+              date: openedEntry.dateLabel ?? dayLabel(props.cells, props.weekDays, openedEntry.date),
+              time: openedEntry.timeLabel,
+              timezone: props.timezone,
+              ...(detail.repeatLabel ? { repeat: detail.repeatLabel } : {}),
+            }}
+            people={detail.people}
             relatedLinks={detail.relatedLinks}
             facts={[
-              {
-                label: "Date",
-                value: openedEntry.dateLabel ?? dayLabel(props.cells, props.weekDays, openedEntry.date),
-              },
-              { label: "Time", value: openedEntry.timeLabel },
-              ...(openedEntry.sourceLabel ? [{ label: "Calendar", value: openedEntry.sourceLabel }] : []),
+              // The activity already names a calendar entry; the calendar is named only without one.
+              ...(openedEntry.sourceLabel && !openedEntry.activity
+                ? [{ label: "Calendar", value: openedEntry.sourceLabel }]
+                : []),
               ...(openedEntry.description ? [{ label: "Details", value: openedEntry.description }] : []),
               ...(detail.facts ?? []),
             ]}

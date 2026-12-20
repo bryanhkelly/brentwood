@@ -32,11 +32,12 @@ const appointment: PersonalAppointment = {
   repeatsLabel: "Weekly, 6 appointments",
   yourResponseLabel: "Accepted",
   participants: [
-    { id: "p1", name: "Jordan Lee", role: "organizer", responseLabel: "Accepted" },
+    { id: "p1", name: "Jordan Lee", role: "organizer", response: "accepted", responseLabel: "Accepted" },
     {
       id: "p2",
       name: "Sam Rivera",
       role: "invitee",
+      response: "tentative",
       responseLabel: "Tentative",
       respondedAt: "2026-12-16T14:00:00Z",
       respondedLabel: "Dec 16, 2026, 9:00 AM",
@@ -75,7 +76,8 @@ function Example({
   const [change, setChange] = useState<PageCommandState>({ kind: "idle" });
   const [cancellation, setCancellation] = useState<PageCommandState>({ kind: "idle" });
   const [seriesCancellation, setSeriesCancellation] = useState<PageCommandState>({ kind: "idle" });
-  const open = event.statusLabel === "scheduled";
+  const scheduled = event.statusLabel === "scheduled";
+  const open = scheduled;
   return (
     <PersonalCalendarEventPage
       calendarHref="#calendar"
@@ -93,7 +95,7 @@ function Example({
         setEvent({ ...event, yourResponseLabel: value[0]!.toUpperCase() + value.slice(1) });
         setReply({ kind: "accepted", detail: "Response saved." });
       }}
-      canManage={organizer && open}
+      canManage={organizer && scheduled}
       followingCount={6}
       draft={draft}
       onDraftChange={setDraft}
@@ -119,10 +121,12 @@ export const Organizer: Story = {
   render: () => <Example organizer />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("textbox", { name: /Title/ })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
     const title = canvas.getByRole("textbox", { name: /Title/ });
     await userEvent.clear(title);
     await userEvent.type(title, "Advising follow-up");
-    await userEvent.click(canvas.getByRole("button", { name: "Save changes" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(canvas.getByText("Appointment updated.")).toBeVisible();
     await expect(canvas.getByRole("heading", { level: 1, name: "Advising follow-up" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Cancel appointment" }));
@@ -158,10 +162,38 @@ export const Invitee: Story = {
   render: () => <Example organizer={false} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Accept" }));
-    await expect(canvas.getByRole("button", { name: "Accept" })).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("radio", { name: "Yes" }));
+    await expect(canvas.getByRole("radio", { name: "Yes" })).toBeChecked();
     await expect(canvas.getByText("Response saved.")).toBeVisible();
+  },
+};
+
+/** An appointment that has ended can still be corrected by its organizer; it can no longer be replied to. */
+export const EndedAppointment: Story = {
+  render: () => (
+    <Example
+      organizer
+      overrides={{
+        event: {
+          ...appointment,
+          startsAt: "2026-12-06T22:09:00Z",
+          startsLabel: "Sunday, December 6, 2026 at 2:09 PM",
+          endsAt: "2026-12-16T22:09:00Z",
+          endsLabel: "Wednesday, December 16, 2026 at 2:09 PM",
+          repeatsLabel: undefined,
+        },
+        open: false,
+        followingCount: 0,
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("button", { name: "Add to calendar" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await expect(canvas.getByLabelText(/^Ends/)).toBeVisible();
+    await expect(canvas.queryByLabelText(/^Apply to/)).not.toBeInTheDocument();
   },
 };
 
