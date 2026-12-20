@@ -22,8 +22,9 @@ export type PersonalPeriodCounts = {
 export type PersonalPeriodEntry = {
   id: string;
   title: string;
-  organization: string;
-  organizationHref: string;
+  /** Absent for a person's own appointment. */
+  organization?: string;
+  organizationHref?: string;
   /** Calendar source label, such as "Class session". */
   type: string;
   state: string;
@@ -183,7 +184,12 @@ export function PersonalPeriodSummaryPage({
             {
               id: "organization",
               title: "Organization",
-              render: (row) => <Link href={row.organizationHref}>{row.organization}</Link>,
+              render: (row) =>
+                row.organizationHref ? (
+                  <Link href={row.organizationHref}>{row.organization}</Link>
+                ) : (
+                  (row.organization ?? "None")
+                ),
             },
             { id: "source", title: "Type", render: (row) => row.type },
             { id: "state", title: "State", render: (row) => row.state },

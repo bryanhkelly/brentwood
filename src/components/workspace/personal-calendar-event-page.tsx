@@ -35,8 +35,11 @@ export type PersonalAppointmentParticipant = {
 export type PersonalAppointment = {
   title: string;
   statusLabel: string;
-  organizationName: string;
-  organizationHref: string;
+  /** The organization it involves, when there is one. An appointment belongs to the person. */
+  organizationName?: string;
+  organizationHref?: string;
+  /** The program or class it is related to, when there is one. */
+  related?: { kindLabel: string; label: string; href?: string };
   startsAt: string;
   startsLabel: string;
   endsAt: string;
@@ -169,14 +172,34 @@ export function PersonalCalendarEventPage({
                 items={[
                   { label: "Type", value: "Personal appointment" },
                   { label: "Status", value: event.statusLabel },
-                  {
-                    label: "Organization",
-                    value: (
-                      <Link variant="standalone" href={event.organizationHref}>
-                        {event.organizationName}
-                      </Link>
-                    ),
-                  },
+                  ...(event.organizationName
+                    ? [
+                        {
+                          label: "Organization",
+                          value: event.organizationHref ? (
+                            <Link variant="standalone" href={event.organizationHref}>
+                              {event.organizationName}
+                            </Link>
+                          ) : (
+                            event.organizationName
+                          ),
+                        },
+                      ]
+                    : []),
+                  ...(event.related
+                    ? [
+                        {
+                          label: event.related.kindLabel,
+                          value: event.related.href ? (
+                            <Link variant="standalone" href={event.related.href}>
+                              {event.related.label}
+                            </Link>
+                          ) : (
+                            event.related.label
+                          ),
+                        },
+                      ]
+                    : []),
                   { label: "Starts", value: <time dateTime={event.startsAt}>{event.startsLabel}</time> },
                   { label: "Ends", value: <time dateTime={event.endsAt}>{event.endsLabel}</time> },
                   { label: "Time zone", value: event.timezone },

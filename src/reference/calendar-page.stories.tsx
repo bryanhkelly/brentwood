@@ -217,11 +217,11 @@ function CalendarExample({
         ? {
             kind: "appointment",
             timezone: "Pacific Time (America/Los_Angeles)",
-            placement: (
-              <Field label="Organization" required>
-                <Select defaultValue="harbor">
-                  <option value="harbor">Harbor Learning Center</option>
-                  <option value="cedar">Cedar Academy</option>
+            related: (
+              <Field label="Related to" description="Optional. An organization, program or class.">
+                <Select defaultValue="">
+                  <option value="">Nothing</option>
+                  <option value="reading">Program: Community Reading</option>
                 </Select>
               </Field>
             ),
@@ -497,6 +497,7 @@ export const NewAppointmentDrawer: Story = {
     await expect(drawer.queryByLabelText(/^Number of appointments/)).not.toBeInTheDocument();
     await userEvent.selectOptions(drawer.getByLabelText(/^Repeats/), "weekly");
     await expect(drawer.getByLabelText(/^Number of appointments/)).toHaveValue(10);
+    await expect(drawer.getByLabelText(/^Related to/)).toHaveValue("");
     await userEvent.click(drawer.getByRole("button", { name: "Add appointment" }));
     await expect(drawer.getByText("Appointment added.")).toBeVisible();
   },

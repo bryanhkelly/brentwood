@@ -50,10 +50,10 @@ export type CalendarCreateForm =
       kind: "appointment";
       /** The viewer's time zone name, used for the form's local times. */
       timezone: string;
-      /** Chooses the organization the appointment belongs to, when the person has to say. */
-      placement?: ReactNode;
       /** The invitee search and chosen invitees, owned by the application. */
       invitees?: ReactNode;
+      /** Optionally relates the appointment to an organization, program or class; owned by the application. */
+      related?: ReactNode;
       form: CalendarForm<NewPersonalAppointmentDraft>;
     }
   | {
@@ -279,84 +279,77 @@ function AppointmentFields({ create }: { create: Extract<CalendarCreateForm, { k
   const set = <K extends keyof NewPersonalAppointmentDraft>(name: K, value: NewPersonalAppointmentDraft[K]) =>
     form.onDraftChange({ ...draft, [name]: value });
   return (
-    <Stack>
-      {create.placement}
-      {create.invitees}
-      <FormShell form={form} submitLabel="Add appointment">
-        <Field label="Title" required error={errors.title}>
-          <Input
-            value={draft.title}
-            required
-            disabled={pending}
-            onChange={(event) => set("title", event.target.value)}
-          />
-        </Field>
-        <Field label="Start (local time)" required error={errors.start}>
-          <Input
-            type="datetime-local"
-            value={draft.start}
-            required
-            disabled={pending}
-            onChange={(event) => set("start", event.target.value)}
-          />
-        </Field>
-        <Field label="End (local time)" required error={errors.end}>
-          <Input
-            type="datetime-local"
-            value={draft.end}
-            required
-            disabled={pending}
-            onChange={(event) => set("end", event.target.value)}
-          />
-        </Field>
-        <Field label="Repeats" error={errors.repeat}>
-          <Select
-            disabled={pending}
-            value={draft.repeat}
-            onChange={(event) => {
-              const match = repeatChoices.find((choice) => choice.value === event.target.value);
-              if (match) set("repeat", match.value);
-            }}
+    <FormShell form={form} submitLabel="Add appointment">
+      <Field label="Title" required error={errors.title}>
+        <Input value={draft.title} required disabled={pending} onChange={(event) => set("title", event.target.value)} />
+      </Field>
+      <Field label="Start (local time)" required error={errors.start}>
+        <Input
+          type="datetime-local"
+          value={draft.start}
+          required
+          disabled={pending}
+          onChange={(event) => set("start", event.target.value)}
+        />
+      </Field>
+      <Field label="End (local time)" required error={errors.end}>
+        <Input
+          type="datetime-local"
+          value={draft.end}
+          required
+          disabled={pending}
+          onChange={(event) => set("end", event.target.value)}
+        />
+      </Field>
+      <Field label="Repeats" error={errors.repeat}>
+        <Select
+          disabled={pending}
+          value={draft.repeat}
+          onChange={(event) => {
+            const match = repeatChoices.find((choice) => choice.value === event.target.value);
+            if (match) set("repeat", match.value);
+          }}
+        >
+          {repeatChoices.map((choice) => (
+            <option key={choice.value} value={choice.value}>
+              {choice.label}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {draft.repeat !== "none" && (
+        <>
+          <Field
+            label="Every"
+            description="Days, weeks or months between appointments, from 1 to 12."
+            error={errors.interval}
           >
-            {repeatChoices.map((choice) => (
-              <option key={choice.value} value={choice.value}>
-                {choice.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        {draft.repeat !== "none" && (
-          <>
-            <Field
-              label="Every"
-              description="Days, weeks or months between appointments, from 1 to 12."
-              error={errors.interval}
-            >
-              <Input
-                type="number"
-                value={draft.interval}
+            <Input
+              type="number"
+              value={draft.interval}
 
-                disabled={pending}
-                onChange={(event) => set("interval", event.target.value)}
-              />
-            </Field>
-            <Field
-              label="Number of appointments"
-              description="Each appointment is a separate dated entry, up to 52 within two years."
-              error={errors.count}
-            >
-              <Input
-                type="number"
-                value={draft.count}
+              disabled={pending}
+              onChange={(event) => set("interval", event.target.value)}
+            />
+          </Field>
+          <Field
+            label="Number of appointments"
+            description="Each appointment is a separate dated entry, up to 52 within two years."
+            error={errors.count}
+          >
+            <Input
+              type="number"
+              value={draft.count}
 
-                disabled={pending}
-                onChange={(event) => set("count", event.target.value)}
-              />
-            </Field>
-          </>
-        )}
-      </FormShell>
-    </Stack>
+              disabled={pending}
+              onChange={(event) => set("count", event.target.value)}
+            />
+          </Field>
+        </>
+      )}
+      {create.invitees}
+      {create.related}
+    </FormShell>
   );
 }
 

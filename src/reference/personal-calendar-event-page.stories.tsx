@@ -132,6 +132,28 @@ export const Organizer: Story = {
   },
 };
 
+/** An appointment of the person's own, related to a program and to no organization record. */
+export const RelatedToProgram: Story = {
+  render: () => (
+    <Example
+      organizer
+      overrides={{
+        event: {
+          ...appointment,
+          organizationName: undefined,
+          organizationHref: undefined,
+          related: { kindLabel: "Program", label: "Community Reading" },
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Community Reading")).toBeVisible();
+    await expect(canvas.queryByText("Organization")).not.toBeInTheDocument();
+  },
+};
+
 export const Invitee: Story = {
   render: () => <Example organizer={false} />,
   play: async ({ canvasElement }) => {
