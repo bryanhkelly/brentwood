@@ -16,6 +16,9 @@ import { Notice } from "./notice";
 import { StudioLayout } from "./studio-layout";
 import { Panel, StatusBadge } from "./workspace-panel";
 import { DirectoryTable } from "./directory-table";
+import { DiscoveryCollection, type CollectionView } from "./discovery-page";
+import { EmptyState } from "./empty-state";
+import { CurriculumCard } from "./learning-catalog-cards";
 
 export type CurriculumContent = {
   id: string;
@@ -326,6 +329,9 @@ export type CurriculumLibraryPageProps = PageFrameOptions & {
   workflow?: Partial<Record<CurriculumWorkflowStep, CurriculumWorkflowPanel>>;
   /** Workflow capabilities the server does not offer yet. */
   unavailable?: string;
+  /** Cards or the table. Supply both to remember the choice; otherwise the page starts with cards. */
+  view?: CollectionView;
+  onViewChange?: (view: CollectionView) => void;
 };
 
 /** Course collection and creation; authorship and persistence remain caller-owned. */
@@ -340,9 +346,17 @@ export function CurriculumLibraryPage({
   subtitle = "Create courses, edit saved drafts and review published versions.",
   workflow,
   unavailable,
+  view: viewProp,
+  onViewChange,
   frameId,
 }: CurriculumLibraryPageProps) {
   const titleId = useId();
+  const [ownView, setOwnView] = useState<CollectionView>("cards");
+  const view = viewProp ?? ownView;
+  const changeView = (next: CollectionView) => {
+    setOwnView(next);
+    onViewChange?.(next);
+  };
   const [creating, setCreating] = useState(false);
   const [code, setCode] = useState("");
   const [title, setTitle] = useState("");
@@ -377,54 +391,101 @@ export function CurriculumLibraryPage({
             repins an existing Class.
           </Notice>
         )}
-        {rows && onQueryChange && (
-          <Field label="Search curriculum">
-            <Input value={query} onChange={(event) => onQueryChange(event.target.value)} />
-          </Field>
-        )}
         {rows && (
-          <DirectoryTable
-            label="Curriculum library"
-            caption="Courses and their latest published versions"
-            rows={rows}
-            rowKey={(row) => row.id}
-            columns={[
-              {
-                id: "title",
-                title: "Course",
-                render: (row) =>
-                  row.href ? (
-                    <Link variant="entity" href={row.href}>
-                      {row.title}
-                    </Link>
-                  ) : onOpen ? (
-                    <Button variant="ghost" onClick={() => onOpen(row.id)}>
-                      {row.title}
-                    </Button>
-                  ) : (
-                    row.title
-                  ),
-              },
-              { id: "code", title: "Code", render: (row) => row.code },
-              { id: "subject", title: "Subject", render: (row) => row.subject },
-              { id: "items", title: "Content items", render: (row) => String(row.items) },
-              {
-                id: "publication",
-                title: "Publication",
-                render: (row) => (
-                  <StatusBadge tone={row.published === null ? "neutral" : "success"}>
-                    {row.published === null ? "Unpublished" : "Version " + row.published}
-                  </StatusBadge>
-                ),
-              },
-            ]}
-            rowActionsPresentation="menu"
-            rowActions={
-              onOpen
-                ? [{ id: "open", label: "Edit course", allowed: () => true, onClick: (row) => onOpen(row.id) }]
-                : undefined
+          <DiscoveryCollection
+            title="Courses"
+            search={
+              onQueryChange && {
+                query,
+                onQueryChange,
+                searchLabel: "Search curriculum",
+                searchPlaceholder: "Title, code or subject",
+                onFilterChange: () => undefined,
+                resultCount: rows.length,
+                resultCountLabel: (count) => (count === 1 ? "1 course" : count + " courses"),
+                clearLabel: "Clear search",
+                onClear: () => onQueryChange(""),
+                filtersLabel: "Filters",
+                filtersDialogLabel: "Filter curriculum",
+                showResultsLabel: (count) => "Show " + count + " results",
+              }
             }
-          />
+            empty={<EmptyState kind={query.trim() ? "matches" : "records"} presentation="region" />}
+            view={{
+              value: view,
+              onValueChange: changeView,
+              list: (
+                <DirectoryTable
+                  label="Curriculum library"
+                  caption="Courses and their latest published versions"
+                  rows={rows}
+                  rowKey={(row) => row.id}
+                  columns={[
+                    {
+                      id: "title",
+                      title: "Course",
+                      render: (row) =>
+                        row.href ? (
+                          <Link variant="entity" href={row.href}>
+                            {row.title}
+                          </Link>
+                        ) : onOpen ? (
+                          <Button variant="ghost" onClick={() => onOpen(row.id)}>
+                            {row.title}
+                          </Button>
+                        ) : (
+                          row.title
+                        ),
+                    },
+                    { id: "code", title: "Code", render: (row) => row.code },
+                    { id: "subject", title: "Subject", render: (row) => row.subject },
+                    { id: "items", title: "Content items", render: (row) => String(row.items) },
+                    {
+                      id: "publication",
+                      title: "Publication",
+                      render: (row) => (
+                        <StatusBadge tone={row.published === null ? "neutral" : "success"}>
+                          {row.published === null ? "Unpublished" : "Version " + row.published}
+                        </StatusBadge>
+                      ),
+                    },
+                  ]}
+                  rowActionsPresentation="menu"
+                  rowActions={
+                    onOpen
+                      ? [{ id: "open", label: "Edit course", allowed: () => true, onClick: (row) => onOpen(row.id) }]
+                      : undefined
+                  }
+                />
+              ),
+            }}
+          >
+            {rows.map((row) => (
+              <CurriculumCard
+                key={row.id}
+                title={row.title}
+                href={row.href}
+                status={
+                  row.published === null
+                    ? { label: "Unpublished", tone: "neutral" }
+                    : { label: "Published", tone: "success" }
+                }
+                code={row.code}
+                revision={row.published}
+                unitCount={row.items}
+                unitNoun={{ one: "content item", many: "content items" }}
+                subject={row.subject}
+                actionLabel="Edit course"
+                actions={
+                  !row.href && onOpen ? (
+                    <Button variant="outline" onClick={() => onOpen(row.id)}>
+                      Edit course<span className="sr-only"> {row.title}</span>
+                    </Button>
+                  ) : undefined
+                }
+              />
+            ))}
+          </DiscoveryCollection>
         )}
         {steps.length > 0 && <Grid columns={2}>{steps}</Grid>}
         {unavailable && <Notice tone="attention">{unavailable}</Notice>}

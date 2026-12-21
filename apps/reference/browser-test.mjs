@@ -430,7 +430,7 @@ try {
         await page.getByRole("button", { name: "Publish saved curriculum" }).click();
         await page.getByText("Published version 1", { exact: true }).waitFor();
         await page.goto(origin + "/#/curriculum");
-        await page.getByRole("table", { name: "Curriculum library" }).waitFor();
+        await page.getByRole("heading", { name: "Courses", exact: true }).waitFor();
         assert.equal(await page.getByText("Harbor Financial Basics").count(), 0, "community library lists its own");
         await page.goto(origin + "/#/programs");
         await page.getByRole("button", { name: "Create program", exact: true }).click();
@@ -1092,7 +1092,7 @@ try {
         ]);
         // Her organization's curriculum and Programs, and only those.
         await page.goto(origin + "/#/organizations/org-1/curriculum");
-        await page.getByRole("table", { name: "Curriculum library" }).getByText("Harbor Financial Basics").waitFor();
+        await page.getByRole("article").filter({ hasText: "Harbor Financial Basics" }).waitFor();
         await page.goto(origin + "/#/curriculum");
         await page
           .getByText("Lena Ortiz's active role grants do not include this workspace.", { exact: false })
@@ -3474,9 +3474,18 @@ try {
         await page.getByText("Published version 1", { exact: true }).waitFor();
         await page.getByRole("button", { name: "Curriculum library", exact: true }).click();
         await page
+          .getByRole("article")
+          .filter({ hasText: "Workplace communication" })
+          .filter({ hasText: "Version 1" })
+          .waitFor();
+        // The library remembers the table view between visits.
+        await page.getByRole("radio", { name: "List view" }).check({ force: true });
+        await page.reload();
+        await page
           .getByRole("table", { name: "Curriculum library" })
           .getByRole("row", { name: /Workplace communication.*Version 1/ })
           .waitFor();
+        await page.getByRole("radio", { name: "Card view" }).check({ force: true });
         await verifySurface("curriculum-library");
         await page.goto(origin + "/#/account/profile/professional");
         await page.getByRole("button", { name: "Edit profile" }).click();

@@ -51,7 +51,7 @@ import { useCurriculumEditorProps } from "../../src/reference/fixtures/editor-st
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { useLaunchWorkspaceProps } from "../../src/reference/fixtures/launch-example";
 import { useCampaignDetailProps, usePlatformAccountsProps } from "../../src/reference/fixtures/operational-examples";
-import { pilotLessons } from "../../src/reference/fixtures/pilot-learning";
+import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { launchRooms } from "../../src/reference/fixtures/site-launch-state";
 import { useWebsiteBrandProps } from "../../src/reference/fixtures/website-brand-example";
 import { siteTemplateContracts } from "../../src/reference/fixtures/website-template-catalog";
@@ -60,6 +60,7 @@ import { useLaunchStudioProps } from "../../src/reference/fixtures/launch-studio
 import { useProgramStudioProps } from "../../src/reference/fixtures/program-studio-example";
 import { navigate } from "./reference-navigation";
 import { referenceStorage } from "./reference-storage";
+import { useReferenceCollectionView } from "./collection-view";
 import { curriculumPath, organizationPath, routes, siteLaunchPath, type resolveRoute } from "./routes";
 import { siteLabel, updateCompletion, type PilotState } from "./state";
 
@@ -133,7 +134,7 @@ export function renderAdministrationPageRoute({
   if (route.kind === "programStudio") return <ProgramStudioRoute key={key} />;
   if (route.kind === "credentialAdministration")
     return <CredentialAdministrationRoute key={key} scope={route.recordKind} state={state} update={update} />;
-  if (route.kind === "programsOverview") return <ProgramsOverviewPage frameId={frameId} destinations={programSetup} />;
+  if (route.kind === "programsOverview") return <ProgramsOverviewRoute key={key} state={state} />;
   if (route.kind === "relationships") return <RelationshipsRoute key={key} state={state} />;
   if (route.kind === "classification") return <ClassificationRoute key={key} state={state} />;
   if (route.kind === "course") return <CourseProfileRoute key={key} state={state} />;
@@ -143,6 +144,56 @@ export function renderAdministrationPageRoute({
 /* ---------- Site creation ---------- */
 
 /** A signed-in person founds a new site. The reference only validates the name; nothing is created. */
+/** The pilot program and the programs planned in this browser, as the Programs page shows them. */
+function ProgramsOverviewRoute({ state }: { state: PilotState }) {
+  const [view, setView] = useReferenceCollectionView("programs");
+  const organizationName = (id: string) =>
+    state.institutions.organizations.find((row) => row.id === id)?.name ??
+    (id === "community" ? "Community Learning Network" : undefined);
+  return (
+    <ProgramsOverviewPage
+      frameId={frameId}
+      destinations={programSetup}
+      createProgramHref={"#" + routes.programs.path}
+      view={view}
+      onViewChange={setView}
+      programs={[
+        {
+          id: pilotClass.id,
+          title: pilotClass.title,
+          href: "#" + routes.program.path,
+          provider: { name: "Community Learning Network" },
+          status: { label: "Published", tone: "success" },
+          kind: "Community series · Noncredit",
+          offeringCount: 1,
+          classCount: 1,
+          description: pilotClass.description + ".",
+          delivery: pilotClass.delivery,
+          price: "Free",
+          location: "Community Learning Center",
+        },
+        ...state.programPlans.map((planned) => {
+          const organization = organizationName(planned.organizationId);
+          return {
+            id: planned.id,
+            title: planned.title,
+            href: "#" + routes.programs.path + "?program=" + planned.id,
+            provider: organization ? { name: organization } : undefined,
+            status: planned.classRecord?.published
+              ? { label: "Published", tone: "success" as const }
+              : { label: "Planning", tone: "neutral" as const },
+            kind: planned.audience,
+            offeringCount: planned.classRecord ? 1 : 0,
+            classCount: planned.classRecord ? 1 : 0,
+            description: planned.description,
+            delivery: planned.delivery,
+          };
+        }),
+      ]}
+    />
+  );
+}
+
 function SiteCreationRoute() {
   const [draft, setDraft] = useState<SiteFoundingDraft>({
     siteName: "",

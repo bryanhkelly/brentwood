@@ -45,6 +45,7 @@ export * from "../components/workspace/supplemental-panel";
 export * from "../components/workspace/dashboard-widgets";
 export * from "../components/workspace/editorial-feature";
 export * from "../components/workspace/discovery-page";
+export * from "../components/workspace/learning-catalog-cards";
 export * from "../components/workspace/record-layout";
 export * from "../components/workspace/workspace-link-navigation";
 export * from "../components/workspace/product-shell";

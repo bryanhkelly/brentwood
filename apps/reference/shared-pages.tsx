@@ -44,6 +44,7 @@ import { DiscussionExample } from "../../src/reference/fixtures/discussion-examp
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { academicRecordRows } from "./academic-state";
 import { ClassroomEvidencePanel } from "./classroom-evidence-panel";
+import { useReferenceCollectionView } from "./collection-view";
 import { LearningOfferingCard } from "./community-cards";
 import { demoRegistrationPath, toggleSavedLearning, type DemoOffering } from "./ecosystem-state";
 import { enrollmentOperations } from "./enrollment-operations";
@@ -493,7 +494,7 @@ function DiscoveryRoute({
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({ delivery: "", admission: "" });
   const [sort, setSort] = useState("relevance");
-  const [view, setView] = useState<"cards" | "list">("cards");
+  const [view, setView] = useReferenceCollectionView("discover");
   const offerings = discoveryOfferings(state);
   const deliveries = Array.from(new Set(offerings.map((offering) => offering.delivery))).sort();
   const visible = offerings

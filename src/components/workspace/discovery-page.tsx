@@ -52,6 +52,9 @@ export type DiscoverySearchControls = {
   showResultsLabel: (count: number) => string;
 };
 
+/** Card or list presentation of one collection. */
+export type CollectionView = "cards" | "list";
+
 export type DiscoveryCollectionProps = {
   title: string;
   description?: ReactNode;
@@ -68,7 +71,7 @@ export type DiscoveryCollectionProps = {
    * Card or list presentation of the same results. The caller owns the choice and supplies the list
    * rendering (normally a DirectoryTable of the same records); the toggle ends the filter row.
    */
-  view?: { value: "cards" | "list"; onValueChange: (value: "cards" | "list") => void; list: ReactNode };
+  view?: { value: CollectionView; onValueChange: (value: CollectionView) => void; list: ReactNode };
 };
 
 function discoverySelect(

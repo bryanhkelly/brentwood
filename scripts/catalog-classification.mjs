@@ -42,7 +42,6 @@ const DOMAIN_MODULES = new Set([
   "workspace/instructional-knowledge-check",
   "workspace/learner-class-page",
   "workspace/staff-instruction-pages",
-  "workspace/learning-catalog-cards",
 ]);
 
 const EXPERIMENTAL_MODULES = new Set([

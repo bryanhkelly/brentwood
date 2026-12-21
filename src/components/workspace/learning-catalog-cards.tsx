@@ -190,6 +190,8 @@ export type CurriculumCardProps = LearningCatalogCardBase & {
   /** Latest or published revision number. */
   revision?: number | null;
   unitCount?: number;
+  /** What `unitCount` counts; defaults to units. */
+  unitNoun?: { one: string; many: string };
   /** Subject, grade band or audience, for example "Grades 6–8 · Mathematics". */
   subject?: string;
   /** Caller-formatted price or license terms, for example "Free" or "USD 120 per class". */
@@ -202,7 +204,16 @@ export type CurriculumCardProps = LearningCatalogCardBase & {
  * Curriculum in the Discover card anatomy, for an organization's own curriculum and marketplace listings
  * alike. The caller resolves state, price, license and destination.
  */
-export function CurriculumCard({ code, revision, unitCount, subject, price, updated, ...props }: CurriculumCardProps) {
+export function CurriculumCard({
+  code,
+  revision,
+  unitCount,
+  unitNoun = { one: "unit", many: "units" },
+  subject,
+  price,
+  updated,
+  ...props
+}: CurriculumCardProps) {
   return (
     <EntityCard
       {...learningCatalogCardProps({
@@ -211,7 +222,7 @@ export function CurriculumCard({ code, revision, unitCount, subject, price, upda
         noun: "Curriculum",
         defaultActionLabel: "View curriculum",
         lines: [
-          joinLine([code, revision != null && `Version ${revision}`, plural(unitCount, "unit", "units")]),
+          joinLine([code, revision != null && `Version ${revision}`, plural(unitCount, unitNoun.one, unitNoun.many)]),
           pricedLine(subject, price),
           updated,
         ],

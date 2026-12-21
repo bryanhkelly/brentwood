@@ -8,4 +8,3 @@ export * from "../components/workspace/facilitated-learning";
 export * from "../components/workspace/room-supervision";
 export * from "../components/workspace/instructional-knowledge-check";
 export * from "../components/workspace/staff-instruction-pages";
-export * from "../components/workspace/learning-catalog-cards";

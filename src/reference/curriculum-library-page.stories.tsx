@@ -38,7 +38,11 @@ export const Library: Story = {
   render: () => <LibraryExample />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.type(c.getByRole("textbox", { name: "Search curriculum" }), "bio");
+    await expect(c.getAllByRole("article")).toHaveLength(2);
+    await expect(c.getByText("AI-101 · Version 2 · 12 content items")).toBeVisible();
+    await userEvent.click(c.getByRole("radio", { name: "List view" }));
+    await expect(c.getByRole("table", { name: "Curriculum library" })).toBeVisible();
+    await userEvent.type(c.getByRole("searchbox", { name: "Search curriculum" }), "bio");
     await expect(c.queryByText("AI for Small Business")).not.toBeInTheDocument();
     await userEvent.click(c.getByRole("button", { name: "Create course" }));
     const dialog = within(await within(document.body).findByRole("dialog", { name: "Create course" }));
@@ -94,7 +98,7 @@ export const GovernedWorkflow: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("heading", { name: "Curriculum Studio", level: 1 })).toBeVisible();
-    await expect(c.queryByRole("textbox", { name: "Search curriculum" })).not.toBeInTheDocument();
+    await expect(c.queryByRole("searchbox", { name: "Search curriculum" })).not.toBeInTheDocument();
     await expect(c.queryByRole("button", { name: "Create course" })).not.toBeInTheDocument();
     await expect(c.getByRole("heading", { name: "Independent review" })).toBeVisible();
     await expect(c.queryByRole("heading", { name: "Publish local supplement" })).not.toBeInTheDocument();

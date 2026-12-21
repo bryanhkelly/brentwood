@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, CurriculumLibraryPage, Notice, PageFrame, PageHeader } from "@becomuna/brentwood";
+import { useReferenceCollectionView } from "./collection-view";
 import { CurriculumEditorRoute } from "./administration-pages";
 import {
   createAuthoredCourse,
@@ -51,6 +52,7 @@ export function CurriculumExperience({
   onPaneSizeChange?: (size: "compact" | "standard" | "wide") => void;
 }) {
   const [query, setQuery] = useState("");
+  const [view, setView] = useReferenceCollectionView("curriculum");
   // A course record belongs to its own organization; a library to the organization of its route.
   const owner = educator ? undefined : ((id ? courseOrganization(state.authoredCourses, id) : organizationId) ?? "");
   const libraryPath = educator ? routes.educatorCurriculum.path : curriculumLibraryPath(owner ?? "community");
@@ -111,6 +113,8 @@ export function CurriculumExperience({
   }
   return (
     <CurriculumLibraryPage
+      view={view}
+      onViewChange={setView}
       rows={courses
         .filter((item) =>
           (item.title + " " + item.code + " " + item.subject).toLowerCase().includes(query.toLowerCase()),
