@@ -221,7 +221,15 @@ for (const [file, expected] of FORM_PRACTICE_GAPS) {
 }
 // Inventory named card implementations, including non-exported helpers.
 const cardOwners = new Set(["EntityCard", "CredentialCard", "SelectionCard", "MetricCardLayout", "DashboardMediaTile"]);
-const cardDelegates = new Set([...cardOwners, "PersonCard", "MetricCard", "OperationalMetricCard"]);
+const cardDelegates = new Set([
+  ...cardOwners,
+  "PersonCard",
+  "MetricCard",
+  "OperationalMetricCard",
+  "CurriculumCard",
+  "ProgramCard",
+  "OpportunityCard",
+]);
 for (const base of [root, referenceRoot]) {
   for (const entry of readdirSync(base, { recursive: true }).map(String)) {
     if (!/\.tsx$/.test(entry) || /\.stories\.tsx$/.test(entry)) continue;
