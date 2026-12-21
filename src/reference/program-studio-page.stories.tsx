@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ProgramStudioPage } from "../index";
-import { ProgramStudioExample, programAudienceBands } from "./fixtures/program-studio-example";
+import {
+  ProgramStudioExample,
+  filledProgramRules,
+  programAudienceBands,
+  programEligibilityKinds,
+  programVerifications,
+} from "./fixtures/program-studio-example";
 
 const meta = {
   title: "07 Product pages/Administration/Program Studio",
@@ -92,6 +98,166 @@ export const Outcomes: Story = {
     await userEvent.click(within(credit).getByRole("radio", { name: "No" }));
     await expect(within(credit).queryByRole("checkbox", { name: "High school credit" })).toBeNull();
     await expect(within(certificate).queryByRole("checkbox", { name: "Diploma" })).toBeNull();
+  },
+};
+
+/** Rules, empty: attendance is required, and each further condition needs a kind, a description and a check. */
+export const Rules: Story = {
+  render: () => <ProgramStudioExample existing initialStep="rules" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Rules" })).toBeVisible();
+    await expect(canvas.getByText(/staff screening for programs with minors, are listed at Review/)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save rules" }));
+    await expect(canvas.getAllByText("Choose how attendance is taken.").length).toBeGreaterThan(0);
+
+    await userEvent.click(canvas.getByRole("radio", { name: "Each session" }));
+    const enroll = canvas.getByRole("group", { name: "Who else may enroll" });
+    await userEvent.click(within(enroll).getByRole("button", { name: "Add a condition" }));
+    const condition = within(enroll).getByRole("group", { name: "Condition 1" });
+    await userEvent.click(canvas.getByRole("button", { name: "Save rules" }));
+    await expect(within(condition).getByText("Choose a kind.")).toBeVisible();
+    await expect(within(condition).getByText("Describe the condition.")).toBeVisible();
+
+    await userEvent.selectOptions(within(condition).getByRole("combobox", { name: /Kind/ }), "residency");
+    await userEvent.type(within(condition).getByRole("textbox", { name: /Condition/ }), "Lives in the district.");
+    await userEvent.selectOptions(within(condition).getByRole("combobox", { name: /How it's checked/ }), "document");
+    await userEvent.click(canvas.getByRole("button", { name: "Save rules" }));
+    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+  },
+};
+
+/** Rules answered, with two further enrollment conditions; at most ten conditions may be added. */
+export const RulesFilled: Story = {
+  render: () => <ProgramStudioExample existing initialStep="rules" initialRules={filledProgramRules} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Daily sign-in and sign-out" })).toBeChecked();
+    await expect(canvas.getByRole("textbox", { name: /Minimum attendance/ })).toHaveValue("80");
+    await expect(canvas.getByRole("checkbox", { name: /Curriculum must be approved/ })).toBeChecked();
+    const enroll = canvas.getByRole("group", { name: "Who else may enroll" });
+    await expect(within(enroll).getByRole("group", { name: "Condition 2" })).toBeVisible();
+
+    await userEvent.click(within(enroll).getByRole("button", { name: "Remove condition 1" }));
+    await expect(within(enroll).queryByRole("group", { name: "Condition 2" })).toBeNull();
+    await expect(within(enroll).getByRole("textbox", { name: /Condition/ })).toHaveValue(
+      "Finished Riverbend Explorers: First Steps.",
+    );
+
+    const add = within(enroll).getByRole("button", { name: "Add a condition" });
+    for (let count = 1; count < 10; count += 1) await userEvent.click(add);
+    await expect(within(enroll).getByRole("group", { name: "Condition 10" })).toBeVisible();
+    await expect(add).toBeDisabled();
+  },
+};
+
+const rulesSteps = [
+  { id: "start", title: "Start from", status: "complete" },
+  { id: "audience", title: "Who it's for", status: "complete" },
+  { id: "outcomes", title: "What learners earn", status: "complete" },
+  { id: "rules", title: "Rules", status: "current" },
+] as const;
+
+/** A failed save: messages on the fields and on one condition's own fields. */
+export const RulesErrors: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={rulesSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "rules",
+        eligibilityKinds: programEligibilityKinds,
+        verifications: programVerifications,
+        eligibilityErrors: { 1: { kind: "Choose a kind.", verification: "Choose how it's checked." } },
+        form: {
+          draft: {
+            ...filledProgramRules,
+            minimumAttendancePercent: "120",
+            eligibility: [
+              filledProgramRules.eligibility[0]!,
+              { kind: "", description: "Finished First Steps.", verification: "" },
+            ],
+          },
+          onDraftChange: () => undefined,
+          serverErrors: {
+            minimumAttendancePercent: "Enter a whole number from 1 to 100.",
+            eligibility: "Some conditions need more details.",
+          },
+          command: { kind: "failed", detail: "The rules couldn't be saved. Check the highlighted answers." },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/The rules couldn't be saved/)).toBeVisible();
+    await expect(canvas.getByText("Enter a whole number from 1 to 100.")).toBeVisible();
+    await expect(canvas.getByText("Some conditions need more details.")).toBeVisible();
+    const second = canvas.getByRole("group", { name: "Condition 2" });
+    await expect(within(second).getByText("Choose a kind.")).toBeVisible();
+    await expect(within(second).getByText("Choose how it's checked.")).toBeVisible();
+    await expect(within(canvas.getByRole("group", { name: "Condition 1" })).queryByText("Choose a kind.")).toBeNull();
+  },
+};
+
+/** Answers an organization's blueprint fixed can't be changed, and the page says why. */
+export const RulesLocked: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Workforce Ready"
+      steps={rulesSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "rules",
+        eligibilityKinds: programEligibilityKinds,
+        verifications: programVerifications,
+        rules: {
+          attendanceStyle: { kind: "locked", source: "Adult workforce training" },
+          eligibility: { kind: "locked", source: "Adult workforce training" },
+          minimumAttendancePercent: { kind: "defaulted", source: "Adult workforce training" },
+        },
+        form: {
+          draft: { ...filledProgramRules, attendanceStyle: "per_session" },
+          onDraftChange: () => undefined,
+          command: { kind: "idle" },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText("Set by Adult workforce training; it can't be changed here.").length).toBe(2);
+    await expect(canvas.getByText("Suggested by Adult workforce training.")).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: "Daily sign-in and sign-out" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Add a condition" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Remove condition 1" })).toBeDisabled();
+    await expect(canvas.getByRole("textbox", { name: /Minimum attendance/ })).toBeEnabled();
+  },
+};
+
+/** A published version's rules are read only. */
+export const RulesPublished: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={rulesSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "rules",
+        eligibilityKinds: [],
+        verifications: [],
+        locked: "This version is published. Start a new version to change its rules.",
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Start a new version to change its rules/)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Save rules" })).toBeNull();
   },
 };
 

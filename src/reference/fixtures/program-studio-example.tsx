@@ -6,6 +6,7 @@ import {
   type ProgramAudienceDraft,
   type ProgramCredentialTypeOption,
   type ProgramOutcomesDraft,
+  type ProgramRulesDraft,
   type ProgramStartDraft,
   type ProgramStudioAudienceStep,
   type ProgramStudioBlueprint,
@@ -120,6 +121,53 @@ const emptyAudience: ProgramAudienceDraft = {
   ageExceptionsAllowed: false,
 };
 
+/** Further enrollment conditions the host offers, and how each may be checked. */
+export const programEligibilityKinds = [
+  { value: "residency", label: "Where the learner lives" },
+  { value: "prerequisite", label: "A prerequisite" },
+  { value: "membership", label: "Membership" },
+  { value: "income", label: "Household income" },
+  { value: "other", label: "Something else" },
+] as const;
+
+export const programVerifications = [
+  { value: "self_attested", label: "The family says so" },
+  { value: "document", label: "A document is checked" },
+  { value: "staff_review", label: "Staff review it" },
+] as const;
+
+export const emptyProgramRules: ProgramRulesDraft = {
+  attendanceStyle: "",
+  minimumAttendancePercent: "",
+  minimumSeatHours: "",
+  assessmentRequired: false,
+  eligibility: [],
+  learnersPerAdult: "",
+  curriculumApprovalRequired: false,
+};
+
+/** Rules answered for an after-school program, with two further enrollment conditions. */
+export const filledProgramRules: ProgramRulesDraft = {
+  attendanceStyle: "daily_sign_in_out",
+  minimumAttendancePercent: "80",
+  minimumSeatHours: "",
+  assessmentRequired: false,
+  eligibility: [
+    {
+      kind: "residency",
+      description: "Lives in the Riverbend school district.",
+      verification: "document",
+    },
+    {
+      kind: "prerequisite",
+      description: "Finished Riverbend Explorers: First Steps.",
+      verification: "staff_review",
+    },
+  ],
+  learnersPerAdult: "12",
+  curriculumApprovalRequired: true,
+};
+
 const stepTitles = [
   ["start", "Start from", "A blueprint or a blank program"],
   ["audience", "Who it's for", "Ages, grades and families"],
@@ -180,6 +228,32 @@ function outcomesErrors(draft: ProgramOutcomesDraft) {
   return { errors, credentialErrors };
 }
 
+export function programRulesErrors(draft: ProgramRulesDraft) {
+  const errors: Partial<Record<keyof ProgramRulesDraft, string>> = {};
+  const eligibilityErrors: Record<number, Record<string, string>> = {};
+  if (!draft.attendanceStyle) errors.attendanceStyle = "Choose how attendance is taken.";
+  if (
+    draft.minimumAttendancePercent &&
+    (!/^\d{1,3}$/.test(draft.minimumAttendancePercent) ||
+      Number(draft.minimumAttendancePercent) < 1 ||
+      Number(draft.minimumAttendancePercent) > 100)
+  )
+    errors.minimumAttendancePercent = "Enter a whole number from 1 to 100.";
+  if (draft.minimumSeatHours && !/^\d+(\.\d+)?$/.test(draft.minimumSeatHours))
+    errors.minimumSeatHours = "Enter a number of hours.";
+  if (draft.learnersPerAdult && !/^[1-9]\d{0,2}$/.test(draft.learnersPerAdult))
+    errors.learnersPerAdult = "Enter a whole number of learners.";
+  draft.eligibility.forEach((rule, index) => {
+    const missing: Record<string, string> = {};
+    if (!rule.kind) missing.kind = "Choose a kind.";
+    if (!rule.description.trim()) missing.description = "Describe the condition.";
+    if (!rule.verification) missing.verification = "Choose how it's checked.";
+    if (Object.keys(missing).length) eligibilityErrors[index] = missing;
+  });
+  if (Object.keys(eligibilityErrors).length) errors.eligibility = "Some conditions need more details.";
+  return { errors, eligibilityErrors };
+}
+
 /**
  * Fictional Program Studio state: a new program is created at the first save of Who it's for, then each
  * step saves on its own. Saving is simulated locally.
@@ -197,16 +271,19 @@ export function useProgramStudioProps({
   existing = false,
   answeredByBlueprint = false,
   withIssuers = false,
+  initialRules = emptyProgramRules,
 }: {
   frameId?: string;
   backHref?: string;
-  initialStep?: "start" | "audience" | "outcomes";
+  initialStep?: "start" | "audience" | "outcomes" | "rules";
   /** An existing program opens with its starting point chosen. */
   existing?: boolean;
   /** The blueprint answered Who it's for completely. */
   answeredByBlueprint?: boolean;
   /** Issuers are chosen from the organization and its partners. */
   withIssuers?: boolean;
+  /** The Rules step's answers when it opens. */
+  initialRules?: ProgramRulesDraft;
 } = {}): ProgramStudioPageProps {
   const [current, setCurrent] = useState<string>(initialStep);
   const [complete, setComplete] = useState<string[]>(existing ? ["start"] : []);
@@ -228,6 +305,8 @@ export function useProgramStudioProps({
     credentials: [],
   });
   const [outcomesCommand, setOutcomesCommand] = useState<Command>({ kind: "idle" });
+  const [rules, setRules] = useState<ProgramRulesDraft>(initialRules);
+  const [rulesCommand, setRulesCommand] = useState<Command>({ kind: "idle" });
 
   const finish = (step: string, next: string, setCommand: (command: Command) => void) => {
     setCommand({ kind: "pending" });
@@ -262,6 +341,7 @@ export function useProgramStudioProps({
     ...(start.description.trim() ? {} : { description: "Describe the program in a sentence or two." }),
   };
   const outcomeCheck = outcomesErrors(outcomes);
+  const rulesCheck = programRulesErrors(rules);
 
   const step: ProgramStudioPageProps["step"] =
     current === "start"
@@ -301,27 +381,41 @@ export function useProgramStudioProps({
               onSubmit: () => finish("audience", "outcomes", setAudienceCommand),
             },
           }
-        : {
-            kind: "outcomes",
-            credentialTypes: programCredentialTypes,
-            unitTypes: programUnitTypes,
-            ...(withIssuers ? { issuers: programIssuers } : {}),
-            credentialErrors: outcomeCheck.credentialErrors,
-            form: {
-              draft: outcomes,
-              onDraftChange: setOutcomes,
-              errors: outcomeCheck.errors,
-              command: outcomesCommand,
-              onSubmit: () => finish("outcomes", "outcomes", setOutcomesCommand),
-            },
-          };
+        : current === "outcomes"
+          ? {
+              kind: "outcomes",
+              credentialTypes: programCredentialTypes,
+              unitTypes: programUnitTypes,
+              ...(withIssuers ? { issuers: programIssuers } : {}),
+              credentialErrors: outcomeCheck.credentialErrors,
+              form: {
+                draft: outcomes,
+                onDraftChange: setOutcomes,
+                errors: outcomeCheck.errors,
+                command: outcomesCommand,
+                onSubmit: () => finish("outcomes", "rules", setOutcomesCommand),
+              },
+            }
+          : {
+              kind: "rules",
+              eligibilityKinds: programEligibilityKinds,
+              verifications: programVerifications,
+              eligibilityErrors: rulesCheck.eligibilityErrors,
+              form: {
+                draft: rules,
+                onDraftChange: setRules,
+                errors: rulesCheck.errors,
+                command: rulesCommand,
+                onSubmit: () => finish("rules", "rules", setRulesCommand),
+              },
+            };
 
   return {
     frameId,
     programName: existing || complete.includes("start") ? start.title : undefined,
     steps,
     onStepChange: (id) => {
-      if (id === "start" || id === "audience" || id === "outcomes") {
+      if (id === "start" || id === "audience" || id === "outcomes" || id === "rules") {
         if (id !== "start" && !complete.includes("start") && !existing) return;
         setCurrent(id);
       }

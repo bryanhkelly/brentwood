@@ -161,7 +161,63 @@ export type ProgramStudioOutcomesStep = {
   locked?: string;
 };
 
-export type ProgramStudioCurrentStep = ProgramStudioStartStep | ProgramStudioAudienceStep | ProgramStudioOutcomesStep;
+export type ProgramAttendanceStyle = "per_session" | "daily_sign_in_out";
+
+/** One further condition for enrolling, such as living in the district or finishing a prerequisite. */
+export type ProgramEligibilityRuleDraft = {
+  /** A host-provided option value; empty while unchosen. */
+  kind: string;
+  /** The typed text. */
+  description: string;
+  /** A host-provided option value; empty while unchosen. */
+  verification: string;
+};
+
+/** The program's attendance, completion, eligibility and staffing answers. Numbers are the typed text. */
+export type ProgramRulesDraft = {
+  /** "" until chosen. Required. */
+  attendanceStyle: ProgramAttendanceStyle | "";
+  /** Optional, a whole number from 1 to 100. */
+  minimumAttendancePercent: string;
+  /** Optional, in hours. */
+  minimumSeatHours: string;
+  assessmentRequired: boolean;
+  /** At most 10. */
+  eligibility: readonly ProgramEligibilityRuleDraft[];
+  /** Optional, a whole number. */
+  learnersPerAdult: string;
+  curriculumApprovalRequired: boolean;
+};
+
+type EligibilityField = keyof ProgramEligibilityRuleDraft;
+
+export type ProgramStudioRulesStep = {
+  kind: "rules";
+  form?: AdministrationFormState<ProgramRulesDraft>;
+  eligibilityKinds: readonly { value: string; label: string }[];
+  verifications: readonly { value: string; label: string }[];
+  /**
+   * Messages for one eligibility rule, keyed by its index then field. Shown with the form's `eligibility`
+   * message after a submission attempt, or with a failed command.
+   */
+  eligibilityErrors?: Partial<Record<number, Partial<Record<EligibilityField, string>>>>;
+  rules?: Partial<
+    Record<
+      | "attendanceStyle"
+      | "minimumAttendancePercent"
+      | "minimumSeatHours"
+      | "assessmentRequired"
+      | "eligibility"
+      | "learnersPerAdult"
+      | "curriculumApprovalRequired",
+      ProgramStudioFieldRule
+    >
+  >;
+  locked?: string;
+};
+
+export type ProgramStudioCurrentStep =
+  ProgramStudioStartStep | ProgramStudioAudienceStep | ProgramStudioOutcomesStep | ProgramStudioRulesStep;
 
 export type ProgramStudioPageProps = PageFrameOptions & {
   title?: string;
@@ -200,6 +256,12 @@ const answerOptions = [
   { value: "yes", label: "Yes" },
   { value: "no", label: "No" },
 ] as const;
+
+const attendanceOptions: readonly { value: ProgramAttendanceStyle; label: string }[] = [
+  { value: "per_session", label: "Each session" },
+  { value: "daily_sign_in_out", label: "Daily sign-in and sign-out" },
+];
+const maxEligibilityRules = 10;
 
 const credentialFieldLabels: Record<CredentialField, string> = {
   issuerOrganizationId: "Who awards it",
@@ -267,7 +329,7 @@ function ChoiceGroup({
 
 /**
  * Program Studio: a program's guided setup, one step at a time. The first steps choose a starting point,
- * say who the program is for and what learners earn; later steps are listed as upcoming. A blueprint can
+ * say who the program is for, what learners earn and the program's rules; later steps are listed as upcoming. A blueprint can
  * suggest answers, which the person may change, or fix them, which the page explains. The host owns the
  * program, its blueprints, validation, persistence and what counts as complete.
  */
@@ -304,8 +366,10 @@ export function ProgramStudioPage({
             <StartStep step={step} />
           ) : step.kind === "audience" ? (
             <AudienceStep step={step} />
-          ) : (
+          ) : step.kind === "outcomes" ? (
             <OutcomesStep step={step} />
+          ) : (
+            <RulesStep step={step} />
           )}
         </QueryState>
       </Stack>
@@ -802,6 +866,261 @@ function OutcomesStep({ step }: { step: ProgramStudioOutcomesStep }) {
           </div>
         </>
       )}
+    </AdministrationCommandForm>,
+  );
+}
+
+function RulesStep({ step }: { step: ProgramStudioRulesStep }) {
+  const id = useId();
+  const { form, eligibilityKinds, verifications, eligibilityErrors = {}, rules = {}, locked } = step;
+  const section = (children: ReactNode) => (
+    <PageSection
+      title="Rules"
+      description="How attendance is taken, what learners must do to finish, and who else may enroll."
+    >
+      {children}
+    </PageSection>
+  );
+  if (!form) return section(<Notice tone="info">{locked ?? "These answers can't be changed right now."}</Notice>);
+  const { draft, onDraftChange } = form;
+  const pending = form.command.kind === "pending";
+  const set = <K extends keyof ProgramRulesDraft>(key: K, value: ProgramRulesDraft[K]) =>
+    onDraftChange({ ...draft, [key]: value });
+  const isLocked = (key: keyof ProgramRulesDraft) => pending || rules[key]?.kind === "locked";
+  const eligibilityLocked = isLocked("eligibility");
+  const updateRule = (index: number, field: EligibilityField, value: string) =>
+    set(
+      "eligibility",
+      draft.eligibility.map((rule, position) => (position === index ? { ...rule, [field]: value } : rule)),
+    );
+  return section(
+    <AdministrationCommandForm
+      label="Rules"
+      state={form}
+      submitLabel="Save rules"
+      fields={[
+        { key: "attendanceStyle", label: "How is attendance taken?", id: id + "attendance" },
+        { key: "minimumAttendancePercent", label: "Minimum attendance", id: id + "attendance-percent" },
+        { key: "minimumSeatHours", label: "Minimum hours", id: id + "seat-hours" },
+        { key: "eligibility", label: "Who else may enroll", id: id + "eligibility" },
+        { key: "learnersPerAdult", label: "Learners per adult", id: id + "ratio" },
+      ]}
+    >
+      {(error) => {
+        const rowErrors = (index: number) =>
+          error("eligibility") || form.command.kind === "failed" ? (eligibilityErrors[index] ?? {}) : {};
+        return (
+          <>
+            <ChoiceGroup legend="Attendance" error={error("attendanceStyle")}>
+              <SegmentedControl
+                label="How is attendance taken?"
+                name={id + "attendance"}
+                options={attendanceOptions}
+                value={draft.attendanceStyle}
+                disabled={isLocked("attendanceStyle")}
+                onValueChange={(value) =>
+                  set("attendanceStyle", attendanceOptions.find((option) => option.value === value)?.value ?? "")
+                }
+              />
+              <RuleNote rule={rules.attendanceStyle} />
+            </ChoiceGroup>
+            <ChoiceGroup legend="Finishing the program">
+              <div className="grid gap-[var(--space-standard)] sm:grid-cols-2">
+                <Field
+                  label="Minimum attendance"
+                  description={
+                    <Stack gap="compact">
+                      <span>Optional. The share of sessions a learner must attend.</span>
+                      <RuleNote rule={rules.minimumAttendancePercent} />
+                    </Stack>
+                  }
+                  error={error("minimumAttendancePercent")}
+                >
+                  <Input
+                    id={id + "attendance-percent"}
+                    inputMode="numeric"
+                    maxLength={3}
+                    disabled={isLocked("minimumAttendancePercent")}
+                    value={draft.minimumAttendancePercent}
+                    onChange={(event) => set("minimumAttendancePercent", event.target.value)}
+                  />
+                </Field>
+                <Field
+                  label="Minimum hours"
+                  description={
+                    <Stack gap="compact">
+                      <span>Optional. The hours a learner must attend.</span>
+                      <RuleNote rule={rules.minimumSeatHours} />
+                    </Stack>
+                  }
+                  error={error("minimumSeatHours")}
+                >
+                  <Input
+                    id={id + "seat-hours"}
+                    inputMode="decimal"
+                    maxLength={8}
+                    disabled={isLocked("minimumSeatHours")}
+                    value={draft.minimumSeatHours}
+                    onChange={(event) => set("minimumSeatHours", event.target.value)}
+                  />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Stack gap="compact">
+                    <CheckboxField
+                      label="An assessment is required to finish"
+                      checked={draft.assessmentRequired}
+                      disabled={isLocked("assessmentRequired")}
+                      onChange={(event) => set("assessmentRequired", event.target.checked)}
+                    />
+                    <RuleNote rule={rules.assessmentRequired} />
+                  </Stack>
+                </div>
+              </div>
+            </ChoiceGroup>
+            <ChoiceGroup
+              legend="Who else may enroll"
+              error={error("eligibility")}
+              description={
+                <Stack gap="compact">
+                  <Typography as="p" tone="muted">
+                    Age is set in Who it&apos;s for. Add any other conditions, such as living in the district or
+                    finishing a prerequisite.
+                  </Typography>
+                  <RuleNote rule={rules.eligibility} />
+                </Stack>
+              }
+            >
+              <Stack gap="standard" id={id + "eligibility"}>
+                {draft.eligibility.map((rule, index) => {
+                  const errors = rowErrors(index);
+                  const prefix = id + "eligibility-" + index + "-";
+                  const position = index + 1;
+                  return (
+                    <div
+                      key={index}
+                      role="group"
+                      aria-label={`Condition ${position}`}
+                      className="grid gap-[var(--space-standard)] border-l border-border pl-[var(--space-standard)] sm:grid-cols-2"
+                    >
+                      <Field label="Kind" error={errors.kind} required>
+                        <Select
+                          id={prefix + "kind"}
+                          disabled={eligibilityLocked}
+                          value={rule.kind}
+                          onChange={(event) => updateRule(index, "kind", event.target.value)}
+                        >
+                          <option value="">Choose a kind</option>
+                          {eligibilityKinds.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                      <Field label="How it's checked" error={errors.verification} required>
+                        <Select
+                          id={prefix + "verification"}
+                          disabled={eligibilityLocked}
+                          value={rule.verification}
+                          onChange={(event) => updateRule(index, "verification", event.target.value)}
+                        >
+                          <option value="">Choose how it&apos;s checked</option>
+                          {verifications.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                      <div className="sm:col-span-2">
+                        <Field label="Condition" error={errors.description} required>
+                          <Textarea
+                            id={prefix + "description"}
+                            rows={2}
+                            maxLength={500}
+                            disabled={eligibilityLocked}
+                            value={rule.description}
+                            onChange={(event) => updateRule(index, "description", event.target.value)}
+                          />
+                        </Field>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Remove condition ${position}`}
+                          disabled={eligibilityLocked}
+                          onClick={() =>
+                            set(
+                              "eligibility",
+                              draft.eligibility.filter((_, item) => item !== index),
+                            )
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+                <Inline>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={eligibilityLocked || draft.eligibility.length >= maxEligibilityRules}
+                    onClick={() =>
+                      set("eligibility", [...draft.eligibility, { kind: "", description: "", verification: "" }])
+                    }
+                  >
+                    Add a condition
+                  </Button>
+                </Inline>
+              </Stack>
+            </ChoiceGroup>
+            <ChoiceGroup legend="Staffing and curriculum">
+              <div className="grid gap-[var(--space-standard)] sm:grid-cols-2">
+                <Field
+                  label="Learners per adult"
+                  description={
+                    <Stack gap="compact">
+                      <span>Leave empty if there is no set ratio.</span>
+                      <RuleNote rule={rules.learnersPerAdult} />
+                    </Stack>
+                  }
+                  error={error("learnersPerAdult")}
+                >
+                  <Input
+                    id={id + "ratio"}
+                    inputMode="numeric"
+                    maxLength={3}
+                    disabled={isLocked("learnersPerAdult")}
+                    value={draft.learnersPerAdult}
+                    onChange={(event) => set("learnersPerAdult", event.target.value)}
+                  />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Stack gap="compact">
+                    <CheckboxField
+                      label="Curriculum must be approved before classes start"
+                      checked={draft.curriculumApprovalRequired}
+                      disabled={isLocked("curriculumApprovalRequired")}
+                      onChange={(event) => set("curriculumApprovalRequired", event.target.checked)}
+                    />
+                    <RuleNote rule={rules.curriculumApprovalRequired} />
+                  </Stack>
+                </div>
+              </div>
+            </ChoiceGroup>
+            <div className="sm:col-span-2">
+              <Typography as="p" variant="caption" tone="muted">
+                Requirements that follow from your answers, such as staff screening for programs with minors, are listed
+                at Review.
+              </Typography>
+            </div>
+          </>
+        );
+      }}
     </AdministrationCommandForm>,
   );
 }
