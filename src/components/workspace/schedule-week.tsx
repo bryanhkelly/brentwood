@@ -8,6 +8,7 @@ import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
+import { onDay } from "./calendar-span";
 
 /** Calendar dates and localized display labels are supplied by the owner. */
 export type ScheduleDay = {
@@ -43,6 +44,8 @@ export type ScheduleEntry = {
   startMinute?: number;
   endMinute?: number;
   allDay?: boolean;
+  /** Last day (`YYYY-MM-DD`, inclusive) of an entry that spans several days; it shows on each day through it. */
+  endDate?: string;
   status?: ReactNode;
 };
 
@@ -198,7 +201,7 @@ export function WeeklyAgenda({
   const headingId = useId();
   const selected = days.find((day) => day.date === selectedDate);
   const visible = entries.filter((entry) =>
-    range ? days.some((day) => day.date === entry.date) : entry.date === selectedDate,
+    range ? days.some((day) => onDay(entry, day.date)) : onDay(entry, selectedDate),
   );
   const empty = <EmptyState title={strings.schedule.noEvents} description={strings.schedule.noEventsHint} />;
   return (
@@ -210,7 +213,7 @@ export function WeeklyAgenda({
           className="grid grid-cols-2 gap-[var(--space-compact)] sm:grid-cols-4 lg:grid-cols-7"
         >
           {days.map((day) => {
-            const count = entries.filter((entry) => entry.date === day.date).length;
+            const count = entries.filter((entry) => onDay(entry, day.date)).length;
             return (
               <Button
                 key={day.date}
@@ -239,7 +242,7 @@ export function WeeklyAgenda({
             range ? (
               <Stack gap="relaxed">
                 {days
-                  .filter((day) => visible.some((entry) => entry.date === day.date))
+                  .filter((day) => visible.some((entry) => onDay(entry, day.date)))
                   .map((day) => (
                     <section key={day.date} aria-label={day.label}>
                       <Stack gap="compact">
@@ -247,7 +250,7 @@ export function WeeklyAgenda({
                           {day.label}
                         </Typography>
                         <AgendaList
-                          entries={visible.filter((entry) => entry.date === day.date)}
+                          entries={visible.filter((entry) => onDay(entry, day.date))}
                           onEntryOpen={onEntryOpen}
                           preview={preview}
                           headingLevel="h4"

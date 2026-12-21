@@ -9,6 +9,7 @@ import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { CalendarEventPreview, type ScheduleColor, type ScheduleDay, type ScheduleEntry } from "./schedule-week";
 import { useBrentwood } from "../ui/full-context";
+import { onDay } from "./calendar-span";
 
 // Calendar source colors are independent of action and status semantics.
 const calendarAppearance: Record<ScheduleColor, string> = {
@@ -95,7 +96,7 @@ export function MonthCalendar({
   const heading = useId();
   const { strings } = useBrentwood();
   if (density === "compact") {
-    const selectedEntries = entries.filter((entry) => entry.date === selectedDate);
+    const selectedEntries = entries.filter((entry) => onDay(entry, selectedDate));
     return (
       <section aria-labelledby={heading} className="min-w-0">
         <Typography
@@ -129,7 +130,7 @@ export function MonthCalendar({
               <tr key={week}>
                 {Array.from({ length: 7 }, (_, index) => {
                   const day = cells[week * 7 + index];
-                  const count = day ? entries.filter((item) => item.date === day.date).length : 0;
+                  const count = day ? entries.filter((item) => onDay(item, day.date)).length : 0;
                   return (
                     <td key={index} className="p-0 text-center">
                       {day && (
@@ -225,7 +226,7 @@ export function MonthCalendar({
               <tr key={week}>
                 {Array.from({ length: 7 }, (_, index) => {
                   const day = cells[week * 7 + index];
-                  const items = day ? entries.filter((item) => item.date === day.date) : [];
+                  const items = day ? entries.filter((item) => onDay(item, day.date)) : [];
                   return (
                     <td
                       key={index}
@@ -371,7 +372,7 @@ function CalendarTimeGrid({
   onSlotSelect?: (date: string, startMinute: number) => void;
 }) {
   const { strings } = useBrentwood();
-  const dayEntries = days.map((day) => entries.filter((entry) => entry.date === day.date));
+  const dayEntries = days.map((day) => entries.filter((entry) => onDay(entry, day.date)));
   const timed = dayEntries.flat().filter(isTimed);
   const start = Math.min(7 * 60, ...timed.map((entry) => Math.floor(entry.startMinute / 60) * 60));
   const end = Math.max(20 * 60, ...timed.map((entry) => Math.ceil(entry.endMinute / 60) * 60));
@@ -552,14 +553,14 @@ export function WeekCalendar({
             >
               {day.shortLabel}
             </Button>
-            {entries.filter((entry) => entry.date === day.date).length === 0 ? (
+            {entries.filter((entry) => onDay(entry, day.date)).length === 0 ? (
               <Typography as="p" variant="caption" tone="muted">
                 {strings.schedule.nothingScheduled}
               </Typography>
             ) : (
               <ul className="space-y-[var(--space-compact)]">
                 {entries
-                  .filter((entry) => entry.date === day.date)
+                  .filter((entry) => onDay(entry, day.date))
                   .map((entry) => (
                     <li key={entry.id} className="min-w-0 border border-border bg-muted/30 p-[var(--space-compact)]">
                       <Stack gap="compact">

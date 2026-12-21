@@ -44,6 +44,7 @@ export type {
   SchoolClosureDraft,
   SchoolClosureKind,
 } from "./calendar-create-forms";
+import { onDay } from "./calendar-span";
 
 export type CalendarView = "month" | "week" | "day" | "agenda";
 
@@ -524,7 +525,7 @@ export function CalendarPage(props: CalendarPageProps) {
   const primaryLink =
     detail?.primaryLink ??
     (openedEntry?.recordHref ? { href: openedEntry.recordHref, label: "Open details" } : undefined);
-  const selectedEntries = ready ? props.entries.filter((entry) => entry.date === props.selectedDate) : [];
+  const selectedEntries = ready ? props.entries.filter((entry) => onDay(entry, props.selectedDate)) : [];
   const optionItems = [
     ...(props.onExport ? [{ id: "export", label: "Export calendar" }] : []),
     ...(props.subscription ? [{ id: "subscribe", label: "Subscribe in another calendar" }] : []),

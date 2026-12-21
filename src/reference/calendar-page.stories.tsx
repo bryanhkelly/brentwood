@@ -119,6 +119,18 @@ const allEntries: Entry[] = [
     recordHref: "#event",
   },
   {
+    id: "retreat",
+    source: "site-events",
+    sourceLabel: "Site events",
+    activity: "community-event",
+    color: "community",
+    title: "Staff retreat",
+    date: "2026-12-16",
+    endDate: "2026-12-18",
+    timeLabel: "Dec 16, 4:00 PM – Dec 18, 12:00 PM",
+    description: "Lakeside center",
+  },
+  {
     id: "closure",
     source: "observances",
     sourceLabel: "Observances",
@@ -654,5 +666,19 @@ export const CreateFromDay: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Create event on Tuesday, December 15, 2026" }));
     await expect(createAt).toHaveBeenCalledWith("2026-12-15", 9 * 60);
+  },
+};
+
+/** An event that spans several days shows on each of them, in the month and in the week. */
+export const MultiDayEvent: Story = {
+  render: () => <CalendarExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("button", { name: /Staff retreat/ })).toHaveLength(3);
+    await userEvent.click(canvas.getByRole("button", { name: /^17 — / }));
+    await userEvent.click(canvas.getByRole("tab", { name: "Week" }));
+    await expect(
+      within(canvas.getByRole("region", { name: "Week calendar" })).getAllByText(/Staff retreat/),
+    ).toHaveLength(3);
   },
 };
