@@ -3,10 +3,19 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ProgramStudioPage } from "../index";
 import {
   ProgramStudioExample,
+  filledProgramCalendar,
   filledProgramRules,
+  programAcademicYears,
+  programAdoptedDates,
   programAudienceBands,
+  programDateKinds,
+  programDeliveryModes,
   programEligibilityKinds,
+  programPatterns,
+  programSites,
+  programTimezones,
   programVerifications,
+  programWeekdays,
 } from "./fixtures/program-studio-example";
 
 const meta = {
@@ -124,7 +133,7 @@ export const Rules: Story = {
     await userEvent.type(within(condition).getByRole("textbox", { name: /Condition/ }), "Lives in the district.");
     await userEvent.selectOptions(within(condition).getByRole("combobox", { name: /How it's checked/ }), "document");
     await userEvent.click(canvas.getByRole("button", { name: "Save rules" }));
-    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Calendar" })).toBeVisible());
   },
 };
 
@@ -258,6 +267,217 @@ export const RulesPublished: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Start a new version to change its rules/)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Save rules" })).toBeNull();
+  },
+};
+
+const calendarOptions = {
+  academicYears: programAcademicYears,
+  dateKinds: programDateKinds,
+  patterns: programPatterns,
+  weekdays: programWeekdays,
+  deliveryModes: programDeliveryModes,
+  sites: programSites,
+  timezones: programTimezones,
+} as const;
+
+const calendarSteps = [
+  { id: "start", title: "Start from", status: "complete" },
+  { id: "audience", title: "Who it's for", status: "complete" },
+  { id: "outcomes", title: "What learners earn", status: "complete" },
+  { id: "rules", title: "Rules", status: "complete" },
+  { id: "calendar", title: "Calendar", status: "current" },
+] as const;
+
+/** Calendar, empty: dates, how learners meet and where; the answers asked for follow the choices. */
+export const Calendar: Story = {
+  render: () => <ProgramStudioExample existing initialStep="calendar" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Calendar" })).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save calendar" }));
+    await expect(canvas.getAllByText("Choose the start date.").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Choose how often learners meet.").length).toBeGreaterThan(0);
+
+    // An ongoing program has a review date instead of an end date.
+    const dates = canvas.getByRole("group", { name: "Dates" });
+    await userEvent.type(within(dates).getByLabelText(/Starts on/), "2027-09-07");
+    await userEvent.click(within(dates).getByRole("checkbox", { name: "Runs without an end date" }));
+    await expect(within(dates).queryByLabelText(/Ends on/)).toBeNull();
+    await expect(within(dates).getByText(/Ongoing programs are reviewed each year/)).toBeVisible();
+    await userEvent.type(within(dates).getByLabelText(/Review by/), "2028-06-30");
+
+    // Following an academic year asks which one and shows its terms.
+    await userEvent.click(canvas.getByRole("radio", { name: "Follow an academic year" }));
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Academic year/ }), "ay-2027");
+    await expect(canvas.getByText("Thanksgiving break")).toBeVisible();
+
+    // A date the program adds needs a kind, a name and a start.
+    const keyDates = canvas.getByRole("group", { name: "Terms, closures and key dates" });
+    await userEvent.click(within(keyDates).getByRole("button", { name: "Add a date" }));
+    const date = within(keyDates).getByRole("group", { name: "Date 1" });
+    await userEvent.click(canvas.getByRole("button", { name: "Save calendar" }));
+    await expect(within(date).getByText("Name the date.")).toBeVisible();
+    await userEvent.selectOptions(within(date).getByRole("combobox", { name: /Kind/ }), "key_date");
+    await userEvent.type(within(date).getByRole("textbox", { name: /Name/ }), "Family science night");
+    await userEvent.type(within(date).getByLabelText(/Starts on/), "2027-10-14");
+
+    // Weekly asks for days; self-paced asks for no times.
+    const meet = canvas.getByRole("group", { name: "When learners meet" });
+    await userEvent.selectOptions(within(meet).getByRole("combobox", { name: /Pattern/ }), "self_paced");
+    await expect(within(meet).queryByLabelText(/Start time/)).toBeNull();
+    await userEvent.selectOptions(within(meet).getByRole("combobox", { name: /Pattern/ }), "weekly");
+    await userEvent.click(within(meet).getByRole("checkbox", { name: "Tuesday" }));
+    await userEvent.click(within(meet).getByRole("checkbox", { name: "Thursday" }));
+    await userEvent.type(within(meet).getByLabelText(/Start time/), "15:30");
+    await userEvent.type(within(meet).getByLabelText(/End time/), "17:30");
+    await userEvent.selectOptions(within(meet).getByRole("combobox", { name: /Time zone/ }), "America/Chicago");
+
+    // Blended asks how many days are on site.
+    const delivery = canvas.getByRole("group", { name: "Delivery and site" });
+    await userEvent.selectOptions(within(delivery).getByRole("combobox", { name: /Delivery/ }), "blended");
+    await userEvent.type(within(delivery).getByRole("textbox", { name: /Days on site each week/ }), "2");
+    await userEvent.click(within(delivery).getByRole("checkbox", { name: "Time on site is supervised" }));
+    await userEvent.selectOptions(within(delivery).getByRole("combobox", { name: /Site/ }), "site-riverbend-north");
+    await userEvent.click(canvas.getByRole("button", { name: "Save calendar" }));
+    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+  },
+};
+
+/** A calendar that follows the school year, meets twice a week and adds two dates; at most 60 dates. */
+export const CalendarFilled: Story = {
+  render: () => <ProgramStudioExample existing initialStep="calendar" initialCalendar={filledProgramCalendar} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Follow an academic year" })).toBeChecked();
+    await expect(canvas.getByRole("combobox", { name: /Academic year/ })).toHaveValue("ay-2027");
+    await expect(canvas.getByText("Spring term")).toBeVisible();
+    await expect(canvas.getByRole("checkbox", { name: "Tuesday" })).toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: "Monday" })).not.toBeChecked();
+    const keyDates = canvas.getByRole("group", { name: "Terms, closures and key dates" });
+    await expect(within(keyDates).getByRole("group", { name: "Date 2" })).toBeVisible();
+
+    await userEvent.click(within(keyDates).getByRole("button", { name: "Remove date 1" }));
+    await expect(within(keyDates).queryByRole("group", { name: "Date 2" })).toBeNull();
+    await expect(within(keyDates).getByRole("textbox", { name: /Name/ })).toHaveValue("Staff training day");
+
+    // Back to the program's own calendar: the academic year's dates go.
+    await userEvent.click(canvas.getByRole("radio", { name: "Use our own calendar" }));
+    await expect(canvas.queryByRole("combobox", { name: /Academic year/ })).toBeNull();
+    await expect(canvas.queryByText("Spring term")).toBeNull();
+
+    const add = within(keyDates).getByRole("button", { name: "Add a date" });
+    for (let count = 1; count < 60; count += 1) await userEvent.click(add);
+    await expect(within(keyDates).getByRole("group", { name: "Date 60" })).toBeVisible();
+    await expect(add).toBeDisabled();
+  },
+};
+
+/** A failed save: messages on the fields and on one date's own fields. */
+export const CalendarErrors: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={calendarSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "calendar",
+        ...calendarOptions,
+        adoptedDates: programAdoptedDates["ay-2027"],
+        dateErrors: { 1: { name: "Name the date.", endsOn: "End on or after the start date." } },
+        form: {
+          draft: {
+            ...filledProgramCalendar,
+            endTime: "15:00",
+            dates: [
+              filledProgramCalendar.dates[0]!,
+              { kind: "closure", name: "", startsOn: "2028-02-11", endsOn: "2028-02-01" },
+            ],
+          },
+          onDraftChange: () => undefined,
+          serverErrors: {
+            endTime: "End after the start time.",
+            dates: "Some dates need more details.",
+          },
+          command: { kind: "failed", detail: "The calendar couldn't be saved. Check the highlighted answers." },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/The calendar couldn't be saved/)).toBeVisible();
+    await expect(canvas.getByText("End after the start time.")).toBeVisible();
+    await expect(canvas.getByText("Some dates need more details.")).toBeVisible();
+    const second = canvas.getByRole("group", { name: "Date 2" });
+    await expect(within(second).getByText("Name the date.")).toBeVisible();
+    await expect(within(second).getByText("End on or after the start date.")).toBeVisible();
+    await expect(within(canvas.getByRole("group", { name: "Date 1" })).queryByText("Name the date.")).toBeNull();
+  },
+};
+
+/** Answers an organization's blueprint fixed can't be changed, and the page says why. */
+export const CalendarLocked: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Workforce Ready"
+      steps={calendarSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "calendar",
+        ...calendarOptions,
+        rules: {
+          calendarSource: { kind: "locked", source: "Adult workforce training" },
+          deliveryMode: { kind: "locked", source: "Adult workforce training" },
+          dates: { kind: "locked", source: "Adult workforce training" },
+          timezone: { kind: "defaulted", source: "Adult workforce training" },
+        },
+        form: {
+          draft: { ...filledProgramCalendar, calendarSource: "own", academicYearId: "" },
+          onDraftChange: () => undefined,
+          command: { kind: "idle" },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText("Set by Adult workforce training; it can't be changed here.").length).toBe(3);
+    await expect(canvas.getByText("Suggested by Adult workforce training.")).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: "Follow an academic year" })).toBeDisabled();
+    await expect(canvas.getByRole("combobox", { name: /Delivery/ })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Add a date" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Remove date 1" })).toBeDisabled();
+    await expect(canvas.getByRole("combobox", { name: /Time zone/ })).toBeEnabled();
+  },
+};
+
+/** A published version's calendar is read only. */
+export const CalendarPublished: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={calendarSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "calendar",
+        academicYears: [],
+        dateKinds: [],
+        patterns: [],
+        weekdays: [],
+        deliveryModes: [],
+        sites: [],
+        timezones: [],
+        locked: "This version is published. Start a new version to change its calendar.",
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Start a new version to change its calendar/)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Save calendar" })).toBeNull();
   },
 };
 

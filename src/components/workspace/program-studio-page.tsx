@@ -11,6 +11,7 @@ import { Typography } from "../ui/typography";
 import { GuidedSetupProgress } from "../workflow/guided-setup-shell";
 import { AdministrationCommandForm, type AdministrationFormState } from "./administration-command-form";
 import { CheckboxField } from "./checkbox-field";
+import { useBrentwood } from "../ui/full-context";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { PageSection } from "./page-section";
@@ -31,6 +32,9 @@ export type ProgramStudioStep = {
  * locked: the blueprint's owner fixed it; it can't be changed here. Fields without a rule are open.
  */
 export type ProgramStudioFieldRule = { kind: "defaulted" | "locked"; source: string };
+
+/** One choice the host offers in a list. */
+export type ProgramStudioOption = { value: string; label: string };
 
 /** A starting point the person may build from. */
 export type ProgramStudioBlueprint = {
@@ -216,8 +220,93 @@ export type ProgramStudioRulesStep = {
   locked?: string;
 };
 
+export type ProgramCalendarDateDraft = {
+  /** A host-provided option value: a term, a closure kind or a key date kind; empty while unchosen. */
+  kind: string;
+  name: string;
+  /** yyyy-mm-dd */
+  startsOn: string;
+  /** yyyy-mm-dd; empty for a single day. */
+  endsOn: string;
+};
+
+export type ProgramCalendarDraft = {
+  /** yyyy-mm-dd, required. */
+  startsOn: string;
+  /** yyyy-mm-dd; required unless ongoing. */
+  endsOn: string;
+  ongoing: boolean;
+  /** yyyy-mm-dd; required when ongoing. */
+  reviewOn: string;
+  /** "own" or "academic_year". */
+  calendarSource: "own" | "academic_year";
+  /** An academic year id when following one; empty otherwise. */
+  academicYearId: string;
+  /** Terms, closures and key dates the program adds. At most 60. */
+  dates: readonly ProgramCalendarDateDraft[];
+  /** "weekly" | "daily" | "intensive" | "one_time" | "self_paced"; empty until chosen. */
+  pattern: string;
+  /** Lowercase weekday keys, "monday" … "sunday"; used by weekly. */
+  daysOfWeek: readonly string[];
+  /** HH:MM, 24-hour; empty for self-paced. */
+  startTime: string;
+  endTime: string;
+  /** An IANA time zone such as America/Chicago. */
+  timezone: string;
+  /** "onsite" | "online_live" | "self_paced" | "blended" | "facilitated"; empty until chosen. */
+  deliveryMode: string;
+  /** Blended only, 1-7, typed text. */
+  onsiteDaysPerWeek: string;
+  onsiteSupervised: boolean;
+  /** A site id; empty until chosen. */
+  siteId: string;
+};
+
+export type ProgramStudioCalendarStep = {
+  kind: "calendar";
+  form?: AdministrationFormState<ProgramCalendarDraft>;
+  /** The organization's academic years to follow, labelled with their dates. */
+  academicYears: readonly ProgramStudioOption[];
+  /** Terms and closures that come from the chosen academic year, shown read-only. */
+  adoptedDates?: readonly { name: string; kind: string; startsOn: string; endsOn: string }[];
+  dateKinds: readonly ProgramStudioOption[];
+  patterns: readonly ProgramStudioOption[];
+  weekdays: readonly ProgramStudioOption[];
+  deliveryModes: readonly ProgramStudioOption[];
+  sites: readonly ProgramStudioOption[];
+  timezones: readonly ProgramStudioOption[];
+  /** Messages for one date row, keyed by its index then field. */
+  dateErrors?: Partial<Record<number, Partial<Record<keyof ProgramCalendarDateDraft, string>>>>;
+  rules?: Partial<
+    Record<
+      | "startsOn"
+      | "endsOn"
+      | "ongoing"
+      | "reviewOn"
+      | "calendarSource"
+      | "academicYearId"
+      | "dates"
+      | "pattern"
+      | "daysOfWeek"
+      | "startTime"
+      | "endTime"
+      | "timezone"
+      | "deliveryMode"
+      | "onsiteDaysPerWeek"
+      | "onsiteSupervised"
+      | "siteId",
+      ProgramStudioFieldRule
+    >
+  >;
+  locked?: string;
+};
+
 export type ProgramStudioCurrentStep =
-  ProgramStudioStartStep | ProgramStudioAudienceStep | ProgramStudioOutcomesStep | ProgramStudioRulesStep;
+  | ProgramStudioStartStep
+  | ProgramStudioAudienceStep
+  | ProgramStudioOutcomesStep
+  | ProgramStudioRulesStep
+  | ProgramStudioCalendarStep;
 
 export type ProgramStudioPageProps = PageFrameOptions & {
   title?: string;
@@ -262,6 +351,23 @@ const attendanceOptions: readonly { value: ProgramAttendanceStyle; label: string
   { value: "daily_sign_in_out", label: "Daily sign-in and sign-out" },
 ];
 const maxEligibilityRules = 10;
+
+const calendarSourceOptions: readonly { value: ProgramCalendarDraft["calendarSource"]; label: string }[] = [
+  { value: "own", label: "Use our own calendar" },
+  { value: "academic_year", label: "Follow an academic year" },
+];
+const maxCalendarDates = 60;
+
+/** A yyyy-mm-dd date in the reader's locale; the text itself when it isn't a date. */
+function calendarDate(value: string, locale: string) {
+  const time = Date.parse(value + "T00:00:00Z");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(time)) return value;
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(time);
+  } catch {
+    return value;
+  }
+}
 
 const credentialFieldLabels: Record<CredentialField, string> = {
   issuerOrganizationId: "Who awards it",
@@ -329,7 +435,8 @@ function ChoiceGroup({
 
 /**
  * Program Studio: a program's guided setup, one step at a time. The first steps choose a starting point,
- * say who the program is for, what learners earn and the program's rules; later steps are listed as upcoming. A blueprint can
+ * say who the program is for, what learners earn, the program's rules and its calendar; later steps are listed as
+ * upcoming. A blueprint can
  * suggest answers, which the person may change, or fix them, which the page explains. The host owns the
  * program, its blueprints, validation, persistence and what counts as complete.
  */
@@ -368,8 +475,10 @@ export function ProgramStudioPage({
             <AudienceStep step={step} />
           ) : step.kind === "outcomes" ? (
             <OutcomesStep step={step} />
-          ) : (
+          ) : step.kind === "rules" ? (
             <RulesStep step={step} />
+          ) : (
+            <CalendarStep step={step} />
           )}
         </QueryState>
       </Stack>
@@ -1118,6 +1227,494 @@ function RulesStep({ step }: { step: ProgramStudioRulesStep }) {
                 at Review.
               </Typography>
             </div>
+          </>
+        );
+      }}
+    </AdministrationCommandForm>,
+  );
+}
+
+/** A host's options as select options, after an empty choice. */
+function optionElements(placeholder: string, options: readonly ProgramStudioOption[]) {
+  return [
+    <option key="" value="">
+      {placeholder}
+    </option>,
+    ...options.map((option) => (
+      <option key={option.value} value={option.value}>
+        {option.label}
+      </option>
+    )),
+  ];
+}
+
+/** A field's own description with the blueprint's note under it. */
+function described(text: string | undefined, rule: ProgramStudioFieldRule | undefined) {
+  if (!text && !rule) return undefined;
+  return (
+    <Stack gap="compact">
+      {text ? <span>{text}</span> : null}
+      <RuleNote rule={rule} />
+    </Stack>
+  );
+}
+
+function CalendarStep({ step }: { step: ProgramStudioCalendarStep }) {
+  const id = useId();
+  const { locale } = useBrentwood();
+  const {
+    form,
+    academicYears,
+    adoptedDates = [],
+    dateKinds,
+    patterns,
+    weekdays,
+    deliveryModes,
+    sites,
+    timezones,
+    dateErrors = {},
+    rules = {},
+    locked,
+  } = step;
+  const section = (children: ReactNode) => (
+    <PageSection
+      title="Calendar"
+      description="When the program runs, when learners meet, how it is delivered and where."
+    >
+      {children}
+    </PageSection>
+  );
+  if (!form) return section(<Notice tone="info">{locked ?? "These answers can't be changed right now."}</Notice>);
+  const { draft, onDraftChange } = form;
+  const pending = form.command.kind === "pending";
+  const set = <K extends keyof ProgramCalendarDraft>(key: K, value: ProgramCalendarDraft[K]) =>
+    onDraftChange({ ...draft, [key]: value });
+  const isLocked = (key: keyof ProgramCalendarDraft) => pending || rules[key]?.kind === "locked";
+  const datesLocked = isLocked("dates");
+  const following = draft.calendarSource === "academic_year";
+  const selfPaced = draft.pattern === "self_paced";
+  const updateDate = (index: number, field: keyof ProgramCalendarDateDraft, value: string) =>
+    set(
+      "dates",
+      draft.dates.map((date, position) => (position === index ? { ...date, [field]: value } : date)),
+    );
+  // Days stay in the week's order, whichever is chosen first.
+  const toggleDay = (day: string, checked: boolean) =>
+    set(
+      "daysOfWeek",
+      weekdays
+        .map((option) => option.value)
+        .filter((value) => (value === day ? checked : draft.daysOfWeek.includes(value))),
+    );
+  return section(
+    <AdministrationCommandForm
+      label="Calendar"
+      state={form}
+      submitLabel="Save calendar"
+      fields={[
+        { key: "startsOn", label: "Starts on", id: id + "starts" },
+        { key: "endsOn", label: "Ends on", id: id + "ends" },
+        { key: "reviewOn", label: "Review by", id: id + "review" },
+        { key: "academicYearId", label: "Academic year", id: id + "academic-year" },
+        { key: "dates", label: "Terms, closures and key dates", id: id + "dates" },
+        { key: "pattern", label: "Pattern", id: id + "pattern" },
+        { key: "daysOfWeek", label: "Days", id: id + "days" },
+        { key: "startTime", label: "Start time", id: id + "start-time" },
+        { key: "endTime", label: "End time", id: id + "end-time" },
+        { key: "timezone", label: "Time zone", id: id + "timezone" },
+        { key: "deliveryMode", label: "Delivery", id: id + "delivery" },
+        { key: "onsiteDaysPerWeek", label: "Days on site each week", id: id + "onsite-days" },
+        { key: "siteId", label: "Site", id: id + "site" },
+      ]}
+    >
+      {(error) => {
+        const rowErrors = (index: number) =>
+          error("dates") || form.command.kind === "failed" ? (dateErrors[index] ?? {}) : {};
+        return (
+          <>
+            <ChoiceGroup legend="Dates">
+              <div className="grid gap-[var(--space-standard)] sm:grid-cols-2">
+                <Field
+                  label="Starts on"
+                  description={described(undefined, rules.startsOn)}
+                  error={error("startsOn")}
+                  required
+                >
+                  <Input
+                    id={id + "starts"}
+                    type="date"
+                    disabled={isLocked("startsOn")}
+                    value={draft.startsOn}
+                    onChange={(event) => set("startsOn", event.target.value)}
+                  />
+                </Field>
+                {draft.ongoing ? (
+                  <Field
+                    label="Review by"
+                    description={described(
+                      "Ongoing programs are reviewed each year: rules, notices and the page.",
+                      rules.reviewOn,
+                    )}
+                    error={error("reviewOn")}
+                    required
+                  >
+                    <Input
+                      id={id + "review"}
+                      type="date"
+                      disabled={isLocked("reviewOn")}
+                      value={draft.reviewOn}
+                      onChange={(event) => set("reviewOn", event.target.value)}
+                    />
+                  </Field>
+                ) : (
+                  <Field
+                    label="Ends on"
+                    description={described(undefined, rules.endsOn)}
+                    error={error("endsOn")}
+                    required
+                  >
+                    <Input
+                      id={id + "ends"}
+                      type="date"
+                      disabled={isLocked("endsOn")}
+                      value={draft.endsOn}
+                      onChange={(event) => set("endsOn", event.target.value)}
+                    />
+                  </Field>
+                )}
+                <div className="sm:col-span-2">
+                  <Stack gap="compact">
+                    <CheckboxField
+                      label="Runs without an end date"
+                      checked={draft.ongoing}
+                      disabled={isLocked("ongoing")}
+                      onChange={(event) =>
+                        onDraftChange({
+                          ...draft,
+                          ongoing: event.target.checked,
+                          endsOn: event.target.checked ? "" : draft.endsOn,
+                          reviewOn: event.target.checked ? draft.reviewOn : "",
+                        })
+                      }
+                    />
+                    <RuleNote rule={rules.ongoing} />
+                  </Stack>
+                </div>
+              </div>
+            </ChoiceGroup>
+            <ChoiceGroup legend="Calendar">
+              <Stack gap="standard">
+                <Stack gap="compact">
+                  <SegmentedControl
+                    label="Which calendar does it follow?"
+                    name={id + "source"}
+                    options={calendarSourceOptions}
+                    value={draft.calendarSource}
+                    disabled={isLocked("calendarSource")}
+                    onValueChange={(value) =>
+                      onDraftChange({
+                        ...draft,
+                        calendarSource: value === "academic_year" ? "academic_year" : "own",
+                        academicYearId: value === "academic_year" ? draft.academicYearId : "",
+                      })
+                    }
+                  />
+                  <RuleNote rule={rules.calendarSource} />
+                </Stack>
+                {following ? (
+                  <div className="grid gap-[var(--space-standard)] sm:grid-cols-2">
+                    <Field
+                      label="Academic year"
+                      description={described(undefined, rules.academicYearId)}
+                      error={error("academicYearId")}
+                      required
+                    >
+                      <Select
+                        id={id + "academic-year"}
+                        disabled={isLocked("academicYearId")}
+                        value={draft.academicYearId}
+                        onChange={(event) => set("academicYearId", event.target.value)}
+                      >
+                        {optionElements("Choose an academic year", academicYears)}
+                      </Select>
+                    </Field>
+                  </div>
+                ) : null}
+                {following && adoptedDates.length ? (
+                  <Stack gap="compact">
+                    <Typography as="p" variant="caption" tone="muted">
+                      Terms and closures from the academic year. Change them on the academic year.
+                    </Typography>
+                    <RecordFacts
+                      columns={2}
+                      items={adoptedDates.map((date) => ({
+                        label: date.name,
+                        value: `${date.kind}: ${calendarDate(date.startsOn, locale)}${
+                          date.endsOn && date.endsOn !== date.startsOn ? ` – ${calendarDate(date.endsOn, locale)}` : ""
+                        }`,
+                      }))}
+                    />
+                  </Stack>
+                ) : null}
+                <ChoiceGroup
+                  legend="Terms, closures and key dates"
+                  error={error("dates")}
+                  description={
+                    <Stack gap="compact">
+                      <Typography as="p" tone="muted">
+                        {following
+                          ? "Add dates this program keeps in addition to the academic year's."
+                          : "Add the program's terms, the days it is closed and other key dates."}
+                      </Typography>
+                      <RuleNote rule={rules.dates} />
+                    </Stack>
+                  }
+                >
+                  <Stack gap="standard" id={id + "dates"}>
+                    {draft.dates.map((date, index) => {
+                      const errors = rowErrors(index);
+                      const prefix = id + "date-" + index + "-";
+                      const position = index + 1;
+                      return (
+                        <div
+                          key={index}
+                          role="group"
+                          aria-label={`Date ${position}`}
+                          className="grid gap-[var(--space-standard)] border-l border-border pl-[var(--space-standard)] sm:grid-cols-2"
+                        >
+                          <Field label="Kind" error={errors.kind} required>
+                            <Select
+                              id={prefix + "kind"}
+                              disabled={datesLocked}
+                              value={date.kind}
+                              onChange={(event) => updateDate(index, "kind", event.target.value)}
+                            >
+                              {optionElements("Choose a kind", dateKinds)}
+                            </Select>
+                          </Field>
+                          <Field label="Name" error={errors.name} required>
+                            <Input
+                              id={prefix + "name"}
+                              maxLength={120}
+                              disabled={datesLocked}
+                              value={date.name}
+                              onChange={(event) => updateDate(index, "name", event.target.value)}
+                            />
+                          </Field>
+                          <Field label="Starts on" error={errors.startsOn} required>
+                            <Input
+                              id={prefix + "starts"}
+                              type="date"
+                              disabled={datesLocked}
+                              value={date.startsOn}
+                              onChange={(event) => updateDate(index, "startsOn", event.target.value)}
+                            />
+                          </Field>
+                          <Field label="Ends on" description="Optional for a single day." error={errors.endsOn}>
+                            <Input
+                              id={prefix + "ends"}
+                              type="date"
+                              disabled={datesLocked}
+                              value={date.endsOn}
+                              onChange={(event) => updateDate(index, "endsOn", event.target.value)}
+                            />
+                          </Field>
+                          <div className="sm:col-span-2">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Remove date ${position}`}
+                              disabled={datesLocked}
+                              onClick={() =>
+                                set(
+                                  "dates",
+                                  draft.dates.filter((_, item) => item !== index),
+                                )
+                              }
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <Inline>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={datesLocked || draft.dates.length >= maxCalendarDates}
+                        onClick={() => set("dates", [...draft.dates, { kind: "", name: "", startsOn: "", endsOn: "" }])}
+                      >
+                        Add a date
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </ChoiceGroup>
+              </Stack>
+            </ChoiceGroup>
+            <ChoiceGroup legend="When learners meet">
+              <div className="grid gap-[var(--space-standard)] sm:grid-cols-2">
+                <Field
+                  label="Pattern"
+                  description={described(undefined, rules.pattern)}
+                  error={error("pattern")}
+                  required
+                >
+                  <Select
+                    id={id + "pattern"}
+                    disabled={isLocked("pattern")}
+                    value={draft.pattern}
+                    onChange={(event) => {
+                      const pattern = event.target.value;
+                      onDraftChange({
+                        ...draft,
+                        pattern,
+                        daysOfWeek: pattern === "weekly" ? draft.daysOfWeek : [],
+                        startTime: pattern === "self_paced" ? "" : draft.startTime,
+                        endTime: pattern === "self_paced" ? "" : draft.endTime,
+                      });
+                    }}
+                  >
+                    {optionElements("Choose how often learners meet", patterns)}
+                  </Select>
+                </Field>
+                <Field
+                  label="Time zone"
+                  description={described(undefined, rules.timezone)}
+                  error={error("timezone")}
+                  required
+                >
+                  <Select
+                    id={id + "timezone"}
+                    disabled={isLocked("timezone")}
+                    value={draft.timezone}
+                    onChange={(event) => set("timezone", event.target.value)}
+                  >
+                    {optionElements("Choose a time zone", timezones)}
+                  </Select>
+                </Field>
+                {draft.pattern === "weekly" ? (
+                  <ChoiceGroup
+                    legend="Days"
+                    error={error("daysOfWeek")}
+                    description={<RuleNote rule={rules.daysOfWeek} />}
+                  >
+                    <div id={id + "days"} className="grid gap-[var(--space-compact)] sm:grid-cols-4">
+                      {weekdays.map((day) => (
+                        <CheckboxField
+                          key={day.value}
+                          label={day.label}
+                          checked={draft.daysOfWeek.includes(day.value)}
+                          disabled={isLocked("daysOfWeek")}
+                          onChange={(event) => toggleDay(day.value, event.target.checked)}
+                        />
+                      ))}
+                    </div>
+                  </ChoiceGroup>
+                ) : null}
+                {selfPaced ? null : (
+                  <>
+                    <Field
+                      label="Start time"
+                      description={described(undefined, rules.startTime)}
+                      error={error("startTime")}
+                      required
+                    >
+                      <Input
+                        id={id + "start-time"}
+                        type="time"
+                        disabled={isLocked("startTime")}
+                        value={draft.startTime}
+                        onChange={(event) => set("startTime", event.target.value)}
+                      />
+                    </Field>
+                    <Field
+                      label="End time"
+                      description={described(undefined, rules.endTime)}
+                      error={error("endTime")}
+                      required
+                    >
+                      <Input
+                        id={id + "end-time"}
+                        type="time"
+                        disabled={isLocked("endTime")}
+                        value={draft.endTime}
+                        onChange={(event) => set("endTime", event.target.value)}
+                      />
+                    </Field>
+                  </>
+                )}
+              </div>
+            </ChoiceGroup>
+            <ChoiceGroup legend="Delivery and site">
+              <div className="grid gap-[var(--space-standard)] sm:grid-cols-2">
+                <Field
+                  label="Delivery"
+                  description={described(undefined, rules.deliveryMode)}
+                  error={error("deliveryMode")}
+                  required
+                >
+                  <Select
+                    id={id + "delivery"}
+                    disabled={isLocked("deliveryMode")}
+                    value={draft.deliveryMode}
+                    onChange={(event) => {
+                      const deliveryMode = event.target.value;
+                      const blended = deliveryMode === "blended";
+                      onDraftChange({
+                        ...draft,
+                        deliveryMode,
+                        onsiteDaysPerWeek: blended ? draft.onsiteDaysPerWeek : "",
+                        onsiteSupervised: blended ? draft.onsiteSupervised : false,
+                      });
+                    }}
+                  >
+                    {optionElements("Choose how it is delivered", deliveryModes)}
+                  </Select>
+                </Field>
+                <Field label="Site" description={described(undefined, rules.siteId)} error={error("siteId")}>
+                  <Select
+                    id={id + "site"}
+                    disabled={isLocked("siteId")}
+                    value={draft.siteId}
+                    onChange={(event) => set("siteId", event.target.value)}
+                  >
+                    {optionElements("Choose a site", sites)}
+                  </Select>
+                </Field>
+                {draft.deliveryMode === "blended" ? (
+                  <>
+                    <Field
+                      label="Days on site each week"
+                      description={described("From 1 to 7.", rules.onsiteDaysPerWeek)}
+                      error={error("onsiteDaysPerWeek")}
+                      required
+                    >
+                      <Input
+                        id={id + "onsite-days"}
+                        inputMode="numeric"
+                        maxLength={1}
+                        disabled={isLocked("onsiteDaysPerWeek")}
+                        value={draft.onsiteDaysPerWeek}
+                        onChange={(event) => set("onsiteDaysPerWeek", event.target.value)}
+                      />
+                    </Field>
+                    <div className="sm:col-span-2">
+                      <Stack gap="compact">
+                        <CheckboxField
+                          label="Time on site is supervised"
+                          checked={draft.onsiteSupervised}
+                          disabled={isLocked("onsiteSupervised")}
+                          onChange={(event) => set("onsiteSupervised", event.target.checked)}
+                        />
+                        <RuleNote rule={rules.onsiteSupervised} />
+                      </Stack>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            </ChoiceGroup>
           </>
         );
       }}

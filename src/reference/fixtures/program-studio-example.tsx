@@ -4,6 +4,7 @@ import {
   type AdministrationFormState,
   type ProgramAudienceBand,
   type ProgramAudienceDraft,
+  type ProgramCalendarDraft,
   type ProgramCredentialTypeOption,
   type ProgramOutcomesDraft,
   type ProgramRulesDraft,
@@ -168,6 +169,161 @@ export const filledProgramRules: ProgramRulesDraft = {
   curriculumApprovalRequired: true,
 };
 
+/** The organization's academic years, labelled with their dates. */
+export const programAcademicYears = [
+  { value: "ay-2027", label: "2027–28 school year (Aug 23, 2027 – Jun 2, 2028)" },
+  { value: "ay-2028", label: "2028–29 school year (Aug 21, 2028 – May 31, 2029)" },
+] as const;
+
+/** Terms and closures each academic year brings with it. */
+export const programAdoptedDates: Record<
+  string,
+  readonly { name: string; kind: string; startsOn: string; endsOn: string }[]
+> = {
+  "ay-2027": [
+    { name: "Fall term", kind: "Term", startsOn: "2027-08-23", endsOn: "2027-12-17" },
+    { name: "Thanksgiving break", kind: "Closure", startsOn: "2027-11-24", endsOn: "2027-11-26" },
+    { name: "Spring term", kind: "Term", startsOn: "2028-01-05", endsOn: "2028-06-02" },
+  ],
+  "ay-2028": [
+    { name: "Fall term", kind: "Term", startsOn: "2028-08-21", endsOn: "2028-12-15" },
+    { name: "Spring term", kind: "Term", startsOn: "2029-01-08", endsOn: "2029-05-31" },
+  ],
+};
+
+export const programDateKinds = [
+  { value: "term", label: "Term" },
+  { value: "closure", label: "Closure" },
+  { value: "key_date", label: "Key date" },
+] as const;
+
+export const programPatterns = [
+  { value: "weekly", label: "Weekly" },
+  { value: "daily", label: "Every day" },
+  { value: "intensive", label: "Intensive, over a few days" },
+  { value: "one_time", label: "One time" },
+  { value: "self_paced", label: "Self-paced" },
+] as const;
+
+export const programWeekdays = [
+  { value: "monday", label: "Monday" },
+  { value: "tuesday", label: "Tuesday" },
+  { value: "wednesday", label: "Wednesday" },
+  { value: "thursday", label: "Thursday" },
+  { value: "friday", label: "Friday" },
+  { value: "saturday", label: "Saturday" },
+  { value: "sunday", label: "Sunday" },
+] as const;
+
+export const programDeliveryModes = [
+  { value: "onsite", label: "On site" },
+  { value: "online_live", label: "Online, live" },
+  { value: "self_paced", label: "Online, self-paced" },
+  { value: "blended", label: "Blended" },
+  { value: "facilitated", label: "Facilitated at a partner site" },
+] as const;
+
+export const programSites = [
+  { value: "site-riverbend-main", label: "Riverbend Learning Center, Main Street" },
+  { value: "site-riverbend-north", label: "Riverbend Learning Center, North Campus" },
+] as const;
+
+export const programTimezones = [
+  { value: "America/New_York", label: "Eastern time" },
+  { value: "America/Chicago", label: "Central time" },
+  { value: "America/Denver", label: "Mountain time" },
+  { value: "America/Los_Angeles", label: "Pacific time" },
+] as const;
+
+export const emptyProgramCalendar: ProgramCalendarDraft = {
+  startsOn: "",
+  endsOn: "",
+  ongoing: false,
+  reviewOn: "",
+  calendarSource: "own",
+  academicYearId: "",
+  dates: [],
+  pattern: "",
+  daysOfWeek: [],
+  startTime: "",
+  endTime: "",
+  timezone: "",
+  deliveryMode: "",
+  onsiteDaysPerWeek: "",
+  onsiteSupervised: false,
+  siteId: "",
+};
+
+/** An after-school program that follows the school year, meets twice a week and keeps two dates of its own. */
+export const filledProgramCalendar: ProgramCalendarDraft = {
+  startsOn: "2027-09-07",
+  endsOn: "2028-05-26",
+  ongoing: false,
+  reviewOn: "",
+  calendarSource: "academic_year",
+  academicYearId: "ay-2027",
+  dates: [
+    { kind: "key_date", name: "Family science night", startsOn: "2027-10-14", endsOn: "" },
+    { kind: "closure", name: "Staff training day", startsOn: "2028-02-11", endsOn: "" },
+  ],
+  pattern: "weekly",
+  daysOfWeek: ["tuesday", "thursday"],
+  startTime: "15:30",
+  endTime: "17:30",
+  timezone: "America/Chicago",
+  deliveryMode: "onsite",
+  onsiteDaysPerWeek: "",
+  onsiteSupervised: false,
+  siteId: "site-riverbend-main",
+};
+
+const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+export function programCalendarErrors(draft: ProgramCalendarDraft) {
+  const errors: Partial<Record<keyof ProgramCalendarDraft, string>> = {};
+  const dateErrors: Record<number, Record<string, string>> = {};
+  if (!isDate(draft.startsOn)) errors.startsOn = "Choose the start date.";
+  if (!draft.ongoing) {
+    if (!isDate(draft.endsOn)) errors.endsOn = "Choose the end date.";
+    else if (draft.startsOn && draft.endsOn < draft.startsOn) errors.endsOn = "End on or after the start date.";
+  }
+  if (draft.ongoing && !isDate(draft.reviewOn)) errors.reviewOn = "Choose when the program is next reviewed.";
+  if (draft.calendarSource === "academic_year" && !draft.academicYearId)
+    errors.academicYearId = "Choose an academic year.";
+  draft.dates.forEach((date, index) => {
+    const missing: Record<string, string> = {};
+    if (!date.kind) missing.kind = "Choose a kind.";
+    if (!date.name.trim()) missing.name = "Name the date.";
+    if (!isDate(date.startsOn)) missing.startsOn = "Choose the start date.";
+    if (date.endsOn && date.startsOn && date.endsOn < date.startsOn) missing.endsOn = "End on or after the start date.";
+    if (Object.keys(missing).length) dateErrors[index] = missing;
+  });
+  if (Object.keys(dateErrors).length) errors.dates = "Some dates need more details.";
+  if (!draft.pattern) errors.pattern = "Choose how often learners meet.";
+  if (draft.pattern === "weekly" && draft.daysOfWeek.length === 0) errors.daysOfWeek = "Choose at least one day.";
+  if (draft.pattern && draft.pattern !== "self_paced") {
+    if (!draft.startTime) errors.startTime = "Choose the start time.";
+    if (!draft.endTime) errors.endTime = "Choose the end time.";
+    else if (draft.startTime && draft.endTime <= draft.startTime) errors.endTime = "End after the start time.";
+  }
+  if (!draft.timezone) errors.timezone = "Choose a time zone.";
+  if (!draft.deliveryMode) errors.deliveryMode = "Choose how the program is delivered.";
+  if (draft.deliveryMode === "blended" && !/^[1-7]$/.test(draft.onsiteDaysPerWeek))
+    errors.onsiteDaysPerWeek = "Enter a number of days from 1 to 7.";
+  if (
+    draft.deliveryMode &&
+    draft.deliveryMode !== "online_live" &&
+    draft.deliveryMode !== "self_paced" &&
+    !draft.siteId
+  )
+    errors.siteId = "Choose a site.";
+  return { errors, dateErrors };
+}
+
+/** The steps the reference flow can open. */
+const studioSteps = ["start", "audience", "outcomes", "rules", "calendar"] as const;
+type StudioStep = (typeof studioSteps)[number];
+
 const stepTitles = [
   ["start", "Start from", "A blueprint or a blank program"],
   ["audience", "Who it's for", "Ages, grades and families"],
@@ -272,10 +428,11 @@ export function useProgramStudioProps({
   answeredByBlueprint = false,
   withIssuers = false,
   initialRules = emptyProgramRules,
+  initialCalendar = emptyProgramCalendar,
 }: {
   frameId?: string;
   backHref?: string;
-  initialStep?: "start" | "audience" | "outcomes" | "rules";
+  initialStep?: StudioStep;
   /** An existing program opens with its starting point chosen. */
   existing?: boolean;
   /** The blueprint answered Who it's for completely. */
@@ -284,6 +441,8 @@ export function useProgramStudioProps({
   withIssuers?: boolean;
   /** The Rules step's answers when it opens. */
   initialRules?: ProgramRulesDraft;
+  /** The Calendar step's answers when it opens. */
+  initialCalendar?: ProgramCalendarDraft;
 } = {}): ProgramStudioPageProps {
   const [current, setCurrent] = useState<string>(initialStep);
   const [complete, setComplete] = useState<string[]>(existing ? ["start"] : []);
@@ -307,6 +466,8 @@ export function useProgramStudioProps({
   const [outcomesCommand, setOutcomesCommand] = useState<Command>({ kind: "idle" });
   const [rules, setRules] = useState<ProgramRulesDraft>(initialRules);
   const [rulesCommand, setRulesCommand] = useState<Command>({ kind: "idle" });
+  const [calendar, setCalendar] = useState<ProgramCalendarDraft>(initialCalendar);
+  const [calendarCommand, setCalendarCommand] = useState<Command>({ kind: "idle" });
 
   const finish = (step: string, next: string, setCommand: (command: Command) => void) => {
     setCommand({ kind: "pending" });
@@ -342,6 +503,7 @@ export function useProgramStudioProps({
   };
   const outcomeCheck = outcomesErrors(outcomes);
   const rulesCheck = programRulesErrors(rules);
+  const calendarCheck = programCalendarErrors(calendar);
 
   const step: ProgramStudioPageProps["step"] =
     current === "start"
@@ -396,28 +558,49 @@ export function useProgramStudioProps({
                 onSubmit: () => finish("outcomes", "rules", setOutcomesCommand),
               },
             }
-          : {
-              kind: "rules",
-              eligibilityKinds: programEligibilityKinds,
-              verifications: programVerifications,
-              eligibilityErrors: rulesCheck.eligibilityErrors,
-              form: {
-                draft: rules,
-                onDraftChange: setRules,
-                errors: rulesCheck.errors,
-                command: rulesCommand,
-                onSubmit: () => finish("rules", "rules", setRulesCommand),
-              },
-            };
+          : current === "rules"
+            ? {
+                kind: "rules",
+                eligibilityKinds: programEligibilityKinds,
+                verifications: programVerifications,
+                eligibilityErrors: rulesCheck.eligibilityErrors,
+                form: {
+                  draft: rules,
+                  onDraftChange: setRules,
+                  errors: rulesCheck.errors,
+                  command: rulesCommand,
+                  onSubmit: () => finish("rules", "calendar", setRulesCommand),
+                },
+              }
+            : {
+                kind: "calendar",
+                academicYears: programAcademicYears,
+                adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
+                dateKinds: programDateKinds,
+                patterns: programPatterns,
+                weekdays: programWeekdays,
+                deliveryModes: programDeliveryModes,
+                sites: programSites,
+                timezones: programTimezones,
+                dateErrors: calendarCheck.dateErrors,
+                form: {
+                  draft: calendar,
+                  onDraftChange: setCalendar,
+                  errors: calendarCheck.errors,
+                  command: calendarCommand,
+                  onSubmit: () => finish("calendar", "calendar", setCalendarCommand),
+                },
+              };
 
   return {
     frameId,
     programName: existing || complete.includes("start") ? start.title : undefined,
     steps,
     onStepChange: (id) => {
-      if (id === "start" || id === "audience" || id === "outcomes" || id === "rules") {
-        if (id !== "start" && !complete.includes("start") && !existing) return;
-        setCurrent(id);
+      const next = studioSteps.find((item) => item === id);
+      if (next) {
+        if (next !== "start" && !complete.includes("start") && !existing) return;
+        setCurrent(next);
       }
     },
     step,
