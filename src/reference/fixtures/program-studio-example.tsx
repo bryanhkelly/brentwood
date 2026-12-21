@@ -8,6 +8,7 @@ import {
   type ProgramCalendarDraft,
   type ProgramCredentialTypeOption,
   type ProgramOutcomesDraft,
+  type ProgramPricingDraft,
   type ProgramRulesDraft,
   type ProgramStartDraft,
   type ProgramStudioAudienceStep,
@@ -384,8 +385,82 @@ export function programAdmissionErrors(draft: ProgramAdmissionDraft) {
   return { errors, windowErrors };
 }
 
+export const programPriceModels = [
+  { value: "free", label: "Free", description: "Families pay nothing." },
+  { value: "tuition", label: "Tuition", description: "One price for the whole program." },
+  { value: "per_session", label: "Per session", description: "Families pay for each session a learner attends." },
+  { value: "subscription", label: "Subscription", description: "Families pay each month or each year." },
+  { value: "sponsored", label: "Sponsored", description: "A partner pays; families pay nothing." },
+] as const;
+
+export const programCurrencies = [
+  { value: "USD", label: "US dollars (USD)" },
+  { value: "CAD", label: "Canadian dollars (CAD)" },
+] as const;
+
+export const programBillingIntervals = [
+  { value: "month", label: "Each month" },
+  { value: "year", label: "Each year" },
+] as const;
+
+export const programRefundPolicies = [
+  { value: "none", label: "No refunds" },
+  { value: "full_before_start", label: "A full refund before the program starts" },
+  { value: "prorated", label: "A prorated refund" },
+  { value: "custom", label: "Our own terms" },
+] as const;
+
+export const programFundingSources = [
+  { value: "scholarship", label: "Riverbend scholarships", description: "Need-based awards from the center." },
+  {
+    value: "esa",
+    label: "Education savings accounts",
+    description: "State accounts families direct to approved programs.",
+  },
+  {
+    value: "employer",
+    label: "Employer sponsorship",
+    description: "An employer pays for its staff or their families.",
+  },
+] as const;
+
+export const emptyProgramPricing: ProgramPricingDraft = {
+  priceModel: "",
+  amount: "",
+  currency: "USD",
+  billingInterval: "",
+  refundPolicy: "",
+  refundTerms: "",
+  fundingSources: [],
+};
+
+/** A monthly subscription with its own refund terms and two kinds of funding. */
+export const filledProgramPricing: ProgramPricingDraft = {
+  priceModel: "subscription",
+  amount: "85.00",
+  currency: "USD",
+  billingInterval: "month",
+  refundPolicy: "custom",
+  refundTerms: "Cancel before the 1st of a month for a full refund of that month.",
+  fundingSources: ["scholarship", "esa"],
+};
+
+export function programPricingErrors(draft: ProgramPricingDraft) {
+  const errors: Partial<Record<keyof ProgramPricingDraft, string>> = {};
+  const priced = ["tuition", "per_session", "subscription"].includes(draft.priceModel);
+  if (!draft.priceModel) errors.priceModel = "Choose how families pay.";
+  if (priced && !/^\d+(\.\d{1,2})?$/.test(draft.amount)) errors.amount = "Enter an amount, such as 85.00.";
+  if (priced && !draft.currency) errors.currency = "Choose a currency.";
+  if (draft.priceModel === "subscription" && !draft.billingInterval)
+    errors.billingInterval = "Choose how often families pay.";
+  if (draft.priceModel && draft.priceModel !== "free" && !draft.refundPolicy)
+    errors.refundPolicy = "Choose a refund policy.";
+  if (draft.refundPolicy === "custom" && !draft.refundTerms.trim()) errors.refundTerms = "Write the refund terms.";
+  return { errors };
+}
+
 /** The steps the reference flow can open. */
-const studioSteps = ["start", "audience", "outcomes", "rules", "calendar", "admission"] as const;
+const studioSteps = ["start", "audience", "outcomes", "rules", "calendar", "admission", "pricing"] as const;
 type StudioStep = (typeof studioSteps)[number];
 
 const stepTitles = [
@@ -494,6 +569,7 @@ export function useProgramStudioProps({
   initialRules = emptyProgramRules,
   initialCalendar = emptyProgramCalendar,
   initialAdmission = emptyProgramAdmission,
+  initialPricing = emptyProgramPricing,
 }: {
   frameId?: string;
   backHref?: string;
@@ -510,6 +586,8 @@ export function useProgramStudioProps({
   initialCalendar?: ProgramCalendarDraft;
   /** The Admission step's answers when it opens. */
   initialAdmission?: ProgramAdmissionDraft;
+  /** The Pricing step's answers when it opens. */
+  initialPricing?: ProgramPricingDraft;
 } = {}): ProgramStudioPageProps {
   const [current, setCurrent] = useState<string>(initialStep);
   const [complete, setComplete] = useState<string[]>(existing ? ["start"] : []);
@@ -537,6 +615,8 @@ export function useProgramStudioProps({
   const [calendarCommand, setCalendarCommand] = useState<Command>({ kind: "idle" });
   const [admission, setAdmission] = useState<ProgramAdmissionDraft>(initialAdmission);
   const [admissionCommand, setAdmissionCommand] = useState<Command>({ kind: "idle" });
+  const [pricing, setPricing] = useState<ProgramPricingDraft>(initialPricing);
+  const [pricingCommand, setPricingCommand] = useState<Command>({ kind: "idle" });
 
   const finish = (step: string, next: string, setCommand: (command: Command) => void) => {
     setCommand({ kind: "pending" });
@@ -574,6 +654,7 @@ export function useProgramStudioProps({
   const rulesCheck = programRulesErrors(rules);
   const calendarCheck = programCalendarErrors(calendar);
   const admissionCheck = programAdmissionErrors(admission);
+  const pricingCheck = programPricingErrors(pricing);
 
   const step: ProgramStudioPageProps["step"] =
     current === "start"
@@ -642,39 +723,55 @@ export function useProgramStudioProps({
                   onSubmit: () => finish("rules", "calendar", setRulesCommand),
                 },
               }
-            : current === "admission"
+            : current === "pricing"
               ? {
-                  kind: "admission",
-                  admissions: programAdmissions,
-                  commitments: programCommitments,
-                  windowErrors: admissionCheck.windowErrors,
+                  kind: "pricing",
+                  priceModels: programPriceModels,
+                  currencies: programCurrencies,
+                  billingIntervals: programBillingIntervals,
+                  refundPolicies: programRefundPolicies,
+                  fundingSources: programFundingSources,
                   form: {
-                    draft: admission,
-                    onDraftChange: setAdmission,
-                    errors: admissionCheck.errors,
-                    command: admissionCommand,
-                    onSubmit: () => finish("admission", "admission", setAdmissionCommand),
+                    draft: pricing,
+                    onDraftChange: setPricing,
+                    errors: pricingCheck.errors,
+                    command: pricingCommand,
+                    onSubmit: () => finish("pricing", "pricing", setPricingCommand),
                   },
                 }
-              : {
-                  kind: "calendar",
-                  academicYears: programAcademicYears,
-                  adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
-                  dateKinds: programDateKinds,
-                  patterns: programPatterns,
-                  weekdays: programWeekdays,
-                  deliveryModes: programDeliveryModes,
-                  sites: programSites,
-                  timezones: programTimezones,
-                  dateErrors: calendarCheck.dateErrors,
-                  form: {
-                    draft: calendar,
-                    onDraftChange: setCalendar,
-                    errors: calendarCheck.errors,
-                    command: calendarCommand,
-                    onSubmit: () => finish("calendar", "admission", setCalendarCommand),
-                  },
-                };
+              : current === "admission"
+                ? {
+                    kind: "admission",
+                    admissions: programAdmissions,
+                    commitments: programCommitments,
+                    windowErrors: admissionCheck.windowErrors,
+                    form: {
+                      draft: admission,
+                      onDraftChange: setAdmission,
+                      errors: admissionCheck.errors,
+                      command: admissionCommand,
+                      onSubmit: () => finish("admission", "pricing", setAdmissionCommand),
+                    },
+                  }
+                : {
+                    kind: "calendar",
+                    academicYears: programAcademicYears,
+                    adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
+                    dateKinds: programDateKinds,
+                    patterns: programPatterns,
+                    weekdays: programWeekdays,
+                    deliveryModes: programDeliveryModes,
+                    sites: programSites,
+                    timezones: programTimezones,
+                    dateErrors: calendarCheck.dateErrors,
+                    form: {
+                      draft: calendar,
+                      onDraftChange: setCalendar,
+                      errors: calendarCheck.errors,
+                      command: calendarCommand,
+                      onSubmit: () => finish("calendar", "admission", setCalendarCommand),
+                    },
+                  };
 
   return {
     frameId,

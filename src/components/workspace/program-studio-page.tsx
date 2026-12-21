@@ -334,13 +334,43 @@ export type ProgramStudioAdmissionStep = {
   locked?: string;
 };
 
+export type ProgramPricingDraft = {
+  /** "free" | "tuition" | "per_session" | "subscription" | "sponsored"; empty until chosen. */
+  priceModel: string;
+  /** Typed decimal text; required for tuition, per_session and subscription. */
+  amount: string;
+  /** ISO 4217, such as USD. */
+  currency: string;
+  /** Subscription only: "month" | "year"; empty otherwise. */
+  billingInterval: string;
+  /** "none" | "full_before_start" | "prorated" | "custom"; empty until chosen (not needed when free). */
+  refundPolicy: string;
+  /** Required when custom; optional otherwise. At most 1000 characters. */
+  refundTerms: string;
+  /** Host-provided funding source keys. */
+  fundingSources: readonly string[];
+};
+
+export type ProgramStudioPricingStep = {
+  kind: "pricing";
+  form?: AdministrationFormState<ProgramPricingDraft>;
+  priceModels: readonly (ProgramStudioOption & { description: string })[];
+  currencies: readonly ProgramStudioOption[];
+  billingIntervals: readonly ProgramStudioOption[];
+  refundPolicies: readonly ProgramStudioOption[];
+  fundingSources: readonly (ProgramStudioOption & { description: string })[];
+  rules?: Partial<Record<keyof ProgramPricingDraft, ProgramStudioFieldRule>>;
+  locked?: string;
+};
+
 export type ProgramStudioCurrentStep =
   | ProgramStudioStartStep
   | ProgramStudioAudienceStep
   | ProgramStudioOutcomesStep
   | ProgramStudioRulesStep
   | ProgramStudioCalendarStep
-  | ProgramStudioAdmissionStep;
+  | ProgramStudioAdmissionStep
+  | ProgramStudioPricingStep;
 
 export type ProgramStudioPageProps = PageFrameOptions & {
   title?: string;
@@ -470,8 +500,8 @@ function ChoiceGroup({
 
 /**
  * Program Studio: a program's guided setup, one step at a time. The first steps choose a starting point,
- * say who the program is for, what learners earn, the program's rules, its calendar and admission; later steps are
- * listed as upcoming. A blueprint can
+ * say who the program is for, what learners earn, the program's rules, its calendar, admission and pricing; later
+ * steps are listed as upcoming. A blueprint can
  * suggest answers, which the person may change, or fix them, which the page explains. The host owns the
  * program, its blueprints, validation, persistence and what counts as complete.
  */
@@ -514,8 +544,10 @@ export function ProgramStudioPage({
             <RulesStep step={step} />
           ) : step.kind === "calendar" ? (
             <CalendarStep step={step} />
-          ) : (
+          ) : step.kind === "admission" ? (
             <AdmissionStep step={step} />
+          ) : (
+            <PricingStep step={step} />
           )}
         </QueryState>
       </Stack>
@@ -1988,6 +2020,184 @@ function AdmissionStep({ step }: { step: ProgramStudioAdmissionStep }) {
           </>
         );
       }}
+    </AdministrationCommandForm>,
+  );
+}
+
+function PricingStep({ step }: { step: ProgramStudioPricingStep }) {
+  const id = useId();
+  const { form, priceModels, currencies, billingIntervals, refundPolicies, fundingSources, rules = {}, locked } = step;
+  const section = (children: ReactNode) => (
+    <PageSection
+      title="Pricing"
+      description="What families pay, what they can get back and which funding can pay for it."
+    >
+      {children}
+    </PageSection>
+  );
+  if (!form) return section(<Notice tone="info">{locked ?? "These answers can't be changed right now."}</Notice>);
+  const { draft, onDraftChange } = form;
+  const pending = form.command.kind === "pending";
+  const set = <K extends keyof ProgramPricingDraft>(key: K, value: ProgramPricingDraft[K]) =>
+    onDraftChange({ ...draft, [key]: value });
+  const isLocked = (key: keyof ProgramPricingDraft) => pending || rules[key]?.kind === "locked";
+  const free = draft.priceModel === "free";
+  const showsAmount = !free && draft.priceModel !== "sponsored";
+  const choosePrice = (priceModel: string) => {
+    const priced = priceModel !== "free" && priceModel !== "sponsored";
+    onDraftChange({
+      ...draft,
+      priceModel,
+      amount: priced ? draft.amount : "",
+      billingInterval: priceModel === "subscription" ? draft.billingInterval : "",
+      refundPolicy: priceModel === "free" ? "" : draft.refundPolicy,
+      refundTerms: priceModel === "free" ? "" : draft.refundTerms,
+    });
+  };
+  const toggleFunding = (key: string, checked: boolean) =>
+    set(
+      "fundingSources",
+      fundingSources
+        .map((option) => option.value)
+        .filter((value) => (value === key ? checked : draft.fundingSources.includes(value))),
+    );
+  return section(
+    <AdministrationCommandForm
+      label="Pricing"
+      state={form}
+      submitLabel="Save pricing"
+      fields={[
+        { key: "priceModel", label: "Price", id: id + "price" },
+        { key: "amount", label: "Amount", id: id + "amount" },
+        { key: "currency", label: "Currency", id: id + "currency" },
+        { key: "billingInterval", label: "Billing", id: id + "billing" },
+        { key: "refundPolicy", label: "Refunds", id: id + "refunds" },
+        { key: "refundTerms", label: "Refund terms", id: id + "refund-terms" },
+        { key: "fundingSources", label: "Funding families can use", id: id + "funding" },
+      ]}
+    >
+      {(error) => (
+        <>
+          <ChoiceGroup legend="Price" error={error("priceModel")} description={<RuleNote rule={rules.priceModel} />}>
+            <div id={id + "price"} className="grid gap-[var(--space-compact)] sm:grid-cols-2">
+              {priceModels.map((option) => (
+                <SelectionCard
+                  key={option.value}
+                  kind="radio"
+                  compact
+                  name={id + "price"}
+                  value={option.value}
+                  title={option.label}
+                  detail={option.description}
+                  checked={draft.priceModel === option.value}
+                  disabled={isLocked("priceModel")}
+                  onChange={(checked) => checked && choosePrice(option.value)}
+                />
+              ))}
+            </div>
+            {showsAmount ? (
+              <div className="grid gap-[var(--space-standard)] sm:grid-cols-2">
+                <Field label="Amount" description={described(undefined, rules.amount)} error={error("amount")} required>
+                  <Input
+                    id={id + "amount"}
+                    inputMode="decimal"
+                    maxLength={12}
+                    disabled={isLocked("amount")}
+                    value={draft.amount}
+                    onChange={(event) => set("amount", event.target.value)}
+                  />
+                </Field>
+                <Field
+                  label="Currency"
+                  description={described(undefined, rules.currency)}
+                  error={error("currency")}
+                  required
+                >
+                  <Select
+                    id={id + "currency"}
+                    disabled={isLocked("currency")}
+                    value={draft.currency}
+                    onChange={(event) => set("currency", event.target.value)}
+                  >
+                    {optionElements("Choose a currency", currencies)}
+                  </Select>
+                </Field>
+                {draft.priceModel === "subscription" ? (
+                  <Field
+                    label="Billing"
+                    description={described(undefined, rules.billingInterval)}
+                    error={error("billingInterval")}
+                    required
+                  >
+                    <Select
+                      id={id + "billing"}
+                      disabled={isLocked("billingInterval")}
+                      value={draft.billingInterval}
+                      onChange={(event) => set("billingInterval", event.target.value)}
+                    >
+                      {optionElements("Choose how often families pay", billingIntervals)}
+                    </Select>
+                  </Field>
+                ) : null}
+              </div>
+            ) : null}
+          </ChoiceGroup>
+          {free ? null : (
+            <>
+              <Field
+                label="Refunds"
+                description={described(undefined, rules.refundPolicy)}
+                error={error("refundPolicy")}
+                required
+              >
+                <Select
+                  id={id + "refunds"}
+                  disabled={isLocked("refundPolicy")}
+                  value={draft.refundPolicy}
+                  onChange={(event) => set("refundPolicy", event.target.value)}
+                >
+                  {optionElements("Choose a refund policy", refundPolicies)}
+                </Select>
+              </Field>
+              <div className="sm:col-span-2">
+                <Field
+                  label="Refund terms"
+                  description={described("Shown to families before they pay.", rules.refundTerms)}
+                  error={error("refundTerms")}
+                  required={draft.refundPolicy === "custom"}
+                >
+                  <Textarea
+                    id={id + "refund-terms"}
+                    rows={3}
+                    maxLength={1000}
+                    disabled={isLocked("refundTerms")}
+                    value={draft.refundTerms}
+                    onChange={(event) => set("refundTerms", event.target.value)}
+                  />
+                </Field>
+              </div>
+            </>
+          )}
+          <ChoiceGroup
+            legend="Funding families can use"
+            error={error("fundingSources")}
+            description={<RuleNote rule={rules.fundingSources} />}
+          >
+            <div id={id + "funding"} className="grid gap-[var(--space-compact)] sm:grid-cols-2">
+              {fundingSources.map((option) => (
+                <CheckboxField
+                  key={option.value}
+                  label={option.label}
+                  description={option.description}
+                  checked={draft.fundingSources.includes(option.value)}
+                  disabled={isLocked("fundingSources")}
+                  onChange={(event) => toggleFunding(option.value, event.target.checked)}
+                />
+              ))}
+            </div>
+          </ChoiceGroup>
+        </>
+      )}
     </AdministrationCommandForm>,
   );
 }

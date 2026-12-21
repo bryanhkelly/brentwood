@@ -5,12 +5,18 @@ import {
   ProgramStudioExample,
   filledProgramAdmission,
   filledProgramCalendar,
+  filledProgramPricing,
   filledProgramRules,
   programAcademicYears,
   programAdmissions,
   programAdoptedDates,
   programCommitments,
   programAudienceBands,
+  programBillingIntervals,
+  programCurrencies,
+  programFundingSources,
+  programPriceModels,
+  programRefundPolicies,
   programDateKinds,
   programDeliveryModes,
   programEligibilityKinds,
@@ -523,7 +529,7 @@ export const Admission: Story = {
     await userEvent.type(within(first).getByLabelText(/Opens on/), "2027-06-01");
     await userEvent.type(within(first).getByLabelText(/Closes on/), "2027-08-20");
     await userEvent.click(canvas.getByRole("button", { name: "Save admission" }));
-    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Pricing" })).toBeVisible());
   },
 };
 
@@ -654,6 +660,161 @@ export const AdmissionPublished: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Start a new version to change how learners are admitted/)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Save admission" })).toBeNull();
+  },
+};
+
+const pricingSteps = [
+  ...admissionSteps.slice(0, 5),
+  { id: "admission", title: "Admission", status: "complete" },
+  { id: "pricing", title: "Pricing", status: "current" },
+] as const;
+
+const pricingOptions = {
+  priceModels: programPriceModels,
+  currencies: programCurrencies,
+  billingIntervals: programBillingIntervals,
+  refundPolicies: programRefundPolicies,
+  fundingSources: programFundingSources,
+} as const;
+
+/** Pricing, empty: the answers asked for follow the price model. */
+export const Pricing: Story = {
+  render: () => <ProgramStudioExample existing initialStep="pricing" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Pricing" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save pricing" }));
+    await expect(canvas.getAllByText("Choose how families pay.").length).toBeGreaterThan(0);
+
+    // Free asks for no amount and no refunds.
+    await userEvent.click(canvas.getByRole("radio", { name: "Free" }));
+    await expect(canvas.queryByRole("textbox", { name: /Amount/ })).toBeNull();
+    await expect(canvas.queryByRole("combobox", { name: /Refunds/ })).toBeNull();
+
+    // A subscription asks for an amount, a currency and how often families pay.
+    await userEvent.click(canvas.getByRole("radio", { name: "Subscription" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: /Amount/ }), "85.00");
+    await expect(canvas.getByRole("combobox", { name: /Currency/ })).toHaveValue("USD");
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Billing/ }), "month");
+
+    // Own refund terms are required.
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Refunds/ }), "custom");
+    await userEvent.click(canvas.getByRole("button", { name: "Save pricing" }));
+    await expect(canvas.getAllByText("Write the refund terms.").length).toBeGreaterThan(0);
+    await userEvent.type(canvas.getByRole("textbox", { name: /Refund terms/ }), "Cancel before the 1st of a month.");
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Riverbend scholarships" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save pricing" }));
+    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+  },
+};
+
+/** A monthly subscription with its own refund terms and two kinds of funding. */
+export const PricingFilled: Story = {
+  render: () => <ProgramStudioExample existing initialStep="pricing" initialPricing={filledProgramPricing} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Subscription" })).toBeChecked();
+    await expect(canvas.getByRole("textbox", { name: /Amount/ })).toHaveValue("85.00");
+    await expect(canvas.getByRole("combobox", { name: /Billing/ })).toHaveValue("month");
+    await expect(canvas.getByRole("checkbox", { name: "Education savings accounts" })).toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: "Employer sponsorship" })).not.toBeChecked();
+    // Sponsored programs ask for no amount or billing; refunds stay.
+    await userEvent.click(canvas.getByRole("radio", { name: "Sponsored" }));
+    await expect(canvas.queryByRole("textbox", { name: /Amount/ })).toBeNull();
+    await expect(canvas.queryByRole("combobox", { name: /Billing/ })).toBeNull();
+    await expect(canvas.getByRole("combobox", { name: /Refunds/ })).toHaveValue("custom");
+  },
+};
+
+/** A failed save: messages on the fields. */
+export const PricingErrors: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={pricingSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "pricing",
+        ...pricingOptions,
+        form: {
+          draft: { ...filledProgramPricing, amount: "85.555", refundTerms: "" },
+          onDraftChange: () => undefined,
+          serverErrors: {
+            amount: "Enter an amount, such as 85.00.",
+            refundTerms: "Write the refund terms.",
+          },
+          command: { kind: "failed", detail: "Pricing couldn't be saved. Check the highlighted answers." },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Pricing couldn't be saved/)).toBeVisible();
+    await expect(canvas.getByText("Enter an amount, such as 85.00.")).toBeVisible();
+    await expect(canvas.getByText("Write the refund terms.")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: /Amount/ })).toHaveAttribute("aria-invalid", "true");
+  },
+};
+
+/** Answers an organization's blueprint fixed can't be changed, and the page says why. */
+export const PricingLocked: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Workforce Ready"
+      steps={pricingSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "pricing",
+        ...pricingOptions,
+        rules: {
+          priceModel: { kind: "locked", source: "Adult workforce training" },
+          fundingSources: { kind: "locked", source: "Adult workforce training" },
+          refundPolicy: { kind: "defaulted", source: "Adult workforce training" },
+        },
+        form: {
+          draft: { ...filledProgramPricing, priceModel: "tuition", billingInterval: "", fundingSources: ["employer"] },
+          onDraftChange: () => undefined,
+          command: { kind: "idle" },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText("Set by Adult workforce training; it can't be changed here.").length).toBe(2);
+    await expect(canvas.getByText("Suggested by Adult workforce training.")).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: "Free" })).toBeDisabled();
+    await expect(canvas.getByRole("checkbox", { name: "Employer sponsorship" })).toBeDisabled();
+    await expect(canvas.getByRole("textbox", { name: /Amount/ })).toBeEnabled();
+    await expect(canvas.getByRole("combobox", { name: /Refunds/ })).toBeEnabled();
+  },
+};
+
+/** A published version's pricing is read only. */
+export const PricingPublished: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={pricingSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "pricing",
+        priceModels: [],
+        currencies: [],
+        billingIntervals: [],
+        refundPolicies: [],
+        fundingSources: [],
+        locked: "This version is published. Start a new version to change its pricing.",
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Start a new version to change its pricing/)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Save pricing" })).toBeNull();
   },
 };
 
