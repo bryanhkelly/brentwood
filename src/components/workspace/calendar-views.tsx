@@ -9,7 +9,7 @@ import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { CalendarEventPreview, type ScheduleColor, type ScheduleDay, type ScheduleEntry } from "./schedule-week";
 import { useBrentwood } from "../ui/full-context";
-import { onDay } from "./calendar-span";
+import { onDay, spansDays, weekSegments } from "./calendar-span";
 
 // Calendar source colors are independent of action and status semantics.
 const calendarAppearance: Record<ScheduleColor, string> = {
@@ -222,86 +222,139 @@ export function MonthCalendar({
             </tr>
           </thead>
           <tbody>
-            {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => (
-              <tr key={week}>
-                {Array.from({ length: 7 }, (_, index) => {
-                  const day = cells[week * 7 + index];
-                  const items = day ? entries.filter((item) => onDay(item, day.date)) : [];
-                  return (
-                    <td
-                      key={index}
-                      className={cn(
-                        "h-24 border-b border-e border-border p-1 align-top last:border-e-0",
-                        !day && "bg-muted/30",
-                      )}
-                    >
-                      {day && (
-                        <Stack gap="compact" className="h-full">
-                          <Button
-                            size="sm"
-                            variant={day.date === selectedDate ? "outline-selected" : "ghost"}
-                            aria-label={day.shortLabel + " — " + day.label}
-                            aria-pressed={day.date === selectedDate}
-                            aria-current={day.today ? "date" : undefined}
-                            className="min-h-8 w-8 justify-center px-0 tabular-nums"
-                            onClick={() => onDateChange(day.date)}
-                          >
-                            {day.shortLabel}
-                          </Button>
-                          {(onDayOverflow ? items.slice(0, 3) : items).map((item) => (
-                            <CalendarEventPreview
-                              key={item.id}
-                              variant="outline"
-                              size="sm"
-                              className={cn(
-                                "min-h-8 h-auto w-full justify-start border-0 border-s-2 px-1.5 py-1 text-start [overflow-wrap:anywhere]",
-                                eventAppearance(item),
-                              )}
-                              title={activityText(strings.activity, item.activity, item.timeLabel + " · " + item.title)}
-                              entry={item}
-                              preview={preview}
-                              onOpen={onEntryOpen}
-                            >
-                              <span className="min-w-0">
-                                {(item.activity || (!item.allDay && item.startMinute !== undefined)) && (
-                                  <span className="flex flex-wrap items-center gap-x-[var(--space-compact)]">
-                                    {item.activity && <ActivityIcon type={item.activity} size="compact" />}
-                                    {!item.allDay && item.startMinute !== undefined && (
-                                      <Typography variant="caption" tone="inherit" className="min-w-0 truncate">
-                                        {item.timeLabel.split("–")[0]}
-                                      </Typography>
-                                    )}
-                                  </span>
-                                )}
-                                <Typography variant="caption" weight="medium" tone="inherit" className="line-clamp-2">
-                                  {item.title}
-                                </Typography>
-                              </span>
-                            </CalendarEventPreview>
-                          ))}
-                          {onDayOverflow && items.length > 3 && (
-                            <Button size="sm" variant="ghost" onClick={() => onDayOverflow(day.date)}>
-                              +{items.length - 3} more
-                            </Button>
-                          )}
-                          {onSlotSelect && (
+            {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => {
+              const row = Array.from({ length: 7 }, (_, index) => cells[week * 7 + index]);
+              const bars = weekSegments(
+                entries.filter(spansDays),
+                row.map((day) => day?.date),
+              );
+              return (
+                <tr key={week}>
+                  {row.map((day, index) => {
+                    const items = day ? entries.filter((item) => !spansDays(item) && onDay(item, day.date)) : [];
+                    const limit = Math.max(0, 3 - bars.lanes);
+                    return (
+                      <td
+                        key={index}
+                        className={cn(
+                          "h-24 border-b border-e border-border p-1 align-top last:border-e-0",
+                          !day && "bg-muted/30",
+                        )}
+                      >
+                        {day && (
+                          <Stack gap="compact" className="h-full">
                             <Button
                               size="sm"
-                              variant="ghost"
-                              className="min-h-8 w-full flex-1 justify-start opacity-0 hover:opacity-100 focus-visible:opacity-100"
-                              aria-label={"Create event on " + day.label}
-                              onClick={() => onSlotSelect(day.date, 9 * 60)}
+                              variant={day.date === selectedDate ? "outline-selected" : "ghost"}
+                              aria-label={day.shortLabel + " — " + day.label}
+                              aria-pressed={day.date === selectedDate}
+                              aria-current={day.today ? "date" : undefined}
+                              className="min-h-8 w-8 justify-center px-0 tabular-nums"
+                              onClick={() => onDateChange(day.date)}
                             >
-                              + Create event
+                              {day.shortLabel}
                             </Button>
-                          )}
-                        </Stack>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+                            {Array.from({ length: bars.lanes }, (_, lane) => {
+                              const bar = bars.segments.find(
+                                (segment) => segment.lane === lane && segment.start === index,
+                              );
+                              return (
+                                <div key={"lane" + lane} className="relative min-h-8">
+                                  {bar && (
+                                    <CalendarEventPreview
+                                      variant="outline"
+                                      size="sm"
+                                      className={cn(
+                                        "absolute inset-y-0 start-0 z-10 min-h-8 max-w-none justify-start border-0 border-s-2 px-1.5 text-start",
+                                        eventAppearance(bar.entry),
+                                      )}
+                                      // A bar reaches across the cells it covers: each further day adds a cell, its padding and its border.
+                                      style={{
+                                        width:
+                                          "calc(" + bar.span + " * 100% + " + (bar.span - 1) + " * (0.5rem + 1px))",
+                                      }}
+                                      title={activityText(
+                                        strings.activity,
+                                        bar.entry.activity,
+                                        bar.entry.timeLabel + " · " + bar.entry.title,
+                                      )}
+                                      entry={bar.entry}
+                                      preview={preview}
+                                      onOpen={onEntryOpen}
+                                    >
+                                      {bar.entry.activity && <ActivityIcon type={bar.entry.activity} size="compact" />}
+                                      <Typography
+                                        variant="caption"
+                                        weight="medium"
+                                        tone="inherit"
+                                        className="min-w-0 truncate"
+                                      >
+                                        {bar.entry.title}
+                                      </Typography>
+                                    </CalendarEventPreview>
+                                  )}
+                                </div>
+                              );
+                            })}
+                            {(onDayOverflow ? items.slice(0, limit) : items).map((item) => (
+                              <CalendarEventPreview
+                                key={item.id}
+                                variant="outline"
+                                size="sm"
+                                className={cn(
+                                  "min-h-8 h-auto w-full justify-start border-0 border-s-2 px-1.5 py-1 text-start [overflow-wrap:anywhere]",
+                                  eventAppearance(item),
+                                )}
+                                title={activityText(
+                                  strings.activity,
+                                  item.activity,
+                                  item.timeLabel + " · " + item.title,
+                                )}
+                                entry={item}
+                                preview={preview}
+                                onOpen={onEntryOpen}
+                              >
+                                <span className="min-w-0">
+                                  {(item.activity || (!item.allDay && item.startMinute !== undefined)) && (
+                                    <span className="flex flex-wrap items-center gap-x-[var(--space-compact)]">
+                                      {item.activity && <ActivityIcon type={item.activity} size="compact" />}
+                                      {!item.allDay && item.startMinute !== undefined && (
+                                        <Typography variant="caption" tone="inherit" className="min-w-0 truncate">
+                                          {item.timeLabel.split("–")[0]}
+                                        </Typography>
+                                      )}
+                                    </span>
+                                  )}
+                                  <Typography variant="caption" weight="medium" tone="inherit" className="line-clamp-2">
+                                    {item.title}
+                                  </Typography>
+                                </span>
+                              </CalendarEventPreview>
+                            ))}
+                            {onDayOverflow && items.length > limit && (
+                              <Button size="sm" variant="ghost" onClick={() => onDayOverflow(day.date)}>
+                                +{items.length - limit} more
+                              </Button>
+                            )}
+                            {onSlotSelect && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="min-h-8 w-full flex-1 justify-start opacity-0 hover:opacity-100 focus-visible:opacity-100"
+                                aria-label={"Create event on " + day.label}
+                                onClick={() => onSlotSelect(day.date, 9 * 60)}
+                              >
+                                + Create event
+                              </Button>
+                            )}
+                          </Stack>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -374,6 +427,10 @@ function CalendarTimeGrid({
   const { strings } = useBrentwood();
   const dayEntries = days.map((day) => entries.filter((entry) => onDay(entry, day.date)));
   const timed = dayEntries.flat().filter(isTimed);
+  const allDay = weekSegments(
+    entries.filter((entry) => !isTimed(entry)),
+    days.map((day) => day.date),
+  );
   const start = Math.min(7 * 60, ...timed.map((entry) => Math.floor(entry.startMinute / 60) * 60));
   const end = Math.max(20 * 60, ...timed.map((entry) => Math.ceil(entry.endMinute / 60) * 60));
   const hours = Array.from({ length: (end - start) / 60 }, (_, index) => start + index * 60);
@@ -418,28 +475,49 @@ function CalendarTimeGrid({
           >
             All day / deadlines
           </Typography>
-          {days.map((day, index) => (
-            <div key={day.date} className="min-w-0 space-y-1 border-b border-e border-border p-1">
-              {dayEntries[index]!.filter((entry) => !isTimed(entry)).map((entry) => (
+          <div
+            className="grid border-b border-border"
+            style={{
+              gridColumn: "2 / span " + days.length,
+              gridTemplateColumns: "repeat(" + days.length + ", minmax(8rem, 1fr))",
+            }}
+          >
+            {days.map((day, index) => (
+              <div
+                key={day.date}
+                aria-hidden="true"
+                className="border-e border-border"
+                style={{ gridColumn: index + 1, gridRow: "1 / span " + Math.max(1, allDay.lanes) }}
+              />
+            ))}
+            {allDay.segments.map((bar) => (
+              <div
+                key={bar.entry.id + "@" + bar.start}
+                className="min-w-0"
+                style={{ gridColumn: bar.start + 1 + " / span " + bar.span, gridRow: bar.lane + 1 }}
+              >
                 <CalendarEventPreview
-                  key={entry.id}
                   size="sm"
                   variant="outline"
-                  className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(entry))}
-                  title={activityText(strings.activity, entry.activity, entry.timeLabel + " · " + entry.title)}
-                  entry={entry}
+                  className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(bar.entry))}
+                  title={activityText(
+                    strings.activity,
+                    bar.entry.activity,
+                    bar.entry.timeLabel + " · " + bar.entry.title,
+                  )}
+                  entry={bar.entry}
                   preview={preview}
                   onOpen={onEntryOpen}
                 >
-                  {entry.activity && <ActivityIcon type={entry.activity} size="compact" />}
+                  {bar.entry.activity && <ActivityIcon type={bar.entry.activity} size="compact" />}
                   <span className="min-w-0">
-                    {entry.timeLabel !== "All day" ? entry.timeLabel + " · " : ""}
-                    {entry.title}
+                    {bar.entry.timeLabel !== "All day" ? bar.entry.timeLabel + " · " : ""}
+                    {bar.entry.title}
                   </span>
                 </CalendarEventPreview>
-              ))}
-            </div>
-          ))}
+              </div>
+            ))}
+          </div>
           <div className="border-e border-border">
             {hours.map((hour) => (
               <Typography

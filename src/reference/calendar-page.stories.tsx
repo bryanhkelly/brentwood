@@ -125,9 +125,9 @@ const allEntries: Entry[] = [
     activity: "community-event",
     color: "community",
     title: "Staff retreat",
-    date: "2026-12-16",
-    endDate: "2026-12-18",
-    timeLabel: "Dec 16, 4:00 PM – Dec 18, 12:00 PM",
+    date: "2026-12-26",
+    endDate: "2026-12-29",
+    timeLabel: "Dec 26, 4:00 PM – Dec 29, 12:00 PM",
     description: "Lakeside center",
   },
   {
@@ -669,16 +669,21 @@ export const CreateFromDay: Story = {
   },
 };
 
-/** An event that spans several days shows on each of them, in the month and in the week. */
+/** An event that spans several days is one bar across them, continued on the next week's row. */
 export const MultiDayEvent: Story = {
   render: () => <CalendarExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("button", { name: /Staff retreat/ })).toHaveLength(3);
-    await userEvent.click(canvas.getByRole("button", { name: /^17 — / }));
+    const month = canvas.getByRole("table", { name: /calendar/i });
+    const bars = within(month).getAllByRole("button", { name: /Staff retreat/ });
+    await expect(bars).toHaveLength(2);
+    await expect(bars[0]!.getBoundingClientRect().width).toBeGreaterThan(
+      1.5 * bars[0]!.closest("td")!.getBoundingClientRect().width,
+    );
+    await userEvent.click(canvas.getByRole("button", { name: /^28 — / }));
     await userEvent.click(canvas.getByRole("tab", { name: "Week" }));
     await expect(
       within(canvas.getByRole("region", { name: "Week calendar" })).getAllByText(/Staff retreat/),
-    ).toHaveLength(3);
+    ).toHaveLength(1);
   },
 };
