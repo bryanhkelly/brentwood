@@ -178,7 +178,7 @@ export type CalendarPageProps = PageFrameOptions & {
   query: string;
   onQueryChange: (query: string) => void;
   filters?: readonly CalendarFilter[];
-  /** The kinds of event the person may create. "Create event" is a menu when there is more than one. */
+  /** The kinds of event the person may create. "Create event" opens the first; the create panel switches between them. */
   createOptions?: readonly CalendarCreateOption[];
   onCreate?: (id: string) => void;
   /** The open create form; the drawer closes when it is undefined. */
@@ -426,6 +426,10 @@ export function CalendarSubscriptionPanel({ subscription }: { subscription: Cale
   );
 }
 
+/**
+ * "Create event" opens the create panel with the first kind; the panel's Type field switches between the
+ * others, as other calendars do. An option with `href` opens its own creation page instead.
+ */
 function CreateAction({
   options,
   onCreate,
@@ -433,37 +437,51 @@ function CreateAction({
   options: readonly CalendarCreateOption[];
   onCreate?: (id: string) => void;
 }) {
-  const [only] = options;
-  if (!only) return null;
-  if (options.length > 1)
-    return (
-      <DropdownMenu
-        label="Create event"
-        appearance="outline"
-        items={options.map((option) => ({ id: option.id, label: option.label }))}
-        onSelect={(id) => {
-          const option = options.find((item) => item.id === id);
-          if (option?.href) window.location.assign(option.href);
-          else if (option) onCreate?.(option.id);
-        }}
-      />
-    );
+  const [first] = options;
+  if (!first) return null;
   const content = (
     <>
       <ProductIcon name="add" />
       Create event
     </>
   );
-  return only.href ? (
+  return first.href ? (
     <Button asChild>
-      <Link variant="standalone" href={only.href}>
+      <Link variant="standalone" href={first.href}>
         {content}
       </Link>
     </Button>
   ) : (
-    <Button type="button" onClick={() => onCreate?.(only.id)}>
+    <Button type="button" onClick={() => onCreate?.(first.id)}>
       {content}
     </Button>
+  );
+}
+
+/** The kind of event being created, when the person may create more than one in the panel. */
+function CreateKind({
+  options,
+  value,
+  disabled,
+  onCreate,
+}: {
+  options: readonly CalendarCreateOption[];
+  value: string;
+  disabled: boolean;
+  onCreate?: (id: string) => void;
+}) {
+  const choices = options.filter((option) => !option.href);
+  if (choices.length < 2 || !choices.some((option) => option.id === value)) return null;
+  return (
+    <Field label="Type">
+      <Select value={value} disabled={disabled} onChange={(event) => onCreate?.(event.target.value)}>
+        {choices.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
+          </option>
+        ))}
+      </Select>
+    </Field>
   );
 }
 
@@ -789,7 +807,15 @@ export function CalendarPage(props: CalendarPageProps) {
           onClose={() => props.onCreateClose?.()}
           pending={props.createForm.form.command.kind === "pending"}
         >
-          <CalendarCreateFields create={props.createForm} />
+          <Stack gap="standard">
+            <CreateKind
+              options={props.createOptions ?? []}
+              value={props.createForm.kind}
+              disabled={props.createForm.form.command.kind === "pending"}
+              onCreate={props.onCreate}
+            />
+            <CalendarCreateFields create={props.createForm} />
+          </Stack>
         </Drawer>
       )}
       {props.subscription && (

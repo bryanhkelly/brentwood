@@ -504,7 +504,9 @@ export const ManagerCreatesAndWithdraws: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Create event" }));
-    await userEvent.click(within(document.body).getByRole("menuitem", { name: "Organization event" }));
+    // "Create event" opens a new appointment; the panel's Type field switches to the other kinds.
+    const panel = within(await within(document.body).findByRole("dialog", { name: "New appointment" }));
+    await userEvent.selectOptions(panel.getByRole("combobox", { name: "Type" }), "organization-event");
     const form = within(within(document.body).getByRole("dialog", { name: "Plan an event" }));
     await userEvent.type(form.getByRole("textbox", { name: /Title/ }), "Family math night");
     await userEvent.click(form.getByRole("button", { name: "Create draft" }));
