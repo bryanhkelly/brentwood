@@ -163,7 +163,8 @@ function outcomesErrors(draft: ProgramOutcomesDraft) {
     const type = programCredentialTypes.find((option) => option.key === item.type);
     if (!type) continue;
     const missing: Record<string, string> = {};
-    if (type.requiresIssuer && !item.issuerName.trim()) missing.issuerName = "Say who awards it.";
+    if (type.requiresIssuer && !item.issuerOrganizationId && !item.issuerName.trim())
+      missing.issuerName = "Say who awards it.";
     if (type.requiresUnits && !item.unitType) missing.unitType = "Choose a unit.";
     if (type.requiresUnits && !/^\d+(\.\d+)?$/.test(item.unitAmount)) missing.unitAmount = "Enter a number of units.";
     if (type.requiresContactHours && !/^\d+(\.\d+)?$/.test(item.contactHours))
@@ -183,12 +184,19 @@ function outcomesErrors(draft: ProgramOutcomesDraft) {
  * Fictional Program Studio state: a new program is created at the first save of Who it's for, then each
  * step saves on its own. Saving is simulated locally.
  */
+/** The organization and the partners it has a relationship with. */
+export const programIssuers = [
+  { value: "org-riverbend", label: "Riverbend Learning Center" },
+  { value: "org-prairie-hs", label: "Prairie High School (partner)" },
+] as const;
+
 export function useProgramStudioProps({
   frameId,
   backHref = "#/programs",
   initialStep = "start",
   existing = false,
   answeredByBlueprint = false,
+  withIssuers = false,
 }: {
   frameId?: string;
   backHref?: string;
@@ -197,6 +205,8 @@ export function useProgramStudioProps({
   existing?: boolean;
   /** The blueprint answered Who it's for completely. */
   answeredByBlueprint?: boolean;
+  /** Issuers are chosen from the organization and its partners. */
+  withIssuers?: boolean;
 } = {}): ProgramStudioPageProps {
   const [current, setCurrent] = useState<string>(initialStep);
   const [complete, setComplete] = useState<string[]>(existing ? ["start"] : []);
@@ -295,6 +305,7 @@ export function useProgramStudioProps({
             kind: "outcomes",
             credentialTypes: programCredentialTypes,
             unitTypes: programUnitTypes,
+            ...(withIssuers ? { issuers: programIssuers } : {}),
             credentialErrors: outcomeCheck.credentialErrors,
             form: {
               draft: outcomes,

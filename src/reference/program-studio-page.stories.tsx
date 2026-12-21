@@ -52,6 +52,23 @@ export const Interactive: Story = {
 };
 
 /** Credit details: who awards it and how many units, with messages on the credential's own fields. */
+export const IssuersFromList: Story = {
+  render: () => <ProgramStudioExample existing initialStep="outcomes" withIssuers />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const credit = canvas.getByRole("group", { name: "Credit" });
+    await userEvent.click(within(credit).getByRole("radio", { name: "Yes" }));
+    await userEvent.click(within(credit).getByRole("checkbox", { name: "High school credit" }));
+    // Not listed yet: the issuer is named in words.
+    const issuer = within(credit).getByRole("combobox", { name: /Who awards it/ });
+    await expect(issuer).toHaveValue("");
+    await expect(within(credit).getByRole("textbox", { name: /Who awards it/ })).toBeVisible();
+    // A listed organization needs no name.
+    await userEvent.selectOptions(issuer, "org-prairie-hs");
+    await expect(within(credit).queryByRole("textbox", { name: /Who awards it/ })).toBeNull();
+  },
+};
+
 export const Outcomes: Story = {
   render: () => <ProgramStudioExample existing initialStep="outcomes" />,
   play: async ({ canvasElement }) => {

@@ -84,6 +84,8 @@ export type ProgramAudienceBand = {
 /** One credential the program awards. Every value is the typed text. */
 export type ProgramCredentialDraft = {
   type: string;
+  /** An issuing organization chosen from the step's `issuers`; empty or absent when the issuer is named in words. */
+  issuerOrganizationId?: string;
   issuerName: string;
   unitType: string;
   unitAmount: string;
@@ -146,6 +148,11 @@ export type ProgramStudioOutcomesStep = {
   credentialTypes: readonly ProgramCredentialTypeOption[];
   unitTypes: readonly { value: string; label: string }[];
   /**
+   * Organizations that may issue the program's credentials. When given, "Who awards it" is chosen from them,
+   * or named in words for an issuer outside the list.
+   */
+  issuers?: readonly { value: string; label: string }[];
+  /**
    * Messages for one credential's details, keyed by credential type then field. Shown with the form's
    * `credentials` message after a submission attempt, or with a failed command.
    */
@@ -195,6 +202,7 @@ const answerOptions = [
 ] as const;
 
 const credentialFieldLabels: Record<CredentialField, string> = {
+  issuerOrganizationId: "Who awards it",
   issuerName: "Who awards it",
   unitType: "Unit",
   unitAmount: "Units",
@@ -661,7 +669,7 @@ function AudienceStep({ step }: { step: ProgramStudioAudienceStep }) {
 
 function OutcomesStep({ step }: { step: ProgramStudioOutcomesStep }) {
   const id = useId();
-  const { form, credentialTypes, unitTypes, credentialErrors = {}, rules = {}, locked } = step;
+  const { form, credentialTypes, unitTypes, issuers, credentialErrors = {}, rules = {}, locked } = step;
   const section = (children: ReactNode) => (
     <PageSection
       title="What learners earn"
@@ -763,6 +771,7 @@ function OutcomesStep({ step }: { step: ProgramStudioOutcomesStep }) {
                               option={option}
                               credential={credential}
                               unitTypes={unitTypes}
+                              {...(issuers ? { issuers } : {})}
                               errors={
                                 error("credentials") || form.command.kind === "failed"
                                   ? (credentialErrors[option.key] ?? {})
@@ -802,6 +811,7 @@ function CredentialDetails({
   option,
   credential,
   unitTypes,
+  issuers,
   errors,
   disabled,
   onChange,
@@ -810,6 +820,7 @@ function CredentialDetails({
   option: ProgramCredentialTypeOption;
   credential: ProgramCredentialDraft;
   unitTypes: readonly { value: string; label: string }[];
+  issuers?: readonly { value: string; label: string }[];
   errors: Partial<Record<CredentialField, string>>;
   disabled: boolean;
   onChange: (field: CredentialField, value: string) => void;
@@ -820,7 +831,7 @@ function CredentialDetails({
         id={idPrefix + field}
         maxLength={200}
         disabled={disabled}
-        value={credential[field]}
+        value={credential[field] ?? ""}
         onChange={(event) => onChange(field, event.target.value)}
       />
     </Field>
@@ -835,7 +846,32 @@ function CredentialDetails({
   if (!needsDetails) return null;
   return (
     <div className="grid gap-[var(--space-standard)] border-l border-border pl-[var(--space-standard)] sm:grid-cols-2">
-      {option.requiresIssuer ? text("issuerName", true, "The school, college or body that grants it.") : null}
+      {option.requiresIssuer && issuers?.length ? (
+        <Field label={credentialFieldLabels.issuerOrganizationId} error={errors.issuerOrganizationId} required>
+          <Select
+            id={idPrefix + "issuerOrganizationId"}
+            disabled={disabled}
+            value={credential.issuerOrganizationId ?? ""}
+            onChange={(event) => onChange("issuerOrganizationId", event.target.value)}
+          >
+            {issuers.map((issuer) => (
+              <option key={issuer.value} value={issuer.value}>
+                {issuer.label}
+              </option>
+            ))}
+            <option value="">Someone else, named below</option>
+          </Select>
+        </Field>
+      ) : null}
+      {option.requiresIssuer && !credential.issuerOrganizationId
+        ? text(
+            "issuerName",
+            true,
+            issuers?.length
+              ? "The school, college or body that grants it, when it is not listed."
+              : "The school, college or body that grants it.",
+          )
+        : null}
       {option.requiresUnits ? (
         <>
           <Field label={credentialFieldLabels.unitType} error={errors.unitType} required>
