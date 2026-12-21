@@ -23,8 +23,11 @@ export type LearningCatalogCommands = {
 
 type LearningCatalogCardBase = LearningCatalogCommands & {
   title: string;
-  /** Record destination. The title and the primary action both open it. */
-  href: string;
+  /**
+   * Record destination. The title and the primary action both open it. Without one, as when the viewer
+   * has no page for the record, the title is plain text and there is no default action.
+   */
+  href?: string;
   provider?: LearningCatalogProvider;
   status?: LearningCatalogStatus;
   /** Two lines at most; longer text truncates so every card keeps one size. */
@@ -149,14 +152,16 @@ function learningCatalogCardProps({
         onShare={props.onShare}
       />
     ),
-    actions: props.actions ?? (
-      <Button variant="outline" asChild>
-        <Link href={props.href}>
-          {actionLabel}
-          <span className="sr-only"> {props.title}</span>
-        </Link>
-      </Button>
-    ),
+    actions:
+      props.actions ??
+      (props.href ? (
+        <Button variant="outline" asChild>
+          <Link href={props.href}>
+            {actionLabel}
+            <span className="sr-only"> {props.title}</span>
+          </Link>
+        </Button>
+      ) : undefined),
     children: (
       <Stack gap="compact">
         <Typography as="p" variant="caption" data-card-clamp="2">

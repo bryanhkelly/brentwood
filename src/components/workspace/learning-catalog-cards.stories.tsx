@@ -579,6 +579,37 @@ export const Curriculum: Story = {
   },
 };
 
+/** A viewer with no page for a record still gets the same card, unlinked and without a primary action. */
+export const WithoutDestination: Story = {
+  render: () => (
+    <DiscoveryPage title="Discover" subtitle="Published programs.">
+      <DiscoveryCollection title="Published programs">
+        <ProgramCard
+          title="Technology for Older Adults"
+          provider={network}
+          status={{ label: "Published", tone: "success" }}
+          kind="Community series"
+          offeringCount={2}
+          description="Six sessions for everyday digital confidence."
+        />
+        <ProgramCard
+          title="National Leadership Initiative"
+          provider={network}
+          status={{ label: "Published", tone: "success" }}
+          offeringCount={1}
+        />
+      </DiscoveryCollection>
+    </DiscoveryPage>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("article")).toHaveLength(2);
+    await expect(canvas.queryAllByRole("link")).toHaveLength(0);
+    await expect(canvas.getByRole("heading", { name: "Technology for Older Adults" })).toBeVisible();
+    await expectOneCardSize(canvasElement);
+  },
+};
+
 export const Programs: Story = {
   render: () => <ProgramsExample />,
   play: async ({ canvasElement }) => {
