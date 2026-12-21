@@ -24,6 +24,7 @@ import { recordTarget } from "./record-command";
 import type { AdministrationFormState } from "./administration-command-form";
 import { AdministrationFieldForm, type AdministrationFieldOption } from "./administration-field-form";
 import { Notice } from "./notice";
+import { ReadinessRequirements, type ReadinessRequirement } from "./operational-records";
 import { RelatedNavigation } from "./workspace-link-navigation";
 import { Link } from "../ui/link";
 
@@ -261,6 +262,70 @@ function RelatedPreview<T extends RelatedRow>({
 
 /** Shared record anatomy; the named product pages below own their domain sections.
  * Missing collections are not equivalent to authorized, empty collections. */
+/** Record conditions that need someone's action, shown first on the overview. The caller decides what qualifies. */
+type RecordAttentionItem = {
+  id: string;
+  title: string;
+  detail?: string;
+  /** Caller-authorized command that resolves the condition. */
+  action?: { label: string; onSelect: () => void };
+};
+
+/** Independently observed requirements for publishing a draft record. Publication itself stays a caller action. */
+type RecordReadiness = {
+  title?: string;
+  description?: string;
+  items: readonly ReadinessRequirement[];
+  onReview?: (id: string) => void;
+};
+
+function RecordOverviewLead({
+  attention,
+  readiness,
+  label,
+}: {
+  attention?: readonly RecordAttentionItem[];
+  readiness?: RecordReadiness;
+  label: string;
+}) {
+  if (!attention?.length && !readiness) return null;
+  return (
+    <Stack gap="standard">
+      {attention && attention.length > 0 && (
+        <section aria-label={label + " needs attention"}>
+          <Stack gap="compact">
+            {attention.map((item) => (
+              <Notice key={item.id} tone="attention" announcement="off">
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-[var(--space-standard)]">
+                  <div className="min-w-0">
+                    <Typography as="p" weight="strong">
+                      {item.title}
+                    </Typography>
+                    {item.detail && <Typography as="p">{item.detail}</Typography>}
+                  </div>
+                  {item.action && (
+                    <Button type="button" variant="outline" size="sm" onClick={item.action.onSelect}>
+                      {item.action.label}
+                    </Button>
+                  )}
+                </div>
+              </Notice>
+            ))}
+          </Stack>
+        </section>
+      )}
+      {readiness && (
+        <ReadinessRequirements
+          title={readiness.title}
+          description={readiness.description}
+          items={readiness.items}
+          onReview={readiness.onReview}
+        />
+      )}
+    </Stack>
+  );
+}
+
 function AdministrativeRecord<T extends RecordIdentity>({
   label,
   identityKind,
@@ -274,11 +339,14 @@ function AdministrativeRecord<T extends RecordIdentity>({
   additionalTabs = [],
   overviewContent,
   overviewPreview,
+  overviewLead,
   lead,
   onRetry,
   frameId = "main-content",
 }: RecordControls<T> & {
   overviewPreview?: ReactNode;
+  /** Record conditions shown at the top of the overview tab only. */
+  overviewLead?: ReactNode;
   /** Record-level context shown above the sections in every tab. */
   lead?: ReactNode;
   label: string;
@@ -299,6 +367,7 @@ function AdministrativeRecord<T extends RecordIdentity>({
             label: "Overview",
             content: (
               <Stack gap="relaxed">
+                {overviewLead}
                 {(record.description || record.facts.length > 0) && (
                   <Panel title={label + " details"}>
                     <Stack>
@@ -1123,7 +1192,17 @@ export function SiteProfilePage(props: SiteProfilePageProps) {
 
 export type ProgramProfilePageProps = RecordControls<
   RecordIdentity & {
+    /** Conditions that need action, first on the overview. */
+    attention?: readonly RecordAttentionItem[];
+    /** Publication requirements of a draft program, on the overview. */
+    readiness?: RecordReadiness;
     offerings?: RelatedCollection<RelatedRow & { version: string; participation: string }>;
+    /** The program's Classes: when, where, and how full each one is. */
+    classes?: RelatedCollection<RelatedRow & { schedule: string; location: string; enrollment: string }>;
+    /** Authorized learners enrolled in the program's Classes. Omit when the roster is not permitted. */
+    learners?: RelatedCollection<RelatedRow & { className: string; enrollment: string }>;
+    /** Caller-composed performance analysis (for example StatCard and ReportChart), in its own tab. */
+    intelligence?: ReactNode;
     deployments?: RelatedCollection<RelatedRow & { operation: string; version: string }>;
     faculty?: RelatedCollection<RelatedRow & { role: string }>;
     outcomes?: ReactNode;
@@ -1146,6 +1225,42 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
           columns={[
             { id: "version", title: "Published version", render: (row) => row.version },
             { id: "participation", title: "Participation", render: (row) => row.participation },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.classes) {
+    sections.push({
+      id: "classes",
+      label: "Classes",
+      content: (
+        <RelatedRecords
+          title="Classes"
+          identity="Class"
+          collection={record.classes}
+          columns={[
+            { id: "schedule", title: "Schedule", render: (row) => row.schedule },
+            { id: "location", title: "Location", render: (row) => row.location },
+            { id: "enrollment", title: "Enrollment", render: (row) => row.enrollment },
+          ]}
+        />
+      ),
+    });
+  }
+  if (record?.learners) {
+    sections.push({
+      id: "learners",
+      label: "Learners",
+      content: (
+        <RelatedRecords
+          title="Learners"
+          identity="Person"
+          collection={record.learners}
+          people
+          columns={[
+            { id: "className", title: "Class", render: (row) => row.className },
+            { id: "enrollment", title: "Enrollment", render: (row) => row.enrollment },
           ]}
         />
       ),
@@ -1186,12 +1301,14 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
   if (record?.outcomes) sections.push({ id: "outcomes", label: "Outcomes", content: record.outcomes });
   if (record?.versionImpact)
     sections.push({ id: "versionImpact", label: "Version impact", content: record.versionImpact });
+  if (record?.intelligence) sections.push({ id: "intelligence", label: "Intelligence", content: record.intelligence });
   return (
     <AdministrativeRecord
       {...props}
       label="Program"
       identityKind="program"
       sections={sections}
+      overviewLead={<RecordOverviewLead label="Program" attention={record?.attention} readiness={record?.readiness} />}
       overviewPreview={
         <>
           <RelatedPreview
@@ -1227,6 +1344,14 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
 
 export type CourseProfilePageProps = RecordControls<
   RecordIdentity & {
+    /** Conditions that need action, first on the overview. */
+    attention?: readonly RecordAttentionItem[];
+    /** Publication requirements of a draft version, on the overview. */
+    readiness?: RecordReadiness;
+    /** Shown above every tab while the viewer reads a version other than the current one. */
+    versionNotice?: { message: string; action?: { label: string; onSelect: () => void } };
+    /** Caller-composed performance analysis (for example StatCard and ReportChart), in its own tab. */
+    intelligence?: ReactNode;
     units?: RelatedCollection<RelatedRow & { lessons: string; activities: string }>;
     versions?: RelatedCollection<RelatedRow & { revision: string; review: string }>;
     adoptions?: RelatedCollection<RelatedRow & { pinned: string; adoption: string }>;
@@ -1293,12 +1418,29 @@ export function CourseProfilePage(props: CourseProfilePageProps) {
   if (record?.objectives) sections.push({ id: "objectives", label: "Objectives", content: record.objectives });
   if (record?.assets) sections.push({ id: "assets", label: "Resources and rights", content: record.assets });
   if (record?.reviews) sections.push({ id: "reviews", label: "Reviews and publication", content: record.reviews });
+  if (record?.intelligence) sections.push({ id: "intelligence", label: "Intelligence", content: record.intelligence });
+  const versionNotice = record?.versionNotice;
   return (
     <AdministrativeRecord
       {...props}
       label="Course"
       identityKind="course"
       sections={sections}
+      overviewLead={<RecordOverviewLead label="Course" attention={record?.attention} readiness={record?.readiness} />}
+      lead={
+        versionNotice && (
+          <Notice tone="info" announcement="off">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-[var(--space-standard)]">
+              <Typography as="p">{versionNotice.message}</Typography>
+              {versionNotice.action && (
+                <Button type="button" variant="outline" size="sm" onClick={versionNotice.action.onSelect}>
+                  {versionNotice.action.label}
+                </Button>
+              )}
+            </div>
+          </Notice>
+        )
+      }
       overviewPreview={
         <RelatedPreview
           title="Curriculum at a glance"

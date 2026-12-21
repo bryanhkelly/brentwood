@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { CourseProfilePage } from "../index";
-import { CourseExample } from "./fixtures/course-profile-page-example";
+import { CourseDraftExample, CourseExample } from "./fixtures/course-profile-page-example";
 
 const meta = {
   title: "07 Product pages/Administration/Course profile",
@@ -53,4 +53,33 @@ export const Error: Story = {
       onTabChange={() => undefined}
     />
   ),
+};
+export const ArchivedVersion: Story = {
+  render: () => <CourseExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "Versions" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Digital skills v1" }));
+    await expect(canvas.getByText("You're viewing Version 1, which is archived. Classes use Version 2.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "View current version" }));
+    await expect(canvas.queryByText(/You're viewing Version 1/)).not.toBeInTheDocument();
+  },
+};
+export const Intelligence: Story = {
+  render: () => <CourseExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "Intelligence" }));
+    await expect(canvas.getByText("Learners reached")).toBeVisible();
+  },
+};
+export const Draft: Story = {
+  render: () => <CourseDraftExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Before you publish" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /Reading your credit report/ }));
+    await expect(canvas.getByRole("dialog", { name: "Reading your credit report" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+  },
 };
