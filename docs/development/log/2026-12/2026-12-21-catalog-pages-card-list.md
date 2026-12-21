@@ -13,6 +13,7 @@ Date: 2026-12-21. Product owner directed the remaining catalog work: the referen
 ## Reference app
 
 - `/curriculum` and `/organizations/:organizationId/curriculum` show course cards; `/programs/overview` shows the pilot program and the programs planned in the browser; Discover, Curriculum and Programs remember the view in browser storage (`collection-view.ts`).
+- The site leader's primary Programs item opens `/programs/overview` (the cards), as Becomuna's Programs does; Program administration stays reachable from each program card.
 - Journeys look for course cards, and the cross-workspace journey checks that the library reopens in the list view after a reload.
 
 ## Verification

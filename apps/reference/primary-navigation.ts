@@ -28,7 +28,7 @@ export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
       return [
         home,
         routes.people,
-        routes.programs,
+        named(routes.programsOverview, "Programs"),
         { ...named(routes.site, "Operations"), path: siteTabPath() },
         routes.calendar,
         named(routes.campaigns, "Communications"),
@@ -183,7 +183,7 @@ export function currentPrimaryPath(role: Persona, path: string): string | undefi
         "curriculumPurchase",
       )
     )
-      target = routes.programs.path;
+      target = routes.programsOverview.path;
     else if (owns("campaignDetail", "campaigns", "surveys", "urgentAlerts")) target = routes.campaigns.path;
     else if (
       owns(

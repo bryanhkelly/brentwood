@@ -177,7 +177,7 @@ test("primary navigation resolves to one owning destination for contextual route
   assert.equal(currentPrimaryPath("family", routes.conferences.path), routes.calendar.path);
   assert.equal(currentPrimaryPath("siteHome", routes.site.path), siteTabPath());
   assert.equal(currentPrimaryPath("siteHome", routes.faculty.path), routes.people.path);
-  assert.equal(currentPrimaryPath("siteHome", routes.program.path), routes.programs.path);
+  assert.equal(currentPrimaryPath("siteHome", routes.program.path), routes.programsOverview.path);
   assert.equal(currentPrimaryPath("registrar", "/enrollments/settings"), routes.enrollment.path);
   assert.equal(currentPrimaryPath("siteHome", "/enrollments/settings"), siteTabPath());
   assert.equal(currentPrimaryPath("facilitation", "/facilitation/room?assignment=morning-lab"), routes.liveRoom.path);
@@ -234,7 +234,7 @@ test("SHCU executive has distinct institutional navigation", () => {
 test("guided program setup retains the Programs workspace", () => {
   assert.equal(resolveRoute("/catalog/setup").kind, "catalog");
   assert.equal(routePersona(resolveRoute("/catalog/setup")), "siteHome");
-  assert.equal(currentPrimaryPath("siteHome", "/catalog/setup"), routes.programs.path);
+  assert.equal(currentPrimaryPath("siteHome", "/catalog/setup"), routes.programsOverview.path);
 });
 
 test("campaign and academic year setup retain their owning workspaces", () => {
@@ -258,7 +258,7 @@ test("virtual meeting preserves persona and class navigation context", () => {
 test("program creation and planned record selection belong to Programs", () => {
   assert.equal(resolveRoute("/programs/create").kind, "programs");
   assert.equal(routePersona(resolveRoute("/programs/create")), "siteHome");
-  assert.equal(currentPrimaryPath("siteHome", "/programs/create"), routes.programs.path);
+  assert.equal(currentPrimaryPath("siteHome", "/programs/create"), routes.programsOverview.path);
   assert.deepEqual(resolveRoute("/programs?program=program-1"), {
     kind: "programs",
     create: false,
