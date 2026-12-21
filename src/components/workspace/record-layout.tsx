@@ -407,6 +407,11 @@ type EntityCardBaseProps = {
   /** Entity-specific visual artwork, independent of the surrounding card chrome. */
   visual?: React.ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
+  /**
+   * Fixed anatomy for collections that must share one card size: the title keeps two lines and the
+   * subtitle one, each truncating beyond that, and the collection gives every row the same height.
+   */
+  uniform?: boolean;
 };
 
 type EntityCardProps = EntityCardBaseProps & { href?: string };
@@ -484,7 +489,7 @@ export function EntityCard(props: EntityCardProps) {
               )}
             </Typography>
             {subtitle && (
-              <Typography as="div" tone="muted" className="mt-1">
+              <Typography as="div" tone="muted" className="mt-1" data-card-subtitle="">
                 {subtitle}
               </Typography>
             )}
@@ -544,6 +549,7 @@ export function EntityCard(props: EntityCardProps) {
         data-card-orientation={orientation}
         data-card-size={size}
         data-card-shape={shape}
+        data-card-uniform={props.uniform ? "" : undefined}
       >
         <span className="sr-only">{openLabel} </span>
         {body}
@@ -557,6 +563,7 @@ export function EntityCard(props: EntityCardProps) {
       data-card-orientation={orientation}
       data-card-size={size}
       data-card-shape={shape}
+      data-card-uniform={props.uniform ? "" : undefined}
     >
       {body}
     </article>

@@ -25,7 +25,6 @@ import {
   EmptyState,
   EntityCard,
   CardCollection,
-  StatusBadge,
   RecordAttribution,
   DiscoveryCollection,
   EditorialFeature,
@@ -536,17 +535,11 @@ export function LearningDiscovery({
             key={offering.id}
             offering={offering}
             status={
-              registered ? (
-                <StatusBadge
-                  tone={
-                    offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson)) ? "success" : "info"
-                  }
-                >
-                  {offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
-                    ? "Completed"
-                    : "Registered"}
-                </StatusBadge>
-              ) : undefined
+              registered
+                ? offering.lessons.every((lesson) => placements[offering.id]?.includes(lesson))
+                  ? { label: "Completed", tone: "success" }
+                  : { label: "Registered", tone: "info" }
+                : undefined
             }
             reason={registered ? undefined : reason}
             headerActions={

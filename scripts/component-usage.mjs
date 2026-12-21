@@ -226,6 +226,30 @@ export const COMPONENT_USAGE = {
       ["DirectoryTable", "A plain list of calendar entries"],
     ],
   },
+  CurriculumCard: {
+    use: "One curriculum in a Discover-style collection: an organization's own curriculum or a marketplace listing, with caller-resolved state, version, units, price and destination.",
+    avoid: "Editing curriculum content or deciding licensing, publication or adoption.",
+    instead: [
+      ["CurriculumLibraryPage", "a sortable table of the curriculum library and its governed workflow"],
+      ["ProgramCard", "a program rather than its curriculum"],
+    ],
+  },
+  OpportunityCard: {
+    use: "One class or learning opportunity in Discover and other learner-facing collections, with caller-resolved admission state, schedule, delivery, price, location and people.",
+    avoid: "Deciding eligibility, enrollment or price; showing a card never implies enrollment.",
+    instead: [
+      ["ProgramCard", "a program rather than one of its opportunities"],
+      ["MyLearningPage", "classes the person is already enrolled in"],
+    ],
+  },
+  ProgramCard: {
+    use: "One program in a Discover-style collection, with caller-resolved publication state, offering and class counts, delivery, price and destination.",
+    avoid: "Program administration, or a single schedulable class opportunity.",
+    instead: [
+      ["ProgramAdministrationPage", "the organization's programs and offering versions"],
+      ["EntityCard", "a class opportunity or other record with no program anatomy"],
+    ],
+  },
   ProgramsOverviewPage: {
     use: "The /programs hub: caller-supplied program administration destinations as linked shortcuts.",
     avoid: "Managing programs or offerings directly.",

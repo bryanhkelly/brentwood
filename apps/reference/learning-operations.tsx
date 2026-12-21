@@ -10,7 +10,6 @@ import {
   PageFrame,
   PageHeader,
   Stack,
-  StatusBadge,
   Typography,
 } from "@becomuna/brentwood";
 import { LearningOfferingCard } from "./community-cards";
@@ -204,7 +203,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
                 key={offering.id}
                 offering={offering}
                 href={"#" + destination}
-                status={<StatusBadge tone={registered ? "success" : "info"}>{label}</StatusBadge>}
+                status={{ label, tone: registered ? "success" : "info" }}
                 headerActions={
                   <LearningActions
                     id={offering.id}

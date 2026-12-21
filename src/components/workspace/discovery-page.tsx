@@ -1,5 +1,7 @@
 import { Children, useId, useState, type ReactNode } from "react";
+import { LayoutGrid, List } from "lucide-react";
 import { Button } from "../ui/button";
+import { SegmentedControl } from "../ui/segmented-control";
 import { Field } from "../ui/field";
 import { Inline, Stack } from "../ui/layout";
 import { Modal } from "../ui/modal";
@@ -62,6 +64,11 @@ export type DiscoveryCollectionProps = {
   error?: ReactNode;
   onRetry?: () => void;
   arrangement?: "bounded" | "fill" | "shelf" | "featured" | "list" | "ranked";
+  /**
+   * Card or list presentation of the same results. The caller owns the choice and supplies the list
+   * rendering (normally a DirectoryTable of the same records); the toggle ends the filter row.
+   */
+  view?: { value: "cards" | "list"; onValueChange: (value: "cards" | "list") => void; list: ReactNode };
 };
 
 function discoverySelect(
@@ -101,6 +108,7 @@ export function DiscoveryCollection({
   error,
   onRetry,
   arrangement,
+  view,
 }: DiscoveryCollectionProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtered = !!search && !!(search.query.trim() || search.filters?.some((filter) => filter.value));
@@ -122,10 +130,24 @@ export function DiscoveryCollection({
     const option = filter.options.find((item) => item.value === filter.value);
     return [`${filter.label}: ${option?.label ?? filter.value}`];
   });
+  const viewToggle = view && (
+    <SegmentedControl
+      label="View"
+      hideLabel
+      display="icon"
+      options={[
+        { value: "cards", label: "Card view", icon: <LayoutGrid className="size-5" aria-hidden="true" /> },
+        { value: "list", label: "List view", icon: <List className="size-5" aria-hidden="true" /> },
+      ]}
+      value={view.value}
+      onValueChange={(value) => view.onValueChange(value === "list" ? "list" : "cards")}
+    />
+  );
   const content = (
     <>
       {!filtered && !loading && !error && feature}
-      {itemCount > 0 && (
+      {itemCount > 0 && view?.value === "list" && view.list}
+      {itemCount > 0 && view?.value !== "list" && (
         <CardCollection arrangement={arrangement} label={arrangement === "shelf" ? `${title} (${itemCount})` : title}>
           {children}
         </CardCollection>
@@ -149,6 +171,7 @@ export function DiscoveryCollection({
                     {filterFields}
                     {sortField}
                   </div>
+                  {viewToggle && <div className="self-end">{viewToggle}</div>}
                   {(search.filters?.length || search.sort) && (
                     <Button className="sm:hidden" variant="outline" onClick={() => setFiltersOpen(true)}>
                       {search.filtersLabel}
@@ -197,6 +220,7 @@ export function DiscoveryCollection({
             </Inline>
           </>
         )}
+        {!search && viewToggle && <Inline justify="end">{viewToggle}</Inline>}
         <QueryState
           state={
             loading

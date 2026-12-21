@@ -12,13 +12,13 @@ import {
   InternalMessagesPage,
   LearnerReportCardsPage,
   Link,
+  DirectoryTable,
   Notice,
   NotFoundPage,
   Panel,
   ProfessionalProfilePage,
   Select,
   Stack,
-  StatusBadge,
   StudyGroupProfilePage,
   Typography,
   type ClassroomConnectionState,
@@ -493,6 +493,7 @@ function DiscoveryRoute({
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({ delivery: "", admission: "" });
   const [sort, setSort] = useState("relevance");
+  const [view, setView] = useState<"cards" | "list">("cards");
   const offerings = discoveryOfferings(state);
   const deliveries = Array.from(new Set(offerings.map((offering) => offering.delivery))).sort();
   const visible = offerings
@@ -525,7 +526,44 @@ function DiscoveryRoute({
     >
       <DiscoveryCollection
         title="Learning opportunities"
-        arrangement="fill"
+        view={{
+          value: view,
+          onValueChange: setView,
+          list: (
+            <DirectoryTable
+              label="Learning opportunities"
+              caption={visible.length + " learning " + (visible.length === 1 ? "opportunity" : "opportunities")}
+              rows={visible}
+              rowKey={(row) => row.id}
+              rowLabel={(row) => row.title}
+              columns={[
+                {
+                  id: "title",
+                  title: "Opportunity",
+                  render: (row) => (
+                    <Link variant="entity" href={"#" + discoveryDetailPath(row.id)}>
+                      {row.title}
+                    </Link>
+                  ),
+                },
+                { id: "provider", title: "Provider", render: (row) => row.organization },
+                { id: "admission", title: "Admission", render: (row) => admissionLabels[row.admission] },
+                { id: "delivery", title: "Delivery", render: (row) => row.delivery },
+                { id: "price", title: "Price", render: () => "Free" },
+                { id: "site", title: "Location", render: (row) => row.site },
+              ]}
+              rowActionsPresentation="menu"
+              rowActions={[
+                {
+                  id: "open",
+                  label: "View opportunity",
+                  allowed: () => true,
+                  onClick: (row) => navigate(discoveryDetailPath(row.id)),
+                },
+              ]}
+            />
+          ),
+        }}
         search={{
           query,
           onQueryChange: setQuery,
@@ -583,7 +621,7 @@ function DiscoveryRoute({
               key={offering.id}
               offering={offering}
               href={"#" + discoveryDetailPath(offering.id)}
-              status={<StatusBadge tone={registered ? "success" : "info"}>{label}</StatusBadge>}
+              status={{ label, tone: registered ? "success" : "info" }}
               headerActions={
                 activeRole === "dashboard" ? (
                   <LearningActions

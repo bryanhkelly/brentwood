@@ -2231,6 +2231,28 @@ dialog[data-v7-modal-active] {
   }
 }
 
+/* Uniform cards reserve their text lines so every card in a collection, on every page, has one size.
+   Space is measured in lines, so larger text preferences still grow the card rather than clip it. */
+.v7-grid[data-card-collection]:has(> [data-card-uniform]) {
+  grid-auto-rows: 1fr;
+}
+[data-card-uniform] :is(h2, h3, h4),
+[data-card-uniform] [data-card-clamp="2"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: 2lh;
+}
+[data-card-uniform] [data-card-subtitle],
+[data-card-uniform] [data-card-clamp="1"] {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-height: 1lh;
+}
+
 /* Collection arrangements use the same track scale and preserve source order. */
 .v7-grid[data-card-arrangement="fill"] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-track)), 1fr));

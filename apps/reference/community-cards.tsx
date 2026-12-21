@@ -1,6 +1,14 @@
 import { demoPortrait } from "../../src/reference/fixtures/example-record-images";
 import type { ReactNode } from "react";
-import { Avatar, EntityCard, PersonCard, RecordAttribution, Stack, Typography, StatusBadge } from "@becomuna/brentwood";
+import {
+  Avatar,
+  EntityCard,
+  OpportunityCard,
+  PersonCard,
+  RecordAttribution,
+  StatusBadge,
+  type LearningCatalogStatus,
+} from "@becomuna/brentwood";
 import {
   publicInstitution,
   publicInstitutionHref,
@@ -42,7 +50,7 @@ export function LearningOfferingCard({
 }: {
   offering: DemoOffering;
   href?: string;
-  status?: ReactNode;
+  status?: LearningCatalogStatus;
   actions?: ReactNode;
   headerActions?: ReactNode;
   reason?: string;
@@ -53,41 +61,22 @@ export function LearningOfferingCard({
   const schedule = offering.schedule;
   const date = schedule && communityDateLabel(schedule.date);
   return (
-    <EntityCard
-      orientation="vertical"
-      size="md"
+    <OpportunityCard
       title={offering.title}
       href={href ?? "#" + publicLearningPath(offering.id)}
-      subtitle={<RecordAttribution {...institutionAttribution(offering.organization)} />}
-      coverImageSrc={brand.imageSrc}
-      coverImageFit="contain"
-      leading={brand.imageSrc ? undefined : <Avatar name={offering.title} shape="square" fallbackIcon="class" />}
+      provider={institutionAttribution(offering.organization)}
+      imageSrc={brand.imageSrc}
       status={status}
-      headerActions={headerActions}
-      meta={reason}
+      description={offering.description}
+      schedule={date ? date + (schedule ? " · " + communityTimeRange(schedule.start, schedule.end) : "") : undefined}
+      delivery={offering.delivery}
+      price="Free"
+      location={<RecordAttribution {...attribution.site} />}
+      people={faculty.map((person) => ({ name: person.name, href: publicFacultyHref(person.id) }))}
+      commands={headerActions}
+      note={reason}
       actions={actions}
-    >
-      <Stack gap="compact">
-        <Typography as="p" variant="caption">
-          {offering.description}
-        </Typography>
-        <Typography as="p" variant="caption" tone="muted">
-          {date ?? "Schedule not published"}
-          {schedule && " · " + communityTimeRange(schedule.start, schedule.end)}
-        </Typography>
-        <Typography as="p" variant="caption">
-          {offering.delivery} · <strong>Free</strong>
-        </Typography>
-        <Typography as="p" variant="caption">
-          <RecordAttribution {...attribution.site} />
-        </Typography>
-        {faculty.map((person) => (
-          <Typography as="p" variant="caption" key={person.id}>
-            <RecordAttribution name={person.name} href={publicFacultyHref(person.id)} />
-          </Typography>
-        ))}
-      </Stack>
-    </EntityCard>
+    />
   );
 }
 
