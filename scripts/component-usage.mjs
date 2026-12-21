@@ -16,6 +16,14 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  ClassInspector: {
+    use: "One class at a glance in a drawer beside the class directory: identity, the commands the viewer may use, schedule facts, enrollment, a short roster preview, tags and lists.",
+    avoid: "A class's full record, the whole roster, curriculum, sessions or gradebook.",
+    instead: [
+      ["ClassAdministrationPage", "the full class record with curriculum, roster and sessions"],
+      ["PersonInspector", "one person at a glance beside a people directory"],
+    ],
+  },
   DocumentUploadField: {
     use: "Every document upload: the file, optional document details with issue and expiry dates and a reminder window, the stored copy, and where the upload and its malware check stand.",
     avoid: "Uploading, hashing or scanning the file itself, or images and media that need a preview.",

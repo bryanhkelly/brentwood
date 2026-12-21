@@ -17,6 +17,10 @@ import { EntityIdentity } from "./record-list";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { recordTarget } from "./record-command";
 import { WorkspaceShell } from "./workspace-shell";
+import { Drawer } from "./drawer";
+import { TagCollection, type TagOption } from "./entity-relationships";
+import type { ClassEnrollmentSummary } from "./class-inspector";
+import { ClassEnrollmentMeter } from "./class-enrollment-meter";
 
 type EntityRow = {
   id: string;
@@ -157,7 +161,34 @@ export type ClassDirectoryRow = EntityRow & {
   deploymentHref?: string;
   /** When present, a Messages link follows the class name. */
   messagesHref?: string;
+  /** When the class meets, already formatted, such as "Tue and Thu, 6–8 pm". For the "schedule" column. */
+  schedule?: string;
+  /** Where the class meets, such as "Room 104". Shown under the schedule. */
+  location?: string;
+  /** The lead instructor's display name, for the "instructor" column. */
+  instructor?: string;
+  instructorHref?: string;
+  /** Seats from the registration projection, for the "enrollment" column. */
+  enrollment?: ClassEnrollmentSummary;
+  /** Plain labels, for the "tags" column. */
+  tags?: readonly TagOption[];
 };
+
+/**
+ * Columns after the class name. Without `detailColumns` the directory shows delivery, sessions,
+ * capacity and deployment, plus messages and policy when rows supply them.
+ */
+export type ClassDirectoryColumn =
+  | "messages"
+  | "schedule"
+  | "instructor"
+  | "enrollment"
+  | "tags"
+  | "delivery"
+  | "sessions"
+  | "capacity"
+  | "policy"
+  | "deployment";
 
 type ClassDraft = {
   deploymentId: string;
@@ -180,55 +211,133 @@ type ClassCreation = AdministrationFormState<ClassDraft> & {
   deliveryOptions: readonly { value: string; label: string }[];
   /** Destinations offered once the class is created, such as the new class and enrollment. */
   nextActions?: readonly { label: string; href: string }[];
+  /**
+   * "panel" (default) places the form after the directory. "drawer" adds a primary "New class"
+   * command to the page header that opens the form in a drawer; the caller owns `open`.
+   */
+  presentation?: "panel" | "drawer";
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 type ClassDirectoryPageProps = ProductDirectoryProps<ClassDirectoryRow> & {
   /** Collection description, such as the number of authorized classes. */
   summary?: string;
-  /** Adds the class creation form after the directory. */
+  /** Adds the class creation form, after the directory or in a drawer. */
   create?: ClassCreation;
+  /** Columns after the class name, in order. See ClassDirectoryColumn for the default. */
+  detailColumns?: readonly ClassDirectoryColumn[];
+};
+
+const classColumns: Record<ClassDirectoryColumn, DirectoryColumn<ClassDirectoryRow>> = {
+  messages: {
+    id: "messages",
+    title: "Messages",
+    render: (row) =>
+      row.messagesHref && (
+        <Link href={row.messagesHref}>
+          Messages<span className="sr-only"> for {row.name}</span>
+        </Link>
+      ),
+  },
+  schedule: {
+    id: "schedule",
+    title: "Schedule",
+    render: (row) =>
+      (row.schedule || row.location) && (
+        <Stack gap="compact" className="max-w-44 min-w-0">
+          {row.schedule && <span>{row.schedule}</span>}
+          {row.location && (
+            <Typography variant="caption" tone="muted">
+              {row.location}
+            </Typography>
+          )}
+        </Stack>
+      ),
+  },
+  instructor: {
+    id: "instructor",
+    title: "Instructor",
+    sortable: true,
+    render: (row) =>
+      row.instructor && (row.instructorHref ? <Link href={row.instructorHref}>{row.instructor}</Link> : row.instructor),
+  },
+  enrollment: {
+    id: "enrollment",
+    title: "Enrollment",
+    sortable: true,
+    render: (row) => row.enrollment && <ClassEnrollmentMeter name={row.name} enrollment={row.enrollment} />,
+  },
+  tags: {
+    id: "tags",
+    title: "Tags",
+    render: (row) =>
+      row.tags?.length ? (
+        <div className="max-w-40">
+          <TagCollection tags={row.tags} label={"Tags for " + row.name} />
+        </div>
+      ) : null,
+  },
+  delivery: { id: "delivery", title: "Delivery", sortable: true, render: (row) => row.delivery },
+  sessions: { id: "sessions", title: "Sessions", sortable: true, render: (row) => row.sessions },
+  capacity: { id: "capacity", title: "Capacity", sortable: true, render: (row) => row.capacity },
+  policy: { id: "policy", title: "Policy", sortable: true, render: (row) => row.policy },
+  deployment: {
+    id: "deployment",
+    title: "Deployment",
+    sortable: true,
+    render: (row) => (row.deploymentHref ? <Link href={row.deploymentHref}>{row.deployment}</Link> : row.deployment),
+  },
 };
 
 /** Caller supplies authorized classes and their independently verified state. */
-export function ClassDirectoryPage({ summary, create, ...props }: ClassDirectoryPageProps) {
+export function ClassDirectoryPage({ summary, create, detailColumns, ...props }: ClassDirectoryPageProps) {
   const rows = props.table.rows;
+  const columns: readonly ClassDirectoryColumn[] = detailColumns ?? [
+    ...(rows.some((row) => row.messagesHref) ? (["messages"] as const) : []),
+    "delivery",
+    "sessions",
+    "capacity",
+    ...(rows.some((row) => row.policy !== undefined) ? (["policy"] as const) : []),
+    "deployment",
+  ];
+  const inDrawer = create?.presentation === "drawer";
   return (
     <EntityDirectory<ClassDirectoryRow>
       {...props}
       title={props.title ?? "Classes"}
       identity="Class"
       kind="class"
+      actions={
+        inDrawer || props.actions ? (
+          <>
+            {props.actions}
+            {inDrawer && (
+              <Button type="button" onClick={() => create.onOpenChange?.(true)}>
+                New class
+              </Button>
+            )}
+          </>
+        ) : undefined
+      }
       before={summary && <Typography as="p">{summary}</Typography>}
-      columns={[
-        ...(rows.some((row) => row.messagesHref)
-          ? [
-              {
-                id: "messages",
-                title: "Messages",
-                render: (row: ClassDirectoryRow) =>
-                  row.messagesHref && (
-                    <Link href={row.messagesHref}>
-                      Messages<span className="sr-only"> for {row.name}</span>
-                    </Link>
-                  ),
-              },
-            ]
-          : []),
-        { id: "delivery", title: "Delivery", sortable: true, render: (row) => row.delivery },
-        { id: "sessions", title: "Sessions", sortable: true, render: (row) => row.sessions },
-        { id: "capacity", title: "Capacity", sortable: true, render: (row) => row.capacity },
-        ...(rows.some((row) => row.policy !== undefined)
-          ? [{ id: "policy", title: "Policy", sortable: true, render: (row: ClassDirectoryRow) => row.policy }]
-          : []),
-        {
-          id: "deployment",
-          title: "Deployment",
-          sortable: true,
-          render: (row) =>
-            row.deploymentHref ? <Link href={row.deploymentHref}>{row.deployment}</Link> : row.deployment,
-        },
-      ]}
-      after={create && <ClassCreationPanel create={create} />}
+      columns={Array.from(new Set(columns)).map((column) => classColumns[column])}
+      after={
+        create &&
+        (inDrawer ? (
+          <Drawer
+            title="New class"
+            description="One class serves credit and noncredit learners."
+            open={!!create.open}
+            onClose={() => create.onOpenChange?.(false)}
+            pending={create.command.kind === "pending"}
+          >
+            <ClassCreationForm create={create} />
+          </Drawer>
+        ) : (
+          <ClassCreationPanel create={create} />
+        ))
+      }
     />
   );
 }
@@ -236,46 +345,52 @@ export function ClassDirectoryPage({ summary, create, ...props }: ClassDirectory
 function ClassCreationPanel({ create }: { create: ClassCreation }) {
   return (
     <Panel title="Create class" description="One class serves credit and noncredit learners.">
-      <AdministrationFieldForm
-        label="Create class"
-        state={create}
-        submitLabel="Create class"
-        result={
-          !!create.nextActions?.length && (
-            <Stack gap="compact">
-              {create.nextActions.map((action) => (
-                <Link key={action.href} href={action.href} variant="standalone">
-                  {action.label}
-                </Link>
-              ))}
-            </Stack>
-          )
-        }
-        fields={[
-          {
-            key: "deploymentId",
-            label: "Program offering",
-            required: true,
-            kind: "select",
-            options: create.deploymentOptions ?? [],
-            placeholder: "Choose a program offering",
-            control: create.deploymentControl,
-          },
-          { key: "title", label: "Class title", required: true },
-          {
-            key: "deliveryMode",
-            label: "Delivery mode",
-            required: true,
-            kind: "select",
-            options: create.deliveryOptions,
-          },
-          { key: "capacity", label: "Capacity", description: "Leave empty or zero for no capacity limit." },
-          { key: "sessionCount", label: "Session count", required: true },
-          { key: "startsAt", label: "Starts at", kind: "datetime-local" },
-          { key: "endsAt", label: "Ends at", kind: "datetime-local" },
-        ]}
-      />
+      <ClassCreationForm create={create} />
     </Panel>
+  );
+}
+
+function ClassCreationForm({ create }: { create: ClassCreation }) {
+  return (
+    <AdministrationFieldForm
+      label="Create class"
+      state={create}
+      submitLabel="Create class"
+      result={
+        !!create.nextActions?.length && (
+          <Stack gap="compact">
+            {create.nextActions.map((action) => (
+              <Link key={action.href} href={action.href} variant="standalone">
+                {action.label}
+              </Link>
+            ))}
+          </Stack>
+        )
+      }
+      fields={[
+        {
+          key: "deploymentId",
+          label: "Program offering",
+          required: true,
+          kind: "select",
+          options: create.deploymentOptions ?? [],
+          placeholder: "Choose a program offering",
+          control: create.deploymentControl,
+        },
+        { key: "title", label: "Class title", required: true },
+        {
+          key: "deliveryMode",
+          label: "Delivery mode",
+          required: true,
+          kind: "select",
+          options: create.deliveryOptions,
+        },
+        { key: "capacity", label: "Capacity", description: "Leave empty or zero for no capacity limit." },
+        { key: "sessionCount", label: "Session count", required: true },
+        { key: "startsAt", label: "Starts at", kind: "datetime-local" },
+        { key: "endsAt", label: "Ends at", kind: "datetime-local" },
+      ]}
+    />
   );
 }
 

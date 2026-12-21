@@ -774,7 +774,7 @@
       "template": "Administrative collection",
       "components": ["ClassesPage"],
       "legacySources": ["src/routes/class.tsx"],
-      "requirements": "Native Class directory.",
+      "requirements": "Native Class directory. As class administration for site leaders and registrars managing many classes: views, programs, tags and lists in a start rail; instructor, enrollment and tags columns; a ClassInspector summary in a drawer; New class in a drawer. Learners browse classes as cards, not this table.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",

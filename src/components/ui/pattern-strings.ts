@@ -39,6 +39,14 @@ export type PatternStrings = {
     protectedSections: (count: number) => string;
     openFullProfile: string;
     deactivate: string;
+    classActions: string;
+    enrollment: string;
+    /** "12 of 20 seats", or "12 enrolled" without a capacity limit. */
+    seatsOccupied: (occupied: number, capacity?: number | null) => string;
+    waitlisted: (count: number) => string;
+    roster: string;
+    viewFullRoster: (total?: number) => string;
+    openClass: string;
     noRecordsOnPage: string;
     actions: string;
     recordsSelected: (count: number) => string;
@@ -882,6 +890,14 @@ export const defaultPatternStrings: PatternStrings = {
       count === 1 ? "1 protected section on the full profile" : count + " protected sections on the full profile",
     openFullProfile: "Open full profile",
     deactivate: "Deactivate",
+    classActions: "Class actions",
+    enrollment: "Enrollment",
+    seatsOccupied: (occupied, capacity) =>
+      capacity == null ? occupied + " enrolled" : occupied + " of " + capacity + " seats",
+    waitlisted: (count) => count + " on the waitlist",
+    roster: "Roster",
+    viewFullRoster: (total) => (total === undefined ? "View full roster" : "View full roster (" + total + ")"),
+    openClass: "Open class",
     noRecordsOnPage: "No records on this page.",
     actions: "Actions",
     recordsSelected: (count) => (count === 1 ? "1 record selected" : count + " records selected"),
