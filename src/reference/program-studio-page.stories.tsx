@@ -8,6 +8,10 @@ import {
   filledProgramPricing,
   filledProgramRules,
   filledProgramWebsite,
+  programAcknowledgements,
+  programFamilyObligations,
+  programJurisdictions,
+  programOrganizationObligations,
   programAcademicYears,
   programAdmissions,
   programAdoptedDates,
@@ -872,7 +876,7 @@ export const Website: Story = {
     await userEvent.type(within(question).getByRole("textbox", { name: /Question/ }), "Who picks learners up?");
     await userEvent.type(within(question).getByRole("textbox", { name: /Answer/ }), "An authorized adult.");
     await userEvent.click(canvas.getByRole("button", { name: "Save page" }));
-    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Review" })).toBeVisible());
   },
 };
 
@@ -1020,6 +1024,222 @@ export const WebsitePublished: Story = {
     await expect(canvas.getByText(/Start a new version to change its page/)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Save page" })).toBeNull();
     await expect(canvas.getByText("Coaches are background checked")).toBeVisible();
+  },
+};
+
+const answeredSteps = ["audience", "outcomes", "rules", "calendar", "admission", "pricing", "website"] as const;
+
+const reviewSteps = [
+  ...websiteSteps.slice(0, 7),
+  { id: "website", title: "Website", status: "complete" },
+  { id: "review", title: "Review", status: "current" },
+] as const;
+
+/** Every step's answers, for the stories that render the page directly. */
+const reviewSections = [
+  { step: "start", title: "Start from", answers: [{ label: "Program name", value: "Riverbend Explorers" }] },
+  { step: "audience", title: "Who it's for", answers: [{ label: "Bands", value: "Ages 8–10" }] },
+  { step: "outcomes", title: "What learners earn", answers: [{ label: "Credit", value: "No" }] },
+  { step: "rules", title: "Rules", answers: [{ label: "Attendance", value: "Daily sign-in and sign-out" }] },
+  { step: "calendar", title: "Calendar", answers: [{ label: "Meets", value: "Weekly: Tuesday, Thursday" }] },
+  { step: "admission", title: "Admission", answers: [{ label: "Capacity", value: "24 learners" }] },
+  { step: "pricing", title: "Pricing", answers: [{ label: "Price", value: "Subscription" }] },
+  { step: "website", title: "Website", answers: [{ label: "Headline", value: filledProgramWebsite.headline }] },
+].map((section) => ({ ...section, complete: true }));
+
+const reviewObligations = {
+  organization: programOrganizationObligations,
+  families: programFamilyObligations,
+  acknowledgements: programAcknowledgements,
+  jurisdictions: programJurisdictions,
+} as const;
+
+/** Review: every answer with an Edit command, what follows from the answers with reasons, then confirmation. */
+export const Review: Story = {
+  render: () => (
+    <ProgramStudioExample
+      existing
+      initialStep="review"
+      completed={answeredSteps}
+      initialRules={filledProgramRules}
+      initialCalendar={filledProgramCalendar}
+      initialAdmission={filledProgramAdmission}
+      initialPricing={filledProgramPricing}
+      initialWebsite={filledProgramWebsite}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Review" })).toBeVisible();
+    const calendar = canvas.getByRole("region", { name: "Calendar" });
+    await expect(within(calendar).getByText("Weekly: Tuesday, Thursday")).toBeVisible();
+    await expect(canvas.queryByText(/before you confirm the review/)).toBeNull();
+
+    // Each obligation shows why it applies.
+    const organization = canvas.getByRole("region", { name: "You must do" });
+    await expect(
+      within(organization).getByText("Background checks for every adult who works with learners"),
+    ).toBeVisible();
+    await expect(within(organization).getByText("Because the program serves minors")).toBeVisible();
+    const families = canvas.getByRole("region", { name: "Families must provide" });
+    await expect(within(families).getByText("Because enrollment is limited to where learners live")).toBeVisible();
+    const acknowledgements = canvas.getByRole("region", { name: "Families will see and acknowledge" });
+    await expect(within(acknowledgements).getByText("Because learners are minors")).toBeVisible();
+
+    // A jurisdiction adds its published requirements.
+    const jurisdiction = canvas.getByRole("combobox", { name: "Jurisdiction" });
+    await expect(jurisdiction).toHaveValue("");
+    await userEvent.selectOptions(jurisdiction, "jur-riverbend-county");
+    await expect(within(organization).getByText("A child care exemption on file with the county")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm review" }));
+    await expect(canvas.getAllByText("Confirm that you have reviewed the answers.").length).toBeGreaterThan(0);
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "I have reviewed these answers and what follows from them" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm review" }));
+    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+
+    // An answer is changed in its own step.
+    await userEvent.click(canvas.getByRole("button", { name: "Edit Pricing" }));
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Pricing" })).toBeVisible());
+  },
+};
+
+/** Steps still to finish are named, flagged on their answers, and the review can't be confirmed. */
+export const ReviewIncomplete: Story = {
+  render: () => <ProgramStudioExample existing initialStep="review" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText(/Finish Who it's for, What learners earn, .* and Website before you confirm/),
+    ).toBeVisible();
+    const outcomes = canvas.getByRole("region", { name: "What learners earn" });
+    await expect(within(outcomes).getByText("Not finished")).toBeVisible();
+    await expect(within(canvas.getByRole("region", { name: "Start from" })).queryByText("Not finished")).toBeNull();
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "I have reviewed these answers and what follows from them" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm review" }));
+    await expect(canvas.getAllByText("Finish every step before you confirm the review.").length).toBeGreaterThan(0);
+  },
+};
+
+/** A confirmed review with a jurisdiction chosen. */
+export const ReviewFilled: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={reviewSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "review",
+        sections: reviewSections,
+        ...reviewObligations,
+        form: {
+          draft: { jurisdictionId: "jur-prairie-state", confirmed: true },
+          onDraftChange: () => undefined,
+          command: { kind: "accepted", detail: "Review confirmed." },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Review confirmed.")).toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: "Jurisdiction" })).toHaveValue("jur-prairie-state");
+    await expect(
+      canvas.getByRole("checkbox", { name: "I have reviewed these answers and what follows from them" }),
+    ).toBeChecked();
+    await expect(canvas.getByRole("button", { name: "Edit Website" })).toBeVisible();
+    await expect(canvas.queryByText("Not finished")).toBeNull();
+  },
+};
+
+/** A failed confirmation: the message shows on the confirmation. */
+export const ReviewErrors: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={reviewSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "review",
+        sections: reviewSections,
+        ...reviewObligations,
+        form: {
+          draft: { jurisdictionId: "", confirmed: true },
+          onDraftChange: () => undefined,
+          serverErrors: { confirmed: "Pricing changed after you reviewed it. Review the answers again." },
+          command: { kind: "failed", detail: "The review couldn't be confirmed." },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("The review couldn't be confirmed.")).toBeVisible();
+    await expect(canvas.getByText(/Pricing changed after you reviewed it/)).toBeVisible();
+    await expect(
+      canvas.getByRole("checkbox", { name: "I have reviewed these answers and what follows from them" }),
+    ).toHaveAttribute("aria-invalid", "true");
+  },
+};
+
+/** A jurisdiction an organization's blueprint fixed can't be changed, and the page says why. */
+export const ReviewLocked: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Workforce Ready"
+      steps={reviewSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "review",
+        sections: reviewSections,
+        ...reviewObligations,
+        rules: { jurisdictionId: { kind: "locked", source: "Adult workforce training" } },
+        form: {
+          draft: { jurisdictionId: "jur-prairie-state", confirmed: false },
+          onDraftChange: () => undefined,
+          command: { kind: "idle" },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Set by Adult workforce training; it can't be changed here.")).toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: /Jurisdiction/ })).toBeDisabled();
+    await expect(
+      canvas.getByRole("checkbox", { name: "I have reviewed these answers and what follows from them" }),
+    ).toBeEnabled();
+  },
+};
+
+/** A published version's review is read only: the answers and what follows show without Edit or confirmation. */
+export const ReviewPublished: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={reviewSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "review",
+        sections: reviewSections,
+        ...reviewObligations,
+        locked: "This version is published. Start a new version to review it again.",
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Start a new version to review it again/)).toBeVisible();
+    await expect(canvas.getByText("Because the program charges tuition")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Confirm review" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: "Edit Calendar" })).toBeNull();
   },
 };
 

@@ -18,6 +18,7 @@ import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { PageSection } from "./page-section";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RailLayout } from "./rail-layout";
+import { ReadinessRequirements, type ReadinessRequirement } from "./operational-records";
 import { RecordCommand } from "./record-command";
 import { RecordFacts } from "./record-layout";
 import { RecordList, RecordRow } from "./record-list";
@@ -416,6 +417,51 @@ export type ProgramStudioWebsiteStep = {
   locked?: string;
 };
 
+/** One step's answers at Review. Its Edit command opens the step through `onStepChange`. */
+export type ProgramStudioReviewSection = {
+  /** The step's id. */
+  step: string;
+  /** The step's title. */
+  title: string;
+  complete: boolean;
+  answers: readonly { label: string; value: string }[];
+};
+
+/** Something that must happen because of the answers, and why. */
+export type ProgramStudioObligation = {
+  id: string;
+  /** What must happen. */
+  label: string;
+  /** Why, such as "Because the program serves minors". Always shown. */
+  reason: string;
+  /** Where it comes from, such as a requirement's owner or a jurisdiction's name. */
+  source?: string;
+  state: "ready" | "pending" | "blocked";
+};
+
+export type ProgramReviewDraft = {
+  /** A jurisdiction whose published requirements apply; "" for none. */
+  jurisdictionId: string;
+  /** The person has reviewed the answers and what follows from them. */
+  confirmed: boolean;
+};
+
+/** Every answer, then what follows from them, then confirmation. */
+export type ProgramStudioReviewStep = {
+  kind: "review";
+  sections: readonly ProgramStudioReviewSection[];
+  /** What the organization must do. */
+  organization: readonly ProgramStudioObligation[];
+  /** What families must provide. */
+  families: readonly ProgramStudioObligation[];
+  /** What families will see and acknowledge. */
+  acknowledgements: readonly ProgramStudioObligation[];
+  jurisdictions: readonly ProgramStudioOption[];
+  rules?: Partial<Record<keyof ProgramReviewDraft, ProgramStudioFieldRule>>;
+  form?: AdministrationFormState<ProgramReviewDraft>;
+  locked?: string;
+};
+
 export type ProgramStudioCurrentStep =
   | ProgramStudioStartStep
   | ProgramStudioAudienceStep
@@ -424,7 +470,8 @@ export type ProgramStudioCurrentStep =
   | ProgramStudioCalendarStep
   | ProgramStudioAdmissionStep
   | ProgramStudioPricingStep
-  | ProgramStudioWebsiteStep;
+  | ProgramStudioWebsiteStep
+  | ProgramStudioReviewStep;
 
 export type ProgramStudioPageProps = PageFrameOptions & {
   title?: string;
@@ -556,11 +603,11 @@ function ChoiceGroup({
 }
 
 /**
- * Program Studio: a program's guided setup, one step at a time. The first steps choose a starting point,
- * say who the program is for, what learners earn, the program's rules, its calendar, admission and pricing, then
- * write its public page; later steps are listed as upcoming. A blueprint can
- * suggest answers, which the person may change, or fix them, which the page explains. The host owns the
- * program, its blueprints, validation, persistence and what counts as complete.
+ * Program Studio: a program's guided setup, one step at a time. The steps choose a starting point, say who
+ * the program is for, what learners earn, the program's rules, its calendar, admission and pricing, write its
+ * public page, then review every answer with what follows from it; later steps are listed as upcoming. A
+ * blueprint can suggest answers, which the person may change, or fix them, which the page explains. The host
+ * owns the program, its blueprints, validation, persistence and what counts as complete.
  */
 export function ProgramStudioPage({
   frameId,
@@ -605,8 +652,10 @@ export function ProgramStudioPage({
             <AdmissionStep step={step} />
           ) : step.kind === "pricing" ? (
             <PricingStep step={step} />
-          ) : (
+          ) : step.kind === "website" ? (
             <WebsiteStep step={step} onStepChange={onStepChange} />
+          ) : (
+            <ReviewStep step={step} onStepChange={onStepChange} />
           )}
         </QueryState>
       </Stack>
@@ -2681,6 +2730,134 @@ function WebsiteStep({ step, onStepChange }: { step: ProgramStudioWebsiteStep; o
         </AdministrationCommandForm>,
       )}
       <WebsitePreview draft={draft} facts={facts} />
+    </Stack>
+  );
+}
+
+const obligationRequirement = (obligation: ProgramStudioObligation): ReadinessRequirement => ({
+  id: obligation.id,
+  label: obligation.label,
+  state: obligation.state,
+  detail: obligation.reason,
+  ...(obligation.source ? { sourceLabel: obligation.source } : {}),
+});
+
+function ReviewStep({ step, onStepChange }: { step: ProgramStudioReviewStep; onStepChange: (id: string) => void }) {
+  const id = useId();
+  const { locale } = useBrentwood();
+  const { form, sections, organization, families, acknowledgements, jurisdictions, rules = {}, locked } = step;
+  const remaining = sections.filter((section) => !section.complete).map((section) => section.title);
+  let remainingText = remaining.join(", ");
+  try {
+    remainingText = new Intl.ListFormat(locale, { type: "conjunction" }).format(remaining);
+  } catch {
+    // The plain list stays.
+  }
+  return (
+    <Stack gap="relaxed">
+      <PageSection title="Review" description="Every answer, then what follows from them. Confirm when they are right.">
+        {remaining.length ? (
+          <Notice tone="info">{`Finish ${remainingText} before you confirm the review.`}</Notice>
+        ) : null}
+        <Stack gap="standard">
+          {sections.map((section) => (
+            <Panel
+              key={section.step}
+              title={section.title}
+              headingLevel="h3"
+              actions={
+                <Inline gap="compact">
+                  {section.complete ? null : <StatusBadge tone="attention">Not finished</StatusBadge>}
+                  {form ? (
+                    <RecordCommand
+                      label="Edit"
+                      name={`Edit ${section.title}`}
+                      onClick={() => onStepChange(section.step)}
+                    />
+                  ) : null}
+                </Inline>
+              }
+            >
+              {section.answers.length ? (
+                <RecordFacts columns={2} items={section.answers} />
+              ) : (
+                <Typography as="p" tone="muted">
+                  Not answered yet.
+                </Typography>
+              )}
+            </Panel>
+          ))}
+        </Stack>
+      </PageSection>
+      <ReadinessRequirements
+        title="You must do"
+        description="What your organization must do because of these answers."
+        items={organization.map(obligationRequirement)}
+      />
+      <ReadinessRequirements
+        title="Families must provide"
+        description="What families must give you before a learner can enroll."
+        items={families.map(obligationRequirement)}
+      />
+      <ReadinessRequirements
+        title="Families will see and acknowledge"
+        description="What families read and accept when they enroll."
+        items={acknowledgements.map(obligationRequirement)}
+      />
+      <PageSection title="Confirm" description="Confirming records that you reviewed the answers; it does not publish.">
+        {form ? (
+          <AdministrationCommandForm
+            label="Confirm review"
+            state={form}
+            submitLabel="Confirm review"
+            fields={[
+              { key: "jurisdictionId", label: "Jurisdiction", id: id + "jurisdiction" },
+              { key: "confirmed", label: "Confirmation", id: id + "confirmed" },
+            ]}
+          >
+            {(error) => {
+              const pending = form.command.kind === "pending";
+              const { draft, onDraftChange } = form;
+              return (
+                <>
+                  <Field
+                    label="Jurisdiction"
+                    description={described(
+                      "Optional. Adds that jurisdiction's published requirements.",
+                      rules.jurisdictionId,
+                    )}
+                    error={error("jurisdictionId")}
+                  >
+                    <Select
+                      id={id + "jurisdiction"}
+                      disabled={pending || rules.jurisdictionId?.kind === "locked"}
+                      value={draft.jurisdictionId}
+                      onChange={(event) => onDraftChange({ ...draft, jurisdictionId: event.target.value })}
+                    >
+                      {optionElements("No jurisdiction", jurisdictions)}
+                    </Select>
+                  </Field>
+                  <div className="sm:col-span-2">
+                    <Stack gap="compact">
+                      <CheckboxField
+                        id={id + "confirmed"}
+                        label="I have reviewed these answers and what follows from them"
+                        checked={draft.confirmed}
+                        error={error("confirmed")}
+                        disabled={pending || rules.confirmed?.kind === "locked"}
+                        onChange={(event) => onDraftChange({ ...draft, confirmed: event.target.checked })}
+                      />
+                      <RuleNote rule={rules.confirmed} />
+                    </Stack>
+                  </div>
+                </>
+              );
+            }}
+          </AdministrationCommandForm>
+        ) : (
+          <Notice tone="info">{locked ?? "This review can't be confirmed right now."}</Notice>
+        )}
+      </PageSection>
     </Stack>
   );
 }

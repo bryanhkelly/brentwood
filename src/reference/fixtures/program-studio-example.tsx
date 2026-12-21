@@ -9,10 +9,13 @@ import {
   type ProgramCredentialTypeOption,
   type ProgramOutcomesDraft,
   type ProgramPricingDraft,
+  type ProgramReviewDraft,
   type ProgramRulesDraft,
   type ProgramStartDraft,
   type ProgramStudioAudienceStep,
   type ProgramStudioBlueprint,
+  type ProgramStudioObligation,
+  type ProgramStudioReviewSection,
   type ProgramStudioPageProps,
   type ProgramStudioStep,
   type ProgramStudioWebsiteClaim,
@@ -550,8 +553,100 @@ export function programWebsiteErrors(draft: ProgramWebsiteDraft) {
   return { errors, sectionErrors, questionErrors };
 }
 
+/** Jurisdictions whose published requirements a program may add. */
+export const programJurisdictions = [
+  { value: "jur-riverbend-county", label: "Riverbend County" },
+  { value: "jur-prairie-state", label: "State of Prairie" },
+] as const;
+
+/** What the organization must do because the robotics club serves minors and signs learners in and out. */
+export const programOrganizationObligations: readonly ProgramStudioObligation[] = [
+  {
+    id: "background-checks",
+    label: "Background checks for every adult who works with learners",
+    reason: "Because the program serves minors",
+    source: "Riverbend Learning Center safeguarding policy",
+    state: "ready",
+  },
+  {
+    id: "sign-in-out",
+    label: "Daily sign-in and sign-out by an authorized adult",
+    reason: "Because attendance uses daily sign-in and sign-out",
+    state: "pending",
+  },
+];
+
+/** What families must provide. */
+export const programFamilyObligations: readonly ProgramStudioObligation[] = [
+  {
+    id: "birth-date",
+    label: "Each learner's birth date",
+    reason: "Because the program is for ages 8 to 10",
+    state: "ready",
+  },
+  {
+    id: "residency",
+    label: "Proof of residency",
+    reason: "Because enrollment is limited to where learners live",
+    source: "Riverbend school district",
+    state: "pending",
+  },
+];
+
+/** What families see and acknowledge when they enroll. */
+export const programAcknowledgements: readonly ProgramStudioObligation[] = [
+  { id: "refund-terms", label: "Refund terms", reason: "Because the program charges tuition", state: "ready" },
+  {
+    id: "guardian-consent",
+    label: "Guardian consent to participate",
+    reason: "Because learners are minors",
+    state: "blocked",
+  },
+];
+
+/** A requirement a jurisdiction adds when it is chosen at Review. */
+const jurisdictionObligations: Partial<Record<string, ProgramStudioObligation>> = {
+  "jur-riverbend-county": {
+    id: "county-exemption",
+    label: "A child care exemption on file with the county",
+    reason: "Because the county licenses programs for children under 13",
+    source: "Riverbend County",
+    state: "pending",
+  },
+  "jur-prairie-state": {
+    id: "state-registration",
+    label: "Registration as an out-of-school-time program",
+    reason: "Because the state registers programs that meet more than once a week",
+    source: "State of Prairie",
+    state: "pending",
+  },
+};
+
+export const emptyProgramReview: ProgramReviewDraft = { jurisdictionId: "", confirmed: false };
+
+export function programReviewErrors(draft: ProgramReviewDraft, remaining: readonly string[]) {
+  const errors: Partial<Record<keyof ProgramReviewDraft, string>> = {};
+  if (remaining.length) errors.confirmed = "Finish every step before you confirm the review.";
+  else if (!draft.confirmed) errors.confirmed = "Confirm that you have reviewed the answers.";
+  return { errors };
+}
+
+const answered = (value: string | null | undefined) => (value && value.trim() ? value : "Not answered");
+const optionLabel = (options: readonly { value: string; label: string }[], value: string) =>
+  options.find((option) => option.value === value)?.label ?? "";
+
 /** The steps the reference flow can open. */
-const studioSteps = ["start", "audience", "outcomes", "rules", "calendar", "admission", "pricing", "website"] as const;
+const studioSteps = [
+  "start",
+  "audience",
+  "outcomes",
+  "rules",
+  "calendar",
+  "admission",
+  "pricing",
+  "website",
+  "review",
+] as const;
 type StudioStep = (typeof studioSteps)[number];
 
 const stepTitles = [
@@ -662,6 +757,7 @@ export function useProgramStudioProps({
   initialAdmission = emptyProgramAdmission,
   initialPricing = emptyProgramPricing,
   initialWebsite = emptyProgramWebsite,
+  completed = [],
 }: {
   frameId?: string;
   backHref?: string;
@@ -682,9 +778,11 @@ export function useProgramStudioProps({
   initialPricing?: ProgramPricingDraft;
   /** The Website step's answers when it opens. */
   initialWebsite?: ProgramWebsiteDraft;
+  /** Steps already complete when the flow opens, in addition to Start from for an existing program. */
+  completed?: readonly StudioStep[];
 } = {}): ProgramStudioPageProps {
   const [current, setCurrent] = useState<string>(initialStep);
-  const [complete, setComplete] = useState<string[]>(existing ? ["start"] : []);
+  const [complete, setComplete] = useState<string[]>([...(existing ? ["start"] : []), ...completed]);
   const [start, setStart] = useState<ProgramStartDraft>({
     blueprintId: existing ? "bp-after-school" : null,
     title: existing ? "Riverbend Explorers" : "",
@@ -713,6 +811,8 @@ export function useProgramStudioProps({
   const [pricingCommand, setPricingCommand] = useState<Command>({ kind: "idle" });
   const [website, setWebsite] = useState<ProgramWebsiteDraft>(initialWebsite);
   const [websiteCommand, setWebsiteCommand] = useState<Command>({ kind: "idle" });
+  const [review, setReview] = useState<ProgramReviewDraft>(emptyProgramReview);
+  const [reviewCommand, setReviewCommand] = useState<Command>({ kind: "idle" });
 
   const finish = (step: string, next: string, setCommand: (command: Command) => void) => {
     setCommand({ kind: "pending" });
@@ -752,6 +852,78 @@ export function useProgramStudioProps({
   const admissionCheck = programAdmissionErrors(admission);
   const pricingCheck = programPricingErrors(pricing);
   const websiteCheck = programWebsiteErrors(website);
+  const bandLabel = (key: string) => programAudienceBands.find((band) => band.key === key)?.label ?? key;
+  const reviewAnswers: Record<string, { label: string; value: string }[]> = {
+    start: [
+      { label: "Program name", value: answered(start.title) },
+      { label: "Starting point", value: blueprint?.title ?? "A blank program" },
+    ],
+    audience: [
+      {
+        label: "Who it's for",
+        value:
+          audience.audience === "minors" ? "Children and teens" : audience.audience === "adults" ? "Adults" : "Both",
+      },
+      { label: "Bands", value: answered([...audience.minorBands, ...audience.adultBands].map(bandLabel).join(", ")) },
+    ],
+    outcomes: [
+      { label: "Credit", value: outcomes.isCredit === null ? "Not answered" : outcomes.isCredit ? "Yes" : "No" },
+      {
+        label: "Certificate",
+        value: outcomes.isCertificate === null ? "Not answered" : outcomes.isCertificate ? "Yes" : "No",
+      },
+    ],
+    rules: [
+      {
+        label: "Attendance",
+        value: answered(
+          rules.attendanceStyle === "daily_sign_in_out"
+            ? "Daily sign-in and sign-out"
+            : rules.attendanceStyle === "per_session"
+              ? "Each session"
+              : "",
+        ),
+      },
+      { label: "Learners per adult", value: answered(rules.learnersPerAdult) },
+    ],
+    calendar: [
+      {
+        label: "Dates",
+        value: answered(calendar.startsOn && `${calendar.startsOn} to ${calendar.endsOn || "ongoing"}`),
+      },
+      {
+        label: "Meets",
+        value: answered(
+          [
+            optionLabel(programPatterns, calendar.pattern),
+            calendar.daysOfWeek.map((day) => optionLabel(programWeekdays, day)).join(", "),
+          ]
+            .filter(Boolean)
+            .join(": "),
+        ),
+      },
+    ],
+    admission: [
+      { label: "Admission", value: answered(optionLabel(programAdmissions, admission.admission)) },
+      { label: "Capacity", value: admission.capacity ? `${admission.capacity} learners` : "No limit" },
+    ],
+    pricing: [
+      { label: "Price", value: answered(optionLabel(programPriceModels, pricing.priceModel)) },
+      { label: "Amount", value: pricing.amount ? `${pricing.amount} ${pricing.currency}` : "None" },
+    ],
+    website: [
+      { label: "Headline", value: answered(website.headline) },
+      { label: "Summary", value: answered(website.summary) },
+    ],
+  };
+  const reviewSections: ProgramStudioReviewSection[] = stepTitles
+    .filter(([id]) => id in reviewAnswers)
+    .map(([id, title]) => ({ step: id, title, complete: complete.includes(id), answers: reviewAnswers[id] ?? [] }));
+  const reviewCheck = programReviewErrors(
+    review,
+    reviewSections.filter((section) => !section.complete).map((section) => section.title),
+  );
+  const jurisdictionObligation = jurisdictionObligations[review.jurisdictionId];
 
   const step: ProgramStudioPageProps["step"] =
     current === "start"
@@ -836,54 +1008,72 @@ export function useProgramStudioProps({
                     onSubmit: () => finish("pricing", "website", setPricingCommand),
                   },
                 }
-              : current === "website"
+              : current === "review"
                 ? {
-                    kind: "website",
-                    facts: programWebsiteFacts,
-                    claims: programWebsiteClaims,
-                    sectionErrors: websiteCheck.sectionErrors,
-                    questionErrors: websiteCheck.questionErrors,
+                    kind: "review",
+                    sections: reviewSections,
+                    organization: jurisdictionObligation
+                      ? [...programOrganizationObligations, jurisdictionObligation]
+                      : programOrganizationObligations,
+                    families: programFamilyObligations,
+                    acknowledgements: programAcknowledgements,
+                    jurisdictions: programJurisdictions,
                     form: {
-                      draft: website,
-                      onDraftChange: setWebsite,
-                      errors: websiteCheck.errors,
-                      command: websiteCommand,
-                      onSubmit: () => finish("website", "website", setWebsiteCommand),
+                      draft: review,
+                      onDraftChange: setReview,
+                      errors: reviewCheck.errors,
+                      command: reviewCommand,
+                      onSubmit: () => finish("review", "review", setReviewCommand),
                     },
                   }
-                : current === "admission"
+                : current === "website"
                   ? {
-                      kind: "admission",
-                      admissions: programAdmissions,
-                      commitments: programCommitments,
-                      windowErrors: admissionCheck.windowErrors,
+                      kind: "website",
+                      facts: programWebsiteFacts,
+                      claims: programWebsiteClaims,
+                      sectionErrors: websiteCheck.sectionErrors,
+                      questionErrors: websiteCheck.questionErrors,
                       form: {
-                        draft: admission,
-                        onDraftChange: setAdmission,
-                        errors: admissionCheck.errors,
-                        command: admissionCommand,
-                        onSubmit: () => finish("admission", "pricing", setAdmissionCommand),
+                        draft: website,
+                        onDraftChange: setWebsite,
+                        errors: websiteCheck.errors,
+                        command: websiteCommand,
+                        onSubmit: () => finish("website", "review", setWebsiteCommand),
                       },
                     }
-                  : {
-                      kind: "calendar",
-                      academicYears: programAcademicYears,
-                      adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
-                      dateKinds: programDateKinds,
-                      patterns: programPatterns,
-                      weekdays: programWeekdays,
-                      deliveryModes: programDeliveryModes,
-                      sites: programSites,
-                      timezones: programTimezones,
-                      dateErrors: calendarCheck.dateErrors,
-                      form: {
-                        draft: calendar,
-                        onDraftChange: setCalendar,
-                        errors: calendarCheck.errors,
-                        command: calendarCommand,
-                        onSubmit: () => finish("calendar", "admission", setCalendarCommand),
-                      },
-                    };
+                  : current === "admission"
+                    ? {
+                        kind: "admission",
+                        admissions: programAdmissions,
+                        commitments: programCommitments,
+                        windowErrors: admissionCheck.windowErrors,
+                        form: {
+                          draft: admission,
+                          onDraftChange: setAdmission,
+                          errors: admissionCheck.errors,
+                          command: admissionCommand,
+                          onSubmit: () => finish("admission", "pricing", setAdmissionCommand),
+                        },
+                      }
+                    : {
+                        kind: "calendar",
+                        academicYears: programAcademicYears,
+                        adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
+                        dateKinds: programDateKinds,
+                        patterns: programPatterns,
+                        weekdays: programWeekdays,
+                        deliveryModes: programDeliveryModes,
+                        sites: programSites,
+                        timezones: programTimezones,
+                        dateErrors: calendarCheck.dateErrors,
+                        form: {
+                          draft: calendar,
+                          onDraftChange: setCalendar,
+                          errors: calendarCheck.errors,
+                          command: calendarCommand,
+                          onSubmit: () => finish("calendar", "admission", setCalendarCommand),
+                        },
+                      };
 
   return {
     frameId,
