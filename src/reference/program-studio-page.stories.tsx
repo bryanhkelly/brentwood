@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ProgramStudioPage } from "../index";
 import {
   ProgramStudioExample,
@@ -12,6 +12,7 @@ import {
   programFamilyObligations,
   programJurisdictions,
   programOrganizationObligations,
+  programPublishActions,
   programAcademicYears,
   programAdmissions,
   programAdoptedDates,
@@ -1098,11 +1099,8 @@ export const Review: Story = {
       canvas.getByRole("checkbox", { name: "I have reviewed these answers and what follows from them" }),
     );
     await userEvent.click(canvas.getByRole("button", { name: "Confirm review" }));
-    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
-
-    // An answer is changed in its own step.
-    await userEvent.click(canvas.getByRole("button", { name: "Edit Pricing" }));
-    await waitFor(() => expect(canvas.getByRole("heading", { name: "Pricing" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Publish" })).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Publish the program" })).toBeEnabled();
   },
 };
 
@@ -1125,13 +1123,15 @@ export const ReviewIncomplete: Story = {
   },
 };
 
-/** A confirmed review with a jurisdiction chosen. */
+const openStep = fn();
+
+/** A confirmed review with a jurisdiction chosen; Edit opens a step through onStepChange. */
 export const ReviewFilled: Story = {
   render: () => (
     <ProgramStudioPage
       programName="Riverbend Explorers"
       steps={reviewSteps}
-      onStepChange={() => undefined}
+      onStepChange={openStep}
       step={{
         kind: "review",
         sections: reviewSections,
@@ -1152,8 +1152,10 @@ export const ReviewFilled: Story = {
     await expect(
       canvas.getByRole("checkbox", { name: "I have reviewed these answers and what follows from them" }),
     ).toBeChecked();
-    await expect(canvas.getByRole("button", { name: "Edit Website" })).toBeVisible();
     await expect(canvas.queryByText("Not finished")).toBeNull();
+    openStep.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Edit Website" }));
+    await expect(openStep).toHaveBeenCalledWith("website");
   },
 };
 
@@ -1240,6 +1242,203 @@ export const ReviewPublished: Story = {
     await expect(canvas.getByText("Because the program charges tuition")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Confirm review" })).toBeNull();
     await expect(canvas.queryByRole("button", { name: "Edit Calendar" })).toBeNull();
+  },
+};
+
+const publishSteps = [
+  ...reviewSteps.slice(0, 8),
+  { id: "review", title: "Review", status: "complete" },
+  { id: "publish", title: "Publish", status: "current" },
+] as const;
+
+const noAction = () => undefined;
+
+/** Publish: three separate actions in order, each its own command; registration and the page can be undone. */
+export const Publish: Story = {
+  render: () => <ProgramStudioExample existing initialStep="publish" completed={[...answeredSteps, "review"]} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Publish" })).toBeVisible();
+    const actions = canvas.getByRole("list", { name: "Publishing actions" });
+    await expect(within(actions).getByText("Publish the program first.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Open registration" })).toBeNull();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Publish the program" }));
+    await waitFor(() => expect(canvas.getByText("The program is published.")).toBeVisible());
+    await expect(canvas.queryByRole("button", { name: "Publish the program" })).toBeNull();
+    await expect(actions.querySelectorAll("time").length).toBe(1);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Open registration" }));
+    await waitFor(() => expect(canvas.getByText("Registration is open.")).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Put the page live" }));
+    await waitFor(() => expect(canvas.getByText("The page is live.")).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Close registration" })).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Take the page down" }));
+    await waitFor(() => expect(canvas.getByText("The page is down.")).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Put the page live" })).toBeEnabled();
+    await expect(canvas.queryByText("The page is live.")).toBeNull();
+  },
+};
+
+/** Nothing done yet: publishing is available and the rest wait for it. */
+export const PublishNothingDone: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={publishSteps}
+      onStepChange={noAction}
+      step={{
+        kind: "publish",
+        actions: programPublishActions({ done: {}, reviewConfirmed: true, onAction: noAction, onUndo: noAction }),
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Publish the program" })).toBeEnabled();
+    await expect(canvas.getByText("Publish the program first.")).toBeVisible();
+    await expect(canvas.getByText("Open registration first.")).toBeVisible();
+    await expect(within(canvas.getByRole("list", { name: "Publishing actions" })).getAllByText("Blocked").length).toBe(
+      2,
+    );
+  },
+};
+
+/** Published, with registration available to open and the page still waiting. */
+export const PublishPublished: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={publishSteps}
+      onStepChange={noAction}
+      step={{
+        kind: "publish",
+        actions: programPublishActions({
+          done: { publish: "2027-04-26T15:00:00Z" },
+          reviewConfirmed: true,
+          commands: { publish: { kind: "accepted", detail: "The program is published." } },
+          onAction: noAction,
+          onUndo: noAction,
+        }),
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("The program is published.")).toBeVisible();
+    await expect(canvas.getByText(/^Apr 26, 2027/)).toHaveAttribute("datetime", "2027-04-26T15:00:00Z");
+    await expect(canvas.queryByRole("button", { name: "Publish the program" })).toBeNull();
+    await expect(canvas.getByRole("button", { name: "Open registration" })).toBeEnabled();
+    await expect(canvas.getByText("Open registration first.")).toBeVisible();
+  },
+};
+
+/** Everything done: registration can be closed and the page taken down. */
+export const PublishAllDone: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={publishSteps}
+      onStepChange={noAction}
+      step={{
+        kind: "publish",
+        actions: programPublishActions({
+          done: {
+            publish: "2027-04-26T15:00:00Z",
+            open_registration: "2027-05-03T13:00:00Z",
+            go_live: "2027-05-03T13:05:00Z",
+          },
+          reviewConfirmed: true,
+          onAction: noAction,
+          onUndo: noAction,
+        }),
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const actions = canvas.getByRole("list", { name: "Publishing actions" });
+    await expect(actions.querySelectorAll("time").length).toBe(3);
+    await expect(canvas.getByRole("button", { name: "Close registration" })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: "Take the page down" })).toBeEnabled();
+    await expect(canvas.queryByRole("button", { name: "Put the page live" })).toBeNull();
+  },
+};
+
+/** Before the review is confirmed nothing can be published. */
+export const PublishBlocked: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={publishSteps}
+      onStepChange={noAction}
+      step={{
+        kind: "publish",
+        actions: programPublishActions({ done: {}, reviewConfirmed: false, onAction: noAction, onUndo: noAction }),
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Confirm the review first.")).toBeVisible();
+    await expect(within(canvas.getByRole("list", { name: "Publishing actions" })).getAllByText("Blocked").length).toBe(
+      3,
+    );
+    await expect(canvas.queryByRole("button", { name: "Publish the program" })).toBeNull();
+  },
+};
+
+/** A failed command shows its message on its own action, which can be tried again. */
+export const PublishErrors: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={publishSteps}
+      onStepChange={noAction}
+      step={{
+        kind: "publish",
+        actions: programPublishActions({
+          done: { publish: "2027-04-26T15:00:00Z" },
+          reviewConfirmed: true,
+          commands: {
+            open_registration: {
+              kind: "failed",
+              detail: "Registration couldn't be opened: the first registration window has already closed.",
+            },
+          },
+          onAction: noAction,
+          onUndo: noAction,
+        }),
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Registration couldn't be opened/)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Open registration" })).toBeEnabled();
+  },
+};
+
+/** Someone who can't publish sees each action's state without its commands. */
+export const PublishReadOnly: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={publishSteps}
+      onStepChange={noAction}
+      step={{
+        kind: "publish",
+        locked: "Only the program's owners can publish it.",
+        actions: programPublishActions({ done: { publish: "2027-04-26T15:00:00Z" }, reviewConfirmed: true }),
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Only the program's owners can publish it.")).toBeVisible();
+    await expect(canvas.getByText("Ready")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Open registration" })).toBeNull();
   },
 };
 

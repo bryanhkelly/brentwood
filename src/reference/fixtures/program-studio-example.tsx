@@ -15,6 +15,7 @@ import {
   type ProgramStudioAudienceStep,
   type ProgramStudioBlueprint,
   type ProgramStudioObligation,
+  type ProgramStudioPublishAction,
   type ProgramStudioReviewSection,
   type ProgramStudioPageProps,
   type ProgramStudioStep,
@@ -635,6 +636,85 @@ const answered = (value: string | null | undefined) => (value && value.trim() ? 
 const optionLabel = (options: readonly { value: string; label: string }[], value: string) =>
   options.find((option) => option.value === value)?.label ?? "";
 
+type PublishActionId = ProgramStudioPublishAction["id"];
+
+/** When each publishing action was done; absent until it is. */
+export type ProgramPublishTimes = Partial<Record<PublishActionId, string>>;
+
+const publishCopy: Record<
+  PublishActionId,
+  { title: string; description: string; done: string; undo?: { label: string; done: string } }
+> = {
+  publish: {
+    title: "Publish the program",
+    description: "Fixes this version's answers. Changes after this need a new version.",
+    done: "The program is published.",
+  },
+  open_registration: {
+    title: "Open registration",
+    description: "Families can register during the registration windows. Publishing alone doesn't open it.",
+    done: "Registration is open.",
+    undo: { label: "Close registration", done: "Registration is closed." },
+  },
+  go_live: {
+    title: "Put the page live",
+    description: "The public page appears on your website and in search results.",
+    done: "The page is live.",
+    undo: { label: "Take the page down", done: "The page is down." },
+  },
+};
+
+const publishOrder: readonly PublishActionId[] = ["publish", "open_registration", "go_live"];
+
+/**
+ * The three publishing actions from when each was done. Each waits for the one before it, and publishing
+ * waits for a confirmed review. Callbacks are given only to a person who can act.
+ */
+export function programPublishActions({
+  done,
+  reviewConfirmed,
+  commands = {},
+  onAction,
+  onUndo,
+}: {
+  done: ProgramPublishTimes;
+  reviewConfirmed: boolean;
+  commands?: Partial<Record<PublishActionId | `undo_${PublishActionId}`, Command>>;
+  onAction?: (id: PublishActionId) => void;
+  onUndo?: (id: PublishActionId) => void;
+}): ProgramStudioPublishAction[] {
+  const blockedReasons: Record<PublishActionId, string> = {
+    publish: "Confirm the review first.",
+    open_registration: "Publish the program first.",
+    go_live: "Open registration first.",
+  };
+  return publishOrder.map((id, index) => {
+    const copy = publishCopy[id];
+    const doneAt = done[id];
+    const previous = index === 0 ? reviewConfirmed : Boolean(done[publishOrder[index - 1]!]);
+    const state = doneAt ? "done" : previous ? "available" : "blocked";
+    return {
+      id,
+      title: copy.title,
+      description: copy.description,
+      state,
+      ...(state === "blocked" ? { blockedReason: blockedReasons[id] } : {}),
+      ...(doneAt ? { doneAt } : {}),
+      command: commands[id] ?? { kind: "idle" },
+      ...(onAction ? { onAction: () => onAction(id) } : {}),
+      ...(copy.undo && onUndo
+        ? {
+            undo: {
+              label: copy.undo.label,
+              onAction: () => onUndo(id),
+              command: commands[`undo_${id}`] ?? { kind: "idle" },
+            },
+          }
+        : {}),
+    };
+  });
+}
+
 /** The steps the reference flow can open. */
 const studioSteps = [
   "start",
@@ -646,6 +726,7 @@ const studioSteps = [
   "pricing",
   "website",
   "review",
+  "publish",
 ] as const;
 type StudioStep = (typeof studioSteps)[number];
 
@@ -758,6 +839,7 @@ export function useProgramStudioProps({
   initialPricing = emptyProgramPricing,
   initialWebsite = emptyProgramWebsite,
   completed = [],
+  initialPublished = {},
 }: {
   frameId?: string;
   backHref?: string;
@@ -780,6 +862,8 @@ export function useProgramStudioProps({
   initialWebsite?: ProgramWebsiteDraft;
   /** Steps already complete when the flow opens, in addition to Start from for an existing program. */
   completed?: readonly StudioStep[];
+  /** When each publishing action was already done. */
+  initialPublished?: ProgramPublishTimes;
 } = {}): ProgramStudioPageProps {
   const [current, setCurrent] = useState<string>(initialStep);
   const [complete, setComplete] = useState<string[]>([...(existing ? ["start"] : []), ...completed]);
@@ -813,6 +897,28 @@ export function useProgramStudioProps({
   const [websiteCommand, setWebsiteCommand] = useState<Command>({ kind: "idle" });
   const [review, setReview] = useState<ProgramReviewDraft>(emptyProgramReview);
   const [reviewCommand, setReviewCommand] = useState<Command>({ kind: "idle" });
+  const [published, setPublished] = useState<ProgramPublishTimes>(initialPublished);
+  const [publishCommands, setPublishCommands] = useState<
+    Partial<Record<PublishActionId | `undo_${PublishActionId}`, Command>>
+  >({});
+  const runPublish = (id: PublishActionId, undo: boolean) => {
+    const key = undo ? (`undo_${id}` as const) : id;
+    setPublishCommands((commands) => ({ ...commands, [key]: { kind: "pending" } }));
+    window.setTimeout(() => {
+      setPublished((times) => {
+        const next = { ...times };
+        if (undo) delete next[id];
+        else next[id] = new Date().toISOString();
+        return next;
+      });
+      // The other direction's earlier result no longer describes the action.
+      setPublishCommands((commands) => ({
+        ...commands,
+        [undo ? id : `undo_${id}`]: { kind: "idle" },
+        [key]: { kind: "accepted", detail: undo ? publishCopy[id].undo!.done : publishCopy[id].done },
+      }));
+    }, 300);
+  };
 
   const finish = (step: string, next: string, setCommand: (command: Command) => void) => {
     setCommand({ kind: "pending" });
@@ -1008,72 +1114,83 @@ export function useProgramStudioProps({
                     onSubmit: () => finish("pricing", "website", setPricingCommand),
                   },
                 }
-              : current === "review"
+              : current === "publish"
                 ? {
-                    kind: "review",
-                    sections: reviewSections,
-                    organization: jurisdictionObligation
-                      ? [...programOrganizationObligations, jurisdictionObligation]
-                      : programOrganizationObligations,
-                    families: programFamilyObligations,
-                    acknowledgements: programAcknowledgements,
-                    jurisdictions: programJurisdictions,
-                    form: {
-                      draft: review,
-                      onDraftChange: setReview,
-                      errors: reviewCheck.errors,
-                      command: reviewCommand,
-                      onSubmit: () => finish("review", "review", setReviewCommand),
-                    },
+                    kind: "publish",
+                    actions: programPublishActions({
+                      done: published,
+                      reviewConfirmed: complete.includes("review"),
+                      commands: publishCommands,
+                      onAction: (id) => runPublish(id, false),
+                      onUndo: (id) => runPublish(id, true),
+                    }),
                   }
-                : current === "website"
+                : current === "review"
                   ? {
-                      kind: "website",
-                      facts: programWebsiteFacts,
-                      claims: programWebsiteClaims,
-                      sectionErrors: websiteCheck.sectionErrors,
-                      questionErrors: websiteCheck.questionErrors,
+                      kind: "review",
+                      sections: reviewSections,
+                      organization: jurisdictionObligation
+                        ? [...programOrganizationObligations, jurisdictionObligation]
+                        : programOrganizationObligations,
+                      families: programFamilyObligations,
+                      acknowledgements: programAcknowledgements,
+                      jurisdictions: programJurisdictions,
                       form: {
-                        draft: website,
-                        onDraftChange: setWebsite,
-                        errors: websiteCheck.errors,
-                        command: websiteCommand,
-                        onSubmit: () => finish("website", "review", setWebsiteCommand),
+                        draft: review,
+                        onDraftChange: setReview,
+                        errors: reviewCheck.errors,
+                        command: reviewCommand,
+                        onSubmit: () => finish("review", "publish", setReviewCommand),
                       },
                     }
-                  : current === "admission"
+                  : current === "website"
                     ? {
-                        kind: "admission",
-                        admissions: programAdmissions,
-                        commitments: programCommitments,
-                        windowErrors: admissionCheck.windowErrors,
+                        kind: "website",
+                        facts: programWebsiteFacts,
+                        claims: programWebsiteClaims,
+                        sectionErrors: websiteCheck.sectionErrors,
+                        questionErrors: websiteCheck.questionErrors,
                         form: {
-                          draft: admission,
-                          onDraftChange: setAdmission,
-                          errors: admissionCheck.errors,
-                          command: admissionCommand,
-                          onSubmit: () => finish("admission", "pricing", setAdmissionCommand),
+                          draft: website,
+                          onDraftChange: setWebsite,
+                          errors: websiteCheck.errors,
+                          command: websiteCommand,
+                          onSubmit: () => finish("website", "review", setWebsiteCommand),
                         },
                       }
-                    : {
-                        kind: "calendar",
-                        academicYears: programAcademicYears,
-                        adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
-                        dateKinds: programDateKinds,
-                        patterns: programPatterns,
-                        weekdays: programWeekdays,
-                        deliveryModes: programDeliveryModes,
-                        sites: programSites,
-                        timezones: programTimezones,
-                        dateErrors: calendarCheck.dateErrors,
-                        form: {
-                          draft: calendar,
-                          onDraftChange: setCalendar,
-                          errors: calendarCheck.errors,
-                          command: calendarCommand,
-                          onSubmit: () => finish("calendar", "admission", setCalendarCommand),
-                        },
-                      };
+                    : current === "admission"
+                      ? {
+                          kind: "admission",
+                          admissions: programAdmissions,
+                          commitments: programCommitments,
+                          windowErrors: admissionCheck.windowErrors,
+                          form: {
+                            draft: admission,
+                            onDraftChange: setAdmission,
+                            errors: admissionCheck.errors,
+                            command: admissionCommand,
+                            onSubmit: () => finish("admission", "pricing", setAdmissionCommand),
+                          },
+                        }
+                      : {
+                          kind: "calendar",
+                          academicYears: programAcademicYears,
+                          adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
+                          dateKinds: programDateKinds,
+                          patterns: programPatterns,
+                          weekdays: programWeekdays,
+                          deliveryModes: programDeliveryModes,
+                          sites: programSites,
+                          timezones: programTimezones,
+                          dateErrors: calendarCheck.dateErrors,
+                          form: {
+                            draft: calendar,
+                            onDraftChange: setCalendar,
+                            errors: calendarCheck.errors,
+                            command: calendarCommand,
+                            onSubmit: () => finish("calendar", "admission", setCalendarCommand),
+                          },
+                        };
 
   return {
     frameId,

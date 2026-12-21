@@ -17,6 +17,7 @@ import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { PageSection } from "./page-section";
 import { QueryState, type QueryViewState } from "./query-state";
+import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { RailLayout } from "./rail-layout";
 import { ReadinessRequirements, type ReadinessRequirement } from "./operational-records";
 import { RecordCommand } from "./record-command";
@@ -462,6 +463,32 @@ export type ProgramStudioReviewStep = {
   locked?: string;
 };
 
+/** One publishing action. Each is its own command; they are done in order. */
+export type ProgramStudioPublishAction = {
+  id: "publish" | "open_registration" | "go_live";
+  /** Also the action's button text, such as "Publish the program", "Open registration" or "Put the page live". */
+  title: string;
+  description: string;
+  state: "done" | "available" | "blocked";
+  /** Why it can't be done yet. Shown when blocked. */
+  blockedReason?: string;
+  /** An ISO timestamp, shown in the reader's locale and time zone when done. */
+  doneAt?: string;
+  command: PageCommandState;
+  /** Absent when the person can't take the action. */
+  onAction?: () => void;
+  /** Reverses a done action, such as "Close registration" or "Take the page down". */
+  undo?: { label: string; onAction: () => void; command: PageCommandState };
+};
+
+/** The three separate actions that publish the program, open registration and put the page live. */
+export type ProgramStudioPublishStep = {
+  kind: "publish";
+  actions: readonly ProgramStudioPublishAction[];
+  /** Why no action can be taken here. Shown with the actions' states. */
+  locked?: string;
+};
+
 export type ProgramStudioCurrentStep =
   | ProgramStudioStartStep
   | ProgramStudioAudienceStep
@@ -471,7 +498,8 @@ export type ProgramStudioCurrentStep =
   | ProgramStudioAdmissionStep
   | ProgramStudioPricingStep
   | ProgramStudioWebsiteStep
-  | ProgramStudioReviewStep;
+  | ProgramStudioReviewStep
+  | ProgramStudioPublishStep;
 
 export type ProgramStudioPageProps = PageFrameOptions & {
   title?: string;
@@ -605,9 +633,10 @@ function ChoiceGroup({
 /**
  * Program Studio: a program's guided setup, one step at a time. The steps choose a starting point, say who
  * the program is for, what learners earn, the program's rules, its calendar, admission and pricing, write its
- * public page, then review every answer with what follows from it; later steps are listed as upcoming. A
- * blueprint can suggest answers, which the person may change, or fix them, which the page explains. The host
- * owns the program, its blueprints, validation, persistence and what counts as complete.
+ * public page, review every answer with what follows from it, then publish the program, open registration and
+ * put the page live as three separate actions. A blueprint can suggest answers, which the person may change,
+ * or fix them, which the page explains. The host owns the program, its blueprints, validation, persistence,
+ * each publishing command and what counts as complete.
  */
 export function ProgramStudioPage({
   frameId,
@@ -654,8 +683,10 @@ export function ProgramStudioPage({
             <PricingStep step={step} />
           ) : step.kind === "website" ? (
             <WebsiteStep step={step} onStepChange={onStepChange} />
-          ) : (
+          ) : step.kind === "review" ? (
             <ReviewStep step={step} onStepChange={onStepChange} />
+          ) : (
+            <PublishStep step={step} />
           )}
         </QueryState>
       </Stack>
@@ -2859,6 +2890,75 @@ function ReviewStep({ step, onStepChange }: { step: ProgramStudioReviewStep; onS
         )}
       </PageSection>
     </Stack>
+  );
+}
+
+const publishStates: Record<ProgramStudioPublishAction["state"], { tone: StatusTone; label: string }> = {
+  done: { tone: "success", label: "Done" },
+  available: { tone: "info", label: "Ready" },
+  blocked: { tone: "attention", label: "Blocked" },
+};
+
+function PublishStep({ step }: { step: ProgramStudioPublishStep }) {
+  const { locale, timeZone } = useBrentwood();
+  const { actions, locked } = step;
+  const formatTime = (value: string) => {
+    const time = new Date(value);
+    if (Number.isNaN(time.getTime())) return value;
+    try {
+      return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(time);
+    } catch {
+      return value;
+    }
+  };
+  return (
+    <PageSection
+      title="Publish"
+      description="Three separate actions, done in order. Each takes effect on its own and the next waits for it."
+    >
+      {locked ? <Notice tone="info">{locked}</Notice> : null}
+      <RecordList ordered label="Publishing actions">
+        {actions.map((action) => {
+          const pending = action.command.kind === "pending";
+          const undo = action.undo;
+          return (
+            <RecordRow
+              key={action.id}
+              title={action.title}
+              headingLevel="h3"
+              status={
+                <StatusBadge tone={publishStates[action.state].tone}>{publishStates[action.state].label}</StatusBadge>
+              }
+              actions={
+                locked ? null : action.state === "available" && action.onAction ? (
+                  <Button loading={pending} onClick={action.onAction}>
+                    {action.title}
+                  </Button>
+                ) : action.state === "done" && undo ? (
+                  <Button variant="outline" loading={undo.command.kind === "pending"} onClick={undo.onAction}>
+                    {undo.label}
+                  </Button>
+                ) : null
+              }
+            >
+              <Typography as="p" tone="muted">
+                {action.description}
+              </Typography>
+              {action.state === "blocked" && action.blockedReason ? (
+                <Typography as="p">{action.blockedReason}</Typography>
+              ) : null}
+              {action.state === "done" && action.doneAt ? (
+                <Typography as="p" variant="caption" tone="muted">
+                  Done <time dateTime={action.doneAt}>{formatTime(action.doneAt)}</time>
+                </Typography>
+              ) : null}
+              <PageCommandNotice state={action.command} />
+              {undo ? <PageCommandNotice state={undo.command} /> : null}
+            </RecordRow>
+          );
+        })}
+      </RecordList>
+    </PageSection>
   );
 }
 

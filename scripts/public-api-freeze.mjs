@@ -922,6 +922,8 @@ export const FROZEN_FOUNDATION_TYPES = [
   "ProgramStudioOutcomesStep",
   "ProgramStudioPageProps",
   "ProgramStudioPricingStep",
+  "ProgramStudioPublishAction",
+  "ProgramStudioPublishStep",
   "ProgramStudioReviewSection",
   "ProgramStudioReviewStep",
   "ProgramStudioRulesStep",
