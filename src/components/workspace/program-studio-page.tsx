@@ -301,12 +301,46 @@ export type ProgramStudioCalendarStep = {
   locked?: string;
 };
 
+export type ProgramRegistrationWindowDraft = {
+  label: string;
+  /** yyyy-mm-dd */
+  opensOn: string;
+  closesOn: string;
+  /** yyyy-mm-dd; empty when there is no late registration. */
+  lateUntil: string;
+};
+
+export type ProgramAdmissionDraft = {
+  /** "direct" | "application" | "invitation" | "sponsored_cohort"; empty until chosen. */
+  admission: string;
+  /** "full_program" | "drop_in"; empty until chosen. */
+  commitment: string;
+  /** Typed text, optional, whole number 1-10000. */
+  capacity: string;
+  waitlist: boolean;
+  /** A family may enroll several learners together. */
+  familyEnrollment: boolean;
+  /** At most 10. */
+  registrationWindows: readonly ProgramRegistrationWindowDraft[];
+};
+
+export type ProgramStudioAdmissionStep = {
+  kind: "admission";
+  form?: AdministrationFormState<ProgramAdmissionDraft>;
+  admissions: readonly (ProgramStudioOption & { description: string })[];
+  commitments: readonly ProgramStudioOption[];
+  windowErrors?: Partial<Record<number, Partial<Record<keyof ProgramRegistrationWindowDraft, string>>>>;
+  rules?: Partial<Record<keyof ProgramAdmissionDraft, ProgramStudioFieldRule>>;
+  locked?: string;
+};
+
 export type ProgramStudioCurrentStep =
   | ProgramStudioStartStep
   | ProgramStudioAudienceStep
   | ProgramStudioOutcomesStep
   | ProgramStudioRulesStep
-  | ProgramStudioCalendarStep;
+  | ProgramStudioCalendarStep
+  | ProgramStudioAdmissionStep;
 
 export type ProgramStudioPageProps = PageFrameOptions & {
   title?: string;
@@ -357,6 +391,7 @@ const calendarSourceOptions: readonly { value: ProgramCalendarDraft["calendarSou
   { value: "academic_year", label: "Follow an academic year" },
 ];
 const maxCalendarDates = 60;
+const maxRegistrationWindows = 10;
 
 /** A yyyy-mm-dd date in the reader's locale; the text itself when it isn't a date. */
 function calendarDate(value: string, locale: string) {
@@ -435,8 +470,8 @@ function ChoiceGroup({
 
 /**
  * Program Studio: a program's guided setup, one step at a time. The first steps choose a starting point,
- * say who the program is for, what learners earn, the program's rules and its calendar; later steps are listed as
- * upcoming. A blueprint can
+ * say who the program is for, what learners earn, the program's rules, its calendar and admission; later steps are
+ * listed as upcoming. A blueprint can
  * suggest answers, which the person may change, or fix them, which the page explains. The host owns the
  * program, its blueprints, validation, persistence and what counts as complete.
  */
@@ -477,8 +512,10 @@ export function ProgramStudioPage({
             <OutcomesStep step={step} />
           ) : step.kind === "rules" ? (
             <RulesStep step={step} />
-          ) : (
+          ) : step.kind === "calendar" ? (
             <CalendarStep step={step} />
+          ) : (
+            <AdmissionStep step={step} />
           )}
         </QueryState>
       </Stack>
@@ -1714,6 +1751,239 @@ function CalendarStep({ step }: { step: ProgramStudioCalendarStep }) {
                   </>
                 ) : null}
               </div>
+            </ChoiceGroup>
+          </>
+        );
+      }}
+    </AdministrationCommandForm>,
+  );
+}
+
+function AdmissionStep({ step }: { step: ProgramStudioAdmissionStep }) {
+  const id = useId();
+  const { form, admissions, commitments, windowErrors = {}, rules = {}, locked } = step;
+  const section = (children: ReactNode) => (
+    <PageSection
+      title="Admission"
+      description="How learners get a place, how many can join and when registration is open."
+    >
+      {children}
+    </PageSection>
+  );
+  if (!form) return section(<Notice tone="info">{locked ?? "These answers can't be changed right now."}</Notice>);
+  const { draft, onDraftChange } = form;
+  const pending = form.command.kind === "pending";
+  const set = <K extends keyof ProgramAdmissionDraft>(key: K, value: ProgramAdmissionDraft[K]) =>
+    onDraftChange({ ...draft, [key]: value });
+  const isLocked = (key: keyof ProgramAdmissionDraft) => pending || rules[key]?.kind === "locked";
+  const windowsLocked = isLocked("registrationWindows");
+  const noCapacity = draft.capacity.trim() === "";
+  const updateWindow = (index: number, field: keyof ProgramRegistrationWindowDraft, value: string) =>
+    set(
+      "registrationWindows",
+      draft.registrationWindows.map((entry, position) => (position === index ? { ...entry, [field]: value } : entry)),
+    );
+  return section(
+    <AdministrationCommandForm
+      label="Admission"
+      state={form}
+      submitLabel="Save admission"
+      fields={[
+        { key: "admission", label: "How learners are admitted", id: id + "admission" },
+        { key: "commitment", label: "Commitment", id: id + "commitment" },
+        { key: "capacity", label: "Capacity", id: id + "capacity" },
+        { key: "registrationWindows", label: "Registration", id: id + "windows" },
+      ]}
+    >
+      {(error) => {
+        const rowErrors = (index: number) =>
+          error("registrationWindows") || form.command.kind === "failed" ? (windowErrors[index] ?? {}) : {};
+        return (
+          <>
+            <ChoiceGroup
+              legend="How learners are admitted"
+              error={error("admission")}
+              description={<RuleNote rule={rules.admission} />}
+            >
+              <div id={id + "admission"} className="grid gap-[var(--space-compact)] sm:grid-cols-2">
+                {admissions.map((option) => (
+                  <SelectionCard
+                    key={option.value}
+                    kind="radio"
+                    compact
+                    name={id + "admission"}
+                    value={option.value}
+                    title={option.label}
+                    detail={option.description}
+                    checked={draft.admission === option.value}
+                    disabled={isLocked("admission")}
+                    onChange={(checked) => checked && set("admission", option.value)}
+                  />
+                ))}
+              </div>
+              <Notice tone="info">
+                Guardian consent is not an admission choice. It follows from who the program is for.
+              </Notice>
+            </ChoiceGroup>
+            <ChoiceGroup legend="Commitment" error={error("commitment")}>
+              <SegmentedControl
+                label="How learners join"
+                name={id + "commitment"}
+                options={commitments}
+                value={draft.commitment}
+                disabled={isLocked("commitment")}
+                onValueChange={(value) => set("commitment", value)}
+              />
+              <RuleNote rule={rules.commitment} />
+            </ChoiceGroup>
+            <ChoiceGroup legend="Places">
+              <div className="grid gap-[var(--space-standard)] sm:grid-cols-2">
+                <Field
+                  label="Capacity"
+                  description={described("Leave empty for no limit.", rules.capacity)}
+                  error={error("capacity")}
+                >
+                  <Input
+                    id={id + "capacity"}
+                    inputMode="numeric"
+                    maxLength={5}
+                    disabled={isLocked("capacity")}
+                    value={draft.capacity}
+                    onChange={(event) =>
+                      onDraftChange({
+                        ...draft,
+                        capacity: event.target.value,
+                        waitlist: event.target.value.trim() === "" ? false : draft.waitlist,
+                      })
+                    }
+                  />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Stack gap="compact">
+                    <CheckboxField
+                      label="Keep a waitlist when the program is full"
+                      checked={draft.waitlist}
+                      disabled={noCapacity || isLocked("waitlist")}
+                      onChange={(event) => set("waitlist", event.target.checked)}
+                    />
+                    <RuleNote rule={rules.waitlist} />
+                  </Stack>
+                </div>
+                <div className="sm:col-span-2">
+                  <Stack gap="compact">
+                    <CheckboxField
+                      label="Families can enroll several learners together"
+                      checked={draft.familyEnrollment}
+                      disabled={isLocked("familyEnrollment")}
+                      onChange={(event) => set("familyEnrollment", event.target.checked)}
+                    />
+                    <RuleNote rule={rules.familyEnrollment} />
+                  </Stack>
+                </div>
+              </div>
+            </ChoiceGroup>
+            <ChoiceGroup
+              legend="Registration"
+              error={error("registrationWindows")}
+              description={
+                <Stack gap="compact">
+                  <Typography as="p" tone="muted">
+                    When families can register. Add a window for each registration period.
+                  </Typography>
+                  <RuleNote rule={rules.registrationWindows} />
+                </Stack>
+              }
+            >
+              <Stack gap="standard" id={id + "windows"}>
+                {draft.registrationWindows.map((entry, index) => {
+                  const errors = rowErrors(index);
+                  const prefix = id + "window-" + index + "-";
+                  const position = index + 1;
+                  return (
+                    <div
+                      key={index}
+                      role="group"
+                      aria-label={`Registration window ${position}`}
+                      className="grid gap-[var(--space-standard)] border-l border-border pl-[var(--space-standard)] sm:grid-cols-2"
+                    >
+                      <div className="sm:col-span-2">
+                        <Field label="Label" error={errors.label} required>
+                          <Input
+                            id={prefix + "label"}
+                            maxLength={120}
+                            disabled={windowsLocked}
+                            value={entry.label}
+                            onChange={(event) => updateWindow(index, "label", event.target.value)}
+                          />
+                        </Field>
+                      </div>
+                      <Field label="Opens on" error={errors.opensOn} required>
+                        <Input
+                          id={prefix + "opens"}
+                          type="date"
+                          disabled={windowsLocked}
+                          value={entry.opensOn}
+                          onChange={(event) => updateWindow(index, "opensOn", event.target.value)}
+                        />
+                      </Field>
+                      <Field label="Closes on" error={errors.closesOn} required>
+                        <Input
+                          id={prefix + "closes"}
+                          type="date"
+                          disabled={windowsLocked}
+                          value={entry.closesOn}
+                          onChange={(event) => updateWindow(index, "closesOn", event.target.value)}
+                        />
+                      </Field>
+                      <Field
+                        label="Late registration until"
+                        description="Optional. Leave empty for no late registration."
+                        error={errors.lateUntil}
+                      >
+                        <Input
+                          id={prefix + "late"}
+                          type="date"
+                          disabled={windowsLocked}
+                          value={entry.lateUntil}
+                          onChange={(event) => updateWindow(index, "lateUntil", event.target.value)}
+                        />
+                      </Field>
+                      <div className="sm:col-span-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Remove registration window ${position}`}
+                          disabled={windowsLocked}
+                          onClick={() =>
+                            set(
+                              "registrationWindows",
+                              draft.registrationWindows.filter((_, item) => item !== index),
+                            )
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+                <Inline>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={windowsLocked || draft.registrationWindows.length >= maxRegistrationWindows}
+                    onClick={() =>
+                      set("registrationWindows", [
+                        ...draft.registrationWindows,
+                        { label: "", opensOn: "", closesOn: "", lateUntil: "" },
+                      ])
+                    }
+                  >
+                    Add a registration window
+                  </Button>
+                </Inline>
+              </Stack>
             </ChoiceGroup>
           </>
         );

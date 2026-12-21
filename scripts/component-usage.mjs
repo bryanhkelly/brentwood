@@ -282,7 +282,7 @@ export const COMPONENT_USAGE = {
     ],
   },
   ProgramStudioPage: {
-    use: "Program Studio's guided setup: a program's starting point, who it's for, what learners earn, its rules and its calendar, one step at a time, with blueprint suggestions and fixed answers explained.",
+    use: "Program Studio's guided setup: a program's starting point, who it's for, what learners earn, its rules, calendar and admission, one step at a time, with blueprint suggestions and fixed answers explained.",
     avoid: "Listing programs, or a program's offerings and published versions.",
     instead: [
       ["ProgramsOverviewPage", "the program setup hub"],

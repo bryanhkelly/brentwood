@@ -3,10 +3,13 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ProgramStudioPage } from "../index";
 import {
   ProgramStudioExample,
+  filledProgramAdmission,
   filledProgramCalendar,
   filledProgramRules,
   programAcademicYears,
+  programAdmissions,
   programAdoptedDates,
+  programCommitments,
   programAudienceBands,
   programDateKinds,
   programDeliveryModes,
@@ -340,7 +343,7 @@ export const Calendar: Story = {
     await userEvent.click(within(delivery).getByRole("checkbox", { name: "Time on site is supervised" }));
     await userEvent.selectOptions(within(delivery).getByRole("combobox", { name: /Site/ }), "site-riverbend-north");
     await userEvent.click(canvas.getByRole("button", { name: "Save calendar" }));
-    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Admission" })).toBeVisible());
   },
 };
 
@@ -478,6 +481,179 @@ export const CalendarPublished: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Start a new version to change its calendar/)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Save calendar" })).toBeNull();
+  },
+};
+
+const admissionSteps = [
+  ...calendarSteps.slice(0, 4),
+  { id: "calendar", title: "Calendar", status: "complete" },
+  { id: "admission", title: "Admission", status: "current" },
+] as const;
+
+/** Admission, empty: how learners are admitted, how they join, places and registration windows. */
+export const Admission: Story = {
+  render: () => <ProgramStudioExample existing initialStep="admission" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Admission" })).toBeVisible();
+    await expect(canvas.getByText(/Guardian consent is not an admission choice/)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save admission" }));
+    await expect(canvas.getAllByText("Choose how learners are admitted.").length).toBeGreaterThan(0);
+
+    await userEvent.click(canvas.getByRole("radio", { name: "By application" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "The full program" }));
+
+    // A waitlist needs a capacity.
+    const waitlist = canvas.getByRole("checkbox", { name: "Keep a waitlist when the program is full" });
+    await expect(waitlist).toBeDisabled();
+    await userEvent.type(canvas.getByRole("textbox", { name: /Capacity/ }), "24");
+    await expect(waitlist).toBeEnabled();
+    await userEvent.click(waitlist);
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Families can enroll several learners together" }));
+
+    // Each registration window needs a label and its dates.
+    const registration = canvas.getByRole("group", { name: "Registration" });
+    await userEvent.click(within(registration).getByRole("button", { name: "Add a registration window" }));
+    const first = within(registration).getByRole("group", { name: "Registration window 1" });
+    await userEvent.click(canvas.getByRole("button", { name: "Save admission" }));
+    await expect(within(first).getByText("Name the window.")).toBeVisible();
+    await expect(within(first).getByText("Choose when registration opens.")).toBeVisible();
+    await userEvent.type(within(first).getByRole("textbox", { name: /Label/ }), "Open registration");
+    await userEvent.type(within(first).getByLabelText(/Opens on/), "2027-06-01");
+    await userEvent.type(within(first).getByLabelText(/Closes on/), "2027-08-20");
+    await userEvent.click(canvas.getByRole("button", { name: "Save admission" }));
+    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+  },
+};
+
+/** Admission answered, with two registration windows; at most ten windows may be added. */
+export const AdmissionFilled: Story = {
+  render: () => <ProgramStudioExample existing initialStep="admission" initialAdmission={filledProgramAdmission} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("radio", { name: "Direct enrollment" })).toBeChecked();
+    await expect(canvas.getByRole("textbox", { name: /Capacity/ })).toHaveValue("24");
+    const waitlist = canvas.getByRole("checkbox", { name: "Keep a waitlist when the program is full" });
+    await expect(waitlist).toBeChecked();
+    // Without a capacity there is no waitlist.
+    await userEvent.clear(canvas.getByRole("textbox", { name: /Capacity/ }));
+    await expect(waitlist).not.toBeChecked();
+    await expect(waitlist).toBeDisabled();
+
+    const registration = canvas.getByRole("group", { name: "Registration" });
+    await userEvent.click(within(registration).getByRole("button", { name: "Remove registration window 1" }));
+    await expect(within(registration).queryByRole("group", { name: "Registration window 2" })).toBeNull();
+    await expect(within(registration).getByRole("textbox", { name: /Label/ })).toHaveValue("Open registration");
+    const add = within(registration).getByRole("button", { name: "Add a registration window" });
+    for (let count = 1; count < 10; count += 1) await userEvent.click(add);
+    await expect(within(registration).getByRole("group", { name: "Registration window 10" })).toBeVisible();
+    await expect(add).toBeDisabled();
+  },
+};
+
+/** A failed save: messages on the fields and on one registration window's own fields. */
+export const AdmissionErrors: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={admissionSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "admission",
+        admissions: programAdmissions,
+        commitments: programCommitments,
+        windowErrors: { 1: { closesOn: "Close on or after the opening date." } },
+        form: {
+          draft: {
+            ...filledProgramAdmission,
+            capacity: "0",
+            registrationWindows: [
+              filledProgramAdmission.registrationWindows[0]!,
+              { label: "Open registration", opensOn: "2027-06-01", closesOn: "2027-05-20", lateUntil: "" },
+            ],
+          },
+          onDraftChange: () => undefined,
+          serverErrors: {
+            capacity: "Enter a whole number from 1 to 10,000.",
+            registrationWindows: "Some registration windows need more details.",
+          },
+          command: { kind: "failed", detail: "Admission couldn't be saved. Check the highlighted answers." },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Admission couldn't be saved/)).toBeVisible();
+    await expect(canvas.getByText("Enter a whole number from 1 to 10,000.")).toBeVisible();
+    await expect(canvas.getByText("Some registration windows need more details.")).toBeVisible();
+    const second = canvas.getByRole("group", { name: "Registration window 2" });
+    await expect(within(second).getByText("Close on or after the opening date.")).toBeVisible();
+    await expect(
+      within(canvas.getByRole("group", { name: "Registration window 1" })).queryByText(
+        "Close on or after the opening date.",
+      ),
+    ).toBeNull();
+  },
+};
+
+/** Answers an organization's blueprint fixed can't be changed, and the page says why. */
+export const AdmissionLocked: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Workforce Ready"
+      steps={admissionSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "admission",
+        admissions: programAdmissions,
+        commitments: programCommitments,
+        rules: {
+          admission: { kind: "locked", source: "Adult workforce training" },
+          registrationWindows: { kind: "locked", source: "Adult workforce training" },
+          capacity: { kind: "defaulted", source: "Adult workforce training" },
+        },
+        form: {
+          draft: { ...filledProgramAdmission, admission: "sponsored_cohort" },
+          onDraftChange: () => undefined,
+          command: { kind: "idle" },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText("Set by Adult workforce training; it can't be changed here.").length).toBe(2);
+    await expect(canvas.getByText("Suggested by Adult workforce training.")).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: "Direct enrollment" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Add a registration window" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Remove registration window 1" })).toBeDisabled();
+    await expect(canvas.getByRole("textbox", { name: /Capacity/ })).toBeEnabled();
+  },
+};
+
+/** A published version's admission answers are read only. */
+export const AdmissionPublished: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={admissionSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "admission",
+        admissions: [],
+        commitments: [],
+        locked: "This version is published. Start a new version to change how learners are admitted.",
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Start a new version to change how learners are admitted/)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Save admission" })).toBeNull();
   },
 };
 

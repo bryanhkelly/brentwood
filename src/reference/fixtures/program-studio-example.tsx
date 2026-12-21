@@ -3,6 +3,7 @@ import {
   ProgramStudioPage,
   type AdministrationFormState,
   type ProgramAudienceBand,
+  type ProgramAdmissionDraft,
   type ProgramAudienceDraft,
   type ProgramCalendarDraft,
   type ProgramCredentialTypeOption,
@@ -320,8 +321,71 @@ export function programCalendarErrors(draft: ProgramCalendarDraft) {
   return { errors, dateErrors };
 }
 
+export const programAdmissions = [
+  { value: "direct", label: "Direct enrollment", description: "Families enroll while places are open." },
+  {
+    value: "application",
+    label: "By application",
+    description: "Families apply and staff decide who gets a place.",
+  },
+  { value: "invitation", label: "By invitation", description: "Only learners who are invited can enroll." },
+  {
+    value: "sponsored_cohort",
+    label: "Sponsored cohort",
+    description: "A partner enrolls a group of learners it sponsors.",
+  },
+] as const;
+
+export const programCommitments = [
+  { value: "full_program", label: "The full program" },
+  { value: "drop_in", label: "Drop-in sessions" },
+] as const;
+
+export const emptyProgramAdmission: ProgramAdmissionDraft = {
+  admission: "",
+  commitment: "",
+  capacity: "",
+  waitlist: false,
+  familyEnrollment: false,
+  registrationWindows: [],
+};
+
+/** Direct enrollment for 24 learners with a waitlist, an early and a general registration window. */
+export const filledProgramAdmission: ProgramAdmissionDraft = {
+  admission: "direct",
+  commitment: "full_program",
+  capacity: "24",
+  waitlist: true,
+  familyEnrollment: true,
+  registrationWindows: [
+    { label: "Returning families", opensOn: "2027-05-03", closesOn: "2027-05-21", lateUntil: "" },
+    { label: "Open registration", opensOn: "2027-06-01", closesOn: "2027-08-20", lateUntil: "2027-09-10" },
+  ],
+};
+
+export function programAdmissionErrors(draft: ProgramAdmissionDraft) {
+  const errors: Partial<Record<keyof ProgramAdmissionDraft, string>> = {};
+  const windowErrors: Record<number, Record<string, string>> = {};
+  if (!draft.admission) errors.admission = "Choose how learners are admitted.";
+  if (!draft.commitment) errors.commitment = "Choose how learners join.";
+  if (draft.capacity && (!/^[1-9]\d{0,4}$/.test(draft.capacity) || Number(draft.capacity) > 10000))
+    errors.capacity = "Enter a whole number from 1 to 10,000.";
+  draft.registrationWindows.forEach((entry, index) => {
+    const missing: Record<string, string> = {};
+    if (!entry.label.trim()) missing.label = "Name the window.";
+    if (!isDate(entry.opensOn)) missing.opensOn = "Choose when registration opens.";
+    if (!isDate(entry.closesOn)) missing.closesOn = "Choose when registration closes.";
+    else if (entry.opensOn && entry.closesOn < entry.opensOn) missing.closesOn = "Close on or after the opening date.";
+    if (entry.lateUntil && entry.closesOn && entry.lateUntil <= entry.closesOn)
+      missing.lateUntil = "Late registration ends after registration closes.";
+    if (Object.keys(missing).length) windowErrors[index] = missing;
+  });
+  if (Object.keys(windowErrors).length) errors.registrationWindows = "Some registration windows need more details.";
+  return { errors, windowErrors };
+}
+
 /** The steps the reference flow can open. */
-const studioSteps = ["start", "audience", "outcomes", "rules", "calendar"] as const;
+const studioSteps = ["start", "audience", "outcomes", "rules", "calendar", "admission"] as const;
 type StudioStep = (typeof studioSteps)[number];
 
 const stepTitles = [
@@ -429,6 +493,7 @@ export function useProgramStudioProps({
   withIssuers = false,
   initialRules = emptyProgramRules,
   initialCalendar = emptyProgramCalendar,
+  initialAdmission = emptyProgramAdmission,
 }: {
   frameId?: string;
   backHref?: string;
@@ -443,6 +508,8 @@ export function useProgramStudioProps({
   initialRules?: ProgramRulesDraft;
   /** The Calendar step's answers when it opens. */
   initialCalendar?: ProgramCalendarDraft;
+  /** The Admission step's answers when it opens. */
+  initialAdmission?: ProgramAdmissionDraft;
 } = {}): ProgramStudioPageProps {
   const [current, setCurrent] = useState<string>(initialStep);
   const [complete, setComplete] = useState<string[]>(existing ? ["start"] : []);
@@ -468,6 +535,8 @@ export function useProgramStudioProps({
   const [rulesCommand, setRulesCommand] = useState<Command>({ kind: "idle" });
   const [calendar, setCalendar] = useState<ProgramCalendarDraft>(initialCalendar);
   const [calendarCommand, setCalendarCommand] = useState<Command>({ kind: "idle" });
+  const [admission, setAdmission] = useState<ProgramAdmissionDraft>(initialAdmission);
+  const [admissionCommand, setAdmissionCommand] = useState<Command>({ kind: "idle" });
 
   const finish = (step: string, next: string, setCommand: (command: Command) => void) => {
     setCommand({ kind: "pending" });
@@ -504,6 +573,7 @@ export function useProgramStudioProps({
   const outcomeCheck = outcomesErrors(outcomes);
   const rulesCheck = programRulesErrors(rules);
   const calendarCheck = programCalendarErrors(calendar);
+  const admissionCheck = programAdmissionErrors(admission);
 
   const step: ProgramStudioPageProps["step"] =
     current === "start"
@@ -572,25 +642,39 @@ export function useProgramStudioProps({
                   onSubmit: () => finish("rules", "calendar", setRulesCommand),
                 },
               }
-            : {
-                kind: "calendar",
-                academicYears: programAcademicYears,
-                adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
-                dateKinds: programDateKinds,
-                patterns: programPatterns,
-                weekdays: programWeekdays,
-                deliveryModes: programDeliveryModes,
-                sites: programSites,
-                timezones: programTimezones,
-                dateErrors: calendarCheck.dateErrors,
-                form: {
-                  draft: calendar,
-                  onDraftChange: setCalendar,
-                  errors: calendarCheck.errors,
-                  command: calendarCommand,
-                  onSubmit: () => finish("calendar", "calendar", setCalendarCommand),
-                },
-              };
+            : current === "admission"
+              ? {
+                  kind: "admission",
+                  admissions: programAdmissions,
+                  commitments: programCommitments,
+                  windowErrors: admissionCheck.windowErrors,
+                  form: {
+                    draft: admission,
+                    onDraftChange: setAdmission,
+                    errors: admissionCheck.errors,
+                    command: admissionCommand,
+                    onSubmit: () => finish("admission", "admission", setAdmissionCommand),
+                  },
+                }
+              : {
+                  kind: "calendar",
+                  academicYears: programAcademicYears,
+                  adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
+                  dateKinds: programDateKinds,
+                  patterns: programPatterns,
+                  weekdays: programWeekdays,
+                  deliveryModes: programDeliveryModes,
+                  sites: programSites,
+                  timezones: programTimezones,
+                  dateErrors: calendarCheck.dateErrors,
+                  form: {
+                    draft: calendar,
+                    onDraftChange: setCalendar,
+                    errors: calendarCheck.errors,
+                    command: calendarCommand,
+                    onSubmit: () => finish("calendar", "admission", setCalendarCommand),
+                  },
+                };
 
   return {
     frameId,
