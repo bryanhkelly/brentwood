@@ -249,6 +249,14 @@ export const COMPONENT_USAGE = {
       ["ConversationStudio", "a conversation with quick choices and attachments but no brief"],
     ],
   },
+  ProgramStudioPage: {
+    use: "Program Studio's guided setup: a program's starting point, who it's for and what learners earn, one step at a time, with blueprint suggestions and fixed answers explained.",
+    avoid: "Listing programs, or a program's offerings and published versions.",
+    instead: [
+      ["ProgramsOverviewPage", "the program setup hub"],
+      ["ProgramAdministrationPage", "the organization's programs and offering versions"],
+    ],
+  },
   SiteCreationPage: {
     use: "A signed-in person founds a new site: its name, the responsible organization's name, in-person or online delivery and time zone, with the ownership consequence stated before creation.",
     avoid: "Changing an existing site, or a person who is not signed in.",

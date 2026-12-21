@@ -312,6 +312,12 @@ export const routes = {
     label: "Launch Studio guided setup",
     icon: "settings",
   },
+  programStudio: {
+    path: "/programs/new",
+    catalogId: "administration.program-studio",
+    label: "Program Studio",
+    icon: "program",
+  },
   launchWorkspace: {
     path: "/organizations/community/operations/community-launch/sites/center/launches/opening",
     catalogId: "administration.launch",
@@ -1438,6 +1444,7 @@ export function resolveRoute(path: string) {
   if (path === routes.websiteTemplates.path) return { kind: "websiteTemplates" } as const;
   if (path === routes.siteCreation.path) return { kind: "siteCreation" } as const;
   if (path === routes.launchStudio.path) return { kind: "launchStudio" } as const;
+  if (path === routes.programStudio.path) return { kind: "programStudio" } as const;
   const credentialRecord = /^\/(classes\/digital|deployments\/pilot)\/credentials$/.exec(path);
   if (credentialRecord)
     return {

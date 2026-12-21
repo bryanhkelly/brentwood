@@ -8,6 +8,7 @@ import {
   InstitutionalRelationshipsPage,
   InstitutionalTagsPage,
   LaunchStudioPage,
+  ProgramStudioPage,
   LaunchWorkspacePage,
   Link,
   NotFoundPage,
@@ -56,6 +57,7 @@ import { useWebsiteBrandProps } from "../../src/reference/fixtures/website-brand
 import { siteTemplateContracts } from "../../src/reference/fixtures/website-template-catalog";
 import { findOrganization, findSite, setSiteStatus, updateSite, type InstitutionAuthority } from "./institution-state";
 import { useLaunchStudioProps } from "../../src/reference/fixtures/launch-studio-example";
+import { useProgramStudioProps } from "../../src/reference/fixtures/program-studio-example";
 import { navigate } from "./reference-navigation";
 import { referenceStorage } from "./reference-storage";
 import { curriculumPath, organizationPath, routes, siteLaunchPath, type resolveRoute } from "./routes";
@@ -71,6 +73,7 @@ const kinds = new Set([
   "websiteTemplates",
   "siteCreation",
   "launchStudio",
+  "programStudio",
   "credentialAdministration",
   "programsOverview",
   "relationships",
@@ -127,6 +130,7 @@ export function renderAdministrationPageRoute({
     );
   if (route.kind === "siteCreation") return <SiteCreationRoute key={key} />;
   if (route.kind === "launchStudio") return <LaunchStudioRoute key={key} />;
+  if (route.kind === "programStudio") return <ProgramStudioRoute key={key} />;
   if (route.kind === "credentialAdministration")
     return <CredentialAdministrationRoute key={key} scope={route.recordKind} state={state} update={update} />;
   if (route.kind === "programsOverview") return <ProgramsOverviewPage frameId={frameId} destinations={programSetup} />;
@@ -1264,6 +1268,11 @@ function LaunchStudioRoute() {
       })}
     />
   );
+}
+
+/** Program Studio: a new program's first steps, saved by a fictional local host. */
+function ProgramStudioRoute() {
+  return <ProgramStudioPage {...useProgramStudioProps({ frameId, backHref: "#" + routes.programsOverview.path })} />;
 }
 
 /** Launch Studio's operational workspace: LaunchWorkspacePage over the persisted launch snapshot. */
