@@ -12,12 +12,17 @@ import { GuidedSetupProgress } from "../workflow/guided-setup-shell";
 import { AdministrationCommandForm, type AdministrationFormState } from "./administration-command-form";
 import { CheckboxField } from "./checkbox-field";
 import { useBrentwood } from "../ui/full-context";
+import { ArtifactPreview } from "./artifact-preview";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { PageSection } from "./page-section";
 import { QueryState, type QueryViewState } from "./query-state";
+import { RailLayout } from "./rail-layout";
+import { RecordCommand } from "./record-command";
 import { RecordFacts } from "./record-layout";
+import { RecordList, RecordRow } from "./record-list";
 import { SelectionCard } from "./selection-card";
+import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 /** One Program Studio step. The host decides which steps exist and what counts as complete. */
 export type ProgramStudioStep = {
@@ -363,6 +368,54 @@ export type ProgramStudioPricingStep = {
   locked?: string;
 };
 
+/** One section of the public page: a heading and its text. */
+export type ProgramWebsiteSectionDraft = { heading: string; body: string };
+
+/** One question families ask, with its answer. */
+export type ProgramWebsiteQuestionDraft = { question: string; answer: string };
+
+/**
+ * The program's public page, in the author's words. Facts such as dates, ages, price and location are not
+ * typed here: they come from the other steps' answers.
+ */
+export type ProgramWebsiteDraft = {
+  /** Required, at most 120 characters. */
+  headline: string;
+  /** Required, at most 400 characters; the description search engines show. */
+  summary: string;
+  /** Up to 6 short lines, each at most 120 characters. */
+  highlights: readonly string[];
+  /** Up to 8. */
+  sections: readonly ProgramWebsiteSectionDraft[];
+  /** Up to 12. */
+  questions: readonly ProgramWebsiteQuestionDraft[];
+};
+
+/** A fact the page shows from another step's answers. `step` is the id of the step that answers it. */
+export type ProgramStudioWebsiteFact = { label: string; value: string; step: string };
+
+/** A claim the page makes that needs evidence before families see it, such as awarding credit. */
+export type ProgramStudioWebsiteClaim = {
+  id: string;
+  label: string;
+  state: "verified" | "needs_evidence";
+  /** Why it needs evidence, or who verified it. */
+  reason: string;
+};
+
+export type ProgramStudioWebsiteStep = {
+  kind: "website";
+  facts: readonly ProgramStudioWebsiteFact[];
+  claims: readonly ProgramStudioWebsiteClaim[];
+  /** Messages for one section, keyed by its index then field. */
+  sectionErrors?: Partial<Record<number, Partial<Record<keyof ProgramWebsiteSectionDraft, string>>>>;
+  /** Messages for one question, keyed by its index then field. */
+  questionErrors?: Partial<Record<number, Partial<Record<keyof ProgramWebsiteQuestionDraft, string>>>>;
+  rules?: Partial<Record<keyof ProgramWebsiteDraft, ProgramStudioFieldRule>>;
+  form?: AdministrationFormState<ProgramWebsiteDraft>;
+  locked?: string;
+};
+
 export type ProgramStudioCurrentStep =
   | ProgramStudioStartStep
   | ProgramStudioAudienceStep
@@ -370,7 +423,8 @@ export type ProgramStudioCurrentStep =
   | ProgramStudioRulesStep
   | ProgramStudioCalendarStep
   | ProgramStudioAdmissionStep
-  | ProgramStudioPricingStep;
+  | ProgramStudioPricingStep
+  | ProgramStudioWebsiteStep;
 
 export type ProgramStudioPageProps = PageFrameOptions & {
   title?: string;
@@ -422,6 +476,9 @@ const calendarSourceOptions: readonly { value: ProgramCalendarDraft["calendarSou
 ];
 const maxCalendarDates = 60;
 const maxRegistrationWindows = 10;
+const maxHighlights = 6;
+const maxWebsiteSections = 8;
+const maxWebsiteQuestions = 12;
 
 /** A yyyy-mm-dd date in the reader's locale; the text itself when it isn't a date. */
 function calendarDate(value: string, locale: string) {
@@ -500,8 +557,8 @@ function ChoiceGroup({
 
 /**
  * Program Studio: a program's guided setup, one step at a time. The first steps choose a starting point,
- * say who the program is for, what learners earn, the program's rules, its calendar, admission and pricing; later
- * steps are listed as upcoming. A blueprint can
+ * say who the program is for, what learners earn, the program's rules, its calendar, admission and pricing, then
+ * write its public page; later steps are listed as upcoming. A blueprint can
  * suggest answers, which the person may change, or fix them, which the page explains. The host owns the
  * program, its blueprints, validation, persistence and what counts as complete.
  */
@@ -546,8 +603,10 @@ export function ProgramStudioPage({
             <CalendarStep step={step} />
           ) : step.kind === "admission" ? (
             <AdmissionStep step={step} />
-          ) : (
+          ) : step.kind === "pricing" ? (
             <PricingStep step={step} />
+          ) : (
+            <WebsiteStep step={step} onStepChange={onStepChange} />
           )}
         </QueryState>
       </Stack>
@@ -2199,6 +2258,430 @@ function PricingStep({ step }: { step: ProgramStudioPricingStep }) {
         </>
       )}
     </AdministrationCommandForm>,
+  );
+}
+
+const claimStates: Record<ProgramStudioWebsiteClaim["state"], { tone: StatusTone; label: string }> = {
+  verified: { tone: "success", label: "Verified" },
+  needs_evidence: { tone: "attention", label: "Needs evidence" },
+};
+
+/** The facts the page takes from other steps, each with a way back to its step, and the page's claims. */
+function WebsiteContext({
+  facts,
+  claims,
+  onStepChange,
+}: {
+  facts: readonly ProgramStudioWebsiteFact[];
+  claims: readonly ProgramStudioWebsiteClaim[];
+  onStepChange: (id: string) => void;
+}) {
+  return (
+    <Stack gap="standard">
+      <Panel
+        title="From your answers"
+        headingLevel="h3"
+        description="The page shows these from the other steps. Change them where they are answered."
+      >
+        <RecordList presentation="plain" label="Facts" empty="Facts appear here as the other steps are answered.">
+          {facts.map((fact) => (
+            <RecordRow
+              key={fact.label}
+              context={fact.label}
+              title={fact.value}
+              actions={
+                <RecordCommand label="Change" name={`Change ${fact.label}`} onClick={() => onStepChange(fact.step)} />
+              }
+            />
+          ))}
+        </RecordList>
+      </Panel>
+      <Panel title="Claims" headingLevel="h3" description="What the page says that needs evidence.">
+        <RecordList presentation="plain" label="Claims" empty="The page makes no claims that need evidence.">
+          {claims.map((claim) => (
+            <RecordRow
+              key={claim.id}
+              title={claim.label}
+              status={<StatusBadge tone={claimStates[claim.state].tone}>{claimStates[claim.state].label}</StatusBadge>}
+            >
+              <Typography as="p" tone="muted">
+                {claim.reason}
+              </Typography>
+            </RecordRow>
+          ))}
+        </RecordList>
+      </Panel>
+    </Stack>
+  );
+}
+
+/** The public page as families will see it, from the draft and the facts. */
+function WebsitePreview({ draft, facts }: { draft: ProgramWebsiteDraft; facts: readonly ProgramStudioWebsiteFact[] }) {
+  const highlights = draft.highlights.filter((line) => line.trim());
+  const sections = draft.sections.filter((section) => section.heading.trim() || section.body.trim());
+  const questions = draft.questions.filter((entry) => entry.question.trim() || entry.answer.trim());
+  return (
+    <ArtifactPreview title="Page preview" state={{ kind: "ready" }}>
+      <Stack gap="standard">
+        <Typography as="h3" variant="section" tone={draft.headline.trim() ? "default" : "muted"}>
+          {draft.headline.trim() || "Your headline"}
+        </Typography>
+        <Typography as="p" variant="reading" tone={draft.summary.trim() ? "default" : "muted"}>
+          {draft.summary.trim() || "Your summary"}
+        </Typography>
+        {highlights.length ? (
+          <ul aria-label="Highlights" className="list-disc space-y-[var(--space-compact)] ps-[var(--space-relaxed)]">
+            {highlights.map((line, index) => (
+              <li key={index}>
+                <Typography>{line}</Typography>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <RecordFacts
+          label="Program facts"
+          columns={2}
+          items={facts.map((fact) => ({ label: fact.label, value: fact.value }))}
+        />
+        {sections.map((section, index) => (
+          <Stack key={index} gap="compact">
+            <Typography as="h4" variant="subheading">
+              {section.heading}
+            </Typography>
+            <Typography as="p" variant="reading">
+              {section.body}
+            </Typography>
+          </Stack>
+        ))}
+        {questions.length ? (
+          <Stack gap="compact">
+            <Typography as="h4" variant="subheading">
+              Questions families ask
+            </Typography>
+            {questions.map((entry, index) => (
+              <Stack key={index} gap="compact">
+                <Typography as="p" weight="strong">
+                  {entry.question}
+                </Typography>
+                <Typography as="p" variant="reading">
+                  {entry.answer}
+                </Typography>
+              </Stack>
+            ))}
+          </Stack>
+        ) : null}
+      </Stack>
+    </ArtifactPreview>
+  );
+}
+
+function WebsiteStep({ step, onStepChange }: { step: ProgramStudioWebsiteStep; onStepChange: (id: string) => void }) {
+  const id = useId();
+  const { form, facts, claims, sectionErrors = {}, questionErrors = {}, rules = {}, locked } = step;
+  const context = <WebsiteContext facts={facts} claims={claims} onStepChange={onStepChange} />;
+  const section = (children: ReactNode) => (
+    <PageSection
+      title="Website"
+      description="The program's public page. Write what families read; facts come from your other answers."
+    >
+      <RailLayout railLabel="Facts and claims" rail={context}>
+        {children}
+      </RailLayout>
+    </PageSection>
+  );
+  if (!form) return section(<Notice tone="info">{locked ?? "These answers can't be changed right now."}</Notice>);
+  const { draft, onDraftChange } = form;
+  const pending = form.command.kind === "pending";
+  const set = <K extends keyof ProgramWebsiteDraft>(key: K, value: ProgramWebsiteDraft[K]) =>
+    onDraftChange({ ...draft, [key]: value });
+  const isLocked = (key: keyof ProgramWebsiteDraft) => pending || rules[key]?.kind === "locked";
+  const highlightsLocked = isLocked("highlights");
+  const sectionsLocked = isLocked("sections");
+  const questionsLocked = isLocked("questions");
+  const updateSection = (index: number, field: keyof ProgramWebsiteSectionDraft, value: string) =>
+    set(
+      "sections",
+      draft.sections.map((entry, position) => (position === index ? { ...entry, [field]: value } : entry)),
+    );
+  const updateQuestion = (index: number, field: keyof ProgramWebsiteQuestionDraft, value: string) =>
+    set(
+      "questions",
+      draft.questions.map((entry, position) => (position === index ? { ...entry, [field]: value } : entry)),
+    );
+  return (
+    <Stack gap="relaxed">
+      {section(
+        <AdministrationCommandForm
+          label="Website"
+          state={form}
+          submitLabel="Save page"
+          fields={[
+            { key: "headline", label: "Headline", id: id + "headline" },
+            { key: "summary", label: "Summary", id: id + "summary" },
+            { key: "highlights", label: "Highlights", id: id + "highlights" },
+            { key: "sections", label: "Sections", id: id + "sections" },
+            { key: "questions", label: "Questions families ask", id: id + "questions" },
+          ]}
+        >
+          {(error) => {
+            const failed = form.command.kind === "failed";
+            const sectionRowErrors = (index: number) =>
+              error("sections") || failed ? (sectionErrors[index] ?? {}) : {};
+            const questionRowErrors = (index: number) =>
+              error("questions") || failed ? (questionErrors[index] ?? {}) : {};
+            return (
+              <>
+                <div className="sm:col-span-2">
+                  <Field
+                    label="Headline"
+                    description={described(undefined, rules.headline)}
+                    error={error("headline")}
+                    required
+                  >
+                    <Input
+                      id={id + "headline"}
+                      maxLength={120}
+                      disabled={isLocked("headline")}
+                      value={draft.headline}
+                      onChange={(event) => set("headline", event.target.value)}
+                    />
+                  </Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <Field
+                    label="Summary"
+                    description={described("Shown in search results and link previews.", rules.summary)}
+                    error={error("summary")}
+                    required
+                  >
+                    <Textarea
+                      id={id + "summary"}
+                      rows={3}
+                      maxLength={400}
+                      disabled={isLocked("summary")}
+                      value={draft.summary}
+                      onChange={(event) => set("summary", event.target.value)}
+                    />
+                  </Field>
+                </div>
+                <ChoiceGroup
+                  legend="Highlights"
+                  error={error("highlights")}
+                  description={
+                    <Stack gap="compact">
+                      <Typography as="p" tone="muted">
+                        Up to six short lines families see first.
+                      </Typography>
+                      <RuleNote rule={rules.highlights} />
+                    </Stack>
+                  }
+                >
+                  <Stack gap="standard" id={id + "highlights"}>
+                    {draft.highlights.map((line, index) => {
+                      const position = index + 1;
+                      return (
+                        <div key={index} className="grid items-end gap-[var(--space-compact)] sm:grid-cols-[1fr_auto]">
+                          <Field label={`Highlight ${position}`}>
+                            <Input
+                              id={id + "highlight-" + index}
+                              maxLength={120}
+                              disabled={highlightsLocked}
+                              value={line}
+                              onChange={(event) =>
+                                set(
+                                  "highlights",
+                                  draft.highlights.map((item, other) => (other === index ? event.target.value : item)),
+                                )
+                              }
+                            />
+                          </Field>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Remove highlight ${position}`}
+                            disabled={highlightsLocked}
+                            onClick={() =>
+                              set(
+                                "highlights",
+                                draft.highlights.filter((_, item) => item !== index),
+                              )
+                            }
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      );
+                    })}
+                    <Inline>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={highlightsLocked || draft.highlights.length >= maxHighlights}
+                        onClick={() => set("highlights", [...draft.highlights, ""])}
+                      >
+                        Add a highlight
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </ChoiceGroup>
+                <ChoiceGroup
+                  legend="Sections"
+                  error={error("sections")}
+                  description={
+                    <Stack gap="compact">
+                      <Typography as="p" tone="muted">
+                        Up to eight sections, such as what learners do or what to bring.
+                      </Typography>
+                      <RuleNote rule={rules.sections} />
+                    </Stack>
+                  }
+                >
+                  <Stack gap="standard" id={id + "sections"}>
+                    {draft.sections.map((entry, index) => {
+                      const errors = sectionRowErrors(index);
+                      const prefix = id + "section-" + index + "-";
+                      const position = index + 1;
+                      return (
+                        <div
+                          key={index}
+                          role="group"
+                          aria-label={`Section ${position}`}
+                          className="grid gap-[var(--space-standard)] border-l border-border pl-[var(--space-standard)]"
+                        >
+                          <Field label="Heading" error={errors.heading} required>
+                            <Input
+                              id={prefix + "heading"}
+                              maxLength={120}
+                              disabled={sectionsLocked}
+                              value={entry.heading}
+                              onChange={(event) => updateSection(index, "heading", event.target.value)}
+                            />
+                          </Field>
+                          <Field label="Text" error={errors.body} required>
+                            <Textarea
+                              id={prefix + "body"}
+                              rows={4}
+                              maxLength={4000}
+                              disabled={sectionsLocked}
+                              value={entry.body}
+                              onChange={(event) => updateSection(index, "body", event.target.value)}
+                            />
+                          </Field>
+                          <div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Remove section ${position}`}
+                              disabled={sectionsLocked}
+                              onClick={() =>
+                                set(
+                                  "sections",
+                                  draft.sections.filter((_, item) => item !== index),
+                                )
+                              }
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <Inline>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={sectionsLocked || draft.sections.length >= maxWebsiteSections}
+                        onClick={() => set("sections", [...draft.sections, { heading: "", body: "" }])}
+                      >
+                        Add a section
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </ChoiceGroup>
+                <ChoiceGroup
+                  legend="Questions families ask"
+                  error={error("questions")}
+                  description={
+                    <Stack gap="compact">
+                      <Typography as="p" tone="muted">
+                        Up to twelve questions with their answers.
+                      </Typography>
+                      <RuleNote rule={rules.questions} />
+                    </Stack>
+                  }
+                >
+                  <Stack gap="standard" id={id + "questions"}>
+                    {draft.questions.map((entry, index) => {
+                      const errors = questionRowErrors(index);
+                      const prefix = id + "question-" + index + "-";
+                      const position = index + 1;
+                      return (
+                        <div
+                          key={index}
+                          role="group"
+                          aria-label={`Question ${position}`}
+                          className="grid gap-[var(--space-standard)] border-l border-border pl-[var(--space-standard)]"
+                        >
+                          <Field label="Question" error={errors.question} required>
+                            <Input
+                              id={prefix + "question"}
+                              maxLength={200}
+                              disabled={questionsLocked}
+                              value={entry.question}
+                              onChange={(event) => updateQuestion(index, "question", event.target.value)}
+                            />
+                          </Field>
+                          <Field label="Answer" error={errors.answer} required>
+                            <Textarea
+                              id={prefix + "answer"}
+                              rows={3}
+                              maxLength={2000}
+                              disabled={questionsLocked}
+                              value={entry.answer}
+                              onChange={(event) => updateQuestion(index, "answer", event.target.value)}
+                            />
+                          </Field>
+                          <div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Remove question ${position}`}
+                              disabled={questionsLocked}
+                              onClick={() =>
+                                set(
+                                  "questions",
+                                  draft.questions.filter((_, item) => item !== index),
+                                )
+                              }
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <Inline>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={questionsLocked || draft.questions.length >= maxWebsiteQuestions}
+                        onClick={() => set("questions", [...draft.questions, { question: "", answer: "" }])}
+                      >
+                        Add a question
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </ChoiceGroup>
+              </>
+            );
+          }}
+        </AdministrationCommandForm>,
+      )}
+      <WebsitePreview draft={draft} facts={facts} />
+    </Stack>
   );
 }
 

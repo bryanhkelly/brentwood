@@ -7,6 +7,7 @@ import {
   filledProgramCalendar,
   filledProgramPricing,
   filledProgramRules,
+  filledProgramWebsite,
   programAcademicYears,
   programAdmissions,
   programAdoptedDates,
@@ -24,6 +25,8 @@ import {
   programSites,
   programTimezones,
   programVerifications,
+  programWebsiteClaims,
+  programWebsiteFacts,
   programWeekdays,
 } from "./fixtures/program-studio-example";
 
@@ -704,7 +707,7 @@ export const Pricing: Story = {
     await userEvent.type(canvas.getByRole("textbox", { name: /Refund terms/ }), "Cancel before the 1st of a month.");
     await userEvent.click(canvas.getByRole("checkbox", { name: "Riverbend scholarships" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save pricing" }));
-    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Website" })).toBeVisible());
   },
 };
 
@@ -815,6 +818,208 @@ export const PricingPublished: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Start a new version to change its pricing/)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Save pricing" })).toBeNull();
+  },
+};
+
+const websiteSteps = [
+  ...pricingSteps.slice(0, 6),
+  { id: "pricing", title: "Pricing", status: "complete" },
+  { id: "website", title: "Website", status: "current" },
+] as const;
+
+/** Website, empty: the authored text, a live preview beside the facts from other steps, and the page's claims. */
+export const Website: Story = {
+  render: () => <ProgramStudioExample existing initialStep="website" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Website" })).toBeVisible();
+    // Facts come from the other steps; claims say whether they are verified.
+    const facts = canvas.getByRole("region", { name: "From your answers" });
+    await expect(within(facts).getByText("Ages 8–10")).toBeVisible();
+    const claims = canvas.getByRole("region", { name: "Claims" });
+    await expect(within(claims).getByText("Needs evidence")).toBeVisible();
+    await expect(within(claims).getByText(/Add the standards alignment/)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save page" }));
+    await expect(canvas.getAllByText("Write a headline.").length).toBeGreaterThan(0);
+    await expect(canvas.getAllByText("Write a summary.").length).toBeGreaterThan(0);
+
+    const preview = canvas.getByRole("region", { name: "Page preview" });
+    await expect(within(preview).getByText("Your headline")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: /Headline/ }), "Build robots after school");
+    await expect(within(preview).getByRole("heading", { name: "Build robots after school" })).toBeVisible();
+    await expect(canvas.getByText("Shown in search results and link previews.")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: /Summary/ }), "A robotics club for ages 8 to 10.");
+
+    const highlights = canvas.getByRole("group", { name: "Highlights" });
+    await userEvent.click(within(highlights).getByRole("button", { name: "Add a highlight" }));
+    await userEvent.type(within(highlights).getByRole("textbox", { name: "Highlight 1" }), "No experience needed");
+    await expect(within(preview).getByRole("list", { name: "Highlights" })).toHaveTextContent("No experience needed");
+
+    // A section needs a heading and its text.
+    const sections = canvas.getByRole("group", { name: "Sections" });
+    await userEvent.click(within(sections).getByRole("button", { name: "Add a section" }));
+    const section = within(sections).getByRole("group", { name: "Section 1" });
+    await userEvent.click(canvas.getByRole("button", { name: "Save page" }));
+    await expect(within(section).getByText("Write a heading.")).toBeVisible();
+    await userEvent.type(within(section).getByRole("textbox", { name: /Heading/ }), "What to bring");
+    await userEvent.type(within(section).getByRole("textbox", { name: /Text/ }), "A water bottle and a snack.");
+    await expect(within(preview).getByRole("heading", { name: "What to bring" })).toBeVisible();
+
+    const questions = canvas.getByRole("group", { name: "Questions families ask" });
+    await userEvent.click(within(questions).getByRole("button", { name: "Add a question" }));
+    const question = within(questions).getByRole("group", { name: "Question 1" });
+    await userEvent.type(within(question).getByRole("textbox", { name: /Question/ }), "Who picks learners up?");
+    await userEvent.type(within(question).getByRole("textbox", { name: /Answer/ }), "An authorized adult.");
+    await userEvent.click(canvas.getByRole("button", { name: "Save page" }));
+    await waitFor(() => expect(canvas.getByText("Saved.")).toBeVisible());
+  },
+};
+
+/** A written page; up to 6 highlights, 8 sections and 12 questions; a fact opens the step that answers it. */
+export const WebsiteFilled: Story = {
+  render: () => <ProgramStudioExample existing initialStep="website" initialWebsite={filledProgramWebsite} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const preview = canvas.getByRole("region", { name: "Page preview" });
+    await expect(within(preview).getByRole("heading", { name: "Build and program robots after school" })).toBeVisible();
+    await expect(within(preview).getByText("Does my child need to know how to code?")).toBeVisible();
+    await expect(within(preview).getByText("$85.00 each month")).toBeVisible();
+
+    const highlights = canvas.getByRole("group", { name: "Highlights" });
+    await userEvent.click(within(highlights).getByRole("button", { name: "Remove highlight 1" }));
+    await expect(within(highlights).getByRole("textbox", { name: "Highlight 1" })).toHaveValue(
+      "Every learner takes a robot home in May",
+    );
+    const addHighlight = within(highlights).getByRole("button", { name: "Add a highlight" });
+    for (let count = 2; count < 6; count += 1) await userEvent.click(addHighlight);
+    await expect(within(highlights).getByRole("textbox", { name: "Highlight 6" })).toBeVisible();
+    await expect(addHighlight).toBeDisabled();
+
+    const sections = canvas.getByRole("group", { name: "Sections" });
+    await userEvent.click(within(sections).getByRole("button", { name: "Remove section 1" }));
+    await expect(within(sections).queryByRole("group", { name: "Section 2" })).toBeNull();
+    const addSection = within(sections).getByRole("button", { name: "Add a section" });
+    for (let count = 1; count < 8; count += 1) await userEvent.click(addSection);
+    await expect(within(sections).getByRole("group", { name: "Section 8" })).toBeVisible();
+    await expect(addSection).toBeDisabled();
+
+    const questions = canvas.getByRole("group", { name: "Questions families ask" });
+    const addQuestion = within(questions).getByRole("button", { name: "Add a question" });
+    for (let count = 2; count < 12; count += 1) await userEvent.click(addQuestion);
+    await expect(within(questions).getByRole("group", { name: "Question 12" })).toBeVisible();
+    await expect(addQuestion).toBeDisabled();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Change Price" }));
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Pricing" })).toBeVisible());
+  },
+};
+
+/** A failed save: messages on the fields and on one section's and one question's own fields. */
+export const WebsiteErrors: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={websiteSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "website",
+        facts: programWebsiteFacts,
+        claims: programWebsiteClaims,
+        sectionErrors: { 1: { body: "Write the section's text." } },
+        questionErrors: { 0: { answer: "Write the answer." } },
+        form: {
+          draft: {
+            ...filledProgramWebsite,
+            summary: "",
+            sections: [filledProgramWebsite.sections[0]!, { heading: "What to bring", body: "" }],
+            questions: [{ question: "Who picks learners up?", answer: "" }],
+          },
+          onDraftChange: () => undefined,
+          serverErrors: {
+            summary: "Write a summary.",
+            sections: "Some sections need more details.",
+            questions: "Some questions need an answer.",
+          },
+          command: { kind: "failed", detail: "The page couldn't be saved. Check the highlighted answers." },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/The page couldn't be saved/)).toBeVisible();
+    await expect(canvas.getByText("Write a summary.")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: /Summary/ })).toHaveAttribute("aria-invalid", "true");
+    const second = canvas.getByRole("group", { name: "Section 2" });
+    await expect(within(second).getByText("Write the section's text.")).toBeVisible();
+    await expect(
+      within(canvas.getByRole("group", { name: "Section 1" })).queryByText("Write the section's text."),
+    ).toBeNull();
+    await expect(
+      within(canvas.getByRole("group", { name: "Question 1" })).getByText("Write the answer."),
+    ).toBeVisible();
+  },
+};
+
+/** Answers an organization's blueprint fixed can't be changed, and the page says why. */
+export const WebsiteLocked: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Workforce Ready"
+      steps={websiteSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "website",
+        facts: programWebsiteFacts,
+        claims: programWebsiteClaims,
+        rules: {
+          headline: { kind: "locked", source: "Adult workforce training" },
+          questions: { kind: "locked", source: "Adult workforce training" },
+          summary: { kind: "defaulted", source: "Adult workforce training" },
+        },
+        form: {
+          draft: filledProgramWebsite,
+          onDraftChange: () => undefined,
+          command: { kind: "idle" },
+          onSubmit: () => undefined,
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText("Set by Adult workforce training; it can't be changed here.").length).toBe(2);
+    await expect(canvas.getByText("Suggested by Adult workforce training.")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: /Headline/ })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Add a question" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Remove question 1" })).toBeDisabled();
+    await expect(canvas.getByRole("textbox", { name: /Summary/ })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: "Add a section" })).toBeEnabled();
+  },
+};
+
+/** A published version's page is read only; its facts and claims still show. */
+export const WebsitePublished: Story = {
+  render: () => (
+    <ProgramStudioPage
+      programName="Riverbend Explorers"
+      steps={websiteSteps}
+      onStepChange={() => undefined}
+      step={{
+        kind: "website",
+        facts: programWebsiteFacts,
+        claims: programWebsiteClaims,
+        locked: "This version is published. Start a new version to change its page.",
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Start a new version to change its page/)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Save page" })).toBeNull();
+    await expect(canvas.getByText("Coaches are background checked")).toBeVisible();
   },
 };
 

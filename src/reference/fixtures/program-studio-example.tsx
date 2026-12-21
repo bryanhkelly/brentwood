@@ -15,6 +15,9 @@ import {
   type ProgramStudioBlueprint,
   type ProgramStudioPageProps,
   type ProgramStudioStep,
+  type ProgramStudioWebsiteClaim,
+  type ProgramStudioWebsiteFact,
+  type ProgramWebsiteDraft,
 } from "../../index";
 
 type Command = AdministrationFormState<ProgramStartDraft>["command"];
@@ -459,8 +462,96 @@ export function programPricingErrors(draft: ProgramPricingDraft) {
   return { errors };
 }
 
+export const emptyProgramWebsite: ProgramWebsiteDraft = {
+  headline: "",
+  summary: "",
+  highlights: [],
+  sections: [],
+  questions: [],
+};
+
+/** The public page of an after-school robotics club for ages 8 to 10. */
+export const filledProgramWebsite: ProgramWebsiteDraft = {
+  headline: "Build and program robots after school",
+  summary:
+    "Riverbend Explorers is an after-school robotics club for ages 8 to 10. Learners design, build and program robots in small teams, twice a week through the school year.",
+  highlights: ["Small teams of four with one coach", "Every learner takes a robot home in May", "No experience needed"],
+  sections: [
+    {
+      heading: "What learners do",
+      body: "Each term ends with a challenge: a maze, a sumo match and a rescue mission. Teams plan, build, test and present their robot to families.",
+    },
+    {
+      heading: "What to bring",
+      body: "A water bottle and a snack. Kits, laptops and safety glasses are provided.",
+    },
+  ],
+  questions: [
+    {
+      question: "Does my child need to know how to code?",
+      answer: "No. Learners start with picture blocks and move to simple text code when they are ready.",
+    },
+    {
+      question: "Who picks learners up?",
+      answer: "An authorized adult signs each learner out at 5:30 pm in the Main Street lobby.",
+    },
+  ],
+};
+
+/** Facts the public page takes from the other steps' answers. */
+export const programWebsiteFacts: readonly ProgramStudioWebsiteFact[] = [
+  { label: "Ages", value: "Ages 8–10", step: "audience" },
+  { label: "Dates", value: "Sep 7, 2027 – May 26, 2028", step: "calendar" },
+  { label: "Meets", value: "Tuesdays and Thursdays, 3:30–5:30 pm Central time", step: "calendar" },
+  { label: "Location", value: "Riverbend Learning Center, Main Street", step: "calendar" },
+  { label: "Places", value: "24 learners, with a waitlist", step: "admission" },
+  { label: "Price", value: "$85.00 each month", step: "pricing" },
+];
+
+/** Claims the page makes, one verified and one that needs evidence. */
+export const programWebsiteClaims: readonly ProgramStudioWebsiteClaim[] = [
+  {
+    id: "claim-coaches",
+    label: "Coaches are background checked",
+    state: "verified",
+    reason: "Verified by Riverbend Learning Center on Dec 2, 2026.",
+  },
+  {
+    id: "claim-standards",
+    label: "Aligned with state science standards",
+    state: "needs_evidence",
+    reason: "Add the standards alignment before this claim shows on the page.",
+  },
+];
+
+export function programWebsiteErrors(draft: ProgramWebsiteDraft) {
+  const errors: Partial<Record<keyof ProgramWebsiteDraft, string>> = {};
+  const sectionErrors: Record<number, Record<string, string>> = {};
+  const questionErrors: Record<number, Record<string, string>> = {};
+  if (!draft.headline.trim()) errors.headline = "Write a headline.";
+  else if (draft.headline.length > 120) errors.headline = "Keep the headline to 120 characters.";
+  if (!draft.summary.trim()) errors.summary = "Write a summary.";
+  else if (draft.summary.length > 400) errors.summary = "Keep the summary to 400 characters.";
+  if (draft.highlights.some((line) => !line.trim())) errors.highlights = "Write each highlight or remove it.";
+  draft.sections.forEach((entry, index) => {
+    const missing: Record<string, string> = {};
+    if (!entry.heading.trim()) missing.heading = "Write a heading.";
+    if (!entry.body.trim()) missing.body = "Write the section's text.";
+    if (Object.keys(missing).length) sectionErrors[index] = missing;
+  });
+  if (Object.keys(sectionErrors).length) errors.sections = "Some sections need more details.";
+  draft.questions.forEach((entry, index) => {
+    const missing: Record<string, string> = {};
+    if (!entry.question.trim()) missing.question = "Write the question.";
+    if (!entry.answer.trim()) missing.answer = "Write the answer.";
+    if (Object.keys(missing).length) questionErrors[index] = missing;
+  });
+  if (Object.keys(questionErrors).length) errors.questions = "Some questions need an answer.";
+  return { errors, sectionErrors, questionErrors };
+}
+
 /** The steps the reference flow can open. */
-const studioSteps = ["start", "audience", "outcomes", "rules", "calendar", "admission", "pricing"] as const;
+const studioSteps = ["start", "audience", "outcomes", "rules", "calendar", "admission", "pricing", "website"] as const;
 type StudioStep = (typeof studioSteps)[number];
 
 const stepTitles = [
@@ -570,6 +661,7 @@ export function useProgramStudioProps({
   initialCalendar = emptyProgramCalendar,
   initialAdmission = emptyProgramAdmission,
   initialPricing = emptyProgramPricing,
+  initialWebsite = emptyProgramWebsite,
 }: {
   frameId?: string;
   backHref?: string;
@@ -588,6 +680,8 @@ export function useProgramStudioProps({
   initialAdmission?: ProgramAdmissionDraft;
   /** The Pricing step's answers when it opens. */
   initialPricing?: ProgramPricingDraft;
+  /** The Website step's answers when it opens. */
+  initialWebsite?: ProgramWebsiteDraft;
 } = {}): ProgramStudioPageProps {
   const [current, setCurrent] = useState<string>(initialStep);
   const [complete, setComplete] = useState<string[]>(existing ? ["start"] : []);
@@ -617,6 +711,8 @@ export function useProgramStudioProps({
   const [admissionCommand, setAdmissionCommand] = useState<Command>({ kind: "idle" });
   const [pricing, setPricing] = useState<ProgramPricingDraft>(initialPricing);
   const [pricingCommand, setPricingCommand] = useState<Command>({ kind: "idle" });
+  const [website, setWebsite] = useState<ProgramWebsiteDraft>(initialWebsite);
+  const [websiteCommand, setWebsiteCommand] = useState<Command>({ kind: "idle" });
 
   const finish = (step: string, next: string, setCommand: (command: Command) => void) => {
     setCommand({ kind: "pending" });
@@ -655,6 +751,7 @@ export function useProgramStudioProps({
   const calendarCheck = programCalendarErrors(calendar);
   const admissionCheck = programAdmissionErrors(admission);
   const pricingCheck = programPricingErrors(pricing);
+  const websiteCheck = programWebsiteErrors(website);
 
   const step: ProgramStudioPageProps["step"] =
     current === "start"
@@ -736,42 +833,57 @@ export function useProgramStudioProps({
                     onDraftChange: setPricing,
                     errors: pricingCheck.errors,
                     command: pricingCommand,
-                    onSubmit: () => finish("pricing", "pricing", setPricingCommand),
+                    onSubmit: () => finish("pricing", "website", setPricingCommand),
                   },
                 }
-              : current === "admission"
+              : current === "website"
                 ? {
-                    kind: "admission",
-                    admissions: programAdmissions,
-                    commitments: programCommitments,
-                    windowErrors: admissionCheck.windowErrors,
+                    kind: "website",
+                    facts: programWebsiteFacts,
+                    claims: programWebsiteClaims,
+                    sectionErrors: websiteCheck.sectionErrors,
+                    questionErrors: websiteCheck.questionErrors,
                     form: {
-                      draft: admission,
-                      onDraftChange: setAdmission,
-                      errors: admissionCheck.errors,
-                      command: admissionCommand,
-                      onSubmit: () => finish("admission", "pricing", setAdmissionCommand),
+                      draft: website,
+                      onDraftChange: setWebsite,
+                      errors: websiteCheck.errors,
+                      command: websiteCommand,
+                      onSubmit: () => finish("website", "website", setWebsiteCommand),
                     },
                   }
-                : {
-                    kind: "calendar",
-                    academicYears: programAcademicYears,
-                    adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
-                    dateKinds: programDateKinds,
-                    patterns: programPatterns,
-                    weekdays: programWeekdays,
-                    deliveryModes: programDeliveryModes,
-                    sites: programSites,
-                    timezones: programTimezones,
-                    dateErrors: calendarCheck.dateErrors,
-                    form: {
-                      draft: calendar,
-                      onDraftChange: setCalendar,
-                      errors: calendarCheck.errors,
-                      command: calendarCommand,
-                      onSubmit: () => finish("calendar", "admission", setCalendarCommand),
-                    },
-                  };
+                : current === "admission"
+                  ? {
+                      kind: "admission",
+                      admissions: programAdmissions,
+                      commitments: programCommitments,
+                      windowErrors: admissionCheck.windowErrors,
+                      form: {
+                        draft: admission,
+                        onDraftChange: setAdmission,
+                        errors: admissionCheck.errors,
+                        command: admissionCommand,
+                        onSubmit: () => finish("admission", "pricing", setAdmissionCommand),
+                      },
+                    }
+                  : {
+                      kind: "calendar",
+                      academicYears: programAcademicYears,
+                      adoptedDates: programAdoptedDates[calendar.academicYearId] ?? [],
+                      dateKinds: programDateKinds,
+                      patterns: programPatterns,
+                      weekdays: programWeekdays,
+                      deliveryModes: programDeliveryModes,
+                      sites: programSites,
+                      timezones: programTimezones,
+                      dateErrors: calendarCheck.dateErrors,
+                      form: {
+                        draft: calendar,
+                        onDraftChange: setCalendar,
+                        errors: calendarCheck.errors,
+                        command: calendarCommand,
+                        onSubmit: () => finish("calendar", "admission", setCalendarCommand),
+                      },
+                    };
 
   return {
     frameId,
