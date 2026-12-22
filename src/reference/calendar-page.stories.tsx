@@ -235,6 +235,14 @@ function CalendarExample({
             { value: "community", label: "Community members" },
             { value: "public", label: "Anyone on the public site" },
           ],
+          meetingHost: (
+            <Field label="Meeting host" description="Who hosts the online meeting. You, unless you choose someone.">
+              <Select defaultValue="">
+                <option value="">You</option>
+                <option value="ana">Ana Reyes</option>
+              </Select>
+            </Field>
+          ),
           form: {
             draft: eventDraft,
             onDraftChange: setEventDraft,
@@ -520,6 +528,7 @@ export const ManagerCreatesAndWithdraws: Story = {
     const panel = within(await within(document.body).findByRole("dialog", { name: "New appointment" }));
     await userEvent.selectOptions(panel.getByRole("combobox", { name: "Type" }), "organization-event");
     const form = within(within(document.body).getByRole("dialog", { name: "Plan an event" }));
+    await expect(form.getByRole("combobox", { name: "Meeting host" })).toBeVisible();
     await userEvent.type(form.getByRole("textbox", { name: /Title/ }), "Family math night");
     await userEvent.click(form.getByRole("button", { name: "Create draft" }));
     await expect(form.getByText("Draft event created. Open it to publish.")).toBeVisible();

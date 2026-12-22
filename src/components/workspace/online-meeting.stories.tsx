@@ -14,6 +14,7 @@ import {
   type OnlineMeetingParticipant,
   type OnlineMeetingParticipantDecision,
   type OnlineMeetingRecording,
+  type OnlineMeetingRecordingMode,
 } from "../../index";
 
 const meta = {
@@ -92,6 +93,8 @@ const recordings: OnlineMeetingRecording[] = [
     durationMs: null,
     keptUntilLabel: null,
     failure: null,
+    mode: "host",
+    recorded: "Ana Reyes",
   },
   {
     recordingId: "rec1",
@@ -101,6 +104,8 @@ const recordings: OnlineMeetingRecording[] = [
     durationMs: 3_420_000,
     keptUntilLabel: "Apr 7, 2027",
     failure: null,
+    mode: "room",
+    recorded: null,
   },
   {
     recordingId: "rec0",
@@ -110,6 +115,8 @@ const recordings: OnlineMeetingRecording[] = [
     durationMs: null,
     keptUntilLabel: null,
     failure: "The recording service did not start.",
+    mode: "room",
+    recorded: null,
   },
 ];
 
@@ -153,34 +160,60 @@ export const LinkToAnotherService: Story = {
 
 /** Inside the Becomuna room while it is recorded: the notice comes before the room. */
 export const BecomunaRoomRecorded: Story = {
-  render: () => <OnlineMeetingPanel meeting={{ kind: "room" }} room={<FictionalRoom />} recording />,
+  render: () => <OnlineMeetingPanel meeting={{ kind: "room" }} room={<FictionalRoom />} recording={{ mode: "room" }} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/This meeting is being recorded/)).toBeVisible();
     await expect(canvas.getByText(/Ana Reyes \(presenting\)/)).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Record" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: /Record/ })).not.toBeInTheDocument();
+  },
+};
+
+/** Only the host is recorded: nobody else is, and the notice says so. */
+export const HostOnlyRecorded: Story = {
+  render: () => (
+    <OnlineMeetingPanel
+      meeting={{ kind: "room" }}
+      room={<FictionalRoom />}
+      recording={{ mode: "host", host: "Ana Reyes" }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Ana Reyes, the host, is being recorded/)).toBeVisible();
+    await expect(canvas.getByText(/Nobody else is recorded/)).toBeVisible();
   },
 };
 
 /** An organizer in the room records and stops recording from the overview. */
 export const OrganizerRecords: Story = {
   render: function Render() {
-    const [recording, setRecording] = useState(false);
+    const [mode, setMode] = useState<OnlineMeetingRecordingMode | null>(null);
     return (
       <OnlineMeetingPanel
         meeting={{ kind: "room" }}
         room={<FictionalRoom />}
-        recording={recording}
-        recordingControl={{ recording, onStart: () => setRecording(true), onStop: () => setRecording(false) }}
+        recording={mode ? { mode, host: "Ana Reyes" } : null}
+        recordingControl={{
+          recording: mode !== null,
+          onStart: setMode,
+          onStop: () => setMode(null),
+          host: "Ana Reyes",
+          recordsSelf: true,
+          canRecordMeeting: true,
+        }}
       />
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Record" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Record only me" }));
+    await expect(canvas.getByText(/Ana Reyes, the host, is being recorded/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Stop recording" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Record whole meeting" }));
     await expect(canvas.getByText(/This meeting is being recorded/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Stop recording" }));
-    await expect(canvas.queryByText(/This meeting is being recorded/)).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/being recorded/)).not.toBeInTheDocument();
   },
 };
 
@@ -197,7 +230,11 @@ export const WaitingRoom: Story = {
         />
         <OnlineMeetingPanel title="Before it opens" meeting={{ kind: "waiting", reason: "opens-later" }} />
         <OnlineMeetingPanel title="Not let in" meeting={{ kind: "waiting", reason: "denied" }} />
-        <OnlineMeetingPanel title="Removed" meeting={{ kind: "waiting", reason: "removed" }} recording />
+        <OnlineMeetingPanel
+          title="Removed"
+          meeting={{ kind: "waiting", reason: "removed" }}
+          recording={{ mode: "room" }}
+        />
         <OnlineMeetingPanel title="Ended" meeting={{ kind: "waiting", reason: "ended" }} />
       </Stack>
     );
@@ -306,8 +343,14 @@ export const SettingsBecomunaVideo: Story = {
         audience="People of the organization, invited and registered people"
         onSave={fn()}
         waitingRoom={{ required: waiting, onChange: setWaiting }}
-        recording={recording}
-        recordingControl={{ recording, onStart: () => setRecording(true), onStop: () => setRecording(false) }}
+        recording={recording ? { mode: "room" } : null}
+        recordingControl={{
+          recording,
+          onStart: () => setRecording(true),
+          onStop: () => setRecording(false),
+          host: "Ana Reyes",
+          canRecordMeeting: true,
+        }}
         recordings={<OnlineMeetingRecordingList recordings={recordings} onDownload={download} />}
         participants={
           <OnlineMeetingParticipantList
@@ -326,7 +369,10 @@ export const SettingsBecomunaVideo: Story = {
     await expect(canvas.getByRole("switch", { name: "Waiting room" })).toBeChecked();
     await expect(canvas.getByText(/This meeting is being recorded/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Stop recording" }));
-    await expect(canvas.getByRole("button", { name: "Record" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Record only Ana Reyes" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Record whole meeting" })).toBeVisible();
+    await expect(canvas.getByText(/Only Ana Reyes · Started by Ana Reyes/)).toBeVisible();
+    await expect(canvas.getByText(/Whole meeting · Started by Ana Reyes · 57 minutes/)).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Recordings" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Download" })).toBeEnabled();
     await expect(canvas.getByText(/The recording service did not start/)).toBeVisible();

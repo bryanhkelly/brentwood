@@ -27,13 +27,32 @@ export type OnlineMeetingView =
   | { kind: "room" }
   | { kind: "waiting"; reason: OnlineMeetingWaitReason };
 
-/** An organizer's Record or Stop recording command. Omit it for everyone who cannot record. */
+/** What a recording captures: the whole meeting, or only its host with their shared screen. */
+export type OnlineMeetingRecordingMode = "room" | "host";
+
+/** A recording in progress, as everyone who may join is told about it. */
+export type OnlineMeetingRecordingState = {
+  mode: OnlineMeetingRecordingMode;
+  /** The host's name, for a host-only recording. */
+  host?: string | null;
+};
+
+/**
+ * An organizer's commands: Record only the host (or "only me" when the organizer is the host),
+ * Record whole meeting where allowed, or Stop recording. Omit it for everyone who cannot record.
+ */
 export type OnlineMeetingRecordingControl = {
   /** The meeting is being recorded now. */
   recording: boolean;
-  onStart: () => void;
+  onStart: (mode: OnlineMeetingRecordingMode) => void;
   onStop: () => void;
-  /** The recording command alone is in progress; defaults to the surrounding `pending`. */
+  /** The host's name, for the host-only command. */
+  host?: string | null;
+  /** The organizer is the host, so the host-only command records them. */
+  recordsSelf?: boolean;
+  /** The organizer may also record the whole meeting. */
+  canRecordMeeting?: boolean;
+  /** The recording commands alone are in progress; defaults to the surrounding `pending`. */
   pending?: boolean;
 };
 
@@ -52,8 +71,16 @@ const waitMessages: Record<OnlineMeetingWaitReason, string> = {
   removed: "An organizer removed you from this meeting.",
 };
 
-/** Told to everyone who may join while the meeting is recorded. */
-export function OnlineMeetingRecordingNotice() {
+/** Told to everyone who may join while the meeting is recorded: the whole meeting, or only its host. */
+export function OnlineMeetingRecordingNotice({ mode = "room", host = null }: Partial<OnlineMeetingRecordingState>) {
+  if (mode === "host") {
+    return (
+      <Notice tone="attention">
+        {host ? `${host}, the host,` : "The host"} is being recorded, with their shared screen. Nobody else is recorded.
+        Organizers can see the recording.
+      </Notice>
+    );
+  }
   return (
     <Notice tone="attention">
       This meeting is being recorded. Organizers can see the recording. By joining or staying, you agree to be recorded.
@@ -61,18 +88,31 @@ export function OnlineMeetingRecordingNotice() {
   );
 }
 
-function RecordingCommand({ control, pending }: { control: OnlineMeetingRecordingControl; pending: boolean }) {
+function RecordingCommands({ control, pending }: { control: OnlineMeetingRecordingControl; pending: boolean }) {
   const busy = control.pending ?? pending;
+  if (control.recording) {
+    return (
+      <Button type="button" variant="outline" loading={busy} disabled={busy} onClick={control.onStop}>
+        Stop recording
+      </Button>
+    );
+  }
+  const hostLabel = control.recordsSelf
+    ? "Record only me"
+    : control.host
+      ? `Record only ${control.host}`
+      : "Record only the host";
   return (
-    <Button
-      type="button"
-      variant="outline"
-      loading={busy}
-      disabled={busy}
-      onClick={control.recording ? control.onStop : control.onStart}
-    >
-      {control.recording ? "Stop recording" : "Record"}
-    </Button>
+    <>
+      <Button type="button" variant="outline" loading={busy} disabled={busy} onClick={() => control.onStart("host")}>
+        {hostLabel}
+      </Button>
+      {control.canRecordMeeting ? (
+        <Button type="button" variant="outline" disabled={busy} onClick={() => control.onStart("room")}>
+          Record whole meeting
+        </Button>
+      ) : null}
+    </>
   );
 }
 
@@ -88,25 +128,33 @@ function WaitingRoomField({ waitingRoom, pending }: { waitingRoom: OnlineMeeting
   );
 }
 
-/** The recording notice, the organizer's command and its outcome. */
-function RecordingRegion({
-  recording,
+export type OnlineMeetingRecordingStatusProps = {
+  /** The recording in progress, or none. */
+  recording?: OnlineMeetingRecordingState | null;
+  control?: OnlineMeetingRecordingControl;
+  pending?: boolean;
+  /** The outcome of the last recording command. */
+  notice?: ReactNode;
+};
+
+/**
+ * The recording notice everyone sees, the organizer's commands and their outcome. OnlineMeetingPanel
+ * and OnlineMeetingSettings include it; use it alone where a meeting is shown by another page region,
+ * such as a class session.
+ */
+export function OnlineMeetingRecordingStatus({
+  recording = null,
   control,
-  pending,
+  pending = false,
   notice,
-}: {
-  recording: boolean;
-  control: OnlineMeetingRecordingControl | undefined;
-  pending: boolean;
-  notice: ReactNode;
-}) {
+}: OnlineMeetingRecordingStatusProps) {
   if (!recording && !control && !notice) return null;
   return (
     <>
-      {recording ? <OnlineMeetingRecordingNotice /> : null}
+      {recording ? <OnlineMeetingRecordingNotice mode={recording.mode} host={recording.host ?? null} /> : null}
       {control ? (
         <Inline>
-          <RecordingCommand control={control} pending={pending} />
+          <RecordingCommands control={control} pending={pending} />
         </Inline>
       ) : null}
       {notice}
@@ -121,8 +169,8 @@ export type OnlineMeetingPanelProps = {
   description?: string;
   /** The live Becomuna room, owned by the application, shown when `meeting.kind` is `room`. */
   room?: ReactNode;
-  /** The meeting is being recorded: everyone who may join is told. */
-  recording?: boolean;
+  /** The recording in progress: everyone who may join is told. */
+  recording?: OnlineMeetingRecordingState | null;
   recordingControl?: OnlineMeetingRecordingControl;
   /** The outcome of the last recording command. */
   recordingNotice?: ReactNode;
@@ -139,6 +187,8 @@ export type OnlineMeetingPanelProps = {
   waitingRoom?: OnlineMeetingWaitingRoom;
   /** An `OnlineMeetingParticipantList` for organizers. */
   participants?: ReactNode;
+  /** An `OnlineMeetingRecordingList` for organizers. */
+  recordings?: ReactNode;
   /** The outcome of the last meeting change. */
   notice?: ReactNode;
 };
@@ -153,7 +203,7 @@ export function OnlineMeetingPanel({
   title = "Online meeting",
   description,
   room,
-  recording = false,
+  recording = null,
   recordingControl,
   recordingNotice,
   pending = false,
@@ -163,6 +213,7 @@ export function OnlineMeetingPanel({
   onRemove,
   waitingRoom,
   participants,
+  recordings,
   notice,
 }: OnlineMeetingPanelProps) {
   const waitTone =
@@ -181,7 +232,7 @@ export function OnlineMeetingPanel({
           </Inline>
         ) : null}
         {meeting.kind !== "none" && meeting.kind !== "link" ? (
-          <RecordingRegion
+          <OnlineMeetingRecordingStatus
             recording={recording}
             control={recordingControl}
             pending={pending}
@@ -201,6 +252,7 @@ export function OnlineMeetingPanel({
           <WaitingRoomField waitingRoom={waitingRoom} pending={pending} />
         ) : null}
         {meeting.kind !== "none" ? participants : null}
+        {meeting.kind !== "none" ? recordings : null}
         {meeting.kind === "none" && (onSetUp || onAdd) ? (
           <Inline>
             {onSetUp ? (
@@ -250,7 +302,8 @@ export type OnlineMeetingSettingsProps = {
   /** The outcome of the last change to how people join. */
   notice?: ReactNode;
   waitingRoom?: OnlineMeetingWaitingRoom;
-  recording?: boolean;
+  /** The recording in progress: everyone who may join is told. */
+  recording?: OnlineMeetingRecordingState | null;
   recordingControl?: OnlineMeetingRecordingControl;
   recordingNotice?: ReactNode;
   /** An `OnlineMeetingRecordingList`. */
@@ -276,7 +329,7 @@ export function OnlineMeetingSettings({
   onSave,
   notice,
   waitingRoom,
-  recording = false,
+  recording = null,
   recordingControl,
   recordingNotice,
   recordings,
@@ -372,7 +425,7 @@ export function OnlineMeetingSettings({
         <Panel title="Becomuna video" description={`${joinWindow} Organizers present.`}>
           <Stack>
             {waitingRoom ? <WaitingRoomField waitingRoom={waitingRoom} pending={pending} /> : null}
-            <RecordingRegion
+            <OnlineMeetingRecordingStatus
               recording={recording}
               control={recordingControl}
               pending={pending}
@@ -580,6 +633,10 @@ export type OnlineMeetingRecording = {
   /** When an available file is deleted, formatted. */
   keptUntilLabel: string | null;
   failure: string | null;
+  /** The whole meeting, or only its host. */
+  mode: OnlineMeetingRecordingMode;
+  /** Who a host-only recording captured. */
+  recorded: string | null;
 };
 
 const length = (ms: number | null) => {
@@ -620,6 +677,7 @@ export function OnlineMeetingRecordingList({
     <RecordList label="Recordings" headingLevel="h3" presentation="plain" empty="This meeting has not been recorded.">
       {recordings.map((item) => {
         const facts = [
+          item.mode === "host" ? `Only ${item.recorded ?? "the host"}` : "Whole meeting",
           `Started by ${item.startedBy}`,
           length(item.durationMs),
           item.state === "available" && item.keptUntilLabel ? `Kept until ${item.keptUntilLabel}` : null,

@@ -62,6 +62,8 @@ export type CalendarCreateForm =
       timezone: string;
       purposeOptions: readonly { value: string; label: string }[];
       visibilityOptions: readonly { value: string; label: string }[];
+      /** Who hosts the online meeting: a person search owned by the application. */
+      meetingHost?: ReactNode;
       form: CalendarForm<OrganizationEventDraft>;
     }
   | {
@@ -212,6 +214,7 @@ function OrganizationEventFields({ create }: { create: Extract<CalendarCreateFor
           onValueChange={(value) => set("visibility", value)}
         />
       </Field>
+      {create.meetingHost}
       <Field label="Description" error={errors.description}>
         <Textarea
           value={draft.description}
