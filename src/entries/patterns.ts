@@ -47,6 +47,7 @@ export * from "../components/workspace/editorial-feature";
 export * from "../components/workspace/discovery-page";
 export * from "../components/workspace/learning-catalog-cards";
 export * from "../components/workspace/record-layout";
+export * from "../components/workspace/online-meeting";
 export * from "../components/workspace/workspace-link-navigation";
 export * from "../components/workspace/product-shell";
 export * from "../components/workspace/system-announcement-channel";

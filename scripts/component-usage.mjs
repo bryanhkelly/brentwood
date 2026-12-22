@@ -16,6 +16,32 @@ const tablePart = (part) => ({
 });
 
 export const COMPONENT_USAGE = {
+  OnlineMeetingPanel: {
+    use: "One event or appointment meeting as the people taking part see it: no meeting, a Join meeting link to another service, the caller-supplied Becomuna room or why they wait, with the recording notice; organizers may set it up in place.",
+    avoid:
+      "Deciding who may join, when the room opens or whether the meeting is recorded; the caller projects that into the view.",
+    instead: [["OnlineMeetingSettings", "an organizer choosing how people join, on a settings tab"]],
+  },
+  OnlineMeetingSettings: {
+    use: "An organizer choosing how people join a meeting online (Becomuna video, a link to another service or neither) and, for Becomuna video, its waiting room, recording, recordings and people.",
+    avoid: "The meeting itself as the people taking part see it.",
+    instead: [["OnlineMeetingPanel", "the meeting on an overview, with the room or a Join meeting link"]],
+  },
+  OnlineMeetingParticipantList: {
+    use: "The people in a meeting for its organizers: who waits and who joined, with admission, speaker, mute, removal and attendance commands.",
+    avoid: "A roster or registration list; joining a meeting is not attendance.",
+    instead: [["DirectoryTable", "a sortable list of registrations or members"]],
+  },
+  OnlineMeetingRecordingList: {
+    use: "The recordings of a meeting for its organizers, with state, length, retention and a download for each ready file.",
+    avoid: "Playing a recording or managing a media library.",
+    instead: [["InstructionalMedia", "playing recorded media"]],
+  },
+  OnlineMeetingRecordingNotice: {
+    use: "Telling everyone who may join that a meeting is being recorded. OnlineMeetingPanel and OnlineMeetingSettings include it.",
+    avoid: "Other consent or privacy notices.",
+    instead: [["Notice", "any other status message"]],
+  },
   ClassInspector: {
     use: "One class at a glance in a drawer beside the class directory: identity, the commands the viewer may use, schedule facts, enrollment, a short roster preview, tags and lists.",
     avoid: "A class's full record, the whole roster, curriculum, sessions or gradebook.",
