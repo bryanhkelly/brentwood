@@ -2403,12 +2403,15 @@ function WebsitePreview({ draft, facts }: { draft: ProgramWebsiteDraft; facts: r
   return (
     <ArtifactPreview title="Page preview" state={{ kind: "ready" }}>
       <Stack gap="standard">
-        <Typography as="h3" variant="section" tone={draft.headline.trim() ? "default" : "muted"}>
-          {draft.headline.trim() || "Your headline"}
-        </Typography>
-        <Typography as="p" variant="reading" tone={draft.summary.trim() ? "default" : "muted"}>
-          {draft.summary.trim() || "Your summary"}
-        </Typography>
+        {/* The previewed page's own header: its headline and summary. */}
+        <header className="flex flex-col gap-[var(--space-compact)]">
+          <Typography as="h3" variant="section" tone={draft.headline.trim() ? "default" : "muted"}>
+            {draft.headline.trim() || "Your headline"}
+          </Typography>
+          <Typography as="p" variant="reading" tone={draft.summary.trim() ? "default" : "muted"}>
+            {draft.summary.trim() || "Your summary"}
+          </Typography>
+        </header>
         {highlights.length ? (
           <ul aria-label="Highlights" className="list-disc space-y-[var(--space-compact)] ps-[var(--space-relaxed)]">
             {highlights.map((line, index) => (
