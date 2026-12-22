@@ -37,6 +37,11 @@ export const COMPONENT_USAGE = {
     avoid: "Playing a recording or managing a media library.",
     instead: [["InstructionalMedia", "playing recorded media"]],
   },
+  OnlineMeetingRecordingStatus: {
+    use: "The recording notice, the organizer's Record only the host, Record whole meeting and Stop recording commands, and their outcome, where a meeting is shown by another page region such as a class session.",
+    avoid: "Event and appointment meetings, which get it inside OnlineMeetingPanel and OnlineMeetingSettings.",
+    instead: [["OnlineMeetingPanel", "an event or appointment meeting with its room"]],
+  },
   OnlineMeetingRecordingNotice: {
     use: "Telling everyone who may join that a meeting is being recorded. OnlineMeetingPanel and OnlineMeetingSettings include it.",
     avoid: "Other consent or privacy notices.",
