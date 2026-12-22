@@ -156,6 +156,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   executiveDashboard: analytical,
   workspaceHome: dashboard,
   platform: dashboard,
+  // LaunchApprovalsPage: a request queue beside the selected request and its decision.
+  launchApprovals: ["collection", "split-pane"],
   campaigns: collection,
   services: collection,
   curriculum: collection,

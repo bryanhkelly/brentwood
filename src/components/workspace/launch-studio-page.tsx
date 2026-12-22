@@ -14,6 +14,7 @@ import { QueryState, type QueryViewState } from "./query-state";
 import { RailLayout } from "./rail-layout";
 import { RecordFacts } from "./record-layout";
 import { type AdministrationFormState } from "./administration-command-form";
+import { LaunchApprovalSection, type LaunchApprovalPanelProps } from "./launch-approval";
 import { SiteSetupDetailsForm, type SiteSetupDetailsDraft, type SiteSetupOnlineBlock } from "./site-setup-details-form";
 import { Panel, StatusBadge } from "./workspace-panel";
 
@@ -90,6 +91,11 @@ type LaunchStudioCommonProps = PageFrameOptions & {
   assistantAvailable?: boolean | undefined;
   /** Where the launch overview lives. */
   overview?: { label: string; href: string };
+  /**
+   * The site's launch approval, shown after the section being set up: a Becomuna administrator approves the
+   * site before it places Classes. Absent, the page has no approval section.
+   */
+  approval?: LaunchApprovalPanelProps | undefined;
 };
 
 export type LaunchStudioFormsProps = LaunchStudioCommonProps & {
@@ -224,6 +230,7 @@ export function LaunchStudioPage(props: LaunchStudioPageProps) {
     onModeChange,
     assistantAvailable = true,
     overview,
+    approval,
   } = props;
   const modeOptions = modes.map((option) =>
     option.value === "assistant" && !assistantAvailable && props.mode !== "assistant"
@@ -264,6 +271,7 @@ export function LaunchStudioPage(props: LaunchStudioPageProps) {
         )}
         <GuidedSetupProgress label="Launch sections" steps={sections} onStepChange={onSectionChange} />
         {props.mode === "forms" ? <FormsSection page={props} /> : <AssistantSection page={props} />}
+        {approval ? <LaunchApprovalSection title="Approval" approval={approval} /> : null}
       </Stack>
     </PageFrame>
   );

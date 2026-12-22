@@ -1,5 +1,16 @@
 import { useId, type ReactNode } from "react";
-import { DoorOpen, FileCheck, Globe, IdCard, LayoutDashboard, Link2, MapPin, Power, Users } from "lucide-react";
+import {
+  BadgeCheck,
+  DoorOpen,
+  FileCheck,
+  Globe,
+  IdCard,
+  LayoutDashboard,
+  Link2,
+  MapPin,
+  Power,
+  Users,
+} from "lucide-react";
 import { AccountSettingsDirectory, type AccountSettingsGroup } from "./account-settings";
 import { Breadcrumbs } from "../ui/breadcrumbs";
 import { Button } from "../ui/button";
@@ -17,6 +28,7 @@ import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
 import { Link } from "../ui/link";
 import { RecordList, RecordRow } from "./record-list";
+import { LaunchApprovalSection, type LaunchApprovalPanelProps } from "./launch-approval";
 import { DocumentRegister, type DocumentRegisterProps } from "./document-register";
 import { SiteSetupDetailsForm, type SiteSetupDetailsDraft, type SiteSetupOnlineBlock } from "./site-setup-details-form";
 import { StatusBadge } from "./workspace-panel";
@@ -70,7 +82,7 @@ export type SiteSettingsProfile = {
 
 /** The sections of site settings, each a page of its own like personal settings. */
 export type SiteSettingsSection =
-  "overview" | "profile" | "location" | "rooms" | "documents" | "website" | "routes" | "people" | "close";
+  "overview" | "profile" | "location" | "rooms" | "documents" | "approval" | "website" | "routes" | "people" | "close";
 
 /** The site profile command changes the name and time zone; the address is part of `setupDetailsForm`. */
 export type SiteProfileDraft = { name: string; timezone: string };
@@ -120,6 +132,11 @@ export type SiteSettingsPageProps = {
    * where it is changed. Without it the page links to Launch Studio only.
    */
   setupItems?: readonly SiteSetupItem[] | undefined;
+  /**
+   * The site's launch approval. Present when the workspace may see it; the Launch approval section appears
+   * only then.
+   */
+  approval?: LaunchApprovalPanelProps | undefined;
   /** Present when the site belongs to an operation with a website. */
   websiteHref?: string;
   /** Present while the site's route names can be claimed. */
@@ -162,6 +179,7 @@ function sectionGroups(
     routes: boolean;
     lifecycle: boolean;
     documents: boolean;
+    approval: boolean;
   },
 ): AccountSettingsGroup[] {
   const item = (id: SiteSettingsSection, label: string, description: string, icon: ReactNode) => ({
@@ -209,6 +227,16 @@ function sectionGroups(
               ),
             ]
           : []),
+        ...(options.approval
+          ? [
+              item(
+                "approval",
+                "Launch approval",
+                "Whether a Becomuna administrator has approved the site to place Classes.",
+                <BadgeCheck className={sectionIcon} />,
+              ),
+            ]
+          : []),
       ],
     },
     {
@@ -247,8 +275,8 @@ function sectionGroups(
 
 /**
  * A site's settings, arranged like personal settings: a menu of sections beside the section shown. The
- * overview, profile, location and delivery, rooms, documents and compliance, website, site address, people and
- * closing the site.
+ * overview, profile, location and delivery, rooms, documents and compliance, launch approval, website, site
+ * address, people and closing the site.
  */
 export function SiteSettingsPage({
   frameId,
@@ -270,6 +298,7 @@ export function SiteSettingsPage({
   roomsBlocked,
   compliance,
   setupItems,
+  approval,
   websiteHref,
   routeIdentityForm,
   lifecycle,
@@ -290,6 +319,7 @@ export function SiteSettingsPage({
     routes: canManageOrganization,
     lifecycle: Boolean(lifecycle),
     documents: Boolean(compliance),
+    approval: Boolean(approval),
   });
   const available = groups.flatMap((group) => group.items.map((item) => item.id));
   const current: SiteSettingsSection = available.includes(section) ? section : "overview";
@@ -484,6 +514,9 @@ export function SiteSettingsPage({
             archivingId={compliance.archivingId}
           />
         ) : null;
+        break;
+      case "approval":
+        content = approval ? <LaunchApprovalSection title="Launch approval" approval={approval} /> : null;
         break;
       case "website":
         content = (

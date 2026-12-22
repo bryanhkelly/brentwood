@@ -572,6 +572,12 @@ export const routes = {
     label: "Platform administration",
     icon: "settings",
   },
+  launchApprovals: {
+    path: "/platform/launch-approvals",
+    catalogId: "administration.launch-approvals",
+    label: "Launch approvals",
+    icon: "settings",
+  },
   campaigns: {
     path: "/organizations/community/campaigns",
     catalogId: "administration.campaigns",
@@ -1354,6 +1360,7 @@ export function resolveRoute(path: string) {
   if (path === routes.personalPeriod.path) return { kind: "personalPeriod" } as const;
   if (path === routes.executiveScorecard.path) return { kind: "executiveScorecard" } as const;
   if (path === routes.platform.path) return { kind: "platform" } as const;
+  if (path === routes.launchApprovals.path) return { kind: "launchApprovals" } as const;
   if (path === routes.campaigns.path + "/setup") return { kind: "campaigns", setup: true } as const;
   if (path === routes.campaigns.path) return { kind: "campaigns", setup: false } as const;
   const campaign = /^\/organizations\/community\/campaigns\/([1-9]\d*)$/.exec(path);

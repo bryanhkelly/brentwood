@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { LaunchStudioExample } from "./fixtures/launch-studio-example";
+import { LaunchStudioPage } from "../index";
+import { useLaunchApprovalPanelProps } from "./fixtures/launch-approval-example";
+import { LaunchStudioExample, useLaunchStudioProps } from "./fixtures/launch-studio-example";
 
 const meta = {
   title: "07 Product pages/Administration/Launch Studio guided setup",
@@ -168,5 +170,44 @@ export const FormsWhileInPerson: Story = {
     await expect(canvas.getByRole("radio", { name: "Online" })).toBeDisabled();
     await expect(canvas.getByText(/Retire the site's in-person learning spaces/)).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Review learning spaces" })).toBeVisible();
+  },
+};
+
+function WithApprovalExample({ canRequest = true }: { canRequest?: boolean }) {
+  return (
+    <LaunchStudioPage
+      {...useLaunchStudioProps({ initialMode: "forms" })}
+      approval={useLaunchApprovalPanelProps({ canRequest })}
+    />
+  );
+}
+
+/** The site's launch approval follows the section being set up; the founder asks when the details are ready. */
+export const WithApproval: Story = {
+  render: () => <WithApprovalExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Approval" })).toBeVisible();
+    await expect(canvas.getByText(/reviews your site before you can place Classes/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Ask for approval" }));
+    await expect(canvas.getByText("Waiting for review")).toBeVisible();
+  },
+};
+
+/** A person who may not ask sees the approval read only. */
+export const WithApprovalReadOnly: Story = {
+  render: () => <WithApprovalExample canRequest={false} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("An organization manager asks for approval.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Ask for approval" })).toBeNull();
+  },
+};
+
+/** Without the approval prop the page has no approval section. */
+export const WithoutApproval: Story = {
+  render: () => <LaunchStudioExample initialMode="forms" />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole("heading", { name: "Approval" })).toBeNull();
   },
 };

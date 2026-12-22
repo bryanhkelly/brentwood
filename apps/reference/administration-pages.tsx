@@ -7,6 +7,7 @@ import {
   CurriculumPage,
   InstitutionalRelationshipsPage,
   InstitutionalTagsPage,
+  LaunchApprovalsPage,
   LaunchStudioPage,
   ProgramStudioPage,
   LaunchWorkspacePage,
@@ -57,6 +58,7 @@ import { useWebsiteBrandProps } from "../../src/reference/fixtures/website-brand
 import { siteTemplateContracts } from "../../src/reference/fixtures/website-template-catalog";
 import { findOrganization, findSite, setSiteStatus, updateSite, type InstitutionAuthority } from "./institution-state";
 import { useLaunchStudioProps } from "../../src/reference/fixtures/launch-studio-example";
+import { useLaunchApprovalsProps } from "../../src/reference/fixtures/launch-approval-example";
 import { useProgramStudioProps } from "../../src/reference/fixtures/program-studio-example";
 import { navigate } from "./reference-navigation";
 import { referenceStorage } from "./reference-storage";
@@ -1296,6 +1298,11 @@ function CourseProfileRoute({ state }: { state: PilotState }) {
 /** Campaign record: CampaignDetailPage over the persisted campaign record. */
 export function CampaignDetailRoute(props: Parameters<typeof useCampaignDetailProps>[0]) {
   return <CampaignDetailPage {...useCampaignDetailProps(props)} />;
+}
+
+/** Launch approvals: LaunchApprovalsPage over fictional requests kept in browser-local state. */
+export function LaunchApprovalsRoute() {
+  return <LaunchApprovalsPage {...useLaunchApprovalsProps({ frameId })} />;
 }
 
 /** Platform accounts: PlatformAccountsPage over the persisted role-grant registry. */
