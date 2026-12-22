@@ -20,7 +20,11 @@ The product owner decided that a platform administrator approves a site's launch
 
 ## Verification
 
-Recorded with the commit on branch `work/launch-approval`; see the commit message for the exact commands and results.
+On branch `work/launch-approval` (from main `ea57646b`):
+
+- Pass: `docs:check`, `docs:test`, `pages:contracts`, `lint`, `format:check`, `naming:check`, `test:foundations` (the [foundation routing record](../../FOUNDATION-ROUTING.md) counts one more routed ENFORCEMENT finding, the reference route's prop spread), `test:unit`, `typecheck`, `build`, `test:publish`, `test:package`, `build-storybook`, `test:storybook` (217 files, 1056 tests), `reference:pages`, `reference:design`, `reference:test` (245).
+- Fail: `test:size`, the same budgets main already fails (whole library 314.7 kB gzip against 312.0 kB for the preceding main build; budget 150 kB).
+- `test:package` retained the installed, browser-verified archive with its `provenance.json` and `SHA256SUMS` in `artifacts/consumer-package`.
 
 ## Limitations
 
