@@ -12,7 +12,7 @@ Becomuna composed the online meeting of events and appointments itself from Pane
 - [Stories](../../../../src/components/workspace/online-meeting.stories.tsx) under "07 Product pages/Shared/Online meeting" with interactions for every state: no meeting, link, room recorded, organizer records, every waiting reason with Ask to join, an appointment owner adding and removing, link validation, a connected service, Becomuna video with the lists, and empty lists.
 
 - Host-only recording, at the owner's decision on the recording work: `recording` is `{ mode, host }`, `recordingControl` offers Record only the host or Record only me (`host`, `recordsSelf`), Record whole meeting (`canRecordMeeting`) and `onStart(mode)`; the notice says only the host is recorded; recordings carry `mode` and `recorded`. `OnlineMeetingRecordingStatus` exports the recording region for class sessions; `OnlineMeetingPanel` gains a `recordings` slot for appointment owners. New stories HostOnlyRecorded and both commands in OrganizerRecords.
-- `CalendarCreateForm` `organization-event` gains a `meetingHost` slot, rendered after "Who can see it": the meeting host is chosen when the event is created. The calendar story samples it.
+- `CalendarCreateForm` `organization-event` gains a `meetingHost` slot, rendered after "Who can see it": the meeting host is chosen when the event is created. The calendar story samples it. `OnlineMeetingSettings` gains the same `meetingHost` slot at the top of its Becomuna video panel, for changing the host later.
 
 ## Verification
 

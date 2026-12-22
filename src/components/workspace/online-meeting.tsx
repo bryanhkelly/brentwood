@@ -306,6 +306,8 @@ export type OnlineMeetingSettingsProps = {
   recording?: OnlineMeetingRecordingState | null;
   recordingControl?: OnlineMeetingRecordingControl;
   recordingNotice?: ReactNode;
+  /** Who hosts the Becomuna video: a person search and its outcome, owned by the application. */
+  meetingHost?: ReactNode;
   /** An `OnlineMeetingRecordingList`. */
   recordings?: ReactNode;
   /** An `OnlineMeetingParticipantList`. */
@@ -332,6 +334,7 @@ export function OnlineMeetingSettings({
   recording = null,
   recordingControl,
   recordingNotice,
+  meetingHost,
   recordings,
   participants,
 }: OnlineMeetingSettingsProps) {
@@ -424,6 +427,7 @@ export function OnlineMeetingSettings({
       {mode === "native" ? (
         <Panel title="Becomuna video" description={`${joinWindow} Organizers present.`}>
           <Stack>
+            {meetingHost}
             {waitingRoom ? <WaitingRoomField waitingRoom={waitingRoom} pending={pending} /> : null}
             <OnlineMeetingRecordingStatus
               recording={recording}

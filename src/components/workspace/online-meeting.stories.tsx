@@ -2,11 +2,13 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
+  Field,
   Notice,
   OnlineMeetingPanel,
   OnlineMeetingParticipantList,
   OnlineMeetingRecordingList,
   OnlineMeetingSettings,
+  Select,
   Stack,
   Surface,
   Typography,
@@ -342,6 +344,17 @@ export const SettingsBecomunaVideo: Story = {
         canEditLink
         audience="People of the organization, invited and registered people"
         onSave={fn()}
+        meetingHost={
+          <Field
+            label="Meeting host"
+            description="Runs the meeting like an organizer; a host-only recording records them."
+          >
+            <Select defaultValue="ana">
+              <option value="ana">Ana Reyes</option>
+              <option value="marcus">Marcus Hill</option>
+            </Select>
+          </Field>
+        }
         waitingRoom={{ required: waiting, onChange: setWaiting }}
         recording={recording ? { mode: "room" } : null}
         recordingControl={{
@@ -366,6 +379,7 @@ export const SettingsBecomunaVideo: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Becomuna video" })).toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: "Meeting host" })).toHaveValue("ana");
     await expect(canvas.getByRole("switch", { name: "Waiting room" })).toBeChecked();
     await expect(canvas.getByText(/This meeting is being recorded/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Stop recording" }));
