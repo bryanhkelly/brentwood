@@ -299,6 +299,22 @@ export const COMPONENT_USAGE = {
     avoid: "Editable content, authored curriculum, or a page that needs a signed-in workspace.",
     instead: [["NotFoundPage", "an address that names nothing"]],
   },
+  LaunchApprovalPanel: {
+    use: "A site's launch approval for its own leaders: not requested, waiting for review, approved with its operating authorization, not approved with the administrator's note, or no longer in force, with the request command for a person who may ask.",
+    avoid: "Deciding a request, or a site's other setup tasks and readiness.",
+    instead: [
+      ["LaunchApprovalsPage", "platform administrators deciding launch requests"],
+      ["LaunchWorkspacePage", "the launch overview, tasks and readiness"],
+    ],
+  },
+  LaunchApprovalsPage: {
+    use: "Platform administrators' review queue for site launch requests: filter by where requests stand, review one site's request and history, and approve or decline with a note the site's leaders see.",
+    avoid: "A site's own view of its approval, or granting people roles and access.",
+    instead: [
+      ["LaunchApprovalPanel", "a site's leaders reading and requesting their approval"],
+      ["PlatformAccountsPage", "platform account and role grant administration"],
+    ],
+  },
   LaunchStudioPage: {
     use: "Launch Studio's guided setup: one assistant conversation per launch section, the section's working brief beside it, and suggested facts the person adds to the brief or declines.",
     avoid: "Editing brief fields directly, or the launch overview's tasks and readiness.",

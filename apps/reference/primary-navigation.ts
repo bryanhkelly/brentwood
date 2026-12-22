@@ -38,7 +38,7 @@ export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
     case "intelligence":
       return [home, named(routes.analysis, "Intelligence"), routes.calendar];
     case "platform":
-      return [home, routes.calendar, named(routes.scopedReporting, "Intelligence")];
+      return [home, routes.calendar, named(routes.scopedReporting, "Intelligence"), routes.launchApprovals];
   }
 }
 

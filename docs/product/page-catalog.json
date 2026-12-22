@@ -1185,6 +1185,37 @@
       }
     },
     {
+      "id": "administration.launch-approvals",
+      "title": "Launch approvals",
+      "section": "07 Product pages/Administration/Launch approvals",
+      "group": "Administration",
+      "template": "Master-detail",
+      "components": ["LaunchApprovalsPage", "LaunchApprovalPanel"],
+      "requirements": "A platform administrator reviews the sites asking to launch. The queue filters requests that are waiting, approved, not approved or all, with loading, failure and empty states (no requests waiting). Each request shows the site, its organization, delivery, time zone, who asked and when. A waiting request is approved, which grants the site its operating authorization so it can place Classes, or declined with a note the site's leaders see; the note is required when declining. Decided requests show who decided and when, the note, and the authorization's issuer and dates; an approval no longer in force is marked. A person who is not a platform administrator sees only that the page is unavailable. The site's own leaders see their approval in LaunchApprovalPanel, in Launch Studio and in site settings, and an organization manager asks for approval there. The host owns the requests, authority, validation and the decision and request commands.",
+      "productionExport": "LaunchApprovalsPage",
+      "productionSource": "src/components/workspace/launch-approval.tsx",
+      "referenceStories": [
+        "src/reference/launch-approvals-page.stories.tsx",
+        "src/components/workspace/launch-approval-panel.stories.tsx"
+      ],
+      "surface": {
+        "kind": "page",
+        "note": "Platform administration; the site's view of its approval is LaunchApprovalPanel in Launch Studio and site settings."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/platform/launch-approvals",
+          "component": "LaunchApprovalsPage",
+          "source": "consolidation"
+        }
+      ]
+    },
+    {
       "id": "administration.launch",
       "title": "Launch Studio",
       "section": "07 Product pages/Administration/Launch Studio",
@@ -3427,6 +3458,12 @@
       "component": "PlatformAccountsPage",
       "source": "consolidation",
       "pageId": "administration.accounts"
+    },
+    {
+      "path": "/platform/launch-approvals",
+      "component": "LaunchApprovalsPage",
+      "source": "consolidation",
+      "pageId": "administration.launch-approvals"
     },
     {
       "path": "/organizations/:organizationId/professional-services",

@@ -115,7 +115,7 @@ export function routePersona(route: ReturnType<typeof resolveRoute>): Persona | 
     "executiveDashboard",
     "executiveScorecard",
   ].includes(route.kind);
-  const platform = route.kind === "platform";
+  const platform = route.kind === "platform" || route.kind === "launchApprovals";
   return executive
     ? "intelligence"
     : platform

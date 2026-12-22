@@ -16,6 +16,7 @@ import {
   type SiteSettingsSection,
   type SiteSetupDetailsDraft,
 } from "../index";
+import { useLaunchApprovalPanelProps } from "./fixtures/launch-approval-example";
 
 const meta = {
   title: "07 Product pages/Administration/Site settings",
@@ -260,13 +261,16 @@ function Example({
   closed = false,
   section: initialSection = "overview",
   online = false,
+  approval: approvalState = "declined",
 }: {
   organizationAdministrator: boolean;
   closed?: boolean;
   section?: SiteSettingsSection;
   online?: boolean;
+  approval?: "declined" | "approved";
 }) {
   const section = useSection(initialSection);
+  const approval = useLaunchApprovalPanelProps({ initial: approvalState, canRequest: organizationAdministrator });
   const compliance = useCompliance();
   const [name, setName] = useState("Riverside Learning Center");
   const [profileDraft, setProfileDraft] = useState<SiteProfileDraft>({
@@ -451,6 +455,7 @@ function Example({
           : undefined
       }
       setupItems={setupItems}
+      approval={approval}
       launchStudioHref="#launch"
       peopleHref="#people"
       organizationHref="#organization"
@@ -471,6 +476,7 @@ export const OrganizationAdministrator: Story = {
       "Location and delivery",
       "Rooms and spaces",
       "Documents and compliance",
+      "Launch approval",
       "Website and brand",
       "Site address (URL)",
       "People and access",
@@ -645,6 +651,8 @@ export const Unauthorized: Story = {
     await expect(
       within(canvasElement).getByText("Your current workspace does not authorize site changes."),
     ).toBeVisible();
+    // Without the approval prop there is no Launch approval section.
+    await expect(within(canvasElement).queryByRole("link", { name: "Launch approval" })).toBeNull();
   },
 };
 
@@ -677,5 +685,27 @@ export const SetUpAndLaunch: Story = {
     await expect(canvas.getByText("3 invitations sent, 1 accepted")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Edit launch answers" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Open Launch Studio" })).toBeVisible();
+  },
+};
+
+/** The site's launch approval: the administrator's note and, for an organization manager, Ask again. */
+export const LaunchApproval: Story = {
+  render: () => <Example organizationAdministrator section="approval" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Launch approval", level: 2 })).toBeVisible();
+    await expect(canvas.getByText(/Add the site's physical address/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Ask again" }));
+    await expect(canvas.getByText("Waiting for review")).toBeVisible();
+  },
+};
+
+/** A site leader without organization authority sees the approval read only. */
+export const LaunchApprovalReadOnly: Story = {
+  render: () => <Example organizationAdministrator={false} section="approval" approval="approved" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Your site is approved. You can place Classes.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: /Ask/ })).toBeNull();
   },
 };

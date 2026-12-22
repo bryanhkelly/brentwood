@@ -120,6 +120,18 @@ export * from "../components/workspace/account-settings";
 export * from "../components/workspace/account-sessions";
 export * from "../components/workspace/conversation-studio";
 export * from "../components/workspace/launch-studio-page";
+export {
+  LaunchApprovalPanel,
+  LaunchApprovalsPage,
+  type LaunchApprovalAuthorization,
+  type LaunchApprovalDecisionDraft,
+  type LaunchApprovalItem,
+  type LaunchApprovalPanelProps,
+  type LaunchApprovalsFilter,
+  type LaunchApprovalsPageProps,
+  type LaunchApprovalState,
+  type LaunchApprovalStatus,
+} from "../components/workspace/launch-approval";
 export * from "../components/workspace/program-studio-page";
 export * from "../components/workspace/questionnaire-model";
 export * from "../components/workspace/question-response-field";
