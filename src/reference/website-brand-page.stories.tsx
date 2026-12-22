@@ -4,7 +4,15 @@ import { expect, userEvent, within } from "storybook/test";
 import { Typography, WebsiteBrandPage, type PageCommandState, type QueryViewState } from "../index";
 import { WebsiteBrandExample } from "./fixtures/website-brand-example";
 import { useExampleOperationForm } from "./fixtures/operation-form-example";
-import { initialWebsite } from "./fixtures/site-launch-state";
+import {
+  initialWebsite,
+  initialWebsiteDraft,
+  palettes,
+  typography,
+  validWebsiteDraft,
+  websitePages,
+} from "./fixtures/site-launch-state";
+import { siteDesigns, sitePaletteChoices, websiteFonts } from "./fixtures/website-template-catalog";
 
 const meta = {
   title: "07 Product pages/Administration/Website and brand",
@@ -54,8 +62,18 @@ export const WireframeStudio: Story = {
   render: () => <WebsiteExample />,
 };
 
-function WebsiteWorkspaceExample({ launchHref = "#launch" }: { launchHref?: string }) {
+function WebsiteWorkspaceExample({
+  launchHref = "#launch",
+  studio = false,
+}: {
+  launchHref?: string;
+  studio?: boolean;
+}) {
   const [websiteOpen, setWebsiteOpen] = useState(false);
+  const [draft, setDraft] = useState(() => initialWebsiteDraft());
+  const [saved, setSaved] = useState(draft);
+  const [save, setSave] = useState<PageCommandState>({ kind: "idle" });
+  const changed = JSON.stringify(draft) !== JSON.stringify(saved);
   const [granted, setGranted] = useState(false);
   const [preview, setPreview] = useState<QueryViewState>({ kind: "ready" });
   const [revocation, setRevocation] = useState<PageCommandState>({ kind: "idle" });
@@ -114,6 +132,29 @@ function WebsiteWorkspaceExample({ launchHref = "#launch" }: { launchHref?: stri
   return (
     <WebsiteBrandPage
       workspace={{
+        ...(studio
+          ? {
+              studio: {
+                draft,
+                onDraftChange: setDraft,
+                designs: siteDesigns.map(({ id, name, description }) => ({ id, name, description })),
+                palettes,
+                paletteChoices: sitePaletteChoices,
+                typographyOptions: typography,
+                fontChoices: websiteFonts,
+                pageChoices: websitePages,
+                faculty: "Jordan Williams",
+                canSave: changed && validWebsiteDraft(draft),
+                draftChanged: changed,
+                onSave: () => {
+                  setSaved(draft);
+                  setWebsiteOpen(true);
+                  setSave({ kind: "accepted", detail: "Revision 1 saved." });
+                },
+                save,
+              },
+            }
+          : {}),
         links: { siteLaunchHref: "#site-launch", launchHref, templatesHref: "#website-templates" },
         brandForm,
         createWebsiteForm,
@@ -185,5 +226,22 @@ export const RevisionWorkspaceWithoutLaunch: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Open Website & Brand from Launch Studio/)).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Launch brief workspace" })).toBeNull();
+  },
+};
+
+/** The six-step studio over persisted revisions: Review & Finish holds the real preview, review and publication forms. */
+export const StudioWorkspace: Story = {
+  render: () => <WebsiteWorkspaceExample studio />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Website & Brand" })).toBeVisible();
+    await expect(canvas.queryByLabelText("Website template")).toBeNull();
+    await userEvent.click(canvas.getByRole("radio", { name: new RegExp(siteDesigns[0]!.name) }));
+    await userEvent.click(canvas.getByRole("button", { name: /Review & Finish/ }));
+    await expect(canvas.getByText(/Save the first revision to create the website/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save website revision" }));
+    await expect(canvas.getByText("Revision 1 saved.")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Approve revision" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Create preview grant" })).toBeVisible();
   },
 };

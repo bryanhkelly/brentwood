@@ -52,7 +52,8 @@ export type WebsiteBrandDraft = {
 type WebsiteBrandStudioProps = PageFrameOptions & {
   draft: WebsiteBrandDraft;
   onDraftChange: (draft: WebsiteBrandDraft) => void;
-  templates: readonly { code: string; name: string }[];
+  /** Legacy template contracts. Omit when the design is the template; the select is then not shown. */
+  templates?: readonly { code: string; name: string }[];
   designs: readonly { id: string; name: string; description: string; media?: ReactNode }[];
   renderWireframe?: (designId: string, page: string, viewport: "desktop" | "mobile", thumbnail?: boolean) => ReactNode;
   palettes: readonly string[];
@@ -82,6 +83,8 @@ type WebsiteBrandStudioProps = PageFrameOptions & {
   onPublicPreview?: () => void;
   footnote?: string;
   publicationControls?: ReactNode;
+  /** Replaces the review step's revision list and synthetic lifecycle with the application's real command forms. */
+  reviewStep?: ReactNode;
 };
 
 /** Keys of the other presentation, absent from this one. */
@@ -160,8 +163,41 @@ export type WebsiteBrandWebsite = {
   withdrawForm?: OperationFormState<Confirmed>;
 };
 
+/**
+ * The six-step authoring over the application's own persistence: the draft, the designs to choose from and saving.
+ * Review & Finish hosts the workspace's real preview, approval, publication, domain and Go Link commands.
+ */
+export type WebsiteBrandStudioAuthoring = Pick<
+  WebsiteBrandStudioProps,
+  | "draft"
+  | "onDraftChange"
+  | "designs"
+  | "renderWireframe"
+  | "palettes"
+  | "paletteChoices"
+  | "typographyOptions"
+  | "fontChoices"
+  | "mediaChoices"
+  | "pageChoices"
+  | "siteStorySuggestion"
+  | "siteStoryConsent"
+  | "onApplySiteStory"
+  | "faculty"
+  | "canSave"
+  | "draftChanged"
+  | "draftPreview"
+  | "onSave"
+  | "onReturn"
+  | "footnote"
+> & {
+  /** The save command's state: pending while saving, an error when it failed. */
+  save: PageCommandState;
+};
+
 /** Website and brand authoring over persisted, immutable revisions, with the application's command forms. */
 export type WebsiteBrandWorkspace = {
+  /** Present to author in the six-step studio rather than the reference-entry forms. */
+  studio?: WebsiteBrandStudioAuthoring;
   links: {
     siteLaunchHref: string;
     /** The launch brief workspace. Absent when the page was not opened from Launch Studio. */
@@ -282,6 +318,15 @@ function WebsiteRevisionRegion({ website }: { website: WebsiteBrandWebsite }) {
             Link this page from Launch Studio to compile a versioned draft from the persisted brief.
           </Notice>
         ) : null)}
+      <WebsiteLifecycleRegion website={website} />
+    </>
+  );
+}
+
+/** A website's preview, review, publication, distribution and history commands. */
+function WebsiteLifecycleRegion({ website }: { website: WebsiteBrandWebsite }) {
+  return (
+    <>
       <WebsitePreviewPanel preview={website.preview} />
       <OperationFormPanel
         title="Review and approve revision"
@@ -378,7 +423,71 @@ function WebsiteBrandWorkspacePage({
   frameId,
   returnToLaunchHref,
 }: PageFrameOptions & { workspace: WebsiteBrandWorkspace; returnToLaunchHref?: string | undefined }) {
-  const { links } = workspace;
+  const { links, studio } = workspace;
+  if (studio) {
+    const { save } = studio;
+    return (
+      <WebsiteBrandStudio
+        draft={studio.draft}
+        onDraftChange={studio.onDraftChange}
+        designs={studio.designs}
+        renderWireframe={studio.renderWireframe}
+        palettes={studio.palettes}
+        paletteChoices={studio.paletteChoices}
+        typographyOptions={studio.typographyOptions}
+        fontChoices={studio.fontChoices}
+        mediaChoices={studio.mediaChoices}
+        pageChoices={studio.pageChoices}
+        siteStorySuggestion={studio.siteStorySuggestion}
+        siteStoryConsent={studio.siteStoryConsent}
+        onApplySiteStory={studio.onApplySiteStory}
+        faculty={studio.faculty}
+        canSave={studio.canSave}
+        draftChanged={studio.draftChanged}
+        draftPreview={studio.draftPreview}
+        onSave={studio.onSave}
+        onReturn={studio.onReturn}
+        footnote={studio.footnote}
+        frameId={frameId}
+        revisions={[]}
+        onSelectedIdChange={() => undefined}
+        approved={false}
+        publishedId={null}
+        onApprove={() => undefined}
+        onPublish={() => undefined}
+        onWithdraw={() => undefined}
+        reviewStep={
+          <Stack gap="relaxed">
+            <Panel
+              title="Review & Finish"
+              description="Save your changes as an immutable revision, then preview, review and publish it."
+            >
+              <Stack>
+                <StatusBadge tone={studio.canSave ? "attention" : "neutral"}>
+                  {studio.canSave
+                    ? "Unsaved website changes"
+                    : studio.draftChanged
+                      ? "Complete required website fields"
+                      : "All changes saved"}
+                </StatusBadge>
+                <Button disabled={!studio.canSave || save.kind === "pending"} onClick={studio.onSave}>
+                  Save website revision
+                </Button>
+                <PageCommandNotice state={save} />
+              </Stack>
+            </Panel>
+            {workspace.website ? (
+              <WebsiteLifecycleRegion website={workspace.website} />
+            ) : (
+              <Typography as="p" tone="muted">
+                Save the first revision to create the website. Preview, review and publication follow.
+              </Typography>
+            )}
+          </Stack>
+        }
+      />
+    );
+  }
   return (
     <PageFrame id={frameId} width="wide">
       <PageHeader
@@ -518,6 +627,7 @@ function WebsiteBrandStudio({
   onPublicPreview,
   footnote,
   publicationControls,
+  reviewStep,
   frameId,
 }: WebsiteBrandStudioProps) {
   const titleId = useId();
@@ -599,20 +709,22 @@ function WebsiteBrandStudio({
           <Stack>
             <Panel
               title="Choose a layout"
-              description="Compare the seven structural designs before choosing colors, fonts or content."
+              description="Compare how each design arranges your pages before choosing colors, fonts or content."
             >
-              <Field label="Website template">
-                <Select
-                  value={draft.templateCode}
-                  onChange={(event) => onDraftChange({ ...draft, templateCode: event.target.value })}
-                >
-                  {templates.map((item) => (
-                    <option key={item.code} value={item.code}>
-                      {item.name}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+              {templates && templates.length > 0 && (
+                <Field label="Website template">
+                  <Select
+                    value={draft.templateCode}
+                    onChange={(event) => onDraftChange({ ...draft, templateCode: event.target.value })}
+                  >
+                    {templates.map((item) => (
+                      <option key={item.code} value={item.code}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
             </Panel>
             <StudioLayout
               paneSize="wide"
@@ -738,7 +850,8 @@ function WebsiteBrandStudio({
             }}
           />
         )}
-        {step === 5 && (
+        {step === 5 && reviewStep}
+        {step === 5 && !reviewStep && (
           <DeferredContent
             load={loadWebsiteReview}
             props={{
@@ -788,7 +901,7 @@ function WebsiteBrandStudio({
         description={
           confirm === "leave"
             ? "Unsaved changes will be discarded. Saved revisions are retained."
-            : "This changes only the selected synthetic website lifecycle. Enrollment is a separate action."
+            : "This changes only this website's publication. Enrollment is a separate action."
         }
         confirmLabel={confirm === "leave" ? "Discard and leave" : "Confirm"}
         onClose={() => setConfirm(null)}
