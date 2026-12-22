@@ -1111,6 +1111,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "WebsiteBrandDraft",
   "WebsiteBrandPageProps",
   "WebsiteBrandPreview",
+  "WebsiteBrandStudioAuthoring",
   "WebsiteBrandVersionDraft",
   "WebsiteBrandWebsite",
   "WebsiteBrandWorkspace",
