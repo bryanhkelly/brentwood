@@ -17,6 +17,10 @@ import { type AdministrationFormState } from "./administration-command-form";
 import { LaunchApprovalSection, type LaunchApprovalPanelProps } from "./launch-approval";
 import { SiteSetupDetailsForm, type SiteSetupDetailsDraft, type SiteSetupOnlineBlock } from "./site-setup-details-form";
 import { Panel, StatusBadge } from "./workspace-panel";
+import { PageCommandNotice, type PageCommandState } from "./page-command";
+import { SelectionCard } from "./selection-card";
+import { Field } from "../ui/field";
+import { Textarea } from "../ui/textarea";
 
 export type LaunchStudioSection = {
   id: string;
@@ -62,6 +66,54 @@ export type LaunchStudioFact = {
  */
 export type LaunchStudioMode = "forms" | "assistant";
 
+/** The Site Story a site writes in Launch Studio, saved apart from the site details, and its reuse consent. */
+export type LaunchSiteStory = {
+  value: string;
+  onChange: (value: string) => void;
+  canSave: boolean;
+  onSave: () => void;
+  save: PageCommandState;
+  /** Whether website copy suggestions may reuse the story, as last recorded. */
+  consent: boolean;
+  onConsentChange: (granted: boolean) => void;
+  consentState: PageCommandState;
+};
+
+function LaunchSiteStoryPanel({ story }: { story: LaunchSiteStory }) {
+  return (
+    <Panel title="Site Story" description="Private working material for your team and the website studio.">
+      <Stack>
+        <Field
+          label="Purpose and site story"
+          description="Describe the community need, without private participant data."
+        >
+          <Textarea
+            value={story.value}
+            rows={4}
+            maxLength={2000}
+            onChange={(event) => story.onChange(event.target.value)}
+          />
+        </Field>
+        <Inline>
+          <Button disabled={!story.canSave || story.save.kind === "pending"} onClick={story.onSave}>
+            Save site story
+          </Button>
+        </Inline>
+        <PageCommandNotice state={story.save} />
+        <SelectionCard
+          kind="checkbox"
+          title="Allow website copy suggestions from this Site Story"
+          detail="Optional. Suggestions remain private until explicitly applied and published. Removing consent stops future suggestions; review previously published copy separately."
+          checked={story.consent}
+          disabled={story.consentState.kind === "pending"}
+          onChange={story.onConsentChange}
+        />
+        <PageCommandNotice state={story.consentState} />
+      </Stack>
+    </Panel>
+  );
+}
+
 /** What a form-mode section shows: the shared site details form, or where that part of setup is done. */
 export type LaunchStudioSetupSection =
   | {
@@ -70,6 +122,8 @@ export type LaunchStudioSetupSection =
       locked?: string;
       /** Present while the site must stay in person. */
       onlineBlocked?: SiteSetupOnlineBlock | undefined;
+      /** The site's purpose and story in its own words, and whether website copy may reuse it. */
+      story?: LaunchSiteStory | undefined;
     }
   | {
       kind: "destination";
@@ -288,6 +342,7 @@ function FormsSection({ page }: { page: LaunchStudioFormsProps }) {
               These are the same details as in site settings; saving here updates both.
             </Typography>
             <SiteSetupDetailsForm state={setup.form} onlineBlocked={setup.onlineBlocked} />
+            {setup.story ? <LaunchSiteStoryPanel story={setup.story} /> : null}
           </Stack>
         ) : (
           <Notice tone="info">{setup.locked ?? "These details can't be changed right now."}</Notice>

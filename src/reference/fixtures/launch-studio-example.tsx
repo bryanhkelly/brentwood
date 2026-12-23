@@ -167,6 +167,11 @@ export function useLaunchStudioProps({
   const [details, setDetailsDraft] = useState<SiteSetupDetailsDraft>(emptyDetails);
   const [saved, setSaved] = useState<SiteSetupDetailsDraft>(emptyDetails);
   const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  const [story, setStory] = useState("");
+  const [savedStory, setSavedStory] = useState("");
+  const [storySave, setStorySave] = useState<PageCommandState>({ kind: "idle" });
+  const [storyConsent, setStoryConsent] = useState(false);
+  const [storyConsentState, setStoryConsentState] = useState<PageCommandState>({ kind: "idle" });
   const [current, setCurrent] = useState<string>("site_identity");
   const [turnsBySection, setTurnsBySection] = useState<Record<string, LaunchStudioTurn[]>>({
     site_identity: initialTurns,
@@ -219,6 +224,28 @@ export function useLaunchStudioProps({
       : {
           kind: "siteDetails",
           ...(onlineBlocked ? { onlineBlocked } : {}),
+          story: {
+            value: story,
+            onChange: (value) => {
+              setStory(value);
+              if (storySave.kind !== "pending") setStorySave({ kind: "idle" });
+            },
+            canSave: story.trim() !== savedStory,
+            onSave: () => {
+              setSavedStory(story.trim());
+              setStorySave({ kind: "accepted", detail: "Site story saved." });
+            },
+            save: storySave,
+            consent: storyConsent,
+            onConsentChange: (granted) => {
+              setStoryConsent(granted);
+              setStoryConsentState({
+                kind: "accepted",
+                detail: granted ? "Site Story reuse recorded." : "Site Story reuse revoked.",
+              });
+            },
+            consentState: storyConsentState,
+          },
           form: {
             draft: details,
             onDraftChange: (draft) => {

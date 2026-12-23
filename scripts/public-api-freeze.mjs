@@ -716,6 +716,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "LaunchProgramIntent",
   "LaunchReadinessItem",
   "LaunchSiteInformation",
+  "LaunchSiteStory",
   "LaunchStage",
   "LaunchStageSummary",
   "LaunchStudioAssistantProps",

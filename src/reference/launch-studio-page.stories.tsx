@@ -134,6 +134,20 @@ export const Forms: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save site details" }));
     await expect(await canvas.findByText("Site details saved.")).toBeVisible();
 
+    // The Site Story is saved on its own, with whether website copy may reuse it.
+    const saveStory = canvas.getByRole("button", { name: "Save site story" });
+    await expect(saveStory).toBeDisabled();
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: /Purpose and site story/ }),
+      "Started in a boathouse in 1998.",
+    );
+    await userEvent.click(saveStory);
+    await expect(canvas.getByText("Site story saved.")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: /Allow website copy suggestions from this Site Story/ }),
+    );
+    await expect(canvas.getByText("Site Story reuse recorded.")).toBeVisible();
+
     // Other sections open where that part of setup is done.
     await userEvent.click(canvas.getByRole("button", { name: /Your team/ }));
     await expect(canvas.getByRole("link", { name: "Invite people" })).toBeVisible();
