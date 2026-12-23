@@ -73,6 +73,8 @@ function WebsiteWorkspaceExample({
   const [draft, setDraft] = useState(() => initialWebsiteDraft());
   const [saved, setSaved] = useState(draft);
   const [save, setSave] = useState<PageCommandState>({ kind: "idle" });
+  const [storyConsent, setStoryConsent] = useState(false);
+  const [storyConsentState, setStoryConsentState] = useState<PageCommandState>({ kind: "idle" });
   const changed = JSON.stringify(draft) !== JSON.stringify(saved);
   const [granted, setGranted] = useState(false);
   const [preview, setPreview] = useState<QueryViewState>({ kind: "ready" });
@@ -147,6 +149,15 @@ function WebsiteWorkspaceExample({
                 canSave: changed && validWebsiteDraft(draft),
                 draftChanged: changed,
                 draftPreview: <Typography as="p">Rendered draft of {draft.identity}</Typography>,
+                siteStoryConsent: storyConsent,
+                onSiteStoryConsentChange: (granted: boolean) => {
+                  setStoryConsent(granted);
+                  setStoryConsentState({
+                    kind: "accepted",
+                    detail: granted ? "Site Story reuse recorded." : "Site Story reuse revoked.",
+                  });
+                },
+                siteStoryConsentState: storyConsentState,
                 onSave: () => {
                   setSaved(draft);
                   setWebsiteOpen(true);
@@ -237,6 +248,15 @@ export const StudioWorkspace: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Website & Brand" })).toBeVisible();
     await expect(canvas.queryByLabelText("Website template")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: /Content Consent/ }));
+    await expect(canvas.getByText("Site Story reuse not authorized")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: /Allow website copy suggestions from this Site Story/ }),
+    );
+    await expect(canvas.getByText("Site Story reuse permitted")).toBeVisible();
+    await expect(canvas.getByText("Site Story reuse recorded.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: /Return to Launch Studio/ })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: /Choose Wireframe/ }));
     await userEvent.click(canvas.getByRole("radio", { name: new RegExp(siteDesigns[0]!.name) }));
     await userEvent.click(canvas.getByRole("button", { name: /Review & Finish/ }));
     await expect(canvas.getByText(/Save the first revision to create the website/)).toBeVisible();

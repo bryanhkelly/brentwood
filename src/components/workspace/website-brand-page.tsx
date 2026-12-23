@@ -65,6 +65,10 @@ type WebsiteBrandStudioProps = PageFrameOptions & {
   siteStorySuggestion?: string;
   siteStoryConsent?: boolean;
   onApplySiteStory?: () => void;
+  /** Records the site's Site Story reuse decision here; without it, consent is managed in Site Information. */
+  onSiteStoryConsentChange?: (granted: boolean) => void;
+  /** The consent command's state: pending while recording, an error when it failed. */
+  siteStoryConsentState?: PageCommandState;
   faculty: string;
   revisions: readonly { id: number }[];
   selected?: { id: number };
@@ -182,6 +186,8 @@ export type WebsiteBrandStudioAuthoring = Pick<
   | "siteStorySuggestion"
   | "siteStoryConsent"
   | "onApplySiteStory"
+  | "onSiteStoryConsentChange"
+  | "siteStoryConsentState"
   | "faculty"
   | "canSave"
   | "draftChanged"
@@ -441,6 +447,8 @@ function WebsiteBrandWorkspacePage({
         siteStorySuggestion={studio.siteStorySuggestion}
         siteStoryConsent={studio.siteStoryConsent}
         onApplySiteStory={studio.onApplySiteStory}
+        onSiteStoryConsentChange={studio.onSiteStoryConsentChange}
+        siteStoryConsentState={studio.siteStoryConsentState}
         faculty={studio.faculty}
         canSave={studio.canSave}
         draftChanged={studio.draftChanged}
@@ -617,6 +625,8 @@ function WebsiteBrandStudio({
   siteStorySuggestion,
   siteStoryConsent,
   onApplySiteStory,
+  onSiteStoryConsentChange,
+  siteStoryConsentState,
   faculty,
   revisions,
   selected,
@@ -811,12 +821,29 @@ function WebsiteBrandStudio({
         {step === 3 && (
           <Panel
             title="Content Consent"
-            description="Reuse Site Story only when permission has been recorded in Site Information."
+            description={
+              onSiteStoryConsentChange
+                ? "Reuse Site Story only when permission has been recorded."
+                : "Reuse Site Story only when permission has been recorded in Site Information."
+            }
           >
             <Stack>
               <StatusBadge tone={siteStoryConsent ? "success" : "neutral"}>
                 {siteStoryConsent ? "Site Story reuse permitted" : "Site Story reuse not authorized"}
               </StatusBadge>
+              {onSiteStoryConsentChange && (
+                <Stack>
+                  <SelectionCard
+                    kind="checkbox"
+                    title="Allow website copy suggestions from this Site Story"
+                    detail="Optional. Suggestions remain private until explicitly applied and published. Removing consent stops future suggestions; review previously published copy separately."
+                    checked={siteStoryConsent === true}
+                    disabled={siteStoryConsentState?.kind === "pending"}
+                    onChange={onSiteStoryConsentChange}
+                  />
+                  {siteStoryConsentState && <PageCommandNotice state={siteStoryConsentState} />}
+                </Stack>
+              )}
               {siteStorySuggestion && onApplySiteStory && (
                 <Stack>
                   <Typography as="p">{siteStorySuggestion}</Typography>
@@ -826,10 +853,11 @@ function WebsiteBrandStudio({
                 </Stack>
               )}
               <Typography as="p" tone="muted">
-                You can always write your own content. Change the saved consent in Site Information; existing saved
-                website revisions are not altered.
+                {onSiteStoryConsentChange
+                  ? "You can always write your own content. Changing consent does not alter saved website revisions."
+                  : "You can always write your own content. Change the saved consent in Site Information; existing saved website revisions are not altered."}
               </Typography>
-              {onReturn && (
+              {onReturn && !onSiteStoryConsentChange && (
                 <Button variant="outline" onClick={onReturn}>
                   Return to Launch Studio to manage consent
                 </Button>
