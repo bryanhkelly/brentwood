@@ -476,6 +476,14 @@ function WebsiteBrandWorkspacePage({
                 <PageCommandNotice state={save} />
               </Stack>
             </Panel>
+            {studio.draftChanged && studio.draftPreview ? (
+              <Panel
+                title="Unsaved draft"
+                description="How the website will look once saved. Saving does not publish it."
+              >
+                {studio.draftPreview}
+              </Panel>
+            ) : null}
             {workspace.website ? (
               <WebsiteLifecycleRegion website={workspace.website} />
             ) : (

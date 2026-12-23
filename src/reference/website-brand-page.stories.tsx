@@ -146,6 +146,7 @@ function WebsiteWorkspaceExample({
                 faculty: "Jordan Williams",
                 canSave: changed && validWebsiteDraft(draft),
                 draftChanged: changed,
+                draftPreview: <Typography as="p">Rendered draft of {draft.identity}</Typography>,
                 onSave: () => {
                   setSaved(draft);
                   setWebsiteOpen(true);
@@ -239,8 +240,11 @@ export const StudioWorkspace: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: new RegExp(siteDesigns[0]!.name) }));
     await userEvent.click(canvas.getByRole("button", { name: /Review & Finish/ }));
     await expect(canvas.getByText(/Save the first revision to create the website/)).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Unsaved draft" })).toBeVisible();
+    await expect(canvas.getByText(/^Rendered draft of /)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save website revision" }));
     await expect(canvas.getByText("Revision 1 saved.")).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: "Unsaved draft" })).toBeNull();
     await expect(canvas.getByRole("button", { name: "Approve revision" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Create preview grant" })).toBeVisible();
   },
