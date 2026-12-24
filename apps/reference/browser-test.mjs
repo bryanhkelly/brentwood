@@ -8,11 +8,14 @@ import { routes } from "./routes.ts";
 
 /** A command must not proceed: either a real prerequisite keeps it unavailable, or it stays available and
  * explains missing or invalid input on the field (Brentwood form practice). */
-/** Plans a one-off organization event from the calendar's Create event menu and opens its record. */
+/** Plans a one-off organization event from the calendar's Create event drawer and opens its record. */
 async function planCalendarEvent(page, title, visibility) {
   await page.goto(origin + "/#/calendar");
   await page.getByRole("button", { name: "Create event", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Organization event", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("combobox", { name: "Type", exact: true })
+    .selectOption("organization-event");
   const plan = page.getByRole("dialog", { name: "Plan an event" });
   await plan.getByLabel(/^Title/).fill(title);
   await plan.getByLabel(/^Who can see it/).selectOption(visibility);
@@ -1602,8 +1605,8 @@ try {
         };
         await signInLearner("riley@example.test", "Riley");
         await page.goto(origin + "/#/calendar");
-        await page.getByRole("link", { name: "Create event", exact: true }).click();
-        await page.waitForURL("**/#/calendar/new");
+        await page.getByRole("button", { name: "Create event", exact: true }).click();
+        await page.getByRole("dialog", { name: "New appointment" }).waitFor();
         await page.getByLabel(/^Title/).fill("Budget study session");
         await page.getByRole("checkbox", { name: "Avery Lee", exact: true }).check();
         await page.getByRole("button", { name: "Add appointment", exact: true }).click();
@@ -1624,8 +1627,18 @@ try {
           .getByText("Recommendation added to the recipient’s notifications.", { exact: true })
           .waitFor();
         await page.getByRole("button", { name: "Close Share class", exact: true }).click();
+        await page.goto(origin + "/#/account/activity");
+        await page.getByText("Opened calendar", { exact: true }).first().waitFor();
+        await page.getByText("Requested appointment creation", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "Refresh", exact: true }).click();
+        await page.getByText("Refreshed activity history", { exact: true }).waitFor();
+        await page.reload();
+        await page.getByText("Refreshed activity history", { exact: true }).waitFor();
         await signOut();
         await signInLearner("avery@example.test", "Avery");
+        await page.goto(origin + "/#/account/activity");
+        await page.getByText("Opened My activity", { exact: true }).first().waitFor();
+        assert.equal(await page.getByText("Refreshed activity history", { exact: true }).count(), 0);
         await page.goto(origin + "/#/notifications");
         await page.getByText("Riley Morgan · Making Sense of Social Security", { exact: true }).first().waitFor();
         await page.getByText("Budget study session", { exact: true }).first().waitFor();
@@ -3295,11 +3308,11 @@ try {
         await page.getByRole("link", { name: "Back to calendar" }).click();
         await page.waitForURL("**/#/calendar?date=2026-12-09&event=due-a2&scope=class");
         await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).waitFor();
-        // Create event offers every kind the person may create; an appointment has its own page under /calendar.
+        // Create event opens the unified creation drawer. The contextual appointment page remains deep-linkable.
         await page.goto(origin + "/#/calendar?date=2026-12-09");
         await page.getByRole("button", { name: "Create event" }).click();
-        await page.getByRole("menuitem", { name: "Appointment" }).click();
-        await page.waitForURL("**/#/calendar/new");
+        await page.getByRole("dialog", { name: "New appointment" }).waitFor();
+        await page.goto(origin + "/#/calendar/new");
         await page.getByRole("heading", { name: "New appointment", level: 1 }).waitFor();
         // Calendar deep links must open the selected record, not a generic calendar or default session.
         await page.goto(origin + "/#/teaching");

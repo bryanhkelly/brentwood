@@ -5,14 +5,16 @@
     "brentwood": "2cebc623158e2f111aff1b37d3ef26539ce69ba3",
     "canOs": "e8a513cded5e3140551f92e2ef464444b49f3324",
     "becomunaMain": "07360f69fb73fdaac1c5f5b7917218a56fde3651",
-    "becomunaConsolidation": "585fc87760e4cd15855bf72ce002600742bc8221"
+    "becomunaConsolidation": "585fc87760e4cd15855bf72ce002600742bc8221",
+    "becomunaPageCompositions": "29f7f5990966ad12c0b150c50392ea383f91b783"
   },
   "notes": [
     "Inventory candidates, not owner-approved production page contracts. Route aliases, transport and public branded surfaces do not become authenticated pages.",
     "A route grouping is a working hypothesis; distinguish separate detail pages and role variants during semantic review.",
     "CAN OS route files and navigation metadata are source inventory; unresolved items are explicitly not accepted or dropped.",
     "No page export or API implementation is claimed. Storybook references remain examples pending promotion.",
-    "Legacy gap candidates were retained where source inspection demonstrates distinct workflows (groups, field trips, school years, managed links, interest events, connected workflows). Enrichment may consolidate into common program discovery. No additional pages are asserted necessary until domain and API review."
+    "Legacy gap candidates were retained where source inspection demonstrates distinct workflows (groups, field trips, school years, managed links, interest events, connected workflows). Enrichment may consolidate into common program discovery. No additional pages are asserted necessary until domain and API review.",
+    "sourceAdoption records exact canonical export matches in the Becomuna page-compositions manifest at becomunaPageCompositions. It is source evidence only; integration and acceptance remain separate. A missing exact match is an unresolved disposition, not necessarily a missing experience."
   ],
   "pages": [
     {
@@ -53,6 +55,10 @@
           "progress",
           "assignments where authorized"
         ]
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["class-workspace-page.tsx"]
       }
     },
     {
@@ -75,6 +81,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -110,6 +120,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["my-learning-page.tsx"]
       }
     },
     {
@@ -149,6 +163,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["learner-work-page.tsx"]
       }
     },
     {
@@ -231,6 +249,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["learner-records-page.tsx"]
       }
     },
     {
@@ -259,6 +281,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["classroom-connect-page.tsx"]
       }
     },
     {
@@ -286,6 +312,10 @@
       "surface": {
         "kind": "page",
         "note": "Role variant of the shared home. Becomuna renders a guardian's home at / with WorkspaceHomePage (shared.dashboard) and has no route for this page; /family is the dependent context (guardian.dependent-context)."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -315,6 +345,10 @@
         "kind": "contextual",
         "parentPageId": "guardian.dependent-context",
         "note": "Class-scoped guardian permissions; preserve deep link."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["study-group-guardian-page.tsx"]
       }
     },
     {
@@ -356,6 +390,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["teaching-dashboard-page.tsx"]
       }
     },
     {
@@ -397,6 +435,10 @@
           "resources",
           "discussions and scoped moderation"
         ]
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["staff-class-workspace-page.tsx"]
       }
     },
     {
@@ -425,6 +467,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["facilitator-session-page.tsx"]
       }
     },
     {
@@ -453,6 +499,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["classroom-display-page.tsx"]
       }
     },
     {
@@ -485,6 +535,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["assessment-scoring-page.tsx"]
       }
     },
     {
@@ -513,6 +567,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["attendance-page.tsx"]
       }
     },
     {
@@ -546,6 +604,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["registrar-page.tsx"]
       }
     },
     {
@@ -568,6 +630,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -601,6 +667,10 @@
       "surface": {
         "kind": "page",
         "note": "The program setup hub: links to each place program setup happens. Program records and their offerings are administration.program-portfolio."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["overview.tsx"]
       }
     },
     {
@@ -623,6 +693,10 @@
       "surface": {
         "kind": "page",
         "note": "Reached from the program setup hub (administration.programs). Becomuna has no route for it yet; its programs and offerings are read on the catalog page."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -645,6 +719,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Curriculum adoption and local deployment view. administration.offering-catalog owns /catalog; Becomuna has no route for this page yet."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -674,6 +752,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Course editor opened from the curriculum library (administration.curriculum-library), which owns /curriculum. Becomuna has no route for it yet."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -702,7 +784,11 @@
           "component": "CurriculumLibraryPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["curriculum.tsx"]
+      }
     },
     {
       "id": "administration.deployments",
@@ -730,6 +816,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["deployments.tsx"]
       }
     },
     {
@@ -763,6 +853,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["deployment-detail.tsx"]
       }
     },
     {
@@ -794,6 +888,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["classes.tsx"]
       }
     },
     {
@@ -827,6 +925,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["class-detail.tsx"]
       }
     },
     {
@@ -868,7 +970,11 @@
         "note": "One authorized operations workspace with applications, placements, waitlist, capacity, history and record review. Existing Registrar dashboard remains the cross-workflow home."
       },
       "productionExport": "EnrollmentOperationsPage",
-      "productionSource": "src/components/workspace/enrollment-pages.tsx"
+      "productionSource": "src/components/workspace/enrollment-pages.tsx",
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["enrollments.tsx"]
+      }
     },
     {
       "id": "administration.completion",
@@ -898,6 +1004,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Learner completion review. administration.completion-policies owns /completion; Becomuna has no route for this page yet."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -926,7 +1036,11 @@
           "component": "CompletionPolicyPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["completion.tsx"]
+      }
     },
     {
       "id": "administration.offering-catalog",
@@ -954,7 +1068,11 @@
           "component": "OfferingCatalogPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["catalog.tsx"]
+      }
     },
     {
       "id": "administration.organizations",
@@ -985,6 +1103,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["organizations-page.tsx"]
       }
     },
     {
@@ -1020,6 +1142,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["organization-page.tsx"]
       }
     },
     {
@@ -1058,6 +1184,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["institutional-people-page.tsx", "my-people-page.tsx"]
       }
     },
     {
@@ -1087,6 +1217,10 @@
         "kind": "contextual",
         "parentPageId": "administration.organization",
         "note": "Organization relationships tab."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["institutional-relationships-page.tsx"]
       }
     },
     {
@@ -1116,6 +1250,10 @@
         "kind": "contextual",
         "parentPageId": "administration.organization",
         "note": "Organization classifications tab."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["institutional-tags-page.tsx"]
       }
     },
     {
@@ -1151,6 +1289,10 @@
         "kind": "contextual",
         "parentPageId": "administration.organization",
         "note": "Organization settings tab."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["institutional-settings-page.tsx"]
       }
     },
     {
@@ -1182,6 +1324,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["platform-accounts-page.tsx"]
       }
     },
     {
@@ -1213,7 +1359,11 @@
           "component": "LaunchApprovalsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
+      }
     },
     {
       "id": "administration.launch",
@@ -1255,6 +1405,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["launch-page.tsx"]
       }
     },
     {
@@ -1284,7 +1438,11 @@
           "component": "LaunchStudioPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["launch-studio-page.tsx"]
+      }
     },
     {
       "id": "administration.program-studio",
@@ -1318,7 +1476,11 @@
           "component": "ProgramStudioPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["program-studio-page.tsx"]
+      }
     },
     {
       "id": "administration.website-editor",
@@ -1352,6 +1514,10 @@
         "kind": "contextual",
         "parentPageId": "administration.launch",
         "note": "Dedicated editor entered from site/launch; preserve direct routes."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["website-brand-page.tsx"]
       }
     },
     {
@@ -1384,6 +1550,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["survey-administration-page.tsx"]
       }
     },
     {
@@ -1421,6 +1591,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["campaigns-page.tsx"]
       }
     },
     {
@@ -1449,6 +1623,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["student-services-page.tsx"]
       }
     },
     {
@@ -1482,6 +1660,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["safeguarding-workspace-page.tsx"]
       }
     },
     {
@@ -1526,6 +1708,10 @@
         "kind": "contextual",
         "parentPageId": "learner.class",
         "note": "Contextual support from learner, family, staff and session; distinct route adapters remain."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["student-care-page.tsx"]
       }
     },
     {
@@ -1560,7 +1746,11 @@
         "note": "Consolidated into existing persona-selected canonical dashboard pages; the reference router and login gate own role dispatch."
       },
       "productionExport": "WorkspaceHomePage",
-      "productionSource": "src/components/workspace/workspace-home-page.tsx"
+      "productionSource": "src/components/workspace/workspace-home-page.tsx",
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["dashboard-page.tsx"]
+      }
     },
     {
       "id": "shared.calendar",
@@ -1603,6 +1793,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["calendar-page.tsx"]
       }
     },
     {
@@ -1634,6 +1828,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["notifications-page.tsx"]
       }
     },
     {
@@ -1672,6 +1870,10 @@
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation.",
         "embedded": ["inbox", "reading pane", "compose drawer"]
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["internal-messages-page.tsx"]
       }
     },
     {
@@ -1700,6 +1902,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["professional-profile-page.tsx"]
       }
     },
     {
@@ -1722,6 +1928,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["person-record-page.tsx"]
       }
     },
     {
@@ -1750,6 +1960,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -1782,6 +1996,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["conferences-page.tsx"]
       }
     },
     {
@@ -1814,6 +2032,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["curriculum-collection-page.tsx", "discovery-page.tsx", "marketplace-page.tsx"]
       }
     },
     {
@@ -1842,7 +2064,11 @@
         "note": "Complete signed-in registration journey, including authorized family selection, consent, entitlement, waitlist, seat hold and independent enrollment readback."
       },
       "productionExport": "ClassRegistrationPage",
-      "productionSource": "src/components/workspace/enrollment-pages.tsx"
+      "productionSource": "src/components/workspace/enrollment-pages.tsx",
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["registration-page.tsx"]
+      }
     },
     {
       "id": "shared.survey-response",
@@ -1870,6 +2096,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["survey-invitation-page.tsx"]
       }
     },
     {
@@ -1892,6 +2122,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -1929,6 +2163,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["site-new-page.tsx"]
       }
     },
     {
@@ -1957,6 +2195,10 @@
       "surface": {
         "kind": "dedicated",
         "note": "Separate task or presentation experience; shell policy depends on entry context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["not-found-page.tsx"]
       }
     },
     {
@@ -1995,7 +2237,11 @@
           "component": "DocumentPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["public-document-page.tsx"]
+      }
     },
     {
       "id": "commerce.services",
@@ -2026,6 +2272,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["professional-services-page.tsx"]
       }
     },
     {
@@ -2057,6 +2307,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["funding-workspace-page.tsx"]
       }
     },
     {
@@ -2090,6 +2344,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["institutional-purchasing-page.tsx"]
       }
     },
     {
@@ -2123,6 +2381,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["organization-billing-page.tsx"]
       }
     },
     {
@@ -2161,6 +2423,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["intelligence-page.tsx"]
       }
     },
     {
@@ -2198,6 +2464,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -2230,6 +2500,10 @@
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context.",
         "embedded": ["discussion", "resources", "membership", "sessions", "scoped moderation"]
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -2258,6 +2532,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -2284,6 +2562,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -2309,6 +2591,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["go-links-page.tsx"]
       }
     },
     {
@@ -2344,6 +2630,10 @@
       "surface": {
         "kind": "page-family",
         "note": "Distinct route or view states; reuse shared compositions and record context."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["organization-event-page.tsx"]
       }
     },
     {
@@ -2370,6 +2660,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -2392,6 +2686,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -2415,6 +2713,10 @@
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation.",
         "embedded": ["announcements", "calendar", "programs", "spaces", "staff", "conferences", "management"]
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
       }
     },
     {
@@ -2437,6 +2739,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["program-record-page.tsx"]
       }
     },
     {
@@ -2459,6 +2765,10 @@
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation."
+      },
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["curriculum-record-page.tsx", "marketplace-listing-page.tsx"]
       }
     },
     {
@@ -2488,7 +2798,11 @@
           "component": "ClassAnnouncementsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["class-announcements-page.tsx"]
+      }
     },
     {
       "id": "administration.site-settings",
@@ -2516,7 +2830,11 @@
           "component": "SiteSettingsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["site-settings-page.tsx"]
+      }
     },
     {
       "id": "administration.site-creation",
@@ -2544,7 +2862,11 @@
           "component": "SiteCreationPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["site-new-page.tsx"]
+      }
     },
     {
       "id": "administration.website-templates",
@@ -2572,7 +2894,11 @@
           "component": "WebsiteTemplatesPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["website-templates-page.tsx"]
+      }
     },
     {
       "id": "administration.credential-administration",
@@ -2605,7 +2931,14 @@
           "component": "CredentialAdministrationPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": [
+          "class-credential-administration-page.tsx",
+          "deployment-credential-administration-page.tsx"
+        ]
+      }
     },
     {
       "id": "personal.calendar-appointment",
@@ -2633,7 +2966,11 @@
           "component": "PersonalCalendarEventPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["personal-calendar-event-page.tsx"]
+      }
     },
     {
       "id": "personal.calendar-new-appointment",
@@ -2661,7 +2998,11 @@
           "component": "PersonalCalendarNewPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
+      }
     },
     {
       "id": "commerce.online-sales",
@@ -2688,7 +3029,11 @@
           "component": "OrganizationOnlineSalesPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["organization-online-sales-page.tsx"]
+      }
     },
     {
       "id": "commerce.offering-prices",
@@ -2716,7 +3061,11 @@
           "component": "OfferingPricesPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["offering-prices-page.tsx"]
+      }
     },
     {
       "id": "communications.urgent-alerts",
@@ -2748,7 +3097,11 @@
           "component": "OrganizationAlertsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["organization-alerts-page.tsx"]
+      }
     },
     {
       "id": "personal.purchases",
@@ -2780,7 +3133,11 @@
           "component": "MyPurchasesPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": []
+      }
     },
     {
       "id": "commerce.purchase-return",
@@ -2808,7 +3165,11 @@
           "component": "PurchaseReturnPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["purchase-return-page.tsx"]
+      }
     },
     {
       "id": "guardian.dependent-context",
@@ -2836,7 +3197,11 @@
           "component": "FamilyPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["family-page.tsx"]
+      }
     },
     {
       "id": "learner.awards",
@@ -2878,7 +3243,11 @@
           "component": "LearnerReportCardsPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["award-records-page.tsx"]
+      }
     },
     {
       "id": "shared.discovery-detail",
@@ -2906,7 +3275,11 @@
           "component": "DiscoveryDetailPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["discovery-detail-page.tsx"]
+      }
     },
     {
       "id": "intelligence.instructor-review",
@@ -2940,7 +3313,11 @@
           "component": "InstructorReviewPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["instruction-reports.tsx"]
+      }
     },
     {
       "id": "intelligence.facilitator-period",
@@ -2974,7 +3351,11 @@
           "component": "FacilitatorPeriodSummaryPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["instruction-reports.tsx"]
+      }
     },
     {
       "id": "intelligence.personal-period",
@@ -3003,7 +3384,11 @@
           "component": "PersonalPeriodSummaryPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["personal-period-report.tsx"]
+      }
     },
     {
       "id": "intelligence.executive-scorecard",
@@ -3032,7 +3417,11 @@
           "component": "ExecutiveScorecardPage",
           "source": "consolidation"
         }
-      ]
+      ],
+      "sourceAdoption": {
+        "status": "canonical-export-match",
+        "becomunaPageFiles": ["executive-scorecard.tsx"]
+      }
     }
   ],
   "routes": [

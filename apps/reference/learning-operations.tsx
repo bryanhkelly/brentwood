@@ -13,6 +13,7 @@ import {
   Typography,
 } from "@becomuna/brentwood";
 import { LearningOfferingCard } from "./community-cards";
+import type { Workspace } from "./persona";
 import { PersonalActivityRoute } from "./personal-activity";
 import { LearningActions } from "./learning-discovery";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
@@ -38,6 +39,7 @@ import {
 
 type Props = {
   state: PilotState;
+  workspace: Workspace;
   update: (next: PilotState) => void;
   go: (path: string) => void;
   kind: "catalog" | "completion" | "activity" | "discovery";
@@ -47,7 +49,16 @@ type Props = {
   learnerId?: string;
 };
 
-export function LearningOperations({ state, update, go, kind, leadership = false, offeringId, learnerId }: Props) {
+export function LearningOperations({
+  state,
+  update,
+  go,
+  kind,
+  leadership = false,
+  offeringId,
+  learnerId,
+  workspace,
+}: Props) {
   const [versionId, selectVersion] = useState("completion-1");
   const [prior, selectPrior] = useState<number | undefined>();
   const [actor, setActor] = useState("reference-issuer");
@@ -138,7 +149,7 @@ export function LearningOperations({ state, update, go, kind, leadership = false
     );
   }
   if (kind === "activity") {
-    return <PersonalActivityRoute state={state} go={go} />;
+    return <PersonalActivityRoute key={workspace} state={state} go={go} workspace={workspace} />;
   }
   const pilot: DemoOffering = {
     id: pilotClass.id,

@@ -3,6 +3,7 @@ import { referenceStorage } from "./reference-storage.ts";
 
 const keys = {
   active: "brentwood-reference:active-session",
+  id: "brentwood-reference:session-id",
   persona: "brentwood-reference:persona",
   staff: "brentwood-reference:acting-staff",
   learner: "brentwood-reference:acting-learner",
@@ -15,6 +16,12 @@ export function createReferenceSession(storage: Pick<Storage, "getItem" | "setIt
     else storage.removeItem(key);
   }
   return {
+    id: () => {
+      if (storage.getItem(keys.active) !== "active") return null;
+      const id = storage.getItem(keys.id) ?? "session-" + crypto.randomUUID();
+      storage.setItem(keys.id, id);
+      return id;
+    },
     isActive: () => storage.getItem(keys.active) === "active",
     readPersona: () => storage.getItem(keys.persona),
     readStaff: () => storage.getItem(keys.staff),
@@ -30,10 +37,12 @@ export function createReferenceSession(storage: Pick<Storage, "getItem" | "setIt
     },
     start: (persona: Persona) => {
       storage.setItem(keys.active, "active");
+      storage.setItem(keys.id, "session-" + crypto.randomUUID());
       storage.setItem(keys.persona, persona);
     },
     end: () => {
       storage.removeItem(keys.active);
+      storage.removeItem(keys.id);
       storage.removeItem(keys.persona);
     },
   };

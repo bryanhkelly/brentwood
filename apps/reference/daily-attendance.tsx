@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { useState } from "react";
 import {
   AttendancePage,
@@ -23,7 +24,7 @@ import {
   type DailyStatus,
 } from "./daily-attendance-state";
 import { dailyAttendanceOperations as operations } from "./daily-attendance-operations";
-import { executeCommand, type CommandContract } from "./interaction-contract";
+import { type CommandContract } from "./interaction-contract";
 
 function status(value: DailyStatus) {
   return { label: dailyLabel(value), tone: value === "present" ? ("success" as const) : ("attention" as const) };
@@ -84,7 +85,7 @@ export function DailyAttendanceExperience({
       : [{ id: "absence-reason", label: "Absence notice reason", message: "Enter the reason for the absence." }],
   );
   function run<Input>(contract: CommandContract<DailyAttendanceState, Input, void>, input: Input) {
-    const result = executeCommand(contract, state, input, undefined);
+    const result = executeObservedCommand(contract, state, input, undefined);
     if (result.status !== "applied") return false;
     update(result.state);
     return true;

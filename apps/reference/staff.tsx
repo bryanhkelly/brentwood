@@ -1,6 +1,6 @@
+import { executeObservedCommand } from "./observed-command";
 import { attendanceCells, attendanceCodes } from "./class-instruction-state";
 import { classInstructionOperations as operations } from "./class-instruction-operations";
-import { executeCommand } from "./interaction-contract";
 import { StaffResources } from "./resources";
 import { InstitutionalCurriculum } from "./class-materials";
 import { TeachingBreadcrumb, TeachingClassSwitcher, TeachingQueuePreview } from "./teaching";
@@ -403,8 +403,8 @@ export function StaffClass({
                 };
                 const code = attendanceCodes.find((entry) => entry === value);
                 const result = code
-                  ? executeCommand(operations.recordAttendance, next, { ...input, code }, undefined)
-                  : executeCommand(operations.clearAttendance, next, input, undefined);
+                  ? executeObservedCommand(operations.recordAttendance, next, { ...input, code }, undefined)
+                  : executeObservedCommand(operations.clearAttendance, next, input, undefined);
                 if (result.status === "rejected") {
                   setNotice(result.error.message);
                   return;

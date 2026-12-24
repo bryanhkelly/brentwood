@@ -7,7 +7,6 @@ import {
   CurriculumPage,
   InstitutionalRelationshipsPage,
   InstitutionalTagsPage,
-  LaunchApprovalsPage,
   LaunchStudioPage,
   ProgramStudioPage,
   LaunchWorkspacePage,
@@ -58,7 +57,7 @@ import { useWebsiteBrandProps } from "../../src/reference/fixtures/website-brand
 import { siteTemplateContracts } from "../../src/reference/fixtures/website-template-catalog";
 import { findOrganization, findSite, setSiteStatus, updateSite, type InstitutionAuthority } from "./institution-state";
 import { useLaunchStudioProps } from "../../src/reference/fixtures/launch-studio-example";
-import { useLaunchApprovalsProps } from "../../src/reference/fixtures/launch-approval-example";
+import { ReferenceLaunchApprovals, useReferenceLaunchApproval } from "./launch-approvals";
 import { useProgramStudioProps } from "../../src/reference/fixtures/program-studio-example";
 import { navigate } from "./reference-navigation";
 import { referenceStorage } from "./reference-storage";
@@ -132,7 +131,8 @@ export function renderAdministrationPageRoute({
       />
     );
   if (route.kind === "siteCreation") return <SiteCreationRoute key={key} />;
-  if (route.kind === "launchStudio") return <LaunchStudioRoute key={key} />;
+  if (route.kind === "launchStudio")
+    return <LaunchStudioRoute key={key} state={state} update={update} authority={authority} />;
   if (route.kind === "programStudio") return <ProgramStudioRoute key={key} />;
   if (route.kind === "credentialAdministration")
     return <CredentialAdministrationRoute key={key} scope={route.recordKind} state={state} update={update} />;
@@ -363,6 +363,13 @@ function SiteSettingsRoute({
   const [spaceDraft, setSpaceDraft] = useState<SiteLearningSpaceDraft>({ name: "", kind: "", capacity: "" });
   const [spaceCommand, setSpaceCommand] = useState<PageCommandState>({ kind: "idle" });
   const [created, setCreated] = useState<SiteLearningSpace>();
+  const approval = useReferenceLaunchApproval({
+    state,
+    update,
+    siteId,
+    actor: authority.actorKey,
+    canRequest: authority.manages(organizationId),
+  });
   if (!site || !organization || site.organizationId !== organizationId)
     return <NotFoundPage message="Site unavailable." onReturn={() => navigate(routes.organizations.path)} />;
 
@@ -422,6 +429,7 @@ function SiteSettingsRoute({
       details={{ name, kind: site.kind, timezone: site.timezone, status: closed ? "Closed" : "Active" }}
       canManageSite={canManageSite}
       canManageOrganization={canManageOrganization}
+      approval={approval}
       profile={{ kind: "ready" }}
       profileFacts={{
         organization: organization.name,
@@ -1301,8 +1309,8 @@ export function CampaignDetailRoute(props: Parameters<typeof useCampaignDetailPr
 }
 
 /** Launch approvals: LaunchApprovalsPage over fictional requests kept in browser-local state. */
-export function LaunchApprovalsRoute() {
-  return <LaunchApprovalsPage {...useLaunchApprovalsProps({ frameId })} />;
+export function LaunchApprovalsRoute(props: Parameters<typeof ReferenceLaunchApprovals>[0]) {
+  return <ReferenceLaunchApprovals {...props} />;
 }
 
 /** Platform accounts: PlatformAccountsPage over the persisted role-grant registry. */
@@ -1316,7 +1324,22 @@ export function CurriculumEditorRoute(props: Parameters<typeof useCurriculumEdit
 }
 
 /** Launch Studio guided setup: one conversation per launch section, answered by a fictional local assistant. */
-function LaunchStudioRoute() {
+function LaunchStudioRoute({
+  state,
+  update,
+  authority,
+}: {
+  state: PilotState;
+  update: (next: PilotState) => void;
+  authority: InstitutionAuthority;
+}) {
+  const approval = useReferenceLaunchApproval({
+    state,
+    update,
+    siteId: "center",
+    actor: authority.actorKey,
+    canRequest: authority.manages("community"),
+  });
   return (
     <LaunchStudioPage
       {...useLaunchStudioProps({
@@ -1324,6 +1347,7 @@ function LaunchStudioRoute() {
         overviewHref: "#" + routes.launchWorkspace.path,
         formHref: "#" + routes.launch.path,
       })}
+      approval={approval}
     />
   );
 }

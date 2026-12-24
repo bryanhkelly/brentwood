@@ -112,7 +112,7 @@ export function BusinessOperationsRoute({
       />
     );
   } else if (route.kind === "launchApprovals") {
-    return <LaunchApprovalsRoute key={epoch} />;
+    return <LaunchApprovalsRoute key={epoch} state={state} update={update} available={dataKey === "platform"} />;
   } else if (route.kind === "communityEvent" || route.kind === "publicEvent") {
     return (
       <CommunityEventsExperience

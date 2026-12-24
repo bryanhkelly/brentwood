@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { useState } from "react";
 import { Button, CurriculumLibraryPage, Notice, PageFrame, PageHeader } from "@becomuna/brentwood";
 import { useReferenceCollectionView } from "./collection-view";
@@ -8,7 +9,6 @@ import {
   type CurriculumSnapshot,
 } from "../../src/reference/fixtures/curriculum-state";
 import { curriculumOperations as operations } from "./curriculum-operations";
-import { executeCommand } from "./interaction-contract";
 import { curriculumLibraryPath, curriculumPath, educatorCoursePath, routes } from "./routes";
 import { courseOrganization, organizationCourses, type PilotState } from "./state";
 import { findOrganization } from "./institution-state";
@@ -99,12 +99,17 @@ export function CurriculumExperience({
         onCommand={(action: CurriculumEditorAction) => {
           const result =
             action.kind === "save"
-              ? executeCommand(operations.saveDraft, course.curriculum, { items: action.items }, undefined)
+              ? executeObservedCommand(operations.saveDraft, course.curriculum, { items: action.items }, undefined)
               : action.kind === "review"
-                ? executeCommand(operations.review, course.curriculum, { decision: action.decision }, undefined)
+                ? executeObservedCommand(operations.review, course.curriculum, { decision: action.decision }, undefined)
                 : action.kind === "publish"
-                  ? executeCommand(operations.publish, course.curriculum, undefined, undefined)
-                  : executeCommand(operations.withdraw, course.curriculum, { reason: action.reason }, undefined);
+                  ? executeObservedCommand(operations.publish, course.curriculum, undefined, undefined)
+                  : executeObservedCommand(
+                      operations.withdraw,
+                      course.curriculum,
+                      { reason: action.reason },
+                      undefined,
+                    );
           if (result.status === "rejected") return result.error.message;
           if (result.status === "applied") save(result.state);
         }}

@@ -1438,7 +1438,7 @@ export function resolveRoute(path: string) {
   if (path === routes.session.path) return { kind: "session" } as const;
   if (path === routes.display.path) return { kind: "display" } as const;
   const siteSettings =
-    /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(center|east-bay|site-[1-9]\d*)\/settings(?:\/(profile|location|rooms|website|routes|people|close))?$/.exec(
+    /^\/organizations\/([a-z][a-z0-9-]*)\/sites\/(center|east-bay|site-[1-9]\d*)\/settings(?:\/(profile|location|rooms|website|routes|people|approval|close))?$/.exec(
       path,
     );
   if (siteSettings)

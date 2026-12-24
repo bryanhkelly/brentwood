@@ -3,6 +3,7 @@ import { LearningOperations } from "./learning-operations";
 import { Participation } from "./participation";
 import { navigate } from "./reference-navigation";
 import type { resolveRoute } from "./routes";
+import type { Workspace } from "./persona";
 import type { PilotState } from "./state";
 import { StudentCare } from "./student-care";
 
@@ -32,18 +33,21 @@ export function LearnerSupportRoute({
   update,
   path,
   epoch,
+  workspace,
 }: {
   route: Route;
   state: PilotState;
   update: (next: PilotState) => void;
   path: string;
   epoch: number;
+  workspace: Workspace;
 }) {
   if (route.kind === "completion" || route.kind === "activity" || route.kind === "discovery") {
     return (
       <LearningOperations
         key={path + epoch}
         kind={route.kind}
+        workspace={workspace}
         leadership={"leadership" in route && route.leadership}
         offeringId={"offeringId" in route ? route.offeringId : undefined}
         learnerId={"learnerId" in route ? route.learnerId : undefined}

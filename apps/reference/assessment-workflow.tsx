@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
 import { useState } from "react";
 import {
@@ -26,7 +27,7 @@ import {
 } from "@becomuna/brentwood";
 import { assessmentTitle, type AssessmentState } from "./assessment-state";
 import { assessmentOperations } from "./assessment-operations";
-import { executeCommand, type CommandContract } from "./interaction-contract";
+import { type CommandContract } from "./interaction-contract";
 import { validPoints } from "./assignment-state";
 import { routes } from "./routes";
 
@@ -107,7 +108,7 @@ export function AssessmentExperience({
   const [confirm, setConfirm] = useState(false);
   const [review, setReview] = useState(false);
   function run<Input>(contract: CommandContract<AssessmentState, Input, void>, input: Input, clearDraft?: string) {
-    const result = executeCommand(contract, state, input, undefined);
+    const result = executeObservedCommand(contract, state, input, undefined);
     if (result.status === "applied") update(result.state, clearDraft);
   }
   function advance() {

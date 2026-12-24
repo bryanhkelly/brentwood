@@ -52,7 +52,8 @@ const publish: PilotCommand<ProgramInput> = {
   summary: "Publish a configured direct-registration Program Class for discovery. Registration stays closed.",
   roles: ["site-administrator"],
   sdk: {
-    status: "mapped",
+    status: "partial",
+    gap: "Publication uses the configured local curriculum; the optional production courseVersionIds UUID array requires production identity mapping.",
     operationId: "publishOffering",
     method: "POST",
     path: "/api/v1/offerings/publications",

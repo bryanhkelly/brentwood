@@ -33,6 +33,7 @@ import { ReferenceGate } from "./reference-gate";
 import { referenceSession } from "./reference-session";
 import { currentPath, navigate, pathFromHash } from "./reference-navigation";
 import { useReferenceIdentity } from "./use-reference-identity";
+import { useReferenceActivity } from "./use-reference-activity";
 import { useReferenceState } from "./use-reference-state";
 import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import { publicFacultyHref, publicOfferingRelationships } from "./public-community";
@@ -278,6 +279,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       ? staffWorkspace(actingWorkspace, actingRecord.id)
       : activeRole;
   usePageArrival(path, true, activeRole);
+  useReferenceActivity(dataKey, route.kind, path);
   const systemAnnouncements = useDemoSystemAnnouncements(activeRole);
   const accountValues = accountPreferences[dataKey] ?? {};
   const paneSize = (value: string | undefined) => (value === "compact" || value === "wide" ? value : "standard");
@@ -1163,7 +1165,9 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       saveAccountValues,
     });
   } else if (ownsLearnerSupportRoute(route)) {
-    page = <LearnerSupportRoute route={route} state={state} update={update} path={path} epoch={epoch} />;
+    page = (
+      <LearnerSupportRoute route={route} state={state} update={update} path={path} epoch={epoch} workspace={dataKey} />
+    );
   } else if (route.kind === "settings") {
     page = renderInstitutionRoute({
       route,

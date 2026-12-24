@@ -42,7 +42,7 @@ export type SdkBinding =
   | { status: "gap"; gap: string };
 
 /** Becomuna main revision whose `packages/contracts/openapi/openapi.json` the bindings were reconciled against. */
-export const sdkReconciliationRevision = "42c74ca162d8c0083ec8b2b2414a3e9bd59a4c9a";
+export const sdkReconciliationRevision = "29f7f5990966ad12c0b150c50392ea383f91b783";
 
 export type OperationErrorCode = "precondition-failed" | "invalid-input" | "conflict";
 

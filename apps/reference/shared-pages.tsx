@@ -1,3 +1,5 @@
+import { reportReferenceAction } from "./reference-activity";
+import { executeObservedCommand } from "./observed-command";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import {
   Button,
@@ -49,7 +51,6 @@ import { LearningOfferingCard } from "./community-cards";
 import { demoRegistrationPath, toggleSavedLearning, type DemoOffering } from "./ecosystem-state";
 import { enrollmentOperations } from "./enrollment-operations";
 import { familyStudentEvidence } from "./family-state";
-import { executeCommand } from "./interaction-contract";
 import { LearningActions } from "./learning-discovery";
 import { workspacePersona, type Persona, type Workspace } from "./persona";
 import { credentialInForce, visibleCredentialRecords } from "./record-access";
@@ -437,6 +438,7 @@ function CredentialsRoute({ state, family, dataKey }: { state: PilotState; famil
       items={items}
       download={download}
       onDownload={(id) => {
+        reportReferenceAction("credential.download");
         const record = items.find((item) => item.id === id);
         if (!record?.current) {
           setDownload({ kind: "failed", detail: "Only current credentials can be downloaded." });
@@ -756,7 +758,7 @@ function DiscoveryDetailRoute({
               canSubmit: !admission && submission.kind !== "pending",
               submission,
               onSubmit: () => {
-                const result = executeCommand(
+                const result = executeObservedCommand(
                   enrollmentOperations.submitAdmission,
                   state,
                   { offeringId: offering.id },

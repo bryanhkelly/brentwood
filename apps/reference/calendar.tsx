@@ -1,3 +1,4 @@
+import { useAppointmentCreation } from "./appointment-creation";
 import { referenceStorage } from "./reference-storage";
 import { workspaceName } from "./learner-account-state";
 import { useEffect, useState } from "react";
@@ -53,7 +54,6 @@ import {
   calendarPath,
   calendarRecordPath,
   classPath,
-  newAppointmentPath,
   personalAppointmentPath,
   routes,
   serviceEngagementPath,
@@ -617,6 +617,7 @@ export function ReferenceCalendar({
   const [school, saveSchool, schoolFailed] = useStored(schoolCalendarStorageKey, restoreSchoolCalendar);
   const [entryCommand, setEntryCommand] = useState<PageCommandState>(idle);
   const [creating, setCreating] = useState<string>();
+  const appointment = useAppointmentCreation({ state, update, dataKey: workspace, project: projectCalendar });
   const [eventDraft, setEventDraft] = useState(blankEventDraft);
   const [eventErrors, setEventErrors] = useState<Partial<Record<keyof OrganizationEventDraft, string>>>({});
   const [closure, setClosure] = useState(blankClosure);
@@ -810,28 +811,35 @@ export function ReferenceCalendar({
     onSubmit,
   });
   const createForm: CalendarCreateForm | undefined =
-    creating === "organization-event"
+    creating === "appointment"
       ? {
-          kind: "organization-event",
+          kind: "appointment",
           timezone: timeZoneLabel("America/Los_Angeles"),
-          purposeOptions: eventTypes.map((type) => ({ value: type, label: type })),
-          visibilityOptions: [
-            { value: "community", label: "Community members" },
-            { value: "public", label: "Anyone on the public site" },
-          ],
-          form: form(eventDraft, setEventDraft, blankEventDraft, createOrganizationEvent),
+          invitees: appointment.invitees,
+          form: appointment.form,
         }
-      : creating === "closure"
+      : creating === "organization-event"
         ? {
-            kind: "closure",
+            kind: "organization-event",
             timezone: timeZoneLabel("America/Los_Angeles"),
-            form: form(closure, setClosure, blankClosure, createSchoolRecord),
+            purposeOptions: eventTypes.map((type) => ({ value: type, label: type })),
+            visibilityOptions: [
+              { value: "community", label: "Community members" },
+              { value: "public", label: "Anyone on the public site" },
+            ],
+            form: form(eventDraft, setEventDraft, blankEventDraft, createOrganizationEvent),
           }
-        : creating === "academic-year"
-          ? { kind: "academic-year", form: form(year, setYear, blankYear, createSchoolRecord) }
-          : creating === "academic-term"
-            ? { kind: "academic-term", years, form: form(term, setTerm, blankTerm, createSchoolRecord) }
-            : undefined;
+        : creating === "closure"
+          ? {
+              kind: "closure",
+              timezone: timeZoneLabel("America/Los_Angeles"),
+              form: form(closure, setClosure, blankClosure, createSchoolRecord),
+            }
+          : creating === "academic-year"
+            ? { kind: "academic-year", form: form(year, setYear, blankYear, createSchoolRecord) }
+            : creating === "academic-term"
+              ? { kind: "academic-term", years, form: form(term, setTerm, blankTerm, createSchoolRecord) }
+              : undefined;
   function entryDetail(item: ScheduleEntry): CalendarEntryDetail {
     const entry = scopedEvents.find((row) => row.id === item.id);
     if (!entry) return {};
@@ -1007,7 +1015,10 @@ export function ReferenceCalendar({
       onNext={() => navigate(1)}
       onToday={() => setDate(demoToday)}
       timeGrid
-      onSlotSelect={(slotDate, start) => go(newAppointmentPath(slotDate + "T" + clock(start)))}
+      onSlotSelect={(slotDate, start) => {
+        appointment.reset(slotDate + "T" + clock(start));
+        setCreating("appointment");
+      }}
       sources={defaultSources.map((source) => ({
         id: source,
         label: source,
@@ -1060,7 +1071,7 @@ export function ReferenceCalendar({
           : []),
       ]}
       createOptions={[
-        { id: "appointment", label: "Appointment", href: "#" + newAppointmentPath() },
+        { id: "appointment", label: "Appointment" },
         ...(organizer ? [{ id: "organization-event", label: "Organization event" }] : []),
         ...(manager
           ? [
@@ -1071,6 +1082,7 @@ export function ReferenceCalendar({
           : []),
       ]}
       onCreate={(id) => {
+        if (id === "appointment") appointment.reset();
         setCreateCommand(idle);
         setEventErrors({});
         setSchoolErrors({});

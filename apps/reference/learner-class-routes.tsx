@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { NotFoundPage } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { ClassDiscussionThreads } from "./class-discussion-threads";
@@ -6,7 +7,6 @@ import { ProgramClassCurriculum } from "./class-materials";
 import { DemoOfferingClass, DemoOfferingRegistration } from "./ecosystem-learning";
 import { nextLearningAfterClass, personalLearningPath } from "./ecosystem-state";
 import { EducatorLearnerClass } from "./educator-delivery";
-import { executeCommand } from "./interaction-contract";
 import { personalEnrollmentOperations } from "./personal-enrollment-operations";
 import { ClassExperience } from "./learner-class-experience";
 import { LearningActions, LearningDiscovery, type InternalLearningShare } from "./learning-discovery";
@@ -86,7 +86,7 @@ export function renderPersonalClassRoute({
             placements={personalPlacements}
             offerings={personalOfferings}
             onWithdraw={() => {
-              const result = executeCommand(
+              const result = executeObservedCommand(
                 personalEnrollmentOperations.withdraw,
                 state,
                 { owner: dataKey, offeringId: offering.id },
@@ -97,7 +97,7 @@ export function renderPersonalClassRoute({
               navigate(myLearningSectionPath("history"));
             }}
             onTransfer={(toOfferingId) => {
-              const result = executeCommand(
+              const result = executeObservedCommand(
                 personalEnrollmentOperations.transfer,
                 state,
                 { owner: dataKey, offeringId: offering.id, toOfferingId },

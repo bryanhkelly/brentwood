@@ -320,7 +320,7 @@ function EntryFooter({
         <Button asChild variant="outline" className="w-full">
           <Link href={primaryLink.href} title={primaryLink.label}>
             <ProductIcon name="focus" />
-            Open details
+            {primaryLink.label}
           </Link>
         </Button>
       )}

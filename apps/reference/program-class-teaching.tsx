@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { useState } from "react";
 import {
   ActionDialog,
@@ -32,7 +33,7 @@ import {
   type AttendanceCode,
 } from "./class-instruction-state";
 import { classInstructionOperations as operations } from "./class-instruction-operations";
-import { commandAvailability, executeCommand, type CommandContract } from "./interaction-contract";
+import { commandAvailability, type CommandContract } from "./interaction-contract";
 import { facultyName, siteLabel, type PilotState } from "./state";
 import { ClassDiscussionThreads } from "./class-discussion-threads";
 import { ProgramClassCurriculum } from "./class-materials";
@@ -110,7 +111,7 @@ export function ProgramClassTeaching({
   const found = programClass(state, classId);
   const allowed = canInstruct(state, classId, actorId);
   function run<Input>(contract: CommandContract<PilotState, Input, void>, input: Input) {
-    const result = executeCommand(contract, state, input, undefined);
+    const result = executeObservedCommand(contract, state, input, undefined);
     if (result.status !== "applied") return false;
     update(result.state);
     return true;

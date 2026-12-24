@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { useState } from "react";
 import { CatalogPage } from "@becomuna/brentwood";
 import { isCurriculumWithdrawn } from "../../src/reference/fixtures/curriculum-state";
@@ -11,7 +12,6 @@ import {
   type PilotState,
 } from "./state";
 import { curriculumPath, routes } from "./routes";
-import { executeCommand } from "./interaction-contract";
 import { programClassOperations } from "./program-class-operations";
 
 export function CatalogExperience({
@@ -71,11 +71,11 @@ export function CatalogExperience({
       classVersion={state.classCurriculumVersion}
       availableVersion={state.curriculum.published}
       onAdopt={() => {
-        const result = executeCommand(programClassOperations.adoptForDeployment, state, undefined, undefined);
+        const result = executeObservedCommand(programClassOperations.adoptForDeployment, state, undefined, undefined);
         if (result.status === "applied") update(result.state);
       }}
       onPinClass={() => {
-        const result = executeCommand(programClassOperations.pinPilotClass, state, undefined, undefined);
+        const result = executeObservedCommand(programClassOperations.pinPilotClass, state, undefined, undefined);
         if (result.status === "applied") update(result.state);
       }}
       onOpenSetup={state.deploymentPlan ? undefined : () => go("/catalog/setup")}

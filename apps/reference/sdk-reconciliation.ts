@@ -166,11 +166,17 @@ for (const [tag, count] of [...byTag].sort((a, b) => b[1] - a[1])) console.log("
 if (listUndisposed)
   for (const operation of undisposed)
     console.log("  " + operation.method + " " + operation.path + " " + operation.operationId);
-if (undocumentedGaps.length)
-  console.warn(
+if (undocumentedGaps.length) {
+  const message =
     "Undocumented partial/gap adapters (add to sdk-gap-dispositions.json when intentional):\n  " +
-      undocumentedGaps.map((contract) => contract.id).join("\n  "),
-  );
+    undocumentedGaps.map((contract) => contract.id).join("\n  ");
+  if (strictSchema) failures.push(message);
+  else console.warn(message);
+}
+const staleDispositions = [...intentional].filter(
+  (id) => !referenceContracts.some((contract) => contract.id === id && contract.sdk.status !== "mapped"),
+);
+if (staleDispositions.length) failures.push("Stale SDK gap dispositions: " + staleDispositions.join(", "));
 if (schemaDrift.size) {
   const message =
     "Request/response/security contract drift (review before promoting SDK pin): " + [...schemaDrift].sort().join(", ");

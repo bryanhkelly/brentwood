@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
   Button,
-  CheckboxField,
   ClassAnnouncementsPage as ClassAnnouncementsExport,
   ConferencesPage as ConferencesExport,
   Field,
@@ -9,7 +8,6 @@ import {
   Input,
   Link,
   Notice,
-  Panel,
   PersonalCalendarEventPage as PersonalCalendarEventExport,
   PersonalCalendarNewPage as PersonalCalendarNewExport,
   RecordFacts,
@@ -18,7 +16,6 @@ import {
   Textarea,
   Typography,
   type ClassAnnouncementDraft,
-  type NewPersonalAppointmentDraft,
   type PageCommandState,
   type PersonalAppointmentDraft,
   type PersonalAppointmentResponse,
@@ -26,7 +23,8 @@ import {
 } from "@becomuna/brentwood";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning";
 import { downloadCalendar, projectCalendar } from "./calendar";
-import { overlappingCalendarEntries, type CalendarResponse, type PersonalCalendarEvent } from "./calendar-state";
+import { personName, useAppointmentCreation } from "./appointment-creation";
+import { type CalendarResponse, type PersonalCalendarEvent } from "./calendar-state";
 import {
   announcementsStorageKey,
   appointmentSeries,
@@ -36,7 +34,6 @@ import {
   followingAppointments,
   longDateLabel,
   minuteOf,
-  planAppointments,
   postAnnouncement,
   referenceToday,
   replyToAppointment,
@@ -63,8 +60,7 @@ import {
 } from "./conference-state";
 import { ConferenceExperience } from "./conferences";
 import { publicInstitutionHref } from "./ecosystem-state";
-import { workspaceName } from "./learner-account-state";
-import { personas, type Persona, type Workspace } from "./persona";
+import { type Persona, type Workspace } from "./persona";
 import { referenceOfferings } from "./reference-offerings";
 import { classPath, routes, staffClassPath, type resolveRoute } from "./routes";
 import type { PilotState } from "./state";
@@ -83,21 +79,6 @@ const kinds = new Set([
 export function ownsCalendarPageRoute(route: Route) {
   return kinds.has(route.kind);
 }
-
-const personNames: Record<Persona, string> = {
-  dashboard: "Alex Morgan",
-  adult: "Danielle Mitchell",
-  olderAdult: "Evelyn Brooks",
-  family: "Morgan family",
-  teaching: "Jordan Williams",
-  practice: "Marcus Johnson",
-  facilitation: "Room facilitator",
-  registrar: "Registrar",
-  siteHome: "Community Learning Center",
-  shcuExecutive: "SHCU executive sponsor",
-  intelligence: "Network leader",
-  platform: "Platform administrator",
-};
 
 const organizationName = "Community Learning Network";
 const organizationHref = publicInstitutionHref(organizationName) ?? "#" + routes.calendar.path;
@@ -118,10 +99,6 @@ function zoneOffset(date: string, timezone: string) {
 
 function instant(date: string, time: string, timezone = "America/Los_Angeles") {
   return date + "T" + time + ":00" + zoneOffset(date, timezone);
-}
-
-function newId(prefix: string) {
-  return prefix + "-" + crypto.randomUUID();
 }
 
 export function CalendarPageRoute({
@@ -174,10 +151,6 @@ type PageProps = {
 };
 
 /* ------------------------------------------------------------------ Appointment */
-
-function personName(state: PilotState, workspace: Workspace) {
-  return workspaceName(state, workspace, personNames);
-}
 
 const responseLabels: Record<CalendarResponse, string> = {
   accepted: "Accepted",
@@ -332,36 +305,9 @@ function PersonalAppointmentRoute({ eventId, state, update, dataKey }: PageProps
 
 /* ------------------------------------------------------------------ New appointment */
 
-/** A one-hour draft starting at a chosen time slot. */
-function startAt(start: string) {
-  const [date, time] = start.split("T") as [string, string];
-  const minute = Math.min(minuteOf(time) + 60, 1439);
-  return {
-    start,
-    end: date + "T" + String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0"),
-  };
-}
-
-const blankAppointment: NewPersonalAppointmentDraft = {
-  title: "",
-  start: shiftDate(referenceToday, 1) + "T09:00",
-  end: shiftDate(referenceToday, 1) + "T09:30",
-  repeat: "none",
-  interval: "1",
-  count: "2",
-};
-
 function NewPersonalAppointmentRoute({ state, update, dataKey, timezone, start }: PageProps & { start?: string }) {
-  const [draft, setDraft] = useState(() => (start ? { ...blankAppointment, ...startAt(start) } : blankAppointment));
-  const [invitees, setInvitees] = useState<Workspace[]>([]);
-  const [errors, setErrors] = useState<Partial<Record<keyof NewPersonalAppointmentDraft, string>>>({});
-  const [add, setAdd] = useState<PageCommandState>(idle);
-  const candidates = [...personas, ...state.learnerAccounts.map((row) => row.id as Workspace)].filter(
-    (item) => item !== dataKey && !["intelligence", "shcuExecutive", "platform"].includes(item),
-  );
-  const dirty =
-    invitees.length > 0 ||
-    (Object.keys(draft) as (keyof NewPersonalAppointmentDraft)[]).some((key) => draft[key] !== blankAppointment[key]);
+  const appointment = useAppointmentCreation({ state, update, dataKey, start, project: projectCalendar });
+  const { draft, onDraftChange, errors, dirty, command, onSubmit } = appointment.form;
   return (
     <PersonalCalendarNewExport
       frameId="new-personal-appointment"
@@ -369,61 +315,13 @@ function NewPersonalAppointmentRoute({ state, update, dataKey, timezone, start }
       timezone={timeZoneLabel(timezone)}
       personalContext
       hasOperation
-      invitees={
-        <Panel
-          title="Invitees"
-          description="Invitations appear on each person's calendar. No external invitations are sent."
-        >
-          <Stack gap="compact">
-            {candidates.map((item) => (
-              <CheckboxField
-                key={item}
-                label={personName(state, item)}
-                checked={invitees.includes(item)}
-                onChange={(event) =>
-                  setInvitees(
-                    event.target.checked ? [...invitees, item] : invitees.filter((invitee) => invitee !== item),
-                  )
-                }
-              />
-            ))}
-          </Stack>
-        </Panel>
-      }
+      invitees={appointment.invitees}
       draft={draft}
-      onDraftChange={setDraft}
+      onDraftChange={onDraftChange}
       draftErrors={errors}
-      dirty={dirty && add.kind !== "accepted"}
-      add={add}
-      onAdd={() => {
-        const plan = planAppointments(draft, dataKey, invitees, newId("personal"));
-        setErrors(plan.errors);
-        if (!plan.events.length)
-          return setAdd({ kind: "failed", detail: "Check the highlighted fields and try again." });
-        const calendarEvents = storeAppointments(state.calendarEvents, plan.events);
-        const withAppointments = { ...state, calendarEvents: effectiveAppointments(state.calendarEvents) };
-        const busy = invitees.filter((invitee) =>
-          plan.events.some(
-            (event) => overlappingCalendarEntries(projectCalendar(withAppointments, invitee), event).length > 0,
-          ),
-        );
-        update({ ...state, calendarEvents });
-        setDraft(blankAppointment);
-        setInvitees([]);
-        setAdd({
-          kind: "accepted",
-          detail:
-            (plan.events.length > 1
-              ? plan.events.length + " appointments added to your calendar."
-              : "Appointment added to your calendar.") +
-            (busy.length
-              ? " " +
-                busy.map((invitee) => personName(state, invitee)).join(", ") +
-                (busy.length > 1 ? " are" : " is") +
-                " already busy at that time."
-              : ""),
-        });
-      }}
+      dirty={dirty}
+      add={command}
+      onAdd={onSubmit}
     />
   );
 }

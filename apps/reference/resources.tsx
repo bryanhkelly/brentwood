@@ -1,3 +1,4 @@
+import { reportReferenceAction } from "./reference-activity";
 import { useRef, useState } from "react";
 import {
   Button,
@@ -110,7 +111,10 @@ export function AssignmentSourceMaterials({
                 icon="document"
                 description={"Document · " + row.lesson.detail}
                 selected={selectedId === row.key}
-                onSelect={() => setSelectedId(selectedId === row.key ? undefined : row.key)}
+                onSelect={() => {
+                  if (selectedId !== row.key) reportReferenceAction("resource.preview");
+                  setSelectedId(selectedId === row.key ? undefined : row.key);
+                }}
               />
             ))}
           </Stack>

@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { useState } from "react";
 import { intakeFacts, type IntakeKey } from "./intake-records";
 import { programProfiles } from "./program-plan-state";
@@ -79,7 +80,6 @@ import { withdrawPersonalEnrollment } from "./enrollment-change-state";
 import {
   commandAvailability,
   describeCommandResult,
-  executeCommand,
   type CommandContract,
   type CommandResult,
 } from "./interaction-contract";
@@ -884,12 +884,12 @@ export function AdminExperience({
     input: Input,
     success: string,
   ) => {
-    const result = executeCommand(contract, distribution, input, distributionContext);
+    const result = executeObservedCommand(contract, distribution, input, distributionContext);
     report(result, success);
     if (result.status === "applied") update({ ...state, networkDistribution: result.state });
   };
   const runPilot = <Input,>(contract: CommandContract<PilotState, Input, void>, input: Input, success: string) => {
-    const result = executeCommand(contract, state, input, undefined);
+    const result = executeObservedCommand(contract, state, input, undefined);
     report(result, success);
     if (result.status === "applied") update(result.state);
     return result;
@@ -907,7 +907,7 @@ export function AdminExperience({
     input: Input,
     success: string,
   ) => {
-    const result = executeCommand(contract, distributedRecords, input, evidenceContext);
+    const result = executeObservedCommand(contract, distributedRecords, input, evidenceContext);
     report(result, success);
     if (result.status === "applied")
       update({ ...state, classInstruction: { ...state.classInstruction, [distributedClassId]: result.state } });

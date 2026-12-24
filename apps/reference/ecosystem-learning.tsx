@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { useState } from "react";
 import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
 import {
@@ -24,7 +25,6 @@ import { classPath, routes } from "./routes";
 import { facultyName, type PilotState } from "./state";
 import { classSessions, instructionFor, learnerCompletion, programClass } from "./class-instruction-state";
 import { GuidedDecision } from "./guided-decision";
-import { executeCommand } from "./interaction-contract";
 import { enrollmentOperations } from "./enrollment-operations";
 import { GuardianEnrollmentChange } from "./guardian-enrollment-change";
 import { guardianManagedOffering } from "./guardian-change-state";
@@ -115,7 +115,7 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                 ) : (
                   <Button
                     onClick={() => {
-                      const result = executeCommand(
+                      const result = executeObservedCommand(
                         enrollmentOperations.registerDirect,
                         state.ecosystem,
                         { offeringId: id },
@@ -142,7 +142,8 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                   ]}
                   consequence="Submit the application to this institution for review. Submission does not enroll you."
                   apply={(current) =>
-                    executeCommand(enrollmentOperations.submitAdmission, current, { offeringId: id }, undefined).state
+                    executeObservedCommand(enrollmentOperations.submitAdmission, current, { offeringId: id }, undefined)
+                      .state
                   }
                 />
               )}
@@ -179,7 +180,8 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                     ]}
                     consequence="Confirm guardian consent and submit this application for registrar review. Consent does not guarantee placement."
                     apply={(current) =>
-                      executeCommand(enrollmentOperations.recordGuardianConsent, current, undefined, undefined).state
+                      executeObservedCommand(enrollmentOperations.recordGuardianConsent, current, undefined, undefined)
+                        .state
                     }
                   />
                 ) : (

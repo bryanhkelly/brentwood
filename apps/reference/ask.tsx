@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { credentialInForce, visibleCredentialRecords } from "./record-access";
 import {
   personalLearningOfferings,
@@ -27,7 +28,6 @@ import type { AccountValues } from "./personal-account";
 import type { Persona } from "./persona";
 import type { scopeMeasures } from "./home-intelligence";
 import { applicant, launchPreparationEvidence, siteProjection, type PilotState } from "./state";
-import { executeCommand } from "./interaction-contract";
 import { enrollmentOperations } from "./enrollment-operations";
 import { curriculumPath, educatorCoursePath, routes } from "./routes";
 
@@ -505,7 +505,12 @@ export function ReferenceAsk(props: AskProps) {
     } else if (confirm && (message.proposal.kind === "enrollment" || message.proposal.kind === undefined)) {
       const result =
         props.persona === "registrar"
-          ? executeCommand(enrollmentOperations.registerApplicant, props.state, { source: "registrar" }, undefined)
+          ? executeObservedCommand(
+              enrollmentOperations.registerApplicant,
+              props.state,
+              { source: "registrar" },
+              undefined,
+            )
           : undefined;
       if (result?.status === "applied") {
         props.onUpdate(result.state);

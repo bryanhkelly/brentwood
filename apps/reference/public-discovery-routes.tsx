@@ -1,9 +1,10 @@
+import { executeObservedCommand } from "./observed-command";
 import { Button, Inline, Notice, NotFoundPage, Stack } from "@becomuna/brentwood";
 import { classFull, classSeatOffers, classWaitlist } from "./class-instruction-state";
 import { seatOperations } from "./seat-operations";
 import { demoRegistrationPath, personalLearningPath, publicLearningOffering } from "./ecosystem-state";
 import { enrollmentOperations } from "./enrollment-operations";
-import { executeCommand, type CommandContract } from "./interaction-contract";
+import { type CommandContract } from "./interaction-contract";
 import {
   LearningActions,
   PublicCommunityRelatedProfile,
@@ -97,13 +98,13 @@ export function renderPublicDiscoveryRoute({
     const registered = personal && Object.hasOwn(personalPlacements, route.offeringId);
     function changeSeat(contract: CommandContract<PilotState, { classId: string; learnerId: string }, void>) {
       if (!offering) return;
-      const result = executeCommand(contract, state, { classId: offering.id, learnerId: dataKey }, undefined);
+      const result = executeObservedCommand(contract, state, { classId: offering.id, learnerId: dataKey }, undefined);
       if (result.status === "applied") update(result.state);
     }
     function registerPersonal(profile?: ParticipantProfile) {
       if (!offering) return;
       if (!registered) {
-        const result = executeCommand(
+        const result = executeObservedCommand(
           enrollmentOperations.registerDirect,
           personalPlacements,
           { offeringId: offering.id },

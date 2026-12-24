@@ -13,6 +13,7 @@ import {
   type ClassInstructionState,
 } from "./class-instruction-state.ts";
 import { mergeSeededStaff } from "./seeded-staff.ts";
+import { restoreLaunchApprovals, type ReferenceLaunchApproval } from "./launch-approval-state.ts";
 import { restoreSiteLaunches } from "./launch-site-state.ts";
 import {
   initialRegistry as initialInstitutions,
@@ -282,6 +283,7 @@ export type PilotState = {
   launch: LaunchSnapshot;
   /** Per-site Launch Studio snapshots; the community center uses `launch`. */
   siteLaunches: Record<string, LaunchSnapshot>;
+  launchApprovalRequests?: Record<string, ReferenceLaunchApproval>;
   website: WebsiteSnapshot;
 };
 
@@ -432,6 +434,7 @@ export function initialState(): PilotState {
     profileRevision: 1,
     launch: { ...initialLaunch },
     siteLaunches: {},
+    launchApprovalRequests: {},
     website: { ...initialWebsite, revisions: [], approved: [] },
     roomOperations: restoreRoomOperations(null),
     roomSupervision: {},
@@ -664,6 +667,7 @@ export function restoreState(raw: string | null): PilotState {
       website,
       launch,
       siteLaunches,
+      launchApprovalRequests: restoreLaunchApprovals(value.launchApprovalRequests),
       notes,
       workDrafts: restoreWorkDrafts(value.workDrafts),
       intakeRecords: restoreIntakeRecords(value.intakeRecords, (key) => {

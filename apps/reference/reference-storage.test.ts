@@ -80,7 +80,11 @@ test("synthetic session keeps legacy keys and actor selections", () => {
   const session = createReferenceSession(storage);
   assert.equal(session.isActive(), false);
   assert.equal(session.readPersona(), null);
+  assert.equal(session.id(), null);
   session.start("adult");
+  const sessionId = session.id();
+  assert.match(sessionId!, /^session-/);
+  assert.equal(createReferenceSession(storage).id(), sessionId);
   assert.equal(session.isActive(), true);
   assert.equal(storage.getItem("brentwood-reference:active-session"), "active");
   assert.equal(session.readPersona(), "adult");
@@ -102,4 +106,26 @@ test("synthetic session keeps legacy keys and actor selections", () => {
   session.end();
   assert.equal(session.isActive(), false);
   assert.equal(session.readPersona(), null);
+  assert.equal(session.id(), null);
+  session.start("adult");
+  assert.notEqual(session.id(), sessionId);
+});
+
+test("activity retains only governed identifiers, isolates workspaces and clears across sessions", async () => {
+  const { createReferenceActivityStore } = await import("./reference-activity.ts");
+  const storage = memoryStorage();
+  const history = createReferenceActivityStore(storage);
+  const now = Date.now();
+  history.record("dashboard", "session-old", "learning", undefined, now - 91 * 86400000);
+  history.record("dashboard", "session-first", "learning", undefined, now - 1000);
+  history.record("dashboard", "session-second", "activity", "me.activity.refresh", now);
+  history.record("teaching", "session-other", "teaching", undefined, now);
+  assert.equal(history.read("dashboard", now).length, 2);
+  assert.equal(history.read("dashboard", now)[0]?.actionId, "me.activity.refresh");
+  assert.equal(history.read("teaching", now).length, 1);
+  assert.throws(() => history.record("dashboard", "session-second", "/files/123"));
+  assert.throws(() => history.record("dashboard", "session-second", "files", "Sensitive file name.pdf"));
+  assert.equal(history.clear("dashboard"), 2);
+  assert.deepEqual(history.read("dashboard"), []);
+  assert.equal(history.read("teaching").length, 1);
 });

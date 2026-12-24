@@ -1,3 +1,4 @@
+import { decideLaunchApproval, requestLaunchApproval } from "./launch-approval-state.ts";
 import { pilotClass } from "../../src/reference/fixtures/pilot-learning.ts";
 import {
   aggregateLearningDemand,
@@ -4036,4 +4037,32 @@ test("registered curriculum commands require current approval and retain withdra
   assert.equal(withdrawn.state.published, null);
   assert.equal(withdrawn.state.versions, versions);
   assert.equal(withdrawn.state.withdrawals?.at(-1)?.version, published.state.published);
+});
+
+test("launch approval decisions persist across reference reloads and reject incomplete decisions", () => {
+  const pending = requestLaunchApproval("east-bay", "Site administrator", "2026-12-24T09:00:00Z");
+  assert.equal(decideLaunchApproval(pending, "denied", " ", "Platform administrator", "2026-12-24T10:00:00Z"), pending);
+  const declined = decideLaunchApproval(
+    pending,
+    "denied",
+    "Complete staffing.",
+    "Platform administrator",
+    "2026-12-24T10:00:00Z",
+  );
+  assert.equal(declined.state, "declined");
+  assert.equal(declined.note, "Complete staffing.");
+  assert.equal(
+    decideLaunchApproval(declined, "approved", "", "Platform administrator", "2026-12-24T11:00:00Z"),
+    declined,
+  );
+  const restored = restoreState(
+    JSON.stringify({
+      ...initialState(),
+      launchApprovalRequests: {
+        "east-bay": declined,
+        center: { ...pending, siteId: "center", state: "declined" },
+      },
+    }),
+  );
+  assert.deepEqual(restored.launchApprovalRequests, { "east-bay": declined });
 });

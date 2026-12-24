@@ -62,3 +62,15 @@ test("consolidation assignments require valid unique intake entries and briefs",
   s.work[1].intake = "intake/../README.md";
   assert.ok(validate(catalog(), s).some((error) => error.startsWith("Invalid or missing intake entry")));
 });
+
+test("page source adoption evidence must be revision-pinned and explicit", () => {
+  const c = catalog();
+  c.sources = { becomunaPageCompositions: "a".repeat(40) };
+  assert.ok(validate(c, state()).some((error) => error.startsWith("Invalid source adoption evidence:")));
+  c.pages[0].sourceAdoption = { status: "canonical-export-match", becomunaPageFiles: ["learner-class-page.tsx"] };
+  assert.deepEqual(validate(c, state()), []);
+  c.pages[0].sourceAdoption.becomunaPageFiles = [];
+  assert.ok(validate(c, state()).some((error) => error.startsWith("Invalid source adoption evidence:")));
+  c.pages[0].sourceAdoption.status = "no-exact-export-match";
+  assert.deepEqual(validate(c, state()), []);
+});

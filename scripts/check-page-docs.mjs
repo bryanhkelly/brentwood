@@ -27,6 +27,19 @@ export function validate(catalog, state, exists = () => true) {
       errors.push("Invalid contextual parent: " + page.id);
     if (!["generated", "assisted", "engineered"].includes(page.generation))
       errors.push("Invalid generation: " + page.id);
+    if (catalog.sources?.becomunaPageCompositions || page.sourceAdoption !== undefined) {
+      const evidence = page.sourceAdoption;
+      if (
+        !/^[a-f0-9]{40}$/.test(catalog.sources?.becomunaPageCompositions ?? "") ||
+        !evidence ||
+        !Array.isArray(evidence.becomunaPageFiles) ||
+        !["canonical-export-match", "no-exact-export-match"].includes(evidence.status) ||
+        (evidence.status === "canonical-export-match") !== evidence.becomunaPageFiles.length > 0 ||
+        new Set(evidence.becomunaPageFiles).size !== evidence.becomunaPageFiles.length ||
+        evidence.becomunaPageFiles.some((file) => typeof file !== "string" || !/^[a-z0-9][a-z0-9-]*\.tsx$/.test(file))
+      )
+        errors.push("Invalid source adoption evidence: " + page.id);
+    }
     if (page.status === "implementation-candidate") {
       if (!page.productionExport || !page.productionSource || !exists(page.productionSource))
         errors.push("Missing production page contract: " + page.id);

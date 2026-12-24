@@ -1,3 +1,4 @@
+import { executeObservedCommand } from "./observed-command";
 import { programSeatsTaken } from "./reference-offerings";
 import {
   ActionFooter,
@@ -33,7 +34,6 @@ import {
 import { curriculumPath, routes } from "./routes";
 import { restoreProgramClassSchedule } from "./program-plan-state";
 import { activeSites, findOrganization } from "./institution-state";
-import { executeCommand } from "./interaction-contract";
 import { programClassOperations } from "./program-class-operations";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 
@@ -213,9 +213,14 @@ export function ProgramClassSetup({
       return;
     }
     // Compose canonical transitions without committing any partial setup.
-    const adopted = executeCommand(programClassOperations.adoptForDeployment, state, undefined, undefined);
+    const adopted = executeObservedCommand(programClassOperations.adoptForDeployment, state, undefined, undefined);
     if (adopted.status === "rejected") return;
-    const next = executeCommand(programClassOperations.pinPilotClass, adopted.state, undefined, undefined).state;
+    const next = executeObservedCommand(
+      programClassOperations.pinPilotClass,
+      adopted.state,
+      undefined,
+      undefined,
+    ).state;
     if (next.deploymentCurriculumVersion !== version || next.classCurriculumVersion === null) return;
     const configured = saveLocalDeploymentPlan(next, plan);
     if (JSON.stringify(configured.deploymentPlan) !== JSON.stringify(plan)) return;
