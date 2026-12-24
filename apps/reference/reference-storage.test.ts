@@ -125,7 +125,25 @@ test("activity retains only governed identifiers, isolates workspaces and clears
   assert.equal(history.read("teaching", now).length, 1);
   assert.throws(() => history.record("dashboard", "session-second", "/files/123"));
   assert.throws(() => history.record("dashboard", "session-second", "files", "Sensitive file name.pdf"));
+  assert.throws(() => history.record("dashboard", "session-second", "files", "unregistered.action"));
   assert.equal(history.clear("dashboard"), 2);
   assert.deepEqual(history.read("dashboard"), []);
   assert.equal(history.read("teaching").length, 1);
+});
+
+test("session inventory shares identity, timestamps and expiration with activity recording", () => {
+  const storage = memoryStorage();
+  const session = createReferenceSession(storage);
+  const now = Date.UTC(2026, 11, 24, 12);
+  session.start("adult", now);
+  const initial = session.current(now)!;
+  assert.equal(initial.authenticatedAt, new Date(now).toISOString());
+  assert.equal(initial.lastRecordedActivityAt, initial.authenticatedAt);
+  session.touch(now + 1000);
+  const observed = createReferenceSession(storage).current(now + 1000)!;
+  assert.equal(observed.id, initial.id);
+  assert.equal(observed.lastRecordedActivityAt, new Date(now + 1000).toISOString());
+  assert.equal(session.current(Date.parse(initial.expiresAt)), null);
+  session.end();
+  assert.equal(session.current(now + 1000), null);
 });

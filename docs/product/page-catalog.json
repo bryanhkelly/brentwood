@@ -14,7 +14,7 @@
     "CAN OS route files and navigation metadata are source inventory; unresolved items are explicitly not accepted or dropped.",
     "No page export or API implementation is claimed. Storybook references remain examples pending promotion.",
     "Legacy gap candidates were retained where source inspection demonstrates distinct workflows (groups, field trips, school years, managed links, interest events, connected workflows). Enrichment may consolidate into common program discovery. No additional pages are asserted necessary until domain and API review.",
-    "sourceAdoption records exact canonical export matches in the Becomuna page-compositions manifest at becomunaPageCompositions. It is source evidence only; integration and acceptance remain separate. A missing exact match is an unresolved disposition, not necessarily a missing experience."
+    "sourceAdoption records exact export matches at becomunaPageCompositions. Unmatched exports include a semantic disposition based on the same pinned web source. Consolidated, contextual and partial are not acceptance or proof of functional parity; unresolved means no replacement established."
   ],
   "pages": [
     {
@@ -84,7 +84,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "consolidated",
+          "relatedPageFiles": ["dashboard-page.tsx"],
+          "reason": "WorkspaceHomePage loads scoped learner classes, agenda and dashboard highlights; compare the detailed role-specific experience separately."
+        }
       }
     },
     {
@@ -315,7 +320,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "consolidated",
+          "relatedPageFiles": ["dashboard-page.tsx", "family-page.tsx"],
+          "reason": "WorkspaceHomePage links dependents to FamilyPage; role-specific dashboard depth still needs experience verification."
+        }
       }
     },
     {
@@ -633,7 +643,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "consolidated",
+          "relatedPageFiles": ["dashboard-page.tsx", "organization-page.tsx"],
+          "reason": "WorkspaceHomePage derives administrative next steps from capabilities and links to organization records; dedicated site-leader dashboard parity remains unverified."
+        }
       }
     },
     {
@@ -696,7 +711,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "consolidated",
+          "relatedPageFiles": ["overview.tsx", "program-record-page.tsx", "program-studio-page.tsx"],
+          "reason": "ProgramsOverviewPage, ProgramProfilePage and ProgramStudioPage split collection, detail and creation. Reconcile the administration actions against the operational record."
+        }
       }
     },
     {
@@ -722,7 +742,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "consolidated",
+          "relatedPageFiles": ["catalog.tsx"],
+          "reason": "OfferingCatalogPage renders the offering catalog with operational SDK data; do not confuse renamed composition with an absent catalog."
+        }
       }
     },
     {
@@ -755,7 +780,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "consolidated",
+          "relatedPageFiles": ["curriculum.tsx", "curriculum-collection-page.tsx", "curriculum-record-page.tsx"],
+          "reason": "CurriculumLibraryPage plus DiscoveryPage and CourseProfilePage own curriculum workflow, collection and detail."
+        }
       }
     },
     {
@@ -1007,7 +1037,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "consolidated",
+          "relatedPageFiles": ["completion.tsx"],
+          "reason": "CompletionPolicyPage is the operational completion-policy composition; verify the older CompletionPage experience against it."
+        }
       }
     },
     {
@@ -1362,7 +1397,12 @@
       ],
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "partial",
+          "relatedPageFiles": ["launch-page.tsx", "launch-studio-page.tsx"],
+          "reason": "Launch workstream review and proposals exist, but separate scoped request and decision lifecycle has not been established as an exact replacement."
+        }
       }
     },
     {
@@ -1963,7 +2003,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "contextual",
+          "relatedPageFiles": ["account-settings-page.tsx"],
+          "reason": "Personal activity is embedded in AccountSettingsPage and legacy addresses redirect to Settings. The old standalone page is not a missing route."
+        }
       }
     },
     {
@@ -2125,7 +2170,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "partial",
+          "relatedPageFiles": ["launch-studio-page.tsx"],
+          "reason": "Launch Studio assistant is contextual to site planning; not evidence of a general AssistantWorkspacePage replacement."
+        }
       }
     },
     {
@@ -2467,7 +2517,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "consolidated",
+          "relatedPageFiles": ["intelligence-page.tsx"],
+          "reason": "ReportCenterPage route adapter renders IntelligencePage and report details render ContextualReportPage."
+        }
       }
     },
     {
@@ -2503,7 +2558,16 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "contextual",
+          "relatedPageFiles": [
+            "class-workspace-page.tsx",
+            "staff-class-workspace-page.tsx",
+            "study-group-guardian-page.tsx"
+          ],
+          "reason": "StudyGroupsPanel exposes selected group details within class workspaces; guardian consent has its own approved page. Compare group profile and collaboration parity."
+        }
       }
     },
     {
@@ -2535,7 +2599,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "unresolved",
+          "relatedPageFiles": [],
+          "reason": "No dedicated field-trip operational route found in the pinned web route inventory; calendar events alone do not establish trip consent or logistics parity."
+        }
       }
     },
     {
@@ -2565,7 +2634,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "unresolved",
+          "relatedPageFiles": [],
+          "reason": "No school-year setup route identified; program scheduling is not evidence of institution-wide academic year administration."
+        }
       }
     },
     {
@@ -2663,7 +2737,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "unresolved",
+          "relatedPageFiles": [],
+          "reason": "Program and offering discovery may be reusable, but no explicit enrichment workflow or equivalence has been verified."
+        }
       }
     },
     {
@@ -2689,7 +2768,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "unresolved",
+          "relatedPageFiles": [],
+          "reason": "Domain-specific launch and admission workflows exist; no general connected-workflows destination established."
+        }
       }
     },
     {
@@ -2716,7 +2800,12 @@
       },
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "partial",
+          "relatedPageFiles": ["site-settings-page.tsx", "organization-page.tsx"],
+          "reason": "Organization site records and SiteSettingsPage cover administration; no exact standalone site profile adoption or full profile parity verified."
+        }
       }
     },
     {
@@ -3001,7 +3090,12 @@
       ],
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "contextual",
+          "relatedPageFiles": ["calendar-page.tsx"],
+          "reason": "/calendar/new opens the CalendarPage appointment composer; appointment creation is contextual rather than a standalone export."
+        }
       }
     },
     {
@@ -3136,7 +3230,12 @@
       ],
       "sourceAdoption": {
         "status": "no-exact-export-match",
-        "becomunaPageFiles": []
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "contextual",
+          "relatedPageFiles": ["account-settings-page.tsx", "my-purchases-page.tsx"],
+          "reason": "AccountSettingsPage contains MyPurchases and dedicated MyPurchaseReceiptPage supplies receipt detail."
+        }
       }
     },
     {

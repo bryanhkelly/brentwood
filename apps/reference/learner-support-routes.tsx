@@ -47,6 +47,7 @@ export function LearnerSupportRoute({
       <LearningOperations
         key={path + epoch}
         kind={route.kind}
+        currentSessionOnly={route.kind === "activity" && route.currentSessionOnly}
         workspace={workspace}
         leadership={"leadership" in route && route.leadership}
         offeringId={"offeringId" in route ? route.offeringId : undefined}

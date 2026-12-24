@@ -92,6 +92,35 @@ export function ReferenceGate({ App }: { App: ComponentType<{ onSignOut: () => v
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [publicPath]);
+  // The reference session has a fixed lifetime. A timer ensures it also ends without navigation.
+  useEffect(() => {
+    if (!signedIn) return;
+    let handle: number | undefined;
+    try {
+      const current = referenceSession.current();
+      if (current) {
+        handle = window.setTimeout(
+          () => {
+            try {
+              referenceSession.end();
+              referenceSession.writeStaff(null);
+              referenceSession.writeLearner(null);
+            } catch {
+              /* end in memory */
+            }
+            navigate("/");
+            setSignedIn(false);
+          },
+          Math.max(0, Date.parse(current.expiresAt) - Date.now()),
+        );
+      }
+    } catch {
+      /* storage-denied sessions remain in memory until refresh */
+    }
+    return () => {
+      if (handle !== undefined) window.clearTimeout(handle);
+    };
+  }, [signedIn]);
   const normalizedEmail = email.trim().toLowerCase();
   const emailValid = /^[^@\s]+@example\.test$/.test(normalizedEmail);
   const identity = personas.find((item) => demoEmail(item) === normalizedEmail);

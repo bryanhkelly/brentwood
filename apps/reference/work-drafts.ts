@@ -3,12 +3,13 @@ export type WorkDraft = Record<string, string>;
 export type WorkDrafts = Record<string, WorkDraft>;
 
 const keyPattern =
-  /^(?:siteHome:conversation:(?:overview|community|website|programs|people|spaces|outreach|enrollment|scheduling|opening)(?::(?:east-bay|site-[1-9]\d*))?|siteHome:program-create:community|siteHome:campaign-setup:community|siteHome:school-year-setup:community|siteHome:program-setup:(?:community|program-[1-9]\d*)|practice:class-setup:proposal|registrar:enrollment-policy:community|(?:dashboard|family):registration:demo-(?:after-school|secondary|ministry)|(?:siteHome:faculty-invite|practice:faculty-onboarding):(?:center|east-bay|site-[1-9]\d*)|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
+  /^(?:siteHome:conversation:(?:overview|community|website|programs|people|spaces|outreach|enrollment|scheduling|opening)(?::(?:east-bay|site-[1-9]\d*))?|siteHome:program-studio:(?:community|org-[1-9]\d*):(?:[a-zA-Z]+|staff-[1-9]\d*)|siteHome:program-create:community|siteHome:campaign-setup:community|siteHome:school-year-setup:community|siteHome:program-setup:(?:community|program-[1-9]\d*)|practice:class-setup:proposal|registrar:enrollment-policy:community|(?:dashboard|family):registration:demo-(?:after-school|secondary|ministry)|(?:siteHome:faculty-invite|practice:faculty-onboarding):(?:center|east-bay|site-[1-9]\d*)|(?:dashboard|teaching):(?:assignment-author|assignment-response|assignment-grade|assignment-revision|assessment-response|message-reply|message-compose):[a-zA-Z0-9:-]{1,120})$/;
 const fieldsAllowed = new Set([
   "title",
   "organizationId",
   "instructions",
   "conversation",
+  "studio",
   "dueDate",
   "max",
   "response",
@@ -61,6 +62,8 @@ export function restoreWorkDrafts(raw: unknown): WorkDrafts {
       if (!fieldsAllowed.has(field) || typeof text !== "string") continue;
       if (field === "conversation") {
         if (key.startsWith("siteHome:conversation:") && text.length <= 120000) fields[field] = text;
+      } else if (field === "studio") {
+        if (key.startsWith("siteHome:program-studio:") && text.length <= 120000) fields[field] = text;
       } else if (field === "content") {
         // Formatting is structured text: a shortened copy would be unreadable, so drop it and keep the response.
         if (

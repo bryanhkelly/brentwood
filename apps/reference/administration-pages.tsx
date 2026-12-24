@@ -58,6 +58,10 @@ import { siteTemplateContracts } from "../../src/reference/fixtures/website-temp
 import { findOrganization, findSite, setSiteStatus, updateSite, type InstitutionAuthority } from "./institution-state";
 import { useLaunchStudioProps } from "../../src/reference/fixtures/launch-studio-example";
 import { ReferenceLaunchApprovals, useReferenceLaunchApproval } from "./launch-approvals";
+import { prepareStudioPlan } from "./program-studio-handoff";
+import { reportReferenceAction } from "./reference-activity";
+import { restoreStudioDraft } from "../../src/reference/fixtures/program-studio-draft";
+import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { useProgramStudioProps } from "../../src/reference/fixtures/program-studio-example";
 import { navigate } from "./reference-navigation";
 import { referenceStorage } from "./reference-storage";
@@ -133,7 +137,10 @@ export function renderAdministrationPageRoute({
   if (route.kind === "siteCreation") return <SiteCreationRoute key={key} />;
   if (route.kind === "launchStudio")
     return <LaunchStudioRoute key={key} state={state} update={update} authority={authority} />;
-  if (route.kind === "programStudio") return <ProgramStudioRoute key={key} />;
+  if (route.kind === "programStudio")
+    return (
+      <ProgramStudioRoute key={key + ":" + authority.actorKey} state={state} update={update} authority={authority} />
+    );
   if (route.kind === "credentialAdministration")
     return <CredentialAdministrationRoute key={key} scope={route.recordKind} state={state} update={update} />;
   if (route.kind === "programsOverview") return <ProgramsOverviewRoute key={key} state={state} />;
@@ -156,7 +163,7 @@ function ProgramsOverviewRoute({ state }: { state: PilotState }) {
     <ProgramsOverviewPage
       frameId={frameId}
       destinations={programSetup}
-      createProgramHref={"#" + routes.programs.path}
+      createProgramHref={"#" + routes.programStudio.path}
       view={view}
       onViewChange={setView}
       programs={[
@@ -1353,8 +1360,87 @@ function LaunchStudioRoute({
 }
 
 /** Program Studio: a new program's first steps, saved by a fictional local host. */
-function ProgramStudioRoute() {
-  return <ProgramStudioPage {...useProgramStudioProps({ frameId, backHref: "#" + routes.programsOverview.path })} />;
+function ProgramStudioRoute({
+  state,
+  update,
+  authority,
+}: {
+  state: PilotState;
+  update: (next: PilotState) => void;
+  authority: InstitutionAuthority;
+}) {
+  const organizations = state.institutions.organizations.filter(
+    (row) => row.status === "active" && authority.manages(row.id),
+  );
+  const draftKey =
+    organizations.length === 1
+      ? "siteHome:program-studio:" + organizations[0]!.id + ":" + authority.actorKey
+      : undefined;
+  const saved = draftKey ? state.workDrafts[draftKey]?.studio : undefined;
+  return (
+    <ProgramStudioPage
+      {...useProgramStudioProps({
+        initialDraft: restoreStudioDraft(saved),
+        onDraftSnapshot: (snapshot) => {
+          const encoded = JSON.stringify(snapshot);
+          if (draftKey && saved !== encoded && restoreStudioDraft(encoded))
+            update({ ...state, workDrafts: writeWorkDraft(state.workDrafts, draftKey, { studio: encoded }) });
+        },
+        frameId,
+        backHref: "#" + routes.programsOverview.path,
+        hostPublishActions: (input) => {
+          const result = prepareStudioPlan(input, organizations, state.programPlans);
+          const encoded = JSON.stringify(input.snapshot);
+          const reason = !input.reviewed
+            ? "Confirm the current design in Review first."
+            : !restoreStudioDraft(encoded)
+              ? "The design exceeds the supported draft size or contains invalid answers."
+              : "reason" in result
+                ? result.reason
+                : undefined;
+          return [
+            {
+              id: "publish",
+              title: "Create shared program plan",
+              description:
+                "Create an internal Programs record. Studio pricing, scheduling and website details are not published; configure these separately.",
+              state: reason ? "blocked" : "available",
+              blockedReason: reason,
+              command: { kind: "idle" },
+              onAction:
+                !reason && "plan" in result
+                  ? () => {
+                      reportReferenceAction("program.studio.create-plan");
+                      update({
+                        ...state,
+                        programPlans: [...state.programPlans, { ...result.plan, studioDesign: encoded }],
+                        workDrafts: clearWorkDraft(state.workDrafts, draftKey),
+                      });
+                      navigate(routes.programs.path + "?program=" + result.plan.id);
+                    }
+                  : undefined,
+            },
+            {
+              id: "open_registration",
+              title: "Open registration",
+              description: "Registration belongs to the shared Class lifecycle.",
+              state: "blocked",
+              blockedReason: "Create and configure a Class from the program record first.",
+              command: { kind: "idle" },
+            },
+            {
+              id: "go_live",
+              title: "Publish website",
+              description: "Website publication belongs to the site launch workspace.",
+              state: "blocked",
+              blockedReason: "Publish the program and its website through the corresponding operational records.",
+              command: { kind: "idle" },
+            },
+          ];
+        },
+      })}
+    />
+  );
 }
 
 /** Launch Studio's operational workspace: LaunchWorkspacePage over the persisted launch snapshot. */

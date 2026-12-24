@@ -72,5 +72,13 @@ test("page source adoption evidence must be revision-pinned and explicit", () =>
   c.pages[0].sourceAdoption.becomunaPageFiles = [];
   assert.ok(validate(c, state()).some((error) => error.startsWith("Invalid source adoption evidence:")));
   c.pages[0].sourceAdoption.status = "no-exact-export-match";
+  assert.ok(validate(c, state()).some((error) => error.startsWith("Missing or invalid semantic source disposition:")));
+  c.pages[0].sourceAdoption.semanticDisposition = {
+    kind: "contextual",
+    relatedPageFiles: ["calendar-page.tsx"],
+    reason: "Owned by the calendar.",
+  };
   assert.deepEqual(validate(c, state()), []);
+  c.pages[0].sourceAdoption.semanticDisposition.relatedPageFiles = ["../calendar.tsx"];
+  assert.ok(validate(c, state()).some((error) => error.startsWith("Missing or invalid semantic source disposition:")));
 });

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ProgramStudioDraft } from "./program-studio-draft";
 import {
   ProgramStudioPage,
   type AdministrationFormState,
@@ -840,6 +841,9 @@ export function useProgramStudioProps({
   initialWebsite = emptyProgramWebsite,
   completed = [],
   initialPublished = {},
+  hostPublishActions,
+  initialDraft,
+  onDraftSnapshot,
 }: {
   frameId?: string;
   backHref?: string;
@@ -864,39 +868,81 @@ export function useProgramStudioProps({
   completed?: readonly StudioStep[];
   /** When each publishing action was already done. */
   initialPublished?: ProgramPublishTimes;
+  /** Private reference host may replace simulated publication with a shared planning handoff. */
+  initialDraft?: ProgramStudioDraft;
+  onDraftSnapshot?: (draft: ProgramStudioDraft) => void;
+  hostPublishActions?: (input: {
+    start: ProgramStartDraft;
+    audience: ProgramAudienceDraft;
+    outcomes: ProgramOutcomesDraft;
+    calendar: ProgramCalendarDraft;
+    admission: ProgramAdmissionDraft;
+    reviewed: boolean;
+    snapshot: ProgramStudioDraft;
+  }) => readonly ProgramStudioPublishAction[];
 } = {}): ProgramStudioPageProps {
-  const [current, setCurrent] = useState<string>(initialStep);
-  const [complete, setComplete] = useState<string[]>([...(existing ? ["start"] : []), ...completed]);
-  const [start, setStart] = useState<ProgramStartDraft>({
-    blueprintId: existing ? "bp-after-school" : null,
-    title: existing ? "Riverbend Explorers" : "",
-    description: "",
-  });
+  const [current, setCurrent] = useState<string>(initialDraft?.current ?? initialStep);
+  const [complete, setComplete] = useState<string[]>(
+    initialDraft?.complete ?? [...(existing ? ["start"] : []), ...completed],
+  );
+  const [start, setStart] = useState<ProgramStartDraft>(
+    initialDraft?.start ?? {
+      blueprintId: existing ? "bp-after-school" : null,
+      title: existing ? "Riverbend Explorers" : "",
+      description: "",
+    },
+  );
   const [startCommand, setStartCommand] = useState<Command>({ kind: "idle" });
-  const [audience, setAudience] = useState<ProgramAudienceDraft>({
-    ...emptyAudience,
-    ...(existing ? blueprintAudience["bp-after-school"] : {}),
-  });
+  const [audience, setAudience] = useState<ProgramAudienceDraft>(
+    initialDraft?.audience ?? {
+      ...emptyAudience,
+      ...(existing ? blueprintAudience["bp-after-school"] : {}),
+    },
+  );
   const [audienceCommand, setAudienceCommand] = useState<Command>({ kind: "idle" });
   const [audienceDirty, setAudienceDirty] = useState(false);
-  const [outcomes, setOutcomes] = useState<ProgramOutcomesDraft>({
-    isCredit: null,
-    isCertificate: null,
-    credentials: [],
-  });
+  const [outcomes, setOutcomes] = useState<ProgramOutcomesDraft>(
+    initialDraft?.outcomes ?? {
+      isCredit: null,
+      isCertificate: null,
+      credentials: [],
+    },
+  );
   const [outcomesCommand, setOutcomesCommand] = useState<Command>({ kind: "idle" });
-  const [rules, setRules] = useState<ProgramRulesDraft>(initialRules);
+  const [rules, setRules] = useState<ProgramRulesDraft>(initialDraft?.rules ?? initialRules);
   const [rulesCommand, setRulesCommand] = useState<Command>({ kind: "idle" });
-  const [calendar, setCalendar] = useState<ProgramCalendarDraft>(initialCalendar);
+  const [calendar, setCalendar] = useState<ProgramCalendarDraft>(initialDraft?.calendar ?? initialCalendar);
   const [calendarCommand, setCalendarCommand] = useState<Command>({ kind: "idle" });
-  const [admission, setAdmission] = useState<ProgramAdmissionDraft>(initialAdmission);
+  const [admission, setAdmission] = useState<ProgramAdmissionDraft>(initialDraft?.admission ?? initialAdmission);
   const [admissionCommand, setAdmissionCommand] = useState<Command>({ kind: "idle" });
-  const [pricing, setPricing] = useState<ProgramPricingDraft>(initialPricing);
+  const [pricing, setPricing] = useState<ProgramPricingDraft>(initialDraft?.pricing ?? initialPricing);
   const [pricingCommand, setPricingCommand] = useState<Command>({ kind: "idle" });
-  const [website, setWebsite] = useState<ProgramWebsiteDraft>(initialWebsite);
+  const [website, setWebsite] = useState<ProgramWebsiteDraft>(initialDraft?.website ?? initialWebsite);
   const [websiteCommand, setWebsiteCommand] = useState<Command>({ kind: "idle" });
-  const [review, setReview] = useState<ProgramReviewDraft>(emptyProgramReview);
+  const [review, setReview] = useState<ProgramReviewDraft>(initialDraft?.review ?? emptyProgramReview);
   const [reviewCommand, setReviewCommand] = useState<Command>({ kind: "idle" });
+  const invalidateReview = () => {
+    if (hostPublishActions) setComplete((done) => done.filter((step) => step !== "review"));
+  };
+  const snapshot = useMemo(
+    () => ({
+      current,
+      complete,
+      start,
+      audience,
+      outcomes,
+      rules,
+      calendar,
+      admission,
+      pricing,
+      website,
+      review,
+    }),
+    [current, complete, start, audience, outcomes, rules, calendar, admission, pricing, website, review],
+  );
+  useEffect(() => {
+    onDraftSnapshot?.(snapshot);
+  }, [onDraftSnapshot, snapshot]);
   const [published, setPublished] = useState<ProgramPublishTimes>(initialPublished);
   const [publishCommands, setPublishCommands] = useState<
     Partial<Record<PublishActionId | `undo_${PublishActionId}`, Command>>
@@ -1042,6 +1088,7 @@ export function useProgramStudioProps({
             : {
                 draft: start,
                 onDraftChange: (draft) => {
+                  invalidateReview();
                   setStart(draft);
                   const defaults = draft.blueprintId ? blueprintAudience[draft.blueprintId] : undefined;
                   setAudience({ ...emptyAudience, ...defaults });
@@ -1060,6 +1107,7 @@ export function useProgramStudioProps({
             form: {
               draft: audience,
               onDraftChange: (draft) => {
+                invalidateReview();
                 setAudience(draft);
                 setAudienceDirty(true);
               },
@@ -1078,7 +1126,10 @@ export function useProgramStudioProps({
               credentialErrors: outcomeCheck.credentialErrors,
               form: {
                 draft: outcomes,
-                onDraftChange: setOutcomes,
+                onDraftChange: (draft) => {
+                  setOutcomes(draft);
+                  invalidateReview();
+                },
                 errors: outcomeCheck.errors,
                 command: outcomesCommand,
                 onSubmit: () => finish("outcomes", "rules", setOutcomesCommand),
@@ -1092,7 +1143,10 @@ export function useProgramStudioProps({
                 eligibilityErrors: rulesCheck.eligibilityErrors,
                 form: {
                   draft: rules,
-                  onDraftChange: setRules,
+                  onDraftChange: (draft) => {
+                    setRules(draft);
+                    invalidateReview();
+                  },
                   errors: rulesCheck.errors,
                   command: rulesCommand,
                   onSubmit: () => finish("rules", "calendar", setRulesCommand),
@@ -1108,7 +1162,10 @@ export function useProgramStudioProps({
                   fundingSources: programFundingSources,
                   form: {
                     draft: pricing,
-                    onDraftChange: setPricing,
+                    onDraftChange: (draft) => {
+                      setPricing(draft);
+                      invalidateReview();
+                    },
                     errors: pricingCheck.errors,
                     command: pricingCommand,
                     onSubmit: () => finish("pricing", "website", setPricingCommand),
@@ -1117,13 +1174,33 @@ export function useProgramStudioProps({
               : current === "publish"
                 ? {
                     kind: "publish",
-                    actions: programPublishActions({
-                      done: published,
-                      reviewConfirmed: complete.includes("review"),
-                      commands: publishCommands,
-                      onAction: (id) => runPublish(id, false),
-                      onUndo: (id) => runPublish(id, true),
-                    }),
+                    actions: hostPublishActions
+                      ? hostPublishActions({
+                          snapshot,
+                          start,
+                          audience,
+                          outcomes,
+                          calendar,
+                          admission,
+                          reviewed:
+                            complete.includes("review") &&
+                            !Object.keys(startErrors).length &&
+                            !Object.keys(audienceErrors(audience)).length &&
+                            !Object.keys(outcomeCheck.errors).length &&
+                            !Object.keys(rulesCheck.errors).length &&
+                            !Object.keys(calendarCheck.errors).length &&
+                            !Object.keys(admissionCheck.errors).length &&
+                            !Object.keys(pricingCheck.errors).length &&
+                            !Object.keys(websiteCheck.errors).length &&
+                            !Object.keys(reviewCheck.errors).length,
+                        })
+                      : programPublishActions({
+                          done: published,
+                          reviewConfirmed: complete.includes("review"),
+                          commands: publishCommands,
+                          onAction: (id) => runPublish(id, false),
+                          onUndo: (id) => runPublish(id, true),
+                        }),
                   }
                 : current === "review"
                   ? {
@@ -1137,7 +1214,10 @@ export function useProgramStudioProps({
                       jurisdictions: programJurisdictions,
                       form: {
                         draft: review,
-                        onDraftChange: setReview,
+                        onDraftChange: (draft) => {
+                          setReview(draft);
+                          invalidateReview();
+                        },
                         errors: reviewCheck.errors,
                         command: reviewCommand,
                         onSubmit: () => finish("review", "publish", setReviewCommand),
@@ -1152,7 +1232,10 @@ export function useProgramStudioProps({
                         questionErrors: websiteCheck.questionErrors,
                         form: {
                           draft: website,
-                          onDraftChange: setWebsite,
+                          onDraftChange: (draft) => {
+                            setWebsite(draft);
+                            invalidateReview();
+                          },
                           errors: websiteCheck.errors,
                           command: websiteCommand,
                           onSubmit: () => finish("website", "review", setWebsiteCommand),
@@ -1166,7 +1249,10 @@ export function useProgramStudioProps({
                           windowErrors: admissionCheck.windowErrors,
                           form: {
                             draft: admission,
-                            onDraftChange: setAdmission,
+                            onDraftChange: (draft) => {
+                              setAdmission(draft);
+                              invalidateReview();
+                            },
                             errors: admissionCheck.errors,
                             command: admissionCommand,
                             onSubmit: () => finish("admission", "pricing", setAdmissionCommand),
@@ -1185,7 +1271,10 @@ export function useProgramStudioProps({
                           dateErrors: calendarCheck.dateErrors,
                           form: {
                             draft: calendar,
-                            onDraftChange: setCalendar,
+                            onDraftChange: (draft) => {
+                              setCalendar(draft);
+                              invalidateReview();
+                            },
                             errors: calendarCheck.errors,
                             command: calendarCommand,
                             onSubmit: () => finish("calendar", "admission", setCalendarCommand),

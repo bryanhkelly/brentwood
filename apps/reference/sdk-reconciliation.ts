@@ -16,6 +16,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { sdkReconciliationRevision, type HttpMethod } from "./interaction-contract.ts";
+import ts from "typescript";
+import { sharedActivityActions } from "./activity-actions.ts";
 import { referenceContracts } from "./reference-contracts.ts";
 import { operationContractDigest, productionCalls } from "./sdk-contract-digest.ts";
 
@@ -64,6 +66,34 @@ const pinned = operationsAt(sdkReconciliationRevision);
 const currentRevision = execFileSync("git", ["-C", repo, "rev-parse", currentRef], { encoding: "utf8" }).trim();
 const current = operationsAt(currentRevision);
 const failures: string[] = [];
+const activitySource = execFileSync(
+  "git",
+  ["-C", repo, "show", currentRevision + ":apps/web/src/lib/activity-registry.ts"],
+  { encoding: "utf8" },
+);
+const parsedActivity = ts.createSourceFile("activity-registry.ts", activitySource, ts.ScriptTarget.Latest, true);
+const productionActionIds = new Set<string>();
+for (const statement of parsedActivity.statements) {
+  if (!ts.isVariableStatement(statement)) continue;
+  for (const decl of statement.declarationList.declarations) {
+    if (!ts.isIdentifier(decl.name) || decl.name.text !== "personalActivityActions" || !decl.initializer) continue;
+    let root = decl.initializer;
+    while (ts.isAsExpression(root) || ts.isSatisfiesExpression(root)) root = root.expression;
+    if (!ts.isObjectLiteralExpression(root)) continue;
+    for (const page of root.properties) {
+      if (!ts.isPropertyAssignment(page) || !ts.isObjectLiteralExpression(page.initializer)) continue;
+      for (const action of page.initializer.properties)
+        if (ts.isPropertyAssignment(action) && ts.isStringLiteral(action.name))
+          productionActionIds.add(action.name.text);
+    }
+  }
+}
+for (const action of sharedActivityActions)
+  if (!productionActionIds.has(action)) failures.push("Shared activity action is absent in Becomuna: " + action);
+for (const action of productionActionIds)
+  if (!(sharedActivityActions as readonly string[]).includes(action))
+    failures.push("New Becomuna activity action needs a reference disposition: " + action);
+console.log("Shared activity registry: " + productionActionIds.size + " Becomuna action identifiers checked.");
 const bound = new Map<string, string[]>();
 const schemaDrift = new Set<string>();
 

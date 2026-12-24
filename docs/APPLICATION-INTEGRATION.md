@@ -10,7 +10,7 @@ The Brentwood V1 package is prepared for final independent package verification 
 
 ## Pass 1 checklist (rebuilt app)
 
-1. Download the `integration-candidate` CI artifact for the pinned commit. Verify `SHA256SUMS` and `provenance.json`. Install that exact tarball (not a floating branch, not a local unpack).
+1. Download the `integration-candidate` CI artifact for the pinned commit. Verify `SHA256SUMS` and `provenance.json`. Install that exact tarball (not a floating branch, not a local unpack). The staged package is also verified against the exact CI head revision, workflow run ID and run attempt before consumer testing and promotion. Technical staging can support a consumer check even when visual comparison fails; staging is never a promotable artifact. All package, visual, cross-browser, downstream consumer and performance gates remain mandatory. A failed-job-only rerun cannot promote a stale attempt’s staged archive; use a complete workflow rerun.
 2. Import `@becomuna/brentwood/styles.css` once at the product root.
 3. Mount one `ProductShell` with the application router owning destinations and current page (`onNavigate` + native modified clicks).
 4. Render one collection or record page through `PageFrame` / `PageHeader` (or `RecordHeader`) with authorized read models.

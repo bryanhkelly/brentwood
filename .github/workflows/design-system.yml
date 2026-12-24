@@ -17,6 +17,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      technical_staging: ${{ steps.stage_package.outcome }}
     env:
       # pull_request GITHUB_SHA is a temporary merge commit. Provenance must name the PR head.
       PROVENANCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -79,6 +81,13 @@ jobs:
       - name: Verify Storybook Worker deployment packaging (dry run)
         run: npm run check:storybook-deploy
       - run: npm run test:storybook
+      - uses: actions/upload-artifact@v4
+        id: stage_package
+        if: success()
+        with:
+          name: candidate-staging
+          path: artifacts/consumer-package/
+          if-no-files-found: error
       - name: Capture foundation visual evidence
         run: npm run review:foundation
       - name: Capture theme, density and text-adaptation evidence
@@ -121,12 +130,6 @@ jobs:
             artifacts/consumer-package/SHA256SUMS
             artifacts/foundation-visual-review/
             artifacts/adaptation-review/
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: candidate-staging
-          path: artifacts/consumer-package/
-          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -295,7 +298,10 @@ jobs:
           path: artifacts/foundation-visual-review/visual-diff.*
 
   consumer:
-    needs: [verify, cross-browser]
+    needs: verify
+    if: always() && needs.verify.outputs.technical_staging == 'success'
+    env:
+      PROVENANCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -331,14 +337,21 @@ jobs:
     needs: [verify, cross-browser, visual, consumer, performance]
     if: always() && needs.verify.result == 'success' && needs.cross-browser.result == 'success' && needs.consumer.result == 'success' && needs.performance.result == 'success' && (needs.visual.result == 'success' || (github.event_name != 'pull_request' && needs.visual.result == 'skipped'))
     runs-on: ubuntu-latest
+    env:
+      PROVENANCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
       - uses: actions/download-artifact@v4
         with:
           name: candidate-staging
           path: candidate
-      - name: Verify candidate checksum
-        working-directory: candidate
-        run: sha256sum -c SHA256SUMS
+      - name: Verify exact run, revision and candidate digests
+        run: node scripts/candidate-provenance.mjs candidate
       - uses: actions/upload-artifact@v4
         with:
           name: integration-candidate

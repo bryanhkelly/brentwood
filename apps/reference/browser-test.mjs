@@ -1635,6 +1635,13 @@ try {
         await page.reload();
         await page.getByText("Refreshed activity history", { exact: true }).waitFor();
         await signOut();
+        await signInLearner("riley@example.test", "Riley");
+        await page.goto(origin + "/#/account/activity");
+        await page.getByText("Requested appointment creation", { exact: true }).waitFor();
+        await page.goto(origin + "/#/account/activity?session=current");
+        await page.getByText("Opened My activity", { exact: true }).first().waitFor();
+        assert.equal(await page.getByText("Requested appointment creation", { exact: true }).count(), 0);
+        await signOut();
         await signInLearner("avery@example.test", "Avery");
         await page.goto(origin + "/#/account/activity");
         await page.getByText("Opened My activity", { exact: true }).first().waitFor();
@@ -3310,7 +3317,7 @@ try {
         await page.getByRole("dialog").getByRole("link", { name: "Open assignment" }).waitFor();
         // Create event opens the unified creation drawer. The contextual appointment page remains deep-linkable.
         await page.goto(origin + "/#/calendar?date=2026-12-09");
-        await page.getByRole("button", { name: "Create event" }).click();
+        await page.getByRole("button", { name: "Create event", exact: true }).click();
         await page.getByRole("dialog", { name: "New appointment" }).waitFor();
         await page.goto(origin + "/#/calendar/new");
         await page.getByRole("heading", { name: "New appointment", level: 1 }).waitFor();

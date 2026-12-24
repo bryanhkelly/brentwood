@@ -21,8 +21,13 @@ export function useReferenceActivity(
       try {
         const session = referenceSession.id();
         if (!session) return;
-        referenceActivity.record(workspace, session, page, action);
-        window.dispatchEvent(new Event(activityChangedEvent));
+        const now = Date.now();
+        referenceActivity.record(workspace, session, page, action, now);
+        try {
+          referenceSession.touch(now);
+        } finally {
+          window.dispatchEvent(new Event(activityChangedEvent));
+        }
       } catch {
         // Optional observation must not block an actual workflow or report a successful write.
       }

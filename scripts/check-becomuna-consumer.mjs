@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { verifyCandidateProvenance } from "./candidate-provenance.mjs";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 // Linux/CI preflight. The caller provides an authenticated Becomuna checkout and an
 // exact Brentwood integration-candidate artifact. No branch or real pin is changed.
@@ -14,27 +14,9 @@ const checkout = resolve(checkoutArg);
 const artifact = resolve(artifactArg);
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 const write = (path, data) => writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-const provenance = json(join(artifact, "provenance.json"));
+const provenance = verifyCandidateProvenance(artifact);
 const { filename, sha256, integrity, sourceRevision, ciRunId } = provenance;
-if (
-  !filename ||
-  filename !== basename(filename) ||
-  provenance.name !== "@becomuna/brentwood" ||
-  !provenance.sourceClean ||
-  !ciRunId ||
-  !/^[a-f0-9]{40}$/.test(sourceRevision)
-) {
-  throw new Error("Expected exact clean CI candidate provenance");
-}
 const archive = join(artifact, filename);
-const bytes = readFileSync(archive);
-if (
-  createHash("sha256").update(bytes).digest("hex") !== sha256 ||
-  "sha512-" + createHash("sha512").update(bytes).digest("base64") !== integrity ||
-  readFileSync(join(artifact, "SHA256SUMS"), "utf8").trim() !== sha256 + "  " + filename
-) {
-  throw new Error("Candidate archive digest mismatch");
-}
 // Becomuna binds a production build to its API at build time and refuses to build without one.
 // This check builds and measures the bundle but never calls the API, so it supplies a reserved,
 // unresolvable placeholder unless the caller provides a real value.
@@ -56,6 +38,7 @@ try {
   const previous = json(join(vendor, "approved-baseline.json"));
   const evidence = resolve("artifacts/consumer-performance");
   mkdirSync(evidence, { recursive: true });
+  write(join(evidence, "consumer-provenance.json"), { becomunaRevision: revision, candidate: provenance });
   const measure = (name, source) =>
     run(
       process.execPath,

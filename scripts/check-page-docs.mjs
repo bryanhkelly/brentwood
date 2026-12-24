@@ -39,6 +39,22 @@ export function validate(catalog, state, exists = () => true) {
         evidence.becomunaPageFiles.some((file) => typeof file !== "string" || !/^[a-z0-9][a-z0-9-]*\.tsx$/.test(file))
       )
         errors.push("Invalid source adoption evidence: " + page.id);
+      if (evidence?.status === "no-exact-export-match") {
+        const semantic = evidence.semanticDisposition;
+        if (
+          !semantic ||
+          !["consolidated", "contextual", "partial", "unresolved"].includes(semantic.kind) ||
+          typeof semantic.reason !== "string" ||
+          !semantic.reason.trim() ||
+          !Array.isArray(semantic.relatedPageFiles) ||
+          (semantic.kind === "unresolved"
+            ? semantic.relatedPageFiles.length !== 0
+            : semantic.relatedPageFiles.length === 0) ||
+          new Set(semantic.relatedPageFiles).size !== semantic.relatedPageFiles.length ||
+          semantic.relatedPageFiles.some((file) => typeof file !== "string" || !/^[a-z0-9][a-z0-9-]*\.tsx$/.test(file))
+        )
+          errors.push("Missing or invalid semantic source disposition: " + page.id);
+      }
     }
     if (page.status === "implementation-candidate") {
       if (!page.productionExport || !page.productionSource || !exists(page.productionSource))

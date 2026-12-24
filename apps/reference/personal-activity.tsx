@@ -20,6 +20,8 @@ const actionNames: Record<string, string> = {
   "me.activity.clear": "Requested activity deletion",
   "me.activity.previous": "Requested previous history page",
   "me.activity.next": "Requested next history page",
+  "me.settings.sessions.show-activity": "Reviewed activity for a sign-in",
+  "program.studio.create-plan": "Requested a shared program plan",
 };
 function actionName(id: string) {
   return (
@@ -35,13 +37,16 @@ function display(row: ReferenceActivityEvent): PersonalRecordedActivity {
   };
 }
 
-function readHistory(workspace: Workspace): { recorded: PersonalRecordedActivity[]; failed: boolean } {
+function readHistory(
+  workspace: Workspace,
+  currentSessionOnly: boolean,
+): { recorded: PersonalRecordedActivity[]; failed: boolean } {
   try {
     const session = referenceSession.id();
     return {
       recorded: referenceActivity
         .read(workspace)
-        .filter((row) => row.sessionId === session)
+        .filter((row) => !currentSessionOnly || row.sessionId === session)
         .map(display),
       failed: false,
     };
@@ -55,23 +60,33 @@ export function PersonalActivityRoute({
   state,
   go,
   workspace,
+  currentSessionOnly = false,
 }: {
   state: PilotState;
   go: (path: string) => void;
   workspace: Workspace;
+  currentSessionOnly?: boolean;
 }) {
-  const [history, setHistory] = useState(() => readHistory(workspace));
+  const [history, setHistory] = useState(() => readHistory(workspace, currentSessionOnly));
   const { recorded, failed } = history;
+  const [downloadError, setDownloadError] = useState<string>();
   const [confirming, setConfirming] = useState(false);
   const [clear, setClear] = useState<PageCommandState>({ kind: "idle" });
-  const refresh = useCallback(() => setHistory(readHistory(workspace)), [workspace]);
+  const refresh = useCallback(
+    () => setHistory(readHistory(workspace, currentSessionOnly)),
+    [workspace, currentSessionOnly],
+  );
   useEffect(() => {
     window.addEventListener(activityChangedEvent, refresh);
     return () => window.removeEventListener(activityChangedEvent, refresh);
   }, [refresh]);
   return (
     <PersonalActivityPage
-      subtitle="Browser-local reference activity"
+      subtitle={
+        currentSessionOnly
+          ? "Browser-local activity for this sign-in"
+          : "Browser-local reference activity across your sign-ins"
+      }
       offering={workspace === "dashboard" ? "AI & Digital Skills" : undefined}
       items={
         workspace === "dashboard"
@@ -108,6 +123,25 @@ export function PersonalActivityRoute({
         items: recorded,
         onRetry: refresh,
         onRefresh: refresh,
+        onDownload: () => {
+          setDownloadError(undefined);
+          try {
+            const session = referenceSession.id();
+            const rows = referenceActivity
+              .read(workspace)
+              .filter((row) => !currentSessionOnly || row.sessionId === session);
+            const data = rows.map(({ pageId, actionId, recordedAt }) => ({ pageId, actionId, recordedAt }));
+            const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "reference-activity.json";
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch {
+            setDownloadError("This browser could not download activity.");
+          }
+        },
+        downloadError,
         clear: {
           command: clear,
           confirming,

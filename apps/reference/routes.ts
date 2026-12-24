@@ -1504,7 +1504,11 @@ export function resolveRoute(path: string) {
       ...(learner ? { learnerId: learner } : {}),
     } as const;
   }
-  if (path === routes.activity.path) return { kind: "activity" } as const;
+  if (recordPath === routes.activity.path)
+    return {
+      kind: "activity",
+      currentSessionOnly: new URLSearchParams(recordQuery).get("session") === "current",
+    } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
   const discoveryDetail = /^\/discover\/([a-z0-9-]{1,80})$/.exec(path);
   if (discoveryDetail) return { kind: "discoveryDetail", deploymentId: discoveryDetail[1]! } as const;

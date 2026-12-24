@@ -1,8 +1,9 @@
+import { referenceSession } from "./reference-session";
+import { activityChangedEvent } from "./reference-activity";
 import { referenceStorage } from "./reference-storage";
 import { useEffect, useRef, useState } from "react";
 import {
   AccountSessionList,
-  type AccountSession,
   AccountAppearancePreview,
   ActionDialog,
   Avatar,
@@ -52,41 +53,15 @@ import { LearningPreferenceFields } from "./learning-preference-fields";
 import { learningPreferenceDraft, type ParticipantProfile } from "./participant-intelligence";
 import { learnerDataExport, personalLearnerDataExport } from "./learner-data-export";
 
-// Fictional sessions in the account session inventory shape; revocation is browser-local.
-const referenceSessions: AccountSession[] = [
-  {
-    id: "browser",
-    authenticationMethod: "email_otp",
-    authenticatedAt: "2026-12-17T08:30:00Z",
-    lastRecordedActivityAt: "2026-12-17T09:40:00Z",
-    expiresAt: "2026-12-17T16:30:00Z",
-    current: true,
-    managedDevice: false,
-    sharedDevice: false,
-  },
-  {
-    id: "mobile",
-    authenticationMethod: "password",
-    authenticatedAt: "2026-12-16T15:04:00Z",
-    lastRecordedActivityAt: "2026-12-17T07:12:00Z",
-    expiresAt: "2026-12-17T23:04:00Z",
-    current: false,
-    managedDevice: false,
-    sharedDevice: false,
-  },
-  {
-    id: "library",
-    authenticationMethod: "oidc",
-    authenticatedAt: "2026-12-17T07:55:00Z",
-    lastRecordedActivityAt: "2026-12-17T08:20:00Z",
-    expiresAt: "2026-12-17T15:55:00Z",
-    current: false,
-    managedDevice: true,
-    sharedDevice: true,
-  },
-];
-
 export type AccountValues = Record<string, string>;
+
+function readSession() {
+  try {
+    return { session: referenceSession.current(), failed: false };
+  } catch {
+    return { session: null, failed: true };
+  }
+}
 
 export function displayDensity(value: string | undefined) {
   return value === "Compact" ? "compact" : value === "Comfortable" ? "comfortable" : "standard";
@@ -420,6 +395,12 @@ export function AccountExperience({
   returnPath: string;
 }) {
   const persona = workspacePersona(workspace);
+  const [inventory, setInventory] = useState(readSession);
+  useEffect(() => {
+    const refresh = () => setInventory(readSession());
+    window.addEventListener(activityChangedEvent, refresh);
+    return () => window.removeEventListener(activityChangedEvent, refresh);
+  }, []);
   const [draft, setDraft] = useState(values);
   const [saved, setSaved] = useState(false);
   const [query, setQuery] = useState("");
@@ -1050,15 +1031,19 @@ export function AccountExperience({
           </Panel>
           <Stack>
             <AccountSessionList
-              sessions={referenceSessions.filter((session) => values["session:" + session.id] !== "revoked")}
+              sessions={inventory.session ? [inventory.session] : []}
+              state={
+                inventory.failed
+                  ? { kind: "failed", detail: "This browser could not read its current sign-in." }
+                  : { kind: "ready" }
+              }
               headingLevel="h3"
-              onRevoke={(id) => updateExample("session:" + id, "revoked")}
-              onRevokeOthers={() => {
-                for (const session of referenceSessions) {
-                  if (!session.current) updateExample("session:" + session.id, "revoked");
-                }
-              }}
+              onRevoke={() => {}}
             />
+            <Notice>Only this browser tab's reference sign-in is listed. Other devices are not simulated.</Notice>
+            <Link href={"#" + routes.activity.path + "?session=current"} actionId="me.settings.sessions.show-activity">
+              View sign-in activity
+            </Link>
             <Inline>
               <Button
                 variant="outline"

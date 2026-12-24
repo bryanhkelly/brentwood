@@ -289,6 +289,17 @@ try{
       for(let i=2;i<=5;i++){await page.keyboard.press("Tab");await assertFocus(i);}
       if(await region.evaluate(r=>r.scrollLeft)<=0)throw Error("Expected actual horizontal scrolling");
       for(let i=4;i>=1;i--){await page.keyboard.press("Shift+Tab");await assertFocus(i);}
+      // Focus movement schedules an animation-frame scroll and the edge cues update on scroll.
+      // Wait for both the geometry and rendered cues to settle before capturing the final focus state.
+      await region.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
+      await page.waitForFunction(()=>{
+        const r=document.querySelector('[aria-label="Frozen focus matrix"][role="region"]');
+        if(!r)return false;
+        const max=r.scrollWidth-r.clientWidth;
+        const expected=max<=1?"none":r.scrollLeft<=1?"end":r.scrollLeft>=max-1?"start":"both";
+        return r.getAttribute("data-overflow-x")===expected;
+      },undefined,{timeout:3000});
+      await assertFocus(1);
     }
     if(item.id==="geographic-reporting"){
       // A contained page can still be unusable if flex shrink collapses a field.
@@ -340,6 +351,10 @@ try{
     if(item.id==="resource-preview"){
       await target.getByRole("button",{name:"Preview Source evaluation checklist",exact:true}).click();
       await page.getByRole("dialog",{name:"Source evaluation checklist",exact:true}).waitFor({state:"visible"});
+    }
+    if(item.id==="discussion-moderation"){
+      // The reply editor is lazy-loaded after the detail region becomes ready.
+      await page.getByRole("textbox",{name:"Message",exact:true}).waitFor({state:"visible",timeout:30000});
     }
     if(item.id==="conversation"){
       await target.getByRole("button",{name:/Digital skills class/}).click();

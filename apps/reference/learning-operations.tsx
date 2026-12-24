@@ -44,6 +44,7 @@ type Props = {
   go: (path: string) => void;
   kind: "catalog" | "completion" | "activity" | "discovery";
   leadership?: boolean;
+  currentSessionOnly?: boolean;
   offeringId?: string;
   /** Reviewed offering completion for this learner; Alex Morgan when absent. */
   learnerId?: string;
@@ -55,6 +56,7 @@ export function LearningOperations({
   go,
   kind,
   leadership = false,
+  currentSessionOnly = false,
   offeringId,
   learnerId,
   workspace,
@@ -149,7 +151,15 @@ export function LearningOperations({
     );
   }
   if (kind === "activity") {
-    return <PersonalActivityRoute key={workspace} state={state} go={go} workspace={workspace} />;
+    return (
+      <PersonalActivityRoute
+        key={workspace}
+        state={state}
+        go={go}
+        workspace={workspace}
+        currentSessionOnly={currentSessionOnly}
+      />
+    );
   }
   const pilot: DemoOffering = {
     id: pilotClass.id,

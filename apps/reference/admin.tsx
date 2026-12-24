@@ -2178,6 +2178,14 @@ export function AdminExperience({
                     { label: "Delivery", value: planned.delivery },
                     { label: "Intended audience", value: planned.audience },
                     { label: "Planning notes", value: planned.notes || "None recorded" },
+                    ...(planned.studioDesign
+                      ? [
+                          {
+                            label: "Studio design",
+                            value: "Reviewed answers retained; operational configuration is separate.",
+                          },
+                        ]
+                      : []),
                     ...(planned.classRecord
                       ? [
                           {

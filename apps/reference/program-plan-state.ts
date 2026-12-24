@@ -1,3 +1,4 @@
+import { restoreStudioDraft } from "../../src/reference/fixtures/program-studio-draft.ts";
 import { isCurriculumWithdrawn, type CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state.ts";
 import { restoreLocalDeploymentPlan, type LocalDeploymentPlan } from "./deployment-state.ts";
 
@@ -109,6 +110,8 @@ export type ProgramPlan = {
   audience: string;
   delivery: "In person" | "Online" | "Hybrid";
   notes: string;
+  /** Reviewed Studio design retained as planning evidence, not applied operating policy. */
+  studioDesign?: string;
   classRecord?: ProgramClassRecord;
 };
 export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCourseSource[]): ProgramPlan | undefined {
@@ -146,6 +149,7 @@ export function restoreProgramPlan(raw: unknown, sources?: readonly ProgramCours
     audience: p.audience.trim(),
     delivery: p.delivery,
     notes: p.notes.trim(),
+    ...(restoreStudioDraft(p.studioDesign) ? { studioDesign: p.studioDesign } : {}),
     ...(classRecord ? { classRecord } : {}),
   };
 }

@@ -1,3 +1,4 @@
+import { isReferenceActivityAction } from "./activity-actions.ts";
 import { referenceStorage } from "./reference-storage.ts";
 
 /** Only synthetic route types and explicitly governed action identifiers are kept. Never store URLs,
@@ -27,7 +28,7 @@ export function createReferenceActivityStore(storage: Pick<Storage, "getItem" | 
           validIdentifier(row.id) &&
           validIdentifier(row.sessionId) &&
           validIdentifier(row.pageId) &&
-          (row.actionId === undefined || validIdentifier(row.actionId)) &&
+          (row.actionId === undefined || isReferenceActivityAction(row.actionId)) &&
           typeof row.recordedAt === "string" &&
           Date.parse(row.recordedAt) >= now - maxAge &&
           Date.parse(row.recordedAt) <= now,
@@ -41,7 +42,7 @@ export function createReferenceActivityStore(storage: Pick<Storage, "getItem" | 
       if (
         !validIdentifier(sessionId) ||
         !validIdentifier(pageId) ||
-        (actionId !== undefined && !validIdentifier(actionId))
+        (actionId !== undefined && !isReferenceActivityAction(actionId))
       )
         throw new Error("Invalid activity identifier");
       const row: ReferenceActivityEvent = {
@@ -67,7 +68,7 @@ export const activityChangedEvent = "brentwood-reference:activity-changed";
 /** Reference UI adapters report safe action identifiers at the point of user intent. */
 export const activityActionEvent = "brentwood-reference:activity-action";
 export function reportReferenceAction(actionId: string) {
-  if (typeof window !== "undefined" && validIdentifier(actionId)) {
+  if (typeof window !== "undefined" && isReferenceActivityAction(actionId)) {
     window.dispatchEvent(new CustomEvent(activityActionEvent, { detail: actionId }));
   }
 }
