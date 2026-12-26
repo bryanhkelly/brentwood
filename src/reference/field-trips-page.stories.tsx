@@ -235,7 +235,8 @@ export const Interactive: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Field trips" })).toBeVisible();
-    await expect(canvas.getByText("Science museum visit")).toBeVisible();
+    const trips = within(canvas.getByRole("table", { name: "Field trips" }));
+    await expect(trips.getByText("Science museum visit")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Authorize trip" }));
     await expect(canvas.getByText("Field trip authorized.")).toBeVisible();
     await userEvent.type(canvas.getByLabelText(/^Title/), "Harbor walk");
@@ -243,7 +244,7 @@ export const Interactive: Story = {
     await userEvent.type(canvas.getByLabelText(/^Permission text/), "Guardians confirm the walking route.");
     await userEvent.click(canvas.getByRole("button", { name: "Propose trip" }));
     await expect(canvas.getByText("Field trip proposed.")).toBeVisible();
-    await expect(canvas.getByText("Harbor walk")).toBeVisible();
+    await expect(within(canvas.getByRole("table", { name: "Field trips" })).getByText("Harbor walk")).toBeVisible();
   },
 };
 
@@ -253,7 +254,8 @@ export const GuardianPermission: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Sign permission for Maya Ortiz" }));
     await expect(canvas.getByText("Permission signed.")).toBeVisible();
-    await expect(canvas.getByText("Confirmed")).toBeVisible();
+    const participants = within(canvas.getByRole("table", { name: "Participants" }));
+    await expect(participants.getByText("Confirmed")).toBeVisible();
   },
 };
 
