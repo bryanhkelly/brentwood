@@ -45,7 +45,7 @@ export type {
   SchoolClosureDraft,
   SchoolClosureKind,
 } from "./calendar-create-forms";
-import { onDay } from "./calendar-span";
+import { calendarDayStartMinute, onDay } from "./calendar-span";
 
 export type CalendarView = "month" | "week" | "day" | "agenda";
 
@@ -702,14 +702,8 @@ export function CalendarPage(props: CalendarPageProps) {
                       <Button
                         variant="outline"
                         onClick={() => {
-                          const startMinute =
-                            today &&
-                            props.selectedDate === today &&
-                            props.nowMinute !== undefined &&
-                            props.nowMinute > 9 * 60
-                              ? Math.ceil(props.nowMinute / 60) * 60
-                              : 9 * 60;
-                          if (startMinute < 24 * 60) props.onSlotSelect?.(props.selectedDate, startMinute);
+                          const startMinute = calendarDayStartMinute(props.selectedDate, today, props.nowMinute);
+                          if (startMinute !== null) props.onSlotSelect?.(props.selectedDate, startMinute);
                         }}
                       >
                         Add appointment

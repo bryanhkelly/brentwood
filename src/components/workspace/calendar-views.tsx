@@ -10,7 +10,7 @@ import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { CalendarEventPreview, type ScheduleColor, type ScheduleDay, type ScheduleEntry } from "./schedule-week";
 import { useBrentwood } from "../ui/full-context";
-import { onDay, spansDays, weekSegments } from "./calendar-span";
+import { calendarDayStartMinute, onDay, spansDays, weekSegments } from "./calendar-span";
 
 // Calendar source colors are independent of action and status semantics.
 const calendarAppearance: Record<ScheduleColor, string> = {
@@ -73,15 +73,6 @@ function slotIsPast(date: string, startMinute: number, today?: string, nowMinute
   if (!today) return false;
   if (date < today) return true;
   return date === today && nowMinute !== undefined && startMinute < nowMinute;
-}
-
-/** 9:00, or the next whole hour when 9:00 on today has already passed. */
-export function calendarDayStartMinute(date: string, today?: string, nowMinute?: number) {
-  if (today && date === today && nowMinute !== undefined && nowMinute > 9 * 60) {
-    const next = Math.ceil(nowMinute / 60) * 60;
-    return next >= 24 * 60 ? null : next;
-  }
-  return 9 * 60;
 }
 
 function chipStart(entry: ScheduleEntry) {

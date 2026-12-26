@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../../scripts/browser-launch.mjs";
 import { verifyIntelligence } from "./intelligence-browser.mjs";
 import { pageWidthFor, routePatterns } from "./page-patterns.ts";
 import { routes } from "./routes.ts";
@@ -19,8 +20,10 @@ async function planCalendarEvent(page, title, visibility) {
   const plan = page.getByRole("dialog", { name: "Plan an event" });
   await plan.getByLabel(/^Title/).fill(title);
   await plan.getByLabel(/^Who can see it/).selectOption(visibility);
-  await plan.getByLabel(/^Start \(local time\)/).fill("2026-12-20T18:00");
-  await plan.getByLabel(/^End \(local time\)/).fill("2026-12-20T19:30");
+  await plan.getByLabel(/^Date/).fill("2026-12-20");
+  await plan.getByLabel(/^Start/).fill("18:00");
+  await plan.getByRole("combobox", { name: "Duration", exact: true }).selectOption("end");
+  await plan.getByLabel(/^End time/).fill("19:30");
   await plan.getByRole("button", { name: "Create draft", exact: true }).click();
   await page.waitForURL("**/#/calendar/events/event-*");
 }
@@ -75,7 +78,7 @@ try {
   }
   assert.ok(ready, "Static preview did not start");
 
-  browser = await chromium.launch();
+  browser = await chromium.launch(chromiumLaunchOptions());
   await mkdir("artifacts/reference-application", { recursive: true });
   async function verifySurface(name, shell = true) {
     await page.getByRole("main").waitFor();
@@ -1606,10 +1609,10 @@ try {
         await signInLearner("riley@example.test", "Riley");
         await page.goto(origin + "/#/calendar");
         await page.getByRole("button", { name: "Create event", exact: true }).click();
-        await page.getByRole("dialog", { name: "New appointment" }).waitFor();
-        await page.getByLabel(/^Title/).fill("Budget study session");
-        await page.getByRole("checkbox", { name: "Avery Lee", exact: true }).check();
-        await page.getByRole("button", { name: "Add appointment", exact: true }).click();
+        const newAppointment = page.getByRole("dialog", { name: "New appointment" });
+        await newAppointment.getByLabel(/^Title/).fill("Budget study session");
+        await newAppointment.getByRole("checkbox", { name: "Avery Lee", exact: true }).check();
+        await newAppointment.getByRole("button", { name: "Add appointment", exact: true }).click();
         await page.getByText("Appointment added to your calendar.", { exact: true }).waitFor();
         await page.goto(origin + "/#/calendar?date=2026-12-07");
         await page.getByText("Budget study session").first().waitFor();
@@ -3304,7 +3307,7 @@ try {
         await page.goto(origin + "/#/calendar?date=2026-12-09&scope=class");
         await page.getByRole("tab", { name: "Month" }).click();
         await page
-          .getByRole("button", { name: /^Due 5:00 PM Fact checking$/ })
+          .getByRole("button", { name: /^Due 5:00 PM Fact checking/ })
           .first()
           .click();
         await page
