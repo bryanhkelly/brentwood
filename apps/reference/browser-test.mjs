@@ -5146,6 +5146,44 @@ try {
           .filter({ has: page.getByRole("rowheader", { name: "Class registrations", exact: true }) })
           .getByRole("cell", { name: "2", exact: true })
           .waitFor();
+        // After registration reopens she registers again and transfers out: the destination opens as a new
+        // enrollment, the distributed Class loses her place, and both changes stay in her history.
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByRole("button", { name: "Open local registration", exact: true }).click();
+        await page.getByRole("button", { name: "Close local registration", exact: true }).waitFor();
+        await switchWorkspace(/Danielle Mitchell/);
+        await page.goto(origin + "/#/community/classes/network-local");
+        await page.getByRole("button", { name: "Confirm free registration", exact: true }).click();
+        await page.waitForURL("**/#/personal-learning/classes/network-local");
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Local session attendance · Danielle Mitchell").waitFor();
+        await switchWorkspace(/Danielle Mitchell/);
+        await page.goto(origin + "/#/personal-learning/classes/network-local");
+        await page.getByRole("button", { name: "Change enrollment", exact: true }).click();
+        const distributedTransfer = page.getByRole("dialog", { name: "Change enrollment" });
+        await distributedTransfer.getByRole("combobox", { name: "Change" }).selectOption("transfer");
+        await distributedTransfer
+          .getByRole("combobox", { name: /Destination class/ })
+          .selectOption("demo-ira-rollovers");
+        await distributedTransfer.getByRole("button", { name: "Transfer class", exact: true }).click();
+        await page.waitForURL("**/#/personal-learning/classes/demo-ira-rollovers");
+        await page.reload();
+        await page.getByRole("heading", { name: "Understanding IRA Rollovers", exact: true, level: 1 }).waitFor();
+        await page.goto(origin + "/#/personal-learning/classes/network-local");
+        await page.getByText("No personal enrollment in this class.", { exact: true }).waitFor();
+        await page.goto(origin + "/#/learning?section=history");
+        await page.getByText(/^Transferred to Understanding IRA Rollovers · 0 of \d+ activities completed/).waitFor();
+        await page.getByText(/^Withdrawn · 0 of \d+ activities completed before the change$/).waitFor();
+        await page.goto(origin + "/#/deployments/network-local");
+        await page.getByLabel("Local session attendance · Alex Morgan").waitFor();
+        assert.equal(await page.getByLabel("Local session attendance · Danielle Mitchell").count(), 0);
+        await page.goto(origin + "/#/workspace/reporting/national-denomination");
+        await page
+          .getByRole("table", { name: "Distributed Class evidence", exact: true })
+          .getByRole("row")
+          .filter({ has: page.getByRole("rowheader", { name: "Class registrations", exact: true }) })
+          .getByRole("cell", { name: "2", exact: true })
+          .waitFor();
         // Conference actions are shared across guardian and teacher workspaces.
         await page.goto(origin + "/#/family");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
