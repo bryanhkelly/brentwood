@@ -1,10 +1,11 @@
 # December 26 — capture waits for closing tooltips
 
-Repair of a flaky foundation screenshot on red main `19b6258c`. No component, budget, package pin or visual-ledger change.
+Repair of a flaky foundation screenshot on red main `19b6258c`. No component, budget or package pin change.
 
 ## Changes
 
 - `scripts/capture-foundation-review.mjs` waits, after a story's play has settled, until every open tooltip belongs to a trigger that is still hovered or focused. A tooltip closes 180 ms after focus leaves, so `profile-layout` was sometimes photographed with its Share tooltip still open.
+- `scripts/baselines/approved-visual-changes.json` records the owner's approval, given in chat on December 26, of the 12 views reported by main run 51995738620, reviewed at `19b6258c` against baseline run 50266203497.
 
 ## Verification
 
@@ -14,5 +15,4 @@ Repair of a flaky foundation screenshot on red main `19b6258c`. No component, bu
 
 ## Remaining work
 
-- Owner approval of the 12 unapproved views reported by main run 51995738620 against baseline run 50266203497.
 - Package-size budgets still fail. Measured locally, moving the domain and analytics page compositions to `/pages` would take Analytics from 77.9 to 54.6 kB (limit 63), Domain from 95.3 to 79.4 kB (limit 68) and the whole library from 192.5 to 174.3 kB (limit 150). That reverses the December 26 layer decision and does not clear the last two, so it needs an owner decision.
