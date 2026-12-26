@@ -1,5 +1,6 @@
 /** Domain: education-specific compositions. Imports core, patterns and domain.
  * `scripts/check-component-boundaries.mjs` enforces that every statement here exports a module of this layer. */
+import "../components/ui/domain-strings";
 export * from "../components/workspace/rubric-score-fields";
 export * from "../components/workspace/instructional-media";
 export * from "../components/workspace/learner-class-page";

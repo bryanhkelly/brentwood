@@ -12,6 +12,7 @@ import { Radio } from "../ui/choice";
 import { Label } from "../ui/label";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
 import { useBrentwood } from "../ui/full-context";
+import "../ui/domain-strings";
 import { RecordList, RecordRow } from "./record-list";
 
 export type LearningActivityItem = {

@@ -3,6 +3,7 @@ import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Modal } from "../ui/modal";
 import { useBrentwood } from "../ui/full-context";
+import "../ui/page-strings";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
 import { ActionFooter } from "./action-footer";

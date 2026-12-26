@@ -7,6 +7,7 @@ import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { useFormValidation } from "./form";
 import { useBrentwood } from "../ui/full-context";
+import "../ui/domain-strings";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
 import { CheckboxField } from "./checkbox-field";

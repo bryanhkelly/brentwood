@@ -1,6 +1,6 @@
 // Rewrites extensionless relative specifiers in emitted declarations to explicit
 // ".js" paths so consumers using moduleResolution "node16"/"nodenext" resolve them.
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,5 +41,13 @@ export function fixDeclarations(root) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL("../dist", import.meta.url));
+  const published = join(root, "package-entry.d.ts");
+  if (existsSync(published)) {
+    writeFileSync(
+      join(root, "index.d.ts"),
+      readFileSync(published, "utf8").replace(/^import\s+["']\.\/library\.css["'];\n/, ""),
+    );
+    rmSync(published);
+  }
   console.log(`Declaration specifiers rewritten in ${fixDeclarations(root)} files.`);
 }

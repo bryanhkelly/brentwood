@@ -6,7 +6,7 @@ Use Node 24 and npm ci in this repository. Build with npm run build; install the
 
 ```tsx
 import "@becomuna/brentwood/styles.css";
-import { PageFrame, PageHeader, Stack, Button, Field, Input } from "@becomuna/brentwood";
+import { PageFrame, PageHeader, Stack, Button, Field, Input } from "@becomuna/brentwood/patterns";
 ```
 
 ## Select a composition before adding a component

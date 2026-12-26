@@ -112,6 +112,10 @@
       "types": "./dist/entries/patterns.d.ts",
       "import": "./dist/entries/patterns.js"
     },
+    "./pages": {
+      "types": "./dist/entries/pages.d.ts",
+      "import": "./dist/entries/pages.js"
+    },
     "./domain": {
       "types": "./dist/entries/domain.d.ts",
       "import": "./dist/entries/domain.js"
@@ -127,6 +131,8 @@
   },
   "types": "./dist/index.d.ts",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/page-strings.js",
+    "**/domain-strings.js"
   ]
 }

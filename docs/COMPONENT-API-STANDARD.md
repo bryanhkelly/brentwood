@@ -68,13 +68,14 @@ A change does not land without, in the same commit:
 
 ## 7. Layer and entry point
 
-| Entry point                     | Contains                                                                                | May import                |
-| ------------------------------- | --------------------------------------------------------------------------------------- | ------------------------- |
-| `@becomuna/brentwood/core`      | Provider, primitives, controls, overlays, feedback, layout primitives                   | core                      |
-| `@becomuna/brentwood/patterns`  | Reusable compositions: shells, records, directories, forms, workflow, page compositions | core, patterns            |
-| `@becomuna/brentwood/domain`    | Education-specific compositions                                                         | core, patterns, domain    |
-| `@becomuna/brentwood/analytics` | Reporting and intelligence (intelligence workstream)                                    | core, patterns, analytics |
-| `@becomuna/brentwood`           | Transitional aggregate of all four; new consumers import a layer entry instead          | —                         |
+| Entry point                     | Contains                                                                        | May import                |
+| ------------------------------- | ------------------------------------------------------------------------------- | ------------------------- |
+| `@becomuna/brentwood/core`      | Provider, primitives, controls, overlays, feedback, layout primitives           | core                      |
+| `@becomuna/brentwood/patterns`  | Reusable compositions: shells, records, directories, forms and workflow         | core, patterns            |
+| `@becomuna/brentwood/pages`     | Complete product page compositions                                              | core, patterns            |
+| `@becomuna/brentwood/domain`    | Education-specific compositions                                                 | core, patterns, domain    |
+| `@becomuna/brentwood/analytics` | Reporting and intelligence (intelligence workstream)                            | core, patterns, analytics |
+| `@becomuna/brentwood`           | Transitional aggregate of the four layers; page compositions ship from `/pages` | —                         |
 
 `node scripts/check-component-boundaries.mjs` (CI verify) enforces the import direction and that each entry point exports only its own layer. The catalog's `layer` field decides which entry point exports a component.
 
