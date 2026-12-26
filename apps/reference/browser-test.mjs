@@ -19,8 +19,11 @@ async function planCalendarEvent(page, title, visibility) {
   const plan = page.getByRole("dialog", { name: "Plan an event" });
   await plan.getByLabel(/^Title/).fill(title);
   await plan.getByLabel(/^Who can see it/).selectOption(visibility);
-  await plan.getByLabel(/^Start \(local time\)/).fill("2026-12-20T18:00");
-  await plan.getByLabel(/^End \(local time\)/).fill("2026-12-20T19:30");
+  await plan.getByLabel(/^Date/).fill("2026-12-20");
+  await plan.getByLabel(/^Start/).fill("18:00");
+  await plan.getByLabel(/^Duration/).selectOption({ label: "End time" });
+  await plan.getByLabel(/^End date/).fill("2026-12-20");
+  await plan.getByLabel(/^End time/).fill("19:30");
   await plan.getByRole("button", { name: "Create draft", exact: true }).click();
   await page.waitForURL("**/#/calendar/events/event-*");
 }
@@ -1609,7 +1612,10 @@ try {
         await page.getByRole("dialog", { name: "New appointment" }).waitFor();
         await page.getByLabel(/^Title/).fill("Budget study session");
         await page.getByRole("checkbox", { name: "Avery Lee", exact: true }).check();
-        await page.getByRole("button", { name: "Add appointment", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "New appointment" })
+          .getByRole("button", { name: "Add appointment", exact: true })
+          .click();
         await page.getByText("Appointment added to your calendar.", { exact: true }).waitFor();
         await page.goto(origin + "/#/calendar?date=2026-12-07");
         await page.getByText("Budget study session").first().waitFor();
@@ -3304,7 +3310,7 @@ try {
         await page.goto(origin + "/#/calendar?date=2026-12-09&scope=class");
         await page.getByRole("tab", { name: "Month" }).click();
         await page
-          .getByRole("button", { name: /^Due 5:00 PM Fact checking$/ })
+          .getByRole("button", { name: /^Due 5:00 PM Fact checking Assignments$/ })
           .first()
           .click();
         await page
@@ -4972,6 +4978,27 @@ try {
         await page.getByRole("tab", { name: "Roster", exact: true }).click();
         await page.getByRole("row", { name: /Alex Morgan.*Completion confirmed/ }).waitFor();
         assert.equal(await page.getByRole("row", { name: /Sam Okoye.*Completion confirmed/ }).count(), 0);
+        // A reviewed completion is reopened through an evidence-backed correction: voided with its reason in the
+        // decision history, it leaves the roster's confirmed completions; confirming again restores it.
+        await page.goto(origin + "/#/completion/network-local");
+        await page.getByLabel("Correction reason").fill("Practice activity was marked complete by mistake.");
+        await page.getByRole("button", { name: "Request evidence review", exact: true }).click();
+        await page.getByRole("button", { name: "Simulate independent approval", exact: true }).click();
+        await page.getByRole("button", { name: "Record correction", exact: true }).click();
+        await page.reload();
+        await page.getByText("Practice activity was marked complete by mistake.", { exact: true }).first().waitFor();
+        await page.goto(origin + "/#/classes/network-local");
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await page
+          .getByRole("row", { name: /Alex Morgan/ })
+          .first()
+          .waitFor();
+        assert.equal(await page.getByRole("row", { name: /Alex Morgan.*Completion confirmed/ }).count(), 0);
+        await page.goto(origin + "/#/completion/network-local");
+        await page.getByRole("button", { name: "Confirm noncredit completion" }).click();
+        await page.goto(origin + "/#/classes/network-local");
+        await page.getByRole("tab", { name: "Roster", exact: true }).click();
+        await page.getByRole("row", { name: /Alex Morgan.*Completion confirmed/ }).waitFor();
         await page.goto(origin + "/#/intelligence");
         await expectMetric(
           page.getByRole("region", { name: "Current participation" }),
@@ -5100,6 +5127,25 @@ try {
         await page.getByRole("link", { name: "Local Congregation", exact: true }).click();
         await page.getByText("Local Congregation · Current reference snapshot", { exact: true }).waitFor();
         await assertDistributedEvidence();
+        // A self-registered learner withdraws from the distributed Class; registrations fall in its evidence.
+        await switchWorkspace(/Danielle Mitchell/);
+        await page.goto(origin + "/#/personal-learning/classes/network-local");
+        await page.getByRole("button", { name: "Change enrollment", exact: true }).click();
+        await page
+          .getByRole("dialog", { name: "Change enrollment" })
+          .getByRole("button", { name: "Withdraw from class", exact: true })
+          .click();
+        await page.waitForURL("**/#/learning?section=history");
+        await page.getByText("AI & Digital Skills · Local Congregation", { exact: false }).first().waitFor();
+        await page.goto(origin + "/#/deployments/network-local");
+        assert.equal(await page.getByLabel("Local session attendance · Danielle Mitchell").count(), 0);
+        await page.goto(origin + "/#/workspace/reporting/national-denomination");
+        await page
+          .getByRole("table", { name: "Distributed Class evidence", exact: true })
+          .getByRole("row")
+          .filter({ has: page.getByRole("rowheader", { name: "Class registrations", exact: true }) })
+          .getByRole("cell", { name: "2", exact: true })
+          .waitFor();
         // Conference actions are shared across guardian and teacher workspaces.
         await page.goto(origin + "/#/family");
         await page.waitForFunction(() => sessionStorage.getItem("brentwood-reference:persona") === "family");
