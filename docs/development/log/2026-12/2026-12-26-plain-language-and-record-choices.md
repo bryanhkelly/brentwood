@@ -1,6 +1,6 @@
 # December 26 — plain language, record choices, dates, statuses and icons
 
-Revisions follow `19b6258cf0a9c3a96980e70e04b97ae41bb8c4d5` on `claude/design-review-improvements`. The owner asked for clearer copy, real drop-downs, one date style, one icon per destination, small shared fixes and no repeated header details.
+Revisions include `306c74e1` from `main` and follow `19b6258cf0a9c3a96980e70e04b97ae41bb8c4d5` on `claude/design-review-improvements`. The owner asked for clearer copy, real drop-downs, one date style, one icon per destination, small shared fixes and no repeated header details.
 
 ## Changes
 

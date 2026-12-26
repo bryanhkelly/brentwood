@@ -331,6 +331,24 @@ function StudentInformationSystem({ learner = false, operationMissing = false })
             <Notice>The application's admission queue renders here.</Notice>
           </Panel>
         ),
+        reportCards: (
+          <Panel title="Report cards">
+            <Notice>The application's report card administration renders here.</Notice>
+          </Panel>
+        ),
+        schoolOperations: (
+          <Panel title="School operations">
+            <Notice>The application's school operations render here.</Notice>
+          </Panel>
+        ),
+        fieldTripsHref: "#field-trips",
+        enrichmentHref: "#enrichment",
+        schoolYearHref: "#school-years",
+        courseChangesHref: "#course-changes",
+        recordsTransferHref: "#records-transfer",
+        credentialDeliveryHref: "#credential-delivery",
+        healthReviewHref: "#health-review",
+        diplomaHref: "#diplomas",
         transcripts: { kind: "ready" },
         transcriptItems: [
           {
@@ -390,6 +408,8 @@ export const StudentRecords: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Student information system" })).toBeVisible();
+    await expect(canvas.getByText("School operations")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Field trips" })).toBeVisible();
     await expect(canvas.getByText(/There are more classes than are shown here/)).toBeVisible();
     await expect(canvas.getByText(/too many student records to list here/)).toBeVisible();
     await userEvent.click(canvas.getByText("View transcript"));
