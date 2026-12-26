@@ -1,6 +1,6 @@
 # December 26 — month day plus
 
-Hovering a month day shows a blue plus that starts an event on that day. Days before today do not offer the control. The selected day keeps the plus visible for keyboard and touch. Choosing it still starts the appointment at 9:00.
+Revision `634ac8fa0ca1e267d97388ec5e97137ce18fcbb9`. Hovering a month day shows a blue plus that starts an event on that day. Days before today do not offer the control. The selected day keeps the plus visible for keyboard and touch. Choosing it still starts the appointment at 9:00.
 
 ## Changes
 
