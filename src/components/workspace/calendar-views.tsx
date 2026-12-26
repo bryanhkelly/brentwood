@@ -4,7 +4,7 @@ import { Button } from "../ui/button";
 import { Checkbox } from "../ui/choice";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
@@ -247,7 +247,7 @@ export function MonthCalendar({
                       >
                         {day && (
                           <Stack gap="compact" className="h-full">
-                            <div className="flex items-start justify-between gap-1">
+                            <Inline align="start" justify="between" wrap={false}>
                               <Button
                                 size="sm"
                                 variant={day.date === selectedDate ? "outline-selected" : "ghost"}
@@ -274,7 +274,7 @@ export function MonthCalendar({
                                   <ProductIcon name="add" />
                                 </Button>
                               )}
-                            </div>
+                            </Inline>
                             {Array.from({ length: bars.lanes }, (_, lane) => {
                               const bar = bars.segments.find(
                                 (segment) => segment.lane === lane && segment.start === index,
