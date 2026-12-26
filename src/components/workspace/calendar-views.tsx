@@ -5,6 +5,7 @@ import { Checkbox } from "../ui/choice";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
+import { ProductIcon } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { CalendarEventPreview, type ScheduleColor, type ScheduleDay, type ScheduleEntry } from "./schedule-week";
@@ -81,6 +82,7 @@ export function MonthCalendar({
   preview,
   onDayOverflow,
   onSlotSelect,
+  today,
   density = "standard",
   showSelectedAgenda = true,
   hideHeading = false,
@@ -90,6 +92,8 @@ export function MonthCalendar({
   hideHeading?: boolean;
   /** An empty part of a day was chosen, to create an event that day; the time is 9:00. */
   onSlotSelect?: (date: string, startMinute: number) => void;
+  /** Local date key. Days before it do not offer the add control. */
+  today?: string;
   weekdays: readonly string[];
   cells: readonly (ScheduleDay | null)[];
 }) {
@@ -237,23 +241,40 @@ export function MonthCalendar({
                       <td
                         key={index}
                         className={cn(
-                          "h-24 border-b border-e border-border p-1 align-top last:border-e-0",
+                          "group relative h-24 border-b border-e border-border p-1 align-top last:border-e-0",
                           !day && "bg-muted/30",
                         )}
                       >
                         {day && (
                           <Stack gap="compact" className="h-full">
-                            <Button
-                              size="sm"
-                              variant={day.date === selectedDate ? "outline-selected" : "ghost"}
-                              aria-label={day.shortLabel + " — " + day.label}
-                              aria-pressed={day.date === selectedDate}
-                              aria-current={day.today ? "date" : undefined}
-                              className="min-h-8 w-8 justify-center px-0 tabular-nums"
-                              onClick={() => onDateChange(day.date)}
-                            >
-                              {day.shortLabel}
-                            </Button>
+                            <div className="flex items-start justify-between gap-1">
+                              <Button
+                                size="sm"
+                                variant={day.date === selectedDate ? "outline-selected" : "ghost"}
+                                aria-label={day.shortLabel + " — " + day.label}
+                                aria-pressed={day.date === selectedDate}
+                                aria-current={day.today ? "date" : undefined}
+                                className="min-h-8 w-8 justify-center px-0 tabular-nums"
+                                onClick={() => onDateChange(day.date)}
+                              >
+                                {day.shortLabel}
+                              </Button>
+                              {onSlotSelect && (!today || day.date >= today) && (
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className={cn(
+                                    "text-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
+                                    day.date === selectedDate && "opacity-100",
+                                  )}
+                                  aria-label={"Add event on " + day.label}
+                                  title={"Add event on " + day.label}
+                                  onClick={() => onSlotSelect(day.date, 9 * 60)}
+                                >
+                                  <ProductIcon name="add" />
+                                </Button>
+                              )}
+                            </div>
                             {Array.from({ length: bars.lanes }, (_, lane) => {
                               const bar = bars.segments.find(
                                 (segment) => segment.lane === lane && segment.start === index,
@@ -334,17 +355,6 @@ export function MonthCalendar({
                             {onDayOverflow && items.length > limit && (
                               <Button size="sm" variant="ghost" onClick={() => onDayOverflow(day.date)}>
                                 +{items.length - limit} more
-                              </Button>
-                            )}
-                            {onSlotSelect && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="min-h-8 w-full flex-1 justify-start opacity-0 hover:opacity-100 focus-visible:opacity-100"
-                                aria-label={"Create event on " + day.label}
-                                onClick={() => onSlotSelect(day.date, 9 * 60)}
-                              >
-                                + Create event
                               </Button>
                             )}
                           </Stack>

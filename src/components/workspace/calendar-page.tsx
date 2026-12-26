@@ -172,6 +172,8 @@ export type CalendarPageProps = PageFrameOptions & {
   timeGrid?: boolean;
   /** An empty time slot was chosen, for example to create an event there. */
   onSlotSelect?: (date: string, startMinute: number) => void;
+  /** Local date key. Month days before it do not offer the add control. */
+  today?: string;
   /** The person's calendars: only sources the person may read. */
   sources: readonly CalendarSource[];
   onSourceChange: (id: string, checked: boolean) => void;
@@ -699,6 +701,7 @@ export function CalendarPage(props: CalendarPageProps) {
                   weekdays={props.weekdays}
                   cells={props.cells}
                   onSlotSelect={props.onSlotSelect}
+                  today={props.today ?? props.cells.find((cell) => cell?.today)?.date}
                   onDayOverflow={(date) => {
                     props.onDateChange(date);
                     props.onViewChange("day");

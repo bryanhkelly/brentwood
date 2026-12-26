@@ -288,6 +288,7 @@ function CalendarExample({
       cells={cells}
       weekDays={week}
       selectedDate={date}
+      today="2026-12-07"
       onDateChange={setDate}
       view={view}
       onViewChange={setView}
@@ -325,6 +326,19 @@ function CalendarExample({
       onCreate={(id) => {
         setCreated({ kind: "idle" });
         setCreating(id);
+      }}
+      onSlotSelect={(slotDate, startMinute) => {
+        const pad = (part: number) => String(part).padStart(2, "0");
+        const start = `${slotDate}T${pad(Math.floor(startMinute / 60))}:${pad(startMinute % 60)}`;
+        const endMinute = startMinute + 60;
+        setAppointment({
+          ...blankAppointment,
+          start,
+          end: `${slotDate}T${pad(Math.floor(endMinute / 60))}:${pad(endMinute % 60)}`,
+        });
+        setDate(slotDate);
+        setCreated({ kind: "idle" });
+        setCreating("appointment");
       }}
       createForm={createForm}
       onCreateClose={() => setCreating(undefined)}
@@ -668,12 +682,18 @@ export const EditAppointmentInPanel: Story = {
 
 const createAt = fn();
 
-/** Choosing an empty part of a day in the month starts an event that day, as in the week and day views. */
+/** Hovering a month day shows a plus that starts an event on that day. Past days do not offer it. */
 export const CreateFromDay: Story = {
   render: () => <CalendarExample overrides={{ onSlotSelect: createAt }} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Create event on Tuesday, December 15, 2026" }));
+    await expect(
+      canvas.queryByRole("button", { name: "Add event on Sunday, December 6, 2026" }),
+    ).not.toBeInTheDocument();
+    const add = canvas.getByRole("button", { name: "Add event on Tuesday, December 15, 2026" });
+    await expect(add.className).toContain("group-hover:opacity-100");
+    await expect(add.className).toContain("text-primary");
+    await userEvent.click(add);
     await expect(createAt).toHaveBeenCalledWith("2026-12-15", 9 * 60);
   },
 };

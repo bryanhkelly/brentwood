@@ -1014,6 +1014,7 @@ export function ReferenceCalendar({
       onPrevious={() => navigate(-1)}
       onNext={() => navigate(1)}
       onToday={() => setDate(demoToday)}
+      today={demoToday}
       timeGrid
       onSlotSelect={(slotDate, start) => {
         appointment.reset(slotDate + "T" + clock(start));
