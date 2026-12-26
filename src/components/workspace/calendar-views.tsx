@@ -10,7 +10,7 @@ import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { CalendarEventPreview, type ScheduleColor, type ScheduleDay, type ScheduleEntry } from "./schedule-week";
 import { useBrentwood } from "../ui/full-context";
-import { onDay, spansDays, weekSegments } from "./calendar-span";
+import { dayStartMinute, onDay, slotIsPast, spansDays, weekSegments } from "./calendar-span";
 
 // Calendar source colors are independent of action and status semantics.
 const calendarAppearance: Record<ScheduleColor, string> = {
@@ -68,21 +68,6 @@ type CalendarProps = {
   preview?: (entry: ScheduleEntry) => ReactNode;
   onDayOverflow?: (date: string) => void;
 };
-
-function slotIsPast(date: string, startMinute: number, today?: string, nowMinute?: number) {
-  if (!today) return false;
-  if (date < today) return true;
-  return date === today && nowMinute !== undefined && startMinute < nowMinute;
-}
-
-/** 9:00, or the next whole hour when 9:00 on today has already passed. */
-function calendarDayStartMinute(date: string, today?: string, nowMinute?: number) {
-  if (today && date === today && nowMinute !== undefined && nowMinute > 9 * 60) {
-    const next = Math.ceil(nowMinute / 60) * 60;
-    return next >= 24 * 60 ? null : next;
-  }
-  return 9 * 60;
-}
 
 function chipStart(entry: ScheduleEntry) {
   if (entry.allDay || entry.startMinute === undefined) return null;
@@ -263,6 +248,7 @@ export function MonthCalendar({
                   {row.map((day, index) => {
                     const items = day ? entries.filter((item) => !spansDays(item) && onDay(item, day.date)) : [];
                     const limit = Math.max(0, 3 - bars.lanes);
+                    const addMinute = day ? dayStartMinute(day.date, today, nowMinute) : null;
                     return (
                       <td
                         key={index}
@@ -286,26 +272,21 @@ export function MonthCalendar({
                               >
                                 {day.shortLabel}
                               </Button>
-                              {onSlotSelect &&
-                                calendarDayStartMinute(day.date, today, nowMinute) !== null &&
-                                (!today || day.date >= today) && (
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    className={cn(
-                                      "text-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
-                                      day.date === selectedDate && "opacity-100",
-                                    )}
-                                    aria-label={"Add event on " + day.label}
-                                    title={"Add event on " + day.label}
-                                    onClick={() => {
-                                      const startMinute = calendarDayStartMinute(day.date, today, nowMinute);
-                                      if (startMinute !== null) onSlotSelect(day.date, startMinute);
-                                    }}
-                                  >
-                                    <ProductIcon name="add" />
-                                  </Button>
-                                )}
+                              {onSlotSelect && addMinute !== null && (
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className={cn(
+                                    "text-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
+                                    day.date === selectedDate && "opacity-100",
+                                  )}
+                                  aria-label={"Add event on " + day.label}
+                                  title={"Add event on " + day.label}
+                                  onClick={() => onSlotSelect(day.date, addMinute)}
+                                >
+                                  <ProductIcon name="add" />
+                                </Button>
+                              )}
                             </Inline>
                             {Array.from({ length: bars.lanes }, (_, lane) => {
                               const bar = bars.segments.find(

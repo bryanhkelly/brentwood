@@ -698,6 +698,45 @@ export const CreateFromDay: Story = {
   },
 };
 
+/** At 10:20 today, new events start at 11:00, and hours that have passed select the day instead of creating. */
+export const PastHoursToday: Story = {
+  render: () => <CalendarExample overrides={{ onSlotSelect: createAt, nowMinute: 10 * 60 + 20 }} />,
+  play: async ({ canvasElement }) => {
+    createAt.mockClear();
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Add event on Monday, December 7, 2026" }));
+    await expect(createAt).toHaveBeenLastCalledWith("2026-12-07", 11 * 60);
+    await userEvent.click(canvas.getByRole("button", { name: "Add event on Tuesday, December 15, 2026" }));
+    await expect(createAt).toHaveBeenLastCalledWith("2026-12-15", 9 * 60);
+    await userEvent.click(canvas.getByRole("tab", { name: "Week" }));
+    const grid = within(await canvas.findByRole("region", { name: "Week calendar" }));
+    await expect(
+      grid.queryByRole("button", { name: "Create event at 10:00 on Monday, December 7, 2026" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(grid.getByRole("button", { name: "Create event at 11:00 on Monday, December 7, 2026" }));
+    await expect(createAt).toHaveBeenLastCalledWith("2026-12-07", 11 * 60);
+    createAt.mockClear();
+    await userEvent.click(grid.getAllByRole("button", { name: "Select Monday, December 7, 2026" })[0]!);
+    await expect(createAt).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: "Add appointment" }));
+    await expect(createAt).toHaveBeenLastCalledWith("2026-12-07", 11 * 60);
+  },
+};
+
+/** After 11:00 PM today has no hour left, so today offers no new event. */
+export const NoHoursLeftToday: Story = {
+  render: () => <CalendarExample overrides={{ onSlotSelect: createAt, nowMinute: 23 * 60 + 30 }} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /— Monday, December 7, 2026$/ }));
+    await expect(
+      canvas.queryByRole("button", { name: "Add event on Monday, December 7, 2026" }),
+    ).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: "Add appointment" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Add event on Tuesday, December 15, 2026" })).toBeInTheDocument();
+  },
+};
+
 /** An event that spans several days is one bar across them, continued on the next week's row. */
 export const MultiDayEvent: Story = {
   render: () => <CalendarExample />,

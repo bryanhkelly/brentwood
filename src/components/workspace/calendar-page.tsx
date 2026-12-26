@@ -45,7 +45,7 @@ export type {
   SchoolClosureDraft,
   SchoolClosureKind,
 } from "./calendar-create-forms";
-import { onDay } from "./calendar-span";
+import { dayStartMinute, onDay } from "./calendar-span";
 
 export type CalendarView = "month" | "week" | "day" | "agenda";
 
@@ -505,7 +505,7 @@ export function CalendarPage(props: CalendarPageProps) {
   const [leaveCreate, setLeaveCreate] = useState(false);
   const [leaveEdit, setLeaveEdit] = useState(false);
   const today = props.today ?? props.cells.find((cell) => cell?.today)?.date;
-  const canAddOnSelected = Boolean(props.onSlotSelect && (!today || props.selectedDate >= today));
+  const addMinute = props.onSlotSelect ? dayStartMinute(props.selectedDate, today, props.nowMinute) : null;
   const ready = props.calendar.kind === "ready";
   // Grid entries open the calendar's detail drawer; the drawer and the selected date link to each record.
   const gridEntries = props.entries.map(({ recordHref: _recordHref, ...entry }) => entry);
@@ -698,20 +698,8 @@ export function CalendarPage(props: CalendarPageProps) {
                         Nothing scheduled.
                       </Typography>
                     )}
-                    {canAddOnSelected && (
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          const startMinute =
-                            today &&
-                            props.selectedDate === today &&
-                            props.nowMinute !== undefined &&
-                            props.nowMinute > 9 * 60
-                              ? Math.ceil(props.nowMinute / 60) * 60
-                              : 9 * 60;
-                          if (startMinute < 24 * 60) props.onSlotSelect?.(props.selectedDate, startMinute);
-                        }}
-                      >
+                    {addMinute !== null && (
+                      <Button variant="outline" onClick={() => props.onSlotSelect?.(props.selectedDate, addMinute)}>
                         Add appointment
                       </Button>
                     )}

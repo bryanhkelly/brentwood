@@ -10,6 +10,23 @@ export function spansDays(entry: Pick<ScheduleEntry, "date" | "endDate">): boole
   return entry.endDate !== undefined && entry.endDate > entry.date;
 }
 
+/** Whether a slot starts before now. Without `nowMinute`, all of today stays open. */
+export function slotIsPast(date: string, startMinute: number, today?: string, nowMinute?: number): boolean {
+  if (!today) return false;
+  if (date < today) return true;
+  return date === today && nowMinute !== undefined && startMinute < nowMinute;
+}
+
+/** Where a new event starts on a day: 9:00, or today's next whole hour once 9:00 has passed.
+ * Null when the day has no hour left to start in. */
+export function dayStartMinute(date: string, today?: string, nowMinute?: number): number | null {
+  const start = 9 * 60;
+  if (!slotIsPast(date, start, today, nowMinute)) return start;
+  if (date !== today || nowMinute === undefined) return null;
+  const next = Math.ceil(nowMinute / 60) * 60;
+  return next < 24 * 60 ? next : null;
+}
+
 export type WeekSegment<T> = { entry: T; start: number; span: number; lane: number };
 
 /**
