@@ -1,10 +1,12 @@
+import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Grid, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { Select } from "../ui/select";
-import { UnsavedChangesNotice } from "../ui/unsaved-changes";
+import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
+import { AppointmentTimeFields } from "./appointment-time-fields";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import type { PersonalAppointmentDraft } from "./personal-calendar-event-page";
 
@@ -21,7 +23,8 @@ export function AppointmentChangeForm({
   onSubmit,
   onCancel,
   followingCount = 0,
-  columns = 2,
+  timezone,
+  invitees,
 }: {
   draft: PersonalAppointmentDraft;
   onDraftChange: (draft: PersonalAppointmentDraft) => void;
@@ -33,7 +36,11 @@ export function AppointmentChangeForm({
   onCancel?: () => void;
   /** Scheduled appointments from this one onward in its series; more than one offers "This and following". */
   followingCount?: number;
+  /** Kept for callers that still pass a column count. The form is one column. */
   columns?: 1 | 2;
+  timezone: string;
+  /** Invitees the organizer can add or remove, owned by the application. */
+  invitees?: ReactNode;
 }) {
   const saving = command.kind === "pending";
   const series = followingCount > 1;
@@ -45,58 +52,52 @@ export function AppointmentChangeForm({
       }}
     >
       <Stack>
-        <Grid columns={columns}>
-          <Field label="Title" required error={errors.title}>
-            <Input
-              required
+        <Field label="Title" required error={errors.title}>
+          <Input
+            required
+            disabled={saving}
+            value={draft.title}
+            onChange={(e) => onDraftChange({ ...draft, title: e.target.value })}
+          />
+        </Field>
+        <AppointmentTimeFields
+          start={draft.start}
+          end={draft.end}
+          timezone={timezone}
+          disabled={saving}
+          startError={errors.start}
+          endError={errors.end}
+          onChange={(next) => onDraftChange({ ...draft, ...next })}
+        />
+        {series && (
+          <Field
+            label="Apply to"
+            description="Later appointments keep their place in the pattern at the new time."
+            error={errors.scope}
+          >
+            <Select
               disabled={saving}
-              value={draft.title}
-              onChange={(e) => onDraftChange({ ...draft, title: e.target.value })}
-            />
-          </Field>
-          <Field label="Starts" required error={errors.start}>
-            <Input
-              type="datetime-local"
-              required
-              disabled={saving}
-              value={draft.start}
-              onChange={(e) => onDraftChange({ ...draft, start: e.target.value })}
-            />
-          </Field>
-          <Field label="Ends" required error={errors.end}>
-            <Input
-              type="datetime-local"
-              required
-              disabled={saving}
-              value={draft.end}
-              onChange={(e) => onDraftChange({ ...draft, end: e.target.value })}
-            />
-          </Field>
-          {series && (
-            <Field
-              label="Apply to"
-              description="Later appointments keep their place in the pattern at the new time."
-              error={errors.scope}
+              value={draft.scope}
+              onChange={(e) =>
+                onDraftChange({
+                  ...draft,
+                  scope: e.target.value === "following" ? "following" : "this",
+                })
+              }
             >
-              <Select
-                disabled={saving}
-                value={draft.scope}
-                onChange={(e) =>
-                  onDraftChange({
-                    ...draft,
-                    scope: e.target.value === "following" ? "following" : "this",
-                  })
-                }
-              >
-                <option value="this">This appointment</option>
-                <option value="following">This and following ({followingCount})</option>
-              </Select>
-            </Field>
-          )}
-        </Grid>
-        {dirty && !saving && <UnsavedChangesNotice />}
+              <option value="this">This appointment</option>
+              <option value="following">This and following ({followingCount})</option>
+            </Select>
+          </Field>
+        )}
+        {invitees}
         <PageCommandNotice state={command} />
-        <ActionFooter layout="form">
+        <ActionFooter layout="form" sticky>
+          {dirty && !saving && (
+            <Typography variant="caption" tone="muted">
+              This draft is unsaved.
+            </Typography>
+          )}
           <Button type="submit" disabled={saving} loading={saving}>
             {saving ? "Saving..." : "Save"}
           </Button>

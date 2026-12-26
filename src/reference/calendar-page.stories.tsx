@@ -524,8 +524,8 @@ export const Interactive: Story = {
     const drawer = within(canvas.getByRole("dialog", { name: "Faculty planning" }));
     await expect(drawer.getByRole("link", { name: "Open appointment" })).toBeVisible();
     await expect(drawer.getByRole("heading", { name: "Guests" })).toBeVisible();
-    await userEvent.click(drawer.getByRole("radio", { name: "Yes" }));
-    await expect(drawer.getByRole("radio", { name: "Yes" })).toBeChecked();
+    await userEvent.click(drawer.getByRole("radio", { name: "Accept" }));
+    await expect(drawer.getByRole("radio", { name: "Accept" })).toBeChecked();
     await expect(drawer.getByText("Your reply was sent.")).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(canvas.getByRole("tab", { name: "Week" }));

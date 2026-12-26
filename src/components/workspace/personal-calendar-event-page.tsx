@@ -96,12 +96,14 @@ export type PersonalCalendarEventPageProps = {
   seriesCancellation: PageCommandState;
   /** Called after the person confirms. */
   onCancelFollowing: () => void;
+  /** Invitees the organizer can add or remove. Shown with the participant list. */
+  invitees?: ReactNode;
 };
 
 const replyChoices = [
-  { value: "accepted", label: "Yes" },
+  { value: "accepted", label: "Accept" },
   { value: "tentative", label: "Maybe" },
-  { value: "declined", label: "No" },
+  { value: "declined", label: "Decline" },
 ] as const;
 
 /** The edit form stays open until its save is accepted. */
@@ -153,6 +155,7 @@ export function PersonalCalendarEventPage({
   onCancel,
   seriesCancellation,
   onCancelFollowing,
+  invitees,
 }: PersonalCalendarEventPageProps) {
   const [confirmCancel, setConfirmCancel] = useConfirmation(cancellation);
   const [confirmSeriesCancel, setConfirmSeriesCancel] = useConfirmation(seriesCancellation);
@@ -162,7 +165,11 @@ export function PersonalCalendarEventPage({
     <PageFrame id={frameId} width="reading">
       <PageHeader
         title={event?.title ?? "Appointment"}
-        subtitle="A personal appointment. This record is not a community event and it is not attendance."
+        subtitle={
+          event
+            ? `${event.startsLabel} · ${event.participants.map((participant) => participant.name).join(", ") || "Just you"}`
+            : "Appointment"
+        }
         actions={
           <Inline>
             {event && canManage && !editing && (
@@ -222,6 +229,7 @@ export function PersonalCalendarEventPage({
                     onSubmit={onSaveChange}
                     onCancel={() => setEditing(false)}
                     followingCount={followingCount}
+                    timezone={event.timezone}
                   />
                 </Panel>
               ) : (
@@ -274,7 +282,7 @@ export function PersonalCalendarEventPage({
               {meetingLink}
               {canReply && (
                 <SegmentedControl
-                  label="Going?"
+                  label="Your reply"
                   options={replyChoices}
                   value={currentResponse === "invited" || !currentResponse ? "" : currentResponse}
                   disabled={reply.kind === "pending"}
@@ -313,6 +321,7 @@ export function PersonalCalendarEventPage({
                 {seriesCancellation.kind === "failed" && <Notice tone="danger">{seriesCancellation.detail}</Notice>}
               </ActionDialog>
               <PageSection title="Participants">
+                {invitees}
                 <EventPeopleList
                   label="Participants"
                   people={event.participants.map((participant) => ({

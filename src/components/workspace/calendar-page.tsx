@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { UnsavedChangesDialog } from "../ui/unsaved-changes";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ActivityType } from "../ui/activity";
 import { Button } from "../ui/button";
@@ -110,7 +111,7 @@ export type CalendarEntryDetail = {
   remove?: CalendarEntryAction;
   /** The viewer's reply to an invitation, pinned to the bottom of the panel. */
   reply?: {
-    /** Defaults to "Going?". */
+    /** Defaults to "Your reply". */
     label?: string;
     value?: PersonalAppointmentResponse;
     onReply: (value: PersonalAppointmentResponse) => void;
@@ -121,6 +122,8 @@ export type CalendarEntryDetail = {
     form: CalendarForm<PersonalAppointmentDraft>;
     /** Scheduled appointments from this one onward in its series; more than one offers "This and following". */
     followingCount?: number;
+    /** Invitees the organizer can add or remove while editing. */
+    invitees?: ReactNode;
     onCancel: () => void;
   };
 };
@@ -174,6 +177,8 @@ export type CalendarPageProps = PageFrameOptions & {
   onSlotSelect?: (date: string, startMinute: number) => void;
   /** Local date key. Month days before it do not offer the add control. */
   today?: string;
+  /** Minutes from midnight in the viewer's local time. Slots earlier than this on today do not create. */
+  nowMinute?: number;
   /** The person's calendars: only sources the person may read. */
   sources: readonly CalendarSource[];
   onSourceChange: (id: string, checked: boolean) => void;
@@ -331,16 +336,16 @@ function EntryFooter({
 }
 
 const replyChoices = [
-  { value: "accepted", label: "Yes" },
+  { value: "accepted", label: "Accept" },
   { value: "tentative", label: "Maybe" },
-  { value: "declined", label: "No" },
+  { value: "declined", label: "Decline" },
 ] as const;
 
 /** The viewer's reply, pinned to the bottom of the event panel. */
 function EntryReply({ reply }: { reply: NonNullable<CalendarEntryDetail["reply"]> }) {
   return (
     <SegmentedControl
-      label={reply.label ?? "Going?"}
+      label={reply.label ?? "Your reply"}
       options={replyChoices}
       value={reply.value ?? ""}
       disabled={reply.disabled}
@@ -497,6 +502,10 @@ export function CalendarPage(props: CalendarPageProps) {
   const id = useId();
   const [searchOpen, setSearchOpen] = useState(Boolean(props.query));
   const [subscribing, setSubscribing] = useState(false);
+  const [leaveCreate, setLeaveCreate] = useState(false);
+  const [leaveEdit, setLeaveEdit] = useState(false);
+  const today = props.today ?? props.cells.find((cell) => cell?.today)?.date;
+  const canAddOnSelected = Boolean(props.onSlotSelect && (!today || props.selectedDate >= today));
   const ready = props.calendar.kind === "ready";
   // Grid entries open the calendar's detail drawer; the drawer and the selected date link to each record.
   const gridEntries = props.entries.map(({ recordHref: _recordHref, ...entry }) => entry);
@@ -622,7 +631,7 @@ export function CalendarPage(props: CalendarPageProps) {
                   <ProductIcon name="search" />
                 </Button>
               </Tooltip>
-              {searchOpen && (
+              <div className={searchOpen ? undefined : "hidden md:block"}>
                 <Field label="Search events" visuallyHiddenLabel>
                   <Input
                     value={props.query}
@@ -630,7 +639,7 @@ export function CalendarPage(props: CalendarPageProps) {
                     placeholder="Search calendar"
                   />
                 </Field>
-              )}
+              </div>
             </Inline>
           }
           sidebarDisclosure={{ label: "Calendars", summary: dayLabel(props.cells, props.weekDays, props.selectedDate) }}
@@ -662,13 +671,18 @@ export function CalendarPage(props: CalendarPageProps) {
                     </Typography>
                     {selectedEntries.map((entry) => (
                       <Inline key={entry.id} justify="between">
-                        {entry.recordHref ? (
-                          <Link variant="entity" href={entry.recordHref}>
-                            {entry.title}
-                          </Link>
-                        ) : (
-                          <Typography>{entry.title}</Typography>
-                        )}
+                        <Stack gap="compact">
+                          <Typography variant="caption" tone="muted">
+                            {entry.timeLabel}
+                          </Typography>
+                          {entry.recordHref ? (
+                            <Link variant="entity" href={entry.recordHref}>
+                              {entry.title}
+                            </Link>
+                          ) : (
+                            <Typography>{entry.title}</Typography>
+                          )}
+                        </Stack>
                         <Button
                           variant="outline"
                           size="sm"
@@ -683,6 +697,23 @@ export function CalendarPage(props: CalendarPageProps) {
                       <Typography variant="caption" tone="muted">
                         Nothing scheduled.
                       </Typography>
+                    )}
+                    {canAddOnSelected && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          const startMinute =
+                            today &&
+                            props.selectedDate === today &&
+                            props.nowMinute !== undefined &&
+                            props.nowMinute > 9 * 60
+                              ? Math.ceil(props.nowMinute / 60) * 60
+                              : 9 * 60;
+                          if (startMinute < 24 * 60) props.onSlotSelect?.(props.selectedDate, startMinute);
+                        }}
+                      >
+                        Add appointment
+                      </Button>
                     )}
                   </Stack>
                 </PageSection>
@@ -701,7 +732,8 @@ export function CalendarPage(props: CalendarPageProps) {
                   weekdays={props.weekdays}
                   cells={props.cells}
                   onSlotSelect={props.onSlotSelect}
-                  today={props.today ?? props.cells.find((cell) => cell?.today)?.date}
+                  today={today}
+                  nowMinute={props.nowMinute}
                   onDayOverflow={(date) => {
                     props.onDateChange(date);
                     props.onViewChange("day");
@@ -719,6 +751,8 @@ export function CalendarPage(props: CalendarPageProps) {
                   days={props.weekDays}
                   presentation={props.timeGrid ? "time-grid" : "overview"}
                   onSlotSelect={props.onSlotSelect}
+                  today={today}
+                  nowMinute={props.nowMinute}
                 />,
               ),
             },
@@ -732,6 +766,8 @@ export function CalendarPage(props: CalendarPageProps) {
                   days={props.weekDays.filter((day) => day.date === props.selectedDate)}
                   presentation={props.timeGrid ? "time-grid" : "overview"}
                   onSlotSelect={props.onSlotSelect}
+                  today={today}
+                  nowMinute={props.nowMinute}
                 />,
               ),
             },
@@ -751,7 +787,10 @@ export function CalendarPage(props: CalendarPageProps) {
       <Drawer
         open={!!opened}
         title={detail?.edit ? "Edit appointment" : (openedEntry?.title ?? "Event details")}
-        onClose={() => props.onEntryClose?.()}
+        onClose={() => {
+          if (detail?.edit?.form.dirty) setLeaveEdit(true);
+          else props.onEntryClose?.();
+        }}
         pending={detail?.edit?.form.command.kind === "pending"}
         footer={
           openedEntry && detail && !detail.edit ? (
@@ -776,6 +815,8 @@ export function CalendarPage(props: CalendarPageProps) {
             onSubmit={detail.edit.form.onSubmit}
             onCancel={detail.edit.onCancel}
             followingCount={detail.edit.followingCount}
+            timezone={props.timezone}
+            invitees={detail.edit.invitees}
           />
         )}
         {openedEntry && detail && !detail.edit && (
@@ -808,7 +849,10 @@ export function CalendarPage(props: CalendarPageProps) {
           open
           title={calendarCreateTitles[props.createForm.kind]}
           description={calendarCreateDescription(props.createForm)}
-          onClose={() => props.onCreateClose?.()}
+          onClose={() => {
+            if (props.createForm?.form.dirty) setLeaveCreate(true);
+            else props.onCreateClose?.();
+          }}
           pending={props.createForm.form.command.kind === "pending"}
         >
           <Stack gap="standard">
@@ -818,10 +862,32 @@ export function CalendarPage(props: CalendarPageProps) {
               disabled={props.createForm.form.command.kind === "pending"}
               onCreate={props.onCreate}
             />
-            <CalendarCreateFields create={props.createForm} />
+            <CalendarCreateFields
+              create={props.createForm}
+              onCancel={() => {
+                if (props.createForm?.form.dirty) setLeaveCreate(true);
+                else props.onCreateClose?.();
+              }}
+            />
           </Stack>
         </Drawer>
       )}
+      <UnsavedChangesDialog
+        open={leaveCreate}
+        onStay={() => setLeaveCreate(false)}
+        onDiscard={() => {
+          setLeaveCreate(false);
+          props.onCreateClose?.();
+        }}
+      />
+      <UnsavedChangesDialog
+        open={leaveEdit}
+        onStay={() => setLeaveEdit(false)}
+        onDiscard={() => {
+          setLeaveEdit(false);
+          props.onEntryClose?.();
+        }}
+      />
       {props.subscription && (
         <Drawer open={subscribing} title="Subscribe in another calendar" onClose={() => setSubscribing(false)}>
           <CalendarSubscriptionPanel subscription={props.subscription} />

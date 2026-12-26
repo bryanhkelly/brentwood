@@ -163,8 +163,8 @@ export const Invitee: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("radio", { name: "Yes" }));
-    await expect(canvas.getByRole("radio", { name: "Yes" })).toBeChecked();
+    await userEvent.click(canvas.getByRole("radio", { name: "Accept" }));
+    await expect(canvas.getByRole("radio", { name: "Accept" })).toBeChecked();
     await expect(canvas.getByText("Response saved.")).toBeVisible();
   },
 };
@@ -192,7 +192,7 @@ export const EndedAppointment: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("button", { name: "Add to calendar" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
-    await expect(canvas.getByLabelText(/^Ends/)).toBeVisible();
+    await expect(canvas.getByLabelText(/^Duration/)).toBeVisible();
     await expect(canvas.queryByLabelText(/^Apply to/)).not.toBeInTheDocument();
   },
 };

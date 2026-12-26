@@ -1,14 +1,16 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Grid, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { Select } from "../ui/select";
-import { UnsavedChangesNotice } from "../ui/unsaved-changes";
+import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
+import { AppointmentTimeFields } from "./appointment-time-fields";
 import { Notice } from "./notice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { PageFrame, PageHeader } from "./page-frame";
+import { UnsavedChangesDialog } from "../ui/unsaved-changes";
 
 export type NewPersonalAppointmentDraft = {
   title: string;
@@ -32,6 +34,8 @@ export type PersonalCalendarNewPageProps = {
   hasOperation: boolean;
   /** The invitee search and chosen invitees, owned by the application. */
   invitees?: ReactNode;
+  /** Optional relation, shown after the person opens it. Owned by the application. */
+  related?: ReactNode;
   draft: NewPersonalAppointmentDraft;
   onDraftChange: (draft: NewPersonalAppointmentDraft) => void;
   draftErrors?: Partial<Record<keyof NewPersonalAppointmentDraft, string>>;
@@ -56,6 +60,7 @@ export function PersonalCalendarNewPage({
   personalContext,
   hasOperation,
   invitees,
+  related,
   draft,
   onDraftChange,
   draftErrors = {},
@@ -64,14 +69,25 @@ export function PersonalCalendarNewPage({
   onAdd,
 }: PersonalCalendarNewPageProps) {
   const saving = add.kind === "pending";
+  const [leaveOpen, setLeaveOpen] = useState(false);
   return (
     <PageFrame id={frameId} width="reading">
       <PageHeader
         title="New appointment"
-        subtitle={`A personal appointment on your calendar. Times use your time zone, ${timezone}.`}
+        subtitle="A personal appointment on your calendar."
         actions={
           <Button asChild variant="outline">
-            <a href={calendarHref}>Back to calendar</a>
+            <a
+              href={calendarHref}
+              onClick={(event) => {
+                if (dirty && !saving) {
+                  event.preventDefault();
+                  setLeaveOpen(true);
+                }
+              }}
+            >
+              Back to calendar
+            </a>
           </Button>
         }
       />
@@ -82,58 +98,48 @@ export function PersonalCalendarNewPage({
           Choose an organization operation first. Appointments belong to the operation you are working in.
         </Notice>
       ) : (
-        <Stack>
-          {invitees}
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!saving) onAdd();
-            }}
-          >
-            <Stack>
-              <Grid columns={2}>
-                <Field label="Title" required error={draftErrors.title}>
-                  <Input
-                    required
-                    disabled={saving}
-                    value={draft.title}
-                    onChange={(e) => onDraftChange({ ...draft, title: e.target.value })}
-                  />
-                </Field>
-                <Field label="Start (local time)" required error={draftErrors.start}>
-                  <Input
-                    type="datetime-local"
-                    required
-                    disabled={saving}
-                    value={draft.start}
-                    onChange={(e) => onDraftChange({ ...draft, start: e.target.value })}
-                  />
-                </Field>
-                <Field label="End (local time)" required error={draftErrors.end}>
-                  <Input
-                    type="datetime-local"
-                    required
-                    disabled={saving}
-                    value={draft.end}
-                    onChange={(e) => onDraftChange({ ...draft, end: e.target.value })}
-                  />
-                </Field>
-                <Field label="Repeats" error={draftErrors.repeat}>
-                  <Select
-                    disabled={saving}
-                    value={draft.repeat}
-                    onChange={(e) => {
-                      const match = repeatChoices.find((choice) => choice.value === e.target.value);
-                      if (match) onDraftChange({ ...draft, repeat: match.value });
-                    }}
-                  >
-                    {repeatChoices.map((choice) => (
-                      <option key={choice.value} value={choice.value}>
-                        {choice.label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!saving) onAdd();
+          }}
+        >
+          <Stack>
+            <Field label="Title" required error={draftErrors.title}>
+              <Input
+                required
+                disabled={saving}
+                value={draft.title}
+                onChange={(e) => onDraftChange({ ...draft, title: e.target.value })}
+              />
+            </Field>
+            <AppointmentTimeFields
+              start={draft.start}
+              end={draft.end}
+              timezone={timezone}
+              disabled={saving}
+              startError={draftErrors.start}
+              endError={draftErrors.end}
+              onChange={(next) => onDraftChange({ ...draft, ...next })}
+            />
+            <Field label="Repeats" error={draftErrors.repeat}>
+              <Select
+                disabled={saving}
+                value={draft.repeat}
+                onChange={(e) => {
+                  const match = repeatChoices.find((choice) => choice.value === e.target.value);
+                  if (match) onDraftChange({ ...draft, repeat: match.value });
+                }}
+              >
+                {repeatChoices.map((choice) => (
+                  <option key={choice.value} value={choice.value}>
+                    {choice.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {draft.repeat !== "none" && (
+              <>
                 <Field
                   label="Every"
                   description="Days, weeks or months between appointments, from 1 to 12."
@@ -158,18 +164,31 @@ export function PersonalCalendarNewPage({
                     onChange={(e) => onDraftChange({ ...draft, count: e.target.value })}
                   />
                 </Field>
-              </Grid>
-              {dirty && !saving && <UnsavedChangesNotice />}
-              <PageCommandNotice state={add} />
-              <ActionFooter layout="form">
-                <Button type="submit" disabled={saving} loading={saving}>
-                  {saving ? "Saving..." : "Add appointment"}
-                </Button>
-              </ActionFooter>
-            </Stack>
-          </form>
-        </Stack>
+              </>
+            )}
+            {invitees}
+            {related}
+            <PageCommandNotice state={add} />
+            <ActionFooter layout="form" sticky>
+              {dirty && !saving && (
+                <Typography variant="caption" tone="muted">
+                  This draft is unsaved.
+                </Typography>
+              )}
+              <Button type="submit" disabled={saving} loading={saving}>
+                {saving ? "Saving..." : "Add appointment"}
+              </Button>
+            </ActionFooter>
+          </Stack>
+        </form>
       )}
+      <UnsavedChangesDialog
+        open={leaveOpen}
+        onStay={() => setLeaveOpen(false)}
+        onDiscard={() => {
+          window.location.assign(calendarHref);
+        }}
+      />
     </PageFrame>
   );
 }

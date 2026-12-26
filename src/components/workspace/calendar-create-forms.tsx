@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Grid, Stack } from "../ui/layout";
+import { Stack } from "../ui/layout";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
-import { UnsavedChangesNotice } from "../ui/unsaved-changes";
+import { Typography } from "../ui/typography";
 import { ActionFooter } from "./action-footer";
+import { AppointmentTimeFields } from "./appointment-time-fields";
 import { CommerceOptionSelect } from "./commerce-page-form";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import type { NewPersonalAppointmentDraft } from "./personal-calendar-new-page";
@@ -103,9 +104,9 @@ const closureKinds: readonly { value: SchoolClosureKind; label: string }[] = [
 ];
 
 const descriptions: Partial<Record<CalendarCreateForm["kind"], (timezone: string) => string>> = {
-  appointment: (timezone) => `A personal appointment on your calendar. Times use your time zone, ${timezone}.`,
-  "organization-event": (timezone) =>
-    `The event starts as a draft and stays off other people's calendars until you publish it. Times use your time zone, ${timezone}.`,
+  appointment: () => "A personal appointment on your calendar.",
+  "organization-event": () =>
+    "The event starts as a draft and stays off other people's calendars until you publish it.",
   closure: (timezone) =>
     `Class sessions that start on these days and have not begun are cancelled, and learners and guardians are notified. Dates use your time zone, ${timezone}.`,
 };
@@ -118,10 +119,12 @@ export function calendarCreateDescription(create: CalendarCreateForm) {
 function FormShell({
   form,
   submitLabel,
+  onCancel,
   children,
 }: {
   form: Pick<CalendarForm<unknown>, "dirty" | "command" | "onSubmit">;
   submitLabel: string;
+  onCancel?: () => void;
   children: ReactNode;
 }) {
   const saving = form.command.kind === "pending";
@@ -133,13 +136,22 @@ function FormShell({
       }}
     >
       <Stack>
-        <Grid columns={2}>{children}</Grid>
-        {form.dirty && !saving && <UnsavedChangesNotice />}
+        {children}
         <PageCommandNotice state={form.command} />
-        <ActionFooter layout="form">
+        <ActionFooter layout="form" sticky>
+          {form.dirty && !saving && (
+            <Typography variant="caption" tone="muted">
+              This draft is unsaved.
+            </Typography>
+          )}
           <Button type="submit" disabled={saving} loading={saving}>
             {saving ? "Saving..." : submitLabel}
           </Button>
+          {onCancel && (
+            <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
         </ActionFooter>
       </Stack>
     </form>
@@ -185,14 +197,21 @@ function DateFields<TDraft extends { startsOn: string; endsOn: string }>({ form 
   );
 }
 
-function OrganizationEventFields({ create }: { create: Extract<CalendarCreateForm, { kind: "organization-event" }> }) {
+function OrganizationEventFields({
+  create,
+  onCancel,
+}: {
+  create: Extract<CalendarCreateForm, { kind: "organization-event" }>;
+  onCancel?: () => void;
+}) {
   const { form } = create;
   const { draft, errors = {} } = form;
   const pending = form.command.kind === "pending";
   const set = <K extends keyof OrganizationEventDraft>(name: K, value: OrganizationEventDraft[K]) =>
     form.onDraftChange({ ...draft, [name]: value });
+  const repeats = draft.repeat === "daily" || draft.repeat === "weekly" || draft.repeat === "monthly";
   return (
-    <FormShell form={form} submitLabel="Create draft">
+    <FormShell form={form} submitLabel="Create draft" onCancel={onCancel}>
       <Field label="Title" required error={errors.title}>
         <Input value={draft.title} required disabled={pending} onChange={(event) => set("title", event.target.value)} />
       </Field>
@@ -222,24 +241,15 @@ function OrganizationEventFields({ create }: { create: Extract<CalendarCreateFor
           onChange={(event) => set("description", event.target.value)}
         />
       </Field>
-      <Field label="Start (local time)" required error={errors.start}>
-        <Input
-          type="datetime-local"
-          value={draft.start}
-          required
-          disabled={pending}
-          onChange={(event) => set("start", event.target.value)}
-        />
-      </Field>
-      <Field label="End (local time)" required error={errors.end}>
-        <Input
-          type="datetime-local"
-          value={draft.end}
-          required
-          disabled={pending}
-          onChange={(event) => set("end", event.target.value)}
-        />
-      </Field>
+      <AppointmentTimeFields
+        start={draft.start}
+        end={draft.end}
+        timezone={create.timezone}
+        disabled={pending}
+        startError={errors.start}
+        endError={errors.end}
+        onChange={(next) => form.onDraftChange({ ...draft, ...next })}
+      />
       <Field label="Repeats" error={errors.repeat}>
         <CommerceOptionSelect
           value={draft.repeat}
@@ -251,59 +261,64 @@ function OrganizationEventFields({ create }: { create: Extract<CalendarCreateFor
           }}
         />
       </Field>
-      <Field label="Every" description="Days, weeks or months between events, from 1 to 12." error={errors.interval}>
-        <Input
-          type="number"
-          value={draft.interval}
-          disabled={pending}
-          onChange={(event) => set("interval", event.target.value)}
-        />
-      </Field>
-      <Field
-        label="Number of events"
-        description="Each event is a separate draft you publish, change or cancel, up to 52 within two years."
-        error={errors.count}
-      >
-        <Input
-          type="number"
-          value={draft.count}
-          disabled={pending}
-          onChange={(event) => set("count", event.target.value)}
-        />
-      </Field>
+      {repeats && (
+        <>
+          <Field
+            label="Every"
+            description="Days, weeks or months between events, from 1 to 12."
+            error={errors.interval}
+          >
+            <Input
+              type="number"
+              value={draft.interval}
+              disabled={pending}
+              onChange={(event) => set("interval", event.target.value)}
+            />
+          </Field>
+          <Field
+            label="Number of events"
+            description="Each event is a separate draft you publish, change or cancel, up to 52 within two years."
+            error={errors.count}
+          >
+            <Input
+              type="number"
+              value={draft.count}
+              disabled={pending}
+              onChange={(event) => set("count", event.target.value)}
+            />
+          </Field>
+        </>
+      )}
     </FormShell>
   );
 }
 
-function AppointmentFields({ create }: { create: Extract<CalendarCreateForm, { kind: "appointment" }> }) {
+function AppointmentFields({
+  create,
+  onCancel,
+}: {
+  create: Extract<CalendarCreateForm, { kind: "appointment" }>;
+  onCancel?: () => void;
+}) {
   const { form } = create;
   const { draft, errors = {} } = form;
   const pending = form.command.kind === "pending";
   const set = <K extends keyof NewPersonalAppointmentDraft>(name: K, value: NewPersonalAppointmentDraft[K]) =>
     form.onDraftChange({ ...draft, [name]: value });
   return (
-    <FormShell form={form} submitLabel="Add appointment">
+    <FormShell form={form} submitLabel="Add appointment" onCancel={onCancel}>
       <Field label="Title" required error={errors.title}>
         <Input value={draft.title} required disabled={pending} onChange={(event) => set("title", event.target.value)} />
       </Field>
-      <Field label="Start (local time)" required error={errors.start}>
-        <Input
-          type="datetime-local"
-          value={draft.start}
-          required
-          disabled={pending}
-          onChange={(event) => set("start", event.target.value)}
-        />
-      </Field>
-      <Field label="End (local time)" required error={errors.end}>
-        <Input
-          type="datetime-local"
-          value={draft.end}
-          required
-          disabled={pending}
-          onChange={(event) => set("end", event.target.value)}
-        />
-      </Field>
+      <AppointmentTimeFields
+        start={draft.start}
+        end={draft.end}
+        timezone={create.timezone}
+        disabled={pending}
+        startError={errors.start}
+        endError={errors.end}
+        onChange={(next) => form.onDraftChange({ ...draft, ...next })}
+      />
       <Field label="Repeats" error={errors.repeat}>
         <Select
           disabled={pending}
@@ -330,7 +345,6 @@ function AppointmentFields({ create }: { create: Extract<CalendarCreateForm, { k
             <Input
               type="number"
               value={draft.interval}
-
               disabled={pending}
               onChange={(event) => set("interval", event.target.value)}
             />
@@ -343,7 +357,6 @@ function AppointmentFields({ create }: { create: Extract<CalendarCreateForm, { k
             <Input
               type="number"
               value={draft.count}
-
               disabled={pending}
               onChange={(event) => set("count", event.target.value)}
             />
@@ -357,16 +370,16 @@ function AppointmentFields({ create }: { create: Extract<CalendarCreateForm, { k
 }
 
 /** The fields of the create form the caller opened. */
-export function CalendarCreateFields({ create }: { create: CalendarCreateForm }) {
+export function CalendarCreateFields({ create, onCancel }: { create: CalendarCreateForm; onCancel?: () => void }) {
   switch (create.kind) {
     case "appointment":
-      return <AppointmentFields create={create} />;
+      return <AppointmentFields create={create} onCancel={onCancel} />;
     case "organization-event":
-      return <OrganizationEventFields create={create} />;
+      return <OrganizationEventFields create={create} onCancel={onCancel} />;
     case "closure": {
       const { form } = create;
       return (
-        <FormShell form={form} submitLabel="Add days">
+        <FormShell form={form} submitLabel="Add days" onCancel={onCancel}>
           <NameField form={form} />
           <Field label="Reason" error={form.errors?.kind}>
             <Select
@@ -390,7 +403,7 @@ export function CalendarCreateFields({ create }: { create: CalendarCreateForm })
     }
     case "academic-year":
       return (
-        <FormShell form={create.form} submitLabel="Add year">
+        <FormShell form={create.form} submitLabel="Add year" onCancel={onCancel}>
           <NameField form={create.form} />
           <DateFields form={create.form} />
         </FormShell>
@@ -398,7 +411,7 @@ export function CalendarCreateFields({ create }: { create: CalendarCreateForm })
     case "academic-term": {
       const { form } = create;
       return (
-        <FormShell form={form} submitLabel="Add term">
+        <FormShell form={form} submitLabel="Add term" onCancel={onCancel}>
           <Field label="Academic year" required error={form.errors?.yearId}>
             <Select
               required

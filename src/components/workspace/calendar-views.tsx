@@ -69,6 +69,26 @@ type CalendarProps = {
   onDayOverflow?: (date: string) => void;
 };
 
+function slotIsPast(date: string, startMinute: number, today?: string, nowMinute?: number) {
+  if (!today) return false;
+  if (date < today) return true;
+  return date === today && nowMinute !== undefined && startMinute < nowMinute;
+}
+
+/** 9:00, or the next whole hour when 9:00 on today has already passed. */
+export function calendarDayStartMinute(date: string, today?: string, nowMinute?: number) {
+  if (today && date === today && nowMinute !== undefined && nowMinute > 9 * 60) {
+    const next = Math.ceil(nowMinute / 60) * 60;
+    return next >= 24 * 60 ? null : next;
+  }
+  return 9 * 60;
+}
+
+function chipStart(entry: ScheduleEntry) {
+  if (entry.allDay || entry.startMinute === undefined) return null;
+  return entry.timeLabel.split("–")[0];
+}
+
 /** Month cells are supplied in calendar order, including leading/trailing blanks.
  * Native date buttons remain keyboard accessible; no route or date arithmetic here. */
 export function MonthCalendar({
@@ -83,6 +103,7 @@ export function MonthCalendar({
   onDayOverflow,
   onSlotSelect,
   today,
+  nowMinute,
   density = "standard",
   showSelectedAgenda = true,
   hideHeading = false,
@@ -94,6 +115,7 @@ export function MonthCalendar({
   onSlotSelect?: (date: string, startMinute: number) => void;
   /** Local date key. Days before it do not offer the add control. */
   today?: string;
+  nowMinute?: number;
   weekdays: readonly string[];
   cells: readonly (ScheduleDay | null)[];
 }) {
@@ -144,7 +166,11 @@ export function MonthCalendar({
                           aria-label={day.label + (count ? `, ${count} scheduled` : "")}
                           aria-pressed={day.date === selectedDate}
                           aria-current={day.today ? "date" : undefined}
-                          className={cn("min-h-8 w-full min-w-0 px-0 tabular-nums", count > 0 && "underline")}
+                          className={cn(
+                            "min-h-8 w-full min-w-0 px-0 tabular-nums",
+                            count > 0 && "underline",
+                            today && day.date < today && "opacity-60",
+                          )}
                           onClick={() => onDateChange(day.date)}
                         >
                           {day.shortLabel}
@@ -243,6 +269,7 @@ export function MonthCalendar({
                         className={cn(
                           "group relative h-24 border-b border-e border-border p-1 align-top last:border-e-0",
                           !day && "bg-muted/30",
+                          day && today && day.date < today && "opacity-60",
                         )}
                       >
                         {day && (
@@ -259,21 +286,26 @@ export function MonthCalendar({
                               >
                                 {day.shortLabel}
                               </Button>
-                              {onSlotSelect && (!today || day.date >= today) && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className={cn(
-                                    "text-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
-                                    day.date === selectedDate && "opacity-100",
-                                  )}
-                                  aria-label={"Add event on " + day.label}
-                                  title={"Add event on " + day.label}
-                                  onClick={() => onSlotSelect(day.date, 9 * 60)}
-                                >
-                                  <ProductIcon name="add" />
-                                </Button>
-                              )}
+                              {onSlotSelect &&
+                                calendarDayStartMinute(day.date, today, nowMinute) !== null &&
+                                (!today || day.date >= today) && (
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className={cn(
+                                      "text-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
+                                      day.date === selectedDate && "opacity-100",
+                                    )}
+                                    aria-label={"Add event on " + day.label}
+                                    title={"Add event on " + day.label}
+                                    onClick={() => {
+                                      const startMinute = calendarDayStartMinute(day.date, today, nowMinute);
+                                      if (startMinute !== null) onSlotSelect(day.date, startMinute);
+                                    }}
+                                  >
+                                    <ProductIcon name="add" />
+                                  </Button>
+                                )}
                             </Inline>
                             {Array.from({ length: bars.lanes }, (_, lane) => {
                               const bar = bars.segments.find(
@@ -310,7 +342,9 @@ export function MonthCalendar({
                                         tone="inherit"
                                         className="min-w-0 truncate"
                                       >
+                                        {chipStart(bar.entry) ? chipStart(bar.entry) + " " : ""}
                                         {bar.entry.title}
+                                        {bar.entry.sourceLabel ? " · " + bar.entry.sourceLabel : ""}
                                       </Typography>
                                     </CalendarEventPreview>
                                   )}
@@ -349,6 +383,11 @@ export function MonthCalendar({
                                   <Typography variant="caption" weight="medium" tone="inherit" className="line-clamp-2">
                                     {item.title}
                                   </Typography>
+                                  {item.sourceLabel && (
+                                    <Typography variant="caption" tone="inherit" className="truncate">
+                                      {item.sourceLabel}
+                                    </Typography>
+                                  )}
                                 </span>
                               </CalendarEventPreview>
                             ))}
@@ -430,9 +469,13 @@ function CalendarTimeGrid({
   onEntryOpen,
   preview,
   onSlotSelect,
+  today,
+  nowMinute,
 }: CalendarProps & {
   days: readonly ScheduleDay[];
   onSlotSelect?: (date: string, startMinute: number) => void;
+  today?: string;
+  nowMinute?: number;
 }) {
   const { strings } = useBrentwood();
   const dayEntries = days.map((day) => entries.filter((entry) => onDay(entry, day.date)));
@@ -546,7 +589,7 @@ function CalendarTimeGrid({
             <div key={day.date} className="relative min-w-0 border-e border-border" style={{ height }}>
               {hours.map((hour) => (
                 <div key={hour} className="border-b border-border/60" style={{ height: pixelsPerHour }}>
-                  {onSlotSelect && (
+                  {onSlotSelect && !slotIsPast(day.date, hour, today, nowMinute) && (
                     <Button
                       variant="ghost"
                       className="h-full w-full justify-start opacity-0 hover:opacity-100 focus-visible:opacity-100"
@@ -554,6 +597,16 @@ function CalendarTimeGrid({
                       onClick={() => onSlotSelect(day.date, hour)}
                     >
                       + Create event
+                    </Button>
+                  )}
+                  {slotIsPast(day.date, hour, today, nowMinute) && (
+                    <Button
+                      variant="ghost"
+                      className="h-full w-full justify-start opacity-0 hover:opacity-100 focus-visible:opacity-100"
+                      aria-label={"Select " + day.label}
+                      onClick={() => onDateChange(day.date)}
+                    >
+                      {day.shortLabel}
                     </Button>
                   )}
                 </div>
@@ -611,15 +664,21 @@ export function WeekCalendar({
   preview,
   presentation = "overview",
   onSlotSelect,
+  today,
+  nowMinute,
 }: CalendarProps & {
   days: readonly ScheduleDay[];
   presentation?: "overview" | "time-grid";
   onSlotSelect?: (date: string, startMinute: number) => void;
+  today?: string;
+  nowMinute?: number;
 }) {
   const { strings } = useBrentwood();
   if (presentation === "time-grid" && days.length) {
     return (
-      <CalendarTimeGrid {...{ label, days, entries, selectedDate, onDateChange, onEntryOpen, preview, onSlotSelect }} />
+      <CalendarTimeGrid
+        {...{ label, days, entries, selectedDate, onDateChange, onEntryOpen, preview, onSlotSelect, today, nowMinute }}
+      />
     );
   }
   return (
