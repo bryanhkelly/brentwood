@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../../scripts/browser-launch.mjs";
 import { verifyIntelligence } from "./intelligence-browser.mjs";
 import { pageWidthFor, routePatterns } from "./page-patterns.ts";
 import { routes } from "./routes.ts";
@@ -78,7 +79,7 @@ try {
   }
   assert.ok(ready, "Static preview did not start");
 
-  browser = await chromium.launch();
+  browser = await chromium.launch(chromiumLaunchOptions());
   await mkdir("artifacts/reference-application", { recursive: true });
   async function verifySurface(name, shell = true) {
     await page.getByRole("main").waitFor();
