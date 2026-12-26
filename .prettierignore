@@ -5,6 +5,9 @@ node_modules
 package-lock.json
 coverage
 
+# Machine-local agent settings.
+.claude
+
 # Read by Cloudflare Workers Builds, which rejected Prettier's trailing commas.
 wrangler.jsonc
 
