@@ -340,6 +340,8 @@ export type SchoolYearStudio = {
   onRetry?: () => void;
   onActivate: (id: string) => void;
   command: PageCommandState;
+  /** Year, term and grading-period commands supplied by the caller. */
+  commands?: ReactNode;
 };
 
 export type SchoolYearSetupPageProps = PageFrameOptions &
@@ -369,6 +371,7 @@ function SchoolYearStudioPage({ studio, frameId }: PageFrameOptions & { studio: 
       <PageHeader title="School years" subtitle="Academic years, terms and grading periods for this operation." />
       <Stack>
         <PageCommandNotice state={studio.command} />
+        {studio.commands}
         <Panel title="Years">
           <DirectoryTable
             label="School years"
