@@ -47,6 +47,13 @@ const links: FamilyPageProps["links"] = {
   conferencesHref: "#conferences",
   notificationsHref: "#notifications",
   discoverHref: "#discover",
+  fieldTripsHref: "#field-trips",
+  enrichmentHref: "#enrichment",
+  courseChangesHref: "#course-changes",
+  recordsTransferHref: "#records-transfer",
+  healthHref: "#health",
+  credentialsDeliveryHref: "#credential-delivery",
+  schoolHref: "#school",
 };
 
 const releasedResultsForm = (
@@ -88,6 +95,7 @@ const base: FamilyPageProps = {
     },
   ],
   links,
+  schoolActions: <Panel title="School actions">Permission and enrollment actions supplied by the application.</Panel>,
   notifications: (
     <Panel title="Notifications" description="Read state is not proof of external delivery.">
       <p>Report cards for the fall term are available.</p>
@@ -117,6 +125,8 @@ export const Guardian: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Dependent context" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Field trips" })).toBeVisible();
+    await expect(canvas.getByText("School actions")).toBeVisible();
     const revoke = canvas.getAllByRole("button", { name: "Revoke" });
     await expect(revoke[1]).toBeDisabled();
     await userEvent.click(revoke[0]);
