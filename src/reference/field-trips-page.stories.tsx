@@ -174,6 +174,7 @@ function Workspace({ guardian = false }: { guardian?: boolean }) {
         command,
         proposeForm: guardian ? undefined : proposeForm,
         inviteForm: guardian ? undefined : inviteForm,
+        inviteOptions: [{ value: "noor", label: "Noor Haddad, Grade 5" }],
         onAuthorize: (id) =>
           updateSelected(
             (trip) =>

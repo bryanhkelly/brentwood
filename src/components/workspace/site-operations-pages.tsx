@@ -110,6 +110,8 @@ export type FieldTripsWorkspace = {
   command: PageCommandState;
   proposeForm?: OperationFormState<FieldTripProposalDraft>;
   inviteForm?: OperationFormState<FieldTripInviteDraft>;
+  /** Enrollments that may be invited, by name. Without them the field takes an enrollment identifier. */
+  inviteOptions?: readonly { value: string; label: string }[];
   onAuthorize?: (id: string) => void;
   onRecordAttendance?: (participantId: string, attendance: FieldTripAttendance) => void;
   onComplete?: (id: string) => void;
@@ -277,7 +279,14 @@ function FieldTripsWorkspacePage({ workspace, frameId }: PageFrameOptions & { wo
             title="Invite enrollment"
             description="Invitation does not confirm participation. A guardian still signs permission."
             state={workspace.inviteForm}
-            fields={[{ key: "enrollmentId", label: "Enrollment", required: true }]}
+            fields={[
+              {
+                key: "enrollmentId",
+                label: "Enrollment",
+                required: true,
+                ...(workspace.inviteOptions ? { kind: "select" as const, options: workspace.inviteOptions } : {}),
+              },
+            ]}
             submitLabel="Invite enrollment"
           />
         ) : null}
