@@ -11,8 +11,8 @@ Main `7d6a26559fbcaa16c6f50da836de7746c581b586` failed package acceptance and th
 ## Verification
 
 - Lint, typecheck, unit, foundation, naming, page-contract, documentation and package acceptance checks passed locally.
-- The three failing reference journeys (blank-slate-institution, public-community-and-sign-in, cross-workspace-learner-journey) passed locally against a rebuilt reference application.
-- The remaining reference journeys and the Storybook suite were still running when this entry was first committed; their results are not claimed here.
+- All 14 reference journeys passed locally against a rebuilt reference application, including the three that failed on main (blank-slate-institution, public-community-and-sign-in, cross-workspace-learner-journey).
+- The Storybook suite passed locally in Chromium, light theme and standard density: 1,106 of 1,106 tests in 218 files. Firefox, WebKit and the other display variants were not run.
 
 ## Remaining work
 
