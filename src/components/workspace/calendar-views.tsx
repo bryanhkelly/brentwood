@@ -76,7 +76,7 @@ function slotIsPast(date: string, startMinute: number, today?: string, nowMinute
 }
 
 /** 9:00, or the next whole hour when 9:00 on today has already passed. */
-export function calendarDayStartMinute(date: string, today?: string, nowMinute?: number) {
+function calendarDayStartMinute(date: string, today?: string, nowMinute?: number) {
   if (today && date === today && nowMinute !== undefined && nowMinute > 9 * 60) {
     const next = Math.ceil(nowMinute / 60) * 60;
     return next >= 24 * 60 ? null : next;
