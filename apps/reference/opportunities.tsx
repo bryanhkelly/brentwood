@@ -174,7 +174,7 @@ export function OpportunityExperience({
         confirm === "closed"
           ? "Close opportunity"
           : confirm === "deployed"
-            ? "Record simulated deployment"
+            ? "Record simulated placement"
             : "Record selection outcome"
       }
       description={
@@ -182,7 +182,7 @@ export function OpportunityExperience({
           ? "Stop new applications. Existing applications remain available for review."
           : confirm === "deployed"
             ? "Associate the selected candidate with the existing published Class. No external funding is confirmed."
-            : "Record the sponsor decision. This does not establish external approval or rejection."
+            : "Record the sponsor's decision here. The sponsor confirms it separately."
       }
       confirmLabel={confirm === "closed" ? "Close opportunity" : "Confirm simulation"}
       onClose={() => setConfirm(null)}
@@ -316,8 +316,8 @@ export function OpportunityExperience({
                 {candidate?.stage === "selected" && (
                   <>
                     <Notice>
-                      Selection recorded. Establish site affiliation and publish a Class before the coordinator records
-                      deployment.
+                      Selection recorded. Join the site's faculty and publish a class before the coordinator records the
+                      placement.
                     </Notice>
                     <Button variant="outline" onClick={() => go(routes.affiliations.path)}>
                       Manage affiliations
@@ -350,7 +350,7 @@ export function OpportunityExperience({
         network
           ? "Curate and distribute economic development opportunities across sites."
           : operator
-            ? "Recruit candidates, review applications and coordinate deployment."
+            ? "Find candidates, review applications and arrange placements."
             : "Discover opportunities and track your application progress."
       }
       query={query}
@@ -393,7 +393,7 @@ export function OpportunityExperience({
               "Local applications",
               String(candidates.filter((row) => !["nominated", "interested"].includes(row.stage)).length),
             ],
-            ["Simulated deployments", String(candidates.filter((row) => row.stage === "deployed").length)],
+            ["Simulated placements", String(candidates.filter((row) => row.stage === "deployed").length)],
           ].map(([label, value]) => (
             <Panel key={label} title={label}>
               <Typography variant="metric">{value}</Typography>
@@ -613,7 +613,7 @@ export function OpportunityExperience({
                       )}
                     {candidate?.stage === "selected" && (
                       <>
-                        <Field label="Published class for deployment">
+                        <Field label="Class to teach">
                           <Select value={classId} onChange={(event) => setClassId(event.target.value)}>
                             <option value="">Select published class</option>
                             {publishedClasses.map((row) => (
@@ -625,16 +625,15 @@ export function OpportunityExperience({
                         </Field>
                         {(affiliationAt(state.practice, site) !== "active" || !publishedClasses.length) && (
                           <Notice tone="attention">
-                            Deployment needs an active faculty affiliation at {practiceSiteLabel(site)} and a published
-                            class taught by the candidate. Invite the educator, then approve and publish their class
-                            proposal.
+                            This person must first join the faculty at {practiceSiteLabel(site)} and a published class
+                            taught by the candidate. Invite the educator, then approve and publish their class proposal.
                           </Notice>
                         )}
                         <Button
                           disabled={!selectedClass || affiliationAt(state.practice, site) !== "active"}
                           onClick={() => setConfirm("deployed")}
                         >
-                          Record deployment
+                          Record placement
                         </Button>
                         <Button variant="outline" onClick={() => go(routes.faculty.path)}>
                           Manage faculty
@@ -676,7 +675,7 @@ export function OpportunityExperience({
             return (
               <Panel
                 title="Sponsored funding"
-                description="Award, expense claims and reconciled disbursements are independent records. No external sponsor decision or cash transfer."
+                description="Record the award, then expenses, then payments. No money moves in this demo."
               >
                 <Stack>
                   {award && balance ? (
@@ -701,7 +700,7 @@ export function OpportunityExperience({
                                 { label: "Evidence", value: row.evidence },
                                 {
                                   label: "Settlement",
-                                  value: row.disbursement ? "Reconciled (simulated)" : "Unreconciled",
+                                  value: row.disbursement ? "Paid (simulated)" : "Unreconciled",
                                 },
                               ]}
                             />
@@ -712,21 +711,21 @@ export function OpportunityExperience({
                                   set(reconcileFundingClaim(data, row.id, "sponsor", "demo-disbursement-" + row.id))
                                 }
                               >
-                                Reconcile simulated disbursement for {recordName(row.id).toLowerCase()}
+                                Record simulated payment for {recordName(row.id).toLowerCase()}
                               </Button>
                             )}
                           </Stack>
                         ))}
                     </>
                   ) : (
-                    <Notice>No award has been recorded for this deployment.</Notice>
+                    <Notice>No award has been recorded for this placement.</Notice>
                   )}
                   {((network && !award) || (operator && award)) && (
                     <>
                       <Field label={network ? "Award amount (USD)" : "Claim amount (USD)"}>
                         <Input value={fundingAmount} onChange={(event) => setFundingAmount(event.target.value)} />
                       </Field>
-                      <Field label={network ? "Award decision evidence" : "Expense evidence"}>
+                      <Field label={network ? "Award decision document" : "Receipts"}>
                         <Textarea
                           value={fundingEvidence}
                           maxLength={1000}
@@ -753,7 +752,7 @@ export function OpportunityExperience({
         >
           <DirectoryTable
             label="Opportunity applications"
-            caption="Local application, external referral and deployment progress"
+            caption="Application, referral and placement progress"
             rows={candidates}
             rowKey={(row) => row.id}
             rowLabel={(row) =>
@@ -773,9 +772,9 @@ export function OpportunityExperience({
               { id: "status", title: "Stage", render: (row) => stage(row.stage) },
               {
                 id: "class",
-                title: "Deployed class",
+                title: "Class",
                 render: (row) =>
-                  state.practice.offerings.find((item) => item.id === row.classId)?.title ?? "Not deployed",
+                  state.practice.offerings.find((item) => item.id === row.classId)?.title ?? "No class yet",
               },
             ]}
             rowActionsPresentation="menu"

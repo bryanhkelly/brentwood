@@ -102,7 +102,7 @@ function SiteLeaderHome() {
       <SiteLeaderDashboardPage
         snapshot={{
           name: site.label,
-          snapshotLabel: "Example reporting snapshot · December 2, 2026",
+          snapshotLabel: "Example reporting snapshot · Dec 2, 2026",
           enrollment: {
             label: site.enrollment ? "Enabled" : "Not enabled",
             tone: site.enrollment ? "success" : "neutral",
@@ -204,7 +204,7 @@ export const Interactive: Story = {
   render: () => <SiteLeaderHome />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("Site leader command center");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Site home");
     const progress = () => canvas.getByRole("progressbar", { name: "Readiness milestones" });
     await expect(progress()).toHaveAttribute("aria-valuenow", "3");
     await userEvent.click(canvas.getByRole("button", { name: "Review readiness" }));

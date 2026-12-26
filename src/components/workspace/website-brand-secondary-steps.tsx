@@ -121,10 +121,7 @@ export function VisualIdentityStep({
             </Grid>
           )}
           {mediaChoices && (
-            <Panel
-              title="Website media"
-              description="Choose original fictional reference illustrations. Production uploads and rights verification are separate."
-            >
+            <Panel title="Website media" description="Choose an illustration.">
               <Stack>
                 <Field label="Website logo">
                   <Select
@@ -149,7 +146,7 @@ export function VisualIdentityStep({
                   </Select>
                 </Field>
                 {draft.heroMediaId && (
-                  <Field label="Illustration alternative text" required>
+                  <Field label="Describe the illustration for people who cannot see it" required>
                     <Input
                       value={draft.heroMediaAlt ?? ""}
                       maxLength={250}
@@ -162,10 +159,7 @@ export function VisualIdentityStep({
           )}
         </Stack>
       </Panel>
-      <Panel
-        title="Live design preview"
-        description="Unsaved visual selections. This preview never changes a saved or published revision."
-      >
+      <Panel title="Live design preview" description="Preview of your unsaved choices.">
         {draftPreview ?? (
           <Typography as="p" tone="muted">
             Save and review the design in Review & Finish.
@@ -278,7 +272,7 @@ export function WebsiteContentStep({
                 {siteStorySuggestion && onApplySiteStory && (
                   <Stack gap="compact">
                     <Typography as="p" tone="muted">
-                      Suggested from saved Site Story with consent. Applying does not publish the website.
+                      Suggested from your Site Story. You can edit it before you publish.
                     </Typography>
                     <Typography as="p">{siteStorySuggestion}</Typography>
                     <Button variant="outline" disabled={!!draft.communityStory?.trim()} onClick={onApplySiteStory}>
@@ -326,7 +320,7 @@ export function WebsiteContentStep({
 
             {editorPage === "leadership" && (
               <Stack>
-                <RecordFacts items={[{ label: "Featured faculty snapshot", value: draft.faculty }]} />
+                <RecordFacts items={[{ label: "Featured faculty", value: draft.faculty }]} />
                 <Button
                   variant="outline"
                   disabled={draft.faculty === faculty}
@@ -435,10 +429,7 @@ export function WebsiteReviewStep({
   const { ArtifactPreview, Button, Field, Stack, Panel, StatusBadge, Select, StudioLayout, Typography } = controls;
   return (
     <Stack gap="relaxed">
-      <Panel
-        title="Review & Finish"
-        description="Save your changes as an immutable revision before approving or publishing."
-      >
+      <Panel title="Review & Finish" description="Save a version before you approve or publish.">
         <Stack>
           <StatusBadge tone={canSave ? "attention" : "neutral"}>
             {canSave
@@ -448,18 +439,18 @@ export function WebsiteReviewStep({
                 : "All changes saved"}
           </StatusBadge>
           <Button disabled={!canSave} onClick={onSave}>
-            Save website revision
+            Save version
           </Button>
         </Stack>
       </Panel>
       <StudioLayout
         paneSize="standard"
-        navigationLabel="Website revision actions"
-        canvasLabel="Saved revision preview"
+        navigationLabel="Version actions"
+        canvasLabel="Preview of saved version"
         navigation={
           <Stack>
             {revisions.length > 0 && (
-              <Field label="Revision">
+              <Field label="Version">
                 <Select value={String(selected?.id ?? 0)} onChange={(e) => onSelectedIdChange(Number(e.target.value))}>
                   {revisions.map((revision) => (
                     <option key={revision.id} value={revision.id}>
@@ -475,14 +466,14 @@ export function WebsiteReviewStep({
                   {publishedId === selected.id ? "Published" : approved ? "Approved" : "Private draft"}
                 </StatusBadge>
                 <Button variant="outline" disabled={approved} onClick={() => setConfirm("approve")}>
-                  Approve revision
+                  Approve version
                 </Button>
                 <Button
                   guidanceId="website-brand.publish"
                   disabled={!approved || publishedId === selected.id}
                   onClick={() => setConfirm("publish")}
                 >
-                  Publish approved revision
+                  Publish approved version
                 </Button>
               </>
             )}
@@ -507,14 +498,14 @@ export function WebsiteReviewStep({
               state={
                 selected
                   ? { kind: "ready", revisionLabel: String(selected.id) }
-                  : { kind: "unavailable", detail: "Save a website revision first." }
+                  : { kind: "unavailable", detail: "Save a version first." }
               }
             >
               {selected && preview}
             </ArtifactPreview>
 
             <Typography as="p" tone="muted" variant="caption">
-              Only the selected saved revision appears here. Unsaved edits do not change publication.
+              This shows the saved version you chose. Unsaved changes are not included.
             </Typography>
           </Stack>
         }

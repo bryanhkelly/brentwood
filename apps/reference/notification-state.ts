@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 import { communityZoneName } from "./community-schedule.ts";
 import {
   attendanceCells,
@@ -205,7 +206,13 @@ export function notificationItems(
           ...item(
             "community-event:" + event.id + ":schedule:" + event.scheduleRevision,
             "Event rescheduled",
-            event.title + " · " + event.date + " " + event.start + " " + communityZoneName(),
+            event.title +
+              " · " +
+              displayDate(event.date) +
+              " · " +
+              displayDate(event.start, "time") +
+              " " +
+              communityZoneName(),
             calendarRecordPath(event.id),
           ),
           ...eventContext,

@@ -1,3 +1,4 @@
+import { displayDate } from "./dates";
 import { executeObservedCommand } from "./observed-command";
 import { credentialInForce, visibleCredentialRecords } from "./record-access";
 import {
@@ -222,7 +223,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
                 (offering.schedule ? " · " + offering.schedule.date : ""),
             )
             .join("\n")
-        : "No additional public classes are available in this reference catalog.",
+        : "There are no other public classes in this demo.",
       offerings.map((offering) => ({
         id: offering.id,
         label: offering.title,
@@ -247,7 +248,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
         " activities completed.",
     );
     return reply(
-      (evidence.length ? evidence.join("\n") : "No personal learning placements are recorded.") +
+      (evidence.length ? evidence.join("\n") : "You are not enrolled in any classes.") +
         "\nIssued credentials: " +
         (credentials.map((item) => item.title).join(", ") || "None recorded."),
       [
@@ -259,9 +260,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
   if (/current page|context|where am i/.test(query))
     return reply("Your current page is " + context + ". Your active scope is " + scope.scope + ".");
   if (isInstitutional(contextPath)) {
-    return reply(
-      "This is a separate institutional admissions queue. Review applications in the current institutional workspace. Review and confirm admissions in the institutional workspace.",
-    );
+    return reply("Review and confirm admissions in the institution's workspace.");
   }
   if (persona === "siteHome" && /launch|readiness|requirements|safeguarding/.test(query)) {
     const rows = launchPreparationEvidence(state);
@@ -274,17 +273,13 @@ function response(question: string, id: string, props: AskProps, previous: reado
     ]);
   }
   if (/weekly|every friday|every week/.test(query) && /report|summary|progress/.test(query)) {
-    return reply(
-      "I can save a weekly reporting activity for this workspace. In the reference app, you run it manually to generate a current snapshot.",
-      undefined,
-      {
-        id,
-        kind: "weekly",
-        summary: "Save weekly workspace reporting activity",
-        details: "No scheduled job or automatic delivery. Run the report from My activities.",
-        state: "proposed",
-      },
-    );
+    return reply("I can save a weekly report for this workspace. In this demo, you run it yourself.", undefined, {
+      id,
+      kind: "weekly",
+      summary: "Save weekly workspace reporting activity",
+      details: "No scheduled job or automatic delivery. Run the report from My activities.",
+      state: "proposed",
+    });
   }
   if (/remember|memory|preference/.test(query)) {
     return reply(
@@ -357,7 +352,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
     return reply(
       unread.length
         ? unread.map((item) => item.title + " — " + item.body).join("\n")
-        : "There are no unread items in the current workspace's notification projection.",
+        : "You have no unread notifications in this workspace.",
       [
         ...unread.flatMap((item) => (item.href ? [{ id: item.id, label: item.title, href: item.href }] : [])),
         { id: "notifications", label: "Notification inbox", href: "#" + routes.notifications.path },
@@ -366,7 +361,7 @@ function response(question: string, id: string, props: AskProps, previous: reado
   }
   if (/summari[sz]e|progress|report|metric|how many|status|overview|more detail|explain/.test(query)) {
     return {
-      ...reply("Here is a snapshot of your current workspace.", [
+      ...reply("Here is a summary of your workspace.", [
         { id: "report", label: "Current workspace reporting", href: "#" + routes.scopedReporting.path },
       ]),
       snapshot: scope.measures.map(({ id, label, value, definition }) => ({ id, label, value, definition })),
@@ -449,7 +444,7 @@ export function ReferenceAsk(props: AskProps) {
     let weekly = history.weekly;
     let evidence: Evidence[] | undefined;
     if (confirm && isInstitutional(props.contextPath)) {
-      receipt = "No action was applied in this institutional admissions context.";
+      receipt = "Nothing was changed.";
     } else if (confirm && message.proposal.kind === "weekly") {
       weekly = {};
       outcome = "confirmed";
@@ -553,7 +548,7 @@ export function ReferenceAsk(props: AskProps) {
         {
           id: id + ":report",
           author: "assistant",
-          body: "Manual weekly report · " + new Date().toLocaleDateString() + " · " + props.scope.scope,
+          body: "Manual weekly report · " + displayDate(new Date().toISOString()) + " · " + props.scope.scope,
           snapshot: props.scope.measures.map(({ id, label, value, definition }) => ({ id, label, value, definition })),
           evidence: [{ id: "report", label: "Current workspace reporting", href: "#" + routes.scopedReporting.path }],
         },
@@ -587,7 +582,7 @@ export function ReferenceAsk(props: AskProps) {
         title: "Ask",
         mode: props.mode,
         context: props.scope.scope + " · " + props.context,
-        boundary: "Conversations are private to your workspace. Live AI and external services are not enabled.",
+        boundary: "Conversations are private to your workspace. This demo does not use live AI.",
         enabled,
         onOpenPreferences: props.onOpenPreferences,
         onFind: props.onFind,
@@ -663,7 +658,7 @@ export function ReferenceAsk(props: AskProps) {
                 <PageSection title="Weekly workspace report" headingLevel="h3">
                   <Typography as="p">
                     {history.weekly.lastRun
-                      ? "Last run: " + new Date(history.weekly.lastRun).toLocaleString()
+                      ? "Last run: " + displayDate(history.weekly.lastRun, "dateTime")
                       : "Not yet run"}
                   </Typography>
                   <Button onClick={runReport}>Run report now</Button>
@@ -673,7 +668,7 @@ export function ReferenceAsk(props: AskProps) {
                 </PageSection>
               )}
               <Typography as="p" variant="caption" tone="muted">
-                Watches are evaluated when you open Ask. Background jobs and external alerts are not enabled.
+                Watches are checked when you open Ask. You will not get alerts outside the app.
               </Typography>
             </Stack>
           </DashboardPanel>

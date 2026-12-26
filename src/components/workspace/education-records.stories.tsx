@@ -64,7 +64,7 @@ function Attendance() {
   return (
     <ClassAttendanceMatrix
       learners={learners}
-      meetings={[{ id: "meeting", label: "December 4" }]}
+      meetings={[{ id: "meeting", label: "Dec 4" }]}
       records={records}
       options={[
         { id: "present", label: "Present" },
@@ -84,7 +84,7 @@ export const AttendancePermissions: Story = {
   render: () => <Attendance />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const group = canvas.getByRole("group", { name: "Alex Morgan — December 4" });
+    const group = canvas.getByRole("group", { name: "Alex Morgan — Dec 4" });
     const present = within(group).getByRole("radio", { name: "Present" });
     await userEvent.click(present);
     await expect(present).toBeChecked();
@@ -92,7 +92,7 @@ export const AttendancePermissions: Story = {
     await expect(present).not.toBeChecked();
     await expect(within(group).getByRole("radio", { name: "Absent" })).toBeChecked();
     await expect(within(group).getByRole("radio", { name: "Excused" })).toBeDisabled();
-    await expect(canvas.queryByRole("group", { name: "Jordan Lee — December 4" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("group", { name: "Jordan Lee — Dec 4" })).not.toBeInTheDocument();
     await expect(canvas.getByText("legacy-code")).toBeVisible();
   },
 };
@@ -173,7 +173,7 @@ export const IssuedDigitalBadge: Story = {
         kind: "digital_badge",
         motif: "technology",
         state: "issued",
-        issuedLabel: "December 2026",
+        issuedLabel: "Dec 2026",
       }}
     />
   ),

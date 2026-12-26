@@ -14,7 +14,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 const args = {
   open: false,
-  title: "Revoke preview",
+  title: "Turn off link",
   description: "Existing links will stop working.",
   confirmLabel: "Revoke link",
   onConfirm: () => {},
@@ -31,7 +31,7 @@ function NestedExample({ pending = false }: { pending?: boolean }) {
       <Button onClick={() => setSharing(true)}>Share preview</Button>
       <Modal open={sharing} onClose={() => setSharing(false)} title="Sharing">
         <div className="space-y-3">
-          <Button onClick={() => setConfirming(true)}>Revoke preview</Button>
+          <Button onClick={() => setConfirming(true)}>Turn off link</Button>
           <Button variant="outline" onClick={() => setSharing(false)}>
             Close sharing
           </Button>
@@ -60,14 +60,14 @@ export const NestedConfirmation: Story = {
     const trigger = canvas.getByRole("button", { name: "Share preview" });
     await userEvent.click(trigger);
     const sharing = within(canvas.getByRole("dialog", { name: "Sharing" }));
-    const revoke = sharing.getByRole("button", { name: "Revoke preview" });
+    const revoke = sharing.getByRole("button", { name: "Turn off link" });
     await userEvent.click(revoke);
     const parent = canvasElement.querySelector<HTMLDialogElement>("dialog[data-v7-modal-covered]")!;
     await expect(parent).toHaveAttribute("open");
     await expect(parent).not.toBeVisible();
-    let dialog = within(canvas.getByRole("dialog", { name: "Revoke preview" }));
+    let dialog = within(canvas.getByRole("dialog", { name: "Turn off link" }));
     // The dialog box is a container: a hairline border and no focus ring of its own.
-    const box = canvas.getByRole("dialog", { name: "Revoke preview" });
+    const box = canvas.getByRole("dialog", { name: "Turn off link" });
     await expect(getComputedStyle(box).borderTopWidth).toBe("1px");
     await expect(getComputedStyle(box).outlineStyle).toBe("none");
     await expect(box.querySelector("fieldset")).toBeNull();
@@ -79,11 +79,11 @@ export const NestedConfirmation: Story = {
     await expect(Math.abs(rtl ? confirm.left - edge.left : confirm.right - edge.right)).toBeLessThan(2);
     await expect(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.keyboard("[Escape]");
-    await expect(canvas.queryByRole("dialog", { name: "Revoke preview" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("dialog", { name: "Turn off link" })).not.toBeInTheDocument();
     await expect(parent).toBeVisible();
     await expect(revoke).toHaveFocus();
     await userEvent.click(revoke);
-    dialog = within(canvas.getByRole("dialog", { name: "Revoke preview" }));
+    dialog = within(canvas.getByRole("dialog", { name: "Turn off link" }));
     await userEvent.click(dialog.getByRole("button", { name: "Revoke link" }));
     await expect(parent).toBeVisible();
     await expect(sharing.getByRole("status")).toHaveTextContent("Revocation confirmed");
@@ -97,8 +97,8 @@ export const PendingCannotDismiss: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Share preview" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Revoke preview" }));
-    const element = canvas.getByRole("dialog", { name: "Revoke preview" });
+    await userEvent.click(canvas.getByRole("button", { name: "Turn off link" }));
+    const element = canvas.getByRole("dialog", { name: "Turn off link" });
     const dialog = within(element);
     await expect(element).toHaveAttribute("aria-busy", "true");
     await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();

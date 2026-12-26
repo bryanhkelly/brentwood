@@ -81,9 +81,7 @@ export const ClassPermissionList: Story = {
     const [grant] = canvas.getAllByRole("button", { name: "Grant permission" });
     await userEvent.click(grant!);
     await expect(canvas.getByText("Review the approved policy before granting permission.")).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("checkbox", { name: /I have reviewed the identified institutional policy/ }),
-    );
+    await userEvent.click(canvas.getByRole("checkbox", { name: /I have read this policy/ }));
     await userEvent.click(grant!);
     await expect(canvas.getByText("Permission granted.")).toBeVisible();
     await expect(canvas.getAllByRole("button", { name: "Withdraw permission" })).toHaveLength(2);
@@ -97,7 +95,7 @@ export const ClassPermissionsEmpty: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("No study group permissions returned")).toBeVisible();
+    await expect(within(canvasElement).getByText("No study group permissions")).toBeVisible();
   },
 };
 
@@ -106,7 +104,7 @@ export const GuardianNeedsOwnContext: Story = {
     <StudyGroupGuardianPage
       actions={<Link href="#family">Back to Family</Link>}
       contextRequired={{
-        message: "A guardian's consent must be attributed to the guardian, not to the represented learner.",
+        message: "Record the guardian's consent under the guardian's name, not the learner's.",
         switchAllowed: true,
         onSwitch: () => {},
       }}
@@ -114,6 +112,6 @@ export const GuardianNeedsOwnContext: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Switch to my own context" })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: "Switch to my account" })).toBeEnabled();
   },
 };

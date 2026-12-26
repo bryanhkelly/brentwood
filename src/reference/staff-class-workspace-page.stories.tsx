@@ -112,7 +112,7 @@ function Example({
         onTabChange={setTab}
         actions={<Button onClick={() => setOpened("Digital evidence")}>Prepare session</Button>}
         overviewContent={
-          <Panel title="Next session" description="Monday, December 7 · Room A">
+          <Panel title="Next session" description="Mon, Dec 7 · Room A">
             <Stack>
               <p>Digital evidence: compare independent sources and explain the reliability of a claim.</p>
               <Button variant="outline" onClick={() => setTab("attendance")}>
@@ -201,7 +201,7 @@ function Example({
         }
       />
       <Drawer open={!!opened} title={opened ?? "Record"} onClose={() => setOpened(undefined)}>
-        <p>Example authorized record navigation.</p>
+        <p>Example record navigation.</p>
       </Drawer>
     </>
   );
@@ -285,7 +285,7 @@ function OperationalWorkspaceExample() {
         kind: "ready",
         record: {
           name: "AI & Digital Skills",
-          subtitle: "Authorized curriculum, schedule, roster, assignment review and scoring views.",
+          subtitle: "Curriculum, schedule, roster, assignments and grading.",
           description: "This class serves both credit and noncredit learners.",
           facts: [{ label: "Curriculum", value: "Practical digital skills" }],
           curriculum: {
@@ -302,7 +302,7 @@ function OperationalWorkspaceExample() {
               },
             ],
             filters: <Notice tone="info">Roster filters are supplied by the application.</Notice>,
-            partial: "Additional authorized roster records may exist beyond this bounded read.",
+            partial: "There may be more learners than are shown here.",
           },
         },
       }}
@@ -353,6 +353,6 @@ export const OperationalWorkspace: Story = {
     await expect(c.getByRole("row", { name: /Jordan Lee/ })).toBeVisible();
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Release status" }), "all");
     await userEvent.type(c.getByRole("textbox", { name: "Search learner or assignment" }), "nobody");
-    await expect(c.getByText("No matching gradebook revisions")).toBeVisible();
+    await expect(c.getByText("No matching grades")).toBeVisible();
   },
 };

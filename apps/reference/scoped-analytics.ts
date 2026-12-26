@@ -46,7 +46,7 @@ export function scopedBreakdown(
           capacity: offering.capacity,
         },
       })),
-      definition: "SHCU-specific class placements and activity stages. Reviewed outcomes require separate evidence.",
+      definition: "SHCU classes and activity. Outcomes appear once reviewed.",
       source: "SHCU catalog and placement records",
     };
   }
@@ -54,7 +54,7 @@ export function scopedBreakdown(
     const local = referenceOfferings(state).find((offering) => offering.id === "network-local");
     const evidence = distributedEvidence(state);
     return {
-      title: "Distributed Class evidence",
+      title: "Shared curriculum classes",
       columns: [count("value", "Recorded value")],
       rows: [
         {
@@ -95,8 +95,8 @@ export function scopedBreakdown(
         },
       ],
       definition:
-        "Current local readiness, registration, attendance, assessment and reviewed completion evidence. Missing evidence is unavailable, not zero.",
-      source: "Distributed curriculum, local placement, Class evidence and completion records",
+        "Current readiness, registration, attendance, assessment and completion. Missing records are shown as unavailable, not zero.",
+      source: "Curriculum, enrollment, class and completion records",
     };
   }
   if (organizationId) return undefined;
@@ -122,8 +122,7 @@ export function scopedBreakdown(
         },
         path: routes.familyMembers.path + "?learner=" + student.id,
       })),
-      definition:
-        "Authorized student participation. Missing individual activity evidence remains unavailable, not zero.",
+      definition: "Student participation. Missing activity records are shown as unavailable, not zero.",
       source: "Explicit guardian relationships and recorded student-session outcomes",
     };
   }
@@ -159,8 +158,7 @@ export function scopedBreakdown(
       title: "Learning activity by class",
       columns: [count("done", "Activities completed"), count("required", "Activities available")],
       rows,
-      definition:
-        "Completed and available activities for the represented learner; not reviewed course completion or credit.",
+      definition: "Finished and available activities for the learner. Not course completion or credit.",
       source: "Current learning placements and activity records",
     };
   }
@@ -175,8 +173,7 @@ export function scopedBreakdown(
         values: { learners: item.learners, work: work.filter((row) => row.classId === item.id).length },
         path: item.path,
       })),
-      definition:
-        "Class-scoped registrations and outstanding work items; neither is a distinct portfolio-wide learner count.",
+      definition: "Registrations and open work, counted for each class. A learner in two classes is counted twice.",
       source: "Assigned teaching portfolio and work queue",
     };
   }
@@ -266,7 +263,7 @@ export function scopedBreakdown(
         values: { grants: state.grantRegistry.grants.filter((item) => item.state === status).length },
         path: routes.platform.path,
       })),
-      definition: "Current role grant records by recorded lifecycle state; not active users or platform adoption.",
+      definition: "Roles by status. Not a count of active users.",
       source: "Reference role-grant registry",
     };
   }

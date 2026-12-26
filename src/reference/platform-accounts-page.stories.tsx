@@ -3,6 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { PlatformAccountsPage, type PlatformAccountStatusDraft } from "../index";
 import { useStoryCommand } from "./fixtures/administration-command";
 import { PlatformAdministration } from "./fixtures/operational-examples";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Administration/Platform accounts",
@@ -17,15 +18,16 @@ function AccountStatusExample() {
     { personId: "", status: "", confirmed: false },
     {
       required: ["personId", "status"],
-      accepted: (draft) => `Account ${draft.personId} is now ${draft.status}.`,
-      refuse: (draft) =>
-        draft.confirmed ? undefined : "Changes were not saved. Confirm the global account change first.",
+      accepted: (draft) =>
+        `${recordChoices.learners.find((person) => person.value === draft.personId)?.label} is now ${draft.status}.`,
+      refuse: (draft) => (draft.confirmed ? undefined : "Changes were not saved. Confirm the change first."),
     },
   );
   return (
     <PlatformAccountsPage
       accountStatus={{
         ...accountStatus,
+        choices: { personId: recordChoices.learners },
         statusOptions: [
           { value: "active", label: "Active" },
           { value: "disabled", label: "Disabled" },
@@ -40,14 +42,14 @@ export const AccountStatus: Story = {
   render: () => <AccountStatusExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { level: 1, name: "Global accounts" })).toBeVisible();
-    await userEvent.type(canvas.getByLabelText(/^Person reference/), "person-17");
+    await expect(canvas.getByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /^Person/ }), "jordan");
     await userEvent.selectOptions(canvas.getByLabelText(/^Account status/), "disabled");
-    await userEvent.click(canvas.getByRole("button", { name: "Apply global account status" }));
-    await expect(canvas.getByText(/Confirm the global account change first/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Change status" }));
+    await expect(canvas.getByText(/Confirm the change first/)).toBeVisible();
     await userEvent.click(canvas.getByLabelText("Confirm this change across all organizations"));
-    await userEvent.click(canvas.getByRole("button", { name: "Apply global account status" }));
-    await expect(canvas.getByText("Account person-17 is now disabled.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Change status" }));
+    await expect(canvas.getByText("Jordan Lee is now disabled.")).toBeVisible();
   },
 };
 
@@ -61,6 +63,7 @@ export const AccountStatusUnavailable: Story = {
         command: { kind: "idle" },
         onSubmit: () => undefined,
         statusOptions: [],
+        choices: { personId: [] },
       }}
     />
   ),

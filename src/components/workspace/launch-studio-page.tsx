@@ -103,7 +103,7 @@ function LaunchSiteStoryPanel({ story }: { story: LaunchSiteStory }) {
         <SelectionCard
           kind="checkbox"
           title="Allow website copy suggestions from this Site Story"
-          detail="Optional. Suggestions remain private until explicitly applied and published. Removing consent stops future suggestions; review previously published copy separately."
+          detail="Optional. Suggestions stay private until you use and publish them. You can turn this off at any time; anything already published stays."
           checked={story.consent}
           disabled={story.consentState.kind === "pending"}
           onChange={story.onConsentChange}

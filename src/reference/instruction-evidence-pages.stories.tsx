@@ -23,14 +23,14 @@ const submissionMeasure: ReportMeasureContext = {
   id: "instruction.submission-review-head",
   definition: "Submission records by current evaluation head release status.",
   unit: "count",
-  population: "Returned submission records for the selected assigned Class",
+  population: "Submissions for this class",
   aggregation: "One record per submission ID; latest revision from source",
   scope: "Algebra Foundations",
-  period: "Current projection, not a historical period",
+  period: "Current records, not a past period",
   timeBasis: "Current evaluation head; read time does not establish freshness",
-  asOf: "Dec 18, 2026, 9:00 AM",
+  asOf: "Dec 18, 2026 · 9:00 AM",
   source: "Class submissions",
-  verification: "Canonical current source read, not a certified observation",
+  verification: "Current records, not certified",
   missingValues: "Counts withheld when read is incomplete or duplicates occur.",
 };
 
@@ -61,7 +61,7 @@ const submissions: InstructorSubmissionRow[] = [
     released: "Dec 12, 2026",
   },
 ];
-const stages = ["No evaluation", "No evaluation revision", "Head not released", "Head released", "Unavailable"];
+const stages = ["No evaluation", "No grade yet", "Head not released", "Head released", "Unavailable"];
 const stagePoints = stages.map((label) => ({
   id: label,
   label,
@@ -115,7 +115,7 @@ export const InstructorReview: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("link", { name: "Algebra Foundations" }));
-    await expect(canvas.getByText("Submission review and release evidence")).toBeVisible();
+    await expect(canvas.getByText("Submissions to review and release")).toBeVisible();
     await expect(canvas.getByText("Mateo Ruiz")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Focus Head released" }));
     await expect(canvas.queryByText("Mateo Ruiz")).not.toBeInTheDocument();
@@ -129,7 +129,7 @@ export const InstructorReviewIncomplete: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Additional Classes may exist or the collection changed during read.")).toBeVisible();
     await userEvent.click(canvas.getByRole("link", { name: "Earth Science Lab" }));
-    await expect(canvas.getByText(/Summary counts are unavailable/)).toBeVisible();
+    await expect(canvas.getByText(/totals are not shown/)).toBeVisible();
   },
 };
 
@@ -153,21 +153,21 @@ export const InstructorClassUnavailable: Story = {
   ),
 };
 
-const months = ["October 2026", "November 2026", "December 2026"];
+const months = ["Oct 2026", "Nov 2026", "Dec 2026"];
 const sessionMeasure = (period: string, compare: boolean): ReportMeasureContext => ({
   id: "instruction.facilitated-session-occurrences",
   definition: "Assigned session occurrences whose scheduled start falls within the month.",
   unit: "count",
   population: "Sessions assigned to the current facilitator in the active workspace",
-  aggregation: "Distinct session IDs; complete current projection required",
+  aggregation: "Each session counted once, from current records required",
   scope: "Riverside Learning Collaborative",
   period,
   timeBasis: "Scheduled start in America/Chicago; end exclusive",
-  asOf: "Dec 18, 2026, 9:00 AM",
+  asOf: "Dec 18, 2026 · 9:00 AM",
   source: "Facilitated sessions",
-  verification: "Current assigned session projection; not verified attendance or staff hours",
+  verification: "Current assigned sessions. Not attendance or staff hours",
   missingValues: "Incomplete, duplicate or invalid source dates withhold period counts.",
-  ...(compare ? { comparison: "Previous month from the same current assignment projection" } : {}),
+  ...(compare ? { comparison: "Previous month, counted the same way" } : {}),
 });
 const evidenceStages = [
   "Both actual timestamps",
@@ -176,23 +176,23 @@ const evidenceStages = [
   "Invalid actual interval",
 ];
 const sessionsByMonth: Record<string, FacilitatorSessionEvidenceRow[]> = {
-  "October 2026": [
+  "Oct 2026": [
     {
       id: "f0",
       title: "Robotics club",
       href: "#session-f0",
       state: "ended",
-      scheduledStart: "Oct 21, 2026, 3:30 PM",
+      scheduledStart: "Oct 21, 2026 · 3:30 PM",
       evidence: "Both actual timestamps",
     },
   ],
-  "November 2026": [
+  "Nov 2026": [
     {
       id: "f1",
       title: "Robotics club",
       href: "#session-f1",
       state: "ended",
-      scheduledStart: "Nov 4, 2026, 3:30 PM",
+      scheduledStart: "Nov 4, 2026 · 3:30 PM",
       evidence: "Both actual timestamps",
     },
     {
@@ -200,7 +200,7 @@ const sessionsByMonth: Record<string, FacilitatorSessionEvidenceRow[]> = {
       title: "Reading circle",
       href: "#session-f2",
       state: "ended",
-      scheduledStart: "Nov 12, 2026, 10:00 AM",
+      scheduledStart: "Nov 12, 2026 · 10:00 AM",
       evidence: "One actual timestamp",
     },
     {
@@ -208,11 +208,11 @@ const sessionsByMonth: Record<string, FacilitatorSessionEvidenceRow[]> = {
       title: "Robotics club",
       href: "#session-f3",
       state: "scheduled",
-      scheduledStart: "Nov 25, 2026, 3:30 PM",
+      scheduledStart: "Nov 25, 2026 · 3:30 PM",
       evidence: "No actual timestamps",
     },
   ],
-  "December 2026": [],
+  "Dec 2026": [],
 };
 const pointsFor = (rows: FacilitatorSessionEvidenceRow[]) =>
   evidenceStages.map((label) => ({ id: label, label, value: rows.filter((row) => row.evidence === label).length }));
@@ -267,14 +267,14 @@ function FacilitatorExample() {
               kind: "evidence",
               periodStart: "Nov 1, 2026",
               periodEnd: "Nov 29, 2026",
-              coverage: { readAt: "Dec 18, 2026, 9:05 AM", readable: 1, total: 2 },
+              coverage: { readAt: "Dec 18, 2026 · 9:05 AM", readable: 1, total: 2 },
               runs: { kind: "ready" },
               rows: [
                 {
                   id: "f1",
                   title: "Robotics club",
                   href: "#session-f1",
-                  scheduledStart: "Nov 4, 2026, 3:30 PM",
+                  scheduledStart: "Nov 4, 2026 · 3:30 PM",
                   releases: 4,
                   closed: 4,
                   responses: 37,
@@ -284,7 +284,7 @@ function FacilitatorExample() {
                   id: "f2",
                   title: "Reading circle",
                   href: "#session-f2",
-                  scheduledStart: "Nov 12, 2026, 10:00 AM",
+                  scheduledStart: "Nov 12, 2026 · 10:00 AM",
                   releases: "Unavailable",
                   closed: "Unavailable",
                   responses: "Unavailable",
@@ -304,13 +304,13 @@ export const FacilitatorPeriod: Story = {
   render: () => <FacilitatorExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Reporting month" })).toHaveTextContent("November 2026");
+    await expect(canvas.getByRole("group", { name: "Reporting month" })).toHaveTextContent("Nov 2026");
     const compare = canvas.getByRole("button", { name: "Compare previous month" });
     await userEvent.click(compare);
     await expect(compare).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getAllByText(/vs October 2026/)[0]).toBeVisible();
+    await expect(canvas.getAllByText(/vs Oct 2026/)[0]).toBeVisible();
     await userEvent.type(canvas.getByLabelText(/Period start/), "2026-11-01");
-    await userEvent.click(canvas.getByRole("button", { name: "Load classroom evidence" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Show results" }));
     await expect(canvas.getByText("Period: Nov 1, 2026 to Nov 29, 2026 (exclusive).")).toBeVisible();
     await expect(canvas.getByText("No recorded run")).toBeVisible();
   },
@@ -320,7 +320,7 @@ export const FacilitatorPeriodUnavailable: Story = {
   render: () => (
     <ContextualReportPage title="Facilitator period summary">
       <FacilitatorPeriodSummaryPage
-        periodLabel="November 2026"
+        periodLabel="Nov 2026"
         onPreviousMonth={() => {}}
         onNextMonth={() => {}}
         compare={false}
@@ -343,8 +343,8 @@ export const FacilitatorPeriodUnavailable: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Period evidence unavailable")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Load classroom evidence" })).toBeDisabled();
+    await expect(canvas.getByText("Results are not available for this month")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Show results" })).toBeDisabled();
   },
 };
 
@@ -352,7 +352,7 @@ export const FacilitatorPeriodError: Story = {
   render: () => (
     <ContextualReportPage title="Facilitator period summary">
       <FacilitatorPeriodSummaryPage
-        periodLabel="November 2026"
+        periodLabel="Nov 2026"
         onPreviousMonth={() => {}}
         onNextMonth={() => {}}
         compare={false}

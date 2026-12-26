@@ -17,7 +17,7 @@ const initial: NotificationItem[] = [
   {
     id: "event",
     title: "Community workshop reminder",
-    body: "Your next session is scheduled for December 7.",
+    body: "Your next session is scheduled for Dec 7.",
     occurredAt: "2026-12-01T19:00:00Z",
     status: "read",
   },
@@ -96,7 +96,7 @@ function ApplicationExample() {
   return (
     <NotificationsPage
       subtitle={null}
-      feedPanel={{ title: "Notifications", description: "Read state is not proof of external delivery." }}
+      feedPanel={{ title: "Notifications", description: "Marking as read does not mean it was sent outside the app." }}
       command={command}
       paging={{
         hasEarlierPages: page > 0,

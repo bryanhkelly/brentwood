@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 /** Immutable fictional closed-cohort evidence. This archive is deliberately
  * separate from the mutable current pilot and is never a production data source.
  * Every event belongs to one archived registration, delivery and fictional person. */
@@ -92,7 +93,11 @@ export function historicalReport(monthCount: 3 | 6 | 12, programIds: readonly st
     previous: prior ? previous : [],
     current,
     prior,
-    monthly: months.map((month) => ({ id: month, label: month, ...historyTotals(inMonths([month])) })),
+    monthly: months.map((month) => ({
+      id: month,
+      label: displayDate(month, "shortMonth"),
+      ...historyTotals(inMonths([month])),
+    })),
     programs: historyPrograms
       .filter((program) => included.includes(program.id))
       .map((program) => ({
@@ -100,7 +105,7 @@ export function historicalReport(monthCount: 3 | 6 | 12, programIds: readonly st
         label: program.label,
         monthly: months.map((month) => ({
           id: month,
-          label: month,
+          label: displayDate(month, "shortMonth"),
           ...historyTotals(inMonths([month]).filter((row) => row.programId === program.id)),
         })),
         current: historyTotals(inMonths(months).filter((row) => row.programId === program.id)),
@@ -133,7 +138,7 @@ export function historyCohorts(monthCount: 3 | 6 | 12, programIds: readonly stri
     const index = historyMonths.indexOf(month);
     return {
       id: month,
-      label: month,
+      label: displayDate(month, "shortMonth"),
       size: cohort.length >= 5 ? cohort.length : null,
       cells: Array.from({ length: monthCount }, (_, offset) => {
         const observedMonth = historyMonths[index + offset];

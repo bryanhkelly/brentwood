@@ -48,7 +48,7 @@ const caseStates = ["open", "triaged", "investigating", "resolved", "closed"] as
 function StudentServicesRoute({ state, update, notice }: Omit<Props, "kind"> & { notice: ReactNode }) {
   const [lookup, setLookup] = useState({ personId: "" });
   const [lookupCommand, setLookupCommand] = useState(idle);
-  const [plan, setPlan] = useState({ personId: "", goals: "{}" });
+  const [plan, setPlan] = useState({ personId: "", goals: "" });
   const [planCommand, setPlanCommand] = useState(idle);
   const records = supportRecords(state);
   return (
@@ -116,9 +116,9 @@ function StudentServicesRoute({ state, update, notice }: Omit<Props, "kind"> & {
           },
           errors: {
             ...(plan.personId ? {} : { personId: "Choose a student." }),
-            ...(/^\s*\{[\s\S]*\}\s*$/.test(plan.goals) ? {} : { goals: "Goals must be a JSON object." }),
+            ...(plan.goals.trim() ? {} : { goals: "Enter at least one goal." }),
           },
-          dirty: plan.personId !== "" || plan.goals !== "{}",
+          dirty: plan.personId !== "" || plan.goals !== "",
           command: planCommand,
           onSubmit: () => {
             setPlanCommand({ kind: "accepted", detail: "Changes saved." });

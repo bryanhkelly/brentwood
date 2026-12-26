@@ -113,16 +113,14 @@ export const Interactive: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.queryByText("Empty workspace group")).not.toBeInTheDocument();
     const workspace = canvas.getByRole("button", {
-      name: /Switch workspace: National workspace\s*Executive reporting/,
+      name: /Switch workspace: National workspace$/,
     });
     await userEvent.click(workspace);
     const dialog = within(canvas.getByRole("dialog", { name: "Switch workspace" }));
     await expect(dialog.getByRole("button", { name: /National workspace/ })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(dialog.getByRole("button", { name: /Community learning center/ }));
     await expect(canvas.getByText("Workspace: Community learning center")).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: /Switch workspace: Community learning center\s*Site operations/ }),
-    ).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: /Switch workspace: Community learning center$/ })).toHaveFocus();
     const account = canvas.getByRole("button", { name: /Switch account: Jordan Ellis\s*Site leader/ });
     await userEvent.click(account);
     await userEvent.keyboard("{Escape}");

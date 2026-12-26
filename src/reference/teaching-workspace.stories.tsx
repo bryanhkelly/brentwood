@@ -142,7 +142,7 @@ function DeliveryWorkspace({
       <TeachingDashboardPage
         frameRef={frame}
         mode={facilitator ? "facilitator" : "instructor"}
-        subtitle="Monday, December 7 · Pacific time · Example assignments"
+        subtitle="Mon, Dec 7 · Pacific time · Example assignments"
         session={{
           title: "Digital information skills",
           detail: "9:00–10:00 AM · Room A · " + (facilitator ? "Facilitated learning" : "Instructor-led learning"),
@@ -218,7 +218,7 @@ function DeliveryWorkspace({
       <PageHeader
         titleId="delivery-title"
         title={title}
-        subtitle="Digital information skills · Monday, December 7 · 9:00 AM Pacific"
+        subtitle="Digital information skills · Mon, Dec 7 · 9:00 AM Pacific"
         actions={
           <>
             {commandCenter && (
@@ -434,7 +434,7 @@ export const TeacherCommandCenter: Story = {
   render: () => <DeliveryWorkspace commandCenter />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("Teaching command center");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Teaching home");
     await userEvent.click(canvas.getByRole("button", { name: "Review submitted work" }));
     await userEvent.click(
       within(canvas.getByRole("dialog", { name: "Submitted work" })).getByRole("button", { name: "Mark reviewed" }),
@@ -444,7 +444,7 @@ export const TeacherCommandCenter: Story = {
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Teaching workspace");
     await exerciseSession(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Back to overview" }));
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("Teaching command center");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Teaching home");
     await expect(canvas.getByRole("progressbar", { name: "Attendance recording progress" })).toHaveAttribute(
       "aria-valuenow",
       "1",
@@ -457,7 +457,7 @@ export const FacilitatorCommandCenter: Story = {
   render: () => <DeliveryWorkspace commandCenter facilitator />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("Facilitator command center");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Facilitator home");
     await expect(canvas.queryByRole("button", { name: "Review submitted work" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Prepare session" }));
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Room facilitator workspace");

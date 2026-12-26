@@ -1,3 +1,4 @@
+import { displayTimes } from "./dates.ts";
 import { workspaceName } from "./learner-account-state";
 import { useState } from "react";
 import {
@@ -382,7 +383,7 @@ export function CommunityEventsExperience({
                       date: event.date,
                       title: event.title,
                       description: event.description,
-                      timeLabel: event.start + "–" + event.end,
+                      timeLabel: displayTimes(event.start, event.end),
                       startMinute: minutes(event.start),
                       endMinute: minutes(event.end),
                     },

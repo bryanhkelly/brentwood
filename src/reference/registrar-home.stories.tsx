@@ -19,6 +19,7 @@ import {
   type DirectorySort,
 } from "../index";
 import { useExampleOperationForm } from "./fixtures/operation-form-example";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Administration/Registrar dashboard",
@@ -240,7 +241,7 @@ export const Interactive: Story = {
   render: () => <RegistrarHome />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("Registrar command center");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Registrar home");
     const table = () => within(canvas.getByRole("table", { name: "Enrollment applications" }));
     await userEvent.click(canvas.getByRole("button", { name: "View missing documents" }));
     await expect(table().getByText("Jordan Lee")).toBeVisible();
@@ -334,7 +335,7 @@ function StudentInformationSystem({ learner = false, operationMissing = false })
         transcriptItems: [
           {
             id: "transcript-1",
-            issued: "Dec 1, 2026, 9:00 AM",
+            issued: "Dec 1, 2026 · 9:00 AM",
             student: "S-1042",
             supersedes: "Initial issuance",
             snapshot: <Typography>Credit: 3.0 · Digital skills</Typography>,
@@ -343,13 +344,40 @@ function StudentInformationSystem({ learner = false, operationMissing = false })
         issuance: { availability: "incomplete" },
         forms: {
           createYear,
-          createTerm,
-          createStudent,
-          placeStudent,
-          adoptGrade,
-          awardCredit,
-          checkEligibility: { ...checkEligibility, decision: { eligible: false, fulfilled: 2, required: 3 } },
-          recordGraduation,
+          createTerm: { ...createTerm, choices: { academicYearId: recordChoices.schoolYears } },
+          createStudent: { ...createStudent, choices: { personId: recordChoices.learners } },
+          placeStudent: {
+            ...placeStudent,
+            choices: {
+              studentRecordId: recordChoices.students,
+              enrollmentId: recordChoices.enrollments,
+              academicYearId: recordChoices.schoolYears,
+            },
+          },
+          adoptGrade: {
+            ...adoptGrade,
+            choices: {
+              studentRecordId: recordChoices.students,
+              outcomeId: recordChoices.releasedGrades,
+              termId: recordChoices.terms,
+            },
+          },
+          awardCredit: { ...awardCredit, choices: { officialGradeId: recordChoices.officialGrades } },
+          checkEligibility: {
+            ...checkEligibility,
+            choices: {
+              studentRecordId: recordChoices.students,
+              requirementId: recordChoices.graduationRequirements,
+            },
+            decision: { eligible: false, fulfilled: 2, required: 3 },
+          },
+          recordGraduation: {
+            ...recordGraduation,
+            choices: {
+              studentRecordId: recordChoices.students,
+              requirementId: recordChoices.graduationRequirements,
+            },
+          },
         },
       }}
     />
@@ -362,14 +390,14 @@ export const StudentRecords: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Student information system" })).toBeVisible();
-    await expect(canvas.getByText(/More placements exist beyond the bounded collection/)).toBeVisible();
-    await expect(canvas.getByText(/exceed the current search bound/)).toBeVisible();
-    await userEvent.click(canvas.getByText("View server-issued snapshot"));
+    await expect(canvas.getByText(/There are more classes than are shown here/)).toBeVisible();
+    await expect(canvas.getByText(/too many student records to list here/)).toBeVisible();
+    await userEvent.click(canvas.getByText("View transcript"));
     await expect(canvas.getByText("Credit: 3.0 · Digital skills")).toBeVisible();
-    const check = within(canvas.getByRole("form", { name: "Check graduation eligibility" }));
-    await userEvent.type(check.getByLabelText(/^Academic student ID/), "student-1");
-    await userEvent.type(check.getByLabelText(/^Requirement ID/), "requirement-1");
-    await userEvent.click(check.getByRole("button", { name: "Check server eligibility" }));
+    const check = within(canvas.getByRole("form", { name: "Check if a student can graduate" }));
+    await userEvent.selectOptions(check.getByRole("combobox", { name: /^Student/ }), "student-1");
+    await userEvent.selectOptions(check.getByRole("combobox", { name: /requirement/i }), "requirement-1");
+    await userEvent.click(check.getByRole("button", { name: "Check eligibility" }));
     await expect(canvas.getByText("Eligibility read complete.")).toBeVisible();
     await expect(canvas.getByText(/2 of 3/)).toBeVisible();
     await expect(canvas.getByText("Not eligible")).toBeVisible();
@@ -381,6 +409,6 @@ export const StudentRecordsForOneLearner: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("link", { name: "Show every loaded record" })).toBeVisible();
-    await expect(canvas.getByText(/Select an operation workspace before using registrar records/)).toBeVisible();
+    await expect(canvas.getByText(/Choose a workspace to see student records/)).toBeVisible();
   },
 };

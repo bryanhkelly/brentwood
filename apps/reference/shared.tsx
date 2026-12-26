@@ -1,3 +1,4 @@
+import { displayDate } from "./dates";
 import { communityZoneName } from "./community-schedule";
 import { clearWorkDraft, writeWorkDraft } from "./work-drafts";
 import { DraftFeedback, type DraftAccess } from "./work-draft-feedback";
@@ -106,11 +107,7 @@ export type SharedKind =
   | "calendar"
   | "event";
 
-function shortDate(value: string) {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
-    new Date(value + "T00:00:00Z"),
-  );
-}
+const shortDate = (value: string) => displayDate(value, "day");
 
 type NotificationDemoStage =
   | "not-loaded"
@@ -132,7 +129,7 @@ function notificationDemoState(stage: NotificationDemoStage): QueryViewState {
     detail: string,
   ): QueryViewState => ({
     kind: "ready",
-    retained: { kind, detail, lastUpdatedLabel: "December 11, 9:00 AM" },
+    retained: { kind, detail, lastUpdatedLabel: "Dec 11 · 9:00 AM" },
   });
   switch (stage) {
     case "not-loaded":
@@ -184,10 +181,7 @@ function NotificationsStateDemo(props: NotificationsPageProps) {
   };
   return (
     <Stack>
-      <Panel
-        title="Async state demonstration"
-        description="Fictional browser-local transitions. No request, connectivity or authorization is inferred."
-      >
+      <Panel title="Async state demonstration" description="Example only. Nothing is sent.">
         <Grid columns={2}>
           <Field label="Notification example state">
             <Select value={stage} onChange={(event) => chooseStage(event.target.value as NotificationDemoStage)}>
@@ -310,7 +304,7 @@ export function SharedExperience({
       ? (kind === "grades"
           ? academicGradeRows(state.academicRecord).map((row) => ({
               ...row,
-              period: "December 2026",
+              period: "Dec 2026",
               result: row.releasedResult,
               status: { label: "Released" },
             }))
@@ -395,7 +389,7 @@ export function SharedExperience({
           title: record.title,
           className: pilotClass.title,
           detail: String(record.max) + " points",
-          due: record.dueDate ? record.dueDate + " · 5:00 PM " + communityZoneName() : undefined,
+          due: record.dueDate ? displayDate(record.dueDate) + " · 5:00 PM " + communityZoneName() : undefined,
           openAllowed: !assignmentId,
           status: { label: assignmentStatus(record, staff), tone: "info" as const },
           releasedResult: result ? result.points + " / " + record.max : undefined,

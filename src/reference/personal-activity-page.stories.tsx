@@ -53,12 +53,12 @@ const recorded: PersonalRecordedActivity[] = [
   {
     id: "open-calendar",
     label: "Opened My Calendar",
-    recordedAt: { dateTime: "2026-12-18T15:04:00Z", label: "Dec 18, 2026, 3:04 PM" },
+    recordedAt: { dateTime: "2026-12-18T15:04:00Z", label: "Dec 18, 2026 · 3:04 PM" },
   },
   {
     id: "open-activity",
     label: "Opened My Activity",
-    recordedAt: { dateTime: "2026-12-18T15:06:00Z", label: "Dec 18, 2026, 3:06 PM" },
+    recordedAt: { dateTime: "2026-12-18T15:06:00Z", label: "Dec 18, 2026 · 3:06 PM" },
   },
 ];
 

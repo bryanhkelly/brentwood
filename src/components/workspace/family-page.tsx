@@ -82,9 +82,9 @@ export type FamilyPageProps = {
 };
 
 const dependentColumns: DirectoryColumn<FamilyDependent>[] = [
-  { id: "name", title: "Dependent", render: (item) => item.name },
+  { id: "name", title: "Child", render: (item) => item.name },
   { id: "person", title: "Person", render: (item) => item.personId },
-  { id: "validity", title: "Authority interval", render: (item) => item.interval },
+  { id: "validity", title: "Valid dates", render: (item) => item.interval },
 ];
 
 const placementColumns: DirectoryColumn<FamilyEnrollmentPlacement>[] = [
@@ -99,7 +99,7 @@ const placementColumns: DirectoryColumn<FamilyEnrollmentPlacement>[] = [
       </Stack>
     ),
   },
-  { id: "state", title: "State", render: (item) => item.state },
+  { id: "state", title: "Status", render: (item) => <StatusBadge>{item.state}</StatusBadge> },
   { id: "mode", title: "Mode", render: (item) => item.creditMode },
 ];
 
@@ -128,8 +128,8 @@ export function FamilyPage({
   const [confirming, setConfirming] = useState<string>();
   const revocationBusy = Boolean(revokingId) || revocation.kind === "pending";
   const authorityColumns: DirectoryColumn<FamilyGuardianAuthority>[] = [
-    { id: "dependent", title: "Dependent", render: (item) => item.dependentName },
-    { id: "state", title: "State", render: (item) => <StatusBadge>{item.state}</StatusBadge> },
+    { id: "dependent", title: "Child", render: (item) => item.dependentName },
+    { id: "state", title: "Status", render: (item) => <StatusBadge>{item.state}</StatusBadge> },
     { id: "scope", title: "Purpose", render: (item) => item.purpose },
     { id: "verified", title: "Verified by", render: (item) => item.verifiedBy },
     {
@@ -152,22 +152,18 @@ export function FamilyPage({
   return (
     <PageFrame id={frameId} width="wide">
       <PageHeader
-        title="Dependent context"
-        subtitle={`${actorName || "Current actor"} can inspect only records authorized for the selected account context and workspace.`}
+        title="Your family"
+        subtitle={`${actorName || "Signed in as"} can see only records shared with this account.`}
       />
       {reportingLinks}
       <Notice tone="info">
-        Dependent identity and guardian authority are separate facts. Selecting an account context does not itself
-        create institutional or legal authority, consent, custody, or pickup permission.
+        This page shows what each organization has on record. It does not change custody, consent or pickup permission.
       </Notice>
       <Grid columns={2}>
-        <Panel
-          title="Authorized dependents"
-          description="Subject-specific access returned by the canonical API for this exact context."
-        >
+        <Panel title="Your children" description="The children linked to your account.">
           <DirectoryTable
-            label="Dependents"
-            caption="Guardian dependents authorized for the current account context."
+            label="Your children"
+            caption="Children linked to this account."
             rows={dependentItems}
             columns={dependentColumns}
             rowKey={(item) => item.id}
@@ -175,41 +171,35 @@ export function FamilyPage({
             onRetry={onRetryDependents}
             empty={
               <EmptyState
-                title="No authorized dependents"
-                description="A verified guardian relationship with current purpose scope is required."
+                title="No children linked yet"
+                description="Ask your school to link your child to this account."
               />
             }
           />
         </Panel>
-        <Panel title="Guardian authorities" description="Effective, purpose-bound, server-verified authority records.">
+        <Panel title="Your permissions" description="What you can see and approve for each child.">
           <Stack>
             <DirectoryTable
-              label="Guardian authorities"
-              caption="Authority records visible in the current organization context."
+              label="Your permissions"
+              caption="Your permissions at this organization."
               rows={authorityItems}
               columns={authorityColumns}
               rowKey={(item) => item.id}
               state={authorities}
               onRetry={onRetryAuthorities}
               empty={
-                <EmptyState
-                  title="No guardian authorities"
-                  description="No current authority was returned for this account context."
-                />
+                <EmptyState title="No permissions yet" description="Ask your school to set up your permissions." />
               }
             />
             <PageCommandNotice state={revocation} />
           </Stack>
         </Panel>
       </Grid>
-      <Panel
-        title="Enrollment placements"
-        description="Confirmed common participation for the active represented context."
-      >
+      <Panel title="Enrollment placements" description="Classes your family is enrolled in.">
         <Stack>
           <DirectoryTable
             label="Family enrollment placements"
-            caption="Confirmed class enrollments. Applications and offers are listed separately."
+            caption="Confirmed classes. Applications are listed separately."
             rows={placementItems}
             columns={placementColumns}
             rowKey={(item) => item.id}
@@ -218,15 +208,11 @@ export function FamilyPage({
             empty={
               <EmptyState
                 title="No confirmed placements"
-                description="An application, offer, reservation, or waitlist entry is not an enrollment."
+                description="Applications, held seats and waitlist places are not enrollments."
               />
             }
           />
-          {placementsIncomplete && (
-            <Notice tone="attention">
-              More placements exist beyond the bounded collection. The displayed records are not the entire history.
-            </Notice>
-          )}
+          {placementsIncomplete && <Notice tone="attention">There are more classes than are shown here.</Notice>}
         </Stack>
       </Panel>
       <Inline>
@@ -244,10 +230,7 @@ export function FamilyPage({
         <Panel title="Released learning results" description="Choose a learner and class to see released grades.">
           <Stack>
             {releasedResultsForm}
-            <Typography as="p">
-              Draft grades, scorer keys, and private learner notes are not exposed by this read. Release state remains a
-              server decision.
-            </Typography>
+            <Typography as="p">Grades appear here once the teacher releases them.</Typography>
           </Stack>
         </Panel>
         <Panel
@@ -260,10 +243,7 @@ export function FamilyPage({
             </Button>
           </div>
         </Panel>
-        <Panel
-          title="Family onboarding"
-          description="Accepted identity, invitation, and purpose scope remain prerequisites."
-        >
+        <Panel title="Family onboarding" description="The person must accept the invitation first.">
           <Typography as="p">
             Your organization links you to the learners you support. Ask the organization to send you a family
             invitation if a learner is missing.
@@ -273,7 +253,7 @@ export function FamilyPage({
       <ActionDialog
         open={confirming !== undefined}
         title="Confirm action"
-        description="Revoke this guardian authority? The server will re-evaluate the represented context immediately."
+        description="Remove this permission? The person loses access right away."
         confirmLabel="Confirm"
         onConfirm={() => {
           if (confirming) onRevoke(confirming);

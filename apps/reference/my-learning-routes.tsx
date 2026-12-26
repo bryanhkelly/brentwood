@@ -189,11 +189,11 @@ export function renderPersonalLearning({
           id: "skills",
           label: "Skills",
           content: (
-            <Panel title="Skills and learning evidence">
+            <Panel title="Skills and learning">
               <Stack>
                 {personalSkills.length === 0 && (
                   <Typography as="p" tone="muted">
-                    No mapped learning evidence yet.
+                    No skills recorded yet.
                   </Typography>
                 )}
                 {personalSkills.map((skill) => (
@@ -202,7 +202,7 @@ export function renderPersonalLearning({
                   </PageSection>
                 ))}
                 <Typography as="p" tone="muted">
-                  Completed activities provide learning evidence, not independent competency certification.
+                  Skills come from activities you finished. They are not a certification.
                 </Typography>
               </Stack>
             </Panel>
@@ -215,15 +215,15 @@ export function renderPersonalLearning({
             <Panel title="Learning portfolio">
               <Stack>
                 <Typography as="p" tone="muted">
-                  Private collection of completed learning evidence. Public sharing is not enabled.
+                  Work you have finished. Only you can see it.
                 </Typography>
                 {personalSkills.map((skill) => (
                   <PageSection title={skill.skill} key={skill.skill} headingLevel="h3">
                     <Typography as="p">{skill.lessons.join(" · ")}</Typography>
-                    <Link href={"#" + personalLearningPath(skill.classId)}>Open source evidence</Link>
+                    <Link href={"#" + personalLearningPath(skill.classId)}>Open original work</Link>
                   </PageSection>
                 ))}
-                {!personalSkills.length && <Typography as="p">No portfolio evidence recorded.</Typography>}
+                {!personalSkills.length && <Typography as="p">Nothing in your portfolio yet.</Typography>}
               </Stack>
             </Panel>
           ),

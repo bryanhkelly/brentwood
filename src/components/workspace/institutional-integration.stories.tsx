@@ -48,7 +48,7 @@ const fixtures = {
       [160, 240, 100],
       [120, 180, 75],
     ],
-    definition: "Distinct learners with an active enrollment during the period; deduplicated at the authorized scope.",
+    definition: "Learners enrolled during the period, counted once.",
   },
   geography: {
     labels: ["Eligible sites", "Active sites", "Unserved eligible sites"],
@@ -94,7 +94,7 @@ function Institutional({ family }: { family: Family }) {
   const idx = regions.findIndex((r) => r.id === scope);
   const values = f.values.map((row) => Math.round((idx < 0 ? row.reduce((a, b) => a + b, 0) : row[idx]!) * scale));
   const scopeLabel = idx < 0 ? "National network" : regions[idx]!.label;
-  const periodLabel = period === "current" ? "November 2026" : "October 2026";
+  const periodLabel = period === "current" ? "Nov 2026" : "Oct 2026";
   const fmt = (v: number) =>
     f.unit === "usd"
       ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v)
@@ -108,7 +108,7 @@ function Institutional({ family }: { family: Family }) {
     scope: scopeLabel,
     period: periodLabel,
     timeBasis: "Calendar month, Pacific time",
-    asOf: "December 2, 2026",
+    asOf: "Dec 2, 2026",
     source: "Synthetic versioned observation fixture",
     verification: "Illustrative only",
     missingValues: "Unavailable is not zero; withheld values are omitted from numerical projections.",
@@ -162,13 +162,13 @@ function Institutional({ family }: { family: Family }) {
                 reset();
               }}
             >
-              <option value="current">November 2026</option>
-              <option value="previous">October 2026</option>
+              <option value="current">Nov 2026</option>
+              <option value="previous">Oct 2026</option>
             </Select>
           </Field>
         </Grid>
         <Notice announcement="off">
-          Scope: {scopeLabel}. Period: {periodLabel}. Data as of December 2, 2026. Illustrative records only.
+          Scope: {scopeLabel}. Period: {periodLabel}. Data as of Dec 2, 2026. Illustrative records only.
         </Notice>
         <Grid columns={3}>
           {f.labels.map((label, i) => (
@@ -242,8 +242,8 @@ function Institutional({ family }: { family: Family }) {
             <Stack>
               <DirectoryTable
                 label="Issued reports"
-                caption="Illustrative immutable issued versions"
-                rows={[{ id: "impact-oct-v1", period: "October 2026", state: "Issued" }]}
+                caption="Example issued versions"
+                rows={[{ id: "impact-oct-v1", period: "Oct 2026", state: "Issued" }]}
                 rowKey={(r) => r.id}
                 columns={[
                   { id: "period", title: "Period", render: (r) => r.period },
@@ -258,7 +258,7 @@ function Institutional({ family }: { family: Family }) {
                 <RecordFacts
                   items={[
                     { label: "Report version", value: "impact-oct-v1" },
-                    { label: "Pinned period", value: "October 2026" },
+                    { label: "Pinned period", value: "Oct 2026" },
                     { label: "Disclosure", value: "Aggregate only" },
                     { label: "Status", value: "Historical issued version" },
                   ]}

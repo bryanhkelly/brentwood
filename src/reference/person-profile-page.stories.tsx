@@ -79,7 +79,7 @@ export const Guardian: Story = {
         profile: {
           name: "Casey Morgan",
           subtitle: "Guardian",
-          connections: [{ id: "learner", name: "Alex Morgan", detail: "Authorized learner relationship" }],
+          connections: [{ id: "learner", name: "Alex Morgan", detail: "Learner linked to you" }],
         },
       }}
     />

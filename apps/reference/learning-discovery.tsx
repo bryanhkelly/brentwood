@@ -1197,7 +1197,7 @@ export function PublicInstitutionProfile({
                     />
                   </Field>
                   <Typography as="p" variant="caption" tone="muted">
-                    Following does not grant affiliation, enrollment or access.
+                    Following does not enroll you or give you access.
                   </Typography>
                 </Stack>
               </DashboardPanel>
@@ -1517,7 +1517,7 @@ export function InstitutionRelationships({
   return (
     <Panel
       title="Institutions you follow"
-      description="Following helps personalize discovery. It does not confer membership, enrollment or access."
+      description="Following shapes what we suggest. It does not enroll you or make you a member."
     >
       <Stack gap="relaxed">
         {publicInstitutions().map((institution) => {

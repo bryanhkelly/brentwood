@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 import { academicGradeRows, academicRecordRows } from "./academic-state.ts";
 import { canViewEvent } from "./event-state.ts";
 import { visibleCredentialRecords } from "./record-access.ts";
@@ -95,7 +96,7 @@ export function additionalWorkspaceRecords(state: PilotState, workspace: Workspa
         .map((event) => ({
           path: calendarRecordPath(event.id),
           label: event.title,
-          detail: event.date + " · " + event.location,
+          detail: displayDate(event.date) + " · " + event.location,
           keywords: event.description,
         })),
     },
@@ -174,7 +175,7 @@ export function additionalWorkspaceRecords(state: PilotState, workspace: Workspa
         { path: routes.site.path, label: site.site, detail: "Site" },
         { path: routes.program.path, label: pilotClass.title, detail: "Program" },
         { path: routes.classRecord.path, label: pilotClass.title, detail: "Class" },
-        { path: routes.deployment.path, label: pilotClass.title, detail: "Deployment" },
+        { path: routes.deployment.path, label: pilotClass.title, detail: "Site program" },
         ...demoOrganizations.map((item) => ({
           path: "/organizations/" + item.id,
           label: item.name,

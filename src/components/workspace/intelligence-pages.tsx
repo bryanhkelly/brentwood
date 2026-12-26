@@ -1,3 +1,4 @@
+import type { WithRecordChoices } from "./record-choice";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Link } from "../ui/link";
@@ -169,12 +170,9 @@ function IntelligenceHub({
             </Stack>
           </Panel>
         )}
-        {sections?.length ? <NavigationLinks label="Intelligence domains" links={sections} /> : null}
+        {sections?.length ? <NavigationLinks label="Report areas" links={sections} /> : null}
         {sectionUnavailable ? (
-          <EmptyState
-            title="Domain unavailable"
-            description="This domain is not relevant to the active reporting context."
-          />
+          <EmptyState title="Domain unavailable" description="This area does not apply to the current report." />
         ) : (
           <>
             {catalogFilter && (
@@ -290,7 +288,7 @@ function IntelligenceDashboard({
       />
       <Stack gap="relaxed">
         {sections?.length ? (
-          <nav aria-label="Intelligence reports">
+          <nav aria-label="Reports">
             <Inline>
               {sections.map((section) => {
                 const current = section.id === activeSection ? "page" : undefined;
@@ -461,13 +459,13 @@ export type FundingLedgerPageProps = PageFrameOptions &
         overviewHref: string;
         /** Sponsor finance authority only. */
         opportunity?: CommandFormState<FundingOpportunityDraft>;
-        application: CommandFormState<FundingApplicationDraft>;
+        application: WithRecordChoices<CommandFormState<FundingApplicationDraft>, "opportunityId">;
         /** Sponsor finance authority only. */
-        award?: CommandFormState<FundingAwardDraft>;
+        award?: WithRecordChoices<CommandFormState<FundingAwardDraft>, "applicationId" | "deploymentId" | "learnerId">;
         /** Sponsor finance authority only. */
-        claim?: CommandFormState<FundingClaimDraft>;
+        claim?: WithRecordChoices<CommandFormState<FundingClaimDraft>, "allocationId">;
         /** Sponsor finance authority only. */
-        disbursement?: CommandFormState<FundingDisbursementDraft>;
+        disbursement?: WithRecordChoices<CommandFormState<FundingDisbursementDraft>, "claimId">;
       }
   );
 
@@ -475,7 +473,7 @@ export type FundingWorkspacePageProps = FundingEvidencePageProps | FundingLedger
 
 const amountField = { key: "amount", label: "Amount", required: true } as const;
 const currencyField = { key: "currency", label: "Currency code", required: true } as const;
-const termsField = { key: "confirmed", label: "Confirm authority and agreed terms", kind: "checkbox" } as const;
+const termsField = { key: "confirmed", label: "I can do this and agree to the terms", kind: "checkbox" } as const;
 
 function FundingLedger(props: FundingLedgerPageProps) {
   if (props.unavailable) {
@@ -488,16 +486,10 @@ function FundingLedger(props: FundingLedgerPageProps) {
   const { frameId, overviewHref, opportunity, application, award, claim, disbursement } = props;
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader
-        title="Funding and sponsorship"
-        subtitle="Publish opportunities, submit applications and record authorized funding decisions."
-      />
+      <PageHeader title="Funding and sponsorship" subtitle="Publish funding, apply for it and record decisions." />
       <Stack gap="relaxed">
         <Link href={overviewHref}>Organization overview</Link>
-        <Notice tone="attention">
-          These are canonical funding ledger commands. They do not send money. Existing opportunities, applications and
-          awards require known record references because the API has no funding directories.
-        </Notice>
+        <Notice tone="attention">These forms keep the record. They do not send money.</Notice>
         {opportunity && (
           <Panel title="Publish funding opportunity">
             <CommandFieldForm
@@ -505,7 +497,7 @@ function FundingLedger(props: FundingLedgerPageProps) {
               state={opportunity}
               submitLabel="Publish opportunity"
               fields={[
-                { key: "reference", label: "Opportunity reference", required: true },
+                { key: "reference", label: "Opportunity code", required: true },
                 { key: "title", label: "Opportunity title", required: true },
                 amountField,
                 currencyField,
@@ -520,7 +512,7 @@ function FundingLedger(props: FundingLedgerPageProps) {
             state={application}
             submitLabel="Submit application"
             fields={[
-              { key: "opportunityId", label: "Funding opportunity reference", required: true },
+              { key: "opportunityId", label: "Funding opportunity", kind: "record", required: true },
               amountField,
               currencyField,
               termsField,
@@ -530,18 +522,18 @@ function FundingLedger(props: FundingLedgerPageProps) {
         {award && (
           <Panel
             title="Award funding"
-            description="Only the authorized sponsor can approve an application and allocate funding to an eligible deployment and beneficiary."
+            description="Approve an application and set aside funding for a program and learner."
           >
             <CommandFieldForm
               label="Award funding"
               state={award}
               submitLabel="Approve award"
               fields={[
-                { key: "applicationId", label: "Application reference", required: true },
-                { key: "deploymentId", label: "Deployment reference", required: true },
-                { key: "learnerId", label: "Beneficiary reference", required: true },
+                { key: "applicationId", label: "Application", kind: "record", required: true },
+                { key: "deploymentId", label: "Site program", kind: "record", required: true },
+                { key: "learnerId", label: "Learner who benefits", kind: "record", required: true },
                 amountField,
-                { key: "quantity", label: "Authorized benefit quantity", required: true },
+                { key: "quantity", label: "Quantity", required: true },
                 { key: "unit", label: "Benefit unit", required: true },
                 termsField,
               ]}
@@ -554,23 +546,27 @@ function FundingLedger(props: FundingLedgerPageProps) {
               label="Submit funding claim"
               state={claim}
               submitLabel="Submit claim"
-              fields={[{ key: "allocationId", label: "Allocation reference", required: true }, amountField, termsField]}
+              fields={[
+                { key: "allocationId", label: "Award", kind: "record", required: true },
+                amountField,
+                termsField,
+              ]}
             />
           </Panel>
         )}
         {disbursement && (
           <Panel
-            title="Reconcile received disbursement"
-            description="Record an independently verified receipt. This does not initiate a bank transfer."
+            title="Record money received"
+            description="Record money you have received. This does not start a transfer."
           >
             <CommandFieldForm
-              label="Reconcile received disbursement"
+              label="Record money received"
               state={disbursement}
-              submitLabel="Record disbursement"
+              submitLabel="Record payment"
               fields={[
-                { key: "claimId", label: "Claim reference", required: true },
+                { key: "claimId", label: "Claim", kind: "record", required: true },
                 amountField,
-                { key: "reference", label: "Verified receipt reference", required: true },
+                { key: "reference", label: "Receipt number", required: true },
                 { key: "confirmed", label: "Confirm funds were actually received", kind: "checkbox" },
               ]}
             />
@@ -657,8 +653,7 @@ function FundingEvidence({
         {scope === "unavailable" ? (
           <DashboardPanel title="Reporting scope unavailable">
             <Typography as="p" variant="body">
-              The selected scope cannot be verified. No report results are shown. Select another scope or explicitly
-              return to all authorized example regions.
+              This area is not available. Choose another, or show all regions.
             </Typography>
             <Inline>
               <Button variant="outline" onClick={() => onScopeChange("all")}>
@@ -673,7 +668,7 @@ function FundingEvidence({
                 items={[
                   { label: "Scope", value: context.scope },
                   { label: "Reporting period", value: context.period },
-                  { label: "Evidence as of", value: context.asOf },
+                  { label: "Results as of", value: context.asOf },
                   { label: "Verification", value: context.verification },
                 ]}
               />
@@ -691,7 +686,7 @@ function FundingEvidence({
                 value={rows.length}
                 surface="plain"
               />
-              <MetricCard label="Regions represented" value={new Set(rows.map((r) => r.region)).size} surface="plain" />
+              <MetricCard label="Regions" value={new Set(rows.map((r) => r.region)).size} surface="plain" />
             </Grid>
             <ReportChart
               spec={breakdown}
@@ -719,7 +714,7 @@ function FundingEvidence({
             <section aria-labelledby="evidence-title" id="institutional-evidence">
               <Stack>
                 <Typography as="h2" id="evidence-title" variant="section">
-                  Underlying evidence records
+                  Records behind these results
                 </Typography>
                 <Typography as="p" variant="body" tone="muted">
                   Each included row contributes to the selected headline measure and regional breakdown.
@@ -752,7 +747,7 @@ function FundingEvidence({
                     { id: "source", title: "Source reference", render: (r) => r.source },
                     {
                       id: "status",
-                      title: "State",
+                      title: "Status",
                       render: (r) => <StatusBadge tone="neutral">{r.status}</StatusBadge>,
                     },
                   ]}
@@ -788,7 +783,6 @@ function FundingEvidence({
                     <RecordFacts
                       columns={1}
                       items={[
-                        { label: "Record ID", value: selected.id },
                         { label: "Region", value: selected.region },
                         { label: "Measure", value: context.id },
                         { label: "Value", value: formatReportValue(selected.value, context.unit) },

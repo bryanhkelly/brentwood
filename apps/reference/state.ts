@@ -1290,14 +1290,14 @@ export function launchPreparationEvidence(state: PilotState) {
       id: "catalog",
       title: "Program Catalog",
       evidence: state.deploymentPlan
-        ? "AI & Digital Skills · deployment version " +
+        ? "AI & Digital Skills · site version " +
           state.deploymentCurriculumVersion +
           " · class pin " +
           state.classCurriculumVersion +
           " · " +
           state.deploymentPlan.capacity +
           " seats"
-        : "Adopt published curriculum, pin the existing Class and save its local delivery plan.",
+        : "Choose the curriculum for the class and save where it meets.",
       fingerprint: JSON.stringify([
         plan.program.interests,
         state.deploymentCurriculumVersion,

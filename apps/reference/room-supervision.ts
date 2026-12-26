@@ -1,3 +1,4 @@
+import { displayTimes } from "./dates.ts";
 import { launchRooms, launchSchedule } from "../../src/reference/fixtures/site-launch-state.ts";
 import { learners } from "../../src/reference/fixtures/pilot-teaching.ts";
 import type { PilotState } from "./state.ts";
@@ -441,7 +442,7 @@ export function roomLearningPlan(s: PilotState, a: RoomAssignment): Plan[] {
       classId: "digital",
       className: "AI & Digital Skills",
       instructor: "Assigned digital skills instructor",
-      time: session.start + "–" + session.end,
+      time: displayTimes(session.start, session.end),
       lesson: session.detail,
       mode: "Shared instruction",
       learnerIds: ["alex", "jordan", "maya"].filter((id) => (a.learnerIds as readonly string[]).includes(id)),

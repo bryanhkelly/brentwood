@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { formatDate } from "../../lib/format-date";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -556,15 +557,7 @@ const maxWebsiteSections = 8;
 const maxWebsiteQuestions = 12;
 
 /** A yyyy-mm-dd date in the reader's locale; the text itself when it isn't a date. */
-function calendarDate(value: string, locale: string) {
-  const time = Date.parse(value + "T00:00:00Z");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(time)) return value;
-  try {
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(time);
-  } catch {
-    return value;
-  }
-}
+const calendarDate = (value: string, locale: string) => formatDate(value, { locale }) ?? value;
 
 const credentialFieldLabels: Record<CredentialField, string> = {
   issuerOrganizationId: "Who awards it",
@@ -2905,15 +2898,7 @@ const publishStates: Record<ProgramStudioPublishAction["state"], { tone: StatusT
 function PublishStep({ step }: { step: ProgramStudioPublishStep }) {
   const { locale, timeZone } = useBrentwood();
   const { actions, locked } = step;
-  const formatTime = (value: string) => {
-    const time = new Date(value);
-    if (Number.isNaN(time.getTime())) return value;
-    try {
-      return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(time);
-    } catch {
-      return value;
-    }
-  };
+  const formatTime = (value: string) => formatDate(value, { style: "dateTime", locale, timeZone }) ?? value;
   return (
     <PageSection
       title="Publish"

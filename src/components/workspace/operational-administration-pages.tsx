@@ -100,10 +100,10 @@ function ProfessionalEngagement({
     { value: "curriculum", label: "Curriculum implementation" },
     { value: "training", label: "Staff training" },
   ],
-  scope = "Scope: two facilitated staff sessions. Terms remain the application-owned contract.",
+  scope = "Two facilitated staff sessions. See the agreement for terms.",
   deliverable = "Implementation plan",
   feeBasis = "Application-owned contract",
-  subtitle = "Discovery, acceptance, scheduling, delivery, review and settlement stay independent. Opening a stage does not change the engagement.",
+  subtitle = "Open a stage to see its details. Nothing changes until you save.",
   actions,
   notice,
   strictRoles = false,
@@ -214,7 +214,7 @@ function ProfessionalEngagement({
                           </Select>
                         </Field>
                         <Typography as="p" variant="body">
-                          Submitting a request does not schedule delivery or record acceptance.
+                          The provider must accept your request before it is scheduled.
                         </Typography>
                         <Button
                           className="self-start"
@@ -315,7 +315,7 @@ function ProfessionalEngagement({
                         status === "settled" ? (
                           <>
                             <Typography as="p" variant="body">
-                              Delivery is recorded separately from scheduling{agreedSlot ? ` for ${agreedSlot}` : ""}.
+                              Record delivery after the session takes place{agreedSlot ? ` for ${agreedSlot}` : ""}.
                             </Typography>
                             {status === "scheduled" && (!strictRoles || viewpoint === "provider") && (
                               <Button className="self-start" onClick={() => onAdvance("delivered")}>
@@ -355,7 +355,7 @@ function ProfessionalEngagement({
                           rowKey={(row) => row.id}
                           columns={[
                             { id: "name", title: "Deliverable", render: (row) => row.name },
-                            { id: "state", title: "State", render: (row) => row.state },
+                            { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
                           ]}
                         />
                         {status === "delivered" && (!strictRoles || viewpoint === "organization") && (
@@ -374,7 +374,7 @@ function ProfessionalEngagement({
                             { label: "Terms", value: strictRoles ? feeBasis : "Illustrative fee basis, not a payout" },
                             {
                               label: "Earnings",
-                              value: status === "settled" ? earnings : "Earnings are not recorded until settlement",
+                              value: status === "settled" ? earnings : "Earnings appear once they are paid",
                             },
                             { label: "Settlement", value: engagementLabel[status] },
                           ]}
@@ -400,7 +400,7 @@ function ProfessionalEngagement({
       <ActionDialog
         open={confirm}
         title="Submit provider request"
-        description="The request waits for provider acceptance. It does not create a schedule or a settlement."
+        description="Waiting for the provider to accept. Nothing is scheduled or paid yet."
         confirmLabel="Submit request"
         onClose={() => setConfirm(false)}
         onConfirm={() => {
@@ -495,10 +495,10 @@ function PlatformGrantRegistry({
         tasks={homeTasks}
         primary={
           <Stack gap="relaxed">
-            <Panel title="User directory" description="Review the scoped directory and effective grant state.">
+            <Panel title="User directory" description="See who has access and what they can do.">
               <DirectoryTable
                 label="Organization users"
-                caption="Scoped organization directory"
+                caption="People with access"
                 rows={visible}
                 rowKey={(row) => row.id}
                 columns={[
@@ -508,7 +508,7 @@ function PlatformGrantRegistry({
                   { id: "scope", title: "Scope", render: (row) => row.scope },
                   {
                     id: "state",
-                    title: "State",
+                    title: "Status",
                     render: (row) => (
                       <StatusBadge
                         tone={row.state === "Active" ? "success" : row.state === "Revoked" ? "danger" : "attention"}
@@ -536,7 +536,7 @@ function PlatformGrantRegistry({
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Scoped organization or site">
+                  <Field label="Organization or site">
                     <Select value={scope} onChange={(event) => onScopeChange(event.target.value)}>
                       {scopes.map((value) => (
                         <option key={value}>{value}</option>

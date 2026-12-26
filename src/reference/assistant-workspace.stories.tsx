@@ -21,7 +21,7 @@ export const Interactive: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Retry question" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("Processing");
     await userEvent.click(canvas.getByRole("button", { name: "Observe example answer" }));
-    await expect(canvas.getByRole("region", { name: "Evidence references" })).toHaveTextContent("Example review queue");
+    await expect(canvas.getByRole("region", { name: "Attachments" })).toHaveTextContent("Example review queue");
     await userEvent.click(canvas.getByRole("button", { name: "Review action" }));
     await userEvent.click(
       within(canvas.getByRole("dialog", { name: "Confirm proposed action" })).getByRole("button", { name: "Cancel" }),

@@ -119,7 +119,7 @@ export function Establishment({
           <SelectionCard
             kind="checkbox"
             title="Allow website copy suggestions from this Site Story"
-            detail="Optional. Suggestions remain private until explicitly applied and published. Removing consent stops future suggestions; review previously published copy separately."
+            detail="Optional. Suggestions stay private until you use and publish them. You can turn this off at any time; anything already published stays."
             checked={site.contentReuseConsent === true}
             onChange={(checked) => onSiteChange({ ...site, contentReuseConsent: checked })}
           />
@@ -225,7 +225,7 @@ export function FacilityPlanning({
   return (
     <Panel
       title="Facilities & Resources planning"
-      description="Record the room and self-reported resources. This is not an inspection, qualification or permission to operate."
+      description="Describe the room and equipment. This is not an inspection or approval to open."
     >
       <Stack>
         {roomSelection}

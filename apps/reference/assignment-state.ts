@@ -199,7 +199,7 @@ export function releasedGrade(record: AssignmentRecord, learnerId = "alex") {
 export function assignmentStatus(record: AssignmentRecord, staff = false, learnerId = "alex") {
   if (record.state === "draft") return "Draft";
   const submission = assignmentSubmission(record, learnerId);
-  if (submission.revisionRequest) return "Revision requested";
+  if (submission.revisionRequest) return "Changes requested";
   if (staff && submission.grades.at(-1) && !submission.grades.at(-1)?.released) return "Finalized · not released";
   if (submission.grades.some((grade) => grade.released)) return "Released";
   if (submission.priorAttempts?.length && submission.response) return "Resubmitted";

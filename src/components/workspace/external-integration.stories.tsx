@@ -155,7 +155,7 @@ export const RestrictedDestinations: Story = {
         joinHref="https://user:password@example.org/"
         externalAllowed
       />
-      <EmbeddedExperience title="Authorized embedded fixture" state={{ kind: "ready" }}>
+      <EmbeddedExperience title="Embedded example" state={{ kind: "ready" }}>
         <p>Caller-rendered example content.</p>
       </EmbeddedExperience>
     </Stack>

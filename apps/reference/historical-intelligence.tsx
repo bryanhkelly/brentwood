@@ -1,3 +1,4 @@
+import { displayDate, displayMonths } from "./dates.ts";
 import { useState } from "react";
 import {
   Button,
@@ -61,9 +62,9 @@ const metrics = [
       "Reviewed completions divided by registrations in the same closed cohorts; withheld below five distinct participants.",
   },
 ] as const;
-const archiveAsOf = "2026-11-30";
+const archiveAsOf = displayDate("2026-11-30");
 function rangeLabel(months: readonly string[]) {
-  return months.length ? months[0] + " to " + months[months.length - 1] : "Unavailable";
+  return months.length ? displayMonths(months) : "Unavailable";
 }
 
 export function HistoricalIntelligence({
@@ -125,8 +126,8 @@ export function HistoricalIntelligence({
       period,
       timeBasis: "Registration cohort month; all archived activity and reviewed outcomes occur in the same month.",
       asOf: archiveAsOf,
-      source: "Immutable delivery, registration, activity and review records",
-      verification: "Archived cohort records, independent of current activity",
+      source: "Delivery, registration, activity and review records",
+      verification: "Past cohorts, not current activity",
       missingValues: "Missing prior periods and withheld rates are unavailable, not zero.",
       comparison: report.prior ? rangeLabel(report.previous) : "No equally long prior period in archive",
     };
@@ -181,7 +182,7 @@ export function HistoricalIntelligence({
     spec: {
       kind: "scatter",
       title: "Registration volume and completion rate",
-      description: "Each point is one closed month; association does not establish cause.",
+      description: "Each point is one month. Two lines moving together does not prove one caused the other.",
       xLabel: "Registrations",
       xFormat: "count",
       xMax: 124,
@@ -255,7 +256,7 @@ export function HistoricalIntelligence({
               ? "Repeat participation"
               : "Participation trends"
         }
-        eyebrow="Historical intelligence"
+        eyebrow="Past results"
         scope={scope}
         period={period}
         asOf={archiveAsOf}
@@ -500,9 +501,13 @@ export function HistoricalIntelligence({
                 />
                 {cohort && cell && (
                   <Stack gap="compact">
-                    <Typography as="p">{cohort.label + " · " + (cell.observedMonth ?? "Unobserved month")}</Typography>
+                    <Typography as="p">
+                      {cohort.label +
+                        " · " +
+                        (cell.observedMonth ? displayDate(cell.observedMonth, "shortMonth") : "Month not recorded")}
+                    </Typography>
                     <ReportMatrix
-                      title="Focused cohort evidence"
+                      title="Cohort results"
                       columns={[
                         { id: "size", label: "Cohort people", format: "count" },
                         { id: "returning", label: "Registered in month", format: "count" },
@@ -531,7 +536,7 @@ export function HistoricalIntelligence({
         }
       />
       <Drawer
-        title={inspected?.label ?? "Monthly evidence"}
+        title={inspected?.label ?? "Monthly results"}
         open={!!inspected && recordsOpen}
         onClose={() => setRecordsOpen(false)}
       >
@@ -544,7 +549,7 @@ export function HistoricalIntelligence({
                 " · Closed cohorts"}
             </Typography>
             <ReportMatrix
-              title="Selected month evidence"
+              title="Results for the month"
               columns={columns}
               rows={[{ id: inspected.id, label: inspected.label, values: values(evidenceTotals) }]}
             />
@@ -554,11 +559,7 @@ export function HistoricalIntelligence({
             <Typography as="h3" variant="subheading">
               Underlying registration records
             </Typography>
-            <Table
-              aria-label="Archived registration evidence"
-              scrollLabel="Archived registration evidence"
-              density="compact"
-            >
+            <Table aria-label="Past registrations" scrollLabel="Past registrations" density="compact">
               <TableHeader>
                 <TableRow>
                   <TableHead>Registration ID</TableHead>
@@ -573,9 +574,9 @@ export function HistoricalIntelligence({
                   <TableRow key={record.id}>
                     <TableRowHead>{record.id}</TableRowHead>
                     <TableCell>{historyPrograms.find((program) => program.id === record.programId)?.label}</TableCell>
-                    <TableCell>{record.registeredAt}</TableCell>
+                    <TableCell>{displayDate(record.registeredAt)}</TableCell>
                     <TableCell>{record.activities.length}</TableCell>
-                    <TableCell>{record.reviewedAt ?? "Not reviewed"}</TableCell>
+                    <TableCell>{record.reviewedAt ? displayDate(record.reviewedAt) : "Not reviewed"}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

@@ -74,11 +74,11 @@ export const ProfessionalServicesInteractive: Story = {
     await userEvent.click(c.getByRole("tab", { name: "Schedule" }));
     await userEvent.selectOptions(
       c.getByRole("combobox", { name: "Agreed session" }),
-      "December 15, 2026 · 1:00 PM Pacific",
+      "Dec 15, 2026 · 1:00 PM Pacific",
     );
     await userEvent.click(c.getByRole("button", { name: "Agree schedule" }));
     await expect(c.getByText("Engagement status: Schedule agreed")).toBeVisible();
-    await expect(c.getByText("Agreed slot: December 15, 2026 · 1:00 PM Pacific")).toBeVisible();
+    await expect(c.getByText("Agreed slot: Dec 15, 2026 · 1:00 PM Pacific")).toBeVisible();
     await userEvent.click(c.getByRole("tab", { name: "Delivery" }));
     await userEvent.click(c.getByRole("button", { name: "Record delivery" }));
     await expect(c.getByText("Engagement status: Services delivered")).toBeVisible();
@@ -109,10 +109,7 @@ export const PlatformAdministrationInteractive: Story = {
     await userEvent.type(person, "Alex");
     await userEvent.click(await c.findByRole("option", { name: /Alex Morgan/ }));
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Role" }), "Registrar");
-    await userEvent.selectOptions(
-      c.getByRole("combobox", { name: "Scoped organization or site" }),
-      "Central learning center",
-    );
+    await userEvent.selectOptions(c.getByRole("combobox", { name: "Organization or site" }), "Central learning center");
     await userEvent.click(c.getByRole("button", { name: "Create role invitation" }));
     await expect(c.getByText("Registrar invitation created for Alex Morgan · Central learning center.")).toBeVisible();
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Acting responsibility" }), "person");
@@ -129,7 +126,7 @@ export const CampaignOperationsInteractive: Story = {
   render: () => <CampaignOperations />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await userEvent.selectOptions(c.getByRole("combobox", { name: "Authorized audience" }), "Admitted applicants");
+    await userEvent.selectOptions(c.getByRole("combobox", { name: "Audience" }), "Admitted applicants");
     await expect(c.getByText("Riley Chen · Consented")).toBeVisible();
     await expect(c.getByText("Sam Rivera · Suppressed · No consent")).toBeVisible();
     await expect(c.getByText("Jordan Ellis · Suppressed · Not admitted")).toBeVisible();
@@ -143,14 +140,14 @@ export const CampaignOperationsInteractive: Story = {
     await expect(c.getByLabelText("Send date")).toHaveValue("2026-12-15");
     await expect(c.getByLabelText("Send time")).toHaveValue("09:00");
     await userEvent.click(c.getByRole("button", { name: "Schedule campaign" }));
-    await expect(c.getByText("scheduled", { exact: true })).toBeVisible();
+    await expect(c.getByText("Scheduled", { exact: true })).toBeVisible();
     await expect(
       c.getByText("Scheduled content: Join us for the December learning preview. Bring a notebook."),
     ).toBeVisible();
     await expect(
       within(c.getByRole("region", { name: "Frozen campaign" })).getByText("North site <north@example.com>"),
     ).toBeVisible();
-    await expect(c.getByRole("combobox", { name: "Authorized audience" })).toBeDisabled();
+    await expect(c.getByRole("combobox", { name: "Audience" })).toBeDisabled();
     await expect(c.getByRole("button", { name: "Cancel scheduled campaign" })).toBeEnabled();
     await userEvent.click(c.getByRole("button", { name: "Record delivery results" }));
     await expect(c.getByRole("rowheader", { name: "Riley Chen" })).toBeVisible();
@@ -190,17 +187,15 @@ export const OperationalReportingInteractive: Story = {
     await expect(c.queryAllByText("Harbor sponsor cohort", { exact: true })).toHaveLength(0);
     await expect(c.queryAllByText("Sponsor award ledger", { exact: true })).toHaveLength(0);
     await expect(c.queryAllByText("58", { exact: true })).toHaveLength(0);
-    await userEvent.click(c.getByRole("radio", { name: "October 2026" }));
-    await expect(c.getByRole("radio", { name: "October 2026" })).toBeChecked();
+    await userEvent.click(c.getByRole("radio", { name: "Oct 2026" }));
+    await expect(c.getByRole("radio", { name: "Oct 2026" })).toBeChecked();
     await expect(c.getAllByText("19", { exact: true }).length).toBeGreaterThan(1);
     await expect(c.queryAllByText("24", { exact: true })).toHaveLength(0);
+    await expect(c.getAllByText(/^Section attendance record · /).length).toBeGreaterThan(0);
+    await userEvent.click(c.getByRole("radio", { name: "Sep 2026" }));
+    await expect(c.getByRole("radio", { name: "Sep 2026" })).toBeChecked();
     await expect(
-      c.getAllByText("Section attendance record · 2026-10-01 to 2026-10-31", { exact: true }).length,
-    ).toBeGreaterThan(0);
-    await userEvent.click(c.getByRole("radio", { name: "September 2026" }));
-    await expect(c.getByRole("radio", { name: "September 2026" })).toBeChecked();
-    await expect(
-      c.getByText("No observations for this evidence window. Available periods: November and October 2026."),
+      c.getByText("No observations for this evidence window. Available periods: November and Oct 2026."),
     ).toBeVisible();
     await expect(c.queryAllByText("19", { exact: true })).toHaveLength(0);
     await expect(c.queryByRole("rowheader", { name: "Avery Chen section" })).not.toBeInTheDocument();

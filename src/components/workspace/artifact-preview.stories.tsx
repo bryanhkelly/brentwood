@@ -17,7 +17,7 @@ function Example() {
         downloadAllowed
         onDownload={() => setMessage("Download requested")}
       >
-        <p>Authorized preview content</p>
+        <p>Preview content</p>
       </ArtifactPreview>
       <Button onClick={() => setState({ kind: "blocked", detail: "Claims review required." })}>
         Observe blocked preview
@@ -50,7 +50,7 @@ export const PreviewAccess: Story = {
     await userEvent.click(c.getByRole("button", { name: "Download artifact" }));
     await expect(c.getByText("Download requested")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Observe blocked preview" }));
-    await expect(c.queryByText("Authorized preview content")).not.toBeInTheDocument();
+    await expect(c.queryByText("Preview content")).not.toBeInTheDocument();
     await expect(c.queryByRole("button", { name: "Download artifact" })).not.toBeInTheDocument();
     await expect(c.getByText("Claims review required.")).toBeVisible();
     await expect(c.getByRole("table", { name: "Workflow transitions" })).toBeVisible();

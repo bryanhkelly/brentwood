@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
+import { formatDate } from "../../lib/format-date";
 import { useCoreBrentwood } from "../ui/core-context";
 
 /**
@@ -9,21 +10,7 @@ import { useCoreBrentwood } from "../ui/core-context";
 export function formatTimestamp(value: string, timeZone = "UTC", locale = "en-US"): string | null {
   // A local timestamp without an offset is ambiguous between SSR and browser.
   if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return null;
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return null;
-  try {
-    return new Intl.DateTimeFormat(locale, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone,
-      timeZoneName: "short",
-    }).format(date);
-  } catch {
-    return null;
-  }
+  return formatDate(value, { style: "dateTime", locale, timeZone, timeZoneName: true });
 }
 
 /**

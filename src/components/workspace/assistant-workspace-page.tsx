@@ -62,7 +62,7 @@ function AssistantExamplePage({
       <PageHeader
         titleId={titleId}
         title={title}
-        subtitle="Review supplied evidence and proposed actions. Decisions and execution are separate."
+        subtitle="Review the information and suggested actions. Nothing happens until you approve it."
       />
       <Stack gap="relaxed" className="mt-[var(--space-relaxed)]">
         {question && (

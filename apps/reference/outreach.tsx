@@ -26,7 +26,7 @@ export function OutreachExperience({
   const [selectedId, setSelectedId] = useState(state.outreachPlans.at(-1)?.id);
   const selected = state.outreachPlans.find((item) => item.id === selectedId);
   const brandRevision = state.website.revisions.at(-1);
-  const brand = brandRevision ? "Website revision " + brandRevision.id : "Unbranded example preview";
+  const brand = brandRevision ? "Website version " + brandRevision.id : "Unbranded example preview";
   function changeRecord(id: number, patch: { reviewed?: boolean; archived?: boolean }) {
     update({
       ...state,

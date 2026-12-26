@@ -10,6 +10,7 @@ import { CheckboxField } from "./checkbox-field";
 import { DirectoryTable } from "./directory-table";
 import { EmptyState } from "./empty-state";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
+import { RecordChoiceControl, type RecordChoice } from "./record-choice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import type { QueryViewState } from "./query-state";
 import { Panel, StatusBadge } from "./workspace-panel";
@@ -75,6 +76,8 @@ export type OfferingCatalogPageProps = PageFrameOptions & {
     draft: OfferingPublicationDraft;
     onDraftChange: (draft: OfferingPublicationDraft) => void;
     command: PageCommandState;
+    /** The sites or departments the actor may publish for. */
+    operations: readonly RecordChoice[];
     /** Called once every required field is filled. */
     onPublish: () => void;
   };
@@ -106,7 +109,7 @@ function PublicationForm({ publication }: { publication: NonNullable<OfferingCat
   const revision = Number(draft.revision);
   const revisionError =
     attempted && (!draft.revision.trim() || !Number.isInteger(revision) || revision < 1)
-      ? "Enter a whole revision number of 1 or more."
+      ? "Enter a whole number of 1 or more."
       : undefined;
   const set = (patch: Partial<OfferingPublicationDraft>) => onDraftChange({ ...draft, ...patch });
   return (
@@ -128,11 +131,12 @@ function PublicationForm({ publication }: { publication: NonNullable<OfferingCat
       }}
     >
       <Stack>
-        <Field label="Operation ID" required error={missing(draft.operationId, "Enter the operation ID.")}>
-          <Input
+        <Field label="Offered by" required error={missing(draft.operationId, "Choose who offers this.")}>
+          <RecordChoiceControl
             value={draft.operationId}
+            choices={publication.operations}
             disabled={pending}
-            onChange={(event) => set({ operationId: event.target.value })}
+            onChange={(operationId) => set({ operationId })}
           />
         </Field>
         <Field label="Program title" required error={missing(draft.programTitle, "Enter the program title.")}>
@@ -156,7 +160,7 @@ function PublicationForm({ publication }: { publication: NonNullable<OfferingCat
             onChange={(event) => set({ description: event.target.value })}
           />
         </Field>
-        <Field label="Revision" required error={revisionError}>
+        <Field label="Version" required error={revisionError}>
           <Input
             type="number"
             min={1}
@@ -198,24 +202,21 @@ export function OfferingCatalogPage({
     <PageFrame id={frameId} width="wide">
       <PageHeader
         title="Programs and offerings"
-        subtitle="Published institutional selections, immutable offering versions, and deployment-ready availability."
+        subtitle="Programs you can offer, and the versions you have published."
         actions={actions}
       />
       {!connected ? (
-        <EmptyState
-          title="Connect an authorized session"
-          description="Set an API base URL and verified access credential in Session settings to load scoped catalog records."
-        />
+        <EmptyState title="Sign in to continue" description="Sign in with an account that can see this catalog." />
       ) : (
         <Stack gap="relaxed">
           <Panel
             title="Published programs"
-            description={`${programs.state.kind === "ready" ? programs.rows.length : 0} authorized records`}
+            description={`${programs.state.kind === "ready" ? programs.rows.length : 0} records`}
           >
             <Stack>
               <DirectoryTable
                 label="Program catalog"
-                caption="Programs visible to the current actor and operation scope."
+                caption="Programs you can see."
                 rows={programs.rows}
                 state={programs.state}
                 onRetry={programs.onRetry}
@@ -234,21 +235,16 @@ export function OfferingCatalogPage({
                       row.publisherHref ? <Link href={row.publisherHref}>{row.publisher}</Link> : row.publisher,
                   },
                 ]}
-                empty={
-                  <EmptyState
-                    title="No programs in scope"
-                    description="Published programs will appear only after authorization and current scope permit them."
-                  />
-                }
+                empty={<EmptyState title="No programs yet" description="Published programs will appear here." />}
               />
               <Pagination label="Program pagination" window={programs} />
             </Stack>
           </Panel>
-          <Panel title="Offering versions" description="The catalog does not imply local operating authority.">
+          <Panel title="Offering versions" description="Your site needs approval before it can run one of these.">
             <Stack>
               <DirectoryTable
                 label="Offering versions"
-                caption="Published and draft offering versions visible in the current context."
+                caption="Published and draft versions."
                 rows={offerings.rows}
                 state={offerings.state}
                 onRetry={offerings.onRetry}
@@ -285,8 +281,8 @@ export function OfferingCatalogPage({
                 ]}
                 empty={
                   <EmptyState
-                    title="No offering versions in scope"
-                    description="Publish an offering with verified authority or adjust the institutional context."
+                    title="No offerings yet"
+                    description="Publish an offering, or switch to another workspace."
                   />
                 }
               />
@@ -296,7 +292,7 @@ export function OfferingCatalogPage({
           {publication && (
             <Panel
               title="Publish offering"
-              description="Creates the authoritative program and offering version. Existing Classes keep their prior pins."
+              description="Publishes a new version. Existing classes keep the version they use now."
             >
               <PublicationForm publication={publication} />
             </Panel>

@@ -152,7 +152,7 @@ const courseworkColumns: DirectoryColumn<LearnerTranscriptCourse>[] = [
   { id: "credits", title: "Recorded credit units", render: (row) => row.credits },
   {
     id: "credit-source",
-    title: "Credit evidence",
+    title: "Credits",
     render: (row) =>
       row.creditEvidence.length ? (
         <ul>
@@ -192,16 +192,15 @@ function TranscriptIssuance({ transcript }: { transcript: LearnerTranscriptIssua
           {transcript.supersedes && <Typography as="p">Supersedes issuance: {transcript.supersedes}</Typography>}
           <DirectoryTable
             label="Transcript coursework"
-            caption="Grades and credit units recorded in this immutable issuance."
+            caption="Grades and credits on this transcript."
             rows={transcript.coursework}
             columns={courseworkColumns}
             rowKey={(row) => row.id}
             empty={<EmptyState title="No coursework recorded in this issuance" />}
           />
           <Notice tone="info">
-            This is a view of the issued snapshot, not a certified document or graduation decision. Coursework credits
-            exclude recognition-only awards. Historical snapshots may lack course, term, institution or credit
-            provenance; missing historical information is not inferred.
+            This shows the transcript as it was issued. It is not a certified copy. Older transcripts may be missing
+            some details.
           </Notice>
         </Stack>
       ) : (
@@ -347,7 +346,7 @@ export function LearnerWorkPage({
           </>
         )}
         {sections ? (
-          <RecordWindow state={state} emptyTitle="No authorized Classes" onRetry={onRetry} count={sections.length}>
+          <RecordWindow state={state} emptyTitle="No classes" onRetry={onRetry} count={sections.length}>
             <Stack gap="relaxed">
               {sections.map((section) => (
                 <Panel key={section.id} title={section.title} description={section.detail}>
@@ -503,7 +502,7 @@ export function LearnerRecordsPage({
             ) : (
               <DirectoryTable
                 label={title}
-                caption="Authorized records in the current view"
+                caption="Records you can see"
                 rows={rows}
                 rowKey={(row) => row.id}
                 pagination={pagination}

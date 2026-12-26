@@ -34,7 +34,7 @@ export const Interactive: Story = {
     await userEvent.click(request.getByRole("button", { name: "Record decision" }));
     await expect(request.getAllByText("Choose approve or decline.").length).toBeGreaterThan(0);
     await userEvent.click(request.getByRole("radio", { name: "Approve" }));
-    await expect(request.getByText(/grants the site its operating authorization/)).toBeVisible();
+    await expect(request.getByText(/site leaders can schedule classes/)).toBeVisible();
     await userEvent.click(request.getByRole("button", { name: "Approve site" }));
     // The decision is confirmed, and the approved site leaves the waiting list.
     await expect(canvas.getByText("Harbor Adult Learning is approved and can place Classes.")).toBeVisible();

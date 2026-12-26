@@ -112,7 +112,7 @@ export const ReportCardsNoContext: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Select an authorized operation and learner context.")).toBeVisible();
+    await expect(canvas.getByText("Choose a workspace and learner.")).toBeVisible();
   },
 };
 
@@ -146,7 +146,7 @@ export const Credentials: Story = {
   render: () => <WalletExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Historical record. This credential is not currently valid.")).toBeVisible();
+    await expect(canvas.getByText("This certificate is no longer valid. It is kept for your records.")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Download badge (SVG)" }));
     await expect(canvas.getByText("Credential artifact mismatch.")).toBeVisible();
   },
@@ -230,7 +230,7 @@ export const ReportCardsWithDocuments: Story = {
     await expect(canvas.getAllByRole("link", { name: "Quarter 1 report card" })).toHaveLength(2);
     await expect(canvas.getByText("Superseded")).toBeVisible();
     await expect(
-      canvas.getByRole("link", { name: "Corrected World History: view the earlier revision" }),
+      canvas.getByRole("link", { name: "Corrected World History: view the earlier version" }),
     ).toHaveAttribute("href", "#report-card-1");
     await expect(canvas.getByRole("link", { name: "Issued report card for Algebra I" })).toHaveAttribute(
       "href",

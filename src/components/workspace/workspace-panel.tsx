@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { statusAppearance, compactIconClass, type StatusTone } from "../ui/status-appearance";
 export type { StatusTone } from "../ui/status-appearance";
+import { statusText, statusTone } from "../../lib/status-vocabulary";
 import { cn } from "../../lib/utils";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";
@@ -33,8 +34,13 @@ export function DetailNavigation({
   );
 }
 
+/**
+ * A short status with its colour and icon. Common words, such as "Draft" or "Scheduled", always use their agreed
+ * tone; `tone` applies to any other text.
+ */
 export function StatusBadge({ children, tone = "neutral" }: { children: ReactNode; tone?: StatusTone }) {
-  const { icon: Icon, surface, ink } = statusAppearance[tone];
+  const word = typeof children === "string" ? children : undefined;
+  const { icon: Icon, surface, ink } = statusAppearance[(word !== undefined ? statusTone(word) : undefined) ?? tone];
   return (
     <span
       className={cn(
@@ -43,7 +49,7 @@ export function StatusBadge({ children, tone = "neutral" }: { children: ReactNod
       )}
     >
       <Icon aria-hidden="true" className={cn(compactIconClass, ink)} strokeWidth={2} />
-      <span className="whitespace-nowrap">{children}</span>
+      <span className="whitespace-nowrap">{word === undefined ? children : statusText(word)}</span>
     </span>
   );
 }

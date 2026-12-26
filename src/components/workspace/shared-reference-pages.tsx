@@ -336,7 +336,7 @@ export function PersonalActivityPage({
           <Surface tone="panel" padding="standard">
             <Stack gap="relaxed">
               <RecordFacts
-                label="Recorded activity evidence"
+                label="Activity"
                 items={items.map((item) => ({
                   label: item.title,
                   value: item.complete ? "Completed" : "Not completed",

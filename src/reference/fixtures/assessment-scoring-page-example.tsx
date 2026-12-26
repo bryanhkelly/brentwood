@@ -37,7 +37,7 @@ export function ScoringExample() {
   }));
   return (
     <AssessmentScoringPage
-      context="Digital information skills · Source evaluation · Authorized scorer"
+      context="Digital information skills · Source evaluation"
       state={{ kind: "ready", rows }}
       selected={selected}
       onSelect={setSelected}

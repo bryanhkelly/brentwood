@@ -12,6 +12,7 @@ import { Notice } from "./notice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState, type QueryViewState } from "./query-state";
+import type { WithRecordChoices } from "./record-choice";
 import { Panel } from "./workspace-panel";
 
 /** A new survey draft. */
@@ -70,19 +71,20 @@ export type SurveyAdministrationCommandsPageProps = PageFrameOptions &
         unavailable?: false;
         campaignsHref: string;
         definition: CommandFormState<SurveyDefinitionDraft>;
-        question: CommandFormState<SurveyQuestionDraft>;
+        question: WithRecordChoices<CommandFormState<SurveyQuestionDraft>, "versionId">;
         /** Questions accepted since the current draft was created. */
         questionReceipts: readonly SurveyQuestionReceipt[];
-        branch: CommandFormState<SurveyBranchDraft>;
-        publication: CommandFormState<SurveyPublicationDraft>;
-        campaign: CommandFormState<SurveyCampaignDraft>;
-        opening: CommandFormState<SurveyCampaignOpeningDraft>;
-        invitation: CommandFormState<SurveyInvitationDraft>;
+        /** Questions are chosen from `questionReceipts` unless `choices` lists them. */
+        branch: WithRecordChoices<CommandFormState<SurveyBranchDraft>, "versionId">;
+        publication: WithRecordChoices<CommandFormState<SurveyPublicationDraft>, "versionId">;
+        campaign: WithRecordChoices<CommandFormState<SurveyCampaignDraft>, "versionId" | "scopeId">;
+        opening: WithRecordChoices<CommandFormState<SurveyCampaignOpeningDraft>, "campaignId">;
+        invitation: WithRecordChoices<CommandFormState<SurveyInvitationDraft>, "campaignId" | "recipientId">;
       }
   );
 
 const confirmation = { key: "confirmed", label: "Confirm this action", kind: "checkbox" } as const;
-const versionField = { key: "versionId", label: "Survey version reference", required: true } as const;
+const versionField = { key: "versionId", label: "Survey", kind: "record", required: true } as const;
 
 /** The commands presentation of `SurveyAdministrationPage`. Not a public export. */
 export function SurveyAdministrationCommands(props: SurveyAdministrationCommandsPageProps) {
@@ -95,15 +97,16 @@ export function SurveyAdministrationCommands(props: SurveyAdministrationCommands
   }
   const { frameId, campaignsHref, definition, question, questionReceipts, branch, publication, campaign, opening } =
     props;
+  const questionChoices = questionReceipts.map((item) => ({
+    value: item.id,
+    label: item.position + ". " + item.prompt,
+  }));
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader title="Surveys" subtitle="Author immutable questionnaires and open consent-aware survey campaigns." />
+      <PageHeader title="Surveys" subtitle="Write surveys and invite people to answer them." />
       <Stack gap="relaxed">
         <Link href={campaignsHref}>Message campaigns</Link>
-        <Notice tone="info">
-          This workspace issues invitations, not delivery receipts. Response identities and analytics are outside this
-          administrative workflow. Existing survey records require known authorized references.
-        </Notice>
+        <Notice tone="info">Invitations are sent from here. Answers and results are in reports.</Notice>
         <Panel title="Create survey draft">
           <CommandFieldForm
             label="Create survey draft"
@@ -160,11 +163,11 @@ export function SurveyAdministrationCommands(props: SurveyAdministrationCommands
               ]}
             />
             {questionReceipts.length ? (
-              <ul aria-label="Question receipts">
+              <ul aria-label="Questions added">
                 {questionReceipts.map((item) => (
                   <li key={item.id}>
                     <Typography as="span">
-                      {item.position}. {item.prompt} — {item.id}
+                      {item.position}. {item.prompt}
                     </Typography>
                   </li>
                 ))}
@@ -173,17 +176,17 @@ export function SurveyAdministrationCommands(props: SurveyAdministrationCommands
           </Stack>
         </Panel>
         <Panel
-          title="Add conditional branch"
-          description="An exact answer can skip forward to a later question in the same draft. The server verifies the question order and publication rules."
+          title="Skip to a question"
+          description="Skip people to a later question when they give a certain answer."
         >
           <CommandFieldForm
-            label="Add conditional branch"
-            state={branch}
-            submitLabel="Add branch"
+            label="Skip to a question"
+            state={{ ...branch, choices: { sourceId: questionChoices, targetId: questionChoices, ...branch.choices } }}
+            submitLabel="Add skip rule"
             fields={[
               versionField,
-              { key: "sourceId", label: "Source question reference", required: true },
-              { key: "targetId", label: "Later question reference", required: true },
+              { key: "sourceId", label: "When this question is answered", kind: "record", required: true },
+              { key: "targetId", label: "Skip to", kind: "record", required: true },
               {
                 key: "valueKind",
                 label: "Answer value type",
@@ -198,11 +201,11 @@ export function SurveyAdministrationCommands(props: SurveyAdministrationCommands
             ]}
           />
         </Panel>
-        <Panel title="Publish survey version">
+        <Panel title="Publish survey">
           <CommandFieldForm
-            label="Publish survey version"
+            label="Publish survey"
             state={publication}
-            submitLabel="Publish immutable version"
+            submitLabel="Publish survey"
             fields={[versionField, confirmation]}
           />
         </Panel>
@@ -213,10 +216,10 @@ export function SurveyAdministrationCommands(props: SurveyAdministrationCommands
             submitLabel="Create campaign"
             fields={[
               versionField,
-              { key: "scopeId", label: "Authorized entity scope reference", required: true },
+              { key: "scopeId", label: "Who it is for", kind: "record", required: true },
               {
                 key: "mode",
-                label: "Response identity mode",
+                label: "Who can see names",
                 kind: "select",
                 options: [
                   { value: "anonymous", label: "Anonymous" },
@@ -226,7 +229,7 @@ export function SurveyAdministrationCommands(props: SurveyAdministrationCommands
               },
               { key: "startsAt", label: "Starts (local time)", kind: "datetime-local", required: true },
               { key: "endsAt", label: "Ends (optional, local time)", kind: "datetime-local" },
-              { key: "minCellSize", label: "Minimum aggregate cell size", kind: "number", required: true },
+              { key: "minCellSize", label: "Smallest group to show in results", kind: "number", required: true },
               confirmation,
             ]}
           />
@@ -236,17 +239,17 @@ export function SurveyAdministrationCommands(props: SurveyAdministrationCommands
             label="Open survey campaign"
             state={opening}
             submitLabel="Open campaign"
-            fields={[{ key: "campaignId", label: "Campaign reference", required: true }, confirmation]}
+            fields={[{ key: "campaignId", label: "Survey campaign", kind: "record", required: true }, confirmation]}
           />
         </Panel>
-        <Panel title="Issue recipient invitation">
+        <Panel title="Invite someone">
           <CommandFieldForm
-            label="Issue recipient invitation"
+            label="Invite someone"
             state={props.invitation}
-            submitLabel="Issue invitation"
+            submitLabel="Send invitation"
             fields={[
-              { key: "campaignId", label: "Open campaign reference", required: true },
-              { key: "recipientId", label: "Authorized person reference", required: true },
+              { key: "campaignId", label: "Survey campaign", kind: "record", required: true },
+              { key: "recipientId", label: "Person", kind: "record", required: true },
               { key: "expiresAt", label: "Invitation expires (local time)", kind: "datetime-local", required: true },
               confirmation,
             ]}
@@ -398,7 +401,7 @@ function ResponseForm({
         consent process before submitting.
       </Notice>
     );
-  if (status === "unsupported") return <Notice tone="danger">This questionnaire definition is not supported.</Notice>;
+  if (status === "unsupported") return <Notice tone="danger">This survey cannot be shown.</Notice>;
   const pending = submission.kind === "pending";
   return (
     <Panel title="Questionnaire" description={mode + " response"}>

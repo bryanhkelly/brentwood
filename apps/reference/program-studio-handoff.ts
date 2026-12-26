@@ -23,7 +23,7 @@ export function prepareStudioPlan(
   existing: readonly ProgramPlan[],
 ): { plan: ProgramPlan } | { reason: string } {
   if (organizations.length !== 1) {
-    return { reason: "Create a program from Programs to select one authorized owning organization." };
+    return { reason: "Create a program from Programs to choose the organization that owns it." };
   }
   const { start, audience, outcomes, calendar, admission } = input;
   if (audience.audience !== "adults") {
@@ -37,7 +37,7 @@ export function prepareStudioPlan(
     profile = calendar.pattern === "one_time" ? "workshop" : "structured";
   if (!profile)
     return {
-      reason: "This admission and outcome combination is not represented by the shared reference program profiles.",
+      reason: "This demo does not support that mix of admission and outcome.",
     };
   const delivery = {
     onsite: "In person",
@@ -55,7 +55,7 @@ export function prepareStudioPlan(
     profile,
     delivery,
     notes:
-      "Created from reviewed Program Studio design. Curriculum, Class, pricing, registration and website settings require separate operational configuration.",
+      "Created from your Program Studio design. Next, set up curriculum, classes, pricing, registration and the website.",
   });
   return plan
     ? { plan }

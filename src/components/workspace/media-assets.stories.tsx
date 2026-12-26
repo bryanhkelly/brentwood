@@ -223,13 +223,13 @@ export const AudioUnavailable: Story = {
   render: () => (
     <AudioPlayer
       title="Example audio"
-      state={{ kind: "unavailable", message: "No authorized recording supplied." }}
+      state={{ kind: "unavailable", message: "No recording." }}
       transcript={[{ id: "1", timeLabel: "00:00", text: "Welcome to the learning session." }]}
     />
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("No authorized recording supplied.")).toBeVisible();
+    await expect(canvas.getByText("No recording.")).toBeVisible();
     await expect(canvas.getByText("Welcome to the learning session.")).toBeVisible();
   },
 };

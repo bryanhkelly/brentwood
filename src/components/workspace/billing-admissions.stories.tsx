@@ -83,7 +83,7 @@ function Admission() {
               columns={1}
               items={[
                 { label: "Program", value: "Digital skills" },
-                { label: "Deployment", value: "Winter community program" },
+                { label: "Site program", value: "Winter community program" },
                 { label: "Class", value: state === "enrolled" ? "Tuesday workshop" : "Not placed" },
               ]}
             />
@@ -122,7 +122,7 @@ function Admission() {
             />
             {state === "offered" && (
               <Notice>
-                Admission offer valid through December 10. Accepting the offer does not confirm Class placement.
+                Admission offer valid through Dec 10. Accepting the offer does not confirm Class placement.
               </Notice>
             )}
             {state === "accepted" && <Notice>Offer accepted. Waiting for placement confirmation.</Notice>}
@@ -157,7 +157,7 @@ function Admission() {
             ? "Submit the selected learner for admission review."
             : state === "offered"
               ? "Accept the offer before its expiry. Enrollment is not confirmed yet."
-              : "Confirm the separately authorized enrollment and Class placement."
+              : "Confirm the enrollment and class."
         }
         confirmLabel={state === "draft" ? "Submit" : state === "offered" ? "Accept offer" : "Confirm placement"}
         onClose={() => setConfirm(false)}

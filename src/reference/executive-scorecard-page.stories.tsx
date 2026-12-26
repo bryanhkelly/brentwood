@@ -30,26 +30,26 @@ const context = (
   definition: population,
   population,
   unit,
-  aggregation: "Canonical persisted metric observation",
+  aggregation: "Recorded measure",
   scope: "Riverside Learning Collaborative",
   period,
   timeBasis: "UTC calendar month; metric-specific business date",
   asOf,
-  source: "Executive scorecard API",
+  source: "Executive scorecard",
   verification: state,
   missingValues: "Unavailable is not zero.",
 });
 
 function measuresFor(month: string, currency: string): ExecutiveScorecardMeasure[] {
   const period = month + "-01 to next month (exclusive)";
-  const captured = "Dec 2, 2026, 4:00 AM";
+  const captured = "Dec 2, 2026 · 4:00 AM";
   return [
     {
       id: "unique_enrolled_learners",
       label: "Unique enrolled learners",
       value: 1284,
       population: "Learners with an active enrollment during the month",
-      governance: "approved internal only",
+      governance: "Approved, internal use",
       captured,
       measure: context(
         "mv-learners-3",
@@ -65,7 +65,7 @@ function measuresFor(month: string, currency: string): ExecutiveScorecardMeasure
       label: "Verified learning minutes",
       value: 48210,
       population: "Minutes from verified session attendance",
-      governance: "approved internal only",
+      governance: "Approved, internal use",
       captured,
       measure: context(
         "mv-minutes-2",
@@ -81,7 +81,7 @@ function measuresFor(month: string, currency: string): ExecutiveScorecardMeasure
       label: "Reconciled funding receipts",
       value: currency === "USD" ? "USD 182400.00" : "Unavailable",
       population: "Funding receipts reconciled to an award",
-      governance: currency === "USD" ? "approved internal only" : "not captured",
+      governance: currency === "USD" ? "Approved, internal use" : "Not recorded",
       captured: currency === "USD" ? captured : "Not captured",
       measure: context(
         "mv-funding-1",
@@ -144,7 +144,7 @@ export const Scorecard: Story = {
     const cad = canvas.getByRole("button", { name: "CAD" });
     await userEvent.click(cad);
     await expect(cad).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getAllByText("not captured")[0]).toBeVisible();
+    await expect(canvas.getAllByText("Not recorded")[0]).toBeVisible();
   },
 };
 

@@ -14,7 +14,7 @@ import { OperationFormPanel, type OperationFormState } from "./operation-command
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
-import { Panel } from "./workspace-panel";
+import { StatusBadge, Panel } from "./workspace-panel";
 
 function OperationsFrame({
   title,
@@ -53,7 +53,7 @@ export function FieldTripsPage({ site, destination, approved, consent, onApprove
       <Button disabled={approved} onClick={onApprove}>
         Approve proposed trip
       </Button>
-      <Notice>Trip approval does not establish individual permission to participate.</Notice>
+      <Notice>Each learner still needs their own permission.</Notice>
     </OperationsFrame>
   );
 }
@@ -124,7 +124,7 @@ export type ManagedGoLinkRow = {
   target: { label: string; href?: string };
   /** The link's state label, such as Active, Paused or Revoked. */
   state: string;
-  /** When the link opens, such as "Jan 4, 2027, 9:00 AM to no end". */
+  /** When the link opens, such as "Jan 4, 2027 · 9:00 AM to no end". */
   window: string;
   /** The changes the link's current state allows, in display order. */
   actions: readonly ManagedGoLinkAction[];
@@ -195,7 +195,7 @@ function ManagedGoLinkDirectory({ directory, frameId }: PageFrameOptions & { dir
       render: (link) =>
         link.target.href ? <Link href={link.target.href}>{link.target.label}</Link> : link.target.label,
     },
-    { id: "state", title: "State", render: (link) => link.state },
+    { id: "state", title: "Status", render: (link) => <StatusBadge>{link.state}</StatusBadge> },
     { id: "window", title: "Open", render: (link) => link.window },
     {
       id: "actions",
@@ -341,17 +341,17 @@ export function EnrichmentProgramsPage({
   return (
     <OperationsFrame title="Enrichment review" subtitle={site} frameId={frameId}>
       <RecordFacts
-        label="Extended learning evidence"
+        label="Extra learning"
         items={[
           { label: "Season", value: season },
           { label: "Offering", value: offering },
-          { label: "Review", value: reviewed ? "Reviewed" : "Awaiting independent review" },
+          { label: "Review", value: reviewed ? "Reviewed" : "Waiting for a second reviewer" },
         ]}
       />
       <Button disabled={reviewed} onClick={onReview}>
-        Record evidence review
+        Record review
       </Button>
-      <Notice>Review alone does not activate enrollment.</Notice>
+      <Notice>Enrollment starts separately.</Notice>
     </OperationsFrame>
   );
 }
@@ -380,7 +380,7 @@ export function ConnectedWorkflowsPage({
   return (
     <OperationsFrame title="Connected workflows" subtitle={site} frameId={frameId}>
       <RecordFacts
-        label="Connected operational evidence"
+        label="Related records"
         items={[
           { label: "Website", value: published ? "Published" : "Pending" },
           { label: "Enrollment", value: enrollmentOpen ? "Open" : "Closed" },

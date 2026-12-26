@@ -146,7 +146,7 @@ export function ProgramAdministrationPage({
                 },
                 {
                   id: "state",
-                  title: "State",
+                  title: "Status",
                   render: (row) => <StatusBadge tone={row.tone}>{row.state}</StatusBadge>,
                 },
               ]}

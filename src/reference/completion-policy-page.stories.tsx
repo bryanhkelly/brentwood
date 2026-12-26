@@ -7,6 +7,7 @@ import {
   type CompletionPolicyDraft,
   type PageCommandState,
 } from "../index";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Administration/Completion policies",
@@ -22,9 +23,14 @@ const policyDraft: CompletionPolicyDraft = {
   requiresCourseCompletion: false,
   requiresVerifiedTime: false,
   minimumVerifiedMinutes: "",
-  rules: "{}",
+  rules: [],
 };
 const adoptionDraft: CompletionPolicyAdoptionDraft = { classId: "", policyId: "", validFrom: "" };
+
+const requirements = [
+  { value: "final-project", label: "Finish the final project" },
+  { value: "survey", label: "Answer the closing survey" },
+];
 
 function Example() {
   const [policy, setPolicy] = useState(policyDraft);
@@ -40,6 +46,8 @@ function Example() {
           setPublished({ kind: "idle" });
         },
         command: published,
+        owners: recordChoices.organizations,
+        requirements,
         onSubmit: () => setPublished({ kind: "accepted", detail: "Completion policy published." }),
       }}
       adoption={{
@@ -49,7 +57,10 @@ function Example() {
           setAdopted({ kind: "idle" });
         },
         command: adopted,
-        onSubmit: () => setAdopted({ kind: "failed", detail: "Changes were not saved. The Class was not found." }),
+        classes: recordChoices.classes,
+        policies: [{ value: "policy-1", label: "Noncredit completion", description: "Version 1" }],
+        onSubmit: () =>
+          setAdopted({ kind: "failed", detail: "Changes were not saved. This class has already started." }),
       }}
     />
   );
@@ -59,24 +70,17 @@ export const Reference: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { level: 1, name: "Completion and academic distinction" })).toBeVisible();
-    const rules = canvas.getByRole("textbox", { name: /Additional rules JSON/ });
-    await userEvent.clear(rules);
-    await userEvent.type(rules, "[[");
-    await userEvent.click(canvas.getByRole("button", { name: "Publish policy" }));
-    await expect(canvas.getByText("Enter the policy code.")).toBeVisible();
-    await expect(canvas.getByText("Enter the additional rules as a JSON object, such as {}.")).toBeVisible();
-    await userEvent.type(canvas.getByRole("textbox", { name: /Policy code/ }), "noncredit-completion");
-    await userEvent.clear(rules);
-    await userEvent.click(canvas.getByRole("button", { name: "Publish policy" }));
-    await expect(canvas.getByText("Enter the additional rules as a JSON object, such as {}.")).toBeVisible();
-    await userEvent.type(rules, "{{}");
-    await userEvent.click(canvas.getByRole("button", { name: "Publish policy" }));
+    await expect(canvas.getByRole("heading", { level: 1, name: "Completion rules" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Publish rules" }));
+    await expect(canvas.getByText("Enter a code for these rules.")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: /Rules code/ }), "noncredit-completion");
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Finish the final project" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Publish rules" }));
     await expect(canvas.getByText("Completion policy published.")).toBeVisible();
-    await userEvent.type(canvas.getByRole("textbox", { name: /Class ID/ }), "class-1");
-    await userEvent.type(canvas.getByRole("textbox", { name: /Policy ID/ }), "policy-1");
-    await userEvent.click(canvas.getByRole("button", { name: "Adopt policy" }));
-    await expect(canvas.getByText("Changes were not saved. The Class was not found.")).toBeVisible();
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /^Class/ }), "class-1");
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /^Completion rules/ }), "policy-1");
+    await userEvent.click(canvas.getByRole("button", { name: "Use these rules" }));
+    await expect(canvas.getByText("Changes were not saved. This class has already started.")).toBeVisible();
   },
 };
 
@@ -84,11 +88,24 @@ export const NotConnected: Story = {
   render: () => (
     <CompletionPolicyPage
       connected={false}
-      publication={{ draft: policyDraft, onDraftChange: () => {}, command: { kind: "idle" }, onSubmit: () => {} }}
-      adoption={{ draft: adoptionDraft, onDraftChange: () => {}, command: { kind: "idle" }, onSubmit: () => {} }}
+      publication={{
+        draft: policyDraft,
+        onDraftChange: () => {},
+        command: { kind: "idle" },
+        onSubmit: () => {},
+        owners: [],
+      }}
+      adoption={{
+        draft: adoptionDraft,
+        onDraftChange: () => {},
+        command: { kind: "idle" },
+        onSubmit: () => {},
+        classes: [],
+        policies: [],
+      }}
     />
   ),
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("Connect an authorized session")).toBeVisible();
+    await expect(within(canvasElement).getByText("Sign in to continue")).toBeVisible();
   },
 };

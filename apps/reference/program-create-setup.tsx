@@ -228,8 +228,7 @@ export function ProgramCreateSetup({
                   ]}
                 />
                 <Notice>
-                  This creates an internal planning record only. Curriculum, deployment, faculty, classes and operating
-                  approval must be established separately.
+                  This creates a plan only. Next, choose the curriculum, set up a site, add faculty and create classes.
                 </Notice>
               </Stack>
             )}

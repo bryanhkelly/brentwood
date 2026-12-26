@@ -175,10 +175,10 @@ function CreationExample() {
     <ClassDirectoryPage
       title="Class directory"
       subtitle="Credit and noncredit classes across your programs."
-      summary="2 authorized Classes"
+      summary="2 classes"
       table={{
         label: "Class directory",
-        caption: "Classes in your program deployments.",
+        caption: "Classes at your sites.",
         rows: records.slice(0, 2).map((row, index) => ({
           ...row,
           policy: index ? "Noncredit" : "Credit eligible",

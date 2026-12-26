@@ -59,7 +59,7 @@ export function LaunchQualification({
   return (
     <Panel
       title="Site readiness questionnaire"
-      description="Self-reported planning evidence with a separate reviewer decision. This is not a legal or safety certification."
+      description="Your own answers, checked by a reviewer. This is not a legal or safety certificate."
     >
       <Stack gap="relaxed">
         <Inline justify="between">
@@ -143,7 +143,7 @@ export function LaunchQualification({
           onSubmit={() => {
             if (!dirty && saved && !saved.submitted && qualificationComplete(saved)) update(submitQualification(saved));
           }}
-          completion={<Notice tone="success">Qualification assessment submitted for a separate review.</Notice>}
+          completion={<Notice tone="success">Assessment sent for review.</Notice>}
           actions={
             gaps.length > 0 ? (
               <Notice>
@@ -155,7 +155,7 @@ export function LaunchQualification({
         {!dirty && saved?.submitted && (
           <Panel
             title="Qualification review"
-            description="Record a separate recommendation for the submitted revision. No real authorization is granted."
+            description="Record your recommendation. This is an example and does not approve a real site."
           >
             <Stack>
               {saved.review ? (

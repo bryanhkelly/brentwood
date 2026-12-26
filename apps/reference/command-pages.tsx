@@ -51,13 +51,23 @@ export function renderCommandPageRoute({ route, epoch }: { route: Route; epoch: 
 }
 
 const unchecked: boolean = false;
-const simulated = "Simulated in the reference application; nothing was sent.";
+const simulated = "Example only. Nothing was sent.";
 const confirmMessage = "Confirm this action.";
 const organizationHref = "#" + routes.organization.path;
 const deploymentOptions = [
   { value: "dep-pilot", label: "Community Learning Center pilot" },
   { value: "dep-east", label: "East Bay Learning Center" },
 ];
+
+const people = [
+  { value: "alex", label: "Alex Morgan", description: "Adult learner" },
+  { value: "jordan", label: "Jordan Lee", description: "Grade 7" },
+];
+const organizationChoices = [
+  { value: "community", label: "Community Learning Network" },
+  { value: "east-bay", label: "East Bay Learning Center" },
+];
+const personName = (id: string) => people.find((person) => person.value === id)?.label ?? "this learner";
 
 function FundingLedger() {
   const opportunity = useExampleCommand({
@@ -90,7 +100,9 @@ function FundingLedger() {
     },
     required: ["applicationId", "deploymentId", "learnerId", "amount", "quantity", "unit"],
     confirm: { key: "confirmed", message: confirmMessage },
-    accept: (draft) => ({ detail: "Award and allocation recorded for " + draft.learnerId + ". " + simulated }),
+    accept: (draft) => ({
+      detail: "Award and allocation recorded for " + personName(draft.learnerId) + ". " + simulated,
+    }),
   });
   const claim = useExampleCommand({
     initial: { allocationId: "", amount: "", confirmed: unchecked },
@@ -102,7 +114,7 @@ function FundingLedger() {
     initial: { claimId: "", amount: "", reference: "", confirmed: unchecked },
     required: ["claimId", "amount", "reference"],
     confirm: { key: "confirmed", message: confirmMessage },
-    accept: () => ({ detail: "Disbursement reconciled. " + simulated }),
+    accept: () => ({ detail: "Payment recorded. " + simulated }),
   });
   return (
     <FundingWorkspacePage
@@ -110,10 +122,35 @@ function FundingLedger() {
       frameId="main-content"
       overviewHref={"#" + routes.organizationFunding.path}
       opportunity={opportunity}
-      application={application}
-      award={award}
-      claim={claim}
-      disbursement={disbursement}
+      application={{
+        ...application,
+        choices: {
+          opportunityId: [
+            { value: "opp-1", label: "Community skills fund", description: "Up to $18,000" },
+            { value: "opp-2", label: "Digital access grant", description: "Up to $5,000" },
+          ],
+        },
+      }}
+      award={{
+        ...award,
+        choices: {
+          applicationId: [
+            { value: "app-1", label: "Community skills fund", description: "Community Learning Network, $12,000" },
+          ],
+          deploymentId: deploymentOptions,
+          learnerId: people,
+        },
+      }}
+      claim={{
+        ...claim,
+        choices: {
+          allocationId: [{ value: "alloc-1", label: "Community skills fund", description: "$12,000 awarded" }],
+        },
+      }}
+      disbursement={{
+        ...disbursement,
+        choices: { claimId: [{ value: "claim-1", label: "Community skills fund", description: "$4,500 claimed" }] },
+      }}
     />
   );
 }
@@ -127,7 +164,7 @@ const invoiceRows = [
     payer: { label: "Jordan Lee" },
     total: "USD 120.00",
     outstanding: "USD 60.00",
-    issued: "Issued November 15, 2026",
+    issued: "Issued Nov 15, 2026",
   },
 ];
 
@@ -179,8 +216,17 @@ function Purchasing() {
       canGoToNextPage={false}
       onFirstPage={() => undefined}
       onNextPage={() => undefined}
-      purchase={{ ...purchase, deploymentOptions }}
-      license={license}
+      purchase={{
+        ...purchase,
+        deploymentOptions,
+        choices: {
+          priceId: [{ value: "price-1", label: "AI & Digital Skills, per learner", description: "$45.00" }],
+        },
+      }}
+      license={{
+        ...license,
+        choices: { courseVersionId: [{ value: "course-1", label: "AI & Digital Skills", description: "Version 1" }] },
+      }}
     />
   );
 }
@@ -192,7 +238,7 @@ function ServiceRequest() {
     confirm: { key: "confirmed", message: confirmMessage },
     accept: (draft) => ({
       detail: "Professional service requested. " + simulated,
-      receipt: [{ label: "Learner", value: draft.learnerId }],
+      receipt: [{ label: "Learner", value: personName(draft.learnerId) }],
     }),
   });
   return (
@@ -206,7 +252,7 @@ function ServiceRequest() {
       canGoToNextPage={false}
       onFirstPage={() => undefined}
       onNextPage={() => undefined}
-      request={{ ...request, deploymentOptions }}
+      request={{ ...request, deploymentOptions, choices: { learnerId: people } }}
     />
   );
 }
@@ -252,7 +298,12 @@ function CampaignRecords() {
       canGoToNextPage={false}
       onFirstPage={() => undefined}
       onNextPage={() => undefined}
-      create={create}
+      create={{
+        ...create,
+        choices: {
+          senderId: [{ value: "network", label: "Community Learning Network", description: "hello@example.test" }],
+        },
+      }}
     />
   );
 }
@@ -262,7 +313,7 @@ function CampaignRecord({ id }: { id: string }) {
   const [current, setCurrent] = useState({
     revision: "1",
     subject: "Spring enrollment opens soon",
-    body: "Enrollment for spring classes opens on January 12.",
+    body: "Enrollment for spring classes opens on Jan 12.",
   });
   const messageVersion = useExampleCommand({
     initial: { revision: "2", subject: "", bodyText: "" },
@@ -282,7 +333,7 @@ function CampaignRecord({ id }: { id: string }) {
     initial: { recipientId: "", confirmed: unchecked },
     required: ["recipientId"],
     confirm: { key: "confirmed", message: confirmMessage },
-    accept: () => ({ detail: "Delivery intent recorded. " + simulated }),
+    accept: () => ({ detail: "Message prepared. " + simulated }),
   });
   const cancellation = useExampleCommand({
     initial: { confirmed: unchecked },
@@ -314,8 +365,16 @@ function CampaignRecord({ id }: { id: string }) {
       message={{ kind: "ready" }}
       currentMessage={current}
       messageVersion={messageVersion}
-      schedule={schedule}
-      delivery={delivery}
+      schedule={{
+        ...schedule,
+        choices: {
+          listId: [
+            { value: "adult-learners", label: "Adult learners", description: "128 people" },
+            { value: "families", label: "Families", description: "64 people" },
+          ],
+        },
+      }}
+      delivery={{ ...delivery, choices: { recipientId: people } }}
       cancellation={cancellation}
     />
   );
@@ -353,13 +412,13 @@ function SurveyCommands() {
   const branch = useExampleCommand({
     initial: { versionId: "", sourceId: "", targetId: "", valueKind: "text", value: "" },
     required: ["versionId", "sourceId", "targetId", "valueKind", "value"],
-    accept: () => ({ detail: "Conditional branch added." }),
+    accept: () => ({ detail: "Skip rule added." }),
   });
   const publication = useExampleCommand({
     initial: { versionId: "", confirmed: unchecked },
     required: ["versionId"],
     confirm: { key: "confirmed", message: confirmMessage },
-    accept: () => ({ detail: "Survey version published." }),
+    accept: () => ({ detail: "Survey published." }),
   });
   const campaign = useExampleCommand({
     initial: {
@@ -390,19 +449,24 @@ function SurveyCommands() {
       receipt: [{ label: "Invitation link", value: "#" + routes.surveyInvitation.path }],
     }),
   });
+  const versionId =
+    definition.command.kind === "accepted" && definition.draft.code
+      ? [{ value: "sv-" + definition.draft.code, label: definition.draft.title, description: "Draft" }]
+      : [{ value: "sv-feedback", label: "Workshop feedback", description: "Draft" }];
+  const campaignId = [{ value: "winter-feedback", label: "Winter workshop feedback", description: "Not open yet" }];
   return (
     <SurveyAdministrationPage
       presentation="commands"
       frameId="main-content"
       campaignsHref={"#" + routes.campaignRecords.path}
       definition={definition}
-      question={question}
+      question={{ ...question, choices: { versionId } }}
       questionReceipts={receipts}
-      branch={branch}
-      publication={publication}
-      campaign={campaign}
-      opening={opening}
-      invitation={invitation}
+      branch={{ ...branch, choices: { versionId } }}
+      publication={{ ...publication, choices: { versionId } }}
+      campaign={{ ...campaign, choices: { versionId, scopeId: organizationChoices } }}
+      opening={{ ...opening, choices: { campaignId } }}
+      invitation={{ ...invitation, choices: { campaignId, recipientId: people } }}
     />
   );
 }

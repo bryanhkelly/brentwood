@@ -104,7 +104,7 @@ export function LaunchConversation({
       { title: "Review learner onboarding", path: onboardingPaths.enrollmentReview },
     ],
     scheduling: [{ title: "Manage classes and schedules", path: routes.classes.path }],
-    opening: [{ title: "Review operational authorization", path: routes.launch.path + "?legacy=1" }],
+    opening: [{ title: "Review approval to open", path: routes.launch.path + "?legacy=1" }],
   };
   const destinations = siteId === "center" ? centerDestinations : siteDestinations;
   const messages = turns.flatMap((turn, index) => [
@@ -206,7 +206,7 @@ export function LaunchConversation({
               </Link>
             ))}
             <Typography as="p" variant="caption" tone="muted">
-              Saved locally. Live AI and operational actions are not enabled.
+              Saved in this browser. This demo does not use live AI.
             </Typography>
           </Stack>
         </Panel>

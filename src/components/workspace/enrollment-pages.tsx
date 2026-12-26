@@ -1,3 +1,5 @@
+import { statusText } from "../../lib/status-vocabulary";
+import type { WithRecordChoices } from "./record-choice";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { ActionDialog } from "./action-dialog";
@@ -113,7 +115,20 @@ export type EnrollmentCommandDrafts = {
  * class and offering choices are usually the application's search controls, passed in `controls`.
  */
 export type EnrollmentCommandForms = {
-  [K in keyof EnrollmentCommandDrafts]?: OperationFormState<EnrollmentCommandDrafts[K]>;
+  [K in keyof EnrollmentCommandDrafts]?: K extends keyof EnrollmentRecordFields
+    ? WithRecordChoices<OperationFormState<EnrollmentCommandDrafts[K]>, EnrollmentRecordFields[K]>
+    : OperationFormState<EnrollmentCommandDrafts[K]>;
+};
+
+/** Fields whose records the caller must list. Learner, class and program may use `controls` instead. */
+type EnrollmentRecordFields = {
+  claimSeat: "reservationId";
+  releaseSeat: "reservationId";
+  withdraw: "classEnrollmentId";
+  transfer: "classEnrollmentId";
+  authorizeRepeat: "priorClassEnrollmentId";
+  joinCohort: "cohortId" | "enrollmentId";
+  associateCohortClass: "cohortId";
 };
 
 const creditModes = [
@@ -121,9 +136,9 @@ const creditModes = [
   { value: "credit", label: "Credit" },
   { value: "audit", label: "Audit" },
 ];
-const learnerField = { key: "personId", label: "Learner", required: true } as const;
-const classField = { key: "classId", label: "Class", required: true } as const;
-const offeringField = { key: "deploymentId", label: "Program offering", required: true } as const;
+const learnerField = { key: "personId", label: "Learner", kind: "record", required: true } as const;
+const classField = { key: "classId", label: "Class", kind: "record", required: true } as const;
+const offeringField = { key: "deploymentId", label: "Site program", kind: "record", required: true } as const;
 const modeField = {
   key: "creditMode",
   label: "Participation mode",
@@ -134,12 +149,14 @@ const modeField = {
 const offerFields = [
   {
     key: "admissionOfferId",
-    label: "Admission offer reference",
-    description: "Only when enrolling from an accepted offer.",
+    label: "Admission offer",
+    kind: "record",
+    description: "Only if this learner accepted an admission offer.",
   },
   {
     key: "repeatAuthorizationId",
-    label: "Repeat authorization reference",
+    label: "Approval to repeat",
+    kind: "record",
     description: "Only when the learner is repeating this class.",
   },
 ] as const;
@@ -154,15 +171,15 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
         submitLabel="Submit application"
       />
       <OperationFormPanel
-        title="Enroll in Class"
-        description="Uses the common credit/noncredit participation lifecycle."
+        title="Enroll in a class"
+        description="Enroll a learner for credit or noncredit."
         state={forms.enroll}
         fields={[learnerField, classField, modeField, ...offerFields]}
         submitLabel="Enroll"
       />
       <OperationFormPanel
         title="Hold a seat"
-        description="The returned reservation is authoritative. No client timer is inferred."
+        description="Holds a seat for a limited time."
         state={forms.holdSeat}
         fields={[learnerField, classField, modeField, ...offerFields]}
         submitLabel="Hold seat"
@@ -175,10 +192,10 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
       />
       <OperationFormPanel
         title="Claim held seat"
-        description="Rechecks current consent, authority, replay state, and reservation state server-side."
+        description="Turn a held seat into an enrollment."
         state={forms.claimSeat}
         fields={[
-          { key: "reservationId", label: "Reservation ID", required: true },
+          { key: "reservationId", label: "Held seat", kind: "record", required: true },
           learnerField,
           modeField,
           ...offerFields,
@@ -187,34 +204,34 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
       />
       <OperationFormPanel
         title="Release held seat"
-        description="Promotion, if any, comes only from the authoritative response."
+        description="The seat may go to the next person on the waitlist."
         state={forms.releaseSeat}
-        fields={[{ key: "reservationId", label: "Reservation ID", required: true }]}
+        fields={[{ key: "reservationId", label: "Held seat", kind: "record", required: true }]}
         submitLabel="Release seat"
       />
       <OperationFormPanel
-        title="Withdraw Class enrollment"
+        title="Withdraw from class"
         state={forms.withdraw}
-        fields={[{ key: "classEnrollmentId", label: "Class enrollment ID", required: true }]}
+        fields={[{ key: "classEnrollmentId", label: "Enrollment", kind: "record", required: true }]}
         submitLabel="Withdraw"
         destructive
       />
       <OperationFormPanel
         title="Transfer enrollment"
-        description="Preserves source and destination lineage; the target must independently permit placement."
+        description="Move a learner to another class with an open seat. Their history is kept."
         state={forms.transfer}
         fields={[
-          { key: "classEnrollmentId", label: "Source enrollment ID", required: true },
-          { key: "targetClassId", label: "Move to class", required: true },
+          { key: "classEnrollmentId", label: "Current enrollment", kind: "record", required: true },
+          { key: "targetClassId", label: "Move to class", kind: "record", required: true },
         ]}
         submitLabel="Transfer"
       />
       <OperationFormPanel
-        title="Authorize repeat"
-        description="Creates a distinct permitted attempt without duplicating the learner."
+        title="Allow repeat"
+        description="Let a learner take a class again."
         state={forms.authorizeRepeat}
-        fields={[{ key: "priorClassEnrollmentId", label: "Prior Class enrollment ID", required: true }]}
-        submitLabel="Authorize repeat"
+        fields={[{ key: "priorClassEnrollmentId", label: "Earlier enrollment", kind: "record", required: true }]}
+        submitLabel="Allow repeat"
       />
       <OperationFormPanel
         title="Open cohort"
@@ -229,19 +246,19 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
       />
       <OperationFormPanel
         title="Join cohort"
-        description="Membership does not grant Class access or create participation unless the API does so."
+        description="Add an enrolled learner to a cohort. Enroll them in classes separately."
         state={forms.joinCohort}
         fields={[
-          { key: "cohortId", label: "Cohort ID", required: true },
-          { key: "enrollmentId", label: "Enrollment ID", required: true },
+          { key: "cohortId", label: "Cohort", kind: "record", required: true },
+          { key: "enrollmentId", label: "Enrollment", kind: "record", required: true },
         ]}
         submitLabel="Join cohort"
       />
       <OperationFormPanel
-        title="Associate cohort Class"
+        title="Add a class to a cohort"
         state={forms.associateCohortClass}
-        fields={[{ key: "cohortId", label: "Cohort ID", required: true }, classField]}
-        submitLabel="Associate Class"
+        fields={[{ key: "cohortId", label: "Cohort", kind: "record", required: true }, classField]}
+        submitLabel="Add class"
       />
     </Grid>
   );
@@ -258,11 +275,11 @@ const placementColumns: DirectoryColumn<EnrollmentPlacementRow>[] = [
       </Link>
     ),
   },
-  { id: "state", title: "State", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
-  { id: "mode", title: "Mode", render: (row) => row.mode },
+  { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
+  { id: "mode", title: "Credit type", render: (row) => statusText(row.mode) },
   {
     id: "deployment",
-    title: "Deployment",
+    title: "Site program",
     render: (row) => (
       <Link href={row.deployment.href}>
         <code>{row.deployment.label}</code>
@@ -315,10 +332,7 @@ function EnrollmentPlacementWorkspace({
   return (
     <QueryState state={placements.state} onRetry={placements.onRetry}>
       <Stack gap="relaxed">
-        <Panel
-          title="Enrollment placements"
-          description="History and class placement readback for the current actor scope."
-        >
+        <Panel title="Enrollment placements" description="Enrollments you can see, with their class.">
           <Stack>
             <DirectoryTable
               label="Enrollment placements"
@@ -329,7 +343,7 @@ function EnrollmentPlacementWorkspace({
               empty={
                 <EmptyState
                   title="No enrollment placements"
-                  description="A decision, seat hold, or waitlist entry is not an enrollment."
+                  description="Admission decisions, held seats and waitlist places are not enrollments."
                 />
               }
             />
@@ -355,8 +369,7 @@ function EnrollmentPlacementWorkspace({
           </Stack>
         </Panel>
         <Notice tone="info">
-          Consent acceptance and revocation belong to the represented learner or their representative. Staff cannot give
-          consent on their behalf.
+          Only the learner or their guardian can give or withdraw consent. Staff cannot do it for them.
         </Notice>
         {admissions}
         <EnrollmentForms forms={forms} />
@@ -386,7 +399,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
         stickyHeader
         {...view.table}
         label={view.label}
-        caption={rows.length + " authorized records shown"}
+        caption={rows.length + " records shown"}
         rows={rows}
         rowKey={(row) => row.id}
         columns={[
@@ -406,7 +419,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
           },
           {
             id: "program",
-            title: "Program",
+            title: "Site program",
             sortable: true,
             render: (row) => (
               <Stack gap="none">
@@ -505,10 +518,7 @@ export function EnrollmentOperationsPage(props: EnrollmentOperationsPageProps) {
         actions={!state || state.kind === "ready" ? props.actions : undefined}
       />
       {!connected ? (
-        <EmptyState
-          title="Connect an authorized session"
-          description="Enrollment projections and commands require a verified actor and scoped operation."
-        />
+        <EmptyState title="Sign in to continue" description="Sign in with an account that can manage enrollment." />
       ) : (
         <>
           {state && (
@@ -609,7 +619,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
   if (props.contextRequired)
     return (
       <PageFrame id={props.frameId ?? "main-content"} width="reading" aria-labelledby={id}>
-        <PageHeader titleId={id} title="Choose your own context" />
+        <PageHeader titleId={id} title="Switch to your own account" />
         <Stack gap="relaxed" className="mt-[var(--space-section)]">
           <OwnContextPanel requirement={props.contextRequired} />
         </Stack>
@@ -689,7 +699,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
         <ActionDialog
           open={confirmingRevocation}
           title="Revoke this enrollment consent?"
-          description="The revocation is persisted by the consent command. The original consent record remains in history."
+          description="Your consent will be withdrawn. The original record is kept."
           confirmLabel="Revoke consent"
           destructive
           pending={revocation.pending}

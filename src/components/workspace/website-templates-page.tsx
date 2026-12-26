@@ -18,10 +18,7 @@ export type WebsiteTemplatesPageProps = {
 export function WebsiteTemplatesPage({ frameId, templates, items, onRetry }: WebsiteTemplatesPageProps) {
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader
-        title="Website templates"
-        subtitle="Available versioned website templates. Selection and publication require an authorized site and revision."
-      />
+      <PageHeader title="Website templates" subtitle="Choose a template for your website." />
       <QueryState
         state={templates.kind === "ready" ? { ...templates, isEmpty: items.length === 0 } : templates}
         empty={<EmptyState title="No available templates" kind="records" />}

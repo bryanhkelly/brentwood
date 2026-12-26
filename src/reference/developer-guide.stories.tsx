@@ -33,7 +33,7 @@ export const GettingStarted: Story = {
                 value: "Compact collections, direct tasks, contextual editing and confirmed outcomes.",
               },
               {
-                label: "Intelligence",
+                label: "Reports",
                 value: "Shared reporting components and evidence contracts; reserved for a separate refinement pass.",
               },
             ]}

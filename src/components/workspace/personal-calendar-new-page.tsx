@@ -92,11 +92,9 @@ export function PersonalCalendarNewPage({
         }
       />
       {!personalContext ? (
-        <Notice tone="info">Switch to your own account context to add an appointment.</Notice>
+        <Notice tone="info">Switch to your own account to add an appointment.</Notice>
       ) : !hasOperation ? (
-        <Notice tone="info">
-          Choose an organization operation first. Appointments belong to the operation you are working in.
-        </Notice>
+        <Notice tone="info">Choose a workspace first. Appointments belong to the workspace you are in.</Notice>
       ) : (
         <form
           onSubmit={(event) => {

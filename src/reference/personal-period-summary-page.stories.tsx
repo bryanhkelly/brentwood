@@ -16,11 +16,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const months = ["October 2026", "November 2026", "December 2026"];
+const months = ["Oct 2026", "Nov 2026", "Dec 2026"];
 const counts: Record<string, PersonalPeriodCounts | null> = {
-  "October 2026": { total: 6, learning: 4, events: 2, personal: 0 },
-  "November 2026": { total: 9, learning: 7, events: 2, personal: 1 },
-  "December 2026": null,
+  "Oct 2026": { total: 6, learning: 4, events: 2, personal: 0 },
+  "Nov 2026": { total: 9, learning: 7, events: 2, personal: 1 },
+  "Dec 2026": null,
 };
 const entries: PersonalPeriodEntry[] = [
   {
@@ -30,7 +30,7 @@ const entries: PersonalPeriodEntry[] = [
     organizationHref: "#org-riverside",
     type: "Class session",
     state: "scheduled",
-    starts: "Nov 3, 2026, 9:00 AM",
+    starts: "Nov 3, 2026 · 9:00 AM",
   },
   {
     id: "e2",
@@ -39,7 +39,7 @@ const entries: PersonalPeriodEntry[] = [
     organizationHref: "#org-lakeview",
     type: "Community event",
     state: "scheduled",
-    starts: "Nov 14, 2026, 6:00 PM",
+    starts: "Nov 14, 2026 · 6:00 PM",
   },
   {
     id: "e3",
@@ -48,7 +48,7 @@ const entries: PersonalPeriodEntry[] = [
     organizationHref: "#org-riverside",
     type: "Personal appointment",
     state: "confirmed",
-    starts: "Nov 20, 2026, 2:00 PM",
+    starts: "Nov 20, 2026 · 2:00 PM",
   },
 ];
 const measure = (period: string, compare: boolean): ReportMeasureContext => ({
@@ -56,25 +56,23 @@ const measure = (period: string, compare: boolean): ReportMeasureContext => ({
   definition:
     "Distinct Class sessions and community events overlapping the selected month. Personal appointments are omitted from this count.",
   unit: "count",
-  population: "Calendar events authorized for the actor in self context",
-  aggregation: "Count of distinct canonical event IDs in a complete read",
+  population: "Events on your calendar",
+  aggregation: "Each event counted once",
   scope: "Own account across institutions",
   period,
   timeBasis: "Local calendar month in America/Chicago; end exclusive",
-  asOf: "Dec 18, 2026, 9:00 AM",
+  asOf: "Dec 18, 2026 · 9:00 AM",
   source: "My calendar",
-  verification: "Current authorized schedule projection, not attendance evidence",
+  verification: "Current schedule, not attendance",
   missingValues: "Incomplete or duplicate reads cannot supply a count.",
-  ...(compare
-    ? { comparison: "Previous calendar month; independent current projection, not historical snapshot" }
-    : {}),
+  ...(compare ? { comparison: "Previous month, from current records" } : {}),
 });
 
 function Example() {
   const [index, setIndex] = useState(1);
   const [compare, setCompare] = useState(false);
   const period = months[index]!;
-  const previous = index > 0 ? months[index - 1]! : "September 2026";
+  const previous = index > 0 ? months[index - 1]! : "Sep 2026";
   return (
     <ContextualReportPage title="Personal calendar period">
       <PersonalPeriodSummaryPage
@@ -92,7 +90,7 @@ function Example() {
           ...(compare ? { prior: counts[previous] ?? null } : {}),
           measure: measure(period, compare),
         }}
-        entries={period === "November 2026" ? entries : []}
+        entries={period === "Nov 2026" ? entries : []}
         calendarHref="#calendar"
       />
     </ContextualReportPage>
@@ -103,7 +101,7 @@ export const Month: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText(/Personal appointments are listed in the evidence table/)).toBeVisible();
+    await expect(canvas.getByText(/Personal appointments are listed below/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Compare previous month" }));
     await expect(canvas.getByText("Calendar occurrences by month")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Next month" }));
@@ -116,8 +114,8 @@ export const Loading: Story = {
   render: () => (
     <ContextualReportPage title="Personal calendar period">
       <PersonalPeriodSummaryPage
-        periodLabel="November 2026"
-        previousPeriodLabel="October 2026"
+        periodLabel="Nov 2026"
+        previousPeriodLabel="Oct 2026"
         timezone="America/Chicago"
         onPreviousMonth={() => {}}
         onNextMonth={() => {}}
@@ -136,8 +134,8 @@ export const LoadError: Story = {
   render: () => (
     <ContextualReportPage title="Personal calendar period">
       <PersonalPeriodSummaryPage
-        periodLabel="November 2026"
-        previousPeriodLabel="October 2026"
+        periodLabel="Nov 2026"
+        previousPeriodLabel="Oct 2026"
         timezone="America/Chicago"
         onPreviousMonth={() => {}}
         onNextMonth={() => {}}

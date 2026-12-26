@@ -53,7 +53,7 @@ function Example({ detail = false }: { detail?: boolean }) {
       overviewHref={detail ? "#settings" : undefined}
       frameId="account-main"
     >
-      {detail ? <Panel title="Communication preferences">Authorized settings content</Panel> : undefined}
+      {detail ? <Panel title="Communication preferences">Settings content</Panel> : undefined}
     </AccountSettingsPage>
   );
 }
@@ -90,6 +90,6 @@ export const Section: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("link", { name: "Communication" })).toHaveAttribute("aria-current", "page");
     await expect(canvas.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "#settings");
-    await expect(canvas.getByText("Authorized settings content")).toBeVisible();
+    await expect(canvas.getByText("Settings content")).toBeVisible();
   },
 };

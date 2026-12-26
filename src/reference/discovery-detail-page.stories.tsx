@@ -84,7 +84,7 @@ function Example({ creditEligible = true }: { creditEligible?: boolean }) {
         {
           id: "application-41",
           state: "submitted",
-          submitted: "Dec 18, 2026, 10:00 AM",
+          submitted: "Dec 18, 2026 · 10:00 AM",
           decision: "Not decided",
           decided: "Not decided",
           offerState: "No offer",

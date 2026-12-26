@@ -17,7 +17,7 @@ export function Billing({
       payer="Jordan Lee"
       learner="Taylor Lee"
       offering="Digital skills workshop"
-      due="December 15, 2026"
+      due="Dec 15, 2026"
       total="USD 120.00"
       paid={settled ? "USD 120.00" : state === "refunded" ? "USD 90.00" : "USD 60.00"}
       balance={settled ? "USD 0.00" : state === "refunded" ? "USD 30.00" : "USD 60.00"}

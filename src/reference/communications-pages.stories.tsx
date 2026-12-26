@@ -100,7 +100,7 @@ const initial: Record<string, ConversationMessage[]> = {
           ? " multilingual message: 请检查原始资料。 الرجاء مراجعة المصدر الأصلي قبل الجلسة القادمة."
           : "Project note " + (index + 1) + ": compare the claim with primary evidence and record the source.",
       own: index % 2 === 1,
-      dateLabel: index < 12 ? "December 4" : "December 5",
+      dateLabel: index < 12 ? "Dec 4" : "Dec 5",
       timeLabel: (index < 12 ? "Dec 4" : "Dec 5") + " · 9:00 AM",
     })),
     {
@@ -115,7 +115,7 @@ const initial: Record<string, ConversationMessage[]> = {
           marks: [{ start: 47, end: 63, quote: "review the notes", kind: "strong" }],
         },
       ],
-      dateLabel: "December 6",
+      dateLabel: "Dec 6",
       timeLabel: "Dec 6 · 9:15 AM",
     },
     {
@@ -142,7 +142,7 @@ const initial: Record<string, ConversationMessage[]> = {
       id: "team-1",
       author: "Sam Rivera",
       body: "The December materials are ready for our planning review.",
-      dateLabel: "December 1",
+      dateLabel: "Dec 1",
       timeLabel: "Dec 1 · 10:00 AM",
     },
     {
@@ -212,7 +212,7 @@ function Inbox({ detailFirst = false, composeFirst = false }: { detailFirst?: bo
   return (
     <>
       <CommunicationsPage
-        context="Your authorized correspondence across learning and community activities."
+        context="Your messages about classes and community activities."
         threads={{
           kind: "ready",
           value: visible.map((item) => ({
@@ -324,7 +324,7 @@ export const ScrollAndDraftPreservation: Story = {
 const contacts = [
   { id: "j", label: "Jordan Williams", detail: "Instructor · Digital skills" },
   { id: "t", label: "Taylor Brooks", detail: "Registrar · Valor Academy" },
-  { id: "g", label: "Morgan Lee (regarding Alex Morgan)", detail: "Guardian correspondence · Authorized relationship" },
+  { id: "g", label: "Morgan Lee (regarding Alex Morgan)", detail: "Guardian messages" },
 ];
 function Compose() {
   const [recipient, setRecipient] = useState("j");
@@ -346,7 +346,7 @@ function Compose() {
           options={contacts.map((item) => ({ value: item.id, label: item.label, description: item.detail }))}
           value={recipient}
           onValueChange={setRecipient}
-          placeholder="Find an authorized contact"
+          placeholder="Find a contact"
           required
         />
       </Field>

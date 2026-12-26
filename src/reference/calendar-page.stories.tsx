@@ -592,7 +592,7 @@ function SettingsSubscriptionExample() {
         subscription={{
           loading: false,
           active,
-          ...(active ? { createdLabel: "Dec 18, 2026, 9:00 AM" } : {}),
+          ...(active ? { createdLabel: "Dec 18, 2026 · 9:00 AM" } : {}),
           ...(address ? { address } : {}),
           create: address ? { kind: "accepted", detail: "Subscription address created." } : { kind: "idle" },
           revoke: { kind: "idle" },
@@ -660,7 +660,7 @@ export const EditAppointmentInPanel: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const drawer = within(await body.findByRole("dialog", { name: "Advising with Sam Rivera" }));
-    const toolbar = within(drawer.getByRole("toolbar", { name: "Event commands" }));
+    const toolbar = within(drawer.getByRole("toolbar", { name: "Event actions" }));
     await userEvent.click(toolbar.getByRole("button", { name: "Edit" }));
     const form = within(await body.findByRole("dialog", { name: "Edit appointment" }));
     const title = form.getByLabelText(/^Title/);

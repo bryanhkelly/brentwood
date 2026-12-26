@@ -1,3 +1,4 @@
+import type { WithRecordChoices } from "./record-choice";
 import { useId, useState, type ReactNode } from "react";
 import { Textarea } from "../ui/textarea";
 import { RecordFacts } from "./record-layout";
@@ -97,7 +98,7 @@ type Absent<T> = { [K in keyof T]?: never };
 /** A site website's private preview: the application's grant form, the grant's commands and the preview read. */
 export type WebsiteBrandPreview = {
   /** Creates a preview grant for a revision until a local expiration time. */
-  form: OperationFormState<{ revisionId: string; expiresAt: string }>;
+  form: WithRecordChoices<OperationFormState<{ revisionId: string; expiresAt: string }>, "revisionId">;
   /** A preview grant is held, so it can be refreshed and revoked. */
   granted: boolean;
   onRefresh: () => void;
@@ -140,10 +141,10 @@ type Confirmed = { confirmed: boolean };
 
 /** One website's revisions, review, publication, distribution and history. */
 export type WebsiteBrandWebsite = {
-  /** The website reference the commands below act on. */
-  reference: string;
+  /** The website's name. */
+  name: string;
   /** Creates a draft revision from a legacy template; absent when no legacy templates are available. */
-  revisionForm?: OperationFormState<WebsiteRevisionDraft> & {
+  revisionForm?: WithRecordChoices<OperationFormState<WebsiteRevisionDraft>, "brandVersionId"> & {
     templates: readonly { value: string; label: string }[];
   };
   /** The application's versioned draft authoring, compiled from the persisted launch brief. */
@@ -151,14 +152,17 @@ export type WebsiteBrandWebsite = {
   /** Versioned templates exist, but this page was not opened from Launch Studio. */
   versionedDraftNeedsLaunch?: boolean;
   preview: WebsiteBrandPreview;
-  approveForm?: OperationFormState<{ revisionId: string; evidenceId: string } & Confirmed>;
-  publishForm?: OperationFormState<{ revisionId: string } & Confirmed>;
+  approveForm?: WithRecordChoices<
+    OperationFormState<{ revisionId: string; evidenceId: string } & Confirmed>,
+    "revisionId"
+  >;
+  publishForm?: WithRecordChoices<OperationFormState<{ revisionId: string } & Confirmed>, "revisionId">;
   domainForm?: OperationFormState<{ hostname: string }>;
   /** Creates a website Go Link; `expiresAt` is a local `datetime-local` value or empty. */
   goLinkForm?: OperationFormState<{ code: string; destination: string; expiresAt: string }>;
   /** The Go Link this page created, to test its resolution. */
   createdGoLinkHref?: string;
-  revokeGoLinkForm?: OperationFormState<{ linkId: string } & Confirmed>;
+  revokeGoLinkForm?: WithRecordChoices<OperationFormState<{ linkId: string } & Confirmed>, "linkId">;
   publications: QueryViewState;
   publicationItems: readonly WebsitePublicationRow[];
   /** Only the first page of publication records is shown. */
@@ -214,7 +218,7 @@ export type WebsiteBrandWorkspace = {
   /** The application's versioned brand authoring, shown when versioned templates exist. */
   versionedBrandForm?: ReactNode;
   createWebsiteForm?: OperationFormState<{ name: string }>;
-  openWebsiteForm?: OperationFormState<{ websiteId: string }>;
+  openWebsiteForm?: WithRecordChoices<OperationFormState<{ websiteId: string }>, "websiteId">;
   /** Present once a website has been created or opened. */
   website?: WebsiteBrandWebsite;
   templates: QueryViewState;
@@ -243,17 +247,17 @@ function WebsitePreviewPanel({ preview }: { preview: WebsiteBrandPreview }) {
   return (
     <Panel
       title="Private preview"
-      description="A purpose-bound grant resolves a specific revision without using the signed-in session. The preview token is held only in memory."
+      description="Make a private link to one version. Anyone with the link can see it until it expires."
     >
       <Stack>
         <OperationCommandForm
-          label="Create preview grant"
+          label="Create preview link"
           state={preview.form}
           fields={[
-            { key: "revisionId", label: "Revision reference", required: true },
+            { key: "revisionId", label: "Website version", kind: "record", required: true },
             { key: "expiresAt", label: "Preview expiration (local time)", kind: "datetime-local", required: true },
           ]}
-          submitLabel="Create preview grant"
+          submitLabel="Create preview link"
         />
         {preview.granted ? (
           <Inline>
@@ -261,7 +265,7 @@ function WebsitePreviewPanel({ preview }: { preview: WebsiteBrandPreview }) {
               Refresh private preview
             </Button>
             <Button type="button" variant="destructive" disabled={busy} onClick={() => setConfirming(true)}>
-              Revoke preview
+              Turn off link
             </Button>
           </Inline>
         ) : null}
@@ -270,9 +274,9 @@ function WebsitePreviewPanel({ preview }: { preview: WebsiteBrandPreview }) {
       </Stack>
       <ActionDialog
         open={confirming}
-        title="Revoke this preview grant?"
-        description="The current preview link will no longer grant access."
-        confirmLabel="Revoke preview"
+        title="Turn off this preview link?"
+        description="The link will stop working."
+        confirmLabel="Turn off link"
         destructive
         pending={revocation.kind === "pending"}
         onConfirm={preview.onRevoke}
@@ -287,12 +291,12 @@ function WebsitePreviewPanel({ preview }: { preview: WebsiteBrandPreview }) {
 function WebsiteRevisionRegion({ website }: { website: WebsiteBrandWebsite }) {
   return (
     <>
-      <Panel title="Website revision">
+      <Panel title="Website version">
         <Stack>
-          <Typography>Website reference: {website.reference}</Typography>
+          <Typography>Editing website: {website.name}</Typography>
           {website.revisionForm ? (
             <OperationCommandForm
-              label="Website revision"
+              label="Website version"
               state={website.revisionForm}
               fields={[
                 {
@@ -302,7 +306,7 @@ function WebsiteRevisionRegion({ website }: { website: WebsiteBrandWebsite }) {
                   options: website.revisionForm.templates,
                   required: true,
                 },
-                { key: "brandVersionId", label: "Brand version reference", required: true },
+                { key: "brandVersionId", label: "Brand version", kind: "record", required: true },
                 { key: "identity", label: "Site identity", required: true },
                 { key: "about", label: "About", kind: "textarea", required: true },
                 { key: "programs", label: "Programs (one per line)", kind: "textarea" },
@@ -311,7 +315,7 @@ function WebsiteRevisionRegion({ website }: { website: WebsiteBrandWebsite }) {
                 { key: "contact", label: "Public contact", required: true },
                 { key: "actions", label: "Local action paths (one per line)", kind: "textarea" },
               ]}
-              submitLabel="Create draft revision"
+              submitLabel="Create draft"
             />
           ) : (
             <Typography>No legacy templates are available.</Typography>
@@ -320,9 +324,7 @@ function WebsiteRevisionRegion({ website }: { website: WebsiteBrandWebsite }) {
       </Panel>
       {website.versionedDraftForm ??
         (website.versionedDraftNeedsLaunch ? (
-          <Notice tone="attention">
-            Link this page from Launch Studio to compile a versioned draft from the persisted brief.
-          </Notice>
+          <Notice tone="attention">Open this page from Launch Studio to start a draft from your launch brief.</Notice>
         ) : null)}
       <WebsiteLifecycleRegion website={website} />
     </>
@@ -335,34 +337,34 @@ function WebsiteLifecycleRegion({ website }: { website: WebsiteBrandWebsite }) {
     <>
       <WebsitePreviewPanel preview={website.preview} />
       <OperationFormPanel
-        title="Review and approve revision"
+        title="Review and approve"
         state={website.approveForm}
         fields={[
-          { key: "revisionId", label: "Revision reference", required: true },
-          { key: "evidenceId", label: "Review evidence reference (optional)" },
+          { key: "revisionId", label: "Website version", kind: "record", required: true },
+          { key: "evidenceId", label: "Review notes", kind: "record" },
           { key: "confirmed", label: "Confirm review and approval", kind: "checkbox" },
         ]}
-        submitLabel="Approve revision"
+        submitLabel="Approve version"
       />
       <OperationFormPanel
-        title="Publish approved revision"
+        title="Publish approved version"
         state={website.publishForm}
         fields={[
-          { key: "revisionId", label: "Revision reference", required: true },
+          { key: "revisionId", label: "Website version", kind: "record", required: true },
           { key: "confirmed", label: "Confirm public publication", kind: "checkbox" },
         ]}
         submitLabel="Publish website"
       />
       <OperationFormPanel
         title="Website domain"
-        description="Request a hostname. Registration does not establish ownership, DNS configuration, TLS, or domain activation."
+        description="Ask for a web address. You will need to set it up with your domain provider before it works."
         state={website.domainForm}
         fields={[{ key: "hostname", label: "Hostname", required: true }]}
         submitLabel="Request domain"
       />
       <OperationFormPanel
         title="Create Go Link"
-        description="A managed code resolves only under the canonical publication and expiration rules. The API validates the destination."
+        description="Make a short link to a page on your website. It works while the page is published and the link has not expired."
         state={website.goLinkForm}
         fields={[
           { key: "code", label: "Link code", required: true },
@@ -375,10 +377,7 @@ function WebsiteLifecycleRegion({ website }: { website: WebsiteBrandWebsite }) {
         <Panel title="Open managed link">
           <Stack>
             <Link href={website.createdGoLinkHref}>Test managed link</Link>
-            <Typography>
-              The destination is checked independently of this signed-in workspace. Publication and expiration rules
-              still apply.
-            </Typography>
+            <Typography>Open the link to see what visitors see.</Typography>
           </Stack>
         </Panel>
       ) : null}
@@ -386,7 +385,7 @@ function WebsiteLifecycleRegion({ website }: { website: WebsiteBrandWebsite }) {
         title="Revoke Go Link"
         state={website.revokeGoLinkForm}
         fields={[
-          { key: "linkId", label: "Go Link reference", required: true },
+          { key: "linkId", label: "Go Link", kind: "record", required: true },
           { key: "confirmed", label: "Confirm revocation", kind: "checkbox" },
         ]}
         submitLabel="Revoke Go Link"
@@ -466,10 +465,7 @@ function WebsiteBrandWorkspacePage({
         onWithdraw={() => undefined}
         reviewStep={
           <Stack gap="relaxed">
-            <Panel
-              title="Review & Finish"
-              description="Save your changes as an immutable revision, then preview, review and publish it."
-            >
+            <Panel title="Review & Finish" description="Save a version, then preview, review and publish it.">
               <Stack>
                 <StatusBadge tone={studio.canSave ? "attention" : "neutral"}>
                   {studio.canSave
@@ -479,7 +475,7 @@ function WebsiteBrandWorkspacePage({
                       : "All changes saved"}
                 </StatusBadge>
                 <Button disabled={!studio.canSave || save.kind === "pending"} onClick={studio.onSave}>
-                  Save website revision
+                  Save version
                 </Button>
                 <PageCommandNotice state={save} />
               </Stack>
@@ -496,7 +492,7 @@ function WebsiteBrandWorkspacePage({
               <WebsiteLifecycleRegion website={workspace.website} />
             ) : (
               <Typography as="p" tone="muted">
-                Save the first revision to create the website. Preview, review and publication follow.
+                Save a version to create the website. Then you can preview, review and publish it.
               </Typography>
             )}
           </Stack>
@@ -508,7 +504,7 @@ function WebsiteBrandWorkspacePage({
     <PageFrame id={frameId} width="wide">
       <PageHeader
         title="Website & Brand"
-        subtitle="Create immutable brand and website revisions, review them, and publish authorized versions."
+        subtitle="Design, review and publish your website."
         breadcrumbs={returnToLaunchHref ? <Link href={returnToLaunchHref}>Return to Launch Studio</Link> : undefined}
       />
       <Stack gap="relaxed">
@@ -518,10 +514,7 @@ function WebsiteBrandWorkspacePage({
             {links.launchHref ? (
               <Link href={links.launchHref}>Launch brief workspace</Link>
             ) : (
-              <Notice tone="attention">
-                Open Website &amp; Brand from Launch Studio so drafts compile from the persisted brief, not duplicate
-                form fields.
-              </Notice>
+              <Notice tone="attention">Open this page from Launch Studio to fill it in from your launch brief.</Notice>
             )}
             <Link href={links.templatesHref}>Website templates</Link>
           </Inline>
@@ -535,7 +528,7 @@ function WebsiteBrandWorkspacePage({
             { key: "secondary", label: "Secondary color (hex)", required: true },
             { key: "heading", label: "Heading font", required: true },
             { key: "body", label: "Body font", required: true },
-            { key: "parent", label: "Parent brand version reference (optional)" },
+            { key: "parent", label: "Based on brand version", kind: "record" },
           ]}
           submitLabel="Publish brand version"
         />
@@ -548,9 +541,9 @@ function WebsiteBrandWorkspacePage({
         />
         <OperationFormPanel
           title="Open existing website"
-          description="Website directory discovery is not yet provided by the canonical API. Verify an existing reference before opening it."
+          description="Choose a website you manage."
           state={workspace.openWebsiteForm}
-          fields={[{ key: "websiteId", label: "Website reference", required: true }]}
+          fields={[{ key: "websiteId", label: "Website", kind: "record", required: true }]}
           submitLabel="Open website"
         />
         {workspace.website ? <WebsiteRevisionRegion website={workspace.website} /> : null}
@@ -559,7 +552,7 @@ function WebsiteBrandWorkspacePage({
           onRetry={workspace.onRetryTemplates}
           empty={<EmptyState title="No available templates" kind="records" />}
         >
-          <Typography>{workspace.templateCount} published template versions available.</Typography>
+          <Typography>{workspace.templateCount} templates available.</Typography>
         </QueryState>
       </Stack>
     </PageFrame>
@@ -691,7 +684,7 @@ function WebsiteBrandStudio({
       <PageHeader
         titleId={titleId}
         title="Website & Brand"
-        subtitle="Edit local identity and content, review a saved revision, then publish it independently of enrollment."
+        subtitle="Edit your website, review it, then publish it."
         actions={
           onReturn && (
             <Button variant="outline" onClick={leave}>
@@ -829,14 +822,16 @@ function WebsiteBrandStudio({
           >
             <Stack>
               <StatusBadge tone={siteStoryConsent ? "success" : "neutral"}>
-                {siteStoryConsent ? "Site Story reuse permitted" : "Site Story reuse not authorized"}
+                {siteStoryConsent
+                  ? "Site Story is shared with your website"
+                  : "Site Story is not shared with your website"}
               </StatusBadge>
               {onSiteStoryConsentChange && (
                 <Stack>
                   <SelectionCard
                     kind="checkbox"
                     title="Allow website copy suggestions from this Site Story"
-                    detail="Optional. Suggestions remain private until explicitly applied and published. Removing consent stops future suggestions; review previously published copy separately."
+                    detail="Optional. Suggestions stay private until you use and publish them. You can turn this off at any time; anything already published stays."
                     checked={siteStoryConsent === true}
                     disabled={siteStoryConsentState?.kind === "pending"}
                     onChange={onSiteStoryConsentChange}
@@ -854,8 +849,8 @@ function WebsiteBrandStudio({
               )}
               <Typography as="p" tone="muted">
                 {onSiteStoryConsentChange
-                  ? "You can always write your own content. Changing consent does not alter saved website revisions."
-                  : "You can always write your own content. Change the saved consent in Site Information; existing saved website revisions are not altered."}
+                  ? "You can always write your own content. Saved versions do not change."
+                  : "You can always write your own content. Change this choice in Site Information. Saved versions do not change."}
               </Typography>
               {onReturn && !onSiteStoryConsentChange && (
                 <Button variant="outline" onClick={onReturn}>
@@ -929,15 +924,15 @@ function WebsiteBrandStudio({
           confirm === "leave"
             ? "Leave Website & Brand?"
             : confirm === "approve"
-              ? "Approve website revision"
+              ? "Approve this version"
               : confirm === "withdraw"
                 ? "Withdraw website publication"
-                : "Publish website revision"
+                : "Publish this version"
         }
         description={
           confirm === "leave"
-            ? "Unsaved changes will be discarded. Saved revisions are retained."
-            : "This changes only this website's publication. Enrollment is a separate action."
+            ? "You will lose unsaved changes. Saved versions are kept."
+            : "This changes only the website. Registration is not affected."
         }
         confirmLabel={confirm === "leave" ? "Discard and leave" : "Confirm"}
         onClose={() => setConfirm(null)}

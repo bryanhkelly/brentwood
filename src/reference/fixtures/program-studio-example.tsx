@@ -1,3 +1,4 @@
+import { formatDate } from "../../lib/format-date";
 import { useEffect, useMemo, useState } from "react";
 import type { ProgramStudioDraft } from "./program-studio-draft";
 import {
@@ -498,7 +499,7 @@ export const filledProgramWebsite: ProgramWebsiteDraft = {
     },
     {
       question: "Who picks learners up?",
-      answer: "An authorized adult signs each learner out at 5:30 pm in the Main Street lobby.",
+      answer: "An approved adult signs each learner out at 5:30 pm in the Main Street lobby.",
     },
   ],
 };
@@ -572,7 +573,7 @@ export const programOrganizationObligations: readonly ProgramStudioObligation[] 
   },
   {
     id: "sign-in-out",
-    label: "Daily sign-in and sign-out by an authorized adult",
+    label: "Daily sign-in and sign-out by an approved adult",
     reason: "Because attendance uses daily sign-in and sign-out",
     state: "pending",
   },
@@ -1041,7 +1042,9 @@ export function useProgramStudioProps({
     calendar: [
       {
         label: "Dates",
-        value: answered(calendar.startsOn && `${calendar.startsOn} to ${calendar.endsOn || "ongoing"}`),
+        value: answered(
+          calendar.startsOn && `${formatDate(calendar.startsOn)} to ${formatDate(calendar.endsOn) ?? "ongoing"}`,
+        ),
       },
       {
         label: "Meets",

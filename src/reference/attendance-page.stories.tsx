@@ -36,7 +36,7 @@ function RecordingExample() {
   const [accepted, setAccepted] = useState(false);
   return (
     <AttendancePage
-      context="Valor Academy · December 4, 2026 · Pacific time"
+      context="Valor Academy · Dec 4, 2026 · Pacific time"
       notices={<Notice tone="attention">Registrar correction retrieval is temporarily unavailable.</Notice>}
       operations={<Notice tone="info">Bulk recording for this operation is supplied by the application.</Notice>}
       scope={{
@@ -46,7 +46,7 @@ function RecordingExample() {
       resultSummary="2 matching loaded records. This is not an expected-attendance count or rate."
       state={{
         kind: "ready",
-        partial: "This is a partial attendance history. Additional authorized records may exist.",
+        partial: "There may be more attendance records than are shown here.",
         rows: [
           {
             id: "r1",
@@ -86,7 +86,7 @@ function RecordingExample() {
         command: accepted
           ? {
               kind: "accepted",
-              detail: mode === "correct" ? "Correction accepted by the server." : "Attendance accepted by the server.",
+              detail: mode === "correct" ? "Correction saved." : "Attendance saved.",
             }
           : { kind: "idle" },
       }}
@@ -106,7 +106,7 @@ export const RecordingAndCorrection: Story = {
     await expect(c.getAllByRole("navigation", { name: "Records for Alex Morgan" })[0]).toBeVisible();
     await expect(c.getByRole("heading", { name: "Correct daily attendance" })).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Save correction" }));
-    await expect(c.getByText("Correction accepted by the server.")).toBeVisible();
+    await expect(c.getByText("Correction saved.")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Cancel correction" }));
     await expect(c.getByRole("heading", { name: "Record daily attendance" })).toBeVisible();
     await expect(c.queryByRole("button", { name: "Cancel correction" })).not.toBeInTheDocument();
@@ -129,7 +129,7 @@ export const StaleCorrection: Story = {
   ),
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByText(/no longer available as a current record/)).toBeVisible();
+    await expect(c.getByText(/Someone else has changed this record/)).toBeVisible();
     await expect(c.queryByRole("button", { name: "Save correction" })).not.toBeInTheDocument();
   },
 };

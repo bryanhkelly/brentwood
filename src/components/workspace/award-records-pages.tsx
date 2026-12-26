@@ -109,7 +109,7 @@ const gradeColumns: DirectoryColumn<LearnerReportCardGrade>[] = [
       <Stack gap="none">
         {row.corrected && row.correctedHref ? (
           <Link href={row.correctedHref}>
-            Corrected<span className="sr-only"> {row.classTitle}: view the earlier revision</span>
+            Corrected<span className="sr-only"> {row.classTitle}: view the earlier version</span>
           </Link>
         ) : (
           <Typography as="span">{row.corrected ? "Corrected" : "Original"}</Typography>
@@ -146,20 +146,17 @@ export function LearnerReportCardsPage({
       <PageHeader title="Report cards" subtitle={learnerName || "Selected learner"} actions={actions} />
       <Link href={workspaceHref}>Back to workspace</Link>
       <Notice tone="info">
-        Only current, officially adopted academic grades are shown. Released assignment grades and completion
-        certificates are separate records.
+        These are your current official grades. Assignment grades and certificates are listed separately.
       </Notice>
       {!contextSelected ? (
-        <Notice tone="info">Select an authorized operation and learner context.</Notice>
+        <Notice tone="info">Choose a workspace and learner.</Notice>
       ) : (
         <QueryState
           state={readyState(grades, periods.length === 0 && !documents?.length && !incomplete)}
           empty={<EmptyState title="No finalized academic grades" />}
           onRetry={onRetry}
         >
-          {incomplete && (
-            <Notice tone="attention">Additional finalized records may exist. This view is not exhaustive.</Notice>
-          )}
+          {incomplete && <Notice tone="attention">There may be more records than are shown here.</Notice>}
           <Stack>
             {periods.map((period) => (
               <Panel key={period.id} title={period.title} description={period.issuerName}>
@@ -175,11 +172,11 @@ export function LearnerReportCardsPage({
             {!!documents?.length && (
               <Panel
                 title="Issued report cards"
-                description="Every issued revision stays on the record; a correction supersedes the earlier document."
+                description="Every issued version is kept. A corrected report card replaces the earlier one."
               >
                 <DirectoryTable
                   label="Issued report cards"
-                  caption="Issued report card documents and revisions"
+                  caption="Issued report cards and versions"
                   rows={documents}
                   columns={documentColumns}
                   rowKey={(row) => row.id}
@@ -273,7 +270,9 @@ export function CredentialWalletPage({
       <PageHeader
         title="Certificates and badges"
         subtitle={
-          family ? "Authorized dependent achievement history." : "Your private issuer-scoped achievement history."
+          family
+            ? "Certificates and badges your child has earned."
+            : "Certificates and badges you have earned. Only you can see this page."
         }
         actions={actions}
       />
@@ -283,7 +282,7 @@ export function CredentialWalletPage({
       </Notice>
       {!contextSelected ? (
         <Notice tone="info">
-          Select an authorized issuer and learner context. Family access also requires explicit credential authority.
+          Choose an organization and learner. You also need permission to see a child's certificates.
         </Notice>
       ) : (
         <QueryState
@@ -291,7 +290,7 @@ export function CredentialWalletPage({
           empty={<EmptyState title="No certificates or badges from this issuer" />}
           onRetry={onRetry}
         >
-          {incomplete && <Notice tone="attention">Additional credential records may exist.</Notice>}
+          {incomplete && <Notice tone="attention">There may be more certificates than are shown here.</Notice>}
           <PageCommandNotice state={download} />
           <Stack>
             {items.map((item) => (
@@ -346,7 +345,7 @@ export function CredentialWalletPage({
                       {item.kind === "digital_badge" ? "Download badge (SVG)" : "Download certificate (PDF)"}
                     </Button>
                   ) : (
-                    <Notice tone="attention">Historical record. This credential is not currently valid.</Notice>
+                    <Notice tone="attention">This certificate is no longer valid. It is kept for your records.</Notice>
                   )}
                 </Stack>
               </Panel>

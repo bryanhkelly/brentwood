@@ -138,7 +138,7 @@ export function CollaborationExample({
         }}
         context={
           kind === "events"
-            ? "Central Community Learning · All authorized sites"
+            ? "Central Community Learning · All sites"
             : kind === "groups"
               ? "Explore your learning community and upcoming study sessions."
               : "Alex Morgan · Fall 2026"
@@ -155,7 +155,7 @@ export function CollaborationExample({
           kind === "conferences" ? (
             <Panel title="Available appointments">
               <Stack>
-                <p>Jordan Williams · December 10 · 2:00 PM Pacific</p>
+                <p>Jordan Williams · Dec 10 · 2:00 PM Pacific</p>
                 <Button onClick={() => setSelected("slot")}>Review available time</Button>
               </Stack>
             </Panel>

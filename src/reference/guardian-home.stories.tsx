@@ -29,7 +29,7 @@ const learners = [
     total: 7,
     attendance: "5 of 6",
     next: "Digital information skills",
-    meeting: "December 7 · 10:00 AM",
+    meeting: "Dec 7 · 10:00 AM",
     note: "Reflection activity is ready to review.",
     status: "In progress" as const,
   },
@@ -42,7 +42,7 @@ const learners = [
     total: 4,
     attendance: "4 of 4",
     next: "Creative problem solving",
-    meeting: "December 9 · 2:00 PM",
+    meeting: "Dec 9 · 2:00 PM",
     note: "All assigned lessons are complete.",
     status: "Complete" as const,
   },
@@ -111,7 +111,7 @@ function GuardianHome() {
                 {learner.attendance} scheduled sessions attended.
               </Typography>
               <Typography as="p" variant="caption" tone="muted">
-                Illustrative authorized learner summary. Scores and attendance are not inferred from playback.
+                Example learner summary. Watching a video does not count as attendance or a score.
               </Typography>
               <Inline>
                 <Button variant="outline" onClick={() => setDetail(false)}>
@@ -158,7 +158,7 @@ export const Interactive: Story = {
 export const VisualReview: Story = { render: () => <GuardianHome /> };
 
 export const Restricted: Story = {
-  render: () => <GuardianDashboardPage state={{ kind: "restricted", message: "No authorized learner context." }} />,
+  render: () => <GuardianDashboardPage state={{ kind: "restricted", message: "No learner chosen." }} />,
 };
 export const Loading: Story = { render: () => <GuardianDashboardPage state={{ kind: "loading" }} /> };
 
@@ -209,6 +209,6 @@ export const StudentProfile: Story = {
     await expect(canvas.getByRole("main")).toHaveAccessibleName("Alex Morgan");
     await expect(canvas.getByRole("heading", { name: "Alex Morgan", level: 1 })).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: "Family overview" })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("region", { name: "Student intelligence" })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "Student progress" })).toBeVisible();
   },
 };

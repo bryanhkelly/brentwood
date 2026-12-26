@@ -284,7 +284,7 @@ export type ProfessionalProfilePageProps = PageFrameOptions & {
   onRetry?: () => void;
 };
 
-const editorDescription = "Maintain one personal profile across your institutional relationships.";
+const editorDescription = "One profile for every organization you belong to.";
 
 /** Private version editing is distinct from publication. Caller persists and
  * validates commands against the current version, never the story fixture. */
@@ -412,14 +412,14 @@ export function ProfessionalProfilePage({
       <PageFrame id={frameId ?? "main-content"} width="wide">
         <PageHeader
           title="My professional profile"
-          subtitle="Your reusable professional identity, independent of teaching assignments."
+          subtitle="Your professional profile. It stays with you wherever you teach."
         />
         {state.kind === "ready" ? (
           <Panel title="Professional information" description={editorDescription}>
             <Stack>
               <Notice tone="info">
-                {revisionLabel ?? "You have not created a professional profile yet."} Saving creates a private version.
-                It does not publish this information or change your teaching assignments.
+                {revisionLabel ?? "You have not created a professional profile yet."} Saving keeps this private until
+                you publish it.
               </Notice>
               {form}
             </Stack>
@@ -437,7 +437,7 @@ export function ProfessionalProfilePage({
       id: "edit",
       label: "Edit profile",
       content: (
-        <Panel title="Professional information" description="Saving creates a private version. It does not publish it.">
+        <Panel title="Professional information" description="Saving keeps this private until you publish it.">
           {form}
         </Panel>
       ),

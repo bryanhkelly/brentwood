@@ -26,6 +26,7 @@ export const Reference: Story = { render: () => <Example /> };
 function RestrictedRecordsExample() {
   const [draft, setDraft] = useState({ personId: "" });
   const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  const [pickupCommand, setPickupCommand] = useState<PageCommandState>({ kind: "idle" });
   const [pickup, setPickup] = useState({ presenceId: "", collectorId: "" });
   return (
     <StudentServicesPage
@@ -72,8 +73,25 @@ function RestrictedRecordsExample() {
         pickupDecision: {
           draft: pickup,
           onDraftChange: setPickup,
-          command: { kind: "idle" },
-          onSubmit: () => {},
+          errors: {
+            ...(pickup.presenceId ? {} : { presenceId: "Choose a child." }),
+            ...(pickup.collectorId ? {} : { collectorId: "Choose the adult who is here." }),
+          },
+          command: pickupCommand,
+          onSubmit: () => setPickupCommand({ kind: "accepted", detail: "Pickup recorded." }),
+          choices: {
+            presenceId: [
+              { value: "presence-jordan", label: "Jordan Lee", description: "Signed in 8:10 AM" },
+              { value: "presence-sam", label: "Sam Rivera", description: "Signed in 8:25 AM" },
+            ],
+            collectorId:
+              pickup.presenceId === "presence-jordan"
+                ? [
+                    { value: "adult-dana", label: "Dana Lee", description: "Parent" },
+                    { value: "adult-chris", label: "Chris Lee", description: "Grandparent" },
+                  ]
+                : [],
+          },
         },
       }}
     />
@@ -88,15 +106,32 @@ export const RestrictedRecords: Story = {
     await expect(canvas.getByRole("heading", { name: "Support and safety records", level: 1 })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Safeguarding intake queue" })).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: "Record custody hold" })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Evaluate pickup" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Check pickup" })).toBeVisible();
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Student/ }), "alex");
-    await userEvent.click(canvas.getByRole("button", { name: "Read authorized records" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Look up records" }));
     await expect(await canvas.findByText("Read complete.")).toBeVisible();
-    await expect(canvas.getByText(/authorized record for/)).toHaveTextContent("1 authorized record for Alex Morgan.");
+    await expect(canvas.getByText(/record for/)).toHaveTextContent("1 record for Alex Morgan.");
     await expect(canvas.getByRole("link", { name: /Open restricted case/ })).toHaveAttribute(
       "href",
       "#student-services/safeguarding/case-1/alex",
     );
+  },
+};
+
+/** The approved adults appear once a child is chosen, and staff confirm before the pickup is recorded. */
+export const ChildPickup: Story = {
+  render: () => <RestrictedRecordsExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("radio", { name: /Dana Lee/ })).toBeNull();
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /^Child/ }), "presence-jordan");
+    await userEvent.click(canvas.getByRole("radio", { name: /Dana Lee/ }));
+    await userEvent.click(canvas.getByRole("button", { name: "Check pickup" }));
+    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Record this pickup?" });
+    await expect(dialog).toHaveTextContent("Dana Lee");
+    await expect(canvas.queryByText("Pickup recorded.")).toBeNull();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Record pickup" }));
+    await expect(canvas.getByText("Pickup recorded.")).toBeVisible();
   },
 };
 
@@ -105,6 +140,6 @@ export const WithoutAuthority: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Restricted student services", level: 1 })).toBeVisible();
-    await expect(canvas.getByText("Select an operation with explicit student-service authority.")).toBeVisible();
+    await expect(canvas.getByText("Choose a workspace where you work with student services.")).toBeVisible();
   },
 };

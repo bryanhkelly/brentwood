@@ -1371,6 +1371,12 @@ body {
   display: flex;
   flex-direction: column;
 }
+/* A button is as wide as its label. Phones keep full-width targets; use w-full where a wide button is intended. */
+@media (min-width: 40rem) {
+  .v7-stack[data-align="stretch"] > :is(button, a).inline-flex:not(.w-full) {
+    align-self: flex-start;
+  }
+}
 .v7-inline {
   display: flex;
   flex-wrap: wrap;

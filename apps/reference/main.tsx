@@ -722,7 +722,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       };
     });
   const personalResume = personalClasses.find((entry) => entry.openAllowed && entry.next);
-  const revision = state.assignments.find((record) => assignmentStatus(record) === "Revision requested");
+  const revision = state.assignments.find((record) => assignmentStatus(record) === "Changes requested");
   const studentResume = [item, ...ecosystemClasses, ...practiceClasses].find(
     (entry) => entry.openAllowed && entry.next,
   );
@@ -731,7 +731,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       ? {
           ...item,
           next: revision.title,
-          activityLabel: "Assignment revision",
+          activityLabel: "Assignment version",
           activityMeta: revision.dueDate ? "Due " + revision.dueDate : undefined,
           resumeLabel: "Revise assignment",
           resumeHref: "#" + assignmentPath(revision.id),
@@ -1312,7 +1312,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       {
                         id: "back",
                         label: launchSite ? "Site record" : "Site operations",
-                        icon: <ProductIcon name="home" />,
+                        icon: <ProductIcon name="back" />,
                         href:
                           "#" +
                           (launchSite ? sitePath(launchSite.siteId, launchSite.organizationId) : routes.siteHome.path),
@@ -1320,7 +1320,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
                       ...launchSections.map((section) => ({
                         id: section.id,
                         label: section.label,
-                        icon: <ProductIcon name="settings" />,
+                        icon: <ProductIcon name={section.icon} />,
                         href:
                           "#" + siteLaunchPath(launchSite?.siteId ?? "center", launchSite?.organizationId, section.id),
                         current: section.id === ("section" in route ? route.section : "overview"),
@@ -1349,43 +1349,54 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               learnerRecordId: learnerRecord?.id ?? null,
               activeRole,
             })}
+            // The label names the workspace. The person and their role are in the account menu beside it.
             options={[
-              { id: "dashboard", label: activeRole === "dashboard" ? identity.name : "Alex Morgan", detail: "Learner" },
-              { id: "adult", label: "Danielle Mitchell", detail: "Adult learner" },
-              { id: "olderAdult", label: "Evelyn Brooks", detail: "Older adult learner" },
+              {
+                id: "dashboard",
+                label: "Student learning",
+                detail: (activeRole === "dashboard" ? identity.name : "Alex Morgan") + " · Learner",
+              },
+              { id: "adult", label: "Adult learning", detail: "Danielle Mitchell · Learner" },
+              { id: "olderAdult", label: "Older adult learning", detail: "Evelyn Brooks · Learner" },
               {
                 id: "family",
-                label: activeRole === "family" ? identity.name : "Family of Alex Morgan",
-                detail: "Guardian",
+                label: "Family",
+                detail: (activeRole === "family" ? identity.name : "Family of Alex Morgan") + " · Guardian",
               },
               {
                 id: "teaching",
-                // The seeded instructor's own name, even while a created staff member is acting.
-                label:
-                  activeRole === "teaching" && !actingInstructor
+                label: "Teaching",
+                // The example instructor's own name, even while a created staff member is acting.
+                detail:
+                  (activeRole === "teaching" && !actingInstructor
                     ? identity.name
-                    : accountIdentity("teaching", state, accountPreferences.teaching ?? {}).name,
-                detail: "Seeded instructor persona",
+                    : accountIdentity("teaching", state, accountPreferences.teaching ?? {}).name) + " · Instructor",
               },
               {
                 id: "practice",
-                label: activeRole === "practice" ? identity.name : state.educatorPublicProfile.displayName,
-                detail: "Independent educator",
+                label: "Independent teaching",
+                detail:
+                  (activeRole === "practice" ? identity.name : state.educatorPublicProfile.displayName) +
+                  " · Independent educator",
               },
-              { id: "facilitation", label: "Room support", detail: "Seeded facilitator persona" },
-              { id: "registrar", label: "Enrollment desk", detail: "Seeded registrar persona" },
-              { id: "siteHome", label: "Site administration", detail: "Seeded site leader persona" },
-              { id: "shcuExecutive", label: "Bishop Macklin", detail: "SHCU executive sponsor" },
-              { id: "intelligence", label: "National executive", detail: "Intelligence and reporting" },
-              { id: "platform", label: "Platform administrator", detail: "Platform operations" },
+              { id: "facilitation", label: "Room support", detail: "Facilitator" },
+              { id: "registrar", label: "Enrollment desk", detail: "Registrar" },
+              { id: "siteHome", label: "Site administration", detail: "Site leader" },
+              { id: "shcuExecutive", label: "SHCU partnership", detail: "Bishop Macklin · Executive sponsor" },
+              { id: "intelligence", label: "National reporting", detail: "National executive" },
+              { id: "platform", label: "Platform administration", detail: "Platform administrator" },
               ...workspaceStaff
                 .filter((item) => !seededPilotStaffHiddenFromSwitcher.has(item.id))
                 .map((item) => ({
                   id: "staff:" + item.id,
-                  label: item.name,
-                  detail: item.role + " · " + siteLabel(state, item.site),
+                  label: siteLabel(state, item.site),
+                  detail: item.name + " · " + item.role,
                 })),
-              ...state.learnerAccounts.map((row) => ({ id: "learner:" + row.id, label: row.name, detail: "Learner" })),
+              ...state.learnerAccounts.map((row) => ({
+                id: "learner:" + row.id,
+                label: "Personal learning",
+                detail: row.name + " · Learner",
+              })),
             ]}
             onChange={(id) => {
               const learnerId = id.startsWith("learner:") ? id.slice("learner:".length) : null;
@@ -1525,7 +1536,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
               { id: "profile", label: "My profile", icon: <ProductIcon name="user" /> },
               { id: "settings", label: "Settings", icon: <ProductIcon name="settings" /> },
               { id: "organizations", label: "My organizations", icon: <ProductIcon name="organization" /> },
-              { id: "learning", label: "My Learning", icon: <ProductIcon name="class" /> },
+              { id: "learning", label: "My Learning", icon: <ProductIcon name="learning" /> },
               {
                 id: "reset-simulation",
                 label: "Reset simulation data",

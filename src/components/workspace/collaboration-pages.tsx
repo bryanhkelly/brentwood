@@ -109,7 +109,7 @@ export function CollaborationDirectoryPage(props: CollaborationDirectoryPageProp
               </Inline>
               <DirectoryTable
                 label={view.title}
-                caption="Authorized records in the current view"
+                caption="Records you can see"
                 rows={props.state.rows}
                 rowKey={(row) => row.id}
                 columns={[

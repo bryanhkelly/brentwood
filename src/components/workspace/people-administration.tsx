@@ -12,7 +12,7 @@ import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import type { QueryViewState } from "./query-state";
-import { Panel } from "./workspace-panel";
+import { StatusBadge, Panel } from "./workspace-panel";
 
 /** A linked name, already formatted by the caller. */
 export type PeopleRecordReference = { label: string; href?: string };
@@ -192,7 +192,7 @@ export function PeopleAdministrationSections({ administration }: { administratio
             columns={[
               { id: "name", title: "Recipient", render: (row) => <Reference value={row.person} /> },
               { id: "role", title: "Role", render: (row) => row.role },
-              { id: "state", title: "Status", render: (row) => row.status },
+              { id: "state", title: "Status", render: (row) => <StatusBadge>{row.status}</StatusBadge> },
               { id: "scope", title: "Applies to", render: (row) => <Reference value={row.scope} /> },
               { id: "validity", title: "Effective period", render: (row) => row.effectivePeriod },
             ]}
@@ -207,7 +207,7 @@ export function PeopleAdministrationSections({ administration }: { administratio
             <PageCommandNotice state={invitations.withdrawal} />
             <DirectoryTable
               label="Staff invitations"
-              caption="Invitation status and access scope"
+              caption="Invitation status and access"
               rows={invitations.rows}
               state={invitations.state}
               onRetry={invitations.onRetry}
@@ -231,7 +231,7 @@ export function PeopleAdministrationSections({ administration }: { administratio
                     </>
                   ),
                 },
-                { id: "status", title: "Status", render: (row) => row.status },
+                { id: "status", title: "Status", render: (row) => <StatusBadge>{row.status}</StatusBadge> },
                 { id: "dates", title: "Dates", render: (row) => row.dates },
                 {
                   id: "withdraw",

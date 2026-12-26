@@ -1,3 +1,4 @@
+import { statusText } from "../../lib/status-vocabulary";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Stack } from "../ui/layout";
@@ -534,13 +535,13 @@ export function OrganizationRecordPage({ administrationLinks, commands, ...props
           <Stack>
             {props.rail}
             {commands.establishOperation && (
-              <Panel title="Establish operation">
+              <Panel title="Create workspace">
                 <AdministrationFieldForm
-                  label="Establish operation"
+                  label="Create workspace"
                   state={commands.establishOperation}
-                  submitLabel="Create operation"
+                  submitLabel="Create workspace"
                   fields={[
-                    { key: "name", label: "Operation name", required: true },
+                    { key: "name", label: "Workspace name", required: true },
                     {
                       key: "kind",
                       label: "Kind",
@@ -637,7 +638,7 @@ export function DeploymentRecordPage(props: DeploymentRecordPageProps) {
   return (
     <AdministrativeRecord
       {...props}
-      label="Deployment"
+      label="Site program"
       identityKind="deployment"
       sections={sections}
       overviewPreview={
@@ -672,8 +673,7 @@ const classManagementPanels = [
   {
     id: "sessionScheduling",
     title: "Schedule a Class occurrence",
-    description:
-      "Schedule an authorized Class Session. A meeting link can be attached without creating a separate Class.",
+    description: "Schedule a session for this class. You can add a meeting link.",
   },
   { id: "roomReservation", title: "Reserve instruction room" },
   { id: "reschedule", title: "Reschedule occurrence" },
@@ -748,7 +748,7 @@ export function ClassAdministrationPage({
           identity="Course"
           collection={record.curriculum}
           columns={[
-            { id: "version", title: "Pinned version", render: (row) => row.version },
+            { id: "version", title: "Curriculum version", render: (row) => row.version },
             { id: "adoption", title: "Adoption", render: (row) => row.adoption },
           ]}
         />
@@ -767,9 +767,9 @@ export function ClassAdministrationPage({
           people
           columns={[
             ...(record.roster.rows.some((row) => row.person !== undefined)
-              ? [{ id: "person", title: "Person ID", render: (row: (typeof record.roster.rows)[number]) => row.person }]
+              ? [{ id: "person", title: "Person", render: (row: (typeof record.roster.rows)[number]) => row.person }]
               : []),
-            { id: "mode", title: "Participation", render: (row) => row.mode },
+            { id: "mode", title: "Participation", render: (row) => statusText(row.mode) },
           ]}
         />
       ),
@@ -896,10 +896,7 @@ export function ClassAdministrationPage({
         record?.pinnedCurriculum || registrationLink ? (
           <>
             {record?.pinnedCurriculum && (
-              <Panel
-                title="Pinned curriculum"
-                description="This version does not change silently when a newer curriculum is published."
-              >
+              <Panel title="Curriculum" description="This class keeps its version when newer curriculum is published.">
                 <RecordFacts items={record.pinnedCurriculum} />
               </Panel>
             )}
@@ -928,7 +925,7 @@ export function ClassAdministrationPage({
           <RelatedPreview
             title="Curriculum overview"
             collection={record?.curriculum}
-            facts={(row) => [{ label: "Pinned version", value: row.version }]}
+            facts={(row) => [{ label: "Curriculum version", value: row.version }]}
             onViewAll={() => props.onTabChange("curriculum")}
           />
         </>
@@ -1269,11 +1266,11 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
   if (record?.deployments) {
     sections.push({
       id: "deployments",
-      label: "Deployments",
+      label: "Site programs",
       content: (
         <RelatedRecords
-          title="Deployments"
-          identity="Deployment"
+          title="Site programs"
+          identity="Site program"
           collection={record.deployments}
           columns={[
             { id: "operation", title: "Operation", render: (row) => row.operation },
@@ -1301,7 +1298,7 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
   if (record?.outcomes) sections.push({ id: "outcomes", label: "Outcomes", content: record.outcomes });
   if (record?.versionImpact)
     sections.push({ id: "versionImpact", label: "Version impact", content: record.versionImpact });
-  if (record?.intelligence) sections.push({ id: "intelligence", label: "Intelligence", content: record.intelligence });
+  if (record?.intelligence) sections.push({ id: "intelligence", label: "Results", content: record.intelligence });
   return (
     <AdministrativeRecord
       {...props}
@@ -1328,7 +1325,7 @@ export function ProgramProfilePage(props: ProgramProfilePageProps) {
             onViewAll={() => props.onTabChange("faculty")}
           />
           <RelatedPreview
-            title="Program deployments"
+            title="Where this program runs"
             collection={record?.deployments}
             facts={(row) => [
               { label: "Operation", value: row.operation },
@@ -1391,7 +1388,7 @@ export function CourseProfilePage(props: CourseProfilePageProps) {
           identity="Version"
           collection={record.versions}
           columns={[
-            { id: "revision", title: "Revision", render: (row) => row.revision },
+            { id: "revision", title: "Version", render: (row) => row.revision },
             { id: "review", title: "Review", render: (row) => row.review },
           ]}
         />
@@ -1408,7 +1405,7 @@ export function CourseProfilePage(props: CourseProfilePageProps) {
           identity="Class"
           collection={record.adoptions}
           columns={[
-            { id: "pinned", title: "Pinned version", render: (row) => row.pinned },
+            { id: "pinned", title: "Curriculum version", render: (row) => row.pinned },
             { id: "adoption", title: "Adoption", render: (row) => row.adoption },
           ]}
         />
@@ -1418,7 +1415,7 @@ export function CourseProfilePage(props: CourseProfilePageProps) {
   if (record?.objectives) sections.push({ id: "objectives", label: "Objectives", content: record.objectives });
   if (record?.assets) sections.push({ id: "assets", label: "Resources and rights", content: record.assets });
   if (record?.reviews) sections.push({ id: "reviews", label: "Reviews and publication", content: record.reviews });
-  if (record?.intelligence) sections.push({ id: "intelligence", label: "Intelligence", content: record.intelligence });
+  if (record?.intelligence) sections.push({ id: "intelligence", label: "Results", content: record.intelligence });
   const versionNotice = record?.versionNotice;
   return (
     <AdministrativeRecord

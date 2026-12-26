@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 export type SchoolYearPlan = { year: string; firstDay: string; lastDay: string };
 
 export const defaultSchoolYear: SchoolYearPlan = {
@@ -28,5 +29,5 @@ export function restoreSchoolYear(raw: unknown): SchoolYearPlan | undefined {
 }
 
 export function schoolDateLabel(date: string) {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date + "T00:00:00Z"));
+  return displayDate(date);
 }

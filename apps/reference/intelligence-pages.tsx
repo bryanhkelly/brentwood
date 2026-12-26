@@ -1,3 +1,4 @@
+import { displayDate, displayMonths } from "./dates.ts";
 import { useState } from "react";
 import {
   ContextualReportPage,
@@ -136,13 +137,11 @@ export function renderIntelligencePageRoute({
 }
 
 function formatClock(value: string) {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return displayDate(value, "dateTime");
 }
 
 function monthLabel(month: string) {
-  return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(month + "-01T00:00:00Z"),
-  );
+  return displayDate(month, "month");
 }
 
 function shiftMonth(month: string, offset: number) {
@@ -152,9 +151,7 @@ function shiftMonth(month: string, offset: number) {
 }
 
 function dateLabel(date: string) {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
-    new Date(date + "T00:00:00Z"),
-  );
+  return displayDate(date);
 }
 
 /** The report center each contextual report opens from; the four reports share Brentwood's report host. */
@@ -311,10 +308,8 @@ function ReferenceExecutiveDashboard({ state }: { state: PilotState }) {
   const [period, setPeriod] = useState<3 | 6 | 12>(6);
   const [noticeOpen, setNoticeOpen] = useState(true);
   const archive = historicalReport(period, []);
-  const range = archive.months[0] + " to " + archive.months[archive.months.length - 1];
-  const priorRange = archive.prior
-    ? archive.previous[0] + " to " + archive.previous[archive.previous.length - 1]
-    : "No equal prior period";
+  const range = displayMonths(archive.months);
+  const priorRange = archive.prior ? displayMonths(archive.previous) : "No equal prior period";
   const measureContext: ReportMeasureContext = {
     id: "archive.registrations",
     definitionVersion: "fictional-history-v1",
@@ -322,13 +317,13 @@ function ReferenceExecutiveDashboard({ state }: { state: PilotState }) {
     unit: "count",
     population: "Closed cohort registrations",
     aggregation: "Count of registration records",
-    scope: "National initiative cohorts",
+    scope: "National cohorts",
     period: range,
     timeBasis: "Registration cohort month",
-    asOf: "2026-11-30",
-    source: "Immutable registration, activity and review records",
+    asOf: displayDate("2026-11-30"),
+    source: "Registration, activity and review records",
     verification: "Archived records",
-    missingValues: "Withheld or unavailable is not zero",
+    missingValues: "Missing or hidden values are not zero",
     comparison: priorRange,
   };
   const { current, prior } = archive;
@@ -384,7 +379,7 @@ function ReferenceExecutiveDashboard({ state }: { state: PilotState }) {
       width="dashboard"
       frameId="executive-dashboard"
       title="Executive dashboard"
-      subtitle="Closed national initiative cohorts, with the current operational snapshot alongside."
+      subtitle="Past national cohorts next to current records."
       period={String(period)}
       periods={dashboardPeriods}
       onPeriodChange={(id) => setPeriod(id === "3" ? 3 : id === "12" ? 12 : 6)}
@@ -433,7 +428,7 @@ function ReferenceExecutiveDashboard({ state }: { state: PilotState }) {
           surface: "plain",
           label: "Current national registrations",
           value: currentRegistrations,
-          hint: "Browser-local operational snapshot",
+          hint: "Current records",
         },
       ]}
       trend={trend}
@@ -441,11 +436,7 @@ function ReferenceExecutiveDashboard({ state }: { state: PilotState }) {
       regions={regions}
       outcomes={outcomes}
       measureContext={measureContext}
-      notice={
-        noticeOpen
-          ? "Archived national cohorts are fictional closed records. The detailed overview, participation and outcome reports are in the report center."
-          : undefined
-      }
+      notice={noticeOpen ? "Past cohorts are example data. See the report center for details." : undefined}
       onDismissNotice={() => setNoticeOpen(false)}
       boundary="Registrations, distinct learners and reviewed completions come from the fictional closed-cohort archive; the current national registration count is the browser-local snapshot. Geography is not inferred. Drilldowns are in the national executive overview and the report center."
     />
@@ -455,12 +446,12 @@ function ReferenceExecutiveDashboard({ state }: { state: PilotState }) {
 // Report center
 
 const reportDescriptions: Record<(typeof reportCatalog)[number]["path"], string> = {
-  [routes.reports.path]: "Current operational measures across the reference pilot and national offerings.",
+  [routes.reports.path]: "Current results for the pilot and national offerings.",
   [routes.analysis.path]: "Closed national cohorts by month and program, with source records.",
-  [routes.instructorReview.path]: "Submission evaluation evidence for an assigned teaching Class.",
-  [routes.facilitatorPeriod.path]: "A month of assigned-session occurrences with Classroom Connect evidence.",
+  [routes.instructorReview.path]: "Submissions and grades for one of your classes.",
+  [routes.facilitatorPeriod.path]: "A month of your sessions, with Classroom Connect results.",
   [routes.personalPeriod.path]: "Your own calendar occurrences for one month.",
-  [routes.executiveScorecard.path]: "Closed-month measures with governance state and an evidence table.",
+  [routes.executiveScorecard.path]: "Monthly measures and their review status.",
 };
 
 const reportScopes = ["Program", "Month"] as const;
@@ -521,16 +512,16 @@ function ReferenceReportCenter() {
   return (
     <ReportCenterPage
       title={routes.reportCenter.label}
-      subtitle="Every report you can open, and operational reporting for the selected evidence window."
+      subtitle="Every report you can open, for the dates you choose."
       parent={{ label: routes.workspaceHome.label, href: "#" + routes.workspaceHome.path }}
       catalog={{
         title: "Reports",
-        description: "Each report opens with its own scope, definition and evidence.",
+        description: "Each report explains what it counts.",
         reports: reportCatalog.map((report) => ({
           id: report.path,
           title: report.label,
           description: reportDescriptions[report.path],
-          availability: "Fictional reference evidence",
+          availability: "Example data",
           href: "#" + report.path,
           actionLabel: "Open report",
         })),
@@ -546,14 +537,14 @@ function ReferenceReportCenter() {
           ? {
               kind: "comparison",
               title: "Participation by " + scope.toLowerCase(),
-              description: "Distinct learners in the selected evidence window.",
+              description: "Learners in the dates you chose, counted once.",
               valueLabel: "Distinct learners",
               points: projection.rows.map((item) => ({ id: item.id, label: item.label, value: item.participation })),
             }
           : undefined
       }
       verification="Archived records"
-      emptyMessage="No closed-cohort records fall in this evidence window. Archived evidence covers December 2025 through November 2026."
+      emptyMessage="No past cohorts in these dates. Records cover December 2025 to November 2026."
       onScopeChange={(value) => setScope(value === "Month" ? "Month" : "Program")}
       onStartChange={setStart}
       onEndChange={setEnd}
@@ -563,7 +554,7 @@ function ReferenceReportCenter() {
 
 // Instructor review
 
-const reviewStages = ["No evaluation", "No evaluation revision", "Head not released", "Head released", "Unavailable"];
+const reviewStages = ["No evaluation", "No grade yet", "Head not released", "Head released", "Unavailable"];
 
 function ReferenceInstructorReview({
   state,
@@ -607,14 +598,14 @@ function ReferenceInstructorReview({
     id: "instruction.submission-review-head",
     definition: "Submission records by current evaluation head release status.",
     unit: "count",
-    population: "Returned submission records for the selected assigned Class",
-    aggregation: "One record per learner and assignment; latest revision from source",
+    population: "Submissions for this class",
+    aggregation: "One record for each learner and assignment, latest version",
     scope: selected?.title ?? "No Class selected",
-    period: "Current projection, not a historical period",
+    period: "Current records, not a past period",
     timeBasis: "Current evaluation head",
     asOf: formatClock(readAt),
     source: "Class submissions in this browser",
-    verification: "Current browser-local read, not a certified observation",
+    verification: "Current records, not certified",
     missingValues: "Counts withheld when the read is incomplete.",
   };
   return (
@@ -728,15 +719,15 @@ function ReferenceFacilitatorPeriod({ state, asOf }: { state: PilotState; asOf: 
     definition: "Assigned session occurrences whose scheduled start falls within the month.",
     unit: "count",
     population: "Sessions assigned to the room facilitator in this workspace",
-    aggregation: "Distinct session IDs; complete current projection",
+    aggregation: "Each session counted once, from current records",
     scope: "Community Learning Center",
     period: monthLabel(month),
     timeBasis: "Scheduled start, Pacific time",
     asOf: formatClock(readAt),
     source: "Facilitated sessions and room assignments",
-    verification: "Current assigned session projection; not verified attendance or staff hours",
+    verification: "Current assigned sessions. Not attendance or staff hours",
     missingValues: "Incomplete or duplicate reads withhold period counts.",
-    ...(compare ? { comparison: "Previous month from the same assignment projection" } : {}),
+    ...(compare ? { comparison: "Previous month, counted the same way" } : {}),
   };
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(draft.start) && Number.isFinite(Date.parse(draft.start + "T00:00:00Z"));
   let outcome: ClassroomEvidenceOutcome | undefined;
@@ -762,7 +753,7 @@ function ReferenceFacilitatorPeriod({ state, asOf }: { state: PilotState; asOf: 
         releases: live ? (state.classroom.prompt ? 1 : 0) : past ? "Not recorded" : 0,
         closed: live ? (state.classroom.prompt ? 0 : "Not recorded") : past ? "Not recorded" : 0,
         responses: live ? state.classroomEvidence.responses.length : past ? "Not recorded" : 0,
-        coverage: live ? "Readable" : past ? "Run evidence not retained" : "Not started",
+        coverage: live ? "Readable" : past ? "No results kept" : "Not started",
       };
     });
     const readable = runs.filter((row) => row.id === liveRun?.id).length;
@@ -780,7 +771,7 @@ function ReferenceFacilitatorPeriod({ state, asOf }: { state: PilotState; asOf: 
     <ContextualReportPage
       frameId="facilitator-period"
       title="Facilitator period summary"
-      description="Monthly assigned-session occurrences and four-week Classroom Connect evidence."
+      description="Your sessions this month and four weeks of Classroom Connect."
       parent={reportCenterParent}
     >
       <FacilitatorPeriodSummaryPage
@@ -865,7 +856,7 @@ function ReferencePersonalPeriod({ state, dataKey, asOf }: { state: PilotState; 
   return (
     <ContextualReportPage
       frameId="personal-period"
-      title="Personal period summary"
+      title="My month"
       description="Class sessions, community events and personal appointments from your own calendar."
       parent={reportCenterParent}
     >
@@ -886,7 +877,7 @@ function ReferencePersonalPeriod({ state, dataKey, asOf }: { state: PilotState; 
             id: "personal-calendar.occurrences",
             definition: "Class sessions and community events overlapping the selected month on your calendar.",
             unit: "count",
-            population: "Your calendar occurrences; personal appointments are counted separately",
+            population: "Your calendar. Personal appointments are counted separately",
             aggregation: "Count of calendar occurrences",
             scope: "Your calendar",
             period: monthLabel(month),
@@ -929,7 +920,7 @@ function ReferenceExecutiveScorecard({ state, asOf }: { state: PilotState; asOf:
     asOf: formatClock(readAt),
     source: "Approved metric observations",
     verification: "Approved internal observation",
-    missingValues: "Missing or unapproved observations are unavailable, not zero.",
+    missingValues: "Missing or unapproved results are shown as unavailable, not zero.",
   });
   const observed = (value: number | null, render: (value: number) => string) =>
     !inArchive || value === null ? "Unavailable" : render(value);
@@ -939,8 +930,8 @@ function ReferenceExecutiveScorecard({ state, asOf }: { state: PilotState; asOf:
       label: "Registrations",
       value: observed(totals.registrations, (value) => value.toLocaleString("en-US")),
       population: "Closed cohort registrations",
-      governance: inArchive ? "approved internal only" : "not captured",
-      captured: inArchive ? month + "-28" : "Not captured",
+      governance: inArchive ? "Approved, internal use" : "Not recorded",
+      captured: inArchive ? displayDate(month + "-28") : "Not captured",
       measure: context("scorecard.registrations", "Registration records in the month.", "count"),
     },
     {
@@ -948,8 +939,8 @@ function ReferenceExecutiveScorecard({ state, asOf }: { state: PilotState; asOf:
       label: "Distinct learners",
       value: observed(totals.participants, (value) => value.toLocaleString("en-US")),
       population: "Unique learners registered in the month",
-      governance: inArchive ? "approved internal only" : "not captured",
-      captured: inArchive ? month + "-28" : "Not captured",
+      governance: inArchive ? "Approved, internal use" : "Not recorded",
+      captured: inArchive ? displayDate(month + "-28") : "Not captured",
       measure: context("scorecard.participants", "Unique people registered in the month.", "count"),
     },
     {
@@ -959,10 +950,10 @@ function ReferenceExecutiveScorecard({ state, asOf }: { state: PilotState; asOf:
       population: "Registrations with a reviewed completion decision",
       governance: inArchive
         ? totals.rate === null
-          ? "withheld below five learners"
-          : "approved internal only"
-        : "not captured",
-      captured: inArchive ? month + "-28" : "Not captured",
+          ? "Hidden: fewer than five learners"
+          : "Approved, internal use"
+        : "Not recorded",
+      captured: inArchive ? displayDate(month + "-28") : "Not captured",
       measure: context("scorecard.completion-rate", "Reviewed completions divided by registrations.", "percent"),
     },
     {
@@ -972,13 +963,13 @@ function ReferenceExecutiveScorecard({ state, asOf }: { state: PilotState; asOf:
         fundingValue === null
           ? "Unavailable"
           : fundingValue.toLocaleString("en-US", { style: "currency", currency: "USD" }),
-      population: "Simulated award commitments, not cash received",
+      population: "Simulated awards, not cash received",
       governance:
         fundingValue === null
           ? currency === "USD"
-            ? "not captured"
-            : "no observations in " + currency
-          : "approved board reportable",
+            ? "Not recorded"
+            : "No records in " + currency
+          : "Approved for board reports",
       captured: fundingValue === null ? "Not captured" : formatClock(readAt),
       measure: context(
         "scorecard.funding-commitments",
@@ -991,7 +982,7 @@ function ReferenceExecutiveScorecard({ state, asOf }: { state: PilotState; asOf:
     <ContextualReportPage
       frameId="executive-scorecard"
       title="Executive scorecard"
-      description="Approved own-organization observations for one UTC calendar month."
+      description="Approved results for your organization, one month at a time."
       parent={reportCenterParent}
     >
       <ExecutiveScorecardPage

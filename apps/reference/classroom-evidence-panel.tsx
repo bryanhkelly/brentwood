@@ -9,7 +9,7 @@ export function ClassroomEvidencePanel({
   update: (state: ClassroomEvidence) => void;
 }) {
   return (
-    <Panel title="Participant evidence" description="Alex Morgan · Private facilitator workspace">
+    <Panel title="Participation" description="Alex Morgan · Private facilitator workspace">
       <Stack>
         <Notice>
           Connections, responses and observed participation do not establish official attendance or credit.
@@ -19,7 +19,7 @@ export function ClassroomEvidencePanel({
             { label: "Personal device", value: state.connection },
             { label: "Connection heartbeats", value: String(state.heartbeats) },
             { label: "Recorded activity responses", value: String(state.responses.length) },
-            { label: "Participation evidence", value: state.participation.join(", ") || "None recorded" },
+            { label: "Participation record", value: state.participation.join(", ") || "None recorded" },
           ]}
         />
         <Inline>

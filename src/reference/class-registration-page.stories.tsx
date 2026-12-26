@@ -48,7 +48,7 @@ function Registration({ variant = "adult" }: { variant?: "adult" | "guardian" | 
               { label: "Occupied", value: full ? "24" : "16" },
               { label: "Held", value: variant === "held" ? "1" : "2" },
               { label: "Participation", value: family ? "Credit eligible" : "Noncredit / audit" },
-              { label: "Entitlement", value: "Not required" },
+              { label: "Access", value: "Not required" },
             ],
             participant: family ? (
               <Field label="Learner">
@@ -88,7 +88,7 @@ function Registration({ variant = "adult" }: { variant?: "adult" | "guardian" | 
             ),
             registrationStatus:
               outcome === "active" ? (
-                <Notice tone="success">Active enrollment confirmed in the example readback.</Notice>
+                <Notice tone="success">Enrollment confirmed.</Notice>
               ) : outcome === "held" ? (
                 <Stack>
                   <Notice tone="info">A seat is held until Dec 7 · 5:00 PM. A hold is not an active enrollment.</Notice>
@@ -128,14 +128,14 @@ function Registration({ variant = "adult" }: { variant?: "adult" | "guardian" | 
         open={confirm}
         title={outcome === "held" ? "Claim held seat" : full ? "Join waitlist" : "Confirm registration"}
         confirmLabel="Confirm"
-        description="Example command and independent readback for the selected learner. No real record is changed."
+        description="Example only. No real record is changed."
         onClose={() => setConfirm(false)}
         onConfirm={() => {
           setOutcome(full && outcome !== "held" ? "queued" : "active");
           setConfirm(false);
         }}
       >
-        <p>Example command and independent readback for the selected learner. No real record is changed.</p>
+        <p>Example only. No real record is changed.</p>
       </ActionDialog>
     </>
   );
@@ -156,7 +156,7 @@ export const RegistrationConsent: Story = {
     await userEvent.click(
       within(c.getByRole("dialog", { name: "Confirm registration" })).getByRole("button", { name: "Confirm" }),
     );
-    await expect(c.getByText("Active enrollment confirmed in the example readback.")).toBeVisible();
+    await expect(c.getByText("Enrollment confirmed.")).toBeVisible();
   },
 };
 
@@ -224,8 +224,7 @@ function OwnContextRequired() {
     <ClassRegistrationPage
       state={{ kind: "loading" }}
       contextRequired={{
-        message:
-          "Registration must be attributed to the signed-in person. Guardians can select an authorized dependent after switching to their own context.",
+        message: "Register under your own account. Guardians can then choose a child.",
         switchAllowed: true,
         switching,
         onSwitch: () => setSwitching(true),
@@ -238,8 +237,8 @@ export const RegistrationNeedsOwnContext: Story = {
   render: () => <OwnContextRequired />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByRole("heading", { name: "Choose your own context" })).toBeVisible();
-    await userEvent.click(c.getByRole("button", { name: "Switch to my own context" }));
-    await expect(c.getByRole("button", { name: /Switch to my own context/ })).toBeDisabled();
+    await expect(c.getByRole("heading", { name: "Switch to your own account" })).toBeVisible();
+    await userEvent.click(c.getByRole("button", { name: "Switch to my account" }));
+    await expect(c.getByRole("button", { name: /Switch to my account/ })).toBeDisabled();
   },
 };

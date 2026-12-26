@@ -51,9 +51,7 @@ export const FamilyWithoutContext: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("link", { name: "Back to Family" })).toBeVisible();
-    await expect(
-      canvas.getByText("Select your authorized dependent context and operation to view available record status."),
-    ).toBeVisible();
+    await expect(canvas.getByText("Choose your family account and workspace to see records.")).toBeVisible();
   },
 };
 
@@ -95,8 +93,7 @@ function StaffExample() {
           onSubmit: () => {
             setCommand({
               kind: "accepted",
-              detail:
-                "The server accepted the record. This is not confirmation of a referral, external report, medical clearance, or follow-up.",
+              detail: "Record saved. It has not been referred or reported to anyone else.",
             });
             setRecords((current) => [
               ...current,
@@ -126,7 +123,7 @@ export const StaffWorkspace: Story = {
     if (!review) throw new Error("Review date field missing");
     fireEvent.change(review, { target: { value: "2027-01-15T10:00" } });
     await userEvent.click(canvas.getByRole("button", { name: "Create support plan" }));
-    await expect(await canvas.findByText(/The server accepted the record\./)).toBeVisible();
+    await expect(await canvas.findByText(/Record saved\./)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Create support plan" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: /Open restricted case/ })).toHaveAttribute(
       "href",

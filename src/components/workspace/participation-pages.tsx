@@ -116,8 +116,7 @@ function GuardianPermission({
           ]}
         />
         <Typography as="p">
-          Before granting permission, obtain and review the institution's approved policy with the version shown here.
-          This screen does not provide the policy document itself.
+          Read the school's policy before you decide. Ask the school for the version shown here.
         </Typography>
         <form
           onSubmit={(event) => {
@@ -134,7 +133,7 @@ function GuardianPermission({
               label={
                 item.granted
                   ? "Withdraw permission for this policy."
-                  : "I have reviewed the identified institutional policy and authorize participation under it."
+                  : "I have read this policy and give permission for my child to take part."
               }
               checked={confirmed}
               disabled={pending}
@@ -176,8 +175,8 @@ export function StudyGroupGuardianPage({
       ) : permissions ? (
         <Stack gap="relaxed">
           <Notice tone="info">
-            Permission is scoped to the institution's study group policy for this Class. A grant or withdrawal may
-            affect other groups using the same policy. It does not enroll a learner or grant access to peers' records.
+            Your choice covers every study group in this class that uses the same policy. It does not share other
+            learners' records.
           </Notice>
           <QueryState
             state={
@@ -188,8 +187,8 @@ export function StudyGroupGuardianPage({
             onRetry={permissions.onRetry}
             empty={
               <EmptyState
-                title="No study group permissions returned"
-                description="An invitation or membership, approved policy and current guardian authority are required."
+                title="No study group permissions"
+                description="You will see a request here when your child is invited to a study group."
               />
             }
           >

@@ -164,7 +164,7 @@ export function GuardianDashboardPage({
                       ))}
                     </CardCollection>
                   ) : (
-                    <EmptyState title="No students to display" description="Authorized students will appear here." />
+                    <EmptyState title="No students to display" description="Your children will appear here." />
                   )}
                 </DashboardPanel>
               ) : (
@@ -197,7 +197,7 @@ export function GuardianDashboardPage({
               directory ? null : (
                 <Stack gap="relaxed">
                   <DashboardPanel
-                    title={profileLearner ? "Student intelligence" : "Family intelligence"}
+                    title={profileLearner ? "Student progress" : "Family progress"}
                     action={metricsAction}
                   >
                     <Grid columns={3}>

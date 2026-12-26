@@ -9,7 +9,7 @@ import type { QueryViewState } from "./query-state";
 import { ReportChart } from "./report-chart";
 import type { ReportMeasureContext } from "./report-measure-context";
 import { MetricCard } from "./stat-card";
-import { Panel } from "./workspace-panel";
+import { StatusBadge, Panel } from "./workspace-panel";
 
 export type PersonalPeriodCounts = {
   /** Class sessions and community events; personal appointments are omitted. */
@@ -78,7 +78,7 @@ export function PersonalPeriodSummaryPage({
   const prior = compare ? (summary?.prior ?? null) : null;
   const measure = summary?.measure;
   return (
-    <Panel title="Personal calendar period report">
+    <Panel title="My month">
       <Stack>
         <EvidencePeriodControls
           label="Reporting month"
@@ -90,8 +90,8 @@ export function PersonalPeriodSummaryPage({
           onRefresh={onRefresh}
         />
         <Typography as="p">
-          Calendar month in {timezone}. Entries overlapping a boundary can appear in both months. These are current
-          schedule records, not proof of attendance or learning hours.
+          Calendar month in {timezone}. Entries that cross midnight on the last day can appear in both months. This is
+          your schedule, not an attendance record.
         </Typography>
         {summary && !current && (
           <Notice tone="attention">
@@ -99,14 +99,10 @@ export function PersonalPeriodSummaryPage({
           </Notice>
         )}
         {current && current.personal > 0 && (
-          <Notice tone="info">
-            Personal appointments are listed in the evidence table and omitted from the class and community counts.
-          </Notice>
+          <Notice tone="info">Personal appointments are listed below but not counted above.</Notice>
         )}
         {summary && compare && !prior && (
-          <Notice tone="attention">
-            Prior-month comparison is unavailable. Current-month evidence remains independent of the comparison.
-          </Notice>
+          <Notice tone="attention">We cannot compare with last month. This month is still correct.</Notice>
         )}
         {summary && measure && (
           <>
@@ -141,8 +137,7 @@ export function PersonalPeriodSummaryPage({
                 measureContext={{
                   ...measure,
                   id: "personal-calendar.community-events",
-                  definition:
-                    "Calendar occurrences classified as community events. Personal appointments are excluded.",
+                  definition: "Community events on your calendar.",
                 }}
               />
               <MetricCard
@@ -151,8 +146,7 @@ export function PersonalPeriodSummaryPage({
                 measureContext={{
                   ...measure,
                   id: "personal-calendar.personal-appointments",
-                  definition:
-                    "Owner-calendar appointments where the actor is a participant. Omitted from the class and community counts.",
+                  definition: "Your own appointments. They are not included in the counts above.",
                 }}
               />
             </Grid>
@@ -161,7 +155,7 @@ export function PersonalPeriodSummaryPage({
                 spec={{
                   kind: "comparison",
                   title: "Calendar occurrences by month",
-                  description: "Independent current schedule projections; months can overlap in event membership.",
+                  description: "An event that crosses two months is counted in both.",
                   valueLabel: "Occurrences",
                   format: "count",
                   points: [
@@ -175,7 +169,7 @@ export function PersonalPeriodSummaryPage({
           </>
         )}
         <DirectoryTable
-          label="Calendar occurrence evidence"
+          label="Calendar entries"
           caption="Events overlapping the selected month; source timestamps shown in local time."
           rows={entries}
           rowKey={(row) => row.id}
@@ -192,12 +186,12 @@ export function PersonalPeriodSummaryPage({
                 ),
             },
             { id: "source", title: "Type", render: (row) => row.type },
-            { id: "state", title: "State", render: (row) => row.state },
+            { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
             { id: "start", title: "Starts", render: (row) => row.starts },
           ]}
           state={calendar}
           onRetry={onRefresh}
-          empty={<EmptyState title="No records returned" />}
+          empty={<EmptyState title="Nothing in this month" />}
         />
         <div>
           <Link href={calendarHref}>Open personal calendar</Link>

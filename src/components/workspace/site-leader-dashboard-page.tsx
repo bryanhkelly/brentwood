@@ -58,7 +58,7 @@ export function SiteLeaderDashboardPage({
     <PageFrame id={frameId} width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        title="Site leader command center"
+        title="Site home"
         subtitle={snapshot && [snapshot.name, snapshot.snapshotLabel].filter(Boolean).join(" · ")}
         actions={
           snapshot?.enrollment && <StatusBadge tone={snapshot.enrollment.tone}>{snapshot.enrollment.label}</StatusBadge>
@@ -72,7 +72,7 @@ export function SiteLeaderDashboardPage({
                 <Surface tone="panel" padding="relaxed">
                   <PageSection
                     title="Operational readiness"
-                    description="Recorded milestones are not an operational approval or publication decision."
+                    description="Milestones show progress. They do not approve the site to open."
                   >
                     <DashboardProgress label="Readiness milestones" {...snapshot.readiness} />
                     {onReview && (
@@ -114,7 +114,7 @@ export function SiteLeaderDashboardPage({
                       </Typography>
                     )}
                     <Typography as="p" variant="body" tone="muted">
-                      Attendance record coverage is separate from learner attendance rates.
+                      How many sessions have attendance recorded.
                     </Typography>
                   </Stack>
                 </DashboardPanel>

@@ -51,7 +51,7 @@ const audiences = {
   student: {
     title: "Student onboarding",
     detailLabel: "Learning goals and course choices",
-    detail: "Record your learning goals. Actual course registration and account profile changes remain separate.",
+    detail: "Record your learning goals. This does not register you for a course.",
     check: "Review profile and approved course choices",
     submit: "Submit learning preparation",
     next: [
@@ -62,7 +62,7 @@ const audiences = {
   staff: {
     title: "Staff onboarding",
     detailLabel: "Qualifications and preparation notes",
-    detail: "Record preparation notes. Clearance and qualification evidence require separate review.",
+    detail: "Record preparation notes. A reviewer checks clearance and qualifications.",
     check: "Review role responsibilities and qualification requirements",
     submit: "Submit staff preparation",
     next: [
@@ -105,7 +105,7 @@ export function LaunchOnboarding({
       : [{ id: "launch-detail", label: config.detailLabel, message: "Enter this information to continue." }]),
     ...(audienceEvidenceComplete(audience, evidence)
       ? []
-      : [{ id: "launch-evidence", label: "Supporting evidence", message: "Select each required record." }]),
+      : [{ id: "launch-evidence", label: "Supporting documents", message: "Select each required record." }]),
     ...(requirements
       ? []
       : [{ id: "launch-requirements", label: config.check, message: "Confirm you have reviewed the requirements." }]),
@@ -123,9 +123,7 @@ export function LaunchOnboarding({
     <PageFrame width="reading" aria-labelledby="audience-launch-title">
       <PageHeader titleId="audience-launch-title" title={config.title} subtitle={config.detail} />
       <Stack gap="relaxed">
-        <Notice>
-          A draft or submitted preparation record does not grant access, approve qualifications or enroll a learner.
-        </Notice>
+        <Notice>Preparation does not give access, approve qualifications or enroll anyone.</Notice>
         <Stack>
           <StatusBadge tone={saved?.review?.decision === "returned" ? "attention" : submitted ? "success" : "neutral"}>
             {saved?.review?.decision === "accepted"
@@ -164,8 +162,8 @@ export function LaunchOnboarding({
             {step === 1 && (
               <Stack>
                 <Panel
-                  title={audience === "student" ? "Profile and course request" : "Supporting evidence"}
-                  description="Select the reference sample records only. No real documents or personal data are uploaded."
+                  title={audience === "student" ? "Profile and course request" : "Supporting documents"}
+                  description="Choose from the example documents. Nothing is uploaded."
                 >
                   <Stack gap="compact" id="launch-evidence" tabIndex={-1}>
                     <FieldError>{launchCheck.error("launch-evidence")}</FieldError>
@@ -201,7 +199,7 @@ export function LaunchOnboarding({
                   { label: config.detailLabel, value: detail },
                   { label: "Requirements", value: requirements ? "Reviewed" : "Not reviewed" },
                   {
-                    label: "Supporting evidence",
+                    label: "Supporting documents",
                     value: launchAudienceEvidence[audience]
                       .filter((item) => evidence.includes(item.id))
                       .map((item) => item.label)
@@ -246,7 +244,7 @@ export function LaunchOnboarding({
       <ActionDialog
         open={confirm}
         title={config.submit}
-        description="Submit the saved preparation revision, without creating an approval or registration."
+        description="Send your saved preparation for review."
         confirmLabel="Confirm submission"
         onClose={() => setConfirm(false)}
         onConfirm={() => {
@@ -284,14 +282,11 @@ export function LaunchAudienceReview({
     );
   });
   return (
-    <Panel
-      title="Audience preparation review"
-      description="Review submitted evidence only. Drafts remain separate from the site review."
-    >
+    <Panel title="Audience preparation review" description="Review what has been submitted. Drafts are not shown.">
       <Stack gap="relaxed">
         {!submitted.length && (
           <Typography as="p" tone="muted">
-            No submitted evidence packages to review.
+            Nothing to review.
           </Typography>
         )}
         {submitted.map((audience) => {

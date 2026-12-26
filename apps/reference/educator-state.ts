@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 import type { AuthoredCourse, CurriculumSnapshot } from "../../src/reference/fixtures/curriculum-state.ts";
 
 /** A practice site is any site in the institution registry: a seeded site or a created `site-N`. */
@@ -472,7 +473,7 @@ export function practiceMeetings(start: string) {
     return {
       id: "s" + (index + 1),
       date: date.toISOString().slice(0, 10),
-      label: date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+      label: displayDate(date.toISOString().slice(0, 10)),
       detail,
     };
   });

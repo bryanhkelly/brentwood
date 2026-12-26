@@ -57,7 +57,7 @@ const initial: Record<string, ConversationMessage[]> = {
           marks: [{ start: 26, end: 45, quote: "independent source", kind: "strong" }],
         },
       ],
-      dateLabel: "December 5",
+      dateLabel: "Dec 5",
       timeLabel: "Dec 5 · 1:15 PM",
     },
     {
@@ -66,7 +66,7 @@ const initial: Record<string, ConversationMessage[]> = {
       body: "Check the original publication date and whether the evidence is linked.",
       parentId: "1",
       editedLabel: "Edited",
-      dateLabel: "December 6",
+      dateLabel: "Dec 6",
       timeLabel: "Dec 6 · 8:30 AM",
     },
   ],

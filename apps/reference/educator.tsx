@@ -380,7 +380,7 @@ export function EducatorExperience({
           <ActionDialog
             open={facultyEvidenceOpen}
             title="Faculty recruitment record"
-            description="Submitted selection and orientation evidence for this site. It does not constitute employment, clearance or credential verification."
+            description="Selection and orientation records for this site. They do not confirm employment, clearance or credentials."
             confirmLabel="Close record"
             onConfirm={() => setFacultyEvidenceOpen(false)}
             onClose={() => setFacultyEvidenceOpen(false)}
@@ -416,7 +416,7 @@ export function EducatorExperience({
                 { label: "Host site", value: practiceSiteLabel(siteId) },
                 { label: "Relationship", value: "Independent faculty" },
               ]}
-              consequence="Invite this educator to establish a faculty relationship. They must accept before it becomes active; commercial agreements remain separate."
+              consequence="Invite this educator to join your faculty. They must accept first. Set up pay and terms afterwards."
               apply={(current) => ({ ...current, practice: inviteFaculty(current.practice, siteId) })}
             />
             {affiliationAt(practice, siteId) !== "none" && (
@@ -573,7 +573,7 @@ export function EducatorExperience({
               ]}
             />
             {proposal && (
-              <Panel title={proposal.title} description="Class publication and pinned curriculum">
+              <Panel title={proposal.title} description="Class publication and curriculum">
                 <Stack>
                   <RecordFacts
                     items={[
@@ -588,7 +588,7 @@ export function EducatorExperience({
                       { label: "Schedule", value: "Four weekly sessions from " + proposal.start },
                       { label: "Tuition", value: tuitionLabel(proposal.tuition) },
                       {
-                        label: "Pinned commercial terms",
+                        label: "Agreed terms",
                         value: pinnedAgreement(practice, proposal)
                           ? agreementTerms(pinnedAgreement(practice, proposal)!)
                           : "No commercial agreement",

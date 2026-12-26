@@ -1,3 +1,4 @@
+import { displayDate, displayTimes } from "./dates.ts";
 import { attendanceCells } from "./class-instruction-state";
 import { useState } from "react";
 import {
@@ -68,7 +69,7 @@ export function FacilitatorHome({ state, go }: { state: PilotState; go: (path: s
       subtitle="Open your room, check in learners and support their individual learning plans."
       session={{
         title: roomName(state, a),
-        detail: a.label + " · Dec 7 · " + a.start + "–" + a.end,
+        detail: a.label + " · Dec 7 · " + displayTimes(a.start, a.end),
         heading: "ROOM ASSIGNMENT",
         status: {
           label: p?.phase === "open" ? "Open" : p?.phase === "closed" ? "Closed" : "Scheduled",
@@ -86,7 +87,7 @@ export function FacilitatorHome({ state, go }: { state: PilotState; go: (path: s
       schedule={roomAssignments.map((x) => ({
         id: x.id,
         date: x.date,
-        timeLabel: "Dec 7 · " + x.start + "–" + x.end,
+        timeLabel: "Dec 7 · " + displayTimes(x.start, x.end),
         title: x.label,
         description: roomName(state, x),
         recordHref: "#" + liveRoomPath(x.id),
@@ -199,7 +200,7 @@ function RoomWorkspace({
           {
             id: "release-verified",
             label: "Release verification",
-            message: "Verify the adult's identity and authorization first.",
+            message: "Check the adult's ID and approval first.",
           },
         ],
   );
@@ -244,7 +245,7 @@ function RoomWorkspace({
             </Typography>
           ))}
           <Typography as="p" variant="caption" tone="muted">
-            Scheduled material, not evidence of attendance or current activity.
+            Scheduled material. It does not show who attended.
           </Typography>
         </Stack>
       </Panel>
@@ -254,7 +255,7 @@ function RoomWorkspace({
     <PageFrame width="wide">
       <PageHeader
         title="Live Room"
-        subtitle={a.label + " · December 7 · " + a.start + "–" + a.end}
+        subtitle={a.label + " · Dec 7 · " + displayTimes(a.start, a.end)}
         breadcrumbs={
           <Link href={"#" + (mode === "instructor" ? routes.teaching.path : routes.facilitation.path)}>
             Return to your day
@@ -270,9 +271,7 @@ function RoomWorkspace({
         >
           <Stack>
             {!authorized && (
-              <Notice tone="info">
-                Associated class view only. Room operations require a separate room responsibility assignment.
-              </Notice>
+              <Notice tone="info">You can view this room. You need a room assignment to make changes.</Notice>
             )}
             {authorized && !p && (
               <Button disabled={conflict} onClick={() => save(openRoom(new Date().toISOString(), a))}>
@@ -338,7 +337,7 @@ function RoomWorkspace({
                   Close room
                 </Button>
                 <Typography as="p" tone="muted" variant="caption">
-                  Reconcile every expected learner as departed or absent. Closing a room does not end any class.
+                  Mark every expected learner as departed or absent. Closing the room does not end any class.
                 </Typography>
               </>
             )}
@@ -364,7 +363,7 @@ function RoomWorkspace({
         {view === "Learners" && (
           <Panel
             title="Physical room roster"
-            description="Presence is separate from class attendance. Assigned learning plans are not inferred current activity."
+            description="This shows who is in the room. Attendance is recorded by the class."
           >
             <Stack>
               {people.map((person) => (
@@ -410,16 +409,14 @@ function RoomWorkspace({
                     </Inline>
                     {editable && releaseId === person.id && (
                       <Panel
-                        title="Confirm authorized departure"
-                        description="Verify the adult and release authorization before recording departure."
+                        title="Confirm pickup"
+                        description="Check the adult's ID and approval before you record the departure."
                       >
                         <Stack>
-                          <Typography as="p">
-                            Authorized adult: {approvedPickup(person.id) ?? "None recorded"}
-                          </Typography>
+                          <Typography as="p">Approved adult: {approvedPickup(person.id) ?? "None recorded"}</Typography>
                           <CheckboxField
                             id="release-verified"
-                            label="Identity and release authorization verified"
+                            label="I checked this adult's ID and approval"
                             required
                             error={releaseCheck.error("release-verified")}
                             checked={verified}
@@ -493,7 +490,7 @@ function RoomWorkspace({
                             id="transfer-confirmed"
                             required
                             error={transferCheck.error("transfer-confirmed")}
-                            label="Receiving responsible adult confirmed receipt"
+                            label="The other adult has taken responsibility"
                             checked={transferConfirmed}
                             onChange={(e) => setTransferConfirmed(e.target.checked)}
                           />
@@ -555,10 +552,7 @@ function RoomWorkspace({
           </Panel>
         )}
         {view === "Attention" && authorized && (
-          <Panel
-            title="Needs your attention"
-            description="Only explicit learner requests and unrecorded physical presence are shown. Scheduled activity does not establish disengagement."
-          >
+          <Panel title="Needs your attention" description="Learners who asked for help or have not checked in.">
             <Stack>
               {p?.assistance
                 .filter((x) => x.status !== "resolved")
@@ -625,10 +619,7 @@ function RoomWorkspace({
           </Panel>
         )}
         {view === "Classes" && (
-          <Panel
-            title="Classes represented in this room"
-            description="Independent instructional experiences can run simultaneously."
-          >
+          <Panel title="Classes represented in this room" description="Several classes can use this room at once.">
             <Stack>
               {[...new Set(plan.map((x) => x.classId))].map((id) => {
                 const items = plan.filter((x) => x.classId === id);
@@ -660,7 +651,7 @@ function RoomWorkspace({
         )}
         {view === "Resources" && (
           <Panel
-            title="Authorized learning materials"
+            title="Learning materials"
             description="Facilitator-visible content, without answer keys or grading controls."
           >
             <Stack>{plan.map(material)}</Stack>
@@ -669,7 +660,7 @@ function RoomWorkspace({
         {view === "Activity log" && authorized && (
           <Panel
             title="Observations and room issues"
-            description="Record factual observations. Emergency notifications are not enabled."
+            description="Record what you saw. This does not call for emergency help."
           >
             <Stack>
               {editable && (
@@ -737,7 +728,7 @@ function RoomWorkspace({
                     " · " +
                     x.status +
                     " · " +
-                    new Date(x.at).toLocaleTimeString()}
+                    displayDate(x.at, "time")}
                 </Typography>
               ))}
             </Stack>
@@ -747,7 +738,7 @@ function RoomWorkspace({
           <Stack>
             <Panel
               title="Emergency roster"
-              description="Locally recorded physical presence, not class attendance. Reconcile against actual people in the room. This reference does not notify emergency services."
+              description="Who is in the room, not class attendance. Check this list against the people you can see. This demo does not call emergency services."
             >
               <Stack>
                 {people.map((x) => (
@@ -773,8 +764,8 @@ function RoomWorkspace({
                     <Stack>
                       <Typography as="p">{pendingHandoff(p)!.note || "No note"}</Typography>
                       <Notice tone="info">
-                        Confirm the receiving adult has accepted responsibility. A live handoff requires the separately
-                        authenticated recipient.
+                        Confirm the other adult has taken responsibility. In a live room, they confirm on their own
+                        account.
                       </Notice>
                       <Button onClick={() => save(acceptHandoff(p, pendingHandoff(p)!.to, new Date().toISOString()))}>
                         Accept as {pendingHandoff(p)!.to}
@@ -848,12 +839,9 @@ function RoomWorkspace({
                   Shared instruction is directed by the instructor; coordinate local equipment and display access.
                 </Typography>
               )}
+              <Typography as="p">Operating period: {displayTimes(a.start, a.end)}</Typography>
               <Typography as="p">
-                Operating period: {a.start}–{a.end}
-              </Typography>
-              <Typography as="p">
-                Physical supervision, learner support and facility readiness. Instructional sessions are managed
-                separately by instructors.
+                Supervise the room, support learners and check the space. Instructors run the sessions.
               </Typography>
             </Stack>
           </Panel>
@@ -979,10 +967,7 @@ export function LearnerRoomHelp({ state, update }: { state: PilotState; update: 
 export function InstructorRoomAwareness({ state }: { state: PilotState }) {
   const rows = classRoomDistribution(state, "digital");
   return (
-    <Panel
-      title="Learning locations"
-      description="Scheduled room distribution for this class. Physical presence and instructional attendance are separate."
-    >
+    <Panel title="Learning locations" description="Rooms for this class. Attendance is recorded separately.">
       <Stack>
         {rows.map(({ assignment, ids, period }) => (
           <Inline key={assignment.id} justify="between">

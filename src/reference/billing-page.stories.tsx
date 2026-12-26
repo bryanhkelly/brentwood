@@ -66,11 +66,11 @@ export const Invoices: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Billing", level: 1 })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "issued" })).toHaveAttribute("href", "#billing/inv-1042");
+    await expect(canvas.getByRole("link", { name: "Issued" })).toHaveAttribute("href", "#billing/inv-1042");
     await expect(canvas.getByText("Total: USD 120.00 · Outstanding: USD 60.00")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "First page" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(canvas.getByRole("link", { name: "draft" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Draft" })).toBeVisible();
     await expect(canvas.getByText("Not issued")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Next page" })).toBeDisabled();
   },

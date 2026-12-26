@@ -42,7 +42,7 @@ function ConsoleExample() {
       state={{ kind: "ready" }}
       facts={[
         { label: "State", value: running ? "In progress" : "Scheduled" },
-        { label: "Starts", value: "Dec 7, 10:00 AM" },
+        { label: "Starts", value: "Dec 7 · 10:00 AM" },
         { label: "Run", value: running ? "Open" : "Not open" },
       ]}
       meeting={<Notice tone="info">Meeting launch is supplied by the application.</Notice>}
@@ -87,7 +87,7 @@ function ConsoleExample() {
           name: "Alex Morgan",
           state: "present",
           revision: "Revision 2",
-          observed: "Dec 7, 10:05 AM",
+          observed: "Dec 7 · 10:05 AM",
           current: true,
         },
       ]}

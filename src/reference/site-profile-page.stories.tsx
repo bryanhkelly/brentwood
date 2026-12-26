@@ -36,9 +36,9 @@ function Example({
               "A community learning center providing instructor-led and facilitated learning for youth and adults.",
             status: { label: "Active", tone: "success" },
             summary: [
-              { id: "metric-0", label: "Active learners", value: "86", detail: "Example scoped snapshot" },
-              { id: "metric-1", label: "Programs", value: "4", detail: "Example scoped snapshot" },
-              { id: "metric-2", label: "Learning spaces", value: "6", detail: "Example scoped snapshot" },
+              { id: "metric-0", label: "Active learners", value: "86", detail: "Example" },
+              { id: "metric-1", label: "Programs", value: "4", detail: "Example" },
+              { id: "metric-2", label: "Learning spaces", value: "6", detail: "Example" },
             ],
             facts: [
               { label: "Organization", value: "Central Community Learning" },
@@ -86,18 +86,18 @@ function Example({
               : undefined,
             calendar: (
               <Panel title="Calendar">
-                <p>Example authorized calendar content.</p>
+                <p>Example calendar content.</p>
               </Panel>
             ),
             announcements: <AnnouncementExample manage={manage} composeFirst={composeFirst} />,
             conferences: (
               <Panel title="Teacher conferences">
-                <p>Example authorized teacher conferences content.</p>
+                <p>Example teacher conferences content.</p>
               </Panel>
             ),
             management: manage ? (
               <Panel title="Site management">
-                <p>Example authorized site management content.</p>
+                <p>Example site management content.</p>
               </Panel>
             ) : undefined,
           },

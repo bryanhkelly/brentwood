@@ -52,7 +52,7 @@ export const SafeRendering: Story = {
         { id: "1", kind: "paragraph", text: "<script>alert(1)</script>" },
         { id: "2", kind: "link", text: "Unsafe link", href: "javascript:alert(1)" },
         { id: "3", kind: "link", text: "Safe reference", href: "https://example.org" },
-        { id: "4", kind: "disclosure", title: "More information", text: "Supporting evidence" },
+        { id: "4", kind: "disclosure", title: "More information", text: "Supporting documents" },
         { id: "5", kind: "numberedList", text: "First step\nSecond step" },
       ]}
     />
@@ -64,7 +64,7 @@ export const SafeRendering: Story = {
     await expect(canvas.queryByRole("link", { name: "Unsafe link" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Safe reference" })).toHaveAttribute("href", "https://example.org/");
     await userEvent.click(canvas.getByText("More information"));
-    await expect(canvas.getByText("Supporting evidence")).toBeVisible();
+    await expect(canvas.getByText("Supporting documents")).toBeVisible();
   },
 };
 export const OverlappingPassages: Story = {
@@ -137,7 +137,7 @@ function InlineFormatting() {
     { id: "p", kind: "paragraph", text: "Read the evidence." },
     { id: "r", kind: "resource", text: "Supporting resource" },
   ]);
-  const renderResource = (id: string) => (id === "resource-a" ? <p>Authorized example resource</p> : null);
+  const renderResource = (id: string) => (id === "resource-a" ? <p>Example resource</p> : null);
   return (
     <Stack>
       <RichContentEditor
@@ -175,7 +175,7 @@ export const PassageFormatting: Story = {
     await expect(preview.getByText("Read").tagName).toBe("STRONG");
     await expect(field).toHaveValue("Read the evidence. Carefully.");
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Block 2 resource" }), "resource-a");
-    await expect(preview.getByText("Authorized example resource")).toBeVisible();
+    await expect(preview.getByText("Example resource")).toBeVisible();
     await userEvent.clear(field);
     await userEvent.type(field, "Revised text.");
     await expect(preview.getByText("Revised text.")).toBeVisible();

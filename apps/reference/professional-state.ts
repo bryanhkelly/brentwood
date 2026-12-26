@@ -15,10 +15,10 @@ export const serviceClients = [
   { id: "landscaping", label: "East Bay Landscaping", detail: "Small business" },
 ] as const;
 export const serviceSlots = [
-  "January 11, 2027 · 9:00–11:00 AM Pacific",
-  "January 12, 2027 · 1:00–3:00 PM Pacific",
-  "January 14, 2027 · 10:00 AM–noon Pacific",
-  "January 19, 2027 · 9:00–11:00 AM Pacific",
+  "Jan 11, 2027 · 9:00–11:00 AM Pacific",
+  "Jan 12, 2027 · 1:00–3:00 PM Pacific",
+  "Jan 14, 2027 · 10:00 AM–noon Pacific",
+  "Jan 19, 2027 · 9:00–11:00 AM Pacific",
 ] as const;
 export type Engagement = {
   id: string;

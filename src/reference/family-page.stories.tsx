@@ -89,7 +89,7 @@ const base: FamilyPageProps = {
   ],
   links,
   notifications: (
-    <Panel title="Notifications" description="Read state is not proof of external delivery.">
+    <Panel title="Notifications" description="Marking as read does not mean it was sent outside the app.">
       <p>Report cards for the fall term are available.</p>
     </Panel>
   ),
@@ -116,14 +116,14 @@ export const Guardian: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { name: "Dependent context" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Your family" })).toBeVisible();
     const revoke = canvas.getAllByRole("button", { name: "Revoke" });
     await expect(revoke[1]).toBeDisabled();
     await userEvent.click(revoke[0]);
     const dialog = within(canvas.getByRole("dialog", { name: "Confirm action" }));
     await userEvent.click(dialog.getByRole("button", { name: "Confirm" }));
     await expect(canvas.getByText("Guardian authority revoked.")).toBeVisible();
-    await expect(canvas.getByText("expired")).toBeVisible();
+    await expect(canvas.getByText("Expired")).toBeVisible();
   },
 };
 
@@ -133,7 +133,7 @@ export const NoDependents: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("No authorized dependents")).toBeVisible();
+    await expect(canvas.getByText("No children linked yet")).toBeVisible();
     await expect(canvas.getByText("No confirmed placements")).toBeVisible();
   },
 };
@@ -155,6 +155,6 @@ export const Loading: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Loading dependents.")).toBeVisible();
     await expect(canvas.getByText("Guardian authorities could not be loaded.")).toBeVisible();
-    await expect(canvas.getByText(/More placements exist/)).toBeVisible();
+    await expect(canvas.getByText(/There are more classes/)).toBeVisible();
   },
 };

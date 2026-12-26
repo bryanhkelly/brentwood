@@ -29,7 +29,7 @@ function Example({ formatted = false }: { formatted?: boolean }) {
   const [failNext, setFailNext] = useState(true);
   const [editingId, setEditingId] = useState<string>();
   const [messages, setMessages] = useState<ConversationMessage[]>([
-    { id: "1", author: "Jordan Lee", body: "The workshop materials are ready.", timeLabel: "December 4, 9:00 AM" },
+    { id: "1", author: "Jordan Lee", body: "The workshop materials are ready.", timeLabel: "Dec 4 · 9:00 AM" },
   ]);
   const [query, setQuery] = useState(""),
     [selected, setSelected] = useState<readonly string[]>([]);
@@ -44,7 +44,7 @@ function Example({ formatted = false }: { formatted?: boolean }) {
       <ConversationThread
         messages={messages.map((message) => ({
           ...message,
-          dateLabel: "December 4",
+          dateLabel: "Dec 4",
           actions: (
             <Button
               variant="ghost"
@@ -164,7 +164,7 @@ function Example({ formatted = false }: { formatted?: boolean }) {
                     ...(draft.content ? { content: draft.content } : {}),
                     subject: draft.subject,
                     parentId: formatted ? "1" : undefined,
-                    timeLabel: "December 4, 9:15 AM",
+                    timeLabel: "Dec 4 · 9:15 AM",
                     own: true,
                     delivery: "accepted",
                   },

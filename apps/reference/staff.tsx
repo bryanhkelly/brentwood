@@ -240,7 +240,7 @@ export function StaffClass({
             submitted: "Attempt " + submissionAttempt(submission),
             status: {
               label: submission.revisionRequest
-                ? "Revision requested"
+                ? "Changes requested"
                 : grade?.released
                   ? "Released"
                   : grade
@@ -332,10 +332,7 @@ export function StaffClass({
           </Panel>
           {!facilitator && <InstructorRoomAwareness state={state} />}
           {!facilitator && associatedRoom(state) && (
-            <Panel
-              title="Associated learning room"
-              description="Room authority is assigned separately from instruction."
-            >
+            <Panel title="Associated learning room" description="Rooms are assigned separately from classes.">
               <Link href={"#" + liveRoomPath(associatedRoom(state)!.id, "instructor")}>View associated room</Link>
             </Panel>
           )}

@@ -73,12 +73,12 @@ export function AnnouncementExample({
     <>
       <Panel
         title="Announcements"
-        description="Site-scoped publication records"
+        description="Announcements for this site"
         actions={manage && <Button onClick={() => setOpen(true)}>New announcement</Button>}
       >
         <DirectoryTable
           label="Site announcements"
-          caption="Authorized announcements"
+          caption="Announcements"
           rows={rows}
           rowKey={(row) => row.id}
           columns={[
@@ -114,7 +114,7 @@ export function AnnouncementExample({
               }}
               timezone="America/Los_Angeles"
               audience={
-                <Field label="Authorized audience">
+                <Field label="Audience">
                   <Select value={audience} onChange={(event) => setAudience(event.target.value)}>
                     <option value="class">All enrolled learners</option>
                     <option value="staff">Teaching team</option>

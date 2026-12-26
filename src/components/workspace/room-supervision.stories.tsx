@@ -15,10 +15,10 @@ export const AdultCheckoutAndVerifiedRelease: Story = {
     await userEvent.click(c.getByRole("button", { name: /Release to adult.*Maya/ }));
     const confirm = c.getByRole("button", { name: "Confirm release" });
     await expect(confirm).toBeDisabled();
-    await userEvent.selectOptions(c.getByRole("combobox", { name: "Authorized adult" }), "parent");
-    await userEvent.click(c.getByRole("checkbox", { name: /Identity and release authorization verified/ }));
+    await userEvent.selectOptions(c.getByRole("combobox", { name: "Approved adult" }), "parent");
+    await userEvent.click(c.getByRole("checkbox", { name: /I checked this adult's ID and approval/ }));
     await userEvent.click(confirm);
-    await expect(c.getByText("Maya Example released to an authorized adult.")).toBeVisible();
+    await expect(c.getByText("Maya Example released to an approved adult.")).toBeVisible();
   },
 };
 export const HandoffRequestAndAccept: Story = {

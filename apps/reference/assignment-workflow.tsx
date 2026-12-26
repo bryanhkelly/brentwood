@@ -125,7 +125,9 @@ export function AssignmentAuthor({
             <option value="evidence-v1">Evidence and reasoning rubric · v1</option>
           </Select>
         </Field>
-        {rubric === "evidence-v1" && <Notice>Evidence 60%, reasoning 40%. Publication pins this rubric.</Notice>}
+        {rubric === "evidence-v1" && (
+          <Notice>Evidence 60%, reasoning 40%. The rubric cannot change after you publish.</Notice>
+        )}
         <DraftFeedback drafts={drafts} draftKey={draftKey} />
         <Button
           onClick={() => {
@@ -257,7 +259,7 @@ export function AssignmentDetail({
           },
         ]),
     ...(head && !reason.trim()
-      ? [{ id: "grade-reason", label: "Revision reason", message: "Enter why the grade is being revised." }]
+      ? [{ id: "grade-reason", label: "Reason for the change", message: "Enter why the grade is being revised." }]
       : []),
   ]);
   const revisionCheck = useFormValidation(
@@ -266,7 +268,7 @@ export function AssignmentDetail({
       : [
           {
             id: "revision-request",
-            label: "Revision request instructions",
+            label: "What to revise",
             message: "Tell the learner what to change.",
           },
         ],
@@ -357,7 +359,7 @@ export function AssignmentDetail({
                 items={prior.grades
                   .filter((grade) => staff || grade.released)
                   .map((grade) => ({
-                    label: "Grade revision " + grade.revision,
+                    label: "Grade version " + grade.revision,
                     value: grade.points + " / " + record.max + (grade.released ? " · Released" : " · Finalized"),
                   }))}
               />
@@ -369,7 +371,7 @@ export function AssignmentDetail({
   );
   const submitted = (
     <>
-      {submission.revisionRequest && <Notice tone="attention">Revision requested: {submission.revisionRequest}</Notice>}
+      {submission.revisionRequest && <Notice tone="attention">Changes requested: {submission.revisionRequest}</Notice>}
       {submission.response && (
         <Stack gap="compact">
           {submission.revisionRequest && (
@@ -387,7 +389,7 @@ export function AssignmentDetail({
   if (staff && record.state === "draft") {
     return (
       <Stack>
-        <Notice>Publication makes the saved revision available to enrolled learners in this class.</Notice>
+        <Notice>Enrolled learners will see the saved version.</Notice>
         <AssignmentAuthor key={record.revision} record={record} records={records} onSave={update} drafts={drafts} />
         <ActionFooter layout="inline">
           <Button onClick={() => update(publishAssignment(records, record.id, record.revision))}>
@@ -555,7 +557,7 @@ export function AssignmentDetail({
                     </Select>
                   </Field>
                   {head && (
-                    <Field label="Revision reason" required error={gradeCheck.error("grade-reason")}>
+                    <Field label="Reason for the change" required error={gradeCheck.error("grade-reason")}>
                       <Input
                         id="grade-reason"
                         maxLength={1000}
@@ -604,7 +606,7 @@ export function AssignmentDetail({
                     <DisclosureSection title="Grade history" headingLevel="h3">
                       <RecordFacts
                         items={submission.grades.map((grade) => ({
-                          label: "Grade revision " + grade.revision,
+                          label: "Grade version " + grade.revision,
                           value:
                             grade.points +
                             " / " +
@@ -634,7 +636,7 @@ export function AssignmentDetail({
                   <Typography as="p" variant="caption" tone="muted">
                     The last released result remains visible until a new grade is released.
                   </Typography>
-                  <Field label="Revision request instructions" required error={revisionCheck.error("revision-request")}>
+                  <Field label="What to revise" required error={revisionCheck.error("revision-request")}>
                     <Textarea
                       id="revision-request"
                       value={revisionReason}
@@ -660,7 +662,7 @@ export function AssignmentDetail({
                         if (next !== records) update(next, revisionKey);
                       }}
                     >
-                      Request revision
+                      Request changes
                     </Button>
                   </ActionFooter>
                 </Stack>

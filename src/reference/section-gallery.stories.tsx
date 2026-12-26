@@ -30,10 +30,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const classes = [
-  { id: "digital", title: "Digital Skills & AI Foundations", subtitle: "Hybrid · Free", meta: "Starts January 12" },
-  { id: "money", title: "Everyday Money Management", subtitle: "In person · Free", meta: "Starts January 20" },
-  { id: "health", title: "Health Information Online", subtitle: "Online · Free", meta: "Starts February 3" },
-  { id: "careers", title: "Career Pathways Workshop", subtitle: "Hybrid · $20", meta: "Starts February 10" },
+  { id: "digital", title: "Digital Skills & AI Foundations", subtitle: "Hybrid · Free", meta: "Starts Jan 12" },
+  { id: "money", title: "Everyday Money Management", subtitle: "In person · Free", meta: "Starts Jan 20" },
+  { id: "health", title: "Health Information Online", subtitle: "Online · Free", meta: "Starts Feb 3" },
+  { id: "careers", title: "Career Pathways Workshop", subtitle: "Hybrid · $20", meta: "Starts Feb 10" },
 ];
 const cards = (size: "sm" | "md" = "md") =>
   classes.map((item) => (

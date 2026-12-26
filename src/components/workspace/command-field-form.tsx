@@ -5,6 +5,7 @@ import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { AdministrationCommandForm, type AdministrationFormState } from "./administration-command-form";
 import { CheckboxField } from "./checkbox-field";
+import { offeredFields, RecordChoiceControl } from "./record-choice";
 import { RecordFacts, type RecordFact } from "./record-layout";
 
 /**
@@ -22,8 +23,8 @@ export type CommandFieldSpec<D> = {
   label: string;
   description?: string;
   required?: boolean;
-  /** Defaults to a text input. */
-  kind?: "text" | "number" | "datetime-local" | "textarea" | "select" | "checkbox";
+  /** `record` chooses from the state's `choices` for this key. Defaults to a text input. */
+  kind?: "text" | "number" | "datetime-local" | "textarea" | "select" | "checkbox" | "record";
   options?: readonly { value: string; label: string }[];
 };
 
@@ -31,7 +32,7 @@ export type CommandFieldSpec<D> = {
 export function CommandFieldForm<D extends Record<string, string | boolean>>({
   label,
   state,
-  fields,
+  fields: declared,
   submitLabel,
   destructive,
   result,
@@ -45,6 +46,7 @@ export function CommandFieldForm<D extends Record<string, string | boolean>>({
   result?: ReactNode;
 }) {
   const id = useId();
+  const fields = offeredFields(declared, state);
   const pending = state.command.kind === "pending";
   const fieldId = (key: string) => id + "-" + key;
   return (
@@ -92,7 +94,15 @@ export function CommandFieldForm<D extends Record<string, string | boolean>>({
                 required={field.required}
                 error={error(field.key)}
               >
-                {field.kind === "textarea" ? (
+                {field.kind === "record" ? (
+                  <RecordChoiceControl
+                    id={controlId}
+                    value={text}
+                    choices={state.choices?.[field.key]}
+                    disabled={pending}
+                    onChange={change}
+                  />
+                ) : field.kind === "textarea" ? (
                   <Textarea
                     id={controlId}
                     value={text}

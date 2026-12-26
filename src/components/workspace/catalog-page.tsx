@@ -148,8 +148,8 @@ export function CatalogPage({
           ]}
         />
         <Panel
-          title="AI & Digital Skills — local deployment"
-          description="Publication, deployment adoption and the existing class pin are independent."
+          title="AI & Digital Skills at your site"
+          description="Publish curriculum, choose it for your site, then choose the version this class uses."
         >
           <Stack>
             <RecordFacts
@@ -159,14 +159,14 @@ export function CatalogPage({
                   value: availableVersion === null ? "None" : "Version " + availableVersion,
                 },
                 {
-                  label: "Deployment adoption",
+                  label: "Version used at your site",
                   value:
                     adoptedVersion === null
                       ? "Not adopted"
                       : "Version " + adoptedVersion + (adoptionWithdrawn ? " · Withdrawn" : ""),
                 },
                 {
-                  label: "Class curriculum pin",
+                  label: "Version used by this class",
                   value: classVersion === null ? "Original pilot content" : "Version " + classVersion,
                 },
                 { label: "Participation", value: "Noncredit" },
@@ -174,14 +174,14 @@ export function CatalogPage({
             />
             <Inline>
               <Button disabled={availableVersion === null || availableVersion === adoptedVersion} onClick={onAdopt}>
-                Adopt published version
+                Use at your site
               </Button>
               <Button
                 variant="outline"
                 disabled={adoptedVersion === null || classVersion !== null || adoptionWithdrawn}
                 onClick={onPinClass}
               >
-                Pin adopted version to class
+                Use in this class
               </Button>
             </Inline>
             <Inline>
@@ -189,7 +189,7 @@ export function CatalogPage({
                 View program
               </Button>
               <Button variant="ghost" onClick={onOpenDeployment}>
-                View deployment
+                View at your site
               </Button>
             </Inline>
           </Stack>
@@ -197,7 +197,7 @@ export function CatalogPage({
         {localConfiguration && (
           <Panel
             title="Local delivery configuration"
-            description="Configure the existing Class placement. This does not create another Class or open registration."
+            description="Set where and when this class meets. Registration stays closed until you open it."
           >
             <Stack>
               <Grid columns={2}>
@@ -245,10 +245,10 @@ export function CatalogPage({
                 />
               </Field>
               <StatusBadge tone={localConfiguration.saved ? "success" : "neutral"}>
-                {localConfiguration.saved ? "Local deployment saved" : "Local deployment requires review"}
+                {localConfiguration.saved ? "Local setup saved" : "Local setup needs review"}
               </StatusBadge>
               <Button disabled={!localConfiguration.canSave} onClick={localConfiguration.onSave}>
-                Save local deployment
+                Save local setup
               </Button>
             </Stack>
           </Panel>

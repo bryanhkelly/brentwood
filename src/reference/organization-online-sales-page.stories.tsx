@@ -24,7 +24,7 @@ const initialSales: OnlineSale[] = [
     orderId: "ord-4f21",
     paid: "$120.00",
     lineState: "paid",
-    settledAt: "Dec 2, 2026, 10:14 AM",
+    settledAt: "Dec 2, 2026 · 10:14 AM",
     refundable: "$80.00",
     canRequestRefund: true,
     refunds: [{ id: "ref-1", amount: "$40.00", state: "settled", canReconcile: true }],
@@ -34,7 +34,7 @@ const initialSales: OnlineSale[] = [
     orderId: "ord-77a0",
     paid: "$45.00",
     lineState: "refunded",
-    settledAt: "Nov 18, 2026, 4:02 PM",
+    settledAt: "Nov 18, 2026 · 4:02 PM",
     refundable: "$0.00",
     canRequestRefund: false,
     refunds: [{ id: "ref-2", amount: "$45.00", state: "settled", canReconcile: false }],
@@ -47,8 +47,8 @@ const disputes: OnlineSaleDispute[] = [
     amount: "$60.00",
     state: "needs_response",
     reason: "product_not_received",
-    openedAt: "Dec 10, 2026, 9:00 AM",
-    evidenceDueBy: "Dec 24, 2026, 11:59 PM",
+    openedAt: "Dec 10, 2026 · 9:00 AM",
+    evidenceDueBy: "Dec 24, 2026 · 11:59 PM",
     orderId: "ord-91bc",
     paymentReference: "pi_3Qx8",
   },
@@ -57,8 +57,8 @@ const disputes: OnlineSaleDispute[] = [
     amount: "$30.00",
     state: "won",
     reason: "fraudulent",
-    openedAt: "Oct 3, 2026, 1:20 PM",
-    closedAt: "Oct 28, 2026, 8:45 AM",
+    openedAt: "Oct 3, 2026 · 1:20 PM",
+    closedAt: "Oct 28, 2026 · 8:45 AM",
     orderId: "ord-1a2b",
     paymentReference: "pi_2Lm4",
   },
@@ -71,7 +71,7 @@ const payouts: SellerPayout[] = [
     gross: "$120.00",
     fee: "$9.00",
     supplierShare: "$8.40",
-    createdAt: "Dec 9, 2026, 6:00 AM",
+    createdAt: "Dec 9, 2026 · 6:00 AM",
     orderId: "ord-4f21",
   },
 ];
@@ -81,7 +81,7 @@ const supplierPayouts: SupplierPayout[] = [
     id: "st-1",
     amount: "$8.40",
     title: "Earth Science, grade 6",
-    createdAt: "Dec 9, 2026, 6:00 AM",
+    createdAt: "Dec 9, 2026 · 6:00 AM",
     orderId: "ord-4f21",
   },
 ];
@@ -120,7 +120,7 @@ function Example({ canRefund }: { canRefund: boolean }) {
       disputeItems={disputes}
       payoutAccount={{ kind: "ready" }}
       payoutsAvailable
-      account={{ state: "restricted", feePercent: "7.50", checkedAt: "Dec 17, 2026, 3:30 PM" }}
+      account={{ state: "restricted", feePercent: "7.50", checkedAt: "Dec 17, 2026 · 3:30 PM" }}
       payoutSetup={{ kind: "idle" }}
       onSetUpPayouts={() => {}}
       payouts={{ kind: "ready" }}

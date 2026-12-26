@@ -84,10 +84,9 @@ export function OfferingPricesPage({
       />
       <Notice tone="info">
         Becomuna is the merchant of record. Learners pay Becomuna through hosted checkout and receive a Becomuna
-        invoice. A price of 0 makes the offering free. Published prices are immutable; retire a price and publish a new
-        one to change it.
+        invoice. A price of 0 makes the offering free. To change a price, retire it and publish a new one.
       </Notice>
-      <Panel title="Price schedule" description="Prices for this offering version, as the server records them.">
+      <Panel title="Price schedule" description="Prices for this version.">
         <Stack>
           <DirectoryTable
             label="Offering prices"
@@ -102,7 +101,7 @@ export function OfferingPricesPage({
                 title: "Price",
                 render: (row) => <Typography weight="strong">{row.price}</Typography>,
               },
-              { id: "state", title: "State", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
+              { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
               { id: "from", title: "Valid from", render: (row) => row.validFrom },
               { id: "to", title: "Valid to", render: (row) => row.validTo ?? "Open ended" },
               {
@@ -132,7 +131,7 @@ export function OfferingPricesPage({
           <PageCommandNotice state={retirement} />
         </Stack>
       </Panel>
-      <Panel title="Publish price" description="Requires finance authority for the publishing organization.">
+      <Panel title="Publish price" description="Only finance staff can change prices.">
         <CommercePageForm submitLabel="Publish price" command={publish} dirty={dirty} onSubmit={onPublish}>
           <Field
             label="Amount"

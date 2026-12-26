@@ -80,10 +80,7 @@ export function MyPurchasesContent({
 }: MyPurchasesContentProps) {
   return (
     <>
-      <Panel
-        title="My access"
-        description="Offerings you are entitled to use. Access is granted only after the server records payment or a free purchase."
-      >
+      <Panel title="My access" description="Courses you can use. Access starts once payment is recorded.">
         <QueryState
           state={ready(access, accessItems.length === 0)}
           onRetry={onRetryAccess}
@@ -166,7 +163,7 @@ export function MyPurchaseReceiptPage({
   return (
     <PageFrame id={frameId}>
       <PageHeader
-        title="Purchase receipt"
+        title="Receipt"
         actions={
           <Button asChild variant="secondary">
             <a href={purchasesHref}>My purchases</a>

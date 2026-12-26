@@ -113,7 +113,7 @@ export const SortingAndPaging: Story = {
 export const Loading: Story = { render: () => <Example loading /> };
 export const Empty: Story = { render: () => <Example empty /> };
 export const ErrorWithRetry: Story = {
-  render: () => <Example error="Directory unavailable. Retry loading authorized records." />,
+  render: () => <Example error="The directory could not be loaded. Try again." />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
@@ -349,7 +349,7 @@ export const PermissionGatedRowMenu: Story = {
   render: () => (
     <DirectoryTable
       label="People"
-      caption="Authorized row commands"
+      caption="Row actions"
       rows={fixtures}
       rowKey={(row) => row.id}
       columns={[{ id: "name", title: "Name", render: (row) => row.name }]}

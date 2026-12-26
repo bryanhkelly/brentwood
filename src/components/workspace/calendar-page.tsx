@@ -268,7 +268,7 @@ function EntryToolbar({ detail }: { detail: CalendarEntryDetail }) {
   if (!detail.onEdit && !remove) return null;
   const busy = detail.command?.kind === "pending";
   return (
-    <Inline role="toolbar" aria-label="Event commands" gap="compact" justify="end">
+    <Inline role="toolbar" aria-label="Event actions" gap="compact" justify="end">
       {detail.onEdit && (
         <Tooltip content="Edit">
           <Button type="button" variant="ghost" size="icon" aria-label="Edit" disabled={busy} onClick={detail.onEdit}>

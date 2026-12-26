@@ -178,13 +178,13 @@ export function EducatorDelivery({ id, state, update, go }: Props) {
       breadcrumbs={<TeachingBreadcrumb teachingRole="practice" />}
       actions={<TeachingClassSwitcher state={state} teachingRole="practice" classId={id} go={go} />}
       overviewContent={
-        <Panel title="Class preparation" description="Review the pinned curriculum and roster before instruction.">
+        <Panel title="Class preparation" description="Review the curriculum and roster before you teach.">
           <Stack>
             <InstructionalIntelligencePanel state={state} teachingRole="practice" classId={id} expanded />
             {pinned ? (
               <PinnedCurriculum title={practice.title} version={pinned} />
             ) : (
-              <Notice>No pinned curriculum is available.</Notice>
+              <Notice>No curriculum has been chosen.</Notice>
             )}
             {practice.registered && (
               <Panel title="Learner participation">
@@ -265,7 +265,7 @@ export function EducatorLearnerClass({
   if (!offering || offering.status !== "published" || !offering.registered || !pinned || !selected) {
     return (
       <NotFoundPage
-        message="Enroll in this published Class before opening its pinned learning activities."
+        message="Enroll in this class to open its activities."
         onReturn={() => go(educatorClassPath(id, "registration"))}
       />
     );
@@ -288,12 +288,12 @@ export function EducatorLearnerClass({
             profileHref: "#/people/independent-educator",
           },
         ],
-        headerMetadata: [{ label: "Pinned curriculum", value: "Version " + pinned.id }],
+        headerMetadata: [{ label: "Curriculum", value: "Version " + pinned.id }],
         session: { title: selected.title, detail: "Activity " + (selectedIndex + 1) },
         delivery: {
           kind: "independent",
           title: "Independent study",
-          detail: "Record explicit activity participation. This does not award a grade, credit or attendance.",
+          detail: "Record that this activity was done. It does not record a grade, credit or attendance.",
           actions: (
             <Button
               disabled={done}
@@ -334,9 +334,7 @@ export function EducatorLearnerClass({
               <Panel title={selected.title}>
                 <Stack>
                   <Typography as="p">{selected.body}</Typography>
-                  {selected.kind === "assessment" && (
-                    <Notice>Assessment participation is not an official scored result.</Notice>
-                  )}
+                  {selected.kind === "assessment" && <Notice>This is not an official score.</Notice>}
                 </Stack>
               </Panel>
             ),

@@ -1,3 +1,4 @@
+import { formatDate } from "../../lib/format-date";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
@@ -184,7 +185,7 @@ function Feedback() {
     <Stack>
       {banner && (
         <AnnouncementBanner title="Scheduled maintenance" onDismiss={() => setBanner(false)}>
-          Example maintenance window on December 15.
+          Example maintenance window on Dec 15.
         </AnnouncementBanner>
       )}
       <Skeleton label="Loading enrollment summary" />
@@ -264,12 +265,12 @@ function NavigationAndDrafts() {
           onEndChange={setEnd}
           timezone="Pacific Time"
           presets={[
-            { id: "november", label: "November 2026", start: "2026-11-01", end: "2026-11-30" },
-            { id: "october", label: "October 2026", start: "2026-10-01", end: "2026-10-31" },
+            { id: "november", label: "Nov 2026", start: "2026-11-01", end: "2026-11-30" },
+            { id: "october", label: "Oct 2026", start: "2026-10-01", end: "2026-10-31" },
           ]}
         />
         <p role="status">
-          Evidence window: {start} to {end}
+          Dates: {formatDate(start)} to {formatDate(end)}
         </p>
         <Button type="button" variant="outline" onClick={() => setEnd("2026-09-01")}>
           Example: move end before start
@@ -305,14 +306,14 @@ export const NavigationInteractive: Story = {
     await expect(canvas.getByText("Visible record: Jordan Ellis")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));
     await expect(canvas.getByText("Visible record: Alex Morgan")).toBeVisible();
-    const october = canvas.getByRole("radio", { name: "October 2026" });
+    const october = canvas.getByRole("radio", { name: "Oct 2026" });
     await userEvent.click(october);
     await expect(october).toBeChecked();
-    await expect(canvas.getByText("Evidence window: 2026-10-01 to 2026-10-31")).toBeVisible();
+    await expect(canvas.getByText("Dates: Oct 1, 2026 to Oct 31, 2026")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Example: move end before start" }));
     await expect(canvas.getByText("End date must be on or after the start date.")).toBeVisible();
     await expect(october).not.toBeChecked();
-    await expect(canvas.getByRole("radio", { name: "November 2026" })).not.toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Nov 2026" })).not.toBeChecked();
     const title = canvas.getByRole("textbox", { name: "Working title" });
     await userEvent.clear(title);
     await userEvent.type(title, "Updated skills");

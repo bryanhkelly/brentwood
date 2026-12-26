@@ -1,12 +1,14 @@
-import { useId, type ReactElement, type ReactNode } from "react";
+import { statusText } from "../../lib/status-vocabulary";
+import { useId, useState, type ReactElement, type ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
+import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
-import { Inline, Stack, Surface } from "../ui/layout";
+import { Grid, Inline, Stack, Surface } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
+import { ActionDialog } from "./action-dialog";
 import {
   AdministrationCommandForm,
   type AdministrationFormField,
@@ -19,7 +21,9 @@ import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { PageSection } from "./page-section";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RecordList, RecordRow } from "./record-list";
+import { RecordChoiceControl, type RecordChoice, type WithRecordChoices } from "./record-choice";
 import { RecordFacts } from "./record-layout";
+import { SelectionCard } from "./selection-card";
 import { Panel, StatusBadge } from "./workspace-panel";
 
 function CareFrame({
@@ -52,10 +56,9 @@ function CareFrame({
 function SafetyGuidance() {
   return (
     <Notice tone="attention">
-      If someone is in immediate danger or needs urgent medical assistance, seek real-world emergency help now. Follow
-      the institution&apos;s approved safeguarding and reporting procedures. Do not wait for this application, a
-      supervisor, or a case acknowledgment. An internal record is not an external report or a determination of
-      wrongdoing.
+      If someone is in immediate danger or needs urgent medical help, call emergency services now. Do not wait for this
+      app, a supervisor or a reply. Follow your organization&apos;s safeguarding procedure. Recording a concern here
+      does not report it to outside agencies.
     </Notice>
   );
 }
@@ -81,29 +84,24 @@ export type StudentCareRecords = {
 
 function CareRecordsPanel({ records, staff }: { records: StudentCareRecords; staff: boolean }) {
   return (
-    <Panel title="Authorized support and care records">
+    <Panel title="Support and care records">
       <Stack>
         {!staff && (
           <Typography as="p">
-            Only authorized support and health record status is shown. Contact the designated staff member for
-            information appropriate to share.
+            This page shows the status of support and health records. Contact staff for details.
           </Typography>
         )}
-        <QueryState
-          state={records.state}
-          onRetry={records.onRetry}
-          empty={<EmptyState title="No visible records returned" />}
-        >
-          <RecordList label="Authorized records" presentation="plain">
+        <QueryState state={records.state} onRetry={records.onRetry} empty={<EmptyState title="No records to show" />}>
+          <RecordList label="Records" presentation="plain">
             {records.items.map((record) => (
               <RecordRow
                 key={record.id}
-                title={record.typeLabel}
+                title={statusText(record.typeLabel)}
                 status={<StatusBadge>{record.stateLabel}</StatusBadge>}
                 actions={
                   record.caseHref ? (
                     <Link href={record.caseHref}>
-                      Open restricted case<span className="sr-only">: {record.typeLabel}</span>
+                      Open restricted case<span className="sr-only">: {statusText(record.typeLabel)}</span>
                     </Link>
                   ) : undefined
                 }
@@ -127,19 +125,22 @@ function CareRecordsPanel({ records, staff }: { records: StudentCareRecords; sta
 type CareFieldSpec<D> = {
   key: keyof D & string;
   label: string;
-  kind: "text" | "textarea" | "datetime" | "select" | "student";
+  /** `record` chooses from a list; `options` shows every choice, for a short list where a mistake matters. */
+  kind: "text" | "textarea" | "datetime" | "select" | "student" | "record" | "options";
   required?: boolean;
   description?: string;
   placeholder?: string;
   options?: readonly { value: string; label: string }[];
   /** Placeholder option for a select. */
   choose?: string;
+  /** Shown when `options` has nothing to choose from. */
+  empty?: string;
 };
 
 /** The host's person picker control. It must use the `id` it is given, which the field label targets. */
 export type StudentPickerElement = ReactElement<{ id?: string; required?: boolean }>;
 
-/** Props a host person picker receives in place of the default person ID text field. */
+/** Props a host person picker receives in place of the default choice of `personId` records. */
 export type StudentPickerControl = {
   id: string;
   label: string;
@@ -157,6 +158,7 @@ function CareCommandForm<D extends Record<string, string>>({
   destructive,
   result,
   renderStudentPicker,
+  confirm,
 }: {
   label: string;
   state: AdministrationFormState<D>;
@@ -165,8 +167,11 @@ function CareCommandForm<D extends Record<string, string>>({
   destructive?: boolean;
   result?: ReactNode;
   renderStudentPicker?: (control: StudentPickerControl) => StudentPickerElement;
+  /** Restates the choice and asks for confirmation before the command runs. */
+  confirm?: { title: string; description: string; confirmLabel: string };
 }) {
   const formId = useId();
+  const [confirming, setConfirming] = useState(false);
   const pending = state.command.kind === "pending";
   const { draft, onDraftChange } = state;
   const ids: AdministrationFormField[] = fields.map((field) => ({
@@ -175,10 +180,10 @@ function CareCommandForm<D extends Record<string, string>>({
     id: formId + field.key,
   }));
   const set = (key: keyof D & string, value: string) => onDraftChange({ ...draft, [key]: value });
-  return (
+  const form = (
     <AdministrationCommandForm
       label={label}
-      state={state}
+      state={confirm ? { ...state, onSubmit: () => setConfirming(true) } : state}
       fields={ids}
       submitLabel={submitLabel}
       destructive={destructive}
@@ -188,6 +193,49 @@ function CareCommandForm<D extends Record<string, string>>({
         fields.map((field) => {
           const id = formId + field.key;
           const value = draft[field.key] ?? "";
+          const choices = state.choices?.[field.key] ?? [];
+          if (field.kind === "options") {
+            const message = error(field.key);
+            return (
+              <fieldset
+                key={field.key}
+                id={id}
+                tabIndex={-1}
+                disabled={pending}
+                aria-describedby={message ? id + "-error" : undefined}
+                className="min-w-0 focus:outline-none sm:col-span-full"
+              >
+                <legend data-type="label" className="v7-type mb-[var(--space-compact)]">
+                  {field.label}
+                </legend>
+                <Stack gap="compact">
+                  {choices.length ? (
+                    <Grid columns={2} gap="compact">
+                      {choices.map((choice) => (
+                        <SelectionCard
+                          key={choice.value}
+                          kind="radio"
+                          compact
+                          name={id}
+                          value={choice.value}
+                          title={choice.label}
+                          detail={choice.description}
+                          checked={value === choice.value}
+                          disabled={pending || choice.disabled}
+                          onChange={() => set(field.key, choice.value)}
+                        />
+                      ))}
+                    </Grid>
+                  ) : (
+                    <Typography as="p" tone="muted">
+                      {field.empty}
+                    </Typography>
+                  )}
+                  <FieldError id={id + "-error"}>{message}</FieldError>
+                </Stack>
+              </fieldset>
+            );
+          }
           if (field.kind === "student" && renderStudentPicker)
             return (
               <Field key={field.key} label={field.label} required={field.required} error={error(field.key)}>
@@ -209,7 +257,15 @@ function CareCommandForm<D extends Record<string, string>>({
               description={field.description}
               error={error(field.key)}
             >
-              {field.kind === "textarea" ? (
+              {field.kind === "record" || field.kind === "student" ? (
+                <RecordChoiceControl
+                  id={id}
+                  value={value}
+                  choices={choices}
+                  disabled={pending}
+                  onChange={(next) => set(field.key, next)}
+                />
+              ) : field.kind === "textarea" ? (
                 <Textarea
                   id={id}
                   required={field.required}
@@ -248,6 +304,23 @@ function CareCommandForm<D extends Record<string, string>>({
         })
       }
     </AdministrationCommandForm>
+  );
+  if (!confirm) return form;
+  return (
+    <>
+      {form}
+      <ActionDialog
+        open={confirming}
+        title={confirm.title}
+        description={confirm.description}
+        confirmLabel={confirm.confirmLabel}
+        onConfirm={() => {
+          setConfirming(false);
+          state.onSubmit();
+        }}
+        onClose={() => setConfirming(false)}
+      />
+    </>
   );
 }
 
@@ -317,9 +390,9 @@ export function PersonalStudentCarePage({
         <SafetyGuidance />
         <Panel title="Get help">
           <Typography as="p">
-            For bullying, harassment, a medical concern or learning difficulties, contact a trusted adult or the
-            designated institutional support or safeguarding team. Digital submission below records a concern only when
-            the server confirms receipt; it does not dispatch emergency assistance.
+            For bullying, harassment, a health concern or trouble with learning, talk to a trusted adult or your support
+            or safeguarding team. You can also send a concern below. It has been received only when you see a
+            confirmation. It does not call emergency help.
           </Typography>
         </Panel>
         {request && (
@@ -332,8 +405,7 @@ export function PersonalStudentCarePage({
           <CareRecordsPanel records={records} staff={false} />
         ) : (
           <Notice tone="info">
-            Select your authorized {family ? "dependent" : "personal"} context and operation to view available record
-            status.
+            Choose your {family ? "family" : "personal"} account and workspace to see records.
           </Notice>
         )}
       </Stack>
@@ -514,30 +586,22 @@ export function StaffStudentCarePage({
           state={readyState}
           onRetry={participant.onRetry}
           empty={
-            <EmptyState
-              title="Participant unavailable"
-              description="The selected person was not returned by the authorized roster."
-            />
+            <EmptyState title="Participant unavailable" description="This person is not on a roster you can see." />
           }
         >
           {operationRequired ? (
-            <Notice tone="info">Select an authorized operation first.</Notice>
+            <Notice tone="info">Choose a workspace first.</Notice>
           ) : (
             <PageSection title={participant.name ?? ""} gap="relaxed">
               {reporting === "session-only" ? (
                 <Notice tone="info">
-                  For a site-scoped concern, open the session participant&apos;s support and safety workspace.
-                  Class-wide reporting requires an operation scope.
+                  To report a concern at a site, open the person&apos;s support and safety page. To report for a whole
+                  class, choose a workspace first.
                 </Notice>
               ) : (
                 safetyReport
               )}
-              {!anyCommand && (
-                <Notice tone="info">
-                  Observation submission does not confer medical, intervention or safeguarding case-management
-                  authority.
-                </Notice>
-              )}
+              {!anyCommand && <Notice tone="info">Sending a concern does not give you access to case records.</Notice>}
               {commands.supportPlan && (
                 <CareCommandPanel
                   title="Intervention / support plan"
@@ -559,7 +623,7 @@ export function StaffStudentCarePage({
               {commands.safeguardingCase && (
                 <CareCommandPanel
                   title="Restricted safeguarding case"
-                  description="Only designated case owners may open a case. This does not dispatch or confirm an outside report."
+                  description="Only case owners can open a case. This does not report it to outside agencies."
                   state={commands.safeguardingCase}
                   fields={concernCaseFields}
                   submitLabel="Open restricted case"
@@ -587,7 +651,10 @@ export type RestrictedRecordLookup = {
   }[];
 };
 
-/** Restricted student-service commands. Each shows only when the caller grants it. */
+/**
+ * Restricted student-service commands. Each shows only when the caller grants it. Notes such as goals and what
+ * happened are plain text; the caller shapes them for its API. Dates are local `datetime-local` values.
+ */
 export type StudentServicesCommands = {
   /** Read restricted records for one subject. */
   recordLookup?: AdministrationFormState<{ personId: string }> & { result?: RestrictedRecordLookup };
@@ -599,7 +666,14 @@ export type StudentServicesCommands = {
     receipt?: ReactNode;
   };
   safeguardingCase?: AdministrationFormState<{ personId: string; details: string }> & { receipt?: ReactNode };
-  pickupDecision?: AdministrationFormState<{ presenceId: string; collectorId: string }> & { receipt?: ReactNode };
+  /**
+   * Child pickup. `presenceId` lists the children signed in now. `collectorId` lists only the adults approved to
+   * collect the chosen child, with their relationship as the description; never offer anyone else.
+   */
+  pickupDecision?: WithRecordChoices<
+    AdministrationFormState<{ presenceId: string; collectorId: string }>,
+    "presenceId" | "collectorId"
+  > & { receipt?: ReactNode };
 };
 
 export type StudentServicesPageProps = PageFrameOptions & {
@@ -616,26 +690,26 @@ export type StudentServicesPageProps = PageFrameOptions & {
   /** The safeguarding intake queue, for case owners. */
   safeguardingHref?: string;
   commands?: StudentServicesCommands;
-  /** Host person search for the Student fields. Without it they are person ID text fields. */
+  /** Host person search for the Student fields. Without it each command lists its students in `choices.personId`. */
   renderStudentPicker?: (control: StudentPickerControl) => StudentPickerElement;
 };
 
 function RecordLookupResult({ result }: { result: RestrictedRecordLookup }) {
   if (result.records.length === 0)
-    return <Typography as="p">No restricted records were authorized for this subject.</Typography>;
+    return <Typography as="p">There are no restricted records you can see for this person.</Typography>;
   return (
     <Stack>
       <Typography as="p">
-        <strong>{result.records.length}</strong> authorized record{result.records.length === 1 ? "" : "s"} for{" "}
+        <strong>{result.records.length}</strong> record{result.records.length === 1 ? "" : "s"} for{" "}
         {result.subjectLabel}.
       </Typography>
-      <RecordList label="Authorized restricted records" presentation="plain">
+      <RecordList label="Restricted records" presentation="plain">
         {result.records.map((record) => (
           <RecordRow
             key={record.id}
-            title={record.stateLabel}
+            title={statusText(record.typeLabel)}
             detail={<code>{record.id}</code>}
-            status={<StatusBadge>{record.typeLabel}</StatusBadge>}
+            status={<StatusBadge>{record.stateLabel}</StatusBadge>}
             actions={
               record.caseHref ? (
                 <Link href={record.caseHref}>
@@ -645,7 +719,7 @@ function RecordLookupResult({ result }: { result: RestrictedRecordLookup }) {
             }
           >
             <details className="min-w-0 text-sm">
-              <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">Authorized details</summary>
+              <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">Details</summary>
               <RecordFacts items={record.details.map((item) => ({ label: item.label, value: item.value }))} />
             </details>
           </RecordRow>
@@ -655,6 +729,8 @@ function RecordLookupResult({ result }: { result: RestrictedRecordLookup }) {
   );
 }
 
+const chosen = (choices: readonly RecordChoice[], value: string) =>
+  choices.find((choice) => choice.value === value)?.label;
 const student = { key: "personId", label: "Student", kind: "student", required: true } as const;
 
 export function StudentServicesPage({
@@ -694,7 +770,7 @@ export function StudentServicesPage({
     return (
       <PageFrame id={frameId} width="wide">
         <PageHeader title="Restricted student services" />
-        <Notice tone="info">Select an operation with explicit student-service authority.</Notice>
+        <Notice tone="info">Choose a workspace where you work with student services.</Notice>
       </PageFrame>
     );
   }
@@ -704,7 +780,7 @@ export function StudentServicesPage({
     <PageFrame id={frameId} width="wide">
       <PageHeader
         title="Support and safety records"
-        subtitle="Purpose-specific, subject-scoped commands and reads for the selected operation."
+        subtitle="Look up and record support, health and safety information for one student."
       />
       <Stack gap="relaxed">
         {safeguardingHref && (
@@ -714,13 +790,11 @@ export function StudentServicesPage({
         )}
         {notice}
         <Notice tone="attention">
-          This page never performs an emergency clearance, legal determination, medical assessment, or automatic pickup
-          authorization. If required safety evidence is unavailable or denied, the workflow remains blocked and the
-          institution&apos;s approved non-app emergency process applies.
+          This page does not make legal, medical or emergency decisions, and it does not approve pickups by itself. If
+          something is missing or refused, stop and follow your organization&apos;s emergency procedure.
         </Notice>
         <Notice tone="info">
-          Health visits, custody holds, pickup decisions, safeguarding cases, and support plans are distinct records. A
-          teacher, registrar, guardian relationship, or notification does not imply access to any of them.
+          Each kind of record has its own access. Being a teacher, registrar or guardian does not give access to them.
         </Notice>
         {queue && (
           <Surface tone="panel" padding="standard">
@@ -729,14 +803,14 @@ export function StudentServicesPage({
         )}
         {recordLookup && (
           <Panel
-            title="Read restricted records for one subject"
-            description="The API returns only fields authorized for the exact actor, represented subject, operation, and purpose."
+            title="Look up a student's restricted records"
+            description="You see only what your role allows. Each lookup is recorded."
           >
             <CareCommandForm
-              label="Read restricted records"
+              label="Look up restricted records"
               state={recordLookup}
               fields={[student]}
-              submitLabel="Read authorized records"
+              submitLabel="Look up records"
               renderStudentPicker={picker}
               result={recordLookup.result && <RecordLookupResult result={recordLookup.result} />}
             />
@@ -747,7 +821,16 @@ export function StudentServicesPage({
             <CareCommandForm
               label="Create student support plan"
               state={supportPlan}
-              fields={[student, { key: "goals", label: "Goals (JSON object)", kind: "textarea", required: true }]}
+              fields={[
+                student,
+                {
+                  key: "goals",
+                  label: "Goals",
+                  description: "One goal on each line.",
+                  kind: "textarea",
+                  required: true,
+                },
+              ]}
               submitLabel="Create support plan"
               renderStudentPicker={picker}
               result={supportPlan.receipt}
@@ -761,8 +844,14 @@ export function StudentServicesPage({
               state={healthVisit}
               fields={[
                 student,
-                { key: "occurredAt", label: "Occurred at (ISO time)", kind: "text", required: true },
-                { key: "details", label: "Health visit details (JSON object)", kind: "textarea", required: true },
+                { key: "occurredAt", label: "When it happened", kind: "datetime", required: true },
+                {
+                  key: "details",
+                  label: "What happened",
+                  description: "Include what you saw and any care given.",
+                  kind: "textarea",
+                  required: true,
+                },
               ]}
               submitLabel="Record health visit"
               renderStudentPicker={picker}
@@ -777,9 +866,14 @@ export function StudentServicesPage({
               state={custodyHold}
               fields={[
                 student,
-                { key: "reason", label: "Restricted reason", kind: "textarea", required: true },
-                { key: "validFrom", label: "Valid from (ISO time)", kind: "text", required: true },
-                { key: "validTo", label: "Valid to (ISO time)", kind: "text" },
+                { key: "reason", label: "Reason (restricted)", kind: "textarea", required: true },
+                { key: "validFrom", label: "Starts", kind: "datetime", required: true },
+                {
+                  key: "validTo",
+                  label: "Ends",
+                  description: "Leave empty if there is no end date.",
+                  kind: "datetime",
+                },
               ]}
               submitLabel="Record custody hold"
               destructive
@@ -795,7 +889,13 @@ export function StudentServicesPage({
               state={safeguardingCase}
               fields={[
                 student,
-                { key: "details", label: "Restricted case details (JSON object)", kind: "textarea", required: true },
+                {
+                  key: "details",
+                  label: "What was reported",
+                  description: "Record facts in the person's own words where you can.",
+                  kind: "textarea",
+                  required: true,
+                },
               ]}
               submitLabel="Open safeguarding case"
               destructive
@@ -806,18 +906,34 @@ export function StudentServicesPage({
         )}
         {pickupDecision && (
           <Panel
-            title="Record pickup decision"
-            description="The server rechecks current authority. This action is not an automated custody or identity clearance."
+            title="Child pickup"
+            description="Choose the child, then the adult who is here. Check their ID before you continue."
           >
             <CareCommandForm
-              label="Record pickup decision"
+              label="Child pickup"
               state={pickupDecision}
               fields={[
-                { key: "presenceId", label: "Presence ID", kind: "text", required: true },
-                { key: "collectorId", label: "Collector person ID", kind: "text", required: true },
+                { key: "presenceId", label: "Child", kind: "record", required: true },
+                {
+                  key: "collectorId",
+                  label: "Who is collecting them?",
+                  kind: "options",
+                  required: true,
+                  empty: pickupDecision.draft.presenceId
+                    ? "No approved adult on record. Keep the child supervised and follow your site's pickup procedure."
+                    : "Choose a child to see their approved adults.",
+                },
               ]}
-              submitLabel="Evaluate pickup"
-              destructive
+              submitLabel="Check pickup"
+              confirm={{
+                title: "Record this pickup?",
+                description:
+                  (chosen(pickupDecision.choices.collectorId, pickupDecision.draft.collectorId) ?? "This adult") +
+                  " is collecting " +
+                  (chosen(pickupDecision.choices.presenceId, pickupDecision.draft.presenceId) ?? "this child") +
+                  ". We check that they are still approved before the pickup is recorded.",
+                confirmLabel: "Record pickup",
+              }}
               result={pickupDecision.receipt}
             />
           </Panel>
@@ -925,7 +1041,7 @@ function IntakeQueue({ intake }: { intake: SafeguardingIntakeQueue }) {
                   />
                 ) : (
                   <Notice tone="attention">
-                    This report has no verified subject reference. Use the designated restricted review procedure.
+                    We could not match this report to a person. Follow your restricted review procedure.
                   </Notice>
                 )}
               </Stack>
@@ -962,9 +1078,9 @@ function CaseWorkspace({ view }: { view: SafeguardingCaseView }) {
   return (
     <QueryState state={view.state} onRetry={view.onRetry} empty={<EmptyState title="Case unavailable" />}>
       <Stack gap="relaxed">
-        <Panel title="Case state">
+        <Panel title="Case status">
           <Stack>
-            <Typography as="p">{view.stateLabel}</Typography>
+            <Typography as="p">{view.stateLabel && statusText(view.stateLabel)}</Typography>
             {view.transition && (
               <CareCommandForm
                 label="Record case decision"
@@ -976,8 +1092,7 @@ function CaseWorkspace({ view }: { view: SafeguardingCaseView }) {
               />
             )}
             <Typography as="p">
-              A state change records the case owner&apos;s decision. It is not confirmation of a finding or an outside
-              report.
+              Changing the status records your decision. It does not confirm a finding or report it to outside agencies.
             </Typography>
           </Stack>
         </Panel>
@@ -986,14 +1101,14 @@ function CaseWorkspace({ view }: { view: SafeguardingCaseView }) {
             <QueryState
               state={observations.state}
               onRetry={observations.onRetry}
-              empty={<EmptyState title="No linked intake returned" />}
+              empty={<EmptyState title="No linked reports" />}
             >
               <Stack>
                 {observations.items.map((item) => (
                   <ObservationFacts key={item.id} observation={item} />
                 ))}
                 {observations.bounded && (
-                  <Notice tone="attention">More linked intake exists. This is a bounded view.</Notice>
+                  <Notice tone="attention">There are more linked reports than are shown here.</Notice>
                 )}
               </Stack>
             </QueryState>
@@ -1055,8 +1170,8 @@ export function SafeguardingWorkspacePage({
         )}
         {notice}
         <Notice tone="attention">
-          Do not delay emergency help or required reporting while using this application. Keep confidential information
-          within the authorized safeguarding process.
+          Do not delay emergency help or required reporting. Share confidential information only with your safeguarding
+          team.
         </Notice>
         {checklistReview && (
           <Surface tone="panel" padding="standard">
@@ -1064,9 +1179,7 @@ export function SafeguardingWorkspacePage({
           </Surface>
         )}
         {access === "restricted" ? (
-          <Notice tone="info">
-            An authorized operation-level safeguarding workspace in your own account context is required.
-          </Notice>
+          <Notice tone="info">Switch to your own account and a safeguarding workspace to see this page.</Notice>
         ) : caseRecord ? (
           <CaseWorkspace view={caseRecord} />
         ) : (

@@ -257,7 +257,8 @@ export function ProductContextSwitcher({
           <Typography weight="strong" tone="inherit" className="block truncate">
             {selected?.label ?? currentLabel ?? strings.shell.chooseContext}
           </Typography>
-          {selected?.detail && (
+          {/* The account slot beside the workspace already names the person's role; the chooser lists every detail. */}
+          {kind === "account" && selected?.detail && (
             <Typography variant="caption" tone="muted" className="block truncate">
               {selected.detail}
             </Typography>
@@ -583,7 +584,7 @@ export function ProductShell({
             </div>
           )}
           {account && (
-            <div data-product-account="" className="min-w-0 max-w-full shrink-0 sm:border-s sm:ps-3">
+            <div data-product-account="" className="min-w-0 max-w-full shrink-0 border-border sm:border-s sm:ps-3">
               {account}
             </div>
           )}

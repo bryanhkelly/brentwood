@@ -36,10 +36,7 @@ type Story = StoryObj<typeof meta>;
 export const SchoolSiteDirectory: Story = {
   render: () => (
     <PageFrame width="wide">
-      <RecordHeader
-        title="Your school sites"
-        subtitle="Choose a site to view current authorized operations and programs."
-      />
+      <RecordHeader title="Your school sites" subtitle="Choose a site to see its programs." />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <EntityCard
           title="Valor Academy"
@@ -67,7 +64,7 @@ export const SchoolSiteDirectory: Story = {
           navigation="card"
           headingLevel="h2"
         >
-          The status example is illustrative and would be supplied by an authorized service.
+          Example status.
         </EntityCard>
         <EntityCard
           title="Northside Church School"
@@ -156,14 +153,14 @@ export const ApplicantRecord: Story = {
         railLabel="Application review context"
         rail={
           <DashboardPanel title="Next action">
-            <p className="text-xs text-muted-foreground">Guardian evidence requires authorized registrar review.</p>
+            <p className="text-xs text-muted-foreground">A registrar must review the guardian's documents.</p>
           </DashboardPanel>
         }
         activityLabel="Application history"
         activity={
           <>
             <h2 className="text-sm font-semibold">Activity</h2>
-            <p className="mt-2 text-xs text-muted-foreground">Submission and review history from canonical events.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Submission and review history.</p>
           </>
         }
       />

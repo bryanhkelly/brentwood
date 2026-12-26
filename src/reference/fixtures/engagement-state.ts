@@ -56,7 +56,7 @@ export function effectiveGrants(registry: GrantRegistry, personId: string) {
 function recordEvent(registry: GrantRegistry, patch: Partial<GrantRegistry>, event: string): GrantRegistry {
   return { ...registry, ...patch, history: [event, ...registry.history].slice(0, 100) };
 }
-export const serviceSlots = ["December 12, 2026 · 10:00 AM Pacific", "December 15, 2026 · 1:00 PM Pacific"] as const;
+export const serviceSlots = ["Dec 12, 2026 · 10:00 AM Pacific", "Dec 15, 2026 · 1:00 PM Pacific"] as const;
 export const grantRoles = [
   "Teacher",
   "Registrar",
@@ -128,7 +128,7 @@ export function initialEngagement(): EngagementRecord {
 export function initialRegistry(): GrantRegistry {
   return {
     grants: initialGrants.map((grant) => ({ ...grant })),
-    history: ["November 30, 2026 · Jordan Ellis retained Site leader for North site."],
+    history: ["Nov 30, 2026 · Jordan Ellis retained Site leader for North site."],
   };
 }
 

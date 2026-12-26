@@ -242,7 +242,7 @@ export const Minimal: Story = {
   render: () => (
     <Example
       title="Community learning open house"
-      subtitle="Saturday, January 16"
+      subtitle="Sat, Jan 16"
       attribution={
         <>
           Hosted by{" "}

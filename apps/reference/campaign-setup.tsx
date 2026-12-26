@@ -118,7 +118,7 @@ export function CampaignSetup({
       : [
           {
             id: "campaign-audience",
-            label: "Authorized audience",
+            label: "Audience",
             message: dashboard
               ? "Choose an audience this channel can reach."
               : "No one in this audience has agreed to email. Choose another audience.",
@@ -211,7 +211,7 @@ export function CampaignSetup({
             )}
             {step === 1 && (
               <Stack>
-                <Field label="Authorized audience" required error={campaignCheck.error("campaign-audience")}>
+                <Field label="Audience" required error={campaignCheck.error("campaign-audience")}>
                   <Select
                     id="campaign-audience"
                     value={draft.audience}

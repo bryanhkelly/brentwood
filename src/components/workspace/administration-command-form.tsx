@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Stack } from "../ui/layout";
 import { Form, useFormValidation } from "./form";
+import type { RecordChoice } from "./record-choice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 
 /**
@@ -15,6 +16,8 @@ export type AdministrationFormState<D> = {
   errors?: Partial<Record<keyof D & string, string>>;
   /** Field messages returned with a failed command. Shown on their fields; they never block a retry. */
   serverErrors?: Partial<Record<keyof D & string, string>>;
+  /** The records each choice field offers. A field with no choices says so; it never asks for a typed ID. */
+  choices?: Partial<Record<keyof D & string, readonly RecordChoice[]>>;
   /** Edits that have not been accepted yet. */
   dirty?: boolean;
   command: PageCommandState;

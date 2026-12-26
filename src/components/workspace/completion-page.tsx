@@ -87,8 +87,8 @@ export function CompletionPage({
     <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        title="Completion and credentials"
-        subtitle="Review original participation evidence, record decisions and issue separate achievements."
+        title="Completion and certificates"
+        subtitle="Review participation, decide completion and issue certificates."
         actions={
           <Button variant="outline" onClick={onOpenWallet}>
             Learner credentials
@@ -109,7 +109,7 @@ export function CompletionPage({
         </Panel>
         {credentialControls}
         <Grid columns={2} gap="relaxed">
-          <Panel title="Completion evidence">
+          <Panel title="Completion record">
             <Stack>
               <RecordFacts
                 items={evidence.map((item) => ({
@@ -118,7 +118,7 @@ export function CompletionPage({
                 }))}
               />
               <Notice>
-                {complete ? "Required activity evidence is complete." : "Required activity evidence is incomplete."}
+                {complete ? "All required activities are done." : "Some required activities are not done."}
               </Notice>
               <Button disabled={!canConfirm} onClick={onConfirm}>
                 Confirm noncredit completion
@@ -127,7 +127,7 @@ export function CompletionPage({
           </Panel>
           <Panel title="Achievement issuance">
             <Stack>
-              <Notice>Completion confirmation alone does not issue an achievement or academic credit.</Notice>
+              <Notice>Confirming completion does not issue a certificate or credit.</Notice>
               <Button disabled={!canIssue} onClick={onIssue}>
                 Issue completion achievement
               </Button>
@@ -171,7 +171,7 @@ export function CompletionPage({
         <Panel title="Decision history">
           <DirectoryTable
             label="Completion decision history"
-            caption="Append-only reference decisions"
+            caption="Decision history"
             rows={decisions}
             rowKey={(row) => String(row.id)}
             columns={[
@@ -182,9 +182,9 @@ export function CompletionPage({
             ]}
           />
         </Panel>
-        <Panel title="Evidence-backed correction">
+        <Panel title="Correct this decision">
           <Stack>
-            <Notice>Example independent review only. This does not grant production correction authority.</Notice>
+            <Notice>Example only. A second person reviews each correction.</Notice>
             <Field
               label="Correction reason"
               required
@@ -206,10 +206,10 @@ export function CompletionPage({
                 disabled={current?.outcome !== "completed" || !!correction}
                 onClick={() => correctionCheck.check() && onRequestCorrection(reason)}
               >
-                Request evidence review
+                Request a review
               </Button>
               <Button variant="outline" disabled={!correction || correction.approved} onClick={onApproveCorrection}>
-                Simulate independent approval
+                Approve as second reviewer (example)
               </Button>
               <Button
                 disabled={!correction?.approved}

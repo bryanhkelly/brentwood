@@ -307,8 +307,7 @@ function DeviceChoiceFields({ device, disabled }: { device: ClassroomDeviceChoic
           </Field>
           {device.personalUnavailable && (
             <Notice tone="attention">
-              Personal devices are not authorized by the current room policy. Ask your facilitator for a registered
-              device.
+              This room does not allow personal devices. Ask your facilitator for a classroom device.
             </Notice>
           )}
         </>
@@ -807,7 +806,7 @@ function RunControlsPanel({
   return (
     <Panel
       title="Run control"
-      description="Every action requires an API receipt and can be safely refreshed."
+      description="Run the session and see who has joined."
       actions={
         <Inline>
           <Button
@@ -829,7 +828,7 @@ function RunControlsPanel({
       }
     >
       <Stack>
-        <Typography as="p">Actual room or device placement is not inferred from a reservation.</Typography>
+        <Typography as="p">Reserved devices still need to be placed in the room.</Typography>
         {run.openBlockedReason && <Notice tone="attention">{run.openBlockedReason}</Notice>}
       </Stack>
     </Panel>
@@ -838,10 +837,7 @@ function RunControlsPanel({
 
 function LiveClassroomPanel({ live }: { live: FacilitatorLiveClassroom }) {
   return (
-    <Panel
-      title="Live classroom"
-      description="Server-recorded connections and responses, not inferred presence or attendance."
-    >
+    <Panel title="Live classroom" description="Who has connected and responded. Take attendance separately.">
       {live.kind === "unavailable" ? (
         <Notice tone="attention">Classroom state unavailable. Retrying.</Notice>
       ) : live.kind === "idle" ? (
@@ -892,7 +888,7 @@ function ParticipantsPanel({ participants }: { participants: FacilitatorParticip
   return (
     <Panel
       title="Participants"
-      description="Physical presence, session participation and official attendance are separate actions with separate receipts."
+      description="Record who is in the room, who took part and official attendance separately."
     >
       <QueryState
         {...queryProps(state, "Loading session participants…", state.kind === "ready" && !rows.length, onRetry)}
@@ -947,7 +943,7 @@ function ParticipantsPanel({ participants }: { participants: FacilitatorParticip
                     {verification && (
                       <Textarea
                         aria-label={"Verification explanation for " + row.name}
-                        placeholder="How you independently verified attendance"
+                        placeholder="How you confirmed attendance"
                         maxLength={2000}
                         disabled={row.locked || row.attendancePending || !verification.open}
                         value={row.explanation}
@@ -1016,8 +1012,7 @@ function SharingPanel({ share }: { share: FacilitatorJoinSharing }) {
           the pairing code. Sign-in and eligible device selection are still required.
         </Typography>
         <Notice tone="attention">
-          Device policies determine whether personal or registered devices can join. An open connection is not
-          attendance or a learning outcome.
+          Room rules decide which devices can join. Connecting a device does not record attendance.
         </Notice>
       </Stack>
     </Panel>
@@ -1124,8 +1119,7 @@ export function FacilitatorSessionPage({
       {feedback}
       {run && (
         <Notice tone="info">
-          Opening or finishing a run does not mark attendance, participation, completion or a grade. The presentation
-          panel is a read-only view of the current server-recorded prompt.
+          Starting or ending a session does not record attendance or grades. The display shows the current prompt.
         </Notice>
       )}
       {meeting}
@@ -1162,17 +1156,14 @@ export function FacilitatorSessionPage({
       {assistedResponse}
       {verification && (
         <Panel
-          title="Independent verification"
+          title="How you checked"
           description="Facilitated attendance requires the exact run and your own explanation while verification is open."
         >
           <RecordFacts items={verification} />
         </Panel>
       )}
       {!!attendanceReceipts?.length && (
-        <Panel
-          title="Persisted attendance receipts"
-          description="Corrections name the current revision as their expected head."
-        >
+        <Panel title="Saved attendance" description="Corrections replace the latest record.">
           <ul className="space-y-[var(--space-standard)]">
             {attendanceReceipts.map((receipt) => (
               <li key={receipt.id}>
@@ -1217,7 +1208,7 @@ export function FacilitatorSessionPage({
           empty={
             <EmptyState
               title="Session not available"
-              description="No facilitated session with this occurrence is in the current authorization."
+              description="You do not have access to this session, or it does not exist."
             />
           }
         >
@@ -1527,7 +1518,7 @@ export function ClassroomConnectPage({
         </Grid>
       )}
       <Typography as="p" variant="caption" tone="muted">
-        Device pairing and submitted responses are not attendance or official assessment results.
+        Take attendance and record results separately.
       </Typography>
     </PageFrame>
   );

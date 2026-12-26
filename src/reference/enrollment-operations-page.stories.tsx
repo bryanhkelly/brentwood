@@ -17,6 +17,7 @@ import {
 } from "../index";
 import { examplePortrait } from "./fixtures/example-record-images";
 import { useExampleOperationForm } from "./fixtures/operation-form-example";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Administration/Enrollment",
@@ -247,7 +248,7 @@ function Operations({
   return (
     <>
       <EnrollmentOperationsPage
-        context="Central Community Learning · Fall 2026 · All authorized programs"
+        context="Central Community Learning · Fall 2026 · All programs"
         state={{
           kind: "ready",
           data: {
@@ -255,7 +256,7 @@ function Operations({
               {
                 label: "Applications awaiting decision",
                 value: records.filter((row) => row.status.label === "Submitted").length,
-                hint: "Current authorized queue",
+                hint: "Current queue",
               },
               { label: "Active placements", value: 84 },
               { label: "Waitlisted", value: 12 },
@@ -444,18 +445,54 @@ function PlacementOperations({ connected = true }: { connected?: boolean }) {
         </Panel>
       }
       forms={{
-        apply,
-        enroll,
-        holdSeat,
-        joinWaitlist,
-        claimSeat,
-        releaseSeat,
-        withdraw,
-        transfer,
-        authorizeRepeat,
-        openCohort,
-        joinCohort,
-        associateCohortClass,
+        apply: { ...apply, choices: { deploymentId: recordChoices.programs, personId: recordChoices.learners } },
+        enroll: {
+          ...enroll,
+          choices: {
+            personId: recordChoices.learners,
+            classId: recordChoices.classes,
+            admissionOfferId: recordChoices.offers,
+            repeatAuthorizationId: [],
+          },
+        },
+        holdSeat: {
+          ...holdSeat,
+          choices: {
+            personId: recordChoices.learners,
+            classId: recordChoices.classes,
+            admissionOfferId: recordChoices.offers,
+            repeatAuthorizationId: [],
+          },
+        },
+        joinWaitlist: {
+          ...joinWaitlist,
+          choices: { personId: recordChoices.learners, classId: recordChoices.classes },
+        },
+        claimSeat: {
+          ...claimSeat,
+          choices: {
+            reservationId: recordChoices.heldSeats,
+            personId: recordChoices.learners,
+            admissionOfferId: recordChoices.offers,
+            repeatAuthorizationId: [],
+          },
+        },
+        releaseSeat: { ...releaseSeat, choices: { reservationId: recordChoices.heldSeats } },
+        withdraw: { ...withdraw, choices: { classEnrollmentId: recordChoices.enrollments } },
+        transfer: {
+          ...transfer,
+          choices: { classEnrollmentId: recordChoices.enrollments, targetClassId: recordChoices.classes },
+        },
+        authorizeRepeat: { ...authorizeRepeat, choices: { priorClassEnrollmentId: recordChoices.enrollments } },
+        openCohort: { ...openCohort, choices: { deploymentId: recordChoices.programs } },
+        joinCohort: {
+          ...joinCohort,
+          choices: { cohortId: recordChoices.cohorts, enrollmentId: recordChoices.enrollments },
+        },
+        associateCohortClass: {
+          ...associateCohortClass,
+          choices: { cohortId: recordChoices.cohorts, classId: recordChoices.classes },
+        },
       }}
     />
   );
@@ -472,8 +509,8 @@ export const PlacementCommands: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await expect(canvas.getByText("Page 2")).toBeVisible();
     await expect(canvas.getByText("enrollment-2")).toBeVisible();
-    const withdrawal = within(canvas.getByRole("form", { name: "Withdraw Class enrollment" }));
-    await userEvent.type(withdrawal.getByLabelText(/^Class enrollment ID/), "class-enrollment-2");
+    const withdrawal = within(canvas.getByRole("form", { name: "Withdraw from class" }));
+    await userEvent.selectOptions(withdrawal.getByRole("combobox"), "class-enrollment-2");
     await userEvent.click(withdrawal.getByRole("button", { name: "Withdraw" }));
     await expect(canvas.getByText("Class enrollment withdrawn.")).toBeVisible();
   },
@@ -483,7 +520,7 @@ export const PlacementCommandsWithoutSession: Story = {
   render: () => <PlacementOperations connected={false} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Connect an authorized session")).toBeVisible();
+    await expect(canvas.getByText("Sign in to continue")).toBeVisible();
     await expect(canvas.queryByRole("table")).toBeNull();
   },
 };

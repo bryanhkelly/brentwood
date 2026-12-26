@@ -19,14 +19,14 @@ type Story = StoryObj<typeof meta>;
 const days: AvailabilityDay[] = [
   {
     id: "d1",
-    label: "Wednesday, December 9",
+    label: "Wed, Dec 9",
     slots: [
       { id: "a", label: "9:00 AM", state: "available" },
       { id: "b", label: "10:00 AM", state: "held" },
       { id: "c", label: "11:00 AM", state: "conflict", detail: "Instructor unavailable" },
     ],
   },
-  { id: "d2", label: "Thursday, December 10", slots: [{ id: "d", label: "2:00 PM", state: "available" }] },
+  { id: "d2", label: "Thu, Dec 10", slots: [{ id: "d", label: "2:00 PM", state: "available" }] },
 ];
 function Availability() {
   const [selected, setSelected] = useState(""),
@@ -96,10 +96,10 @@ export const EditRecurrence: Story = {
 };
 function Exceptions() {
   const [items, setItems] = useState<ScheduleException[]>([
-    { id: "1", occurrenceLabel: "December 9 session", kind: "cancelled", removable: true },
+    { id: "1", occurrenceLabel: "Dec 9 session", kind: "cancelled", removable: true },
     {
       id: "2",
-      occurrenceLabel: "December 10 session",
+      occurrenceLabel: "Dec 10 session",
       kind: "rescheduled",
       detail: "Moved to 3:00 PM",
       removable: false,
@@ -116,10 +116,10 @@ export const ExceptionsAndRestrictions: Story = {
   render: () => <Exceptions />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("button", { name: "Remove December 10 session" })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Remove December 9 session" }));
-    await expect(canvas.queryByText("December 9 session")).not.toBeInTheDocument();
-    await expect(canvas.getByText("December 10 session")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Remove Dec 10 session" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Remove Dec 9 session" }));
+    await expect(canvas.queryByText("Dec 9 session")).not.toBeInTheDocument();
+    await expect(canvas.getByText("Dec 10 session")).toBeVisible();
   },
 };
 export const ConflictsAndEmpty: Story = {

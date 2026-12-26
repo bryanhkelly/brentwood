@@ -8,7 +8,7 @@ export function AccountHelpRoute() {
       frameId="main-content"
       title="Account help"
       subtitle="Signing in, codes and passwords. Fictional reference text."
-      updated="December 18, 2026"
+      updated="Dec 18, 2026"
       sections={[
         {
           id: "sign-in",

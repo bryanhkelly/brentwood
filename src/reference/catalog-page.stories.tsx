@@ -42,8 +42,8 @@ export const Adoption: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Adopt published version" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Pin adopted version to class" }));
-    await expect(canvas.getByRole("button", { name: "Pin adopted version to class" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Use at your site" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Use in this class" }));
+    await expect(canvas.getByRole("button", { name: "Use in this class" })).toBeDisabled();
   },
 };

@@ -14,7 +14,7 @@ export const PrivacyNotice: Story = {
     <DocumentPage
       title="Privacy notice"
       subtitle="How we collect, use and protect personal information. Fictional reference text."
-      updated="December 18, 2026"
+      updated="Dec 18, 2026"
       sections={[
         {
           id: "collect",
@@ -43,7 +43,7 @@ export const PrivacyNotice: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Privacy notice" })).toBeVisible();
-    await expect(canvas.getByText("Last updated December 18, 2026")).toBeVisible();
+    await expect(canvas.getByText("Last updated Dec 18, 2026")).toBeVisible();
     const contents = canvas.getByRole("navigation", { name: "On this page" });
     await userEvent.click(within(contents).getByRole("link", { name: "How we use it" }));
     await expect(canvas.getByRole("heading", { level: 2, name: "How we use it" })).toHaveFocus();

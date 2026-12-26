@@ -13,6 +13,7 @@ import {
   type SurveyQuestionReceipt,
 } from "../index";
 import { useExampleCommand } from "./fixtures/command-form-example";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Administration/Survey administration",
@@ -123,23 +124,27 @@ function Commands() {
     confirm,
     accept: () => ({ detail: "Invitation recorded. External delivery is not confirmed." }),
   });
+  const versions = question.draft.versionId
+    ? [{ value: question.draft.versionId, label: definition.draft.title, description: "Draft, version 1" }]
+    : [];
+  const campaigns = [{ value: "survey-spring", label: "Spring feedback", description: "Not open yet" }];
   return (
     <SurveyAdministrationPage
       presentation="commands"
       campaignsHref="#campaigns"
       definition={definition}
-      question={question}
+      question={{ ...question, choices: { versionId: versions } }}
       questionReceipts={receipts}
-      branch={branch}
-      publication={publication}
-      campaign={campaign}
-      opening={opening}
-      invitation={invitation}
+      branch={{ ...branch, choices: { versionId: versions } }}
+      publication={{ ...publication, choices: { versionId: versions } }}
+      campaign={{ ...campaign, choices: { versionId: versions, scopeId: recordChoices.organizations } }}
+      opening={{ ...opening, choices: { campaignId: campaigns } }}
+      invitation={{ ...invitation, choices: { campaignId: campaigns, recipientId: recordChoices.learners } }}
     />
   );
 }
 
-/** Author a draft, add a question and see its receipt; the version reference carries forward. */
+/** Author a draft, add a question and see its receipt; the new survey is chosen in the next forms. */
 export const AuthoringCommands: Story = {
   render: () => <Commands />,
   play: async ({ canvasElement }) => {
@@ -150,13 +155,11 @@ export const AuthoringCommands: Story = {
     await userEvent.click(draft.getByRole("button", { name: "Create draft" }));
     await expect(draft.getByText("sv-7")).toBeVisible();
     const question = within(canvas.getByRole("form", { name: "Add question" }));
-    await expect(question.getByRole("textbox", { name: /Survey version reference/ })).toHaveValue("sv-7");
+    await expect(question.getByRole("combobox", { name: /^Survey/ })).toHaveDisplayValue(/Workshop feedback/);
     await userEvent.type(question.getByRole("textbox", { name: /Question key/ }), "helped");
     await userEvent.type(question.getByRole("textbox", { name: /^Question(?! key)/ }), "What helped you learn?");
     await userEvent.click(question.getByRole("button", { name: "Add question" }));
-    await expect(canvas.getByRole("list", { name: "Question receipts" })).toHaveTextContent(
-      "1. What helped you learn? — q-helped",
-    );
+    await expect(canvas.getByRole("list", { name: "Questions added" })).toHaveTextContent("1. What helped you learn?");
   },
 };
 

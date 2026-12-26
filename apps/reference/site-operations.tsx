@@ -176,7 +176,7 @@ function GoLinkDirectory({ state, update }: { state: PilotState; update: (next: 
               ? { label: "Site", href: "#" + routes.site.path }
               : { label: "Class", href: "#" + routes.classRecord.path },
           state: linkStateLabels[link.state],
-          window: "Dec 7, 2026, 9:00 AM to " + (link.expiresAt ? link.expiresAt.replace("T", " ") : "no end"),
+          window: "Dec 7, 2026 · 9:00 AM to " + (link.expiresAt ? link.expiresAt.replace("T", " ") : "no end"),
           actions: linkActions(link.state),
         })),
         onAction: change,

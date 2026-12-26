@@ -461,7 +461,7 @@ function SiteSettingsRoute({
                 ...(profileDraft.timezone.trim() === site.timezone
                   ? {}
                   : {
-                      timezone: "Keep " + site.timezone + ". Published Class schedules are pinned to this time zone.",
+                      timezone: "Keep " + site.timezone + ". Published class schedules use this time zone.",
                     }),
               },
               dirty: profileDraft.name.trim() !== name,
@@ -791,15 +791,13 @@ function CredentialAdministrationRoute({
         errors: {
           ...(draft.title.trim() ? {} : { title: "Enter a credential title." }),
           ...(draft.kind ? {} : { kind: "Select a credential type." }),
-          ...(prior && draft.kind && prior.kind !== draft.kind
-            ? { kind: "A revision keeps its definition's credential type." }
-            : {}),
+          ...(prior && draft.kind && prior.kind !== draft.kind ? { kind: "A new version keeps the same type." } : {}),
           ...(draft.revision === nextRevision
             ? {}
-            : { revision: "Use revision " + nextRevision + ", the next revision of this definition." }),
+            : { revision: "Use version " + nextRevision + ", the next version." }),
           ...(prior?.state === "draft" ? { definitionId: "Publish or discard the open draft first." } : {}),
           ...(program && !draft.requiredClassIds.length ? { requiredClassIds: "Select at least one Class." } : {}),
-          ...(program && !draft.source ? { source: "Choose an evidence requirement." } : {}),
+          ...(program && !draft.source ? { source: "Choose what learners must do." } : {}),
           ...(program && draft.source === "verified_activity_time" && !(minimumMinutes > 0 && minimumMinutes <= 1000000)
             ? { minutes: "Enter positive verified minutes." }
             : {}),
@@ -993,7 +991,7 @@ const programSetup = [
     description: "Author, review and publish curriculum, local supplements and class tracks.",
   },
   {
-    title: "Deployments",
+    title: "Site programs",
     href: "#" + routes.deployments.path,
     description: "Offer a program at your organization and create its classes.",
   },
@@ -1010,7 +1008,7 @@ const programSetup = [
   {
     title: "Completion policy",
     href: "#" + routes.completion.path,
-    description: "Publish completion policies and adopt them for classes.",
+    description: "Create completion rules and use them in classes.",
   },
   {
     title: "Program credentials",
@@ -1252,7 +1250,7 @@ function CourseProfileRoute({ state }: { state: PilotState }) {
                 id: "digital",
                 name: "AI & Digital Skills Class",
                 pinned:
-                  state.classCurriculumVersion === null ? "Not pinned" : "Version " + state.classCurriculumVersion,
+                  state.classCurriculumVersion === null ? "Not chosen" : "Version " + state.classCurriculumVersion,
                 adoption: state.classCurriculumVersion === null ? "Not adopted" : "Adopted",
                 openAllowed: true,
               },
@@ -1402,8 +1400,7 @@ function ProgramStudioRoute({
             {
               id: "publish",
               title: "Create shared program plan",
-              description:
-                "Create an internal Programs record. Studio pricing, scheduling and website details are not published; configure these separately.",
+              description: "Add this to Programs. Pricing, schedule and website details are not published yet.",
               state: reason ? "blocked" : "available",
               blockedReason: reason,
               command: { kind: "idle" },
@@ -1423,7 +1420,7 @@ function ProgramStudioRoute({
             {
               id: "open_registration",
               title: "Open registration",
-              description: "Registration belongs to the shared Class lifecycle.",
+              description: "Open registration from the class.",
               state: "blocked",
               blockedReason: "Create and configure a Class from the program record first.",
               command: { kind: "idle" },

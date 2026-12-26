@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { formatDate } from "../../lib/format-date";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Modal } from "../ui/modal";
@@ -53,16 +54,7 @@ export type AccountSessionListProps = {
 /** Format a session timestamp in the person's locale and time zone. */
 function useSessionTime() {
   const { locale, timeZone } = useBrentwood();
-  let format: Intl.DateTimeFormat;
-  try {
-    format = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone });
-  } catch {
-    format = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
-  }
-  return (value: string) => {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : format.format(date);
-  };
+  return (value: string) => formatDate(value, { style: "dateTime", locale, timeZone }) ?? value;
 }
 
 /**

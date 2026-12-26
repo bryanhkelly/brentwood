@@ -4,6 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { InstitutionalRelationshipsPage, type PageCommandState } from "../index";
 import { useStoryCommand } from "./fixtures/administration-command";
 import { RelationshipsExample } from "./fixtures/relationship-example";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Administration/Relationships",
@@ -45,7 +46,7 @@ function AffiliationsExample() {
     { sourceOrganizationId: "org-central", typeCode: "", targetKind: "", targetId: "" },
     {
       required: ["typeCode", "targetKind", "targetId"],
-      accepted: "Affiliation proposed. The target actor must accept it.",
+      accepted: "Affiliation proposed. The other organization must accept it.",
     },
   );
   const accept = useStoryCommand(
@@ -64,7 +65,7 @@ function AffiliationsExample() {
   return (
     <InstitutionalRelationshipsPage
       title="Networks and affiliations"
-      description="Formal relationship proposals, target-actor acceptance, and bounded revocation."
+      description="Propose, accept and end affiliations with other organizations."
       breadcrumbs={
         <>
           <a href="#organizations">Organizations</a>
@@ -72,17 +73,34 @@ function AffiliationsExample() {
           <a href="#organization">Organization</a>
         </>
       }
-      notice="A proposal is not accepted membership. Network membership, affiliation, and tags do not grant access to unrelated institutional data."
+      notice="An affiliation starts when the other organization accepts it. It does not share your records."
       affiliations={{ state: { kind: "ready" }, rows: affiliationRows }}
       commands={{
         createNetwork,
-        propose: { ...propose, typeOptions: [memberOf, affiliatedWith], targetKindOptions: networkKinds },
-        accept,
-        revoke,
+        propose: {
+          ...propose,
+          typeOptions: [memberOf, affiliatedWith],
+          targetKindOptions: networkKinds,
+          choices: {
+            sourceOrganizationId: [{ value: "org-central", label: "Central Community Learning" }],
+            targetId:
+              propose.draft.targetKind === "network"
+                ? [{ value: "network-1", label: "Regional Learning Network" }]
+                : propose.draft.targetKind
+                  ? recordChoices.organizations
+                  : [],
+          },
+        },
+        accept: { ...accept, choices: { relationshipId: affiliations } },
+        revoke: { ...revoke, choices: { relationshipId: affiliations } },
       }}
     />
   );
 }
+const affiliations = [
+  { value: "rel-1", label: "North Learning Center", description: "Member of" },
+  { value: "rel-2", label: "Regional Learning Network", description: "Affiliated with" },
+];
 const networkKinds = [
   { value: "organization", label: "Organization" },
   { value: "network", label: "Network" },
@@ -100,8 +118,8 @@ export const Affiliations: Story = {
     await userEvent.click(within(create).getByRole("button", { name: "Create network" }));
     await expect(within(create).getByText("Network Regional Learning Network created.")).toBeVisible();
     const accept = canvas.getByRole("form", { name: "Accept affiliation" });
-    await userEvent.type(within(accept).getByLabelText(/^Relationship ID/), "rel-1");
-    await userEvent.click(within(accept).getByRole("button", { name: "Accept as target actor" }));
+    await userEvent.selectOptions(within(accept).getByRole("combobox"), "rel-1");
+    await userEvent.click(within(accept).getByRole("button", { name: "Accept affiliation" }));
     await expect(within(accept).getByText(/already accepted/)).toBeVisible();
   },
 };

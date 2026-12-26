@@ -3,6 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { ProfessionalServicesPage, type ProfessionalServiceRequestDraft } from "../index";
 import { useExampleCommand } from "./fixtures/command-form-example";
 import { ProfessionalServices } from "./fixtures/operational-examples";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Commerce/Professional services",
@@ -29,7 +30,11 @@ function Request() {
       canGoToNextPage={false}
       onFirstPage={() => {}}
       onNextPage={() => {}}
-      request={{ ...request, deploymentOptions: [{ value: "dep-1", label: "Digital skills pilot" }] }}
+      request={{
+        ...request,
+        deploymentOptions: [{ value: "dep-1", label: "Digital skills pilot" }],
+        choices: { learnerId: recordChoices.learners },
+      }}
     />
   );
 }
@@ -40,12 +45,12 @@ export const ServiceRequest: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const form = within(canvas.getByRole("form", { name: "Request professional service" }));
-    await userEvent.selectOptions(form.getByRole("combobox", { name: /Deployment/ }), "dep-1");
-    await userEvent.type(form.getByRole("textbox", { name: /Authorized beneficiary reference/ }), "lrn-8");
+    await userEvent.selectOptions(form.getByRole("combobox", { name: /Site program/ }), "dep-1");
+    await userEvent.selectOptions(form.getByRole("combobox", { name: /Learner/ }), "alex");
     await userEvent.type(form.getByRole("textbox", { name: /Service requested/ }), "Reading support consultation");
     await userEvent.click(form.getByRole("button", { name: "Submit service request" }));
     await expect(form.getByText(/Confirm your authority first\./)).toBeVisible();
-    await userEvent.click(form.getByRole("checkbox", { name: "Confirm authority to request this service" }));
+    await userEvent.click(form.getByRole("checkbox", { name: "I can request this service" }));
     await userEvent.click(form.getByRole("button", { name: "Submit service request" }));
     await expect(form.getByText("psr-31")).toBeVisible();
   },
@@ -56,6 +61,7 @@ const idle = {
   onDraftChange: () => {},
   command: { kind: "idle" } as const,
   onSubmit: () => {},
+  choices: { learnerId: recordChoices.learners },
 };
 
 export const NoOperation: Story = {

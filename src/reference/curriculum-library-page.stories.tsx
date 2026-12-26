@@ -69,7 +69,7 @@ function WorkflowExample() {
   return (
     <CurriculumLibraryPage
       title="Curriculum Studio"
-      subtitle="Governed asset rights, independent review, immutable versions and explicit Class adoption."
+      subtitle="Image rights, second-person review, saved versions and use in classes."
       workflow={{
         importPlan: {
           ...step("Prepare manifest"),
@@ -100,7 +100,7 @@ export const GovernedWorkflow: Story = {
     await expect(c.getByRole("heading", { name: "Curriculum Studio", level: 1 })).toBeVisible();
     await expect(c.queryByRole("searchbox", { name: "Search curriculum" })).not.toBeInTheDocument();
     await expect(c.queryByRole("button", { name: "Create course" })).not.toBeInTheDocument();
-    await expect(c.getByRole("heading", { name: "Independent review" })).toBeVisible();
+    await expect(c.getByRole("heading", { name: "Second-person review" })).toBeVisible();
     await expect(c.queryByRole("heading", { name: "Publish local supplement" })).not.toBeInTheDocument();
     await userEvent.click(c.getByRole("button", { name: "Publish version" }));
     await expect(c.getByText(/Publish version accepted/)).toBeVisible();
