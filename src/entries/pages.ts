@@ -1,7 +1,8 @@
 /** Pages: complete product page compositions. Imports core, patterns, and pages.
  * Domain and analytics pages stay on those layer entries.
  * `scripts/check-component-boundaries.mjs` enforces that every statement here exports a page module. */
-import "../components/ui/page-strings";
+import { registerPageStrings } from "../components/ui/page-strings";
+registerPageStrings();
 export {
   AccountAccessPage,
   type AccountAccessMethod,

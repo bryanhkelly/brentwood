@@ -123,4 +123,8 @@ export const defaultDomainStrings: Pick<PatternStrings, "education" | "classroom
   },
 };
 
-registerLayerStrings(defaultDomainStrings);
+export function registerDomainStrings() {
+  registerLayerStrings(defaultDomainStrings);
+}
+
+registerDomainStrings();

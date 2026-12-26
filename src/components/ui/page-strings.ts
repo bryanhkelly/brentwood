@@ -52,4 +52,8 @@ export const defaultPageStrings: Pick<PatternStrings, "accountSessions"> = {
   },
 };
 
-registerLayerStrings(defaultPageStrings);
+export function registerPageStrings() {
+  registerLayerStrings(defaultPageStrings);
+}
+
+registerPageStrings();

@@ -133,6 +133,8 @@
   "sideEffects": [
     "**/*.css",
     "**/page-strings.js",
-    "**/domain-strings.js"
+    "**/page-strings.ts",
+    "**/domain-strings.js",
+    "**/domain-strings.ts"
   ]
 }

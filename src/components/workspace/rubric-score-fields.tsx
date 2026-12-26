@@ -3,7 +3,8 @@ import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { useBrentwood } from "../ui/full-context";
-import "../ui/domain-strings";
+import { registerDomainStrings } from "../ui/domain-strings";
+registerDomainStrings();
 
 export type ScoreCriterion = { id: string; label: string; maxPoints: number; description?: string };
 
