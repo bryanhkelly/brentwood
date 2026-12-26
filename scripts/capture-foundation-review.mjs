@@ -232,6 +232,9 @@ try{
     await page.waitForFunction(()=>["completed","afterEach","finished","errored","aborted"].includes(globalThis.__STORYBOOK_PREVIEW__?.currentRender?.phase),undefined,{timeout:30000});
     const phase=await page.evaluate(()=>globalThis.__STORYBOOK_PREVIEW__.currentRender.phase);
     if(phase==="errored"||phase==="aborted")throw Error("Story play function "+phase);
+    // A tooltip closes shortly after its trigger loses focus or hover, so a play that moves on can leave
+    // one on its way out. Capture after it has closed; a tooltip still in use stays.
+    await page.waitForFunction(()=>[...document.querySelectorAll('[role="tooltip"]:popover-open')].every(tip=>tip.parentElement?.matches(":hover, :focus-within")),undefined,{timeout:5000});
     if(item.id==="image-assets")await page.getByRole("combobox",{name:"Aspect ratio"}).waitFor({state:"visible"});
     if(item.id==="contextual-tooltip"||item.id==="contextual-help"){
       const isTooltip=item.id==="contextual-tooltip";
