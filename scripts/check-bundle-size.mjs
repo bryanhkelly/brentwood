@@ -11,7 +11,7 @@ const dist = fileURLToPath(new URL("../dist/index.js", import.meta.url));
 const entry = (name) => fileURLToPath(new URL("../dist/entries/" + name + ".js", import.meta.url));
 const aliases = [
   { find: /^brentwood$/, replacement: dist },
-  ...["core", "patterns", "domain", "analytics"].map((name) => ({
+  ...["core", "patterns", "pages", "domain", "analytics"].map((name) => ({
     find: "brentwood/" + name,
     replacement: entry(name),
   })),
@@ -126,5 +126,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     });
   mkdirSync("artifacts", { recursive: true });
   writeFileSync("artifacts/bundle-size.json", JSON.stringify({ measurements, assets }, null, 2) + "\n");
+  const pages = await gzipSize("export * from 'brentwood/pages';");
+  console.log(`Pages entry: ${(pages.initialGzip / 1000).toFixed(1)} kB gzip (measured; no separate budget)`);
   if (failed) process.exit(1);
 }

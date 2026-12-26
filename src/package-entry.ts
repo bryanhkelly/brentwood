@@ -1,2 +1,5 @@
 import "./library.css";
-export * from "./index";
+export * from "./entries/core";
+export * from "./entries/patterns";
+export * from "./entries/domain";
+export * from "./entries/analytics";

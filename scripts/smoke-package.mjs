@@ -42,6 +42,8 @@ import {
  OPERATIONAL_CANDIDATE_VALUES,isAnalyticsExport,
 } from "./public-api-freeze.mjs";
 import {LEGACY_NAMES} from "./component-names.mjs";
+const pagesApi=await import("@becomuna/brentwood/pages");
+const published=(name)=>api[name]??pagesApi[name];
 const {Button, Field, Input, ProductShell, ReportChart, ReportDocumentView, StatCard}=api;
 assert.ok(Field && Input && ProductShell && ReportChart && ReportDocumentView && StatCard);
 assert.match(renderToStaticMarkup(createElement(Button,null,"Save")),/type="button"/);
@@ -67,12 +69,18 @@ const tokens=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@be
 assert.equal(tokens.color.primary.$type,"color");
 assert.ok(tokens.color.background.$extensions["com.becomuna.brentwood"].modes.dark,"Token export lacks dark mode values");
 const catalog=JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@becomuna/brentwood/catalog.json"),"utf8"));
-assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),Object.keys(api).sort());
+assert.deepEqual(catalog.exports.filter(entry=>entry.kind==="value").map(entry=>entry.name).sort(),[...new Set([...Object.keys(api),...Object.keys(pagesApi)])].sort());
 assert.equal(catalog.status,"candidate");
-// Each layer entry point exports exactly its catalog members, and together they partition the aggregate.
-const layerApis=Object.fromEntries(await Promise.all(["core","patterns","domain","analytics"].map(async name=>["@becomuna/brentwood/"+name,await import("@becomuna/brentwood/"+name)])));
-for(const entry of catalog.exports.filter(entry=>entry.kind==="value"))assert.equal(layerApis[entry.entryPoint]?.[entry.name],api[entry.name],entry.name+" must be exported by "+entry.entryPoint);
-assert.equal(Object.values(layerApis).reduce((sum,layer)=>sum+Object.keys(layer).length,0),Object.keys(api).length,"Layer entry points must partition the aggregate");
+// Each published entry point exports exactly its catalog members. The four layers partition the root aggregate; pages is a separate entry.
+const layerApis=Object.fromEntries(await Promise.all(["core","patterns","pages","domain","analytics"].map(async name=>["@becomuna/brentwood/"+name,await import("@becomuna/brentwood/"+name)])));
+for(const entry of catalog.exports.filter(entry=>entry.kind==="value")){
+ const owner=layerApis[entry.entryPoint];
+ assert.equal(owner?.[entry.name],published(entry.name),entry.name+" must be exported by "+entry.entryPoint);
+ if(entry.entryPoint==="@becomuna/brentwood/pages")assert.equal(api[entry.name],undefined,entry.name+" must not ship on the root aggregate");
+ else assert.equal(api[entry.name],owner[entry.name],entry.name+" must remain on the root aggregate");
+}
+assert.equal(["core","patterns","domain","analytics"].reduce((sum,name)=>sum+Object.keys(layerApis["@becomuna/brentwood/"+name]).length,0),Object.keys(api).length,"Layer entry points must partition the aggregate");
+assert.equal(Object.keys(layerApis["@becomuna/brentwood/pages"]).length,catalog.exports.filter(entry=>entry.kind==="value"&&entry.entryPoint==="@becomuna/brentwood/pages").length,"Pages entry must export exactly its catalog members");
 const byName=new Map(catalog.exports.map(entry=>[entry.name,entry]));
 for(const [legacy,canonical] of Object.entries(LEGACY_NAMES)){
  const old=byName.get(legacy),next=byName.get(canonical);
@@ -80,7 +88,7 @@ for(const [legacy,canonical] of Object.entries(LEGACY_NAMES)){
  // Catalog generation requires an approved break when a migration name has no installed alias.
  if(old){
   assert.ok(old.deprecated&&old.canonicalName===canonical&&old.kind===next.kind,"Invalid alias catalog entry: "+legacy);
-  if(old.kind==="value")assert.equal(api[legacy],api[canonical],"Alias must reference the same implementation: "+legacy);
+  if(old.kind==="value")assert.equal(published(legacy),published(canonical),"Alias must reference the same implementation: "+legacy);
  }
 }
 for(const name of ["ReportDocumentView","ReportDocument","ReportDocumentBlock"]){
@@ -93,7 +101,7 @@ const analyticsTypes=catalog.exports.filter(entry=>entry.kind==="type"&&isAnalyt
 assert.deepEqual(frozenValues,FROZEN_FOUNDATION_VALUES,"Frozen non-reporting value exports changed; update scripts/public-api-freeze.mjs intentionally");
 assert.deepEqual(frozenTypes,FROZEN_FOUNDATION_TYPES,"Frozen non-reporting type exports changed; update scripts/public-api-freeze.mjs intentionally");
 for(const name of ANALYTICS_VALUE_BASELINE){
- assert.ok(api[name],"Missing analytics baseline value: "+name);
+ assert.ok(published(name),"Missing analytics baseline value: "+name);
  assert.ok(analyticsValues.includes(name),"Analytics baseline value not classified as analytics-owned: "+name);
 }
 for(const name of ANALYTICS_TYPE_BASELINE){
@@ -101,35 +109,35 @@ for(const name of ANALYTICS_TYPE_BASELINE){
  assert.ok(analyticsTypes.includes(name),"Analytics baseline type not classified as analytics-owned: "+name);
 }
 for(const name of FOUNDATION_CANDIDATE_VALUES){
- assert.ok(api[name],"Missing foundation component: "+name);
+ assert.ok(published(name),"Missing foundation component: "+name);
  assert.equal(byName.get(name)?.stability,"foundation-candidate",name+" maturity");
 }
 for(const name of EXPERIMENTAL_VALUES){
- assert.ok(api[name],"Missing experimental component: "+name);
+ assert.ok(published(name),"Missing experimental component: "+name);
  assert.equal(byName.get(name)?.stability,"experimental",name+" maturity");
 }
 for(const name of CORE_CANDIDATE_VALUES){
- assert.ok(api[name],"Missing core component: "+name);
+ assert.ok(published(name),"Missing core component: "+name);
  assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
  assert.equal(byName.get(name)?.layer,"core",name+" layer");
 }
 for(const name of OPERATIONAL_CANDIDATE_VALUES){
- assert.ok(api[name],"Missing operational or learning component: "+name);
+ assert.ok(published(name),"Missing operational or learning component: "+name);
  assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
 }
 for(const name of FORBIDDEN_EXPORTS){
- assert.ok(!(name in api),"Internal export escaped: "+name);
+ assert.ok(!(name in api)&&!(name in pagesApi),"Internal export escaped: "+name);
  assert.ok(!byName.has(name),"Internal name in public catalog: "+name);
 }
 for(const name of ["DashboardProgress","AgendaList","DashboardPreviewList","DashboardMediaTile"]){
- assert.ok(api[name],"Missing dashboard candidate: "+name);
+ assert.ok(published(name),"Missing dashboard candidate: "+name);
  assert.equal(byName.get(name)?.stability,"candidate",name+" maturity");
 }
 assert.ok(catalog.exports.every(entry=>["foundation-candidate","experimental","candidate"].includes(entry.stability)),"Catalog entry lacks a maturity classification");
 assert.ok(catalog.exports.every(entry=>["core","pattern","domain","analytics"].includes(entry.layer)),"Catalog entry lacks a layer classification");
 assert.ok(catalog.exports.filter(entry=>isAnalyticsExport(entry)).every(entry=>entry.layer==="analytics"),"Analytics export classified outside the analytics layer");
 console.log("Public API acceptance:",JSON.stringify({
- exports:catalog.exports.length,values:Object.keys(api).length,
+ exports:catalog.exports.length,values:Object.keys(api).length,pageValues:Object.keys(pagesApi).length,
  frozenValues:frozenValues.length,frozenTypes:frozenTypes.length,
  analyticsValues:analyticsValues.length,analyticsTypes:analyticsTypes.length,
 }));

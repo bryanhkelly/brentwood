@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { layerOf } from "./catalog-classification.mjs";
+import { pageEntryModules } from "./page-entry-modules.mjs";
 import { checkCardProps } from "./card-prop-boundaries.mjs";
 import { checkHeaderProps } from "./header-prop-boundaries.mjs";
 import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundaries.mjs";
@@ -34,9 +35,11 @@ const violations = [];
 const addViolation = (from, to, reason) => violations.push({ from, to, reason });
 // Layer entry points, in dependency order. Each exports only modules of its own layer.
 export const entryPoints = { core: "core", pattern: "patterns", domain: "domain", analytics: "analytics" };
+const pageModules = pageEntryModules();
 const barrel = new Set([
   "index.ts",
   "package-entry.ts",
+  "entries/pages.ts",
   ...Object.values(entryPoints).map((name) => "entries/" + name + ".ts"),
 ]);
 const allowed = {
@@ -303,16 +306,45 @@ checkOverlayPractices(
 for (const [entryLayer, name] of Object.entries(entryPoints)) {
   const entry = "entries/" + name + ".ts";
   const text = readFileSync(path.join(root, entry), "utf8");
-  for (const [, specifier] of text.matchAll(/from\s+"([^"]+)"/g)) {
+  for (const [, specifier] of text.matchAll(/export\s+(?:type\s+)?(?:\*|\{[\s\S]*?\})\s+from\s+"([^"]+)"/g)) {
+    const modulePath = specifier.replace(/^\.\.\/components\//, "").replace(/\.tsx?$/, "");
     const target = relative(path.resolve(root, "entries", specifier)) + ".ts";
     if (layer(target) !== entryLayer)
       addViolation(entry, target, "The " + name + " entry point exports a module from the " + layer(target) + " layer");
+    if (name === "patterns" && pageModules.has(modulePath))
+      addViolation(entry, target, "Page compositions ship from the pages entry, not patterns");
+  }
+}
+{
+  const entry = "entries/pages.ts";
+  const text = readFileSync(path.join(root, entry), "utf8");
+  for (const [, specifier] of text.matchAll(/export\s+(?:type\s+)?(?:\*|\{[\s\S]*?\})\s+from\s+"([^"]+)"/g)) {
+    const modulePath = specifier.replace(/^\.\.\/components\//, "").replace(/\.tsx?$/, "");
+    const target = relative(path.resolve(root, "entries", specifier)) + ".ts";
+    if (!pageModules.has(modulePath))
+      addViolation(entry, target, "The pages entry point exports a module that is not a page composition");
+    if (layer(target) !== "pattern")
+      addViolation(entry, target, "The pages entry point exports a module from the " + layer(target) + " layer");
   }
 }
 const aggregate = readFileSync(path.join(root, "index.ts"), "utf8");
-for (const name of Object.values(entryPoints))
+for (const name of [...Object.values(entryPoints), "pages"])
   if (!aggregate.includes('"./entries/' + name + '"'))
-    addViolation("index.ts", "entries/" + name + ".ts", "The aggregate entry must re-export every layer entry point");
+    addViolation(
+      "index.ts",
+      "entries/" + name + ".ts",
+      "The in-repo aggregate must re-export every published entry point",
+    );
+const publishedRoot = readFileSync(path.join(root, "package-entry.ts"), "utf8");
+for (const name of Object.values(entryPoints))
+  if (!publishedRoot.includes('"./entries/' + name + '"'))
+    addViolation(
+      "package-entry.ts",
+      "entries/" + name + ".ts",
+      "The published root must re-export every layer entry point",
+    );
+if (publishedRoot.includes('"./entries/pages"') || publishedRoot.includes('"./index"'))
+  addViolation("package-entry.ts", "entries/pages.ts", "The published root must not re-export page compositions");
 mkdirSync("artifacts", { recursive: true });
 writeFileSync("artifacts/card-conformance.json", JSON.stringify(cardInventory, null, 2) + "\n");
 writeFileSync("artifacts/card-surface-candidates.json", JSON.stringify(cardCandidates, null, 2) + "\n");

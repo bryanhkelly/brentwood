@@ -13,6 +13,8 @@ import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
 import { QRCodePanel, type QRCodeState } from "./link-sharing";
 import { useBrentwood } from "../ui/full-context";
+import { registerDomainStrings } from "../ui/domain-strings";
+registerDomainStrings();
 import { Link } from "../ui/link";
 import { ActionDialog } from "./action-dialog";
 import { EmptyState } from "./empty-state";

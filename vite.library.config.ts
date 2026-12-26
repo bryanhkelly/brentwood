@@ -12,7 +12,7 @@ const externalPackages = [
   "tailwind-merge",
   "recharts",
 ];
-const layerEntries = ["core", "patterns", "domain", "analytics"];
+const layerEntries = ["core", "patterns", "pages", "domain", "analytics"];
 export default defineConfig({
   envDir: false,
   publicDir: false,
@@ -24,6 +24,7 @@ export default defineConfig({
         index: "src/package-entry.ts",
         core: "src/entries/core.ts",
         patterns: "src/entries/patterns.ts",
+        pages: "src/entries/pages.ts",
         domain: "src/entries/domain.ts",
         analytics: "src/entries/analytics.ts",
       },

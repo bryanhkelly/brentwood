@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { layerOf, stabilityOf } from "./catalog-classification.mjs";
+import { pageEntryModules } from "./page-entry-modules.mjs";
 import { canonicalName, categoryOf, LEGACY_NAMES } from "./component-names.mjs";
 import { checkUsageCoverage, guidanceFor } from "./component-guidance.mjs";
 import { INTERNAL_CAPABILITIES } from "./internal-consolidation.mjs";
@@ -16,6 +17,7 @@ const checker = program.getTypeChecker();
 const source = program.getSourceFile(entry);
 const moduleSymbol = source && checker.getSymbolAtLocation(source);
 if (!moduleSymbol) throw new Error("Cannot resolve design system public entry");
+const pageModules = pageEntryModules();
 const storyPaths = readdirSync("src", { recursive: true })
   .map(String)
   .filter((file) => file.endsWith(".stories.tsx"))
@@ -79,7 +81,9 @@ const exports = checker
       // The entry point follows the module, as in src/entries; the catalog layer may also use the name.
       entryPoint:
         "@becomuna/brentwood/" +
-        { core: "core", pattern: "patterns", domain: "domain", analytics: "analytics" }[layerOf(modulePath, "")],
+        (pageModules.has(modulePath)
+          ? "pages"
+          : { core: "core", pattern: "patterns", domain: "domain", analytics: "analytics" }[layerOf(modulePath, "")]),
       category: categoryOf(modulePath, preferredName),
       owner: layerOf(modulePath, symbol.name) === "analytics" ? "intelligence" : "shared-foundations",
       stability: stabilityOf(modulePath, symbol.name),

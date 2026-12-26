@@ -1,31 +1,19 @@
-/** Patterns: reusable compositions, shells, records, directories, forms, workflow and page compositions. Imports core and patterns.
+/** Patterns: reusable compositions, shells, records, directories, forms and workflow. Imports core and patterns.
+ * Page compositions ship from `@becomuna/brentwood/pages`.
  * `scripts/check-component-boundaries.mjs` enforces that every statement here exports a module of this layer. */
 // The complete interface-text dictionary is pattern copy; core components read core strings only.
 export { useBrentwood, defaultStrings } from "../components/ui/full-context";
 export { FormErrorSummary, type FormErrorItem } from "../components/ui/form-error-summary";
 export { UnsavedChangesNotice, UnsavedChangesDialog } from "../components/ui/unsaved-changes";
 export * from "../components/workspace/page-frame";
-export {
-  AccountAccessPage,
-  type AccountAccessMethod,
-  type AccountAccessPageProps,
-  type SiteFoundingDraft,
-} from "../components/workspace/account-access-page";
-export { SiteCreationPage, type SiteCreationPageProps } from "../components/workspace/site-creation-page";
-export { DocumentPage, type DocumentPageProps, type DocumentSection } from "../components/workspace/document-page";
 export * from "../components/workspace/workspace-shell";
-export * from "../components/workspace/contextual-report-page";
 export * from "../components/workspace/directory-bulk-actions";
 export * from "../components/workspace/filter-bar";
 export * from "../components/workspace/directory-table";
-export * from "../components/workspace/people-directory-page";
 export * from "../components/workspace/person-inspector";
 export * from "../components/workspace/class-inspector";
 export * from "../components/workspace/rail-navigation";
 export * from "../components/workspace/product-directories";
-export * from "../components/workspace/my-learning-page";
-export * from "../components/workspace/learner-dashboard-page";
-export * from "../components/workspace/notifications-page";
 export { CreateAction } from "../components/workspace/create-action";
 export * from "../components/workspace/page-navigation";
 export * from "../components/workspace/dashboard-layout";
@@ -44,7 +32,6 @@ export * from "../components/workspace/drawer";
 export * from "../components/workspace/supplemental-panel";
 export * from "../components/workspace/dashboard-widgets";
 export * from "../components/workspace/editorial-feature";
-export * from "../components/workspace/discovery-page";
 export * from "../components/workspace/learning-catalog-cards";
 export * from "../components/workspace/record-layout";
 export * from "../components/workspace/online-meeting";
@@ -57,11 +44,7 @@ export * from "../components/workspace/file-selection-field";
 export * from "../components/workspace/document-upload-field";
 export * from "../components/workspace/document-register";
 export * from "../components/workspace/studio-layout";
-export * from "../components/workspace/curriculum-page";
-export * from "../components/workspace/catalog-page";
-export * from "../components/workspace/launch-workspace-page";
 export * from "../components/workspace/outreach-workspace";
-export * from "../components/workspace/website-brand-page";
 export * from "../components/workspace/calendar-views";
 export * from "../components/workspace/entity-picker";
 export * from "../components/workspace/action-state";
@@ -93,58 +76,11 @@ export * from "../components/workflow/user-flow-map";
 export * from "../components/workspace/page-section";
 export * from "../components/workspace/profile-layout";
 export * from "../components/workspace/record-list";
-export * from "../components/workspace/profile-pages";
-export * from "../components/workspace/guardian-dashboard-page";
-export * from "../components/workspace/site-leader-dashboard-page";
-export * from "../components/workspace/teaching-dashboard-page";
-export * from "../components/workspace/registrar-dashboard-page";
-export * from "../components/workspace/program-administration-page";
-export * from "../components/workspace/administrative-record-pages";
-export * from "../components/workspace/learner-records-pages";
 export * from "../components/workspace/credential-card";
-export * from "../components/workspace/completion-page";
-export * from "../components/workspace/collaboration-pages";
-export * from "../components/workspace/communications-pages";
-export * from "../components/workspace/campaign-detail-page";
-export * from "../components/workspace/enrollment-pages";
-export * from "../components/workspace/participation-pages";
-export * from "../components/workspace/student-care-pages";
-export * from "../components/workspace/institutional-settings-page";
-export * from "../components/workspace/site-operations-pages";
-export * from "../components/workspace/shared-reference-pages";
-export * from "../components/workspace/assistant-workspace-page";
-export * from "../components/workspace/institutional-relationships-pages";
-export * from "../components/workspace/commerce-pages";
-export * from "../components/workspace/operational-administration-pages";
-export * from "../components/workspace/account-settings";
-export * from "../components/workspace/account-sessions";
-export * from "../components/workspace/conversation-studio";
-export * from "../components/workspace/launch-studio-page";
-export {
-  LaunchApprovalPanel,
-  LaunchApprovalsPage,
-  type LaunchApprovalAuthorization,
-  type LaunchApprovalDecisionDraft,
-  type LaunchApprovalItem,
-  type LaunchApprovalPanelProps,
-  type LaunchApprovalsFilter,
-  type LaunchApprovalsPageProps,
-  type LaunchApprovalState,
-  type LaunchApprovalStatus,
-} from "../components/workspace/launch-approval";
-export * from "../components/workspace/program-studio-page";
 export * from "../components/workspace/questionnaire-model";
 export * from "../components/workspace/question-response-field";
 export * from "../components/workspace/questionnaire";
 export * from "../components/workspace/questionnaire-authoring";
 export type { PageCommandState } from "../components/workspace/page-command";
 export type { WindowState } from "../components/workspace/window-state";
-export * from "../components/workspace/class-announcements-page";
 export type { OwnContextRequirement } from "../components/workspace/own-context-panel";
-export * from "../components/workspace/offering-catalog-page";
-export * from "../components/workspace/completion-policy-page";
-export * from "../components/workspace/extracted/calendar";
-export * from "../components/workspace/extracted/commerce";
-export * from "../components/workspace/extracted/reports";
-export * from "../components/workspace/extracted/records";
-export * from "../components/workspace/extracted/administration";
