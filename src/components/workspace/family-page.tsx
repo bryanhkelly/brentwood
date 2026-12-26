@@ -50,6 +50,13 @@ export type FamilyPageLinks = {
   conferencesHref: string;
   notificationsHref: string;
   discoverHref: string;
+  fieldTripsHref?: string;
+  enrichmentHref?: string;
+  courseChangesHref?: string;
+  recordsTransferHref?: string;
+  healthHref?: string;
+  credentialsDeliveryHref?: string;
+  schoolHref?: string;
 };
 
 export type FamilyPageProps = {
@@ -79,6 +86,8 @@ export type FamilyPageProps = {
   notifications?: ReactNode;
   /** The application's released-results form: learner and class selection with its result. */
   releasedResultsForm: ReactNode;
+  /** Additional school actions supplied by the caller, shown after family destinations. */
+  schoolActions?: ReactNode;
 };
 
 const dependentColumns: DirectoryColumn<FamilyDependent>[] = [
@@ -124,6 +133,7 @@ export function FamilyPage({
   links,
   notifications,
   releasedResultsForm,
+  schoolActions,
 }: FamilyPageProps) {
   const [confirming, setConfirming] = useState<string>();
   const revocationBusy = Boolean(revokingId) || revocation.kind === "pending";
@@ -238,7 +248,15 @@ export function FamilyPage({
         <Link href={links.calendarHref}>Family calendar</Link>
         <Link href={links.conferencesHref}>Parent-teacher conferences</Link>
         <Link href={links.notificationsHref}>Notifications</Link>
+        {links.fieldTripsHref ? <Link href={links.fieldTripsHref}>Field trips</Link> : null}
+        {links.enrichmentHref ? <Link href={links.enrichmentHref}>Enrichment programs</Link> : null}
+        {links.courseChangesHref ? <Link href={links.courseChangesHref}>Course changes</Link> : null}
+        {links.recordsTransferHref ? <Link href={links.recordsTransferHref}>Records transfer</Link> : null}
+        {links.healthHref ? <Link href={links.healthHref}>Health</Link> : null}
+        {links.credentialsDeliveryHref ? <Link href={links.credentialsDeliveryHref}>Credential delivery</Link> : null}
+        {links.schoolHref ? <Link href={links.schoolHref}>School</Link> : null}
       </Inline>
+      {schoolActions}
       {notifications}
       <Grid columns={2}>
         <Panel title="Released learning results" description="Choose a learner and class to see released grades.">

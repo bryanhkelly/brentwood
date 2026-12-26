@@ -12,9 +12,12 @@ import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { OperationFormPanel, type OperationFormState } from "./operation-command-form";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
-import { type QueryViewState } from "./query-state";
+import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
 import { Panel } from "./workspace-panel";
+
+/** Keys of the other presentation, absent from this one. */
+type Absent<T> = { [K in keyof T]?: never };
 
 function OperationsFrame({
   title,
@@ -32,14 +35,264 @@ function OperationsFrame({
   );
 }
 
-export type FieldTripsPageProps = PageFrameOptions & {
+type FieldTripStubProps = {
   site: string;
   destination: string;
   approved: boolean;
   consent: string;
   onApprove: () => void;
 };
-export function FieldTripsPage({ site, destination, approved, consent, onApprove, frameId }: FieldTripsPageProps) {
+
+/** One field trip in the operational list, with every value already formatted by the caller. */
+export type FieldTripRow = {
+  id: string;
+  title: string;
+  destination: string;
+  state: string;
+  /** When the trip runs, already formatted. */
+  window: string;
+  invited: string;
+  confirmed: string;
+};
+
+/** Attendance a staff member may record for a participant. */
+export type FieldTripAttendance = "present" | "absent" | "excused";
+
+/** One participant on the selected trip. */
+export type FieldTripParticipant = {
+  id: string;
+  name: string;
+  state: string;
+  /** Guardian may sign or decline this participant's permission. */
+  canDecide?: boolean;
+  /** Staff may record this participant's attendance. */
+  canRecordAttendance?: boolean;
+};
+
+/** The selected trip, with permission text and the authorized participant list. */
+export type FieldTripDetail = {
+  id: string;
+  title: string;
+  destination: string;
+  state: string;
+  window: string;
+  permissionText: string;
+  participants: readonly FieldTripParticipant[];
+  canAuthorize?: boolean;
+  canComplete?: boolean;
+};
+
+/** A proposed trip as typed. Times are local `datetime-local` values. */
+export type FieldTripProposalDraft = {
+  title: string;
+  destination: string;
+  startsAt: string;
+  endsAt: string;
+  permissionText: string;
+  permissionVersion: string;
+};
+
+/** An enrollment invited onto the selected trip. The enrollment choice is usually the application's search control. */
+export type FieldTripInviteDraft = {
+  enrollmentId: string;
+};
+
+/** An operation's field trips: list, selected trip, staff commands and guardian permission. */
+export type FieldTripsWorkspace = {
+  trips: QueryViewState;
+  items: readonly FieldTripRow[];
+  onRetry?: () => void;
+  selectedId?: string;
+  onSelect: (id: string) => void;
+  selected?: FieldTripDetail;
+  selectedQuery?: QueryViewState;
+  onRetrySelected?: () => void;
+  command: PageCommandState;
+  proposeForm?: OperationFormState<FieldTripProposalDraft>;
+  inviteForm?: OperationFormState<FieldTripInviteDraft>;
+  onAuthorize?: (id: string) => void;
+  onRecordAttendance?: (participantId: string, attendance: FieldTripAttendance) => void;
+  onComplete?: (id: string) => void;
+  onSignPermission?: (participantId: string) => void;
+  onDeclinePermission?: (participantId: string) => void;
+};
+
+export type FieldTripsPageProps = PageFrameOptions &
+  ((FieldTripStubProps & { workspace?: never }) | (Absent<FieldTripStubProps> & { workspace: FieldTripsWorkspace }));
+
+const fieldTripAttendanceLabels: Record<FieldTripAttendance, string> = {
+  present: "Present",
+  absent: "Absent",
+  excused: "Excused",
+};
+
+function FieldTripsWorkspacePage({ workspace, frameId }: PageFrameOptions & { workspace: FieldTripsWorkspace }) {
+  const pending = workspace.command.kind === "pending";
+  const selected = workspace.selected;
+  const columns: DirectoryColumn<FieldTripRow>[] = [
+    { id: "title", title: "Trip", render: (trip) => trip.title },
+    { id: "destination", title: "Destination", render: (trip) => trip.destination },
+    { id: "state", title: "State", render: (trip) => trip.state },
+    { id: "window", title: "Window", render: (trip) => trip.window },
+    { id: "invited", title: "Invited", render: (trip) => trip.invited },
+    { id: "confirmed", title: "Confirmed", render: (trip) => trip.confirmed },
+    {
+      id: "open",
+      title: "Open",
+      render: (trip) => (
+        <Button variant="outline" onClick={() => workspace.onSelect(trip.id)} aria-label={"Open " + trip.title}>
+          Open
+        </Button>
+      ),
+    },
+  ];
+  const participantColumns: DirectoryColumn<FieldTripParticipant>[] = [
+    { id: "name", title: "Participant", render: (participant) => participant.name },
+    { id: "state", title: "State", render: (participant) => participant.state },
+    {
+      id: "actions",
+      title: "Actions",
+      render: (participant) => (
+        <Inline>
+          {participant.canDecide && workspace.onSignPermission ? (
+            <Button
+              disabled={pending}
+              onClick={() => workspace.onSignPermission?.(participant.id)}
+              aria-label={"Sign permission for " + participant.name}
+            >
+              Sign permission
+            </Button>
+          ) : null}
+          {participant.canDecide && workspace.onDeclinePermission ? (
+            <Button
+              variant="outline"
+              disabled={pending}
+              onClick={() => workspace.onDeclinePermission?.(participant.id)}
+              aria-label={"Decline permission for " + participant.name}
+            >
+              Decline permission
+            </Button>
+          ) : null}
+          {participant.canRecordAttendance && workspace.onRecordAttendance
+            ? (["present", "absent", "excused"] as const).map((attendance) => (
+                <Button
+                  key={attendance}
+                  variant="secondary"
+                  disabled={pending}
+                  onClick={() => workspace.onRecordAttendance?.(participant.id, attendance)}
+                  aria-label={fieldTripAttendanceLabels[attendance] + " " + participant.name}
+                >
+                  {fieldTripAttendanceLabels[attendance]}
+                </Button>
+              ))
+            : null}
+        </Inline>
+      ),
+    },
+  ];
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader title="Field trips" subtitle="Propose, authorize and record participation for school excursions." />
+      <Stack>
+        <PageCommandNotice state={workspace.command} />
+        <Panel title="Trips">
+          <DirectoryTable
+            label="Field trips"
+            caption="Field trips for this operation."
+            rows={workspace.items}
+            columns={columns}
+            rowKey={(trip) => trip.id}
+            state={workspace.trips}
+            onRetry={workspace.onRetry}
+            currentKey={workspace.selectedId}
+            empty={<EmptyState title="No field trips yet" kind="records" />}
+          />
+        </Panel>
+        {workspace.selectedId || selected || workspace.selectedQuery ? (
+          <Panel title={selected?.title ?? "Selected trip"}>
+            <QueryState
+              state={workspace.selectedQuery ?? { kind: "ready", isEmpty: !selected }}
+              onRetry={workspace.onRetrySelected}
+              empty={
+                <EmptyState
+                  title="Select a field trip"
+                  description="Open a trip to review permission and participants."
+                />
+              }
+            >
+              {selected ? (
+                <Stack>
+                  <RecordFacts
+                    label="Selected field trip"
+                    items={[
+                      { label: "Destination", value: selected.destination },
+                      { label: "State", value: selected.state },
+                      { label: "Window", value: selected.window },
+                      { label: "Permission", value: selected.permissionText },
+                    ]}
+                  />
+                  <DirectoryTable
+                    label="Participants"
+                    caption="Invited learners and permission state for the selected trip."
+                    rows={selected.participants}
+                    columns={participantColumns}
+                    rowKey={(participant) => participant.id}
+                    empty={<EmptyState title="No participants yet" kind="records" />}
+                  />
+                  <Inline>
+                    {selected.canAuthorize && workspace.onAuthorize ? (
+                      <Button disabled={pending} onClick={() => workspace.onAuthorize?.(selected.id)}>
+                        Authorize trip
+                      </Button>
+                    ) : null}
+                    {selected.canComplete && workspace.onComplete ? (
+                      <Button variant="outline" disabled={pending} onClick={() => workspace.onComplete?.(selected.id)}>
+                        Complete trip
+                      </Button>
+                    ) : null}
+                  </Inline>
+                </Stack>
+              ) : null}
+            </QueryState>
+          </Panel>
+        ) : (
+          <Notice>Select a field trip to review permission, participants and actions.</Notice>
+        )}
+        <OperationFormPanel
+          title="Propose a field trip"
+          description="A proposed trip stays planned until it is authorized. Permission text is shown to guardians."
+          state={workspace.proposeForm}
+          fields={[
+            { key: "title", label: "Title", required: true },
+            { key: "destination", label: "Destination", required: true },
+            { key: "startsAt", label: "Starts at", kind: "datetime-local", required: true },
+            { key: "endsAt", label: "Ends at", kind: "datetime-local", required: true },
+            { key: "permissionText", label: "Permission text", kind: "textarea", required: true },
+            { key: "permissionVersion", label: "Permission version", required: true },
+          ]}
+          submitLabel="Propose trip"
+        />
+        {selected ? (
+          <OperationFormPanel
+            title="Invite enrollment"
+            description="Invitation does not confirm participation. A guardian still signs permission."
+            state={workspace.inviteForm}
+            fields={[{ key: "enrollmentId", label: "Enrollment", required: true }]}
+            submitLabel="Invite enrollment"
+          />
+        ) : null}
+      </Stack>
+    </PageFrame>
+  );
+}
+
+/**
+ * Field trips. With `workspace`, the operation's trips with proposal, authorization, invitation,
+ * attendance, completion and guardian permission; otherwise one site's proposed trip.
+ */
+export function FieldTripsPage(props: FieldTripsPageProps) {
+  if (props.workspace) return <FieldTripsWorkspacePage workspace={props.workspace} frameId={props.frameId} />;
+  const { site, destination, approved, consent, onApprove, frameId } = props;
   return (
     <OperationsFrame title="Field trips" subtitle={site} frameId={frameId}>
       <RecordFacts
@@ -58,7 +311,7 @@ export function FieldTripsPage({ site, destination, approved, consent, onApprove
   );
 }
 
-export type SchoolYearSetupPageProps = PageFrameOptions & {
+type SchoolYearStubProps = {
   site: string;
   year: string;
   firstDay: string;
@@ -67,16 +320,79 @@ export type SchoolYearSetupPageProps = PageFrameOptions & {
   onConfirm: () => void;
   onEdit?: () => void;
 };
-export function SchoolYearSetupPage({
-  site,
-  year,
-  firstDay,
-  lastDay,
-  confirmed,
-  onConfirm,
-  onEdit,
-  frameId,
-}: SchoolYearSetupPageProps) {
+
+/** One academic year in the studio list, with every value already formatted by the caller. */
+export type SchoolYearStudioRow = {
+  id: string;
+  name: string;
+  dates: string;
+  state: string;
+  termCount: string;
+  gradingPeriodCount: string;
+  /** Activate is offered for a draft or ready year. */
+  canActivate?: boolean;
+};
+
+/** Academic years for an operation: list, activate and command state. */
+export type SchoolYearStudio = {
+  years: QueryViewState;
+  items: readonly SchoolYearStudioRow[];
+  onRetry?: () => void;
+  onActivate: (id: string) => void;
+  command: PageCommandState;
+};
+
+export type SchoolYearSetupPageProps = PageFrameOptions &
+  ((SchoolYearStubProps & { studio?: never }) | (Absent<SchoolYearStubProps> & { studio: SchoolYearStudio }));
+
+function SchoolYearStudioPage({ studio, frameId }: PageFrameOptions & { studio: SchoolYearStudio }) {
+  const pending = studio.command.kind === "pending";
+  const columns: DirectoryColumn<SchoolYearStudioRow>[] = [
+    { id: "name", title: "Year", render: (year) => year.name },
+    { id: "dates", title: "Dates", render: (year) => year.dates },
+    { id: "state", title: "State", render: (year) => year.state },
+    { id: "terms", title: "Terms", render: (year) => year.termCount },
+    { id: "periods", title: "Grading periods", render: (year) => year.gradingPeriodCount },
+    {
+      id: "actions",
+      title: "Actions",
+      render: (year) =>
+        year.canActivate ? (
+          <Button disabled={pending} onClick={() => studio.onActivate(year.id)} aria-label={"Activate " + year.name}>
+            Activate
+          </Button>
+        ) : null,
+    },
+  ];
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader title="School years" subtitle="Academic years, terms and grading periods for this operation." />
+      <Stack>
+        <PageCommandNotice state={studio.command} />
+        <Panel title="Years">
+          <DirectoryTable
+            label="School years"
+            caption="Academic years for this operation."
+            rows={studio.items}
+            columns={columns}
+            rowKey={(year) => year.id}
+            state={studio.years}
+            onRetry={studio.onRetry}
+            empty={<EmptyState title="No school years yet" kind="records" />}
+          />
+        </Panel>
+      </Stack>
+    </PageFrame>
+  );
+}
+
+/**
+ * School-year setup. With `studio`, the operation's academic years with activation; otherwise one
+ * site's calendar draft.
+ */
+export function SchoolYearSetupPage(props: SchoolYearSetupPageProps) {
+  if (props.studio) return <SchoolYearStudioPage studio={props.studio} frameId={props.frameId} />;
+  const { site, year, firstDay, lastDay, confirmed, onConfirm, onEdit, frameId } = props;
   return (
     <OperationsFrame title={onEdit ? "Academic year" : "School-year setup"} subtitle={site} frameId={frameId}>
       <RecordFacts
@@ -159,9 +475,6 @@ export type ManagedGoLinkDraft = {
   startsAt: string;
   expiresAt: string;
 };
-
-/** Keys of the other presentation, absent from this one. */
-type Absent<T> = { [K in keyof T]?: never };
 
 export type ManagedGoLinksPageProps = PageFrameOptions &
   (
@@ -323,21 +636,76 @@ export function ManagedGoLinksPage(props: ManagedGoLinksPageProps) {
   );
 }
 
-export type EnrichmentProgramsPageProps = PageFrameOptions & {
+type EnrichmentStubProps = {
   site: string;
   season: string;
   offering: string;
   reviewed: boolean;
   onReview: () => void;
 };
-export function EnrichmentProgramsPage({
-  site,
-  season,
-  offering,
-  reviewed,
-  onReview,
-  frameId,
-}: EnrichmentProgramsPageProps) {
+
+/** One enrichment class in the catalog, with every value already formatted by the caller. */
+export type EnrichmentCatalogRow = {
+  id: string;
+  programTitle: string;
+  blueprint: string;
+  deployment: string;
+  classTitle: string;
+  registrationOpen: string;
+  /** Existing class registration destination, supplied by the caller when registration is available. */
+  registrationHref?: string;
+};
+
+/** Enrichment seasons and classes a family or staff member may inspect. */
+export type EnrichmentCatalog = {
+  classes: QueryViewState;
+  items: readonly EnrichmentCatalogRow[];
+  onRetry?: () => void;
+};
+
+export type EnrichmentProgramsPageProps = PageFrameOptions &
+  ((EnrichmentStubProps & { catalog?: never }) | (Absent<EnrichmentStubProps> & { catalog: EnrichmentCatalog }));
+
+function EnrichmentCatalogPage({ catalog, frameId }: PageFrameOptions & { catalog: EnrichmentCatalog }) {
+  const columns: DirectoryColumn<EnrichmentCatalogRow>[] = [
+    { id: "program", title: "Program", render: (row) => row.programTitle },
+    { id: "blueprint", title: "Blueprint", render: (row) => row.blueprint },
+    { id: "deployment", title: "Deployment", render: (row) => row.deployment },
+    { id: "class", title: "Class", render: (row) => row.classTitle },
+    { id: "registration", title: "Registration", render: (row) => row.registrationOpen },
+    {
+      id: "action",
+      title: "Register",
+      render: (row) =>
+        row.registrationHref ? <Link href={row.registrationHref}>Register for {row.classTitle}</Link> : null,
+    },
+  ];
+  return (
+    <PageFrame id={frameId} width="wide">
+      <PageHeader title="Enrichment programs" subtitle="Seasons and classes available for family registration." />
+      <Panel title="Classes">
+        <DirectoryTable
+          label="Enrichment classes"
+          caption="Enrichment programs, deployments and class registration."
+          rows={catalog.items}
+          columns={columns}
+          rowKey={(row) => row.id}
+          state={catalog.classes}
+          onRetry={catalog.onRetry}
+          empty={<EmptyState title="No enrichment classes yet" kind="records" />}
+        />
+      </Panel>
+    </PageFrame>
+  );
+}
+
+/**
+ * Enrichment programs. With `catalog`, seasons and classes with family registration links; otherwise
+ * one site's evidence review.
+ */
+export function EnrichmentProgramsPage(props: EnrichmentProgramsPageProps) {
+  if (props.catalog) return <EnrichmentCatalogPage catalog={props.catalog} frameId={props.frameId} />;
+  const { site, season, offering, reviewed, onReview, frameId } = props;
   return (
     <OperationsFrame title="Enrichment review" subtitle={site} frameId={frameId}>
       <RecordFacts

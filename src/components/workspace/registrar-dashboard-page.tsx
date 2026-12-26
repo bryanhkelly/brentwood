@@ -132,6 +132,16 @@ export type RegistrarRecords = {
   admissions?: ReactNode;
   /** The application's report card administration. */
   reportCards?: ReactNode;
+  /** School operations supplied by the caller, shown after report cards and before transcripts. */
+  schoolOperations?: ReactNode;
+  fieldTripsHref?: string;
+  enrichmentHref?: string;
+  schoolYearHref?: string;
+  courseChangesHref?: string;
+  recordsTransferHref?: string;
+  credentialDeliveryHref?: string;
+  healthReviewHref?: string;
+  diplomaHref?: string;
   transcripts: QueryViewState;
   transcriptItems: readonly RegistrarTranscriptRow[];
   onRetryTranscripts?: () => void;
@@ -401,6 +411,28 @@ function StudentInformationSystem({ records, frameId }: PageFrameOptions & { rec
         </Grid>
         {records.admissions}
         {records.reportCards}
+        {records.schoolOperations}
+        {records.fieldTripsHref ||
+        records.enrichmentHref ||
+        records.schoolYearHref ||
+        records.courseChangesHref ||
+        records.recordsTransferHref ||
+        records.credentialDeliveryHref ||
+        records.healthReviewHref ||
+        records.diplomaHref ? (
+          <Inline>
+            {records.fieldTripsHref ? <Link href={records.fieldTripsHref}>Field trips</Link> : null}
+            {records.enrichmentHref ? <Link href={records.enrichmentHref}>Enrichment programs</Link> : null}
+            {records.schoolYearHref ? <Link href={records.schoolYearHref}>School years</Link> : null}
+            {records.courseChangesHref ? <Link href={records.courseChangesHref}>Course changes</Link> : null}
+            {records.recordsTransferHref ? <Link href={records.recordsTransferHref}>Records transfer</Link> : null}
+            {records.credentialDeliveryHref ? (
+              <Link href={records.credentialDeliveryHref}>Credential delivery</Link>
+            ) : null}
+            {records.healthReviewHref ? <Link href={records.healthReviewHref}>Health review</Link> : null}
+            {records.diplomaHref ? <Link href={records.diplomaHref}>Diplomas</Link> : null}
+          </Inline>
+        ) : null}
         <Panel
           title="Issued transcripts"
           description="Read-only snapshots returned by the API. Locally rendered content is not an issued credential or downloadable legal record."
