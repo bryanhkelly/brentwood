@@ -3,10 +3,10 @@
   "initiative": "v1-design-system-consolidation",
   "integrationBranch": "main",
   "baseline": {
-    "revision": "7e7b82f070cb3af4b910a68f22ac4407fa919aba",
-    "ci": "Run 50063237127: reference-application and all five cross-browser jobs pass. verify fails only the component boundary check (2 violations, repaired by the 2026-12-17 architecture boundary repair). performance fails five bundle budgets (known exception, see WS-ECOSYSTEM-STABILIZATION). page-review and visual were skipped because verify failed.",
-    "pages": "69 catalog pages: 68 implementation-candidate, 1 contextual-consolidation; all not-cut-over and not-verified.",
-    "evidence": "log/2026-12/2026-12-17-coordination-reset.md"
+    "revision": "e4af02c051ed5e4eae0d6ca82a7b53fceb3e900d",
+    "ci": "Run 51656071682: reference-application, all five cross-browser jobs and consumer pass. verify fails foundation capture of discussion-moderation (exact Message wait). performance fails whole/patterns/domain/analytics budgets (known exception, see WS-ECOSYSTEM-STABILIZATION). page-review and visual were skipped because verify failed.",
+    "pages": "96 catalog pages: all implementation-candidate, not-cut-over and not-verified.",
+    "evidence": "log/2026-12/2026-12-24-reference-session-studio-candidate-review.md"
   },
   "integrationCoordinator": {
     "authority": "Product owner (GitHub bryanhkelly), shared with Becomuna's integrationCoordinator record",
@@ -31,7 +31,7 @@
       "dependsOn": [],
       "spec": "work/PAGE-INVENTORY.md",
       "intake": "intake/page-inventory/README.md",
-      "note": "Catalog at audited main: 69 pages, 196 legacy routes; 18 reference-journey-implemented; all 69 not-verified. Reconcile actual source and mappings; not accepted.",
+      "note": "Catalog at current main: 96 pages, 196 legacy routes; 18 reference-journey-implemented; all 96 not-verified. 77 pages have an exact Becomuna export match. Reconcile actual source and mappings; not accepted.",
       "evidence": "log/2026-12/2026-12-14-reference-operational-cleanup.md"
     },
     {
@@ -294,7 +294,7 @@
       ],
       "spec": "work/REFERENCE-ACCEPTANCE.md",
       "intake": "intake/reference-acceptance/README.md",
-      "note": "Operational browser-local journeys in progress. 18/196 legacy routes reference-journey-implemented; 69/69 pages not-verified. SHCU V2 is proposed, not dispatched; incorporate only upon owner dispatch, within this assignment.",
+      "note": "Operational browser-local journeys in progress. 18/196 legacy routes reference-journey-implemented; 96/96 pages not-verified. SHCU V2 is proposed, not dispatched; incorporate only upon owner dispatch, within this assignment.",
       "evidence": "log/2026-12/2026-12-14-reference-operational-cleanup.md"
     },
     {

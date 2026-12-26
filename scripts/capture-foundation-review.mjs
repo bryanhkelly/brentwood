@@ -354,7 +354,9 @@ try{
     }
     if(item.id==="discussion-moderation"){
       // The reply editor is lazy-loaded after the detail region becomes ready.
-      await page.getByRole("textbox",{name:"Message",exact:true}).waitFor({state:"visible",timeout:30000});
+      // The formatted composer is required, so its accessible name is "Message (required)".
+      await page.getByRole("textbox",{name:/^Message\b/}).waitFor({state:"visible",timeout:30000});
+      await page.waitForFunction(()=>!/\bLoading\b/.test(document.body.innerText),undefined,{timeout:30000});
     }
     if(item.id==="conversation"){
       await target.getByRole("button",{name:/Digital skills class/}).click();

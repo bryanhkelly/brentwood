@@ -42,4 +42,4 @@ Run `npm run test:level-zero` for the immutable inventory contract. Run `npm run
 
 ## Page inventory recovery
 
-All 69 canonical identities are now accounted for in the page catalog: 68 implementation candidates and one contextual consolidation (workspace home role dispatch). This is not Level 0 acceptance. The candidate contracts and synthetic scenarios still require complete route-by-route functional comparisons, interaction, accessibility, visual and lifecycle verification. The catalog must not mark acceptance verified simply because a presentation export exists.
+The page catalog currently records 96 canonical identities, all implementation candidates. This is not Level 0 acceptance. The candidate contracts and synthetic scenarios still require complete route-by-route functional comparisons, interaction, accessibility, visual and lifecycle verification. The catalog must not mark acceptance verified simply because a presentation export exists.
