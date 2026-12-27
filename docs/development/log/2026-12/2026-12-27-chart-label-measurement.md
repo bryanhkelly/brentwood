@@ -25,7 +25,7 @@ Revision: the commit that adds this entry. Product-owner directed, across the an
 
 ## Remaining work
 
-- `announcement-compose` and `recorded-learning` also differ between identical captures, on `08d334e7` as well as here. They are separate and unfixed, and can fail the visual comparison on any commit.
+- None. `announcement-compose` and `recorded-learning` also differed between identical captures; [their captures are fixed separately](2026-12-27-stable-editor-and-recording-captures.md).
 
 ## References
 

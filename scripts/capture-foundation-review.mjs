@@ -361,6 +361,11 @@ try{
       await page.getByRole("textbox",{name:/^Message\b/}).waitFor({state:"visible",timeout:30000});
       await page.waitForFunction(()=>!/\bLoading\b/.test(document.body.innerText),undefined,{timeout:30000});
     }
+    if(item.id==="announcement-compose"){
+      // The announcement editor is lazy-loaded after its dialog becomes ready.
+      await page.getByRole("textbox",{name:/^Announcement text\b/}).waitFor({state:"visible",timeout:30000});
+      await page.waitForFunction(()=>!/\bLoading\b/.test(document.body.innerText),undefined,{timeout:30000});
+    }
     if(item.id==="conversation"){
       await target.getByRole("button",{name:/Digital skills class/}).click();
       await page.getByRole("textbox",{name:"Message",exact:true}).waitFor({state:"visible"});
@@ -372,7 +377,18 @@ try{
     }
     if(item.id==="recorded-learning"||item.id==="learner-class-pilot"){
       await page.getByRole("button",{name:"Open recording",exact:true}).click();
-      await page.waitForFunction(()=>{const video=document.querySelector("video");return !!video&&video.readyState>=1;},undefined,{timeout:30000});
+      // The click leaves the pointer on the player, which shows, hides and highlights its controls for a pointer.
+      await page.mouse.move(0,0);
+      await page.waitForFunction(()=>{const video=document.querySelector("video");return !!video&&video.readyState>=2;},undefined,{timeout:30000});
+      // The browser draws the player's spinner and controls, script cannot see their state, and a full-page
+      // screenshot resizes the page, which redraws them. Wait until the screenshot itself stops changing.
+      const deadline=Date.now()+20000;
+      for(let previous,same=0;same<4;await page.waitForTimeout(250)){
+        const current=await page.screenshot({fullPage:true,animations:"disabled"});
+        same=previous?.equals(current)?same+1:0;
+        previous=current;
+        if(same<4&&Date.now()>deadline)throw Error("Recording player did not settle");
+      }
     }
     if(item.id==="program-administrator"){
       const edit=page.getByRole("button",{name:"Edit December independent learning",exact:true});
