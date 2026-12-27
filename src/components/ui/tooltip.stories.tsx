@@ -77,6 +77,16 @@ export const Interactive: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(dialog).not.toBeVisible());
     await expect(help).toHaveFocus();
+    // The browser opens the popover before the component can place it; it must not show until placed.
+    // Read synchronously: the popover's own toggle event places and reveals it a task later.
+    help.click();
+    const opened = { open: dialog.matches(":popover-open"), display: getComputedStyle(dialog).display };
+    await expect(opened).toEqual({ open: true, display: "none" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(dialog.style.top).not.toBe("");
+    await expect(within(dialog).getByRole("button", { name: "Close help" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(dialog).not.toBeVisible());
     const fieldHelp = c.getByRole("button", { name: "Help: Enrollment capacity" });
     await userEvent.click(fieldHelp);
     await expect(await c.findByRole("dialog", { name: "Enrollment capacity" })).toBeVisible();

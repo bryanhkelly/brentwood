@@ -5,6 +5,7 @@ import { Typography } from "./typography";
 import {
   floatingStyle,
   hideLayer,
+  hideUntilPlaced,
   onOutsideInteraction,
   placeAvoiding,
   placeBelow,
@@ -129,9 +130,11 @@ export function usePopoverLayer({
         p;
       target.focus();
     };
+    const stopHiding = hideUntilPlaced(p);
     p.addEventListener("toggle", toggle);
     return () => {
       stop?.();
+      stopHiding();
       p.removeEventListener("toggle", toggle);
       hideLayer(p);
     };
