@@ -717,6 +717,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "LaunchApprovalPanelProps",
   "LaunchApprovalState",
   "LaunchApprovalStatus",
+  "LaunchApprovalWithdrawalDraft",
   "LaunchApprovalsFilter",
   "LaunchApprovalsPageProps",
   "LaunchEntry",

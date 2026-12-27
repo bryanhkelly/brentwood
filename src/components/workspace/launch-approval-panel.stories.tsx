@@ -76,6 +76,29 @@ export const Expired: Story = {
   },
 };
 
+/** Withdrawn by an administrator: the reason, what closed, and Ask again. */
+export const Withdrawn: Story = {
+  render: () => <Example initial="withdrawn" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Withdrawn")).toBeVisible();
+    await expect(canvas.getByText(/fire inspection failed/)).toBeVisible();
+    await expect(canvas.getByText(/web address is closed/)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Ask again" })).toBeVisible();
+  },
+};
+
+/** An approval about to end can be asked for again. */
+export const EndsSoon: Story = {
+  render: () => <Example initial="approved" endsSoon />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/the approval ends soon/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Ask again" }));
+    await expect(canvas.getByText("Waiting for review")).toBeVisible();
+  },
+};
+
 /** A person who may not ask sees the approval read only. */
 export const ReadOnly: Story = {
   render: () => <Example initial="declined" canRequest={false} />,

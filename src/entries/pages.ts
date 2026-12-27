@@ -52,6 +52,7 @@ export {
   LaunchApprovalsPage,
   type LaunchApprovalAuthorization,
   type LaunchApprovalDecisionDraft,
+  type LaunchApprovalWithdrawalDraft,
   type LaunchApprovalItem,
   type LaunchApprovalPanelProps,
   type LaunchApprovalsFilter,

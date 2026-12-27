@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { useCoreBrentwood } from "../ui/core-context";
 import { Field } from "../ui/field";
+import { Input } from "../ui/input";
 import { Inline, Stack } from "../ui/layout";
 import { SegmentedControl } from "../ui/segmented-control";
 import { Textarea } from "../ui/textarea";
@@ -19,9 +20,9 @@ import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 /**
  * Where a site's launch approval stands. A Becomuna administrator approves a site before its leaders can
- * place Classes; an approval can lapse when its operating authorization ends.
+ * place Classes; an approval can lapse when its operating authorization ends, and an administrator can withdraw it.
  */
-export type LaunchApprovalState = "not_requested" | "pending" | "approved" | "declined" | "expired";
+export type LaunchApprovalState = "not_requested" | "pending" | "approved" | "declined" | "expired" | "withdrawn";
 
 /** The operating authorization an approval granted. Dates are ISO 8601 timestamps or dates. */
 export type LaunchApprovalAuthorization = {
@@ -47,8 +48,10 @@ export type LaunchApprovalStatus = {
   requestedBy: string | null;
   decidedAt: string | null;
   decidedBy: string | null;
-  /** The administrator's note to the site's leaders. Always present when the request was declined. */
+  /** The administrator's note to the site's leaders. Always present when declined or withdrawn. */
   note: string | null;
+  /** An approval in force ends within the host's renewal period, so the site's leaders may ask again now. */
+  endsSoon?: boolean | undefined;
   authorization: LaunchApprovalAuthorization | null;
 };
 
@@ -74,10 +77,11 @@ const stateBadge: Record<LaunchApprovalState, { label: string; tone: StatusTone 
   approved: { label: "Approved", tone: "success" },
   declined: { label: "Not approved", tone: "danger" },
   expired: { label: "Expired", tone: "attention" },
+  withdrawn: { label: "Withdrawn", tone: "danger" },
 };
 
-const requestable = (state: LaunchApprovalState) =>
-  state === "not_requested" || state === "declined" || state === "expired";
+const requestable = ({ state, endsSoon }: LaunchApprovalStatus) =>
+  state === "approved" ? Boolean(endsSoon) : state !== "pending";
 
 /** A timestamp or date in the reader's time zone; a value that is not a timestamp is shown as given. */
 function When({ value }: { value: string }) {
@@ -134,7 +138,11 @@ function ApprovalSummary({ status }: { status: LaunchApprovalStatus }) {
     case "approved":
       return (
         <Stack gap="compact">
-          <Typography as="p">Your site is approved. You can place Classes.</Typography>
+          <Typography as="p">
+            {status.endsSoon
+              ? "Your site is approved, but the approval ends soon. Ask again now so your site stays open."
+              : "Your site is approved. You can place Classes."}
+          </Typography>
           <RecordFacts
             label="Approval"
             columns={2}
@@ -158,6 +166,24 @@ function ApprovalSummary({ status }: { status: LaunchApprovalStatus }) {
             </Notice>
           ) : null}
           <RecordFacts label="Decision" columns={2} items={decisionFacts(status, "Reviewed")} />
+        </Stack>
+      );
+    case "withdrawn":
+      return (
+        <Stack gap="compact">
+          <Typography as="p">
+            A Becomuna administrator withdrew your site's approval. Its web address is closed and you can't add programs
+            or Classes. Classes already running continue. Make the changes the reason asks for, then ask again.
+          </Typography>
+          {status.note ? (
+            <Notice tone="attention">
+              <Stack gap="compact">
+                <Typography weight="strong">Reason</Typography>
+                <Typography className="whitespace-pre-wrap">{status.note}</Typography>
+              </Stack>
+            </Notice>
+          ) : null}
+          <RecordFacts label="Withdrawal" columns={2} items={decisionFacts(status, "Withdrawn")} />
         </Stack>
       );
     case "expired":
@@ -189,7 +215,7 @@ export function LaunchApprovalSection({ title, approval }: { title: string; appr
               <StatusBadge tone={stateBadge[status.state].tone}>{stateBadge[status.state].label}</StatusBadge>
             </Inline>
             <ApprovalSummary status={status} />
-            {requestable(status.state) ? (
+            {requestable(status) ? (
               canRequest ? (
                 <Inline>
                   <Button
@@ -230,8 +256,14 @@ export type LaunchApprovalsFilter = "pending" | "approved" | "declined" | "all";
 /** One site's request in the review queue. */
 export type LaunchApprovalItem = LaunchApprovalStatus & { applicationId: string };
 
-/** An administrator's decision. `note` is required when declining; the host validates it. */
-export type LaunchApprovalDecisionDraft = { decision: "approved" | "denied" | ""; note: string };
+/**
+ * An administrator's decision. `note` is required when declining; the host validates it. With `validUntil`
+ * (YYYY-MM-DD, or empty for no end date) an approval can be given a last day.
+ */
+export type LaunchApprovalDecisionDraft = { decision: "approved" | "denied" | ""; note: string; validUntil?: string };
+
+/** Why an administrator ends an approval that is in force. The host requires it. */
+export type LaunchApprovalWithdrawalDraft = { reason: string };
 
 /**
  * Platform administrators' review queue for site launch approvals: requests filtered by where they stand, one
@@ -256,6 +288,10 @@ export type LaunchApprovalsPageProps = PageFrameOptions & {
    * Reset it when the selection changes.
    */
   decision?: AdministrationFormState<LaunchApprovalDecisionDraft> | undefined;
+  /** What the selected site recorded in its documents, for the administrator to read before deciding. */
+  documents?: ReactNode;
+  /** Ends the selected site's approval. Give it only while that approval is in force. */
+  withdrawal?: AdministrationFormState<LaunchApprovalWithdrawalDraft> | undefined;
 };
 
 const filterOptions: readonly { value: LaunchApprovalsFilter; label: string }[] = [
@@ -291,6 +327,8 @@ export function LaunchApprovalsPage({
   selectedId,
   onSelect,
   decision,
+  documents,
+  withdrawal,
 }: LaunchApprovalsPageProps) {
   const titleId = useId();
   const settings = useCoreBrentwood();
@@ -368,11 +406,15 @@ export function LaunchApprovalsPage({
                   items={[...decisionFacts(selected, "Approved"), ...authorizationFacts(selected.authorization)]}
                 />
               ) : null}
-              {selected.state === "declined" ? (
-                <RecordFacts label="Decision" columns={2} items={decisionFacts(selected, "Declined")} />
+              {selected.state === "declined" || selected.state === "withdrawn" ? (
+                <RecordFacts
+                  label="Decision"
+                  columns={2}
+                  items={decisionFacts(selected, selected.state === "declined" ? "Declined" : "Withdrawn")}
+                />
               ) : null}
               {selected.note && selected.state !== "pending" ? (
-                <Notice tone={selected.state === "declined" ? "attention" : "info"}>
+                <Notice tone={selected.state === "declined" || selected.state === "withdrawn" ? "attention" : "info"}>
                   <Stack gap="compact">
                     <Typography weight="strong">Note to the site's leaders</Typography>
                     <Typography className="whitespace-pre-wrap">{selected.note}</Typography>
@@ -384,10 +426,14 @@ export function LaunchApprovalsPage({
                   This approval is no longer in force. The site's leaders can ask again.
                 </Typography>
               ) : null}
+              {documents}
               {selected.state === "pending" && decision ? (
                 <DecisionForm key={selected.applicationId} siteName={selected.siteName} state={decision} />
               ) : decision ? (
                 <PageCommandNotice state={decision.command} />
+              ) : null}
+              {withdrawal ? (
+                <WithdrawalForm key={selected.applicationId} siteName={selected.siteName} state={withdrawal} />
               ) : null}
             </Stack>
           </div>
@@ -467,6 +513,7 @@ function DecisionForm({
       destructive={declining}
       fields={[
         { key: "decision", label: "Decision", id: id + "decision" },
+        { key: "validUntil", label: "Last day", id: id + "validUntil" },
         { key: "note", label: "Note to the site's leaders", id: id + "note" },
       ]}
     >
@@ -493,6 +540,21 @@ function DecisionForm({
               </Typography>
             ) : null}
           </Stack>
+          {draft.decision === "approved" && draft.validUntil !== undefined ? (
+            <Field
+              label="Last day"
+              description="Optional. Leave it empty for no end date. The site's leaders are reminded before it ends."
+              error={error("validUntil")}
+            >
+              <Input
+                id={id + "validUntil"}
+                type="date"
+                disabled={pending}
+                value={draft.validUntil}
+                onChange={(event) => onDraftChange({ ...draft, validUntil: event.target.value })}
+              />
+            </Field>
+          ) : null}
           <Field
             label="Note to the site's leaders"
             className="sm:col-span-2"
@@ -513,6 +575,43 @@ function DecisionForm({
             />
           </Field>
         </>
+      )}
+    </AdministrationCommandForm>
+  );
+}
+
+function WithdrawalForm({
+  siteName,
+  state,
+}: {
+  siteName: string;
+  state: AdministrationFormState<LaunchApprovalWithdrawalDraft>;
+}) {
+  const id = useId();
+  return (
+    <AdministrationCommandForm
+      label={"Withdraw approval for " + siteName}
+      state={state}
+      submitLabel="Withdraw approval"
+      destructive
+      fields={[{ key: "reason", label: "Reason", id: id + "reason" }]}
+    >
+      {(error) => (
+        <Field
+          label="Reason"
+          className="sm:col-span-2"
+          required
+          description="Withdrawing closes the site's web address and stops new programs and Classes. Classes already running continue. The site's leaders will see your reason."
+          error={error("reason")}
+        >
+          <Textarea
+            id={id + "reason"}
+            rows={3}
+            disabled={state.command.kind === "pending"}
+            value={state.draft.reason}
+            onChange={(event) => state.onDraftChange({ reason: event.target.value })}
+          />
+        </Field>
       )}
     </AdministrationCommandForm>
   );

@@ -114,6 +114,29 @@ export const History: Story = {
   },
 };
 
+/** An approval can be given a last day, and can be withdrawn with a reason the site's leaders see. */
+export const LastDayAndWithdrawal: Story = {
+  render: () => <Example initialFilter="all" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /Harbor Adult Learning/ }));
+    const request = within(canvas.getByRole("group", { name: "Selected request: Harbor Adult Learning" }));
+    await expect(request.getByText("Fire inspection")).toBeVisible();
+    await expect(request.queryByRole("button", { name: "Withdraw approval" })).toBeNull();
+    await userEvent.click(request.getByRole("radio", { name: "Approve" }));
+    await userEvent.type(request.getByLabelText("Last day"), "2027-12-31");
+    await userEvent.click(request.getByRole("button", { name: "Approve site" }));
+    await expect(request.queryByText("No end date")).toBeNull();
+    await userEvent.click(request.getByRole("button", { name: "Withdraw approval" }));
+    await expect(request.getAllByText("Say why the approval ends.").length).toBeGreaterThan(0);
+    await userEvent.type(request.getByRole("textbox", { name: /Reason/ }), "The fire inspection failed.");
+    await userEvent.click(request.getByRole("button", { name: "Withdraw approval" }));
+    await expect(request.getByText("Withdrawn")).toBeVisible();
+    await expect(request.getByText("The fire inspection failed.")).toBeVisible();
+    await expect(request.queryByRole("button", { name: "Withdraw approval" })).toBeNull();
+  },
+};
+
 /** No requests are waiting. */
 export const NoPendingRequests: Story = {
   render: () => <Example empty />,

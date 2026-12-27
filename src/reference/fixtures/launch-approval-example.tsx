@@ -5,11 +5,13 @@ import type {
   LaunchApprovalPanelProps,
   LaunchApprovalState,
   LaunchApprovalStatus,
+  LaunchApprovalWithdrawalDraft,
   LaunchApprovalsFilter,
   LaunchApprovalsPageProps,
   PageCommandState,
   QueryViewState,
 } from "../../index";
+import { DashboardPanel, RecordList, RecordRow } from "../../index";
 
 /** Fictional sites and people. Timestamps carry an offset so they render in the reader's time zone. */
 const riverside: Omit<LaunchApprovalStatus, "state"> = {
@@ -61,6 +63,15 @@ export const launchApprovalExamples: Record<LaunchApprovalState, LaunchApprovalS
     decidedBy: "Jordan Lee",
     authorization: { issuer: "Becomuna Platform", validFrom: "2025-11-04T16:30:00Z", validTo: "2026-11-04T16:30:00Z" },
   },
+  withdrawn: {
+    ...riverside,
+    state: "withdrawn",
+    requestedAt: "2026-12-10T15:20:00Z",
+    requestedBy: "Maya Okafor",
+    decidedAt: "2026-12-20T17:05:00Z",
+    decidedBy: "Jordan Lee",
+    note: "The fire inspection failed on December 19. Record a passed one, then ask again.",
+  },
 };
 
 /**
@@ -71,14 +82,19 @@ export function useLaunchApprovalPanelProps({
   initial = "not_requested",
   canRequest = true,
   refuse,
+  endsSoon,
   state = { kind: "ready" },
 }: {
   initial?: LaunchApprovalState;
+  endsSoon?: boolean;
   canRequest?: boolean;
   refuse?: string;
   state?: QueryViewState;
 } = {}): LaunchApprovalPanelProps {
-  const [status, setStatus] = useState<LaunchApprovalStatus>(launchApprovalExamples[initial]);
+  const [status, setStatus] = useState<LaunchApprovalStatus>({
+    ...launchApprovalExamples[initial],
+    endsSoon,
+  });
   const [request, setRequest] = useState<PageCommandState>({ kind: "idle" });
   return {
     state,
@@ -203,8 +219,10 @@ export function useLaunchApprovalsProps({
   const [items, setItems] = useState<LaunchApprovalItem[]>(empty ? [] : queue);
   const [filter, setFilter] = useState<LaunchApprovalsFilter>(initialFilter);
   const [selectedId, setSelectedId] = useState<string>();
-  const [draft, setDraft] = useState<LaunchApprovalDecisionDraft>({ decision: "", note: "" });
+  const [draft, setDraft] = useState<LaunchApprovalDecisionDraft>({ decision: "", note: "", validUntil: "" });
   const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
+  const [withdrawal, setWithdrawal] = useState<LaunchApprovalWithdrawalDraft>({ reason: "" });
+  const [withdrawing, setWithdrawing] = useState<PageCommandState>({ kind: "idle" });
   const selected = items.find((item) => item.applicationId === selectedId);
   const errors: Partial<Record<keyof LaunchApprovalDecisionDraft, string>> = {
     ...(draft.decision ? {} : { decision: "Choose approve or decline." }),
@@ -223,9 +241,45 @@ export function useLaunchApprovalsProps({
     selectedId,
     onSelect: (id) => {
       setSelectedId(id);
-      setDraft({ decision: "", note: "" });
+      setDraft({ decision: "", note: "", validUntil: "" });
       setCommand({ kind: "idle" });
+      setWithdrawal({ reason: "" });
+      setWithdrawing({ kind: "idle" });
     },
+    documents: selected ? (
+      <DashboardPanel title="Documents">
+        <RecordList label="Documents" presentation="plain">
+          <RecordRow title="Fire inspection" detail="Valid until June 30, 2027" />
+        </RecordList>
+      </DashboardPanel>
+    ) : undefined,
+    withdrawal:
+      selected?.state === "approved"
+        ? {
+            draft: withdrawal,
+            onDraftChange: setWithdrawal,
+            errors: withdrawal.reason.trim() ? {} : { reason: "Say why the approval ends." },
+            dirty: withdrawal.reason !== "",
+            command: withdrawing,
+            onSubmit: () => {
+              setItems((current) =>
+                current.map((item) =>
+                  item.applicationId === selected.applicationId
+                    ? {
+                        ...item,
+                        state: "withdrawn",
+                        decidedAt: "2026-12-22T16:00:00Z",
+                        decidedBy: "Jordan Lee",
+                        note: withdrawal.reason.trim(),
+                        authorization: null,
+                      }
+                    : item,
+                ),
+              );
+              setCommand({ kind: "accepted", detail: "Approval withdrawn." });
+            },
+          }
+        : undefined,
     decision: selected
       ? {
           draft,
@@ -253,13 +307,17 @@ export function useLaunchApprovalsProps({
                       decidedBy: "Jordan Lee",
                       note: draft.note.trim() || null,
                       authorization: approved
-                        ? { issuer: "Becomuna Platform", validFrom: decidedAt, validTo: null }
+                        ? {
+                            issuer: "Becomuna Platform",
+                            validFrom: decidedAt,
+                            validTo: draft.validUntil ? draft.validUntil + "T23:59:59Z" : null,
+                          }
                         : null,
                     }
                   : item,
               ),
             );
-            setDraft({ decision: "", note: "" });
+            setDraft({ decision: "", note: "", validUntil: "" });
             setCommand({
               kind: "accepted",
               detail: approved
