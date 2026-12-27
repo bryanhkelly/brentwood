@@ -853,13 +853,16 @@ body {
     outline-color: HighlightText !important;
   }
 }
+/* Transitions use 0s, not a token 0.01ms: any nonzero duration starts a real transition on every property of
+ * every element, so a style that was just set still computes as its old value when code measures or focuses
+ * in the same task. Chart labels were measured at the wrong size that way. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -871,7 +874,7 @@ body {
 [data-motion="reduce"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  transition-duration: 0s !important;
   scroll-behavior: auto !important;
 }
 

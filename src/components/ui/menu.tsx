@@ -1,7 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "./button";
-import { floatingStyle, hideLayer, onOutsideInteraction, placeBelow, showLayer, trackFloating } from "./floating";
+import {
+  floatingStyle,
+  hideLayer,
+  hideUntilPlaced,
+  onOutsideInteraction,
+  placeBelow,
+  showLayer,
+  trackFloating,
+} from "./floating";
 import { useCoreBrentwood } from "./core-context";
 import { cn } from "../../lib/utils";
 
@@ -111,9 +119,11 @@ export function DropdownMenu({
       if (index >= 0) itemRefs.current[index]?.focus();
       else p.focus();
     };
+    const stopHiding = hideUntilPlaced(p);
     p.addEventListener("toggle", toggle);
     return () => {
       stop?.();
+      stopHiding();
       p.removeEventListener("toggle", toggle);
       hideLayer(p);
     };

@@ -130,9 +130,26 @@ export function placeAvoiding(
   popup.style.top = choice.top + "px";
 }
 
-/** Re-runs `place` while the anchor or layer resizes, the page scrolls or the viewport zooms. */
+/**
+ * Keeps a trigger-opened layer hidden from the moment it opens until `trackFloating` has placed it.
+ * The browser shows a popover at once but reports it in a later `toggle` event, so without this a
+ * frame can be painted with the layer still unplaced, in the corner of the viewport.
+ * Uses `display`, not `visibility`: reduced motion gives every element a brief transition, during
+ * which a just-revealed `visibility` still computes as hidden and focus cannot enter the layer.
+ */
+export function hideUntilPlaced(popup: HTMLElement) {
+  const beforeToggle = (event: Event) => {
+    if ((event as ToggleEvent).newState === "open") popup.style.display = "none";
+  };
+  popup.addEventListener("beforetoggle", beforeToggle);
+  return () => popup.removeEventListener("beforetoggle", beforeToggle);
+}
+
+/** Reveals and places the layer in one step, then re-runs `place` while the anchor or layer resizes,
+ * the page scrolls or the viewport zooms. */
 export function trackFloating(anchor: HTMLElement, popup: HTMLElement, place: () => void) {
   const win = anchor.ownerDocument.defaultView;
+  popup.style.display = "";
   place();
   if (!win) return () => {};
   const observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;

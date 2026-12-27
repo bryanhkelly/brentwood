@@ -42,6 +42,20 @@
         "program-profile-page-1280.png",
         "program-profile-page-1440.png"
       ]
+    },
+    {
+      "baselineRun": 52015829783,
+      "revision": "75f1c3df69e4d4d6167e8b39133538aa59a4d9dd",
+      "reason": "Changes on main reported by main run 52052658253: chart labels are measured at the size they are drawn (75f1c3d), so labels that fit stay on one line, axis labels shift slightly, and the comparative trend gains its March label and the signed variance its $7K tick at 320px. Bars, lines and values are unchanged.",
+      "approvedBy": "owner (bryanhkelly), in chat 2026-12-27",
+      "views": [
+        "comparative-trend-320.png",
+        "comparative-trend-390.png",
+        "grouped-comparison-320.png",
+        "national-funding-320.png",
+        "national-funding-390.png",
+        "signed-variance-320.png"
+      ]
     }
   ],
   "knownUnstable": [

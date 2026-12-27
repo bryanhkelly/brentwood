@@ -92,7 +92,13 @@ export const GroupedComparison:Story={args:{spec:grouped},play:async({canvasElem
   await expect(table.getByText("71%",{exact:true})).toBeVisible();
   await waitFor(()=>{if(canvasElement.querySelectorAll(".recharts-bar").length!==2||!canvasElement.querySelector(".recharts-bar-rectangle"))throw Error("Expected two plotted groups");},{timeout:15000});
 }};
-export const HorizontalGroupedComparison:Story={args:{spec:{...grouped,orientation:"horizontal"}}};
+export const HorizontalGroupedComparison:Story={args:{spec:{...grouped,orientation:"horizontal"}},play:async({canvasElement})=>{
+  // Recharts measures labels for wrapping with their style prop only, so the font size must be there, with a unit.
+  await waitFor(()=>{
+    const label=[...canvasElement.querySelectorAll<SVGTextElement>("[data-report-chart-plot] text")].find(text=>text.textContent?.includes("Digital"));
+    if(label?.style.fontSize!=="12px")throw Error("Category label is not measured at the axis size: "+(label?.style.fontSize||"no label or size"));
+  },{timeout:15000});
+}};
 const normalized:ReportChartSpec={kind:"stacked",normalization:"share",title:"Completion mix by region",description:"Each region has a different eligible population.",valueLabel:"Learners",population:"Eligible example learners",
   series:[{id:"complete",label:"Completed"},{id:"progress",label:"In progress"},{id:"not-started",label:"Not started"}],
   rows:[{id:"west",label:"West",total:200,values:[150,30,20]},{id:"south",label:"South",total:100,values:[60,25,15]},{id:"east",label:"East",total:0,values:[0,0,0]}]};
