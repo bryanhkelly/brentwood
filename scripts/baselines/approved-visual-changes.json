@@ -22,6 +22,26 @@
       "reason": "People circles slice 1 (7cfa426 through 8c71362): the shared start rail folds behind a disclosure below 48rem, so the calendar's sources, mini month and selected day start folded behind a \"Calendars\" button on narrow widths. Wide widths are unchanged. The new People circles and component stories are not captured views. Reviewed and accepted by the owner.",
       "approvedBy": "owner (bryanhkelly), in chat 2026-12-19",
       "views": ["calendar-product-agenda-*.png", "calendar-product-month-*.png", "calendar-product-week-*.png"]
+    },
+    {
+      "baselineRun": 50266203497,
+      "revision": "19b6258cf0a9c3a96980e70e04b97ae41bb8c4d5",
+      "reason": "Changes on main reported by main run 51995738620: the program profile gains Classes, Learners and Intelligence tabs and a needs-attention notice; the discussion page is photographed to its full height once its reply editor has loaded; the institution profile no longer shows a closing Share tooltip; the grouped comparison chart differs by 0.10% of pixels with no visible change.",
+      "approvedBy": "owner (bryanhkelly), in chat 2026-12-26",
+      "views": [
+        "discussion-moderation-390.png",
+        "discussion-moderation-768.png",
+        "discussion-moderation-1280.png",
+        "discussion-moderation-1440.png",
+        "grouped-comparison-320.png",
+        "profile-layout-320.png",
+        "profile-layout-390.png",
+        "program-profile-page-320.png",
+        "program-profile-page-390.png",
+        "program-profile-page-768.png",
+        "program-profile-page-1280.png",
+        "program-profile-page-1440.png"
+      ]
     }
   ],
   "knownUnstable": [

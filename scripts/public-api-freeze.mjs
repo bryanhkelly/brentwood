@@ -629,6 +629,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "FamilyGuardianAuthority",
   "FamilyPageLinks",
   "FamilyPageProps",
+  "FieldRequirement",
   "FieldTripAttendance",
   "FieldTripDetail",
   "FieldTripInviteDraft",

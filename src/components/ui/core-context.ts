@@ -75,6 +75,8 @@ export const sharedCoreStrings = {
     recommended: "(recommended)",
     selectOption: "Select an option.",
     selectAtLeastOne: "Select at least one option.",
+    requirementMet: "(met)",
+    requirementNotMet: "(not met)",
   },
   common: {
     unavailable: "Unavailable",

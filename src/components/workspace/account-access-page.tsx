@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { CheckboxField } from "./checkbox-field";
-import { Field } from "../ui/field";
+import { Field, type FieldRequirement } from "../ui/field";
 import { FormErrorSummary } from "../ui/form-error-summary";
 import { Input } from "../ui/input";
 import { Inline, Grid, Stack, Surface } from "../ui/layout";
@@ -20,7 +20,7 @@ export type { SiteFoundingDraft } from "./site-founding-fields";
  *   site registration), then, once the host supplies `oneTimeCode`, a confirmation step with the emailed
  *   code (and, for reset and site registration, a new password).
  * - `registration`: names, email and adult acknowledgement for a personal account.
- * - `invitation`: email, invitation code and the secret the invited person chooses.
+ * - `invitation`: email, invitation code and the new password the invited person chooses and confirms.
  * - `verification`: completes an access link.
  */
 export type AccountAccessMethod =
@@ -69,22 +69,25 @@ export type AccountAccessPageProps = {
     onChange: (value: string) => void;
     error?: string;
   };
-  /** The password chosen on the confirmation step of `password-reset` and `site-registration`. */
+  /**
+   * The password being chosen, entered twice: on `invitation`, and on the confirmation step of
+   * `password-reset` and `site-registration`.
+   */
   newPassword?: {
     value: string;
     confirmation: string;
     onChange: (value: string) => void;
     onConfirmationChange: (value: string) => void;
-    /** Requirements shown beneath the field, such as length. */
-    requirement?: string;
+    /** Rules shown beneath the password, each turning green once the host reports it met. */
+    requirements?: readonly FieldRequirement[];
+    /** The same beneath the confirmation, such as the two entries matching. */
+    confirmationRequirements?: readonly FieldRequirement[];
     error?: string;
     confirmationError?: string;
   };
   verificationAvailable?: boolean;
   email: string;
   credential?: string;
-  /** Overrides the secret's label, for example when an invited person chooses a password. */
-  credentialLabel?: string;
   onEmailChange: (email: string) => void;
   onCredentialChange?: (credential: string) => void;
   onSubmit: () => void;
@@ -117,7 +120,6 @@ export function AccountAccessPage({
   verificationAvailable = false,
   email,
   credential = "",
-  credentialLabel: credentialLabelProp,
   onEmailChange,
   onCredentialChange,
   onSubmit,
@@ -136,12 +138,13 @@ export function AccountAccessPage({
   const summaryRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const acceptingInvitation = method === "invitation";
-  const hasCredential = method === "access-code" || method === "password" || acceptingInvitation;
+  const hasCredential = method === "access-code" || method === "password";
   const registering = method === "registration";
   const foundingSite = method === "site-registration";
   const verifying = method === "verification";
   const confirming = Boolean(oneTimeCode) && (method === "email-code" || method === "password-reset" || foundingSite);
-  const choosingPassword = confirming && Boolean(newPassword) && (method === "password-reset" || foundingSite);
+  const choosingPassword =
+    Boolean(newPassword) && (acceptingInvitation || (confirming && (method === "password-reset" || foundingSite)));
   const showNames = Boolean(registration) && (registering || (foundingSite && !confirming));
   const showSite = Boolean(site) && foundingSite && !confirming;
   const blocked =
@@ -177,9 +180,10 @@ export function AccountAccessPage({
       : hasCredential
         ? "Signing in"
         : "Working…";
-  const credentialLabel = credentialLabelProp ?? (method === "password" ? "Password" : "Access code");
-  const passwordLabel = foundingSite ? "Choose a password" : "New password";
-  const confirmationLabel = foundingSite ? "Confirm password" : "Confirm new password";
+  const credentialLabel = method === "password" ? "Password" : "Access code";
+  const firstPassword = foundingSite || acceptingInvitation;
+  const passwordLabel = firstPassword ? "Choose a password" : "New password";
+  const confirmationLabel = firstPassword ? "Confirm password" : "Confirm new password";
   const errors = [
     ...(showSite && site?.siteNameError
       ? [{ id: id + "-site-name", label: "Site name", message: site.siteNameError }]
@@ -335,7 +339,7 @@ export function AccountAccessPage({
                         id={id + "-credential"}
                         type={visible ? "text" : "password"}
                         name={method === "password" ? "password" : "code"}
-                        autoComplete={acceptingInvitation ? "new-password" : "current-password"}
+                        autoComplete="current-password"
                         spellCheck={false}
                         disabled={pending}
                         value={credential}
@@ -348,7 +352,7 @@ export function AccountAccessPage({
                         <Field
                           label={passwordLabel}
                           required
-                          description={newPassword.requirement}
+                          requirements={newPassword.requirements}
                           error={newPassword.error}
                         >
                           <Input
@@ -362,7 +366,12 @@ export function AccountAccessPage({
                             onChange={(event) => newPassword.onChange(event.target.value)}
                           />
                         </Field>
-                        <Field label={confirmationLabel} required error={newPassword.confirmationError}>
+                        <Field
+                          label={confirmationLabel}
+                          required
+                          requirements={newPassword.confirmationRequirements}
+                          error={newPassword.confirmationError}
+                        >
                           <Input
                             id={id + "-confirmation"}
                             type={visible ? "text" : "password"}
