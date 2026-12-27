@@ -101,7 +101,8 @@ function AccountJourney() {
   const [lastName, setLastName] = useState("");
   const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [invitationCode, setInvitationCode] = useState("");
-  const [accessCode, setAccessCode] = useState("");
+  const [password, setPassword] = useState({ value: "", confirmation: "" });
+  const [passwordErrors, setPasswordErrors] = useState<{ error?: string; confirmationError?: string }>({});
   const [available, setAvailable] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [emailError, setEmailError] = useState<string>();
@@ -115,7 +116,8 @@ function AccountJourney() {
     setLastName("");
     setAdultConfirmed(false);
     setInvitationCode("");
-    setAccessCode("");
+    setPassword({ value: "", confirmation: "" });
+    setPasswordErrors({});
   }
   if (view === "home") {
     return (
@@ -141,8 +143,23 @@ function AccountJourney() {
       email={email}
       emailError={emailError}
       invitation={{ code: invitationCode, onCodeChange: setInvitationCode }}
-      credential={accessCode}
-      onCredentialChange={setAccessCode}
+      newPassword={
+        view === "invitation"
+          ? {
+              ...password,
+              ...passwordErrors,
+              onChange: (value) => {
+                setPassword({ ...password, value });
+                setPasswordErrors({});
+              },
+              onConfirmationChange: (confirmation) => {
+                setPassword({ ...password, confirmation });
+                setPasswordErrors({});
+              },
+              requirement: "Use 12–256 characters without leading or trailing spaces.",
+            }
+          : undefined
+      }
       onEmailChange={(value) => {
         setEmail(value);
         setEmailError(undefined);
@@ -159,14 +176,14 @@ function AccountJourney() {
       verificationAvailable={available}
       onSubmit={() => {
         if (view === "invitation") {
-          if (
-            email === "invited@example.test" &&
-            invitationCode === "fictional-invitation" &&
-            accessCode.length >= 12
-          ) {
+          if (password.value.length < 12) {
+            setPasswordErrors({ error: "Use at least 12 characters." });
+          } else if (password.value !== password.confirmation) {
+            setPasswordErrors({ confirmationError: "The passwords do not match." });
+          } else if (email === "invited@example.test" && invitationCode === "fictional-invitation") {
             setView("home");
           } else {
-            setFeedback("The fictional invitation or access code is invalid.");
+            setFeedback("The fictional email address or invitation code is invalid.");
           }
           return;
         }
@@ -247,8 +264,25 @@ export const RegistrationAndVerification: Story = {
     await expect(canvas.getByRole("button", { name: "Accept access invitation" })).toBeDisabled();
     await userEvent.type(canvas.getByLabelText("Email address"), "invited@example.test");
     await userEvent.type(canvas.getByLabelText(/Invitation code/), "fictional-invitation");
-    await userEvent.type(canvas.getByLabelText("Access code"), "fictional-access-code");
-    await userEvent.click(canvas.getByRole("button", { name: "Accept access invitation" }));
+    const password = canvas.getByLabelText(/^Choose a password/);
+    const confirmation = canvas.getByLabelText(/^Confirm password/);
+    const accept = canvas.getByRole("button", { name: "Accept access invitation" });
+    await expect(password).toHaveAccessibleDescription(/12–256 characters/);
+    await expect(password).toHaveAttribute("autocomplete", "new-password");
+    await userEvent.type(password, "eleven-char");
+    await userEvent.click(accept);
+    await expect(password).toHaveAttribute("aria-invalid", "true");
+    await expect(password).toHaveAccessibleDescription(/Use at least 12 characters\./);
+    await userEvent.type(password, "-fictional");
+    await expect(password).not.toHaveAttribute("aria-invalid");
+    await userEvent.type(confirmation, "something-else");
+    await userEvent.click(accept);
+    await expect(confirmation).toHaveAttribute("aria-invalid", "true");
+    await userEvent.clear(confirmation);
+    await userEvent.type(confirmation, "eleven-char-fictional");
+    await userEvent.click(canvas.getByRole("button", { name: "Show passwords" }));
+    await expect(confirmation).toHaveAttribute("type", "text");
+    await userEvent.click(accept);
     await expect(canvas.getByRole("heading", { name: "Reference workspace" })).toBeVisible();
   },
 };
