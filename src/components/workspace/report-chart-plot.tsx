@@ -12,7 +12,10 @@ const margin={top:8,right:12,bottom:8,left:0};
  */
 export default function ReportChartPlot({spec,focusedId,onSelect,prefix,services,tooltipContext}: {spec: ReportChartSpec;focusedId?:string;onSelect?:(id:string)=>void;prefix:string;services:ReportPlotServices;tooltipContext?:{scope:string;period:string}}){
   const {hasNonzeroReportChartValues,formatAxis,formatValue,reportChartDomain,reportChartReferences,reportPartitionShare,reportSeriesSlot,reportWaterfallRows,isIntegerReportFormat,isSignedReportFormat,reportMilestoneStyle,reportReferenceStyle,reportSeriesColors,reportPlotStyle,ReportPatternDefinition,reportSeriesPaint}=services;
-  const axis={fill:reportPlotStyle.axisInk,fontSize:reportPlotStyle.axisFontSize,fontFamily:reportPlotStyle.axisFontFamily};
+  // The font is a style with a unit, not fontSize/fontFamily attributes: Recharts wraps labels by measuring them
+  // with this style only. Without it they are measured, and cached for the page, at whatever size its shared span
+  // happens to have, and wrap differently between loads.
+  const axis={fill:reportPlotStyle.axisInk,style:{fontSize:reportPlotStyle.axisFontSize,fontFamily:reportPlotStyle.axisFontFamily}};
   const axisGeometry={tick:axis,axisLine:false,tickLine:false,tickMargin:8};
   const grid={stroke:reportPlotStyle.gridStroke,strokeDasharray:"3 3"};
   const bar={maxBarSize:reportPlotStyle.barHeight,isAnimationActive:false} as const;
