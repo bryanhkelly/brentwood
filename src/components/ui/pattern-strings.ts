@@ -524,6 +524,8 @@ export type PatternStrings = {
     previewOf: (label: string) => string;
     selectOption: string;
     selectAtLeastOne: string;
+    requirementMet: string;
+    requirementNotMet: string;
     address_line1: string;
     address_line2: string;
     address_locality: string;
@@ -1396,6 +1398,8 @@ export const defaultPatternStrings: PatternStringDefaults = {
     previewOf: (label) => label + " preview",
     selectOption: sharedCoreStrings.forms.selectOption,
     selectAtLeastOne: sharedCoreStrings.forms.selectAtLeastOne,
+    requirementMet: sharedCoreStrings.forms.requirementMet,
+    requirementNotMet: sharedCoreStrings.forms.requirementNotMet,
     address_line1: "Address line 1",
     address_line2: "Address line 2",
     address_locality: "City or locality",

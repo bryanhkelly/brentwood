@@ -8,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { Circle, CircleCheck } from "lucide-react";
 import { Label } from "./label";
 import { HelpPopover } from "./tooltip";
 import { Stack } from "./layout";
@@ -34,9 +35,45 @@ export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLPa
 );
 FieldError.displayName = "FieldError";
 
+/** One rule for a field's value, and whether the current value satisfies it. */
+export type FieldRequirement = { label: string; met: boolean };
+
+/** Rules that turn green as they are met. An icon and hidden text carry the state as well as the color. */
+function FieldRequirements({ id, requirements }: { id: string; requirements: readonly FieldRequirement[] }) {
+  const { strings } = useCoreBrentwood();
+  return (
+    <ul id={id} data-type="body" className="v7-type grid gap-[var(--space-compact)]">
+      {requirements.map(({ label, met }) => {
+        const Icon = met ? CircleCheck : Circle;
+        return (
+          <li
+            key={label}
+            data-met={met}
+            aria-live="polite"
+            aria-atomic="true"
+            className={cn(
+              "flex items-center gap-[var(--space-compact)]",
+              met ? "text-status-success-foreground" : "text-muted-foreground",
+            )}
+          >
+            <Icon aria-hidden="true" className="size-[var(--icon-size-compact)] shrink-0" />
+            <span>
+              {label}
+              <span className="sr-only">
+                {" " + (met ? strings.forms.requirementMet : strings.forms.requirementNotMet)}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function Field({
   label,
   description,
+  requirements,
   error,
   required,
   children,
@@ -53,6 +90,8 @@ export function Field({
   layout?: "stack" | "row";
   guidanceId?: string;
   description?: ReactNode;
+  /** Rules shown beneath the control while the person types, such as those for a new password. */
+  requirements?: readonly FieldRequirement[];
   /** Optional contextual explanation; never required instructions or validation. */
   help?: { title: string; content: ReactNode };
   error?: string;
@@ -66,12 +105,14 @@ export function Field({
   const controlRef = useRef<HTMLDivElement>(null);
   const isRequired = required ?? children.props.required;
   const descriptionId = `${id}-description`;
+  const requirementsId = `${id}-requirements`;
   const errorId = `${id}-error`;
   const describedBy =
     [
       ...new Set([
         ...(children.props["aria-describedby"]?.split(/\s+/).filter(Boolean) ?? []),
         ...(description ? [descriptionId] : []),
+        ...(requirements?.length ? [requirementsId] : []),
         ...(error ? [errorId] : []),
       ]),
     ].join(" ") || undefined;
@@ -100,6 +141,9 @@ export function Field({
       {description}
     </Typography>
   );
+  const requirementsContent = requirements && requirements.length > 0 && (
+    <FieldRequirements id={requirementsId} requirements={requirements} />
+  );
   const control = (
     <div ref={controlRef} data-guidance-id={guidanceId} className="min-w-0">
       {cloneElement(children, {
@@ -124,6 +168,7 @@ export function Field({
         </Stack>
         <Stack gap="compact">
           {control}
+          {requirementsContent}
           <FieldError id={errorId}>{error}</FieldError>
         </Stack>
       </div>
@@ -134,6 +179,7 @@ export function Field({
       {labelContent}
       {control}
       {descriptionContent}
+      {requirementsContent}
       <FieldError id={errorId}>{error}</FieldError>
     </Stack>
   );

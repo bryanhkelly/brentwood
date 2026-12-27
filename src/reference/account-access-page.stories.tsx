@@ -69,6 +69,17 @@ function LegacyAccessExample() {
   );
 }
 
+/** The checklist a host supplies for a chosen password; the host owns the rules. */
+function passwordChecklist({ value, confirmation }: { value: string; confirmation: string }) {
+  return {
+    requirements: [
+      { label: "At least 12 characters", met: value.length >= 12 },
+      { label: "No spaces at the start or end", met: value !== "" && value.trim() === value },
+    ],
+    confirmationRequirements: [{ label: "Passwords match", met: value !== "" && value === confirmation }],
+  };
+}
+
 export const LegacyAccessInteractive: Story = {
   render: () => <LegacyAccessExample />,
   play: async ({ canvasElement }) => {
@@ -156,7 +167,7 @@ function AccountJourney() {
                 setPassword({ ...password, confirmation });
                 setPasswordErrors({});
               },
-              requirement: "Use 12–256 characters without leading or trailing spaces.",
+              ...passwordChecklist(password),
             }
           : undefined
       }
@@ -267,19 +278,26 @@ export const RegistrationAndVerification: Story = {
     const password = canvas.getByLabelText(/^Choose a password/);
     const confirmation = canvas.getByLabelText(/^Confirm password/);
     const accept = canvas.getByRole("button", { name: "Accept access invitation" });
-    await expect(password).toHaveAccessibleDescription(/12–256 characters/);
+    const item = (label: string) => canvas.getByText(label).closest("li");
+    await expect(password).toHaveAccessibleDescription(/At least 12 characters \(not met\)/);
     await expect(password).toHaveAttribute("autocomplete", "new-password");
     await userEvent.type(password, "eleven-char");
+    await expect(item("At least 12 characters")).toHaveAttribute("data-met", "false");
+    await expect(item("No spaces at the start or end")).toHaveAttribute("data-met", "true");
     await userEvent.click(accept);
     await expect(password).toHaveAttribute("aria-invalid", "true");
     await expect(password).toHaveAccessibleDescription(/Use at least 12 characters\./);
     await userEvent.type(password, "-fictional");
     await expect(password).not.toHaveAttribute("aria-invalid");
+    await expect(item("At least 12 characters")).toHaveAttribute("data-met", "true");
+    await expect(password).toHaveAccessibleDescription(/At least 12 characters \(met\)/);
+    await expect(item("Passwords match")).toHaveAttribute("data-met", "false");
     await userEvent.type(confirmation, "something-else");
     await userEvent.click(accept);
     await expect(confirmation).toHaveAttribute("aria-invalid", "true");
     await userEvent.clear(confirmation);
     await userEvent.type(confirmation, "eleven-char-fictional");
+    await expect(item("Passwords match")).toHaveAttribute("data-met", "true");
     await userEvent.click(canvas.getByRole("button", { name: "Show passwords" }));
     await expect(confirmation).toHaveAttribute("type", "text");
     await userEvent.click(accept);
@@ -339,7 +357,7 @@ function PasswordAccess() {
               ...next,
               onChange: (value) => setNext({ ...next, value }),
               onConfirmationChange: (confirmation) => setNext({ ...next, confirmation }),
-              requirement: "Use 12–256 characters without leading or trailing spaces.",
+              ...passwordChecklist(next),
               confirmationError,
             }
           : undefined
@@ -476,7 +494,7 @@ function SiteRegistration() {
               ...password,
               onChange: (value) => setPassword({ ...password, value }),
               onConfirmationChange: (confirmation) => setPassword({ ...password, confirmation }),
-              requirement: "Use 12–256 characters without leading or trailing spaces.",
+              ...passwordChecklist(password),
             }
           : undefined
       }

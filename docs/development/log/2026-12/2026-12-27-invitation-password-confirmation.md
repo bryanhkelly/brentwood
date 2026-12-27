@@ -8,6 +8,8 @@ Date: 2026-12-27. Product-owner directed, from a screenshot: an 11-character pas
 - `credentialLabel` is removed. The invitation method was its only use, and `credential` now holds only an existing password or access code.
 - The `RegistrationAndVerification` story covers the stated requirement, a short password, a mismatched confirmation and acceptance.
 
+- The product owner then asked for rules that turn green as they are met. `Field` takes `requirements`, a list of `FieldRequirement` items (new frozen type). An icon and hidden "met" or "not met" text carry the state as well as color, and a change is announced politely. `newPassword.requirements` and `newPassword.confirmationRequirements` replace the `requirement` text on all three methods that choose a password.
+
 ## Verification
 
 - Passed locally (Node 24): `docs:check`, `docs:test`, `pages:contracts`, `lint`, `format:check`, `naming:check`, `test:foundations`, `test:unit`, `typecheck`, `build`, `test:publish`, `test:package` and the four account access stories.

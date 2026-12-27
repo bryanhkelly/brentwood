@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { CheckboxField } from "./checkbox-field";
-import { Field } from "../ui/field";
+import { Field, type FieldRequirement } from "../ui/field";
 import { FormErrorSummary } from "../ui/form-error-summary";
 import { Input } from "../ui/input";
 import { Inline, Grid, Stack, Surface } from "../ui/layout";
@@ -78,8 +78,10 @@ export type AccountAccessPageProps = {
     confirmation: string;
     onChange: (value: string) => void;
     onConfirmationChange: (value: string) => void;
-    /** Requirements shown beneath the field, such as length. */
-    requirement?: string;
+    /** Rules shown beneath the password, each turning green once the host reports it met. */
+    requirements?: readonly FieldRequirement[];
+    /** The same beneath the confirmation, such as the two entries matching. */
+    confirmationRequirements?: readonly FieldRequirement[];
     error?: string;
     confirmationError?: string;
   };
@@ -350,7 +352,7 @@ export function AccountAccessPage({
                         <Field
                           label={passwordLabel}
                           required
-                          description={newPassword.requirement}
+                          requirements={newPassword.requirements}
                           error={newPassword.error}
                         >
                           <Input
@@ -364,7 +366,12 @@ export function AccountAccessPage({
                             onChange={(event) => newPassword.onChange(event.target.value)}
                           />
                         </Field>
-                        <Field label={confirmationLabel} required error={newPassword.confirmationError}>
+                        <Field
+                          label={confirmationLabel}
+                          required
+                          requirements={newPassword.confirmationRequirements}
+                          error={newPassword.confirmationError}
+                        >
                           <Input
                             id={id + "-confirmation"}
                             type={visible ? "text" : "password"}
