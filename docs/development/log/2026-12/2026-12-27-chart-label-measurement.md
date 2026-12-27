@@ -19,6 +19,7 @@ Revision: the commit that adds this entry. Product-owner directed, across the an
 - The font was not the cause: DM Sans was loaded at every measurement.
 - The new story assertion fails without the fix.
 - All 846 foundation captures were compared with `08d334e7`. Four views change beyond tolerance, in the same way on every run: `comparative-trend-320` gains its "March" label, `signed-variance-320` gains a "$7K" tick, and `national-funding` at 320 and 390 shifts its axis labels slightly. Tick labels had been dropped or offset because they were measured too wide. The owner approved these four views in chat on 2026-12-27 from before and after captures; the approval is in the visual ledger, bound to baseline run 52015829783.
+- Main run 52052658253 confirmed those four and also reported `comparative-trend-390` and `grouped-comparison-320` at 0.12%, which were at or just under the limit locally: the top axis label lines up with its gridline. The owner approved both in chat on 2026-12-27.
 - Passed locally on Node 24: `docs:check`, `docs:test`, `pages:contracts`, `lint`, `format:check`, `naming:check`, `test:foundations`, `test:unit`, `typecheck`, `build`, `test:publish`, `test:package`, `build-storybook` and all 1,115 Storybook interactions. `test:size` still fails for the whole library, domain and analytics, the known exception.
 
 ## Remaining work

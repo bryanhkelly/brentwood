@@ -54,6 +54,13 @@
         "national-funding-390.png",
         "signed-variance-320.png"
       ]
+    },
+    {
+      "baselineRun": 52015829783,
+      "revision": "75f1c3df69e4d4d6167e8b39133538aa59a4d9dd",
+      "reason": "The same axis label measurement fix (75f1c3df), reported by main run 52052658253: the top axis label moves up a few pixels to line up with its gridline. The owner reviewed local before and after captures.",
+      "approvedBy": "owner (bryanhkelly), in chat 2026-12-27",
+      "views": ["comparative-trend-390.png", "grouped-comparison-320.png"]
     }
   ],
   "knownUnstable": [
