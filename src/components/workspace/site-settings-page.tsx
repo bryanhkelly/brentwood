@@ -73,7 +73,7 @@ export type SiteSettingsDetails = { name: string; kind: string; timezone: string
 
 export type SiteSettingsProfile = {
   organization: string;
-  /** "Unclaimed" when the route name has not been claimed. */
+  /** "Not set" until the address name is chosen. */
   organizationRoute: string;
   siteRoute: string;
   /** No longer shown: the addresses are edited in Location and delivery. */
@@ -139,7 +139,7 @@ export type SiteSettingsPageProps = {
   approval?: LaunchApprovalPanelProps | undefined;
   /** Present when the site belongs to an operation with a website. */
   websiteHref?: string;
-  /** Present while the site's route names can be claimed. */
+  /** Present while the site's address names can be chosen or changed. */
   routeIdentityForm?: AdministrationFormState<SiteRouteIdentityDraft>;
   /** Present for organization administrators. `closed` chooses between closing and reopening. */
   lifecycle?: { closed: boolean; form: AdministrationFormState<SiteLifecycleDraft> };
@@ -535,16 +535,16 @@ export function SiteSettingsPage({
         content = (
           <Panel
             title="Site address (URL)"
-            description="Claim stable route names, not DNS domains. Existing route names cannot be renamed here."
+            description="The names in the address of this site's Becomuna pages. This is not your website domain. After a change, links with the old names still work. The organization name is part of the address of every site in the organization."
           >
             {profileState((facts) => (
               <Stack>
                 <RecordFacts
-                  label="Route names"
+                  label="Current address"
                   columns={2}
                   items={[
-                    { id: "organizationSlug", label: "Organization route", value: facts.organizationRoute },
-                    { id: "siteSlug", label: "Site route", value: facts.siteRoute },
+                    { id: "organizationSlug", label: "Organization name", value: facts.organizationRoute },
+                    { id: "siteSlug", label: "Site name", value: facts.siteRoute },
                   ]}
                 />
                 {routeIdentityForm ? <RouteIdentityForm state={routeIdentityForm} /> : null}
@@ -652,17 +652,17 @@ function RouteIdentityForm({ state }: { state: AdministrationFormState<SiteRoute
   const { draft, onDraftChange } = state;
   return (
     <AdministrationCommandForm
-      label="Site URL identity"
+      label="Site address"
       state={state}
-      submitLabel="Claim route identity"
+      submitLabel="Save site address"
       fields={[
-        { key: "organizationSlug", label: "Organization route name", id: id + "organization" },
-        { key: "siteSlug", label: "Site route name", id: id + "site" },
+        { key: "organizationSlug", label: "Organization name in the address", id: id + "organization" },
+        { key: "siteSlug", label: "Site name in the address", id: id + "site" },
       ]}
     >
       {(error) => (
         <>
-          <Field label="Organization route name" required error={error("organizationSlug")}>
+          <Field label="Organization name in the address" required error={error("organizationSlug")}>
             <Input
               id={id + "organization"}
               required
@@ -671,7 +671,7 @@ function RouteIdentityForm({ state }: { state: AdministrationFormState<SiteRoute
               onChange={(event) => onDraftChange({ ...draft, organizationSlug: event.target.value })}
             />
           </Field>
-          <Field label="Site route name" required error={error("siteSlug")}>
+          <Field label="Site name in the address" required error={error("siteSlug")}>
             <Input
               id={id + "site"}
               required
