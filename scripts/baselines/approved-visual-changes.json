@@ -42,6 +42,18 @@
         "program-profile-page-1280.png",
         "program-profile-page-1440.png"
       ]
+    },
+    {
+      "baselineRun": 52015829783,
+      "revision": "75f1c3df69e4d4d6167e8b39133538aa59a4d9dd",
+      "reason": "Chart axis labels are measured at the 12px size they are drawn (75f1c3df). Labels dropped because they were measured too wide return: \"March\" on the comparative trend and a \"$7K\" tick on the signed variance at 320px. The national funding axis labels shift slightly at 320 and 390px. The owner reviewed local before and after captures of 08d334e7 and this revision.",
+      "approvedBy": "owner (bryanhkelly), in chat 2026-12-27",
+      "views": [
+        "comparative-trend-320.png",
+        "national-funding-320.png",
+        "national-funding-390.png",
+        "signed-variance-320.png"
+      ]
     }
   ],
   "knownUnstable": [

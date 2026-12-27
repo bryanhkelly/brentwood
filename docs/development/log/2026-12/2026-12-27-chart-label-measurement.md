@@ -18,12 +18,11 @@ Revision: the commit that adds this entry. Product-owner directed, across the an
 - With either change alone the labels still flipped or were consistently measured at 16px. With both, 75 loads at 320, 390 and 768 with reduced motion, and 12 at 390 without, measured every category label at 12px and wrapped it the same way. Repeated screenshots were byte-identical per width.
 - The font was not the cause: DM Sans was loaded at every measurement.
 - The new story assertion fails without the fix.
-- All 846 foundation captures were compared with `08d334e7`. Four views change beyond tolerance, in the same way on every run: `comparative-trend-320` gains its "March" label, `signed-variance-320` gains a "$7K" tick, and `national-funding` at 320 and 390 shifts its axis labels slightly. Tick labels had been dropped or offset because they were measured too wide.
+- All 846 foundation captures were compared with `08d334e7`. Four views change beyond tolerance, in the same way on every run: `comparative-trend-320` gains its "March" label, `signed-variance-320` gains a "$7K" tick, and `national-funding` at 320 and 390 shifts its axis labels slightly. Tick labels had been dropped or offset because they were measured too wide. The owner approved these four views in chat on 2026-12-27 from before and after captures; the approval is in the visual ledger, bound to baseline run 52015829783.
 - Passed locally on Node 24: `docs:check`, `docs:test`, `pages:contracts`, `lint`, `format:check`, `naming:check`, `test:foundations`, `test:unit`, `typecheck`, `build`, `test:publish`, `test:package`, `build-storybook` and all 1,115 Storybook interactions. `test:size` still fails for the whole library, domain and analytics, the known exception.
 
 ## Remaining work
 
-- The four changed chart views need the owner's visual approval. The implementer has not approved them.
 - The `knownUnstable` entry for `operational-reporting` stays until a main run with this fix becomes the visual baseline. Until then the baseline can hold the wrongly wrapped state. Remove the entry after that run.
 - `announcement-compose` and `recorded-learning` also differ between identical captures, on `08d334e7` as well as here. They are separate and unfixed, and can fail the visual comparison on any commit.
 
