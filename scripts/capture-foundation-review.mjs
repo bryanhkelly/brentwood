@@ -361,11 +361,6 @@ try{
       await page.getByRole("textbox",{name:/^Message\b/}).waitFor({state:"visible",timeout:30000});
       await page.waitForFunction(()=>!/\bLoading\b/.test(document.body.innerText),undefined,{timeout:30000});
     }
-    if(item.id==="announcement-compose"){
-      // The announcement editor is lazy-loaded after its dialog becomes ready.
-      await page.getByRole("textbox",{name:/^Announcement text\b/}).waitFor({state:"visible",timeout:30000});
-      await page.waitForFunction(()=>!/\bLoading\b/.test(document.body.innerText),undefined,{timeout:30000});
-    }
     if(item.id==="conversation"){
       await target.getByRole("button",{name:/Digital skills class/}).click();
       await page.getByRole("textbox",{name:"Message",exact:true}).waitFor({state:"visible"});
@@ -455,6 +450,9 @@ try{
       if(await covered.count()!==1)throw Error("Expected mounted covered parent dialog");
     }
 
+    // Deferred features, such as the formatted text editor, show a loading status until their module arrives.
+    // No case is meant to show one, so capture after the last has gone.
+    await page.waitForFunction(()=>[...document.querySelectorAll('[role="status"]')].every(status=>!status.getClientRects().length||!/\bLoading\b/.test(status.textContent)),undefined,{timeout:30000});
     metrics=await page.evaluate(()=>({
       viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
       overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)

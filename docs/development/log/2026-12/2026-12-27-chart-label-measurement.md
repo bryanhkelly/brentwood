@@ -25,7 +25,7 @@ Revision: the commit that adds this entry. Product-owner directed, across the an
 
 ## Remaining work
 
-- None. `announcement-compose` and `recorded-learning` also differed between identical captures; [their captures are fixed separately](2026-12-27-stable-editor-and-recording-captures.md).
+- None. `announcement-compose` and `recorded-learning` also differed between identical captures; both are fixed separately, in [deferred content](2026-12-27-capture-waits-for-deferred-content.md) and [recording captures](2026-12-27-stable-recording-captures.md).
 
 ## References
 
