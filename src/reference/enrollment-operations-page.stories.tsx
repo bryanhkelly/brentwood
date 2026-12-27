@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
@@ -247,7 +247,7 @@ function Operations({
   return (
     <>
       <EnrollmentOperationsPage
-        context="Central Community Learning · Fall 2026 · All authorized programs"
+        context="Central Community Learning · Fall 2026 · All programs"
         state={{
           kind: "ready",
           data: {
@@ -255,7 +255,7 @@ function Operations({
               {
                 label: "Applications awaiting decision",
                 value: records.filter((row) => row.status.label === "Submitted").length,
-                hint: "Current authorized queue",
+                hint: "Current queue",
               },
               { label: "Active placements", value: 84 },
               { label: "Waitlisted", value: 12 },
@@ -379,24 +379,70 @@ const placementPages: EnrollmentPlacementRow[][] = [
   [
     {
       id: "class-enrollment-1",
-      enrollment: "enrollment-1",
-      classPlacement: { label: "class-enrollment-1", href: "#class-digital" },
-      state: "active",
-      mode: "noncredit",
-      deployment: { label: "deployment-pilot", href: "#deployment-pilot" },
+      learner: "Maya Chen",
+      classPlacement: { label: "Digital storytelling", href: "#class-digital" },
+      state: "Active",
+      mode: "Not for credit",
+      deployment: { label: "After-school makers", href: "#deployment-pilot" },
     },
   ],
   [
     {
       id: "class-enrollment-2",
-      enrollment: "enrollment-2",
-      classPlacement: { label: "class-enrollment-2", href: "#class-digital" },
-      state: "withdrawn",
-      mode: "credit",
-      deployment: { label: "deployment-pilot", href: "#deployment-pilot" },
+      learner: "Jordan Rivers",
+      classPlacement: { label: "Family robotics", href: "#class-digital" },
+      state: "Withdrawn",
+      mode: "For credit",
+      deployment: { label: "After-school makers", href: "#deployment-pilot" },
     },
   ],
 ];
+
+const exampleRecords: Record<string, readonly [value: string, label: string][]> = {
+  personId: [
+    ["maya", "Maya Chen"],
+    ["jordan", "Jordan Rivers"],
+  ],
+  classId: [
+    ["digital", "Digital storytelling"],
+    ["robotics", "Family robotics"],
+  ],
+  deploymentId: [["makers", "After-school makers"]],
+  admissionOfferId: [["offer-1", "Maya Chen · After-school makers"]],
+  repeatAuthorizationId: [["repeat-1", "Jordan Rivers · Family robotics"]],
+  reservationId: [["hold-1", "Maya Chen · Digital storytelling · held until Dec 30, 2026"]],
+  classEnrollmentId: [
+    ["class-enrollment-1", "Maya Chen · Digital storytelling"],
+    ["class-enrollment-2", "Jordan Rivers · Family robotics"],
+  ],
+  priorClassEnrollmentId: [["class-enrollment-2", "Jordan Rivers · Family robotics"]],
+  cohortId: [["cohort-1", "Fall makers"]],
+  enrollmentId: [["enrollment-1", "Maya Chen · After-school makers"]],
+};
+exampleRecords.targetClassId = exampleRecords.classId;
+
+/** Every record is chosen by name: the caller supplies a control for each field that holds a record. */
+function withRecordControls<D extends Record<string, unknown>>(form: ReturnType<typeof useExampleOperationForm<D>>) {
+  const controls: Partial<Record<keyof D & string, ReactElement<{ id?: string }>>> = {};
+  for (const key of Object.keys(form.draft) as (keyof D & string)[]) {
+    const records = exampleRecords[key];
+    if (!records) continue;
+    controls[key] = (
+      <Select
+        value={String(form.draft[key] ?? "")}
+        onChange={(event) => form.onDraftChange({ ...form.draft, [key]: event.target.value })}
+      >
+        <option value="">Choose from the list</option>
+        {records.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </Select>
+    );
+  }
+  return { ...form, controls };
+}
 
 const participation = { personId: "", classId: "", creditMode: "noncredit" };
 const offers = { admissionOfferId: "", repeatAuthorizationId: "" };
@@ -432,6 +478,7 @@ function PlacementOperations({ connected = true }: { connected?: boolean }) {
       }
       connected={connected}
       placements={{
+        description: "Classes you and the learners you support are enrolled in.",
         state: { kind: "ready" },
         items: placementPages[page] ?? [],
         page: page + 1,
@@ -444,24 +491,24 @@ function PlacementOperations({ connected = true }: { connected?: boolean }) {
         </Panel>
       }
       forms={{
-        apply,
-        enroll,
-        holdSeat,
-        joinWaitlist,
-        claimSeat,
-        releaseSeat,
-        withdraw,
-        transfer,
-        authorizeRepeat,
-        openCohort,
-        joinCohort,
-        associateCohortClass,
+        apply: withRecordControls(apply),
+        enroll: withRecordControls(enroll),
+        holdSeat: withRecordControls(holdSeat),
+        joinWaitlist: withRecordControls(joinWaitlist),
+        claimSeat: withRecordControls(claimSeat),
+        releaseSeat: withRecordControls(releaseSeat),
+        withdraw: withRecordControls(withdraw),
+        transfer: withRecordControls(transfer),
+        authorizeRepeat: withRecordControls(authorizeRepeat),
+        openCohort: withRecordControls(openCohort),
+        joinCohort: withRecordControls(joinCohort),
+        associateCohortClass: withRecordControls(associateCohortClass),
       }}
     />
   );
 }
 
-/** Placement readback, paged by cursor, with every enrollment command the workspace offers. */
+/** Class enrollments, paged by cursor, with every enrollment command the workspace offers. */
 export const PlacementCommands: Story = {
   render: () => <PlacementOperations />,
   play: async ({ canvasElement }) => {
@@ -471,11 +518,15 @@ export const PlacementCommands: Story = {
     await expect(canvas.getByRole("button", { name: "Previous page" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
     await expect(canvas.getByText("Page 2")).toBeVisible();
-    await expect(canvas.getByText("enrollment-2")).toBeVisible();
-    const withdrawal = within(canvas.getByRole("form", { name: "Withdraw Class enrollment" }));
-    await userEvent.type(withdrawal.getByLabelText(/^Class enrollment ID/), "class-enrollment-2");
+    await expect(canvas.getByRole("rowheader", { name: "Jordan Rivers" })).toBeVisible();
+    const withdrawal = within(canvas.getByRole("form", { name: "Withdraw from a class" }));
+    await userEvent.selectOptions(withdrawal.getByLabelText(/^Class enrollment/), "class-enrollment-2");
     await userEvent.click(withdrawal.getByRole("button", { name: "Withdraw" }));
     await expect(canvas.getByText("Class enrollment withdrawn.")).toBeVisible();
+    // Nobody types a record id, and a held seat already names its learner.
+    await expect(canvas.queryByLabelText(/\b(ID|reference)\b/)).toBeNull();
+    const heldSeat = within(canvas.getByRole("form", { name: "Enroll from a held seat" }));
+    await expect(heldSeat.queryByLabelText(/^Learner/)).toBeNull();
   },
 };
 
@@ -483,7 +534,7 @@ export const PlacementCommandsWithoutSession: Story = {
   render: () => <PlacementOperations connected={false} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Connect an authorized session")).toBeVisible();
+    await expect(canvas.getByText("Sign in to continue")).toBeVisible();
     await expect(canvas.queryByRole("table")).toBeNull();
   },
 };

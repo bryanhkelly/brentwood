@@ -62,19 +62,25 @@ export type EnrollmentQueueView = {
     "sortOrder" | "onSortOrderChange" | "pinnedColumn"
   >;
 };
-/** One enrollment placement, with every reference and link already formatted by the caller. */
+/** One class enrollment, with every name, status and link already formatted by the caller. Never pass a record id. */
 export type EnrollmentPlacementRow = {
   id: string;
-  enrollment: string;
-  /** The class placement reference and the class it opens. */
+  /** The learner's name. */
+  learner: string;
+  /** The class by name, and where it opens. */
   classPlacement: { label: string; href: string };
+  /** The status in words, such as "Active". */
   state: string;
+  /** The credit type in words, such as "Not for credit". */
   mode: string;
+  /** The program by name, and where it opens. */
   deployment: { label: string; href: string };
 };
 
-/** Placement readback for the current actor scope, one cursor page at a time. */
+/** The class enrollments the caller may list, one cursor page at a time. */
 export type EnrollmentPlacements = {
+  /** Whose enrollments these are, in plain words. */
+  description?: string;
   state: QueryViewState;
   items: readonly EnrollmentPlacementRow[];
   onRetry?: () => void;
@@ -98,6 +104,7 @@ export type EnrollmentCommandDrafts = {
   enroll: Participation & OfferReferences;
   holdSeat: Participation & OfferReferences;
   joinWaitlist: Participation;
+  /** `personId` comes from the held seat the caller lists, so the form does not ask for it. */
   claimSeat: { reservationId: string; personId: string; creditMode: string } & OfferReferences;
   releaseSeat: { reservationId: string };
   withdraw: { classEnrollmentId: string };
@@ -117,16 +124,16 @@ export type EnrollmentCommandForms = {
 };
 
 const creditModes = [
-  { value: "noncredit", label: "Noncredit" },
-  { value: "credit", label: "Credit" },
+  { value: "noncredit", label: "Not for credit" },
+  { value: "credit", label: "For credit" },
   { value: "audit", label: "Audit" },
 ];
 const learnerField = { key: "personId", label: "Learner", required: true } as const;
 const classField = { key: "classId", label: "Class", required: true } as const;
-const offeringField = { key: "deploymentId", label: "Program offering", required: true } as const;
+const offeringField = { key: "deploymentId", label: "Site program", required: true } as const;
 const modeField = {
   key: "creditMode",
-  label: "Participation mode",
+  label: "Credit type",
   required: true,
   kind: "select",
   options: creditModes,
@@ -134,13 +141,13 @@ const modeField = {
 const offerFields = [
   {
     key: "admissionOfferId",
-    label: "Admission offer reference",
-    description: "Only when enrolling from an accepted offer.",
+    label: "Admission offer",
+    description: "Only if this learner accepted an admission offer.",
   },
   {
     key: "repeatAuthorizationId",
-    label: "Repeat authorization reference",
-    description: "Only when the learner is repeating this class.",
+    label: "Approval to repeat",
+    description: "Only if this learner is repeating the class.",
   },
 ] as const;
 
@@ -154,15 +161,15 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
         submitLabel="Submit application"
       />
       <OperationFormPanel
-        title="Enroll in Class"
-        description="Uses the common credit/noncredit participation lifecycle."
+        title="Enroll in a class"
+        description="Enroll a learner, for credit or not."
         state={forms.enroll}
         fields={[learnerField, classField, modeField, ...offerFields]}
         submitLabel="Enroll"
       />
       <OperationFormPanel
         title="Hold a seat"
-        description="The returned reservation is authoritative. No client timer is inferred."
+        description="Holds a seat for a limited time."
         state={forms.holdSeat}
         fields={[learnerField, classField, modeField, ...offerFields]}
         submitLabel="Hold seat"
@@ -174,47 +181,42 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
         submitLabel="Join waitlist"
       />
       <OperationFormPanel
-        title="Claim held seat"
-        description="Rechecks current consent, authority, replay state, and reservation state server-side."
+        title="Enroll from a held seat"
+        description="Turns a held seat into an enrollment for the learner it is held for."
         state={forms.claimSeat}
-        fields={[
-          { key: "reservationId", label: "Reservation ID", required: true },
-          learnerField,
-          modeField,
-          ...offerFields,
-        ]}
-        submitLabel="Claim seat"
+        fields={[{ key: "reservationId", label: "Held seat", required: true }, modeField, ...offerFields]}
+        submitLabel="Enroll"
       />
       <OperationFormPanel
-        title="Release held seat"
-        description="Promotion, if any, comes only from the authoritative response."
+        title="Release a held seat"
+        description="The seat may go to the next person on the waitlist."
         state={forms.releaseSeat}
-        fields={[{ key: "reservationId", label: "Reservation ID", required: true }]}
+        fields={[{ key: "reservationId", label: "Held seat", required: true }]}
         submitLabel="Release seat"
       />
       <OperationFormPanel
-        title="Withdraw Class enrollment"
+        title="Withdraw from a class"
         state={forms.withdraw}
-        fields={[{ key: "classEnrollmentId", label: "Class enrollment ID", required: true }]}
+        fields={[{ key: "classEnrollmentId", label: "Class enrollment", required: true }]}
         submitLabel="Withdraw"
         destructive
       />
       <OperationFormPanel
-        title="Transfer enrollment"
-        description="Preserves source and destination lineage; the target must independently permit placement."
+        title="Move to another class"
+        description="Moves a learner to another class with an open seat. Their history is kept."
         state={forms.transfer}
         fields={[
-          { key: "classEnrollmentId", label: "Source enrollment ID", required: true },
+          { key: "classEnrollmentId", label: "Current class enrollment", required: true },
           { key: "targetClassId", label: "Move to class", required: true },
         ]}
-        submitLabel="Transfer"
+        submitLabel="Move learner"
       />
       <OperationFormPanel
-        title="Authorize repeat"
-        description="Creates a distinct permitted attempt without duplicating the learner."
+        title="Allow a repeat"
+        description="Lets a learner take a class again."
         state={forms.authorizeRepeat}
-        fields={[{ key: "priorClassEnrollmentId", label: "Prior Class enrollment ID", required: true }]}
-        submitLabel="Authorize repeat"
+        fields={[{ key: "priorClassEnrollmentId", label: "Earlier enrollment", required: true }]}
+        submitLabel="Allow repeat"
       />
       <OperationFormPanel
         title="Open cohort"
@@ -228,47 +230,39 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
         submitLabel="Open cohort"
       />
       <OperationFormPanel
-        title="Join cohort"
-        description="Membership does not grant Class access or create participation unless the API does so."
+        title="Add a learner to a cohort"
+        description="Adds an enrolled learner to a cohort. Enroll them in classes separately."
         state={forms.joinCohort}
         fields={[
-          { key: "cohortId", label: "Cohort ID", required: true },
-          { key: "enrollmentId", label: "Enrollment ID", required: true },
+          { key: "cohortId", label: "Cohort", required: true },
+          { key: "enrollmentId", label: "Learner", required: true },
         ]}
-        submitLabel="Join cohort"
+        submitLabel="Add learner"
       />
       <OperationFormPanel
-        title="Associate cohort Class"
+        title="Add a class to a cohort"
         state={forms.associateCohortClass}
-        fields={[{ key: "cohortId", label: "Cohort ID", required: true }, classField]}
-        submitLabel="Associate Class"
+        fields={[{ key: "cohortId", label: "Cohort", required: true }, classField]}
+        submitLabel="Add class"
       />
     </Grid>
   );
 }
 
 const placementColumns: DirectoryColumn<EnrollmentPlacementRow>[] = [
-  { id: "enrollment", title: "Enrollment", render: (row) => <code>{row.enrollment}</code> },
+  { id: "learner", title: "Learner", render: (row) => row.learner },
   {
     id: "class",
-    title: "Class placement",
-    render: (row) => (
-      <Link href={row.classPlacement.href}>
-        <code>{row.classPlacement.label}</code>
-      </Link>
-    ),
+    title: "Class",
+    render: (row) => <Link href={row.classPlacement.href}>{row.classPlacement.label}</Link>,
   },
-  { id: "state", title: "State", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
-  { id: "mode", title: "Mode", render: (row) => row.mode },
   {
     id: "deployment",
-    title: "Deployment",
-    render: (row) => (
-      <Link href={row.deployment.href}>
-        <code>{row.deployment.label}</code>
-      </Link>
-    ),
+    title: "Site program",
+    render: (row) => <Link href={row.deployment.href}>{row.deployment.label}</Link>,
   },
+  { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
+  { id: "mode", title: "Credit type", render: (row) => row.mode },
 ];
 
 export type EnrollmentOperationsPageProps = PageFrameOptions & {
@@ -286,7 +280,7 @@ export type EnrollmentOperationsPageProps = PageFrameOptions & {
   onRetry?: () => void;
   /** False when no authorized session is connected: the page explains that instead of showing the workspace. */
   connected?: boolean;
-  /** Placement readback. With it, the page shows placements, the consent notice, `admissions` and `forms`. */
+  /** Class enrollments. With it, the page shows them, the consent notice, `admissions` and `forms`. */
   placements?: EnrollmentPlacements;
   /** The application's admission review queue. */
   admissions?: ReactNode;
@@ -315,21 +309,18 @@ function EnrollmentPlacementWorkspace({
   return (
     <QueryState state={placements.state} onRetry={placements.onRetry}>
       <Stack gap="relaxed">
-        <Panel
-          title="Enrollment placements"
-          description="History and class placement readback for the current actor scope."
-        >
+        <Panel title="Class enrollments" description={placements.description}>
           <Stack>
             <DirectoryTable
-              label="Enrollment placements"
-              caption="Enrollments and class placements."
+              label="Class enrollments"
+              caption="Each learner's classes, program and status."
               rows={placements.items}
               rowKey={(row) => row.id}
               columns={placementColumns}
               empty={
                 <EmptyState
-                  title="No enrollment placements"
-                  description="A decision, seat hold, or waitlist entry is not an enrollment."
+                  title="No class enrollments"
+                  description="Admission decisions, held seats and waitlist places are not enrollments."
                 />
               }
             />
@@ -355,8 +346,7 @@ function EnrollmentPlacementWorkspace({
           </Stack>
         </Panel>
         <Notice tone="info">
-          Consent acceptance and revocation belong to the represented learner or their representative. Staff cannot give
-          consent on their behalf.
+          Only the learner or their guardian can give or withdraw consent. Staff cannot do it for them.
         </Notice>
         {admissions}
         <EnrollmentForms forms={forms} />
@@ -386,7 +376,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
         stickyHeader
         {...view.table}
         label={view.label}
-        caption={rows.length + " authorized records shown"}
+        caption={rows.length + " records shown"}
         rows={rows}
         rowKey={(row) => row.id}
         columns={[
@@ -406,7 +396,7 @@ function Queue({ view }: { view: EnrollmentQueueView }) {
           },
           {
             id: "program",
-            title: "Program",
+            title: "Site program",
             sortable: true,
             render: (row) => (
               <Stack gap="none">
@@ -505,10 +495,7 @@ export function EnrollmentOperationsPage(props: EnrollmentOperationsPageProps) {
         actions={!state || state.kind === "ready" ? props.actions : undefined}
       />
       {!connected ? (
-        <EmptyState
-          title="Connect an authorized session"
-          description="Enrollment projections and commands require a verified actor and scoped operation."
-        />
+        <EmptyState title="Sign in to continue" description="Sign in with an account that can manage enrollment." />
       ) : (
         <>
           {state && (
