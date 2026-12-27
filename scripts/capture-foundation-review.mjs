@@ -439,6 +439,9 @@ try{
       if(await covered.count()!==1)throw Error("Expected mounted covered parent dialog");
     }
 
+    // Deferred features, such as the formatted text editor, show a loading status until their module arrives.
+    // No case is meant to show one, so capture after the last has gone.
+    await page.waitForFunction(()=>[...document.querySelectorAll('[role="status"]')].every(status=>!status.getClientRects().length||!/\bLoading\b/.test(status.textContent)),undefined,{timeout:30000});
     metrics=await page.evaluate(()=>({
       viewportWidth:innerWidth,documentWidth:document.documentElement.scrollWidth,
       overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)
