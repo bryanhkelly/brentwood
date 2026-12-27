@@ -56,6 +56,13 @@
         "national-funding-390.png",
         "signed-variance-320.png"
       ]
+    },
+    {
+      "baselineRun": 52057220179,
+      "revision": "da114a6c03229778578651e7d97ddbe728565020",
+      "reason": "Changes on main reported by the main run of da114a6: the capture now waits for deferred content, so the announcement composer is photographed with its editor loaded. The baseline images at these two widths were taken while the editor still said Loading; the view itself is unchanged.",
+      "approvedBy": "owner (bryanhkelly), in chat 2026-12-27",
+      "views": ["announcement-compose-390.png", "announcement-compose-768.png"]
     }
   ],
   "knownUnstable": [
