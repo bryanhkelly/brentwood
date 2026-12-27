@@ -76,7 +76,7 @@ function LocalDraft() {
     </label>
   );
 }
-type RetainedStage = "loading" | "ready" | "refreshing" | "stale" | "offline" | "partial" | "error";
+type RetainedStage = "loading" | "ready" | "refreshing" | "stale" | "offline" | "partial" | "error" | "empty-stale";
 function Retained() {
   const [state, setState] = useState<RetainedStage>("loading");
   return (
@@ -87,17 +87,19 @@ function Retained() {
             ? { kind: "loading", skeleton: "list" }
             : {
                 kind: "ready",
+                isEmpty: state === "empty-stale",
                 retained:
                   state === "ready"
                     ? undefined
                     : {
-                        kind: state,
+                        kind: state === "empty-stale" ? "stale" : state,
                         detail: "Showing the last authorized record window.",
                         lastUpdatedLabel: "December 4, 9:00 AM",
                       },
               }
         }
         onRetry={() => setState("refreshing")}
+        empty={<p>No records in the last successful response.</p>}
       >
         <div>
           <h2>Previously loaded records</h2>
@@ -125,6 +127,9 @@ function Retained() {
           </Button>
           <Button variant="outline" onClick={() => setState("error")}>
             Observe retained failure
+          </Button>
+          <Button variant="outline" onClick={() => setState("empty-stale")}>
+            Observe retained empty result
           </Button>
           <Button variant="outline" onClick={() => setState("ready")}>
             Observe completed refresh
@@ -162,6 +167,10 @@ export const RetainedInformation: Story = {
     await expect(canvas.queryByText("Last updated: December 4, 9:00 AM")).not.toBeInTheDocument();
     await expect(canvas.getByRole("textbox", { name: "Local draft" })).toHaveValue("Retain this edit");
     await expect(canvas.getByText("Jordan Lee")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Observe retained empty result" }));
+    await expect(canvas.getByText("Previously loaded information")).toBeVisible();
+    await expect(canvas.getByText("No records in the last successful response.")).toBeVisible();
+    await expect(canvas.queryByText("Jordan Lee")).not.toBeInTheDocument();
   },
 };
 function IndependentDashboardRecovery() {
