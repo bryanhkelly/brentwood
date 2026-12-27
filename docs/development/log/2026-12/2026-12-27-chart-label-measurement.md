@@ -21,10 +21,10 @@ Revision: the commit that adds this entry. Product-owner directed, across the an
 - All 846 foundation captures were compared with `08d334e7`. Four views change beyond tolerance, in the same way on every run: `comparative-trend-320` gains its "March" label, `signed-variance-320` gains a "$7K" tick, and `national-funding` at 320 and 390 shifts its axis labels slightly. Tick labels had been dropped or offset because they were measured too wide.
 - Passed locally on Node 24: `docs:check`, `docs:test`, `pages:contracts`, `lint`, `format:check`, `naming:check`, `test:foundations`, `test:unit`, `typecheck`, `build`, `test:publish`, `test:package`, `build-storybook` and all 1,115 Storybook interactions. `test:size` still fails for the whole library, domain and analytics, the known exception.
 - Main run 52052658253 reported six changed chart views against baseline 52015829783: these four, `comparative-trend-390` and `grouped-comparison-320`. The owner approved the six in chat on 2026-12-27, recorded in the visual ledger.
+- `verify` passed on main run 52057220179 (`01d1028`), so that run, which includes the fix, is the visual baseline. The `knownUnstable` entry for `operational-reporting` is removed: its three views block again.
 
 ## Remaining work
 
-- The `knownUnstable` entry for `operational-reporting` stays until a main run with this fix becomes the visual baseline. Until then the baseline can hold the wrongly wrapped state. Remove the entry after that run.
 - `announcement-compose` and `recorded-learning` also differ between identical captures, on `08d334e7` as well as here. They are separate and unfixed, and can fail the visual comparison on any commit.
 
 ## References

@@ -58,13 +58,5 @@
       ]
     }
   ],
-  "knownUnstable": [
-    {
-      "views": ["operational-reporting-320.png", "operational-reporting-390.png", "operational-reporting-768.png"],
-      "owner": "intelligence workstream",
-      "reason": "Category tick label wraps on one line or two between identical runs (Recharts text measurement in ReportChartPlot); plot width and loaded font are identical in both states",
-      "evidence": "2026-12-10: CI run 48561139865 against baseline 48555911992 with no reporting change; reproduced locally, 2-3 distinct hashes per width in 8 captures",
-      "approvedBy": "owner (bryanhkelly), in chat 2026-12-10"
-    }
-  ]
+  "knownUnstable": []
 }
