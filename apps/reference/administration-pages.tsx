@@ -440,8 +440,8 @@ function SiteSettingsRoute({
       profile={{ kind: "ready" }}
       profileFacts={{
         organization: organization.name,
-        organizationRoute: routeNames.organizations[organizationId] ?? "Unclaimed",
-        siteRoute: siteRoute ?? "Unclaimed",
+        organizationRoute: routeNames.organizations[organizationId] ?? "Not set",
+        siteRoute: siteRoute ?? "Not set",
       }}
       profileForm={
         closed
@@ -523,8 +523,7 @@ function SiteSettingsRoute({
       }
       websiteHref={siteId === "center" ? "#" + routes.websiteBrand.path : undefined}
       routeIdentityForm={
-        // The form stays while its accepted command is shown; a claimed route name cannot be renamed here.
-        canManageOrganization && (!siteRoute || routeCommand.kind === "accepted") && !closed
+        canManageOrganization && !closed
           ? {
               draft: routeDraft,
               onDraftChange: (draft) => {
@@ -536,12 +535,8 @@ function SiteSettingsRoute({
                 ...(!slug.test(routeDraft.siteSlug.trim())
                   ? { siteSlug: slugMessage }
                   : claimedSites.includes(routeDraft.siteSlug.trim())
-                    ? { siteSlug: "Another site in this organization already uses this route name." }
+                    ? { siteSlug: "Another site in this organization already uses this name." }
                     : {}),
-                ...(routeNames.organizations[organizationId] &&
-                routeNames.organizations[organizationId] !== routeDraft.organizationSlug.trim()
-                  ? { organizationSlug: "This organization's route name is already claimed and cannot be renamed." }
-                  : {}),
               },
               command: routeCommand,
               onSubmit: () => {
@@ -552,7 +547,7 @@ function SiteSettingsRoute({
                   },
                   sites: { ...routeNames.sites, [siteId]: routeDraft.siteSlug.trim() },
                 });
-                setRouteCommand({ kind: "accepted", detail: "Route identity claimed." });
+                setRouteCommand({ kind: "accepted", detail: "Site address saved." });
               },
             }
           : undefined

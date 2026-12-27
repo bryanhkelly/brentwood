@@ -290,9 +290,12 @@ function Example({
   });
   const [detailsCommand, setDetailsCommand] = useState<PageCommandState>({ kind: "idle" });
   const [profileCommand, setProfileCommand] = useState<PageCommandState>({ kind: "idle" });
-  const [routeDraft, setRouteDraft] = useState<SiteRouteIdentityDraft>({ organizationSlug: "northwind", siteSlug: "" });
+  const [routeDraft, setRouteDraft] = useState<SiteRouteIdentityDraft>({
+    organizationSlug: "northwind",
+    siteSlug: "riverside",
+  });
   const [routeCommand, setRouteCommand] = useState<PageCommandState>({ kind: "idle" });
-  const [siteRoute, setSiteRoute] = useState("Unclaimed");
+  const [siteRoute, setSiteRoute] = useState("riverside");
   const [confirmed, setConfirmed] = useState(false);
   const [lifecycleCommand, setLifecycleCommand] = useState<PageCommandState>({ kind: "idle" });
   const [spaces, setSpaces] = useState(initialSpaces);
@@ -372,7 +375,7 @@ function Example({
       }
       websiteHref="#website"
       routeIdentityForm={
-        organizationAdministrator && siteRoute === "Unclaimed" && !closed
+        organizationAdministrator && !closed
           ? {
               draft: routeDraft,
               onDraftChange: (draft) => {
@@ -502,6 +505,22 @@ export const Profile: Story = {
     await expect(canvas.getByRole("textbox", { name: /What the site is/ })).toBeVisible();
     // The addresses live in Location and delivery.
     await expect(canvas.queryByRole("textbox", { name: /Address line 1/ })).toBeNull();
+  },
+};
+
+/** The address names can change; links with the old names keep working. */
+export const SiteAddress: Story = {
+  render: () => <Example organizationAdministrator section="routes" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = canvas.getByRole("textbox", { name: /Site name in the address/ });
+    await expect(name).toHaveValue("riverside");
+    await userEvent.clear(name);
+    await userEvent.type(name, "riverside-campus");
+    await userEvent.click(canvas.getByRole("button", { name: "Save site address" }));
+    await expect(canvas.getByText("Changes saved.")).toBeVisible();
+    await expect(canvas.getByText("riverside-campus")).toBeVisible();
+    await expect(canvas.getByText(/links with the old names still work/)).toBeVisible();
   },
 };
 
