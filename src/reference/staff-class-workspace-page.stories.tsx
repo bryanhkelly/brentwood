@@ -340,14 +340,14 @@ export const OperationalWorkspace: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("navigation", { name: "Related reports" })).toBeVisible();
     await userEvent.click(c.getByRole("tab", { name: "Curriculum" }));
-    await expect(c.getByRole("heading", { name: "Prompting basics" })).toBeVisible();
+    await expect(await c.findByRole("heading", { name: "Prompting basics" })).toBeVisible();
     await expect(c.queryByText("Replaced by the activity list")).not.toBeInTheDocument();
     await userEvent.click(c.getByRole("tab", { name: "Study groups" }));
     await expect(c.getByText("Additional learners may exist beyond the returned roster.")).toBeVisible();
     await userEvent.click(c.getByRole("tab", { name: "Roster" }));
     await expect(c.getByRole("navigation", { name: "Records for Alex Morgan" })).toBeVisible();
     await userEvent.click(c.getByRole("tab", { name: "Gradebook" }));
-    await expect(c.getByText("2 submissions await review.")).toBeVisible();
+    await expect(await c.findByText("2 submissions await review.")).toBeVisible();
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Release status" }), "unreleased");
     await expect(c.queryByRole("row", { name: /Alex Morgan/ })).not.toBeInTheDocument();
     await expect(c.getByRole("row", { name: /Jordan Lee/ })).toBeVisible();
