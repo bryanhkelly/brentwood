@@ -196,8 +196,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   credentials: collection,
   familyCredentials: collection,
   familyRecords: collection,
-  // InternalMessagesPage owns the frame; the inbox is slotted into its wide single region.
-  messages: collection,
+  // MessagesPage owns a full-width frame around its panes.
+  messages: dashboard,
   notifications: collection,
   calendar: ["collection", "full-canvas"],
   event: record,

@@ -14,7 +14,8 @@ import {
   Notice,
   Drawer,
   MessageComposer,
-  CommunicationsPage,
+  MessagesPage,
+  type MessageRow,
   LearnerRecordsPage,
   LearnerWorkPage,
   PageFrame,
@@ -27,7 +28,6 @@ import {
   SettingsList,
   Stack,
   RecordFacts,
-  RecordAttribution,
   type ConversationMessage,
   type NotificationItem,
   type NotificationsPageProps,
@@ -91,7 +91,7 @@ import {
 } from "./class-instruction-state";
 import { personalLearningPath } from "./ecosystem-state";
 import { visibleCredentialRecords } from "./record-access";
-import { institutionAttribution, siteAttribution } from "./profile-brand";
+import { institutionAttribution } from "./profile-brand";
 
 export type SharedKind =
   | "assignments"
@@ -224,6 +224,8 @@ function NotificationsStateDemo(props: NotificationsPageProps) {
   );
 }
 
+const classTones = ["blue", "rose", "green", "amber", "teal", "orange"] as const;
+
 export function SharedExperience({
   kind,
   persona: workspace,
@@ -241,12 +243,10 @@ export function SharedExperience({
   notificationValues = {},
   notificationClock,
   onManageNotification,
-  queueSize,
-  onQueueSizeChange,
   storageFailed,
   focusMode = false,
   onFocusModeChange,
-  messagesPresentation,
+  messagesFrameId,
 }: {
   kind: SharedKind;
   /** A persona or a created learner; behavior follows the workspace persona, records follow the workspace. */
@@ -267,11 +267,8 @@ export function SharedExperience({
   fromLesson?: string;
   notificationValues?: Record<string, string>;
   notificationClock?: string;
-  queueSize?: "compact" | "standard" | "wide";
-  onQueueSizeChange?: (size: "compact" | "standard" | "wide") => void;
   onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
-  /** `embedded` slots the inbox into a page that owns its frame and title (InternalMessagesPage). */
-  messagesPresentation?: "page" | "embedded";
+  messagesFrameId?: string;
 }) {
   const persona = workspacePersona(workspace);
   /** Whose conversations these are: the raw workspace key, so created people never resolve to a seeded persona. */
@@ -692,7 +689,6 @@ export function SharedExperience({
     const welcome = welcomeRole ? pilotWelcomeMessages(state, welcomeRole) : [];
     const authorized = scopes.length > 0;
     const workspaceState = state.messageWorkspace;
-    const learningSite = siteAttribution("community-learning-center", state.website);
     const entry = conversations.find((item) => item.thread.id === selected);
     const thread = entry?.thread;
     const active = (selected === "welcome" && !!welcomeRole) || !!entry;
@@ -730,6 +726,7 @@ export function SharedExperience({
         ? [
             {
               id: "welcome",
+              classId: pilotClass.id,
               title: welcomeRole === "instructor" ? "Alex Morgan" : instructorFor(state).name,
               subject: "Welcome to AI & Digital Skills",
               context: pilotClass.title,
@@ -744,6 +741,7 @@ export function SharedExperience({
         const unread = unreadPosts(item.thread, item.actor);
         return {
           id: item.thread.id,
+          classId: item.thread.classId,
           title: counterpartOf(item),
           subject: item.thread.subject,
           context: conversationClassTitle(state, item.thread.classId),
@@ -817,175 +815,210 @@ export function SharedExperience({
         : role === "instructor"
           ? programClassTeachingPath(classId)
           : personalLearningPath(classId));
+    const activeClassId = thread?.classId ?? pilotClass.id;
+    const activePeer = selected === "welcome" ? rows[0]!.title : entry ? counterpartOf(entry) : "";
+    const channelScope = scopes.find((item) => item.scope.classId === view);
+    const classTone = (classId: string) =>
+      classTones[scopes.findIndex((item) => item.scope.classId === classId) % classTones.length] ?? "blue";
     const instructorEntry = entry?.actor.role === "instructor" ? entry : undefined;
     return (
       <>
-        <CommunicationsPage
-          presentation={messagesPresentation}
-          queueSize={queueSize}
-          onQueueSizeChange={onQueueSizeChange}
-          context="Class conversations"
-          actions={
+        <MessagesPage
+          frameId={messagesFrameId}
+          notices={
             fromLesson && persona === "dashboard" ? (
               <Link href={"#" + classPath(pilotClass.id, { lesson: fromLesson, tab: "discussions" })}>
                 Back to Class discussions
               </Link>
             ) : undefined
           }
-          threads={
+          mailboxes={
             authorized
+              ? [
+                  {
+                    id: "all",
+                    label: "Inbox",
+                    icon: "communication",
+                    count: rows.filter((row) => row.unread).length,
+                  },
+                  { id: "unread", label: "Unread", icon: "notifications" },
+                ]
+              : []
+          }
+          classes={scopes.map((item) => ({
+            id: item.scope.classId,
+            label: conversationClassTitle(state, item.scope.classId),
+            tone: classTone(item.scope.classId),
+            unread: rows.filter((row) => row.classId === item.scope.classId && row.unread).length,
+          }))}
+          view={view}
+          onViewChange={(next) => {
+            setView(next);
+            setSelected("");
+            setQuery("");
+          }}
+          list={{
+            title: view === "unread" ? "Unread" : "Inbox",
+            rows: authorized
               ? {
                   kind: "ready",
-                  value: rows.filter(
-                    (row) =>
-                      (view === "all" || view === row.kind || (view === "unread" && row.unread)) &&
-                      (row.subject + row.title).toLowerCase().includes(query.toLowerCase()),
-                  ),
+                  value: rows
+                    .filter(
+                      (row) =>
+                        (view !== "unread" || row.unread || row.id === selected) &&
+                        (row.subject + row.title).toLowerCase().includes(query.toLowerCase()),
+                    )
+                    .map((row): MessageRow => ({
+                      id: row.id,
+                      name: row.title,
+                      subject: row.subject,
+                      preview: row.preview,
+                      time: row.time,
+                      unread: !!row.unread,
+                      classTag: { label: row.context, tone: classTone(row.classId) },
+                      kindLabel: row.kind === "private" ? "Direct message" : "Discussion",
+                    })),
                 }
-              : { kind: "restricted", message: "Class conversations are unavailable for this identity." }
+              : { kind: "restricted", message: "Class conversations are unavailable for this identity." },
+            empty: { title: "No messages here" },
+            search: { value: query, onChange: setQuery },
+          }}
+          channel={
+            channelScope && {
+              title: conversationClassTitle(state, view),
+              tabs: [{ id: "discussion", label: "Discussion" }],
+              activeTab: "discussion",
+              onTabChange: () => undefined,
+              posts: {
+                kind: "ready",
+                value: conversations
+                  .filter((item) => item.thread.classId === view && item.thread.kind === "class_discussion")
+                  .map((item) => {
+                    const [first] = item.thread.posts;
+                    const replies = item.thread.posts.length - 1;
+                    return {
+                      id: item.thread.id,
+                      author: first ? participantName(state, first.sender) : counterpartOf(item),
+                      time: "Date unavailable",
+                      title: item.thread.subject,
+                      body: first?.hiddenReason ? "Message hidden by a moderator." : (first?.body ?? ""),
+                      unread: !!unreadPosts(item.thread, item.actor),
+                      status: item.thread.locked ? { label: "Locked", tone: "neutral" as const } : undefined,
+                      open: {
+                        label: replies === 1 ? "1 reply" : replies ? String(replies) + " replies" : "Reply in thread",
+                        onSelect: () => open(item.thread.id),
+                      },
+                    };
+                  }),
+              },
+              empty: { title: "Nothing posted yet", description: "New posts for this class will appear here." },
+              actions: <Link href={contextHref(view, channelScope.actor.role)}>Open class</Link>,
+            }
           }
-          detail={
+          pane={
             selected && authorized && active
               ? {
-                  kind: "ready",
-                  value: {
-                    id: selected,
-                    title:
-                      selected === "welcome"
-                        ? rows[0]!.title
-                        : thread?.kind === "class_discussion"
-                          ? "Class discussion"
-                          : counterpartOf(entry!),
-                    subject: selected === "welcome" ? rows[0]!.subject : thread!.subject,
-                    participant:
-                      selected === "welcome"
-                        ? {
-                            name: rows[0]!.title,
-                            href: "#" + personRecordPath(welcomeRole === "instructor" ? "alex" : "teacher"),
-                          }
-                        : thread?.kind === "class_discussion"
-                          ? undefined
-                          : {
-                              name: counterpartOf(entry!),
-                              href: personHref(
-                                entry!.actor.role === "instructor"
-                                  ? { role: "learner", id: thread!.learnerId! }
-                                  : { role: "instructor", id: entry!.scope.instructorId },
-                              ),
-                            },
-                    context: conversationClassTitle(state, selected === "welcome" ? pilotClass.id : thread!.classId),
-                    facts:
-                      learningSite && (selected === "welcome" || thread?.classId === pilotClass.id)
-                        ? [{ label: "Learning site", value: <RecordAttribution {...learningSite} /> }]
-                        : undefined,
-                    contextHref:
-                      selected === "welcome"
-                        ? contextHref(pilotClass.id, welcomeRole!)
-                        : contextHref(thread!.classId, entry!.actor.role),
-                    messages,
-                    presentation: thread?.kind === "class_discussion" ? "reading" : "chat",
-                    status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
-                    actions: (
-                      <>
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            const next = read(selected);
-                            if (next) save(next);
-                          }}
-                        >
-                          Mark conversation read
-                        </Button>
-                        {instructorEntry && thread?.kind === "class_discussion" && (
-                          <Button
-                            variant="outline"
-                            onClick={() =>
-                              save(
-                                lockDiscussion(
-                                  workspaceState,
-                                  instructorEntry.scope,
-                                  instructorEntry.actor,
-                                  thread.id,
-                                  !thread.locked,
-                                ),
-                              )
-                            }
-                          >
-                            {thread.locked ? "Unlock discussion" : "Lock discussion"}
-                          </Button>
-                        )}
-                      </>
-                    ),
-                    messageControls:
-                      instructorEntry && thread?.kind === "class_discussion" ? (
-                        <Panel title="Discussion moderation">
-                          <Stack>
-                            <Field
-                              label="Moderation reason"
-                              required
-                              error={moderationCheck.error("moderation-reason")}
-                            >
-                              <Input
-                                id="moderation-reason"
-                                value={moderationReason}
-                                onChange={(event) => setModerationReason(event.target.value)}
-                                maxLength={1000}
-                              />
-                            </Field>
-                            {thread.posts
-                              .filter((post) => !post.hiddenReason)
-                              .map((post, index) => (
-                                <Button
-                                  key={post.id}
-                                  variant="outline"
-                                  onClick={() => {
-                                    if (!moderationCheck.check()) return;
-                                    save(
-                                      hideDiscussionPost(
-                                        workspaceState,
-                                        instructorEntry.scope,
-                                        instructorEntry.actor,
-                                        thread.id,
-                                        post.id,
-                                        moderationReason,
-                                      ),
-                                    );
-                                    setModerationReason("");
-                                  }}
-                                >
-                                  Hide post {index + 1} · {participantName(state, post.sender)}
-                                </Button>
-                              ))}
-                          </Stack>
-                        </Panel>
-                      ) : undefined,
-                    composer: thread?.locked
-                      ? undefined
-                      : {
-                          value: replyDraft,
-                          onChange: (value) => drafts.write(replyDraftKey, { body: value.body }),
-                          state: { kind: "editing" },
-                          onSend: () => {
-                            if (!replyDraft.body.trim() || storageFailed) return;
-                            const next =
-                              selected === "welcome"
-                                ? sendPilotMessage(state, welcomeRole!, replyDraft.body)
-                                : {
-                                    ...state,
-                                    messageWorkspace: postThread(
-                                      workspaceState,
-                                      entry!.scope,
-                                      entry!.actor,
-                                      selected,
-                                      replyDraft.body,
-                                    ),
-                                  };
-                            if (selected === "welcome" ? next === state : next.messageWorkspace === workspaceState)
-                              return;
-                            update({ ...next, workDrafts: clearWorkDraft(state.workDrafts, replyDraftKey) });
-                          },
-                        },
+                  kind: "conversation",
+                  id: selected,
+                  title: selected === "welcome" ? rows[0]!.subject : thread!.subject,
+                  classTag: {
+                    label: conversationClassTitle(state, activeClassId),
+                    tone: classTone(activeClassId),
                   },
+                  kindLabel: thread?.kind === "class_discussion" ? "Discussion" : "Direct message",
+                  messages,
+                  status: thread?.locked ? { label: "Locked", tone: "attention" } : undefined,
+                  menu:
+                    instructorEntry && thread?.kind === "class_discussion"
+                      ? {
+                          items: [{ id: "lock", label: thread.locked ? "Unlock discussion" : "Lock discussion" }],
+                          onSelect: () =>
+                            save(
+                              lockDiscussion(
+                                workspaceState,
+                                instructorEntry.scope,
+                                instructorEntry.actor,
+                                thread.id,
+                                !thread.locked,
+                              ),
+                            ),
+                        }
+                      : undefined,
+                  controls:
+                    instructorEntry && thread?.kind === "class_discussion" ? (
+                      <Panel title="Discussion moderation">
+                        <Stack>
+                          <Field label="Moderation reason" required error={moderationCheck.error("moderation-reason")}>
+                            <Input
+                              id="moderation-reason"
+                              value={moderationReason}
+                              onChange={(event) => setModerationReason(event.target.value)}
+                              maxLength={1000}
+                            />
+                          </Field>
+                          {thread.posts
+                            .filter((post) => !post.hiddenReason)
+                            .map((post, index) => (
+                              <Button
+                                key={post.id}
+                                variant="outline"
+                                onClick={() => {
+                                  if (!moderationCheck.check()) return;
+                                  save(
+                                    hideDiscussionPost(
+                                      workspaceState,
+                                      instructorEntry.scope,
+                                      instructorEntry.actor,
+                                      thread.id,
+                                      post.id,
+                                      moderationReason,
+                                    ),
+                                  );
+                                  setModerationReason("");
+                                }}
+                              >
+                                Hide post {index + 1} · {participantName(state, post.sender)}
+                              </Button>
+                            ))}
+                        </Stack>
+                      </Panel>
+                    ) : undefined,
+                  composer: thread?.locked
+                    ? undefined
+                    : {
+                        label: "Message",
+                        audience:
+                          thread?.kind === "class_discussion"
+                            ? "Everyone in " + conversationClassTitle(state, activeClassId) + " can read your reply"
+                            : "Private to you and " + activePeer,
+                        sendLabel:
+                          thread?.kind === "class_discussion"
+                            ? "Reply to class"
+                            : "Send to " + activePeer.split(" ")[0],
+                        value: replyDraft,
+                        onChange: (value) => drafts.write(replyDraftKey, { body: value.body }),
+                        state: { kind: "editing" },
+                        onSend: () => {
+                          if (!replyDraft.body.trim() || storageFailed) return;
+                          const next =
+                            selected === "welcome"
+                              ? sendPilotMessage(state, welcomeRole!, replyDraft.body)
+                              : {
+                                  ...state,
+                                  messageWorkspace: postThread(
+                                    workspaceState,
+                                    entry!.scope,
+                                    entry!.actor,
+                                    selected,
+                                    replyDraft.body,
+                                  ),
+                                };
+                          if (selected === "welcome" ? next === state : next.messageWorkspace === workspaceState)
+                            return;
+                          update({ ...next, workDrafts: clearWorkDraft(state.workDrafts, replyDraftKey) });
+                        },
+                      },
+                  readOnlyReason: "This discussion is locked. You can read it, but nobody can add to it.",
                 }
               : authorized && selected && !active
                 ? { kind: "restricted", message: "This conversation is unavailable in your workspace." }
@@ -998,20 +1031,6 @@ export function SharedExperience({
             setSelected("");
             go(routes.messages.path);
           }}
-          query={query}
-          onQueryChange={setQuery}
-          navigation={
-            authorized
-              ? [
-                  { id: "all", label: "All conversations" },
-                  { id: "unread", label: "Unread" },
-                  { id: "private", label: "Private messages" },
-                  { id: "class_discussion", label: "Class discussions" },
-                ]
-              : undefined
-          }
-          activeView={view}
-          onViewChange={setView}
           onCompose={
             authorized
               ? () => {
