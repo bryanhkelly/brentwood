@@ -982,8 +982,7 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
           storageFailed,
           focusMode,
           setFocusMode,
-          queueSize: paneSize(accountValues.messageQueueSize),
-          messagesPresentation: "embedded",
+          messagesFrameId: "main-content",
         }),
     });
   } else if (ownsLearningAdministrationRoute(route)) {
@@ -1148,7 +1147,6 @@ function ReferenceApp({ onSignOut }: { onSignOut: () => void }) {
       storageFailed,
       focusMode,
       setFocusMode,
-      queueSize: paneSize(accountValues.messageQueueSize),
     });
   } else if (route.kind === "educatorProfile" || route.kind === "professional") {
     page = <ProfessionalProfileRoute route={route} state={state} update={update} epoch={epoch} />;

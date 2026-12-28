@@ -11,7 +11,6 @@ import {
   FacilitatorSessionPage,
   FamilyPage,
   Field,
-  InternalMessagesPage,
   LearnerReportCardsPage,
   Link,
   DirectoryTable,
@@ -101,7 +100,7 @@ type SharedPageProps = {
   dataKey: Workspace;
   name: string;
   updateClassroomProjection: (classroom: ClassroomProjection) => void;
-  /** The application's inbox, embedded; rendered only for the messages route. */
+  /** The application's inbox; rendered only for the messages route. */
   inbox: () => ReactNode;
 };
 
@@ -124,14 +123,7 @@ export function renderSharedPageRoute(props: SharedPageProps) {
         activeRole={activeRole}
       />
     );
-  if (route.kind === "messages")
-    return (
-      <InternalMessagesPage
-        frameId={frameId}
-        allConversationsHref={"fromLesson" in route ? "#" + routes.messages.path : undefined}
-        messages={props.inbox()}
-      />
-    );
+  if (route.kind === "messages") return props.inbox();
   if (route.kind === "professional" || route.kind === "educatorProfile")
     return (
       <ProfessionalProfileRoute

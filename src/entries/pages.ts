@@ -12,6 +12,7 @@ export {
 export { SiteCreationPage, type SiteCreationPageProps } from "../components/workspace/site-creation-page";
 export { DocumentPage, type DocumentPageProps, type DocumentSection } from "../components/workspace/document-page";
 export * from "../components/workspace/contextual-report-page";
+export * from "../components/workspace/messages-page";
 export * from "../components/workspace/people-directory-page";
 export * from "../components/workspace/my-learning-page";
 export * from "../components/workspace/learner-dashboard-page";

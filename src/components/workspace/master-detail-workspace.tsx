@@ -29,14 +29,18 @@ export function MasterDetailWorkspace({
   onQueueSizeChange,
   className,
   presentation = "standard",
+  emphasis = "detail",
 }: {
   title: string;
   presentation?: "standard" | "conversation";
+  /** Which pane takes the remaining width. `queue` is a feed that is read in place, with its detail as a side panel. */
+  emphasis?: "detail" | "queue";
   description?: string;
   toolbar?: ReactNode;
   navigation?: ReactNode;
   list: ReactNode;
-  detail: ReactNode;
+  /** Omit to give the list the whole workspace until something is opened. */
+  detail?: ReactNode;
   /** Keep mobile selected records in the initial viewport; the route controls this using URL state. */
   mobileMode?: "list" | "detail";
   queueSize?: WorkspacePaneSize;
@@ -137,6 +141,8 @@ export function MasterDetailWorkspace({
         data-split-visible={mobileMode}
         data-split-queue-size={queueSize}
         data-split-presentation={presentation}
+        data-split-emphasis={emphasis}
+        data-split-detail-absent={detail === undefined ? "" : undefined}
         data-split-navigation-present={navigation ? "" : undefined}
       >
         {navigation && (
@@ -156,9 +162,11 @@ export function MasterDetailWorkspace({
         >
           {list}
         </section>
-        <section ref={detailPane} tabIndex={-1} aria-label={strings.records.selectedDetails} data-split-detail="">
-          {detail}
-        </section>
+        {detail !== undefined && (
+          <section ref={detailPane} tabIndex={-1} aria-label={strings.records.selectedDetails} data-split-detail="">
+            {detail}
+          </section>
+        )}
       </div>
       {footer && (
         <footer className="border-t border-border p-[var(--space-standard)] text-xs text-muted-foreground">

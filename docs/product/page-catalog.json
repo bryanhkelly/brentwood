@@ -1881,35 +1881,36 @@
       "group": "Shared",
       "generation": "assisted",
       "template": "Conversation",
-      "components": ["InternalMessagesPage"],
+      "components": ["MessagesPage"],
       "legacySources": [
         "src/routes/messages.tsx",
         "src/routes/student.discussions.tsx",
         "src/routes/teacher.discussions.tsx",
         "src/routes/teacher.notices.tsx"
       ],
-      "requirements": "Authorized internal correspondence; the class-scoped view links back to all conversations.",
+      "requirements": "Authorized internal correspondence in mailboxes and class channels; audience shown before sending; a safety mailbox for the safeguarding team only.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
       "routes": [
         {
           "path": "/messages",
-          "component": "InternalMessagesPage",
+          "component": "MessagesPage",
           "source": "consolidation"
         }
       ],
       "referenceStories": [
         "src/reference/conversation.stories.tsx",
         "src/reference/communications-pages.stories.tsx",
+        "src/reference/messages-page.stories.tsx",
         "src/reference/internal-messages-page.stories.tsx"
       ],
-      "productionExport": "InternalMessagesPage",
-      "productionSource": "src/components/workspace/internal-messages-page.tsx",
+      "productionExport": "MessagesPage",
+      "productionSource": "src/components/workspace/messages-page.tsx",
       "surface": {
         "kind": "page",
         "note": "Full product experience; verify actual authorized route and navigation.",
-        "embedded": ["inbox", "reading pane", "compose drawer"]
+        "embedded": ["mailboxes", "class channel", "reading pane", "thread", "details drawer", "compose drawer"]
       },
       "sourceAdoption": {
         "status": "canonical-export-match",
@@ -4045,7 +4046,7 @@
     },
     {
       "path": "/messages",
-      "component": "InternalMessagesPage",
+      "component": "MessagesPage",
       "source": "consolidation",
       "pageId": "shared.messages"
     },

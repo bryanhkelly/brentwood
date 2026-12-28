@@ -2103,6 +2103,41 @@ dialog[data-v7-modal-active] {
     border-inline-end: 1px solid var(--border);
   }
 }
+/* A feed is read in place: it keeps the remaining width and its thread opens as a side panel. */
+@container workspace-split (min-width: 44rem) {
+  .can-split-grid[data-split-emphasis="queue"] {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem);
+  }
+  .can-split-grid[data-split-detail-absent] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .can-split-grid[data-split-presentation="conversation"][data-split-navigation-present] {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .can-split-grid[data-split-presentation="conversation"] > [data-split-navigation] {
+    display: block;
+  }
+}
+@container workspace-split (min-width: 60rem) {
+  .can-split-grid[data-split-presentation="conversation"][data-split-navigation-present] {
+    --split-navigation-min: 13rem;
+    --split-navigation-max: 15rem;
+    grid-template-rows: minmax(0, 1fr);
+    height: min(56rem, calc(var(--workspace-available-height, 100dvh) - 3rem));
+  }
+  .can-split-grid[data-split-presentation="conversation"] > [data-split-navigation] {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .can-split-grid[data-split-emphasis="queue"][data-split-navigation-present] {
+    grid-template-columns:
+      minmax(var(--split-navigation-min), var(--split-navigation-max)) minmax(0, 1fr)
+      minmax(20rem, 25rem);
+  }
+  .can-split-grid[data-split-detail-absent][data-split-navigation-present] {
+    grid-template-columns: minmax(var(--split-navigation-min), var(--split-navigation-max)) minmax(0, 1fr);
+  }
+}
 /* Optional queue widths are honored, and offered, only when the workspace has room for them. */
 @container workspace-split (min-width: 64rem) {
   .can-split-pane-size {

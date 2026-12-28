@@ -52,6 +52,7 @@ import {
   ChevronRight,
   FileText,
   Save,
+  Send,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
@@ -112,6 +113,7 @@ const productIcons = {
   points: Award,
   save: Save,
   forward: ChevronRight,
+  send: Send,
 } satisfies Record<string, LucideIcon>;
 
 export type ProductIconName = keyof typeof productIcons;

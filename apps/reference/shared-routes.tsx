@@ -41,8 +41,7 @@ export function renderSharedRoute({
   storageFailed,
   focusMode,
   setFocusMode,
-  queueSize,
-  messagesPresentation,
+  messagesFrameId,
 }: {
   route: Route;
   state: PilotState;
@@ -57,15 +56,11 @@ export function renderSharedRoute({
   storageFailed: boolean;
   focusMode: boolean;
   setFocusMode: (value: boolean) => void;
-  queueSize: "compact" | "standard" | "wide";
-  /** `embedded` slots the inbox into InternalMessagesPage, which owns the page frame and title. */
-  messagesPresentation?: "page" | "embedded";
+  messagesFrameId?: string;
 }) {
   return (
     <SharedExperience
-      queueSize={queueSize}
-      messagesPresentation={messagesPresentation}
-      onQueueSizeChange={(size) => saveAccountValues({ ...accountValues, messageQueueSize: size })}
+      messagesFrameId={messagesFrameId}
       notificationValues={accountValues}
       notificationClock={notificationClock}
       onManageNotification={(item, action) =>

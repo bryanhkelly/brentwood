@@ -1298,16 +1298,16 @@ try {
         assert.equal(await page.getByText("Missed session").count(), 0, "another learner's private conversation");
         await switchTo(/Priya Natarajan/);
         await page.goto(origin + "/#/messages");
-        const fromDanielle = page.getByRole("button", { name: /Danielle Mitchell.*Missed session.*1 unread/ });
+        const fromDanielle = page.getByRole("button", { name: /Danielle Mitchell.*Missed session.*Unread/ });
         await fromDanielle.click();
         await page.getByRole("textbox", { name: /^Message(?:\s|$)/ }).fill("Yes, bring your notes on Thursday.");
-        await page.getByRole("button", { name: "Send message", exact: true }).click();
+        await page.getByRole("button", { name: "Send to Danielle", exact: true }).click();
         await page.getByText("Yes, bring your notes on Thursday.", { exact: true }).first().waitFor();
         await switchTo(/Danielle Mitchell/);
         await page.goto(origin + "/#/notifications");
         await page.getByText("New instructor message", { exact: true }).first().waitFor();
         await page.goto(origin + "/#/messages");
-        await page.getByRole("button", { name: /Priya Natarajan.*Missed session.*1 unread/ }).waitFor();
+        await page.getByRole("button", { name: /Priya Natarajan.*Missed session.*Unread/ }).waitFor();
 
         // A created Instructor organizes a community event under her own name; learners register for it.
         await switchTo(/Priya Natarajan/);
@@ -3290,7 +3290,7 @@ try {
         await verifySurface("mobile-private-conversation");
         const replyBox = await reply.boundingBox();
         const bottomNav = await page.getByRole("navigation", { name: "Mobile primary destinations" }).boundingBox();
-        const sendBox = await page.getByRole("button", { name: "Send message", exact: true }).boundingBox();
+        const sendBox = await page.getByRole("button", { name: "Send to Jordan", exact: true }).boundingBox();
         assert.ok(
           replyBox &&
             sendBox &&
@@ -3298,7 +3298,7 @@ try {
             Math.max(replyBox.y + replyBox.height, sendBox.y + sendBox.height) <= (bottomNav?.y ?? 844),
           "Mobile composer clearance: " + JSON.stringify({ replyBox, sendBox, bottomNav }),
         );
-        await page.getByRole("button", { name: "Back to conversations" }).click();
+        await page.getByRole("button", { name: "Back to messages" }).click();
         await page.locator('[data-conversation-id="welcome"] button').waitFor();
         await page.goto(origin + "/#/calendar");
         await page.getByRole("tab", { name: "Agenda", selected: true }).waitFor();

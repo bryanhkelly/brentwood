@@ -1,0 +1,647 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { Button } from "../components/ui/button";
+import {
+  MessagesPage,
+  type MessageClassTag,
+  type MessageDetails,
+  type MessagePane,
+  type MessagePost,
+  type MessageRow,
+} from "../components/workspace/messages-page";
+
+const meta = {
+  id: "reference-messages-page",
+  title: "07 Product pages/Shared/Messages/Messages page",
+  component: MessagesPage,
+  parameters: { layout: "fullscreen" },
+} satisfies Meta<typeof MessagesPage>;
+export default meta;
+type Story = StoryObj;
+
+type Role = "staff" | "safeguarding" | "learner";
+const classes = [
+  { id: "ai", label: "AI & Digital Skills", tone: "blue", unread: 1 },
+  { id: "coding", label: "Youth Coding Club", tone: "rose" },
+  { id: "english", label: "Workplace English", tone: "green" },
+] as const;
+const wait = { kind: "ready" } as const;
+
+const people: Record<string, { role: string; classes: readonly string[] }> = {
+  "Alex Morgan": { role: "Learner", classes: ["ai"] },
+  "Jordan Williams": { role: "Instructor", classes: ["ai", "coding"] },
+  "Priya Shah": { role: "Learner", classes: ["ai"] },
+  "Sam Rivera": { role: "Learner", classes: ["ai", "english"] },
+  "Mateo Torres": { role: "Learner, under 18", classes: ["coding"] },
+};
+
+function Demo({
+  viewer = "staff",
+  initialView = "inbox",
+  initialSelected = "",
+  failed = false,
+  empty = false,
+  list: listState = "ready",
+}: {
+  viewer?: Role;
+  initialView?: string;
+  initialSelected?: string;
+  failed?: boolean;
+  empty?: boolean;
+  list?: "ready" | "loading" | "error";
+}) {
+  const [view, setView] = useState(initialView);
+  const [selected, setSelected] = useState(initialSelected);
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState("discussion");
+  const [reply, setReply] = useState("");
+  const [sent, setSent] = useState<readonly string[]>([]);
+  const [flags, setFlags] = useState<readonly string[]>(["priya"]);
+  const [read, setRead] = useState<readonly string[]>([]);
+  const [trail, setTrail] = useState<readonly { kind: "person" | "class"; id: string }[]>([]);
+  const [composing, setComposing] = useState(false);
+  const [to, setTo] = useState("");
+  const [toQuery, setToQuery] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [checked, setChecked] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [taken, setTaken] = useState(false);
+  const channel = classes.find((item) => item.id === view);
+  const person = (name: string) => () => setTrail((prior) => [...prior, { kind: "person", id: name }]);
+  const course = (id: string) => () => setTrail((prior) => [...prior, { kind: "class", id }]);
+  const tag = (id: string): MessageClassTag => {
+    const item = classes.find((entry) => entry.id === id)!;
+    return { label: item.label, tone: item.tone, onOpen: course(id) };
+  };
+  const seen = (id: string) => read.includes(id);
+  const all: MessageRow[] = [
+    {
+      id: "alex",
+      name: "Alex Morgan",
+      onOpenPerson: person("Alex Morgan"),
+      subject: "Question about the privacy activity",
+      preview: "Alex: That helps, thank you. One more thing: can I use my work email as the example?",
+      time: "10:42 AM",
+      dateLabel: "Today",
+      classTag: tag("ai"),
+      kindLabel: "Direct message",
+    },
+    {
+      id: "claim",
+      name: "Jordan Williams",
+      onOpenPerson: person("Jordan Williams"),
+      subject: "How would you check an AI claim?",
+      preview: "Priya: I check the date first.",
+      time: "10:02 AM",
+      dateLabel: "Today",
+      unread: true,
+      classTag: tag("ai"),
+      kindLabel: "Discussion",
+    },
+    {
+      id: "priya",
+      name: "Priya Shah",
+      onOpenPerson: person("Priya Shah"),
+      subject: "I will miss Tuesday",
+      preview: "Priya: I have a medical appointment on Tuesday.",
+      time: "9:58 AM",
+      dateLabel: "Today",
+      unread: true,
+      classTag: tag("ai"),
+      kindLabel: "Direct message",
+    },
+    {
+      id: "mateo",
+      name: "Mateo Torres",
+      onOpenPerson: person("Mateo Torres"),
+      subject: "My game will not start",
+      preview: "You: Yes. Bring the file and we will find it together.",
+      time: "Dec 27",
+      dateLabel: "Yesterday",
+      classTag: tag("coding"),
+      kindLabel: "Direct message",
+    },
+  ].map((row) => ({ ...row, unread: !!row.unread && !seen(row.id), followUp: flags.includes(row.id) }));
+  const mailbox =
+    view === "unread" ? all.filter((row) => row.unread) : view === "follow" ? all.filter((row) => row.followUp) : all;
+  const matching = mailbox.filter((row) =>
+    [row.name, row.subject, row.classTag?.label].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const alerts: MessageRow[] = [
+    {
+      id: "alert",
+      name: opened ? "Riley Chen" : "Alert from a learner",
+      icon: opened ? undefined : "security",
+      preview: taken ? "You have this" : "Reminds the whole team again in 3 minutes",
+      status: taken ? { label: "Taken up", tone: "success" } : { label: "Waiting 12 min", tone: "danger" },
+    },
+    {
+      id: "report",
+      name: "Report from staff",
+      icon: "security",
+      preview: "Dana Brooks has this",
+      status: { label: "Taken up", tone: "success" },
+    },
+  ];
+  const posts: MessagePost[] = [
+    {
+      id: "claim",
+      author: "Jordan Williams",
+      onOpenAuthor: person("Jordan Williams"),
+      time: "Today, 9:05 AM",
+      title: "How would you check an AI claim?",
+      body: "Pick one claim an AI tool gave you this week. How would you check whether it is true?",
+      unread: !seen("claim"),
+      open: { label: "3 replies", onSelect: () => open("claim") },
+    },
+    {
+      id: "encounter",
+      author: "Jordan Williams",
+      onOpenAuthor: person("Jordan Williams"),
+      time: "Dec 21, 9:12 AM",
+      title: "Where do you encounter AI?",
+      body: "Think of an everyday tool that uses AI. What does it help you do?",
+      status: { label: "Locked", tone: "neutral" },
+      open: { label: "1 reply", onSelect: () => open("encounter") },
+    },
+  ];
+  function open(id: string) {
+    setSelected(id);
+    setReply("");
+    setRead((prior) => [...prior, id]);
+  }
+  function change(id: string) {
+    setView(id);
+    setSelected("");
+    setQuery("");
+  }
+  const composer = (label: string, audience: string, sendLabel: string) => ({
+    label,
+    audience,
+    sendLabel,
+    value: { subject: "", body: reply },
+    onChange: (draft: { body: string }) => setReply(draft.body),
+    onSend: () => {
+      setSent((prior) => [...prior, reply]);
+      setReply("");
+    },
+    state: { kind: "editing" as const },
+  });
+  const mine = sent.map((text, index) => ({
+    id: `sent-${index}`,
+    author: "Jordan Williams",
+    body: text,
+    timeLabel: "Now",
+    own: true,
+  }));
+  const row = all.find((item) => item.id === selected);
+  const pane: MessagePane =
+    view === "safety"
+      ? selected !== "alert"
+        ? { kind: "none", title: "Choose an alert", description: "Open one to see who sent it." }
+        : !opened
+          ? {
+              kind: "sealed",
+              title: "A learner is waiting for a reply",
+              description: "Sent 12 minutes ago. The name and message appear when you open it.",
+              actionLabel: "Open alert",
+              onOpen: () => setOpened(true),
+              notice: "Becomuna is not an emergency service. If someone is in immediate danger, call 911 first.",
+            }
+          : {
+              kind: "conversation",
+              id: "alert",
+              title: "Riley Chen",
+              context: "Learner, sent today, 10:46 AM",
+              notice: {
+                tone: "attention",
+                text: "Becomuna is not an emergency service. If someone is in immediate danger, call 911 first.",
+              },
+              messages: [
+                {
+                  id: "alert-1",
+                  author: "Riley Chen",
+                  body: "Someone keeps messaging me after I asked them to stop. I do not feel safe walking home after class.",
+                  timeLabel: "10:46 AM",
+                },
+                ...mine,
+              ],
+              primaryAction: taken ? undefined : { label: "Take this up", onSelect: () => setTaken(true) },
+              composer: taken
+                ? composer("Reply to Riley", "Riley and the safeguarding team can read this", "Send reply")
+                : undefined,
+              readOnlyReason: "Take this up to reply. The rest of the team will see that you have it.",
+            }
+      : !selected
+        ? { kind: "none" }
+        : {
+            kind: "conversation",
+            id: selected,
+            title: channel ? "Thread" : (row?.subject ?? "Conversation"),
+            context: channel ? posts.find((post) => post.id === selected)?.title : undefined,
+            classTag: row?.classTag,
+            kindLabel: channel ? undefined : row?.kindLabel,
+            messages: [
+              {
+                id: "one",
+                author: row?.name ?? "Jordan Williams",
+                onOpenAuthor: person(row?.name ?? "Jordan Williams"),
+                body: "Hi Jordan, I started the privacy activity but I am not sure how much detail you want in the second part.",
+                timeLabel: "Yesterday, 4:15 PM",
+              },
+              {
+                id: "two",
+                author: "Jordan Williams",
+                onOpenAuthor: person("Jordan Williams"),
+                body: "Good question. Two or three sentences is plenty.",
+                timeLabel: "Yesterday, 5:02 PM",
+                own: true,
+                delivery: failed ? ("failed" as const) : undefined,
+                retryAllowed: failed,
+              },
+              ...mine,
+            ],
+            onRetryMessage: () => undefined,
+            followUp: {
+              active: flags.includes(selected),
+              onToggle: () =>
+                setFlags((prior) =>
+                  prior.includes(selected) ? prior.filter((id) => id !== selected) : [...prior, selected],
+                ),
+            },
+            menu: {
+              items: [
+                { id: "unread", label: "Mark as unread" },
+                ...(viewer === "learner"
+                  ? []
+                  : [{ id: "report", label: "Report a safety concern", destructive: true, separatorBefore: true }]),
+              ],
+              onSelect: (id) => {
+                if (id === "unread") setSelected("");
+              },
+            },
+            composer:
+              selected === "encounter"
+                ? undefined
+                : channel || selected === "claim"
+                  ? composer("Reply in thread", "Everyone in AI & Digital Skills can read your reply", "Reply to class")
+                  : composer(
+                      "Write a reply",
+                      selected === "mateo"
+                        ? "Private to you and Mateo. Mateo is under 18, so their guardians can read it too."
+                        : `Private to you and ${row?.name.split(" ")[0]}`,
+                      `Send to ${row?.name.split(" ")[0]}`,
+                    ),
+            readOnlyReason: "This discussion is locked. You can read it, but nobody can add to it.",
+          };
+  const shown = trail.at(-1);
+  const close = () => setTrail([]);
+  const recent = (match: (item: MessageRow) => boolean) => ({
+    title: "Recent messages",
+    empty: "No messages yet.",
+    items: all.filter(match).map((item) => ({
+      id: item.id,
+      label: item.subject ?? item.name,
+      detail: item.time,
+      onOpen: () => {
+        close();
+        setView("inbox");
+        open(item.id);
+      },
+    })),
+  });
+  const back = trail.length > 1 ? { label: "Back", onBack: () => setTrail((prior) => prior.slice(0, -1)) } : undefined;
+  const details: MessageDetails | undefined =
+    shown?.kind === "person"
+      ? {
+          title: shown.id,
+          subtitle: people[shown.id]?.role,
+          person: {},
+          related: {
+            title: "Classes you share",
+            items: (people[shown.id]?.classes ?? []).map((id) => ({
+              id,
+              label: tag(id).label,
+              tone: tag(id).tone,
+              onOpen: course(id),
+            })),
+          },
+          recent: recent((item) => item.name === shown.id),
+          actions: <Button onClick={close}>View profile</Button>,
+          back,
+          onClose: close,
+        }
+      : shown
+        ? {
+            title: tag(shown.id).label,
+            subtitle: "Class",
+            facts: [
+              { label: "Next session", value: "Tuesday, Dec 29, 6:00 PM" },
+              { label: "Place", value: "Room 204" },
+            ],
+            related: {
+              title: "People",
+              items: Object.entries(people)
+                .filter(([, value]) => value.classes.includes(shown.id))
+                .map(([name, value]) => ({ id: name, label: name, detail: value.role, onOpen: person(name) })),
+            },
+            recent: recent((item) => item.classTag?.label === tag(shown.id).label),
+            actions: (
+              <Button
+                onClick={() => {
+                  close();
+                  change(shown.id);
+                }}
+              >
+                Go to discussion
+              </Button>
+            ),
+            back,
+            onClose: close,
+          }
+        : undefined;
+  const recipients = [
+    ...classes.map((item) => ({
+      id: item.id,
+      name: item.label,
+      detail: "Class, everyone can read it",
+      classTone: item.tone,
+    })),
+    ...Object.entries(people)
+      .filter(([name]) => name !== "Jordan Williams")
+      .map(([name, value]) => ({ id: name, name, detail: value.role })),
+  ];
+  const recipient = recipients.find((item) => item.id === to);
+  const first = recipient?.name.split(" ")[0];
+  const wide = classes.some((item) => item.id === to);
+  const titles: Record<string, string> = {
+    inbox: "Inbox",
+    unread: "Unread",
+    follow: "Follow up",
+    sent: "Sent",
+    announcements: "Announcements",
+  };
+  return (
+    <MessagesPage
+      mailboxes={[
+        ...(viewer === "safeguarding"
+          ? [
+              {
+                id: "safety",
+                label: "Safety",
+                icon: "security" as const,
+                count: taken ? 0 : 1,
+                urgent: !taken,
+                featured: true,
+              },
+            ]
+          : []),
+        { id: "inbox", label: "Inbox", icon: "communication", count: all.filter((item) => item.unread).length },
+        { id: "unread", label: "Unread", icon: "notifications" },
+        { id: "follow", label: "Follow up", icon: "milestone", count: flags.length },
+        { id: "sent", label: "Sent", icon: "send" },
+        { id: "announcements", label: "Announcements", icon: "document" },
+      ]}
+      classes={classes}
+      view={view}
+      onViewChange={change}
+      onCompose={() => setComposing(true)}
+      links={[{ id: "people", label: "People", icon: "people", onSelect: () => undefined }]}
+      help={viewer === "learner" ? { label: "Get help", onSelect: () => undefined } : undefined}
+      list={
+        view === "safety"
+          ? {
+              title: "Safety",
+              description: "Only the safeguarding team can see this.",
+              footnote: "Names and details stay hidden until you open an alert.",
+              rows: { ...wait, value: alerts },
+              empty: { title: "No alerts are waiting" },
+            }
+          : {
+              title: titles[view] ?? "Inbox",
+              rows:
+                listState === "loading"
+                  ? { kind: "loading" }
+                  : listState === "error"
+                    ? { kind: "error", message: "Your messages could not be loaded." }
+                    : { ...wait, value: empty ? [] : matching },
+              onRetry: () => undefined,
+              empty: query
+                ? { title: "No matches", description: "Try a name, a class or a word from the subject." }
+                : { title: "You are all caught up", description: "New messages will appear here." },
+              search: { value: query, onChange: setQuery },
+            }
+      }
+      channel={
+        channel && {
+          title: channel.label,
+          onOpenClass: course(channel.id),
+          tabs: [
+            { id: "discussion", label: "Discussion" },
+            { id: "announcements", label: "Announcements" },
+          ],
+          activeTab: tab,
+          onTabChange: (id) => {
+            setTab(id);
+            setSelected("");
+          },
+          posts: { ...wait, value: tab === "discussion" && channel.id === "ai" ? posts : [] },
+          empty: { title: "Nothing posted yet", description: "New posts for this class will appear here." },
+        }
+      }
+      selected={selected}
+      onSelect={open}
+      onBack={() => setSelected("")}
+      mobileMode={selected ? "detail" : "list"}
+      pane={pane}
+      details={details}
+      compose={
+        composing
+          ? {
+              onClose: () => setComposing(false),
+              recipient: recipient && {
+                name: recipient.name,
+                onClear: () => setTo(""),
+                audience: wide
+                  ? {
+                      title: `Everyone in ${recipient.name} will see this`,
+                      description: "It will be posted as a class discussion that anyone in the class can reply to.",
+                      wide: true,
+                    }
+                  : {
+                      title: `Private to you and ${recipient.name}`,
+                      description: recipient.detail.includes("under 18")
+                        ? `${first} is under 18, so their guardians can read it too.`
+                        : "Nobody else in the class will see it.",
+                    },
+              },
+              query: toQuery,
+              onQueryChange: setToQuery,
+              options: {
+                ...wait,
+                value: recipients.filter((item) => item.name.toLowerCase().includes(toQuery.trim().toLowerCase())),
+              },
+              onPick: setTo,
+              recipientError: checked && !to ? "Choose who this goes to." : undefined,
+              subject,
+              onSubjectChange: setSubject,
+              subjectError: checked && !subject.trim() ? "Enter a subject." : undefined,
+              body,
+              onBodyChange: setBody,
+              bodyError: checked && !body.trim() ? "Write a message." : undefined,
+              sendLabel: !recipient ? "Send" : wide ? "Post to everyone in class" : `Send to ${first}`,
+              onSend: () => {
+                setChecked(true);
+                if (to && subject.trim() && body.trim()) setComposing(false);
+              },
+            }
+          : undefined
+      }
+    />
+  );
+}
+
+/** A teacher reads, flags and answers a private message. */
+export const Inbox: Story = {
+  render: () => <Demo initialSelected="alex" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { level: 1, name: "Messages" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: /Safety/ })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: "Get help" })).toBeNull();
+    await expect(canvas.getByText("Private to you and Alex")).toBeVisible();
+    const flag = canvas.getByRole("button", { name: "Follow up", pressed: false });
+    await userEvent.click(flag);
+    await expect(flag).toHaveAttribute("aria-pressed", "true");
+    const reply = canvas.getByRole("textbox", { name: /Write a reply/ });
+    await userEvent.type(reply, "First line{Enter}second line");
+    await expect(reply).toHaveValue("First line\nsecond line");
+    await userEvent.type(reply, "{Control>}{Enter}{/Control}");
+    await expect(reply).toHaveValue("");
+    await expect(canvas.getByText(/second line/)).toBeVisible();
+  },
+};
+
+/** A class is a channel: posts in place, one thread beside them. */
+export const ClassChannel: Story = {
+  render: () => <Demo initialView="ai" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("heading", { name: "Thread" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "3 replies: How would you check an AI claim?" }));
+    await expect(canvas.getByRole("heading", { name: "Thread" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Reply to class" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Close thread" }));
+    await expect(canvas.getByRole("button", { name: "3 replies: How would you check an AI claim?" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("tab", { name: "Announcements" }));
+    await expect(canvas.getByText("Nothing posted yet")).toBeVisible();
+  },
+};
+
+export const LockedThread: Story = {
+  render: () => <Demo initialView="ai" initialSelected="encounter" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/This discussion is locked/)).toBeVisible();
+    await expect(canvas.queryByRole("textbox", { name: /Reply/ })).toBeNull();
+  },
+};
+
+/** Names and class tags open details over the page, and link to each other. */
+export const PersonAndClassDetails: Story = {
+  render: () => <Demo initialSelected="alex" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getAllByRole("button", { name: "About Priya Shah" })[0]!);
+    const body = within(canvasElement.ownerDocument.body);
+    const person = await body.findByRole("dialog", { name: "Priya Shah" });
+    await userEvent.click(within(person).getByRole("button", { name: /AI & Digital Skills/ }));
+    const course = await body.findByRole("dialog", { name: "AI & Digital Skills" });
+    await expect(within(course).getByText("Room 204")).toBeVisible();
+    await userEvent.click(within(course).getByRole("button", { name: "Back" }));
+    await expect(await body.findByRole("dialog", { name: "Priya Shah" })).toBeVisible();
+  },
+};
+
+/** Who can read a message is said before it is sent. */
+export const NewMessage: Story = {
+  render: () => <Demo />,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "New message" }));
+    const dialog = within(await body.findByRole("dialog", { name: "New message" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Send" }));
+    await expect(dialog.getByText("Choose who this goes to.")).toBeVisible();
+    await userEvent.type(dialog.getByRole("textbox", { name: /To/ }), "mateo");
+    await userEvent.click(dialog.getByRole("button", { name: /Mateo Torres/ }));
+    await expect(dialog.getByText(/their guardians can read it too/)).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Send to Mateo" })).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: "Change who this goes to" }));
+    await userEvent.clear(dialog.getByRole("textbox", { name: /To/ }));
+    await userEvent.click(dialog.getByRole("button", { name: /AI & Digital Skills/ }));
+    await expect(dialog.getByText("Everyone in AI & Digital Skills will see this")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Post to everyone in class" })).toBeVisible();
+  },
+};
+
+/** The safeguarding team opens an alert, takes it up, then replies. */
+export const SafetyMailbox: Story = {
+  render: () => <Demo viewer="safeguarding" initialView="safety" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("Riley Chen")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: /Alert from a learner/ }));
+    await expect(canvas.queryByText("Riley Chen")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Open alert" }));
+    await expect(canvas.getByRole("heading", { name: "Riley Chen" })).toHaveFocus();
+    await expect(canvas.queryByRole("textbox", { name: /Reply to Riley/ })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Take this up" }));
+    await expect(canvas.getByRole("textbox", { name: /Reply to Riley/ })).toBeVisible();
+  },
+};
+
+export const Learner: Story = {
+  render: () => <Demo viewer="learner" initialSelected="alex" />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole("button", { name: /Safety/ })).toBeNull();
+  },
+};
+
+/** One thing at a time on a phone: list, conversation, details. */
+export const LearnerPhone: Story = {
+  render: () => (
+    <div className="mx-auto max-w-[24rem]">
+      <Demo viewer="learner" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Get help" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /I will miss Tuesday/ }));
+    await expect(canvas.getByRole("heading", { name: "I will miss Tuesday" })).toHaveFocus();
+    await expect(canvas.queryByRole("list", { name: "Inbox" })).toBeNull();
+    // The page keeps its heading while only the conversation shows.
+    await expect(canvas.getByRole("heading", { level: 1, name: "Messages" })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Back to messages" }));
+    await expect(canvas.getByRole("button", { name: /I will miss Tuesday/ })).toHaveFocus();
+  },
+};
+
+export const NotSent: Story = {
+  render: () => <Demo initialSelected="alex" failed />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("button", { name: /try|retry/i })).toBeVisible();
+  },
+};
+export const Empty: Story = {
+  render: () => <Demo empty />,
+  play: async ({ canvasElement }) => {
+    // The empty reading pane keeps its width; it once collapsed to one letter a line.
+    const title = await within(canvasElement).findByText("Choose a conversation");
+    await expect(title.getBoundingClientRect().width).toBeGreaterThan(150);
+  },
+};
+export const Loading: Story = { render: () => <Demo list="loading" /> };
+export const Unavailable: Story = { render: () => <Demo list="error" /> };

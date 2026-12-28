@@ -69,6 +69,7 @@ export function MessageComposer({
   features,
   mentions = [],
   context,
+  submitPresentation = "icon",
 }: {
   label?: string;
   value: MessageDraft;
@@ -91,6 +92,11 @@ export function MessageComposer({
   mentions?: readonly ContentMention[];
   /** Reply, edit or other caller-owned context shown with the draft. */
   context?: ReactNode;
+  /**
+   * How a compact reply is sent. `icon` sends on Enter. `label` shows `sendLabel`, for replies whose button
+   * names who receives them; Enter then starts a new line and Ctrl or Command with Enter sends.
+   */
+  submitPresentation?: "icon" | "label";
 }) {
   const { strings } = useBrentwood();
   const sendLabel = sendLabelProp ?? strings.communication.send;
@@ -98,7 +104,9 @@ export function MessageComposer({
   const bodyLabelId = useId();
   const bodyErrorId = useId();
   const locked = disabled || state.kind === "sending";
-  const reply = compact && !recipients && !showSubject && composition === "plain";
+  const plainReply = compact && !recipients && !showSubject && composition === "plain";
+  const reply = plainReply && submitPresentation === "icon";
+  const labelled = plainReply && submitPresentation === "label";
   const submit = (
     <Button
       type="submit"
@@ -132,7 +140,9 @@ export function MessageComposer({
           "min-w-0",
           reply
             ? "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[var(--space-compact)]"
-            : "space-y-[var(--space-standard)]",
+            : labelled
+              ? "space-y-[var(--space-compact)]"
+              : "space-y-[var(--space-standard)]",
         )}
       >
         {state.kind === "failed" && (
@@ -192,15 +202,21 @@ export function MessageComposer({
               <FieldError id={bodyErrorId}>{bodyError}</FieldError>
             </div>
           ) : (
-            <Field label={strings.communication.message} error={bodyError} required visuallyHiddenLabel={compact}>
+            <Field
+              label={labelled ? label : strings.communication.message}
+              error={bodyError}
+              required
+              visuallyHiddenLabel={compact}
+            >
               <Textarea
                 rows={compact ? 2 : 5}
-                className={reply ? "min-h-11 max-h-40 resize-y" : undefined}
-                placeholder={compact ? strings.communication.message : undefined}
+                className={plainReply ? "min-h-11 max-h-40 resize-y" : undefined}
+                placeholder={labelled ? label : compact ? strings.communication.message : undefined}
                 value={value.body}
                 onChange={(event) => onChange({ ...value, body: event.target.value, content: undefined })}
                 onKeyDown={(event) => {
-                  if (compact && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  const sends = labelled ? event.ctrlKey || event.metaKey : !event.shiftKey;
+                  if (compact && event.key === "Enter" && sends && !event.nativeEvent.isComposing) {
                     event.preventDefault();
                     if (!locked && canSend && value.body.trim()) event.currentTarget.form?.requestSubmit();
                   }
@@ -210,7 +226,18 @@ export function MessageComposer({
           )}
           {attachments}
         </fieldset>
-        {reply ? submit : <ActionFooter>{submit}</ActionFooter>}
+        {reply ? (
+          submit
+        ) : labelled ? (
+          <Inline justify="between">
+            <Typography variant="caption" tone="muted">
+              Ctrl + Enter to send
+            </Typography>
+            {submit}
+          </Inline>
+        ) : (
+          <ActionFooter>{submit}</ActionFooter>
+        )}
       </div>
     </form>
   );
@@ -219,6 +246,8 @@ export type ConversationMessage = {
   id: string;
   author: string;
   authorHref?: string;
+  /** Opens details about the author in place, instead of leaving for `authorHref`. */
+  onOpenAuthor?: () => void;
   /** Plain-text projection used for search, previews and non-rich rendering. */
   body: string;
   /** Optional structured equivalent rendered with the canonical safe rich-content viewer. */
@@ -268,11 +297,13 @@ export function ConversationThread({
   onRetry?: (id: string) => void;
   attachmentActions?: AttachmentActions;
   disabled?: boolean;
-  presentation?: "cards" | "reading" | "chat";
+  /** `flat` keeps the supplied order and sets every message beside its author, for reading panes and side threads. */
+  presentation?: "cards" | "reading" | "chat" | "flat";
 }) {
   const { strings } = useBrentwood();
   const label = labelProp ?? strings.communication.history;
-  const ordered = orderedConversation(messages);
+  const flat = presentation === "flat";
+  const ordered = flat ? messages : orderedConversation(messages);
   const byId = new Map(messages.map((message) => [message.id, message]));
   return (
     <section aria-label={label} className="min-w-0">
@@ -290,16 +321,21 @@ export function ConversationThread({
             const reply = message.replyTo ?? (parent ? { author: parent.author, excerpt: parent.body } : undefined);
             const item = (
               <li key={message.id} className="min-w-0">
-                <div className={cn(reply && "ms-4 border-s-2 border-border ps-[var(--space-compact)] sm:ms-6")}>
+                <div
+                  className={cn(reply && !flat && "ms-4 border-s-2 border-border ps-[var(--space-compact)] sm:ms-6")}
+                >
                   <Surface
                     tone={presentation === "cards" ? (message.own ? "subtle" : "panel") : "plain"}
-                    padding={presentation === "chat" ? "none" : "standard"}
+                    padding={presentation === "chat" || flat ? "none" : "standard"}
                     className={cn(
                       presentation === "chat" && "w-fit max-w-[90%] sm:max-w-[80%]",
                       presentation === "chat" && message.own && "ms-auto",
                     )}
                   >
-                    <Stack gap="compact">
+                    <Stack
+                      gap="compact"
+                      className={flat ? "[&>:not(:first-child)]:ms-[calc(2.75rem+var(--space-standard))]" : undefined}
+                    >
                       <div className="flex min-w-0 items-start gap-[var(--space-standard)]">
                         {presentation !== "chat" &&
                           (message.authorHref ? (
@@ -315,7 +351,13 @@ export function ConversationThread({
                           ))}
                         <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                           <Typography as="p" variant={presentation === "chat" ? "caption" : "subheading"}>
-                            {message.authorHref ? (
+                            {message.onOpenAuthor ? (
+                              <Link asChild variant="entity">
+                                <button type="button" onClick={message.onOpenAuthor}>
+                                  {message.author}
+                                </button>
+                              </Link>
+                            ) : message.authorHref ? (
                               <Link variant="entity" href={message.authorHref}>
                                 {message.author}
                               </Link>

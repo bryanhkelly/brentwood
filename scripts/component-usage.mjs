@@ -164,10 +164,19 @@ export const COMPONENT_USAGE = {
       ["DirectoryTable", "A plain submission list without review evidence"],
     ],
   },
+  MessagesPage: {
+    use: "The Messages route: mailboxes and class channels in one sidebar, a reading pane, side threads, person and class details, and new messages.",
+    avoid: "One class's messages inside its own workspace, or organization campaigns.",
+    instead: [
+      ["InternalMessagesPage", "A narrower page around an existing messages panel"],
+      ["CommunicationsPage", "Organization communications and campaigns"],
+    ],
+  },
   InternalMessagesPage: {
     use: "Standalone internal conversations page, optionally narrowed to one class, around the application's messages panel.",
     avoid: "Announcements or campaign communications.",
     instead: [
+      ["MessagesPage", "The Messages route itself"],
       ["CommunicationsPage", "Organization communications and campaigns"],
       ["ClassAnnouncementsPage", "Class announcements"],
     ],
