@@ -214,9 +214,13 @@ export function DirectoryTable<T>({
   narrow?: "stack" | "scroll";
 }) {
   const { strings } = useBrentwood();
+  const identityColumn = columns[0];
   const visible = visibleColumns
     ? Array.from(new Set(visibleColumns)).flatMap((id) => columns.filter((column) => column.id === id))
-    : columns;
+    : [...columns];
+  // The first declared column identifies the record regardless of display
+  // order. Older persisted column preferences may omit it.
+  if (identityColumn && !visible.some((column) => column.id === identityColumn.id)) visible.unshift(identityColumn);
   const criteria = sortOrder ?? (sort ? [sort] : []);
   const [additiveSort, setAdditiveSort] = useState(false);
   const selectable = !!selectedKeys && !!onSelectionChange;
@@ -278,6 +282,7 @@ export function DirectoryTable<T>({
           <DirectoryBulkActions
             label={label}
             selectedKeys={selectedKeys!}
+            selectedOnPage={keysOnPage.filter((key) => selectedKeys!.has(key)).length}
             actions={bulkActions}
             pending={bulkPending}
             onClear={() => onSelectionChange!(new Set())}
@@ -378,13 +383,14 @@ export function DirectoryTable<T>({
                         />
                       </TableCell>
                     )}
-                    {displayed.map((column, index) => {
-                      const Cell = index === 0 ? TableRowHead : TableCell;
+                    {displayed.map((column) => {
+                      const isIdentity = column.id === identityColumn?.id;
+                      const Cell = isIdentity ? TableRowHead : TableCell;
                       return (
                         <Cell
                           key={column.id}
                           data-align={column.align}
-                          data-label={index === 0 ? undefined : column.title}
+                          data-label={isIdentity ? undefined : column.title}
                           data-directory-width={columnWidths?.[column.id]}
                           data-directory-pinned={pinned && column.id === pinned.id ? "" : undefined}
                           className="px-[var(--space-standard)]"

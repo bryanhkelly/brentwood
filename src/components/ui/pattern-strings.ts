@@ -25,6 +25,9 @@ export type PatternStrings = {
   navigation: {
     previousPage: string;
     nextPage: string;
+    back: string;
+    queueWidth: string;
+    workspaceNavigation: string;
   };
   collection: {
     search: string;
@@ -50,6 +53,7 @@ export type PatternStrings = {
     noRecordsOnPage: string;
     actions: string;
     recordsSelected: (count: number) => string;
+    selectionAcrossPages: (total: number, onPage: number) => string;
     clearSelection: string;
     savedView: string;
     currentView: string;
@@ -879,6 +883,9 @@ export const defaultPatternStrings: PatternStringDefaults = {
   navigation: {
     previousPage: "Previous page",
     nextPage: "Next page",
+    back: "Back",
+    queueWidth: "Queue width",
+    workspaceNavigation: "Workspace navigation",
   },
   collection: {
     search: "Search",
@@ -905,6 +912,7 @@ export const defaultPatternStrings: PatternStringDefaults = {
     noRecordsOnPage: "No records on this page.",
     actions: "Actions",
     recordsSelected: (count) => (count === 1 ? "1 record selected" : count + " records selected"),
+    selectionAcrossPages: (total, onPage) => total + " selected across pages (" + onPage + " on this page)",
     clearSelection: "Clear selection",
     savedView: "Saved view",
     currentView: "Current view",

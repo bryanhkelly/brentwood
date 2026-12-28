@@ -52,13 +52,15 @@ export function PreviousNextNavigation({
 /** Contextual back navigation belongs at the leading edge, not in the record command group. */
 export function BackNavigation({
   onBack,
-  label = "Back",
+  label: labelProp,
   presentation = "standard",
 }: {
   onBack: () => void;
   label?: string;
   presentation?: "standard" | "icon";
 }) {
+  const { strings } = useBrentwood();
+  const label = labelProp ?? strings.navigation.back;
   return (
     <Button
       type="button"

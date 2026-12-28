@@ -18,6 +18,7 @@ export type DirectoryBulkAction = {
 export function DirectoryBulkActions({
   label,
   selectedKeys,
+  selectedOnPage,
   actions,
   onClear,
   pending = false,
@@ -25,6 +26,7 @@ export function DirectoryBulkActions({
 }: {
   label: string;
   selectedKeys: ReadonlySet<string>;
+  selectedOnPage?: number;
   actions: readonly DirectoryBulkAction[];
   onClear: () => void;
   pending?: boolean;
@@ -39,7 +41,9 @@ export function DirectoryBulkActions({
     >
       <Inline gap="standard" justify="end">
         <Typography as="p" variant="label" role="status" aria-live="polite" className="me-auto">
-          {strings.collection.recordsSelected(selectedKeys.size)}
+          {selectedOnPage !== undefined && selectedOnPage < selectedKeys.size
+            ? strings.collection.selectionAcrossPages(selectedKeys.size, selectedOnPage)
+            : strings.collection.recordsSelected(selectedKeys.size)}
         </Typography>
         <Inline gap="compact" justify="end" className="ms-auto min-w-0" data-bulk-actions="">
           <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={onClear}>

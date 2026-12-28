@@ -12,14 +12,25 @@ export function BrentwoodProvider({
   locale = "en-US",
   timeZone = "UTC",
   strings,
+  onDeferredFeatureRecovery,
   children,
 }: {
   locale?: string;
   timeZone?: string;
   strings?: BrentwoodStringOverrides;
+  /** Host policy for persistent deferred asset failures; the library never reloads the app. */
+  onDeferredFeatureRecovery?: (error: Error) => void;
   children: ReactNode;
 }) {
-  const value = useMemo(() => ({ locale, timeZone, overrides: strings }), [locale, timeZone, strings]);
+  const value = useMemo(
+    () => ({
+      locale,
+      timeZone,
+      overrides: strings,
+      ...(onDeferredFeatureRecovery ? { onDeferredFeatureRecovery } : {}),
+    }),
+    [locale, timeZone, strings, onDeferredFeatureRecovery],
+  );
   return <BrentwoodContext.Provider value={value}>{children}</BrentwoodContext.Provider>;
 }
 

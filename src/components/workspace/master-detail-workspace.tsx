@@ -47,14 +47,30 @@ export function MasterDetailWorkspace({
   const detailPane = useRef<HTMLElement>(null);
   const queuePane = useRef<HTMLElement>(null);
   const previousMode = useRef(mobileMode);
+  const lastQueueControl = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    if (previousMode.current === "detail" && mobileMode === "list") {
-      const active = document.activeElement;
-      if (active === document.body || detailPane.current?.contains(active)) {
-        queuePane.current?.focus();
-      }
-    }
+    const before = previousMode.current;
     previousMode.current = mobileMode;
+    if (before === mobileMode) return;
+    const queue = queuePane.current,
+      detail = detailPane.current;
+    const active = document.activeElement;
+    if (
+      mobileMode === "detail" &&
+      detail?.getClientRects().length &&
+      !queue?.getClientRects().length &&
+      (active === document.body || queue?.contains(active))
+    ) {
+      detail.focus();
+    } else if (
+      mobileMode === "list" &&
+      queue?.getClientRects().length &&
+      (active === document.body || detail?.contains(active))
+    ) {
+      const origin = lastQueueControl.current;
+      if (origin?.isConnected && queue.contains(origin) && origin.getClientRects().length) origin.focus();
+      else queue.focus();
+    }
   }, [mobileMode]);
   useLayoutEffect(() => {
     const pane = detailPane.current;
@@ -68,7 +84,7 @@ export function MasterDetailWorkspace({
         pane.style.removeProperty("--conversation-available-height");
         return;
       }
-      const top = pane.getBoundingClientRect().top + window.scrollY;
+      const top = Math.max(0, pane.getBoundingClientRect().top - (window.visualViewport?.offsetTop ?? 0));
       const nav = shell?.querySelector("[data-mobile-bottom-navigation]");
       const reserve = nav?.getBoundingClientRect().height ?? 0;
       const viewport = window.visualViewport?.height ?? window.innerHeight;
@@ -80,11 +96,13 @@ export function MasterDetailWorkspace({
     if (pane.parentElement) observer.observe(pane.parentElement);
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("scroll", measure);
     measure();
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("scroll", measure);
       pane.style.removeProperty("--conversation-available-height");
     };
   }, [mobileMode, presentation]);
@@ -105,7 +123,7 @@ export function MasterDetailWorkspace({
           {toolbar}
           {onQueueSizeChange && (
             <div className="can-split-pane-size">
-              <PaneWidthControl label="Queue width" value={queueSize} onChange={onQueueSizeChange} />
+              <PaneWidthControl label={strings.navigation.queueWidth} value={queueSize} onChange={onQueueSizeChange} />
             </div>
           )}
         </header>
@@ -119,14 +137,23 @@ export function MasterDetailWorkspace({
         data-split-navigation-present={navigation ? "" : undefined}
       >
         {navigation && (
-          <aside aria-label="Workspace navigation" data-split-navigation="">
+          <aside aria-label={strings.navigation.workspaceNavigation} data-split-navigation="">
             {navigation}
           </aside>
         )}
-        <section ref={queuePane} tabIndex={-1} aria-label={strings.records.queue} data-split-queue="">
+        <section
+          ref={queuePane}
+          tabIndex={-1}
+          aria-label={strings.records.queue}
+          data-split-queue=""
+          onFocusCapture={(event) => {
+            if (event.target instanceof HTMLElement && event.target !== queuePane.current)
+              lastQueueControl.current = event.target;
+          }}
+        >
           {list}
         </section>
-        <section ref={detailPane} aria-label={strings.records.selectedDetails} data-split-detail="">
+        <section ref={detailPane} tabIndex={-1} aria-label={strings.records.selectedDetails} data-split-detail="">
           {detail}
         </section>
       </div>

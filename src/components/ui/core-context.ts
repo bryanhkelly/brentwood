@@ -154,6 +154,7 @@ type ContextSettings = {
   locale: string;
   timeZone: string;
   overrides?: BrentwoodStringOverrides;
+  onDeferredFeatureRecovery?: (error: Error) => void;
 };
 
 export const BrentwoodContext = createContext<ContextSettings>({ locale: "en-US", timeZone: "UTC" });

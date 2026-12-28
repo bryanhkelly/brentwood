@@ -1,4 +1,5 @@
-import { Component, lazy, Suspense, useState, type ComponentType, type ReactNode } from "react";
+import { Component, lazy, Suspense, useState, type ComponentType, type ContextType, type ReactNode } from "react";
+import { BrentwoodContext } from "../ui/core-context";
 import { useBrentwood } from "../ui/full-context";
 import { QueryState } from "./query-state";
 
@@ -21,6 +22,9 @@ export class DeferredFeatureBoundary extends Component<
   { children: ReactNode; fallback: (retry: () => void) => ReactNode; onRetry: () => void },
   { error: Error | null }
 > {
+  static contextType = BrentwoodContext;
+  declare context: ContextType<typeof BrentwoodContext>;
+  private retryCount = 0;
   state: { error: Error | null } = { error: null };
   static getDerivedStateFromError(error: unknown) {
     return { error: error instanceof Error ? error : new Error(String(error)) };
@@ -29,6 +33,14 @@ export class DeferredFeatureBoundary extends Component<
     if (isChunkLoadError(error)) console.error("Brentwood: a deferred feature failed to load.", error);
   }
   retry = () => {
+    // A new React.lazy wrapper can recover a transient failure, but the
+    // browser may have cached a failed module URL from an obsolete build.
+    // Only an explicit retry may invoke the host's draft-safe recovery policy.
+    if (this.retryCount > 0 && this.state.error && this.context.onDeferredFeatureRecovery) {
+      this.context.onDeferredFeatureRecovery(this.state.error);
+      return;
+    }
+    this.retryCount++;
     this.props.onRetry();
     this.setState({ error: null });
   };

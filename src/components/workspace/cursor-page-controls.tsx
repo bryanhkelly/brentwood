@@ -1,4 +1,5 @@
 import { Button } from "../ui/button";
+import { useBrentwood } from "../ui/full-context";
 import { ActionFooter } from "./action-footer";
 
 /**
@@ -14,31 +15,36 @@ export type CursorPaging = {
 
 export function CursorPageControls({
   paging,
-  previousLabel = "Previous",
-  nextLabel = "Next",
+  previousLabel: previousLabelProp,
+  nextLabel: nextLabelProp,
 }: {
   paging: CursorPaging;
   previousLabel?: string;
   nextLabel?: string;
 }) {
+  const { strings } = useBrentwood();
+  const previousLabel = previousLabelProp ?? strings.previous;
+  const nextLabel = nextLabelProp ?? strings.next;
   return (
-    <ActionFooter layout="inline">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={!paging.onPreviousPage || paging.loading}
-        onClick={paging.onPreviousPage}
-      >
-        {previousLabel}
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={!paging.onNextPage || paging.loading}
-        onClick={paging.onNextPage}
-      >
-        {nextLabel}
-      </Button>
-    </ActionFooter>
+    <nav aria-label={strings.pagination} aria-busy={paging.loading || undefined}>
+      <ActionFooter layout="inline">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!paging.onPreviousPage || paging.loading}
+          onClick={paging.onPreviousPage}
+        >
+          {previousLabel}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!paging.onNextPage || paging.loading}
+          onClick={paging.onNextPage}
+        >
+          {nextLabel}
+        </Button>
+      </ActionFooter>
+    </nav>
   );
 }
