@@ -327,15 +327,15 @@ function Navigation({
   onCompose,
   help,
   links,
-  titleId,
-}: Pick<MessagesPageProps, "mailboxes" | "classes" | "view" | "onViewChange" | "onCompose" | "help" | "links"> & {
-  titleId: string;
-}) {
+}: Pick<MessagesPageProps, "mailboxes" | "classes" | "view" | "onViewChange" | "onCompose" | "help" | "links">) {
   const row = "flex w-max min-w-full gap-1 @min-[60rem]/workspace-split:w-full @min-[60rem]/workspace-split:flex-col";
   return (
     <div className="flex min-h-full flex-col gap-[var(--space-standard)] bg-muted/40 p-3">
       <div className="flex items-center justify-between gap-3 @min-[60rem]/workspace-split:flex-col @min-[60rem]/workspace-split:items-stretch">
-        <PageTitle id={titleId}>Messages</PageTitle>
+        {/* The page's own heading stays put above; this one leaves with the pane on a phone. */}
+        <Typography as="div" variant="page" aria-hidden="true">
+          Messages
+        </Typography>
         {onCompose && (
           <Button onClick={onCompose}>
             <ProductIcon name="edit" />
@@ -1064,6 +1064,9 @@ export function MessagesPage(props: MessagesPageProps) {
     );
   return (
     <PageFrame id={props.frameId} width="dashboard" aria-labelledby={titleId}>
+      <div className="sr-only">
+        <PageTitle id={titleId}>Messages</PageTitle>
+      </div>
       <Stack>
         {props.notices}
         <div ref={workspace} className="min-w-0">
@@ -1081,7 +1084,6 @@ export function MessagesPage(props: MessagesPageProps) {
                 onCompose={props.onCompose}
                 help={props.help}
                 links={props.links}
-                titleId={titleId}
               />
             }
             list={

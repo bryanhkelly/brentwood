@@ -622,6 +622,8 @@ export const LearnerPhone: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /I will miss Tuesday/ }));
     await expect(canvas.getByRole("heading", { name: "I will miss Tuesday" })).toHaveFocus();
     await expect(canvas.queryByRole("list", { name: "Inbox" })).toBeNull();
+    // The page keeps its heading while only the conversation shows.
+    await expect(canvas.getByRole("heading", { level: 1, name: "Messages" })).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Back to messages" }));
     await expect(canvas.getByRole("button", { name: /I will miss Tuesday/ })).toHaveFocus();
   },
