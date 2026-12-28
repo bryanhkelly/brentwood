@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../ui/button";
 import { Stack } from "../ui/layout";
 import { GuidedExperience, initialGuidedExperienceState } from "./guided-experience";
@@ -69,17 +69,35 @@ export const DockedGuidance: Story = {
     const shell = canvasElement.querySelector<HTMLElement>("[data-product-shell]")!;
     const header = shell.querySelector<HTMLElement>('header[aria-label="Product top bar"]')!;
     const dock = shell.querySelector<HTMLElement>("[data-support-panel-size]")!;
-    const probe = document.createElement("div");
-    probe.style.height = "var(--workspace-available-height)";
-    shell.append(probe);
+    // Match the CSS dynamic viewport unit, not window.innerHeight (which can
+    // include scrollbar space in WebKit). The probes must not affect layout.
+    const measure = (height: string) => {
+      const element = document.createElement("div");
+      Object.assign(element.style, {
+        position: "fixed",
+        visibility: "hidden",
+        pointerEvents: "none",
+        width: "0",
+        height,
+      });
+      shell.append(element);
+      return element;
+    };
+    const viewportProbe = measure("100dvh");
+    const availableProbe = measure("var(--workspace-available-height)");
     try {
-      await expect(Math.round(probe.getBoundingClientRect().height)).toBe(
-        Math.round(window.innerHeight - header.getBoundingClientRect().height),
-      );
-      if (window.matchMedia("(min-width: 80rem)").matches)
-        await expect(getComputedStyle(dock).maxHeight).toBe(getComputedStyle(probe).height);
+      // Header height is maintained by ResizeObserver, so await the real
+      // measured contract rather than sampling before its delivery.
+      await waitFor(async () => {
+        await expect(Math.round(availableProbe.getBoundingClientRect().height)).toBe(
+          Math.round(viewportProbe.getBoundingClientRect().height - header.getBoundingClientRect().height),
+        );
+        if (window.matchMedia("(min-width: 80rem)").matches)
+          await expect(getComputedStyle(dock).maxHeight).toBe(getComputedStyle(availableProbe).height);
+      });
     } finally {
-      probe.remove();
+      availableProbe.remove();
+      viewportProbe.remove();
     }
     await userEvent.type(panel.getByRole("searchbox", { name: "Search help" }), "publish");
     await expect(panel.getByRole("heading", { name: "Search results" })).toBeVisible();
