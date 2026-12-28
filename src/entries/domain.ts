@@ -4,9 +4,25 @@ import { registerDomainStrings } from "../components/ui/domain-strings";
 registerDomainStrings();
 export * from "../components/workspace/rubric-score-fields";
 export * from "../components/workspace/instructional-media";
-export * from "../components/workspace/learner-class-page";
 export * from "../components/workspace/education-records";
-export * from "../components/workspace/facilitated-learning";
+export {
+  ClassroomConnectionStatus,
+  PairingCodePanel,
+  DevicePairingPanel,
+  SharedPlaybackControls,
+  PresentationDisplay,
+  ClassroomPromptComposer,
+  ClassroomPromptResponse,
+  type ClassroomConnectionState,
+  type PairingOffer,
+  type PairingCommandState,
+  type PlaybackCommandKind,
+  type PlaybackMediaOption,
+  type PlaybackObservation,
+  type PlaybackCommandState,
+  type PresentationDisplayState,
+  type ClassroomPromptDraft,
+  type ClassroomPromptState,
+} from "../components/workspace/facilitated-learning";
 export * from "../components/workspace/room-supervision";
 export * from "../components/workspace/instructional-knowledge-check";
-export * from "../components/workspace/staff-instruction-pages";

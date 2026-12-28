@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { layerOf } from "./catalog-classification.mjs";
-import { pageEntryModules } from "./page-entry-modules.mjs";
+import { publicEntryOwners } from "./page-entry-modules.mjs";
 import { checkCardProps } from "./card-prop-boundaries.mjs";
 import { checkHeaderProps } from "./header-prop-boundaries.mjs";
 import { checkFormPractices, FORM_PRACTICE_GAPS } from "./form-practice-boundaries.mjs";
@@ -35,7 +35,7 @@ const violations = [];
 const addViolation = (from, to, reason) => violations.push({ from, to, reason });
 // Layer entry points, in dependency order. Each exports only modules of its own layer.
 export const entryPoints = { core: "core", pattern: "patterns", domain: "domain", analytics: "analytics" };
-const pageModules = pageEntryModules();
+
 const barrel = new Set([
   "index.ts",
   "package-entry.ts",
@@ -307,24 +307,32 @@ for (const [entryLayer, name] of Object.entries(entryPoints)) {
   const entry = "entries/" + name + ".ts";
   const text = readFileSync(path.join(root, entry), "utf8");
   for (const [, specifier] of text.matchAll(/export\s+(?:type\s+)?(?:\*|\{[\s\S]*?\})\s+from\s+"([^"]+)"/g)) {
-    const modulePath = specifier.replace(/^\.\.\/components\//, "").replace(/\.tsx?$/, "");
     const target = relative(path.resolve(root, "entries", specifier)) + ".ts";
     if (layer(target) !== entryLayer)
       addViolation(entry, target, "The " + name + " entry point exports a module from the " + layer(target) + " layer");
-    if (name === "patterns" && pageModules.has(modulePath))
-      addViolation(entry, target, "Page compositions ship from the pages entry, not patterns");
   }
 }
 {
   const entry = "entries/pages.ts";
   const text = readFileSync(path.join(root, entry), "utf8");
+  const catalog = JSON.parse(readFileSync("docs/product/page-catalog.json", "utf8"));
+  const canonicalSources = new Set(
+    catalog.pages.filter((page) => page.productionExport).map((page) => page.productionSource?.replace(/\.tsx?$/, "")),
+  );
   for (const [, specifier] of text.matchAll(/export\s+(?:type\s+)?(?:\*|\{[\s\S]*?\})\s+from\s+"([^"]+)"/g)) {
-    const modulePath = specifier.replace(/^\.\.\/components\//, "").replace(/\.tsx?$/, "");
     const target = relative(path.resolve(root, "entries", specifier)) + ".ts";
-    if (!pageModules.has(modulePath))
-      addViolation(entry, target, "The pages entry point exports a module that is not a page composition");
-    if (layer(target) !== "pattern")
-      addViolation(entry, target, "The pages entry point exports a module from the " + layer(target) + " layer");
+    if (layer(target) !== "pattern" && !canonicalSources.has("src/" + target.replace(/\.tsx?$/, "")))
+      addViolation(entry, target, "Pages may only re-export pattern compositions or catalogued domain/analytics pages");
+  }
+  try {
+    const program = ts.createProgram([path.join(root, "index.ts")], options);
+    const owners = publicEntryOwners(program, program.getTypeChecker());
+    for (const page of catalog.pages) {
+      if (page.productionExport && owners.get(page.productionExport) !== "pages")
+        addViolation(entry, page.productionExport, "Canonical page must ship exclusively from /pages");
+    }
+  } catch (error) {
+    addViolation(entry, entry, String(error));
   }
 }
 const aggregate = readFileSync(path.join(root, "index.ts"), "utf8");

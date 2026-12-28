@@ -1,31 +1,22 @@
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-function resolveModule(fromFile, specifier) {
-  const base = path.resolve(path.dirname(fromFile), specifier);
-  for (const candidate of [base, base + ".ts", base + ".tsx", path.join(base, "index.ts")]) {
-    if (existsSync(candidate) && !candidate.endsWith(path.sep)) return candidate;
-  }
-  throw new Error("Cannot resolve " + specifier + " from " + fromFile);
-}
+/** The public contract follows actual TypeScript exports, not the module that owns their implementation.
+ * A mixed module may expose its reusable controls in one entry and canonical pages in another.
+ * Both value and type exports must have one and only one public owner.
+ */
+export const publicEntryNames = ["core", "patterns", "domain", "analytics", "pages"];
 
-/** Module paths relative to src/components, including modules re-exported by page barrels. */
-export function pageEntryModules(entry = "src/entries/pages.ts") {
-  const modules = new Set();
-  const seen = new Set();
-  function walk(file) {
-    if (seen.has(file)) return;
-    seen.add(file);
-    const text = readFileSync(file, "utf8");
-    for (const [, specifier] of text.matchAll(/export\s+(?:type\s+)?(?:\*|\{[\s\S]*?\})\s+from\s+"([^"]+)"/g)) {
-      if (!specifier.startsWith(".")) continue;
-      const resolved = resolveModule(file, specifier);
-      const relative = path.relative(path.resolve("src/components"), resolved).split(path.sep).join("/");
-      if (relative.startsWith("..")) continue;
-      modules.add(relative.replace(/\.tsx?$/, ""));
-      if (/\/extracted\//.test(relative) || relative.startsWith("extracted/")) walk(resolved);
+export function publicEntryOwners(program, checker) {
+  const owners = new Map();
+  for (const entry of publicEntryNames) {
+    const source = program.getSourceFile(path.resolve("src/entries", entry + ".ts"));
+    const symbol = source && checker.getSymbolAtLocation(source);
+    if (!symbol) throw new Error("Cannot resolve public entry " + entry);
+    for (const member of checker.getExportsOfModule(symbol)) {
+      const previous = owners.get(member.name);
+      if (previous) throw new Error(member.name + " is exported by both /" + previous + " and /" + entry);
+      owners.set(member.name, entry);
     }
   }
-  walk(path.resolve(entry));
-  return modules;
+  return owners;
 }

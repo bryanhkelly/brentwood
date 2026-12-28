@@ -13,7 +13,6 @@ export * from "../components/workspace/directory-table";
 export * from "../components/workspace/person-inspector";
 export * from "../components/workspace/class-inspector";
 export * from "../components/workspace/rail-navigation";
-export * from "../components/workspace/product-directories";
 export { CreateAction } from "../components/workspace/create-action";
 export * from "../components/workspace/page-navigation";
 export * from "../components/workspace/dashboard-layout";

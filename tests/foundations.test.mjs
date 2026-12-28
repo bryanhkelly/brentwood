@@ -523,3 +523,26 @@ test("record rows and tables use the shared list and table components", () => {
     );
   }
 });
+
+test("published entry ownership distinguishes mixed-module page and control exports, including types", async () => {
+  const { publicEntryOwners } = await import("../scripts/page-entry-modules.mjs");
+  const entries = {
+    core: ["Button"],
+    patterns: ["DirectoryPage"],
+    domain: ["PairingCodePanel", "PairingOffer"],
+    analytics: ["ReportWorkspace"],
+    pages: ["ClassroomConnectPage", "ClassroomConnectPageProps"],
+  };
+  const program = { getSourceFile: (file) => file.split(/[\\/]/).at(-1).replace(/\.ts$/, "") };
+  const checker = {
+    getSymbolAtLocation: (source) => source,
+    getExportsOfModule: (source) => entries[source].map((name) => ({ name })),
+  };
+  const owners = publicEntryOwners(program, checker);
+  assert.equal(owners.get("ClassroomConnectPage"), "pages");
+  assert.equal(owners.get("ClassroomConnectPageProps"), "pages");
+  assert.equal(owners.get("PairingCodePanel"), "domain");
+  assert.equal(owners.get("PairingOffer"), "domain");
+  entries.domain.push("ClassroomConnectPageProps");
+  assert.throws(() => publicEntryOwners(program, checker), /both \/domain and \/pages/);
+});

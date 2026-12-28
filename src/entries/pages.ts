@@ -1,5 +1,5 @@
-/** Pages: complete product page compositions. Imports core, patterns, and pages.
- * Domain and analytics pages stay on those layer entries.
+/** Pages: complete product page compositions. Includes canonical pattern, domain, and analytics page compositions.
+ * Reusable domain and analytics controls remain on their own layer entries.
  * `scripts/check-component-boundaries.mjs` enforces that every statement here exports a page module. */
 import { registerPageStrings } from "../components/ui/page-strings";
 registerPageStrings();
@@ -70,3 +70,19 @@ export * from "../components/workspace/extracted/commerce";
 export * from "../components/workspace/extracted/reports";
 export * from "../components/workspace/extracted/records";
 export * from "../components/workspace/extracted/administration";
+export * from "../components/workspace/learner-class-page";
+export * from "../components/workspace/staff-instruction-pages";
+export * from "../components/workspace/intelligence-pages";
+export * from "../components/workspace/report-center-page";
+export * from "../components/workspace/instruction-evidence-pages";
+export * from "../components/workspace/personal-period-summary-page";
+export * from "../components/workspace/executive-scorecard-page";
+export * from "../components/workspace/product-directories";
+export {
+  FacilitatorSessionPage,
+  ClassroomDisplayPage,
+  ClassroomConnectPage,
+  type FacilitatorSessionPageProps,
+  type ClassroomDisplayPageProps,
+  type ClassroomConnectPageProps,
+} from "../components/workspace/facilitated-learning";
