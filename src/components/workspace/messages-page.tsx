@@ -1028,7 +1028,7 @@ export function MessagesPage(props: MessagesPageProps) {
               </Notice>
             )}
             <div className="p-3">{back}</div>
-            <div className="m-auto max-w-[44ch] p-[var(--space-relaxed)]">
+            <div className="m-auto w-full max-w-[44ch] p-[var(--space-relaxed)]">
               <EmptyState
                 presentation="page"
                 title={pane.title}
@@ -1047,7 +1047,7 @@ export function MessagesPage(props: MessagesPageProps) {
             </div>
           </>
         ) : pane.kind === "none" ? (
-          <div className="m-auto p-[var(--space-relaxed)]">
+          <div className="m-auto w-full p-[var(--space-relaxed)]">
             <EmptyState
               presentation="page"
               title={pane.title ?? "Choose a conversation"}

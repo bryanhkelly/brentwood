@@ -13,7 +13,7 @@ Owner-approved redesign of the Messages route, based on main 8e82295ac043808127c
 
 ## Verification
 
-The 14 Messages stories, including their interaction and accessibility checks, passed in Chromium. Lint, types, unit, foundation, boundary, naming, page-contract and documentation checks passed. The `blank-slate-institution`, `administration-routes` and `cross-workspace-learner-journey` reference journeys passed before the lists moved to `RecordList`.
+The 14 Messages stories, including their interaction and accessibility checks, passed in Chromium. The application then ran the page against its real API; that found the empty reading pane collapsing to one letter a line, which is fixed and covered by the `Empty` story. Lint, types, unit, foundation, boundary, naming, page-contract and documentation checks passed. The `blank-slate-institution`, `administration-routes` and `cross-workspace-learner-journey` reference journeys passed before the lists moved to `RecordList`.
 
 In the full story run `Deploy Offering` and `Deploy Without Operation` failed on two landmarks both named "Pagination", in files this change does not touch. `Large Roster` failed once in that run and passed when run again.
 

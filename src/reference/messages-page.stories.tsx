@@ -401,7 +401,7 @@ function Demo({
         { id: "inbox", label: "Inbox", icon: "communication", count: all.filter((item) => item.unread).length },
         { id: "unread", label: "Unread", icon: "notifications" },
         { id: "follow", label: "Follow up", icon: "milestone", count: flags.length },
-        { id: "sent", label: "Sent", icon: "forward" },
+        { id: "sent", label: "Sent", icon: "send" },
         { id: "announcements", label: "Announcements", icon: "document" },
       ]}
       classes={classes}
@@ -633,6 +633,13 @@ export const NotSent: Story = {
     await expect(within(canvasElement).getByRole("button", { name: /try|retry/i })).toBeVisible();
   },
 };
-export const Empty: Story = { render: () => <Demo empty /> };
+export const Empty: Story = {
+  render: () => <Demo empty />,
+  play: async ({ canvasElement }) => {
+    // The empty reading pane keeps its width; it once collapsed to one letter a line.
+    const title = await within(canvasElement).findByText("Choose a conversation");
+    await expect(title.getBoundingClientRect().width).toBeGreaterThan(150);
+  },
+};
 export const Loading: Story = { render: () => <Demo list="loading" /> };
 export const Unavailable: Story = { render: () => <Demo list="error" /> };
