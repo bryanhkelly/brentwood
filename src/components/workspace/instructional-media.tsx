@@ -5,8 +5,11 @@ import { Typography } from "../ui/typography";
 import { Play } from "lucide-react";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { mediaStrings } from "../ui/pattern-strings";
 import { MediaChapterList, MediaTranscript, type MediaChapter, type MediaTranscriptLine } from "./media-assets";
+
+const scopedStrings = { media: mediaStrings };
 
 export type MediaCaption = { src: string; language: string; label: string; default?: boolean };
 
@@ -68,7 +71,7 @@ export function InstructionalMedia({
   VideoHTMLAttributes<HTMLVideoElement>,
   "onPlay" | "onPause" | "onEnded" | "onError" | "onLoadedMetadata" | "onTimeUpdate"
 >) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const internalVideoRef = useRef<HTMLVideoElement>(null);
   const setVideoRef = useCallback(
     (node: HTMLVideoElement | null) => {

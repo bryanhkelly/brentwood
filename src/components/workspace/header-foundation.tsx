@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { Inline } from "../ui/layout";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { shellStrings } from "../ui/pattern-strings";
+
+const scopedStrings = { shell: shellStrings };
 
 export type RecordIdentityKind =
   "person" | "organization" | "site" | "program" | "class" | "deployment" | "event" | "study-group" | "course";
@@ -25,7 +28,7 @@ export function identityFallbackIcon(kind: RecordIdentityKind) {
 
 /** Internal anatomy shared by page and record headers; not a public component contract. */
 export function HeaderNavigation({ children }: { children?: ReactNode }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   if (!children) return null;
   return (
     <nav

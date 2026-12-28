@@ -12,8 +12,9 @@ import { Typography } from "../ui/typography";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
 import { QRCodePanel, type QRCodeState } from "./link-sharing";
-import { useBrentwood } from "../ui/full-context";
-import { registerDomainStrings } from "../ui/domain-strings";
+import { useScopedBrentwood } from "../ui/core-context";
+import { statusStrings, commonStrings } from "../ui/pattern-strings";
+import { defaultDomainStrings, registerDomainStrings } from "../ui/domain-strings";
 registerDomainStrings();
 import { Link } from "../ui/link";
 import { ActionDialog } from "./action-dialog";
@@ -22,6 +23,8 @@ import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts, type RecordFact } from "./record-layout";
 import { queryProps, type WindowState } from "./window-state";
+
+const scopedStrings = { status: statusStrings, common: commonStrings, classroom: defaultDomainStrings.classroom };
 
 export type ClassroomConnectionState =
   | { kind: "checking" | "not-connected" }
@@ -44,7 +47,7 @@ export function ClassroomConnectionStatus({
   onRecheck?: () => void;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const status = { ...connectionLabels[state.kind], label: strings.status.classroomConnection[state.kind] };
   return (
     <Surface tone="subtle" padding="standard">
@@ -104,7 +107,7 @@ export function PairingCodePanel({
   onRetryQr?: () => void;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <Surface tone="panel" padding="standard">
       <Stack>
@@ -205,7 +208,7 @@ export function DevicePairingPanel({
   pairLabel?: string;
   leaveLabel?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const locked =
     disabled || command.kind === "pending" || connection.kind === "checking" || connection.kind === "unavailable";
   const join = canPair && connection.kind === "not-connected" && !!onPair;
@@ -359,7 +362,7 @@ export function SharedPlaybackControls({
   enabled?: boolean;
   onRefresh?: () => void;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const selected = media.find((item) => item.id === selectedId && !item.disabled);
   const locked = !enabled || command.kind === "pending" || observation.kind === "unavailable";
   const seconds = Number(position),
@@ -465,7 +468,7 @@ export function PresentationDisplay({
   onActivate?: () => void;
   onRecheck?: () => void;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <section aria-label={title} className="min-w-0">
       <Stack>
@@ -521,7 +524,7 @@ export function ClassroomPromptComposer({
   retry?: boolean;
   error?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const blocked = disabled || command.kind === "pending" || !canRelease;
   const locked = blocked || retry;
   return (
@@ -602,7 +605,7 @@ export function ClassroomPromptResponse({
   valid?: boolean;
   error?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const locked = !canSubmit || command.kind === "pending" || command.kind === "accepted";
   return (
     <Surface tone="panel" padding="standard">
@@ -1025,7 +1028,7 @@ function SharingPanel({ share }: { share: FacilitatorJoinSharing }) {
 }
 
 function DisplayPanel({ display }: { display: FacilitatorDisplay }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const element = useRef<HTMLDivElement>(null);
   return (
     <Panel
@@ -1289,7 +1292,7 @@ export function ClassroomDisplayPage({
   frameId,
 }: ClassroomDisplayPageProps) {
   const titleId = useId();
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const projector = scale === "projector";
   return (
     <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>

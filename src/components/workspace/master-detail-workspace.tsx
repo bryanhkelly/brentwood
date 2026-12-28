@@ -2,9 +2,12 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { navigationStrings, recordsStrings } from "../ui/pattern-strings";
 import { IconTile } from "../ui/icon-tile";
 import { PaneWidthControl, type WorkspacePaneSize } from "./pane-width-control";
+
+const scopedStrings = { navigation: navigationStrings, records: recordsStrings };
 
 /**
  * Master/detail explorer for triage-heavy queues (admissions, staff, actions).
@@ -43,7 +46,7 @@ export function MasterDetailWorkspace({
   feedback?: ReactNode;
   className?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const detailPane = useRef<HTMLElement>(null);
   const queuePane = useRef<HTMLElement>(null);
   const previousMode = useRef(mobileMode);

@@ -2,8 +2,10 @@ import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/full-context";
-import { registerDomainStrings } from "../ui/domain-strings";
+import { useScopedBrentwood } from "../ui/core-context";
+import { defaultDomainStrings, registerDomainStrings } from "../ui/domain-strings";
+
+const scopedStrings = { education: defaultDomainStrings.education };
 registerDomainStrings();
 
 export type ScoreCriterion = { id: string; label: string; maxPoints: number; description?: string };
@@ -26,7 +28,7 @@ export function RubricScoreFields({
   pointsPossible: number | null;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <fieldset disabled={disabled} className="min-w-0">
       <legend className="mb-[var(--space-standard)]">

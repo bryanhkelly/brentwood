@@ -1,11 +1,14 @@
 import { type ReactNode } from "react";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { commonStrings, dashboardStrings } from "../ui/pattern-strings";
 import { CardCollection, EntityCard } from "./record-layout";
 import { cardFooterClass, cardSpacing, cardSurfaceClass } from "./card-foundation";
 import { Typography } from "../ui/typography";
 import { RecordList, RecordRow } from "./record-list";
 import { MediaImage } from "./media-image";
+
+const scopedStrings = { common: commonStrings, dashboard: dashboardStrings };
 
 /** Reusable dashboard progress: server-computed values only. */
 export function DashboardProgress({
@@ -28,7 +31,7 @@ export function DashboardProgress({
   showLabel?: boolean;
   size?: "standard" | "featured";
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const valid = Number.isFinite(value) && Number.isFinite(max) && max > 0 && value >= 0 && value <= max;
   const progress = valid ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   return (
@@ -109,7 +112,7 @@ export function DashboardPreviewList({
   /** Maximum columns; the shared layout adapts to available content width. */
   columns?: 1 | 2 | 3;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const emptyMessage = emptyMessageProp ?? strings.dashboard.noItems;
   if (!items.length)
     return (

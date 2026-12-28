@@ -15,9 +15,12 @@ import {
 } from "./header-foundation";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { recordsStrings } from "../ui/pattern-strings";
 import { RailLayout } from "./rail-layout";
 import { MediaImage, type MediaFit, type MediaFocalPoint } from "./media-image";
+
+const scopedStrings = { records: recordsStrings };
 
 /** Attribution is an independent navigation target, never an institution switch. */
 export function RecordAttribution({ name, href, imageSrc }: { name: string; href?: string; imageSrc?: string }) {
@@ -116,7 +119,7 @@ export function RecordHeader({
   /** Section tabs attached to the base of a profile header. */
   navigation?: React.ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const [failedCoverSrc, setFailedCoverSrc] = React.useState<string>();
   const profile = presentation === "profile";
@@ -292,7 +295,7 @@ export function RecordLayout({
   activityLabel?: string;
   className?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const activityLabel = activityLabelProp ?? strings.records.activity;
   const railLabel = railLabelProp ?? strings.records.relatedContext;
   return (
@@ -417,7 +420,7 @@ type EntityCardBaseProps = {
 type EntityCardProps = EntityCardBaseProps & { href?: string };
 
 export function EntityCard(props: EntityCardProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const {
     title,
     subtitle,

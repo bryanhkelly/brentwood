@@ -5,7 +5,10 @@ import { FieldError } from "../ui/field";
 import { Label } from "../ui/label";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { formsStrings } from "../ui/pattern-strings";
+
+const scopedStrings = { forms: formsStrings };
 
 /**
  * One checkbox with its label beside it. The whole label toggles the box, and the hint and message are
@@ -24,7 +27,7 @@ export function CheckboxField({
   description?: ReactNode;
   error?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const generated = useId();
   const id = idProp ?? generated;
   const describedBy =

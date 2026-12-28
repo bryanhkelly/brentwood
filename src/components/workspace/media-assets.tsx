@@ -10,11 +10,14 @@ import { pageQueryProps } from "./window-state";
 import { EmptyState } from "./empty-state";
 import { FileUploader } from "./file-uploader";
 import { SelectionCard } from "./selection-card";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { mediaStrings, commonStrings, navigationStrings } from "../ui/pattern-strings";
 import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import type { ImageCropperProps } from "./image-cropper-model";
 import { MediaImage } from "./media-image";
 import { cn } from "../../lib/utils";
+
+const scopedStrings = { media: mediaStrings, common: commonStrings, navigation: navigationStrings };
 
 export type { ImageCrop, CropAspectRatio } from "./image-cropper-model";
 
@@ -33,7 +36,7 @@ function MediaUnavailable({
   state: Exclude<MediaSourceState, { kind: "ready" }>;
   onRetry?: () => void;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return state.kind === "loading" || state.kind === "error" ? (
     <QueryState
       {...pageQueryProps(
@@ -49,7 +52,7 @@ function MediaUnavailable({
   );
 }
 function ResolvedImage({ src, alt, onRetry }: { src: string; alt: string; onRetry?: () => void }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
@@ -108,7 +111,7 @@ export function ImageGallery({
   onSelect: (id: string) => void;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const selected = items.find((item) => item.id === selectedId);
   const group = useId();
   return (
@@ -174,7 +177,7 @@ export function ImageMetadataFields({
   disabled?: boolean;
   readOnly?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <Stack>
       <Field label={strings.media.imageName}>
@@ -202,7 +205,7 @@ const cropControls = { Field, Input, Select, Stack, Surface, Typography, QuerySt
 
 /** The specialized crop editor loads on demand; the owner retains the controlled selection. */
 export function ImageCropper(props: ImageCropperProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const [CropperFields, reloadCropper] = useRetryableLazy(loadCropperFields);
   if (
     !Number.isFinite(props.sourceWidth) ||
@@ -322,7 +325,7 @@ export function MediaTranscript({
   currentTime?: number;
   onSeek?: (seconds: number) => void;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const title = titleProp ?? strings.media.transcript;
   const id = useId();
   return (
@@ -399,7 +402,7 @@ function ResolvedAudio({
   mediaRef: Ref<HTMLAudioElement>;
   onRetry?: () => void;
 } & AudioObservations) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
@@ -460,7 +463,7 @@ export function AudioPlayer({
   chapters?: readonly MediaChapter[];
   chaptersLabel?: string;
 } & AudioObservations) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const mediaRef = useRef<HTMLAudioElement>(null);
   const [observed, setObserved] = useState({ src: "", time: 0 });
   const currentTime = state.kind === "ready" && observed.src === state.src ? observed.time : 0;
@@ -531,7 +534,7 @@ export function DocumentPreview({
   downloadAllowed?: boolean;
   state: { kind: "ready" } | Exclude<MediaSourceState, { kind: "ready" }>;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const selected = pages.findIndex((page) => page.id === pageId);
   const page = pages[selected];
   return (

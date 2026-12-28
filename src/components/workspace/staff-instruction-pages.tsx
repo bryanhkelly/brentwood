@@ -9,6 +9,8 @@ import { ActionDialog } from "./action-dialog";
 import { ActionFooter } from "./action-footer";
 import { ClassAdministrationPage, type ClassAdministrationPageProps } from "./administrative-record-pages";
 import { type ContentTab } from "./content-tabs";
+import { DeferredContent } from "./deferred-feature-boundary";
+import type { StaffReviewControls } from "./staff-class-review-tab-content";
 import { DirectoryTable } from "./directory-table";
 import { MasterDetailListItem, MasterDetailWorkspace } from "./master-detail-workspace";
 import { ClassAttendanceMatrix, ClassScoreMatrix } from "./education-records";
@@ -75,6 +77,30 @@ export type StaffClassWorkspacePageProps = ClassAdministrationPageProps & {
   discussions?: ReactNode;
 };
 
+const loadStaffCurriculumTab = () =>
+  import("./staff-class-review-tab-content").then((module) => ({ default: module.StaffCurriculumTab }));
+const loadStaffSubmissionsTab = () =>
+  import("./staff-class-review-tab-content").then((module) => ({ default: module.StaffSubmissionsTab }));
+const loadStaffGradeRevisionsTab = () =>
+  import("./staff-class-review-tab-content").then((module) => ({ default: module.StaffGradeRevisionsTab }));
+
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const reviewControls: StaffReviewControls = {
+  Field,
+  Input,
+  Select,
+  Inline,
+  Stack,
+  Typography,
+  DirectoryTable,
+  EmptyState,
+  QueryState,
+  EntityIdentity,
+  Panel,
+  StatusBadge,
+  queryProps,
+};
+
 /** Uses the same native Class record header and roster as administration.
  * Sections appear only when the owning route supplies the authorized projection. */
 export function StaffClassWorkspacePage({
@@ -108,43 +134,19 @@ export function StaffClassWorkspacePage({
     });
   }
   if (curriculumActivities) {
-    const { state, onRetry } = curriculumActivities;
-    const rows = state.kind === "ready" ? state.rows : [];
     tabs.push({
       id: "curriculum",
+      deferUntilSelected: true,
       label: "Curriculum",
       content: (
-        <Panel
-          title="Pinned curriculum"
-          description="Source order and curriculum context are returned by the authorized Class projection."
-        >
-          <QueryState
-            {...queryProps(state, "Loading curriculum activities…", state.kind === "ready" && !rows.length, onRetry)}
-            empty={<EmptyState title="No curriculum activities" />}
-          >
-            <ol className="space-y-[var(--space-standard)]">
-              {rows.map((row) => (
-                <li key={row.id}>
-                  <Stack gap="compact">
-                    <StatusBadge tone="neutral">{row.kind}</StatusBadge>
-                    <Typography as="h3" variant="subheading">
-                      {row.title}
-                    </Typography>
-                    <Typography as="p" tone="muted">
-                      {row.location}
-                    </Typography>
-                  </Stack>
-                </li>
-              ))}
-            </ol>
-          </QueryState>
-        </Panel>
+        <DeferredContent load={loadStaffCurriculumTab} props={{ ...curriculumActivities, controls: reviewControls }} />
       ),
     });
   }
   if (attendance) {
     tabs.push({
       id: "attendance",
+      deferUntilSelected: true,
       label: "Attendance",
       content: (
         <Panel title="Session attendance" description="Session presence is distinct from official daily attendance.">
@@ -161,6 +163,7 @@ export function StaffClassWorkspacePage({
   if (gradebook) {
     tabs.push({
       id: "gradebook",
+      deferUntilSelected: true,
       label: "Gradebook",
       content: (
         <Panel title="Class gradebook" description="Scores, release state and completion are independent records.">
@@ -174,118 +177,20 @@ export function StaffClassWorkspacePage({
     });
   }
   if (submissions) {
-    const { state, onReview, onRetry } = submissions;
     tabs.push({
       id: "submissions",
+      deferUntilSelected: true,
       label: "Submission review",
-      content: (
-        <Panel title="Submission review" description="Open the exact authorized submission to review or score it.">
-          <Stack>
-            <DirectoryTable
-              label="Submissions"
-              caption="Authorized submission revisions"
-              rows={state.kind === "ready" ? state.rows : []}
-              rowKey={(row) => row.id}
-              {...queryProps(state, "Loading submissions…", false, onRetry)}
-              columns={[
-                {
-                  id: "learner",
-                  title: "Learner",
-                  render: (row) => <EntityIdentity name={row.learner} kind="person" imageSrc={row.photoSrc} />,
-                },
-                { id: "activity", title: "Assignment", render: (row) => row.activity },
-                { id: "submitted", title: "Submitted", render: (row) => row.submitted },
-                {
-                  id: "status",
-                  title: "Review status",
-                  render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
-                },
-              ]}
-              rowActions={
-                onReview
-                  ? [
-                      {
-                        id: "review",
-                        label: "Review submission",
-                        allowed: (row) => !!row.reviewAllowed,
-                        onClick: (row) => onReview(row.id),
-                      },
-                    ]
-                  : undefined
-              }
-              rowActionsPresentation="menu"
-              rowLabel={(row) => row.learner + ": " + row.activity}
-            />
-          </Stack>
-        </Panel>
-      ),
+      content: <DeferredContent load={loadStaffSubmissionsTab} props={{ ...submissions, controls: reviewControls }} />,
     });
   }
   if (gradeRevisions) {
-    const { state, query, onQueryChange, release, onReleaseChange, outstanding, onRetry } = gradeRevisions;
-    const rows = state.kind === "ready" ? state.rows : [];
-    const filtered = !!query.trim() || release !== "all";
     tabs.push({
       id: "grades",
+      deferUntilSelected: true,
       label: "Gradebook",
       content: (
-        <Stack gap="relaxed">
-          {outstanding}
-          <Panel
-            title="Authorized gradebook"
-            description="Draft, released, corrected, zero and missing outcomes remain distinct. This view does not grant scoring authority."
-          >
-            <Stack>
-              <Inline align="end">
-                <Field label="Search learner or assignment">
-                  <Input value={query} onChange={(event) => onQueryChange(event.target.value)} />
-                </Field>
-                <Field label="Release status">
-                  <Select
-                    value={release}
-                    onChange={(event) =>
-                      onReleaseChange(
-                        event.target.value === "released"
-                          ? "released"
-                          : event.target.value === "unreleased"
-                            ? "unreleased"
-                            : "all",
-                      )
-                    }
-                  >
-                    <option value="all">All statuses</option>
-                    <option value="released">Released</option>
-                    <option value="unreleased">Not released</option>
-                  </Select>
-                </Field>
-              </Inline>
-              <DirectoryTable
-                label="Gradebook revisions"
-                caption="Authorized gradebook revisions"
-                rows={rows}
-                rowKey={(row) => row.id}
-                {...queryProps(state, "Loading Class gradebook…", false, onRetry)}
-                empty={
-                  <EmptyState
-                    kind={filtered ? "matches" : undefined}
-                    title={filtered ? "No matching gradebook revisions" : "No gradebook revisions"}
-                  />
-                }
-                columns={[
-                  { id: "title", title: "Assignment", render: (row) => row.title },
-                  {
-                    id: "learner",
-                    title: "Learner",
-                    render: (row) => <EntityIdentity name={row.learner} kind="person" />,
-                  },
-                  { id: "points", title: "Points", align: "end", render: (row) => row.points },
-                  { id: "detail", title: "Revision", render: (row) => row.detail },
-                ]}
-                rowLabel={(row) => row.learner + ": " + row.title}
-              />
-            </Stack>
-          </Panel>
-        </Stack>
+        <DeferredContent load={loadStaffGradeRevisionsTab} props={{ ...gradeRevisions, controls: reviewControls }} />
       ),
     });
   }

@@ -2,12 +2,15 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Inline } from "../ui/layout";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { contentStrings, statusStrings, commonStrings } from "../ui/pattern-strings";
 import { Select } from "../ui/select";
 import { Toolbar } from "../ui/toolbar";
 import { cn } from "../../lib/utils";
 import { DeferredContent } from "./deferred-feature-boundary";
 import { safeLink, type ContentMention, type FormattedContentBlock } from "./rich-content-model";
+
+const scopedStrings = { content: contentStrings, status: statusStrings, common: commonStrings };
 
 export type FormattedTextFieldProps = {
   /** Optional control id used by validation summaries and focus management. */
@@ -40,6 +43,6 @@ const controls = { Button, Field, Input, Inline, Select, Toolbar, cn, safeLink }
  * The editor loads on demand, like RichContentEditor.
  */
 export function FormattedTextField(props: FormattedTextFieldProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return <DeferredContent load={loadEditor} props={{ ...props, controls, strings }} />;
 }

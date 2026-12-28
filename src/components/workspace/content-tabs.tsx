@@ -3,7 +3,14 @@ import { cn } from "../../lib/utils";
 import { RailLayout } from "./rail-layout";
 import { TabList, TabPanels } from "./tab-list";
 
-export type ContentTab = { id: string; label: string; content: ReactNode; guidanceId?: string };
+export type ContentTab = {
+  id: string;
+  label: string;
+  content: ReactNode;
+  guidanceId?: string;
+  /** Mount this expensive panel on its first selection and retain it thereafter. */
+  deferUntilSelected?: boolean;
+};
 
 /** Controlled local content tabs. Selection does not imply navigation or persistence. */
 export function ContentTabs({

@@ -11,10 +11,18 @@ import { RecordMatrix, type MatrixAxisItem } from "./record-matrix";
 import { Radio } from "../ui/choice";
 import { Label } from "../ui/label";
 import { AttachmentCollection, type AttachmentItem, type AttachmentActions } from "./file-uploader";
-import { useBrentwood } from "../ui/full-context";
-import { registerDomainStrings } from "../ui/domain-strings";
+import { useScopedBrentwood } from "../ui/core-context";
+import { statusStrings, commonStrings, recordsStrings } from "../ui/pattern-strings";
+import { defaultDomainStrings, registerDomainStrings } from "../ui/domain-strings";
 registerDomainStrings();
 import { RecordList, RecordRow } from "./record-list";
+
+const scopedStrings = {
+  status: statusStrings,
+  common: commonStrings,
+  records: recordsStrings,
+  education: defaultDomainStrings.education,
+};
 
 export type LearningActivityItem = {
   id: string;
@@ -42,7 +50,7 @@ export function LearningActivityList({
   onOpen?: (id: string) => void;
   label?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const label = labelProp ?? strings.education.activities;
   return (
     <RecordList ordered label={label} headingLevel="h2" empty={strings.education.noActivities}>
@@ -99,7 +107,7 @@ export function ScoreRecordField({
   disabled?: boolean;
   compact?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <Stack gap="compact">
       {record.editable && onChange ? (
@@ -151,7 +159,7 @@ export function ClassScoreMatrix({
   label?: string;
   keyboardNavigation?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const label = labelProp ?? strings.education.scores;
   return (
     <RecordMatrix
@@ -194,7 +202,7 @@ export function ClassAttendanceMatrix({
   disabled?: boolean;
   label?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const label = labelProp ?? strings.education.attendance;
   const radioPrefix = useId();
   return (
@@ -291,7 +299,7 @@ export function LearningCredentialCard({
   attachmentActions?: AttachmentActions;
   action?: ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <EntityCard
       size="lg"

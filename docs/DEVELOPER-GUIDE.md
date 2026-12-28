@@ -81,6 +81,10 @@ The editor studio reference demonstrates content and assessment authoring within
 
 ## Candidate release discipline
 
+Use `ContentTab.deferUntilSelected` for expensive optional panels whose inputs are supplied by the caller. The accessible tabpanel exists from the start, its content mounts on first selection, and it remains mounted afterward so draft and interaction state survive switching. For a deferred composition, pass existing shared controls into the lazy module rather than introducing a new common dependency chunk. Leave ordinary or required panels eager.
+
+Internal pattern/domain components should use the scoped localization hook with their actual default namespaces; public `useBrentwood` and the complete dictionary remain available for existing consumers. Namespace defaults have one source and partial nested overrides retain the untranslated defaults.
+
 [Release readiness](./RELEASE-READINESS.md) records the acceptance gates and the reserved intelligence/reporting scope. Prefer ProductShell, PageFrame, ProductIcon and ContentTabs; keep legacy experimental wrappers out of new work. Do not infer stable API status from a candidate classification. Keep the package version unchanged until explicit release approval.
 
 When a directory's primary record action is contextual editing, consider making the record identity itself a named native Button in the first column rather than repeating a long action in a distant column. Preserve explicit accessible action names, focus return and the labeled horizontal table region for secondary data. For editor studios, put whole-draft save/discard controls after editable fields and before the preview, with explicit scope and one primary action. Do not rearrange visual order independently of keyboard order.

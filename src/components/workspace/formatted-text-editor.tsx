@@ -22,7 +22,7 @@ type FormattedTextControls = {
   cn: typeof cn;
   safeLink: typeof safeLink;
 };
-type FormattedTextStrings = ReturnType<typeof useBrentwood>["strings"];
+type FormattedTextStrings = Pick<ReturnType<typeof useBrentwood>["strings"], "content" | "status" | "common">;
 
 type Formatting = {
   bold: boolean;

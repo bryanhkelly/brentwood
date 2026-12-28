@@ -1,7 +1,10 @@
 import { Component, lazy, Suspense, useState, type ComponentType, type ContextType, type ReactNode } from "react";
 import { BrentwoodContext } from "../ui/core-context";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { commonStrings } from "../ui/pattern-strings";
 import { QueryState } from "./query-state";
+
+const scopedStrings = { common: commonStrings };
 
 /** Network or deployment failures while fetching a lazily loaded module (Vite, webpack, Safari, Firefox). */
 export function isChunkLoadError(error: unknown) {
@@ -69,7 +72,7 @@ export function DeferredContent<Props extends object>({
   load: () => Promise<{ default: ComponentType<Props> }>;
   props: Props;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const [Content, retry] = useRetryableLazy(load);
   return (
     <DeferredFeatureBoundary

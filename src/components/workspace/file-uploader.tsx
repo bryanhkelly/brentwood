@@ -7,9 +7,12 @@ import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { cn } from "../../lib/utils";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { filesStrings, statusStrings } from "../ui/pattern-strings";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
+
+const scopedStrings = { files: filesStrings, status: statusStrings };
 
 /** Owner-reported lifecycle; an empty collection represents the empty state. */
 export type FileUploadState =
@@ -105,7 +108,7 @@ export function AttachmentCollection({
   actions?: AttachmentActions;
   className?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const empty = emptyProp ?? strings.files.noAttachments;
   const label = labelProp ?? strings.files.attachments;
   const prefix = useId();
@@ -302,7 +305,7 @@ export function FileUploader({
   /** Native folder picker for multiple-file workflows. No directory traversal on drop. */
   allowFolder?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const id = useId();
   const [dragging, setDragging] = useState(false);
   const [replacementId, setReplacementId] = useState<string>();

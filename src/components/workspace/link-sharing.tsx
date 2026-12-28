@@ -6,8 +6,11 @@ import { Stack, Inline, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { sharingStrings } from "../ui/pattern-strings";
 import { MediaImage } from "./media-image";
+
+const scopedStrings = { sharing: sharingStrings };
 /** Presentation safety only; the owner determines whether a destination is shareable. */
 function approvedUrl(value: string | undefined) {
   try {
@@ -30,7 +33,7 @@ function CopySession({
   accessLabel?: string;
   writeText?: (text: string) => Promise<void>;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const [state, setState] = useState<"idle" | "copying" | "copied" | "manual">("idle");
   const inFlight = useRef(false);
   async function copy() {
@@ -104,7 +107,7 @@ export function CopyLinkButton({
   /** Optional host clipboard adapter; called directly from the user gesture. */
   writeText?: (text: string) => Promise<void>;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const label = labelProp ?? strings.sharing.copyLink;
   const safe = allowed ? approvedUrl(url) : undefined;
   return safe ? (
@@ -148,7 +151,7 @@ function QRImage({
   onRetry?: () => void;
   downloadName?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const [failed, setFailed] = useState(false);
   return failed ? (
     <QueryState
@@ -202,7 +205,7 @@ export function QRCodePanel({
   downloadName?: string;
   alternative?: ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const src = allowed && state.kind === "ready" ? localImage(state.imageSrc) : undefined;
   return (
     <Surface tone="panel" padding="standard">

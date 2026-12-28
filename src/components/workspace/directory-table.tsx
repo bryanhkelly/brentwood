@@ -20,8 +20,11 @@ import { EmptyState } from "./empty-state";
 import { FilterBar } from "./filter-bar";
 import { DirectoryBulkActions, type DirectoryBulkAction } from "./directory-bulk-actions";
 import { WorkspaceShell, type WorkspaceShellProps } from "./workspace-shell";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { collectionStrings } from "../ui/pattern-strings";
 import { RailLayout } from "./rail-layout";
+
+const scopedStrings = { collection: collectionStrings };
 
 export function DirectoryPage({
   query,
@@ -54,7 +57,7 @@ export function DirectoryPage({
   navigationSummary?: string;
   children: ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const searchLabel = searchLabelProp ?? strings.collection.search;
   const records = (
     <>
@@ -213,7 +216,7 @@ export function DirectoryTable<T>({
   stickyHeader?: boolean;
   narrow?: "stack" | "scroll";
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const identityColumn = columns[0];
   const visible = visibleColumns
     ? Array.from(new Set(visibleColumns)).flatMap((id) => columns.filter((column) => column.id === id))

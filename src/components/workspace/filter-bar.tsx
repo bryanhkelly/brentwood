@@ -2,8 +2,11 @@ import type { ReactNode } from "react";
 import { SegmentedControl } from "../ui/segmented-control";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { collectionStrings } from "../ui/pattern-strings";
 import { cn } from "../../lib/utils";
+
+const scopedStrings = { collection: collectionStrings };
 
 /**
  * Domain-neutral directory/filter controls. Feature owners supply filters,
@@ -32,7 +35,7 @@ export function FilterBar({
   label?: string;
   className?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const label = labelProp ?? strings.collection.directory;
   const searchLabel = searchLabelProp ?? strings.collection.search;
   return (

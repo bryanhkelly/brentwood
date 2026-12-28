@@ -1,9 +1,12 @@
 import * as React from "react";
 
 import { PageFrame, PageHeader, type PageFrameOptions, type PageWidth } from "./page-frame";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { shellStrings } from "../ui/pattern-strings";
 import { RailLayout } from "./rail-layout";
 import { Stack } from "../ui/layout";
+
+const scopedStrings = { shell: shellStrings };
 
 export interface WorkspaceShellProps extends PageFrameOptions {
   embedded?: boolean;
@@ -34,7 +37,7 @@ function WorkspaceShell({
   children,
   frameId,
 }: WorkspaceShellProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const content = (
     <>
       <PageHeader

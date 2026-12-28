@@ -4,8 +4,11 @@ import { Button } from "../ui/button";
 import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { dashboardStrings } from "../ui/pattern-strings";
 import { HomePresentationContext } from "./home-presentation-context";
+
+const scopedStrings = { dashboard: dashboardStrings };
 
 /**
  * CAN V6.1 dashboard composition. Presentation only.
@@ -41,7 +44,7 @@ export function DashboardLayout({
   footer?: React.ReactNode;
   className?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const home = React.useContext(HomePresentationContext);
   const taskRef = React.useRef<HTMLDivElement>(null);
   const taskId = React.useId();

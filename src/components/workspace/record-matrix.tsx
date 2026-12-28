@@ -13,7 +13,10 @@ import {
   TableRowHead,
   type TableDensity,
 } from "../ui/table";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { recordsStrings } from "../ui/pattern-strings";
+
+const scopedStrings = { records: recordsStrings };
 
 export type MatrixAxisItem = { id: string; label: string; detail?: string; href?: string };
 
@@ -42,7 +45,7 @@ export function RecordMatrix({
   columns: readonly MatrixAxisItem[];
   renderCell: (row: MatrixAxisItem, column: MatrixAxisItem) => ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   function navigate(event: KeyboardEvent<HTMLTableElement>) {
     if (
       !keyboardNavigation ||

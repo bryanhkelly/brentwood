@@ -52,7 +52,7 @@ export default function ImageCropperFields({
   interactive = false,
   controls,
   strings,
-}: ImageCropperProps & { controls: CropControls; strings: BrentwoodStrings }) {
+}: ImageCropperProps & { controls: CropControls; strings: Pick<BrentwoodStrings, "media"> }) {
   const { Field, Input, Select, Stack, Surface, Typography, QueryState } = controls;
   const clipId = useId();
   const drag = useRef<{ pointer: number; x: number; y: number; crop: ImageCrop; scale: number } | null>(null);

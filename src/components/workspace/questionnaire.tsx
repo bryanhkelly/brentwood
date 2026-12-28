@@ -4,7 +4,8 @@ import { Button } from "../ui/button";
 import type { FormErrorItem } from "../ui/form-error-summary";
 import { Inline, Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { questionnaireStrings } from "../ui/pattern-strings";
 import { ActionFooter } from "./action-footer";
 import type { SaveState } from "./action-state";
 import { EmptyState } from "./empty-state";
@@ -24,6 +25,8 @@ import {
 } from "./questionnaire-model";
 import { RecordFacts } from "./record-layout";
 import { StatusBadge } from "./workspace-panel";
+
+const scopedStrings = { questionnaire: questionnaireStrings };
 
 export type QuestionnaireProps = {
   title: string;
@@ -103,7 +106,7 @@ export function Questionnaire({
   confirmation,
   actions,
 }: QuestionnaireProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const visible = useMemo(() => questions.filter((question) => question.visible !== false), [questions]);
   const availableSections = useMemo(
     () =>

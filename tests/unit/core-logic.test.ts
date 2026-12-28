@@ -6,7 +6,9 @@ import { typeaheadMatch } from "../../src/components/ui/menu";
 import { formatTimestamp } from "../../src/components/workflow/recorded-time";
 import { defaultStrings, mergeStrings } from "../../src/components/ui/full-context";
 import { isChunkLoadError } from "../../src/components/workspace/deferred-feature-boundary";
-import { mergeCoreStrings } from "../../src/components/ui/core-context";
+import { mergeCoreStrings, mergeScopedStrings } from "../../src/components/ui/core-context";
+import { collectionStrings, statusStrings } from "../../src/components/ui/pattern-strings";
+import { layerStringRevision, subscribeLayerStrings } from "../../src/components/ui/string-registry";
 
 describe("parseDecimal", () => {
   test("reads plain and signed decimals", () => {
@@ -164,6 +166,50 @@ describe("isChunkLoadError", () => {
   test("leaves feature defects to the application's error boundary", () => {
     expect(isChunkLoadError(new TypeError("Cannot read properties of undefined (reading 'map')"))).toBe(false);
     expect(isChunkLoadError("Failed to fetch dynamically imported module")).toBe(false);
+  });
+});
+
+describe("scoped localization", () => {
+  test("uses the same selected defaults and nested overrides without unrelated namespaces", () => {
+    const scope = { collection: collectionStrings, status: statusStrings };
+    const overrides = { status: { query: { loading: "Laden…" } }, schedule: { selectedDate: "Datum" } };
+    const scoped = mergeScopedStrings(scope, overrides);
+    const all = mergeStrings(overrides);
+    expect(scoped.collection).toBe(all.collection);
+    expect(scoped.status).toEqual(all.status);
+    expect(scoped.close).toBe(all.close);
+    expect(scoped).not.toHaveProperty("schedule");
+    expect(mergeScopedStrings(scope, overrides)).toBe(scoped);
+  });
+});
+
+describe("nested localization and late layer registration", () => {
+  test("one localized query state preserves every other default", () => {
+    const overrides = { status: { query: { loading: "Laden…" } } };
+    for (const merged of [mergeCoreStrings(overrides), mergeStrings(overrides)]) {
+      expect(merged.status.query.loading).toBe("Laden…");
+      expect(merged.status.query.error).toBe("Refresh failed");
+      expect(merged.status.query.restricted).toBe("Restricted");
+    }
+  });
+
+  test("a lazy layer refreshes a previously merged override object", async () => {
+    const overrides = { schedule: { selectedDate: "Datum" } };
+    const before = mergeStrings(overrides);
+    const revision = layerStringRevision();
+    let updates = 0;
+    const unsubscribe = subscribeLayerStrings(() => updates++);
+    // Simulate a layer loaded after a pattern consumer has rendered.
+    const { registerPageStrings } = await import("../../src/components/ui/page-strings");
+    registerPageStrings();
+    unsubscribe();
+    const after = mergeStrings(overrides);
+    expect(layerStringRevision()).toBe(revision + 1);
+    expect(updates).toBe(1);
+    expect(after).not.toBe(before);
+    expect(after.accountSessions.title).toBe("Devices and sessions");
+    expect(after.schedule.selectedDate).toBe("Datum");
+    expect(mergeStrings(overrides)).toBe(after);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { logicalArrowKey } from "../../lib/direction";
 
@@ -97,30 +97,44 @@ export function TabList({
   );
 }
 
-/** The panels a TabList controls. Hidden panels stay mounted so their state survives a tab change. */
-export function TabPanels({
-  tabs,
-  active,
+/** The panels a TabList controls. Hidden panels stay mounted after their first
+ * selection. Expensive opt-in panels do not mount until they are selected. */
+type PanelTab = { id: string; content: ReactNode; deferUntilSelected?: boolean };
+
+function TabPanel({
+  tab,
+  selected,
+  index,
   prefix,
 }: {
-  tabs: readonly { id: string; content: ReactNode }[];
-  active: number;
+  tab: PanelTab;
+  selected: boolean;
+  index: number;
   prefix: string;
 }) {
+  const [hasMounted, setHasMounted] = useState(selected || !tab.deferUntilSelected);
+  // Adjust state during this component's render only when it first becomes
+  // visible (or is changed to eager). Preserve its subtree on later switches.
+  if (!hasMounted && (selected || !tab.deferUntilSelected)) setHasMounted(true);
+  return (
+    <div
+      id={tabPanelId(prefix, index)}
+      role="tabpanel"
+      aria-labelledby={tabId(prefix, index)}
+      tabIndex={selected ? 0 : -1}
+      hidden={!selected}
+      className="min-w-0 v7-focus-unbordered"
+    >
+      {(hasMounted || selected || !tab.deferUntilSelected) && tab.content}
+    </div>
+  );
+}
+
+export function TabPanels({ tabs, active, prefix }: { tabs: readonly PanelTab[]; active: number; prefix: string }) {
   return (
     <>
       {tabs.map((tab, index) => (
-        <div
-          key={tab.id}
-          id={tabPanelId(prefix, index)}
-          role="tabpanel"
-          aria-labelledby={tabId(prefix, index)}
-          tabIndex={index === active ? 0 : -1}
-          hidden={index !== active}
-          className="min-w-0 v7-focus-unbordered"
-        >
-          {tab.content}
-        </div>
+        <TabPanel key={tab.id} tab={tab} index={index} selected={index === active} prefix={prefix} />
       ))}
     </>
   );
@@ -135,7 +149,7 @@ export function headerTabs({
   label,
 }: {
   prefix: string;
-  tabs: readonly { id: string; label: string; content: ReactNode; guidanceId?: string }[];
+  tabs: readonly (PanelTab & { label: string; guidanceId?: string })[];
   selected?: string;
   onChange?: (id: string) => void;
   label: string;

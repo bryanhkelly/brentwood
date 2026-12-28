@@ -6,7 +6,10 @@ import { Typography } from "../ui/typography";
 import { cn } from "../../lib/utils";
 import { Notice } from "./notice";
 import { StatusBadge, type StatusTone } from "./workspace-panel";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { statusStrings, commonStrings } from "../ui/pattern-strings";
+
+const scopedStrings = { status: statusStrings, common: commonStrings };
 
 /** Controlled view state only. Callers supply confirmed outcomes from their command. */
 export type SaveState =
@@ -36,7 +39,7 @@ export function SaveStatus({
   /** When the confirmed save happened, already formatted by the owner. */
   timeLabel?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const view = { ...presentation[state.kind], label: labelProp ?? strings.status.saveState[state.kind] };
   return (
     <div role="status" aria-live="polite" className="min-w-0 space-y-[var(--space-compact)]">
@@ -90,7 +93,7 @@ export function SaveButton({
   onSave: () => void;
   recovery?: ReactNode;
 } & Pick<ButtonProps, "className" | "size">) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const label = labelProp ?? strings.common.saveAndContinue;
   const reasonId = useId();
   const canSave = state.kind === "ready" || state.kind === "failed";
@@ -128,7 +131,7 @@ export function AsyncOperationStatus({
   state: OperationState;
   recovery?: ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const tone =
     state.kind === "succeeded"
       ? "success"

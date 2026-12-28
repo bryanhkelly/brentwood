@@ -3,7 +3,8 @@ import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { Stack } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { questionnaireStrings } from "../ui/pattern-strings";
 import { InstructionalMedia } from "./instructional-media";
 import { Notice } from "./notice";
 import { Questionnaire } from "./questionnaire";
@@ -13,6 +14,8 @@ import type {
   QuestionnaireDelivery,
   QuestionnaireSection,
 } from "./questionnaire-model";
+
+const scopedStrings = { questionnaire: questionnaireStrings };
 
 export type InstructionalCheckpoint = {
   id: string;
@@ -58,7 +61,7 @@ export function InstructionalKnowledgeCheck({
   onResume,
   onTimeUpdate,
 }: InstructionalKnowledgeCheckProps) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const video = useRef<HTMLVideoElement>(null);
   const previousTime = useRef(0);
   const [reviewCheckpointId, setReviewCheckpointId] = useState<string>();

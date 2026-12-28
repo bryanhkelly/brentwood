@@ -128,13 +128,16 @@ const defaultControlStrings = { ...defaultCoreStrings, ...sharedCoreStrings };
 type ControlStrings = typeof defaultControlStrings;
 const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, ControlStrings>();
 
-/** Internal: one-level namespace merging shared by core-only and complete localization. */
+/** Internal: merge partial namespaces at every supported depth. Functions
+ * and scalar strings remain atomic; undefined does not erase a default. */
 export function mergeStringOverrides<T extends object>(defaults: T, overrides: object): T {
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
   const merged: Record<string, unknown> = { ...(defaults as Record<string, unknown>) };
   for (const [key, value] of Object.entries(overrides)) {
+    if (value === undefined || key === "__proto__" || key === "constructor" || key === "prototype") continue;
     const base = merged[key];
-    merged[key] =
-      value && typeof value === "object" && base && typeof base === "object" ? { ...base, ...value } : value;
+    merged[key] = isRecord(value) && isRecord(base) ? mergeStringOverrides(base, value) : value;
   }
   return merged as T;
 }
@@ -165,5 +168,47 @@ export function useCoreBrentwood() {
   return useMemo(
     () => ({ locale: settings.locale, timeZone: settings.timeZone, strings: mergeCoreStrings(settings.overrides) }),
     [settings],
+  );
+}
+
+type ScopeCache = {
+  defaults: CoreStrings & object;
+  overrides: WeakMap<BrentwoodStringOverrides, CoreStrings & object>;
+};
+const scopedCache = new WeakMap<object, ScopeCache>();
+
+/** Internal pattern/domain consumers name their static namespaces. The public
+ * complete dictionary remains available without forcing every component to
+ * import all of it. Cache each scope once per provider overrides object. */
+export function mergeScopedStrings<Scope extends object>(
+  scope: Scope,
+  overrides?: BrentwoodStringOverrides,
+): CoreStrings & Scope {
+  let cache = scopedCache.get(scope);
+  if (!cache) {
+    cache = { defaults: { ...defaultCoreStrings, ...scope }, overrides: new WeakMap() };
+    scopedCache.set(scope, cache);
+  }
+  if (!overrides) return cache.defaults as CoreStrings & Scope;
+  let merged = cache.overrides.get(overrides);
+  if (!merged) {
+    const relevant = Object.fromEntries(
+      Object.entries(overrides).filter(([key]) => Object.hasOwn(cache.defaults, key)),
+    );
+    merged = mergeStringOverrides(cache.defaults, relevant);
+    cache.overrides.set(overrides, merged);
+  }
+  return merged as CoreStrings & Scope;
+}
+
+export function useScopedBrentwood<Scope extends object>(scope: Scope) {
+  const settings = useContext(BrentwoodContext);
+  return useMemo(
+    () => ({
+      locale: settings.locale,
+      timeZone: settings.timeZone,
+      strings: mergeScopedStrings(scope, settings.overrides),
+    }),
+    [settings, scope],
   );
 }

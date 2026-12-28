@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { collectionStrings } from "../ui/pattern-strings";
+
+const scopedStrings = { collection: collectionStrings };
 
 export type DirectoryBulkAction = {
   id: string;
@@ -32,7 +35,7 @@ export function DirectoryBulkActions({
   pending?: boolean;
   children?: ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   if (!selectedKeys.size) return null;
   return (
     <section

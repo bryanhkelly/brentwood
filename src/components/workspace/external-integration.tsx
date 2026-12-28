@@ -9,7 +9,10 @@ import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
 import { Notice } from "./notice";
 import { EntityCard } from "./record-layout";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { integrationStrings, statusStrings, commonStrings } from "../ui/pattern-strings";
+
+const scopedStrings = { integration: integrationStrings, status: statusStrings, common: commonStrings };
 
 export type ExternalProvider = { id: string; label: string; icon?: ReactNode };
 export type ExternalLinkState =
@@ -45,7 +48,7 @@ export function ExternalLinkField({
   error?: string;
   label?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const label = labelProp ?? strings.integration.sessionUrl;
   const pending = state.kind === "checking";
   return (
@@ -126,7 +129,7 @@ export function IntegrationConnectionCard({
   onRecover?: () => void;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const presentation = { ...connectionLabels[state.kind], label: strings.status.connection[state.kind] };
   return (
     <EntityCard
@@ -200,7 +203,7 @@ export function ExternalSessionCard({
   onRetry?: () => void;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const status = { ...sessionLabels[state.kind], label: strings.status.session[state.kind] },
     href = safeExternalUrl(joinHref);
   return (
@@ -266,7 +269,7 @@ export function EmbeddedExperience({
   externalHref?: string;
   externalAllowed?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const href = externalAllowed ? safeExternalUrl(externalHref) : undefined;
   return (
     <section aria-label={title} className="min-w-0">

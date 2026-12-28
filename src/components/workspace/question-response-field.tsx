@@ -10,7 +10,8 @@ import { NumberField } from "../ui/number-field";
 import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { formsStrings, questionnaireStrings } from "../ui/pattern-strings";
 import { HelpPopover } from "../ui/tooltip";
 import { FileUploader, type AttachmentItem, type FileSelectionResult } from "./file-uploader";
 import { FormattedTextField } from "./formatted-text-field";
@@ -25,6 +26,8 @@ import type {
   QuestionRecordValue,
   QuestionResponseValue,
 } from "./questionnaire-model";
+
+const scopedStrings = { forms: formsStrings, questionnaire: questionnaireStrings };
 
 function asRecord(value: QuestionResponseValue): QuestionRecordValue {
   return typeof value === "object" && !Array.isArray(value) ? (value as QuestionRecordValue) : {};
@@ -63,7 +66,7 @@ function ChoiceGroup({
   titleId: string;
   descriptionId: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const selected = Array.isArray(value) ? value.map(String) : typeof value === "string" && value ? [value] : [];
   return (
     <fieldset
@@ -137,7 +140,7 @@ function ResponseControl({
   titleId: string;
   descriptionId: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const response = question.response;
   const label = (
     <span id={titleId}>
@@ -577,7 +580,7 @@ export function QuestionResponseField({
   error?: string;
   completed?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const instance = useId();
   const titleId = "question-title-" + question.id + instance;
   const descriptionId = "question-description-" + question.id + instance;
@@ -734,7 +737,7 @@ export function QuestionResponseSummary({
   responses: Readonly<Record<string, QuestionResponseValue>>;
   label: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <RecordFacts
       label={label}

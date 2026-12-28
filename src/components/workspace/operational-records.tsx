@@ -12,9 +12,12 @@ import { Notice } from "./notice";
 import { EmptyState } from "./empty-state";
 import { QueryState } from "./query-state";
 import { pageQueryProps } from "./window-state";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { operationsStrings, commonStrings, statusStrings } from "../ui/pattern-strings";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
+
+const scopedStrings = { operations: operationsStrings, common: commonStrings, status: statusStrings };
 
 export type StructuralTemplateOption = {
   id: string;
@@ -49,7 +52,7 @@ export function StructuralTemplatePicker({
   preview?: ReactNode;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const group = useId();
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-3">
@@ -144,7 +147,7 @@ export function ReadinessRequirements({
   disabled?: boolean;
   description?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const title = titleProp ?? strings.operations.readiness;
   return (
     <Panel
@@ -230,7 +233,7 @@ export function RecipientConsentCollection({
   onRetry?: () => void;
   disabled?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <section aria-label={strings.operations.recipientConsent} className="min-w-0">
       <Stack>
@@ -305,7 +308,7 @@ export function OperationalFactSummary({
   notice?: string;
   actions?: ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   return (
     <Panel title={title} description={description}>
       <Stack>

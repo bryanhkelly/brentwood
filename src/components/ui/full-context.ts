@@ -1,7 +1,7 @@
-import { useContext, useMemo } from "react";
+import { useContext, useMemo, useSyncExternalStore } from "react";
 import { BrentwoodContext, defaultCoreStrings, mergeStringOverrides } from "./core-context";
 import { defaultPatternStrings } from "./pattern-strings";
-import { registeredLayerStrings } from "./string-registry";
+import { layerStringRevision, registeredLayerStrings, subscribeLayerStrings } from "./string-registry";
 import type { BrentwoodSettings, BrentwoodStringOverrides, CompleteStrings } from "./string-types";
 
 export type { BrentwoodSettings, BrentwoodStringOverrides, BrentwoodStrings } from "./string-types";
@@ -12,10 +12,15 @@ export const defaultStrings: CompleteStrings = {
   ...defaultPatternStrings,
 } as CompleteStrings;
 
-const mergedByOverrides = new WeakMap<BrentwoodStringOverrides, CompleteStrings>();
+let mergedByOverrides = new WeakMap<BrentwoodStringOverrides, CompleteStrings>();
+let appliedRevision = -1;
 
 function applyRegisteredStrings() {
+  const revision = layerStringRevision();
+  if (appliedRevision === revision) return;
   Object.assign(defaultStrings, registeredLayerStrings());
+  mergedByOverrides = new WeakMap();
+  appliedRevision = revision;
 }
 
 /** @internal Exported for tests; applications pass overrides to BrentwoodProvider.
@@ -33,8 +38,11 @@ export function mergeStrings(overrides?: BrentwoodStringOverrides): CompleteStri
 /** Current locale, time zone and interface text. */
 export function useBrentwood(): BrentwoodSettings & { strings: CompleteStrings } {
   const settings = useContext(BrentwoodContext);
-  return useMemo(
-    () => ({ locale: settings.locale, timeZone: settings.timeZone, strings: mergeStrings(settings.overrides) }),
-    [settings],
-  );
+  const revision = useSyncExternalStore(subscribeLayerStrings, layerStringRevision, layerStringRevision);
+  return useMemo(() => {
+    // The registry revision is observed before merging so consumers of a
+    // newly loaded page receive its defaults even with stable overrides.
+    if (revision !== appliedRevision) applyRegisteredStrings();
+    return { locale: settings.locale, timeZone: settings.timeZone, strings: mergeStrings(settings.overrides) };
+  }, [settings, revision]);
 }

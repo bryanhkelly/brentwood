@@ -6,8 +6,9 @@ import { Textarea } from "../ui/textarea";
 import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { useFormValidation } from "./form";
-import { useBrentwood } from "../ui/full-context";
-import { registerDomainStrings } from "../ui/domain-strings";
+import { useScopedBrentwood } from "../ui/core-context";
+import { formsStrings } from "../ui/pattern-strings";
+import { defaultDomainStrings, registerDomainStrings } from "../ui/domain-strings";
 registerDomainStrings();
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
@@ -15,6 +16,8 @@ import { CheckboxField } from "./checkbox-field";
 import { DirectoryTable, type DirectoryRowAction } from "./directory-table";
 import type { QueryViewState } from "./query-state";
 import type { PairingCommandState } from "./facilitated-learning";
+
+const scopedStrings = { forms: formsStrings, classroom: defaultDomainStrings.classroom };
 
 export type RoomPresenceStatus = "expected" | "here" | "away" | "departed" | "absent";
 /** One learner in a physical room. `departure` is resolved by the owner (for example the adult age rule);
@@ -62,7 +65,7 @@ export function RoomSupervisionRoster({
   onRelease?: (learner: RoomRosterLearner) => void;
   command?: PairingCommandState;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const s = strings.classroom.supervision;
   const locked = (learner: RoomRosterLearner) => !canRecord || !!learner.pending || command.kind === "pending";
   const count = (status: RoomPresenceStatus) => learners.filter((learner) => learner.status === status).length;
@@ -195,7 +198,7 @@ export function LearnerReleasePanel({
   onCancel: () => void;
   error?: string;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const s = strings.classroom.supervision;
   const pending = command.kind === "pending";
   const selected = adults.some((adult) => adult.id === adultId);
@@ -293,7 +296,7 @@ export function RoomHandoffPanel({
   command: PairingCommandState;
   history?: readonly { id: string; label: string }[];
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const s = strings.classroom.supervision;
   const busy = command.kind === "pending";
   const recipient = candidates.find((candidate) => candidate.id === recipientId && !candidate.disabled);
@@ -466,7 +469,7 @@ export function InstructionDeviceTable({
   onRetire?: (device: InstructionDeviceRow) => void;
   canManage?: boolean;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const s = strings.classroom.supervision;
   return (
     <Stack>
@@ -539,7 +542,7 @@ export function SessionCountdown({
   state: SessionCountdownState;
   presentation?: "standard" | "display";
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const s = strings.classroom.supervision;
   const time = formatRemaining(state === "ended" ? 0 : remainingSeconds);
   return (

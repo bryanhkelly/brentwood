@@ -2,7 +2,10 @@ import { useId, useRef, type FormEvent, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { ActionFooter } from "./action-footer";
-import { useBrentwood } from "../ui/full-context";
+import { useScopedBrentwood } from "../ui/core-context";
+import { commonStrings } from "../ui/pattern-strings";
+
+const scopedStrings = { common: commonStrings };
 
 export function ActionDialog({
   open,
@@ -30,7 +33,7 @@ export function ActionDialog({
   onClose: () => void;
   children?: ReactNode;
 }) {
-  const { strings } = useBrentwood();
+  const { strings } = useScopedBrentwood(scopedStrings);
   const cancel = useRef<HTMLButtonElement>(null);
   const formId = useId();
   // Guard reentrant submission within the current event turn. The owner controls pending for async commands.
