@@ -165,7 +165,7 @@ function QueryState({
           </Stack>
         </Notice>
       )}
-      {children}
+      {state.isEmpty ? (empty ?? <EmptyState />) : children}
     </>
   );
 }

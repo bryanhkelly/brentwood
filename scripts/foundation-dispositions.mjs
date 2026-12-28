@@ -27,7 +27,7 @@ export const FAMILY_OWNERS = [
   [/query-state|operation-feedback|empty-state|action-state|deferred-feature/, "ASYNC-STATES"],
   [/dialog|drawer|supplemental-panel|disclosure|tooltip|popover|modal|toast|menu/, "OVERLAYS"],
   [
-    /product-shell|page-navigation|link-navigation|content-tabs|tab-list|workspace-shell|breadcrumbs|ui\/link\./,
+    /product-shell|product-navigation|product-context-switcher|page-navigation|link-navigation|content-tabs|tab-list|workspace-shell|breadcrumbs|ui\/link\./,
     "NAVIGATION",
   ],
   [/page-frame|panel-frame|workspace-panel/, "HEADERS"],
@@ -107,7 +107,9 @@ export const DISPOSITION_RULES = [
     "legitimate",
     (f) =>
       ["spacing-candidate", "type-candidate"].includes(f.kind) &&
-      /workspace\/(?:product-shell|tab-list|page-navigation)\.tsx$/.test(f.file) &&
+      /workspace\/(?:product-shell|product-navigation|product-context-switcher|tab-list|page-navigation)\.tsx$/.test(
+        f.file,
+      ) &&
       f.tag !== "header",
     () => "NAVIGATION",
     "Insets, label size and weight inside navigation controls (sidebar links, group toggles, tabs, the mobile bar, pager stubs), sized to the 44px control height like the ui/ control rule. Spacing roles govern layout; the shell header keeps its layout gutters.",

@@ -6,7 +6,12 @@ export type PageCommandState = { kind: "idle" | "pending" } | { kind: "accepted"
 
 /** Accepted and failed command feedback. Not a public export. */
 export function PageCommandNotice({ state }: { state: PageCommandState }) {
-  if (state.kind === "accepted") return <Notice tone="success">{state.detail}</Notice>;
+  if (state.kind === "accepted")
+    return (
+      <Notice tone="success" announcement="polite">
+        {state.detail}
+      </Notice>
+    );
   if (state.kind === "failed")
     return (
       <Notice tone="danger" announcement="assertive">

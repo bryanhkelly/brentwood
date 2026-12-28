@@ -20,6 +20,7 @@ export function MasterDetailWorkspace({
   list,
   detail,
   footer,
+  feedback,
   mobileMode = "list",
   queueSize = "standard",
   onQueueSizeChange,
@@ -38,10 +39,23 @@ export function MasterDetailWorkspace({
   queueSize?: WorkspacePaneSize;
   onQueueSizeChange?: (size: WorkspacePaneSize) => void;
   footer?: ReactNode;
+  /** Persistent command feedback when a record leaves the queue. */
+  feedback?: ReactNode;
   className?: string;
 }) {
   const { strings } = useBrentwood();
   const detailPane = useRef<HTMLElement>(null);
+  const queuePane = useRef<HTMLElement>(null);
+  const previousMode = useRef(mobileMode);
+  useLayoutEffect(() => {
+    if (previousMode.current === "detail" && mobileMode === "list") {
+      const active = document.activeElement;
+      if (active === document.body || detailPane.current?.contains(active)) {
+        queuePane.current?.focus();
+      }
+    }
+    previousMode.current = mobileMode;
+  }, [mobileMode]);
   useLayoutEffect(() => {
     const pane = detailPane.current;
     if (!pane || presentation !== "conversation" || mobileMode !== "detail") return;
@@ -96,6 +110,7 @@ export function MasterDetailWorkspace({
           )}
         </header>
       )}
+      {feedback ? <div className="p-[var(--space-standard)]">{feedback}</div> : null}
       <div
         className="can-split-grid"
         data-split-visible={mobileMode}
@@ -108,7 +123,7 @@ export function MasterDetailWorkspace({
             {navigation}
           </aside>
         )}
-        <section aria-label={strings.records.queue} data-split-queue="">
+        <section ref={queuePane} tabIndex={-1} aria-label={strings.records.queue} data-split-queue="">
           {list}
         </section>
         <section ref={detailPane} aria-label={strings.records.selectedDetails} data-split-detail="">

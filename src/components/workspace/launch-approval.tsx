@@ -343,18 +343,19 @@ export function LaunchApprovalsPage({
     );
   const selected = items.find((item) => item.applicationId === selectedId);
   const empty = emptyQueue[filter];
-  const listState: QueryViewState =
-    list.kind === "ready" && items.length === 0 && !list.retained ? { ...list, isEmpty: true } : list;
+  const listState: QueryViewState = list.kind === "ready" && items.length === 0 ? { ...list, isEmpty: true } : list;
   const requested = (item: LaunchApprovalItem) =>
     item.requestedAt
       ? "Requested " + (formatTimestamp(item.requestedAt, settings.timeZone, settings.locale) ?? item.requestedAt)
       : undefined;
 
+  const queueCommands = [decision?.command, withdrawal?.command].filter(
+    (command) => command?.kind === "accepted" || command?.kind === "failed",
+  );
   let detail: ReactNode;
   if (!selected) {
     detail = (
       <Stack>
-        {decision ? <PageCommandNotice state={decision.command} /> : null}
         <EmptyState
           title="Select a request"
           description="Choose a site from the list to review its request."
@@ -464,6 +465,15 @@ export function LaunchApprovalsPage({
           />
         }
         mobileMode={selected ? mobileMode : "list"}
+        feedback={
+          !selected && queueCommands.length ? (
+            <Stack>
+              {queueCommands.map((command, index) =>
+                command ? <PageCommandNotice key={index} state={command} /> : null,
+              )}
+            </Stack>
+          ) : undefined
+        }
         list={
           <QueryState
             state={listState}

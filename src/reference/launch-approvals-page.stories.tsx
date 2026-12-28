@@ -37,7 +37,10 @@ export const Interactive: Story = {
     await expect(request.getByText(/grants the site its operating authorization/)).toBeVisible();
     await userEvent.click(request.getByRole("button", { name: "Approve site" }));
     // The decision is confirmed, and the approved site leaves the waiting list.
-    await expect(canvas.getByText("Harbor Adult Learning is approved and can place Classes.")).toBeVisible();
+    const confirmation = canvas.getByText("Harbor Adult Learning is approved and can place Classes.");
+    await expect(confirmation).toBeVisible();
+    // Feedback must survive the stacked layout hiding the detail pane.
+    await expect(confirmation.closest("[data-split-detail]")).toBeNull();
     await expect(canvas.queryByRole("button", { name: /Harbor Adult Learning/ })).toBeNull();
     // It is listed under Approved, with its authorization.
     await userEvent.click(within(filter).getByRole("radio", { name: "Approved" }));

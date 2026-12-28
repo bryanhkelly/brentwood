@@ -100,6 +100,9 @@ const FOUNDATION_MODULES = new Set([
   "workspace/rail-layout",
   "workspace/disclosure-section",
   "workspace/product-shell",
+  "workspace/product-navigation",
+  "workspace/product-context-switcher",
+  "workspace/product-shell-actions",
   "workspace/content-tabs",
 ]);
 // New core components start as candidates until they pass a release review.

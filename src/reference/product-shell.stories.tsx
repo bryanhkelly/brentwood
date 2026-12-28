@@ -219,29 +219,31 @@ export const Recovery: Story = {
 function RouteComposition() {
   const [current, setCurrent] = useState("home");
   const [last, setLast] = useState("None");
+  const groups = [
+    {
+      id: "main",
+      items: [
+        {
+          id: "home",
+          label: "Home",
+          href: "#home",
+          current: current === "home",
+          icon: <ProductIcon name="home" />,
+        },
+        {
+          id: "classes",
+          label: "Classes",
+          href: "#classes",
+          current: current === "classes",
+          icon: <ProductIcon name="class" />,
+        },
+      ],
+    },
+  ];
   return (
     <ProductShell
-      groups={[
-        {
-          id: "main",
-          items: [
-            {
-              id: "home",
-              label: "Home",
-              href: "#home",
-              current: current === "home",
-              icon: <ProductIcon name="home" />,
-            },
-            {
-              id: "classes",
-              label: "Classes",
-              href: "#classes",
-              current: current === "classes",
-              icon: <ProductIcon name="class" />,
-            },
-          ],
-        },
-      ]}
+      groups={groups}
+      mobileDestinations={groups[0].items}
       onNavigate={(item, event) => {
         event.preventDefault();
         setLast(item.id);
@@ -260,8 +262,20 @@ export const ConsumerNavigation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const mobile = canvas.queryByRole("button", { name: "Open navigation" });
+    const mobileDestinations = canvas.queryByRole("navigation", { name: "Mobile primary destinations" });
+    if (mobileDestinations) {
+      const mobileClasses = within(mobileDestinations).getByRole("link", { name: "Classes" });
+      const view = canvasElement.ownerDocument.defaultView!;
+      canvasElement.ownerDocument.addEventListener("click", (event) => event.preventDefault(), { once: true });
+      mobileClasses.dispatchEvent(
+        new view.MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true, button: 0 }),
+      );
+      await expect(canvas.getByText("Requested route: None")).toBeVisible();
+    }
     if (mobile) await userEvent.click(mobile);
-    const classes = canvas.getByRole("link", { name: "Classes" });
+    const classes = mobile
+      ? within(canvas.getByRole("dialog", { name: "Product navigation" })).getByRole("link", { name: "Classes" })
+      : canvas.getByRole("link", { name: "Classes" });
     await expect(classes).toHaveAttribute("href", "#classes");
     // Use a synthetic modified activation with default browser navigation prevented
     // outside the component; the router callback must not receive it.

@@ -51,7 +51,7 @@ const groups = [
     "Use semantic rows, columns and labels; support keyboard actions, contained overflow and explicit selection state.",
   ],
   [
-    "workspace/product-shell workspace/system-announcement-channel workspace/workspace-shell workspace/workspace-search workflow/guided-setup-shell workflow/user-flow-map workspace/create-action workspace/action-footer",
+    "workspace/product-shell workspace/product-navigation workspace/product-context-switcher workspace/product-shell-actions workspace/system-announcement-channel workspace/workspace-shell workspace/workspace-search workflow/guided-setup-shell workflow/user-flow-map workspace/create-action workspace/action-footer",
     "Application composition",
     "Compose authorized navigation, workspaces and guided commands.",
     "Implementing routing, authorization, workflow persistence, or a parallel shell inside Brentwood.",
