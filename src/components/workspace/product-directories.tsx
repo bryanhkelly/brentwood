@@ -599,6 +599,7 @@ function DeploymentLaunchPanel({ deploy }: { deploy: DeploymentLaunch }) {
             }}
             previousLabel="First offerings page"
             nextLabel="Next offerings page"
+            label="Offering pages"
           />
         )}
       </Stack>

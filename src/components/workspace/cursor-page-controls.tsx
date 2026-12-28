@@ -17,16 +17,19 @@ export function CursorPageControls({
   paging,
   previousLabel: previousLabelProp,
   nextLabel: nextLabelProp,
+  label: labelProp,
 }: {
   paging: CursorPaging;
   previousLabel?: string;
   nextLabel?: string;
+  /** Names the landmark; required when a page has more than one. */
+  label?: string;
 }) {
   const { strings } = useBrentwood();
   const previousLabel = previousLabelProp ?? strings.previous;
   const nextLabel = nextLabelProp ?? strings.next;
   return (
-    <nav aria-label={strings.pagination} aria-busy={paging.loading || undefined}>
+    <nav aria-label={labelProp ?? strings.pagination} aria-busy={paging.loading || undefined}>
       <ActionFooter layout="inline">
         <Button
           type="button"

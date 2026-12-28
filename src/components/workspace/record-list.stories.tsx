@@ -228,7 +228,8 @@ export const LargeRoster: Story = {
     await userEvent.click(page);
     await expect(canvas.getByText("24 records selected")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));
-    await expect(canvas.getByText("24 records selected")).toBeVisible();
+    // The selection survives paging, and says none of it is on this page.
+    await expect(canvas.getByText("24 selected across pages (0 on this page)")).toBeVisible();
     await expect(canvas.getByRole("checkbox", { name: "Select all on this page" })).not.toBeChecked();
     await userEvent.click(canvas.getByRole("button", { name: "Clear selection" }));
 
