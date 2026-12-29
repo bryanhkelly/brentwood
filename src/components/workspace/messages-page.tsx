@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -722,11 +722,40 @@ function ConversationPane({
   thread: boolean;
 }) {
   const history = useRef<HTMLElement>(null);
+  const [hasNewMessages, setHasNewMessages] = useState(false);
+  const following = useRef(true);
+  const previous = useRef<{ id: string; first?: string; last?: string; count: number; height: number } | null>(null);
   const count = pane.messages.length;
-  // Open at the newest message, and stay there as the conversation grows.
+  const first = pane.messages[0]?.id;
+  const last = pane.messages[count - 1]?.id;
+  const lastIsOwn = Boolean(pane.messages[count - 1]?.own);
+  function jumpToLatest() {
+    const element = history.current;
+    if (!element) return;
+    element.scrollTop = element.scrollHeight;
+    following.current = true;
+    setHasNewMessages(false);
+    // The button goes away, so keep the keyboard in the conversation.
+    element.focus({ preventScroll: true });
+  }
+  // Polling should respect someone reading earlier messages. A prepend keeps
+  // the same content in view, while a new conversation opens at its latest.
+  // Someone's own reply always comes into view.
   useLayoutEffect(() => {
-    if (history.current) history.current.scrollTop = history.current.scrollHeight;
-  }, [pane.id, count]);
+    const element = history.current;
+    if (!element) return;
+    const before = previous.current;
+    const added = before?.last !== last && count > (before?.count ?? 0);
+    if (!before || before.id !== pane.id || following.current || (added && lastIsOwn)) {
+      element.scrollTop = element.scrollHeight;
+      following.current = true;
+      setHasNewMessages(false);
+    } else {
+      if (before.first !== first && before.last === last) element.scrollTop += element.scrollHeight - before.height;
+      if (added) setHasNewMessages(true);
+    }
+    previous.current = { id: pane.id, first, last, count, height: element.scrollHeight };
+  }, [pane.id, first, last, lastIsOwn, count]);
   return (
     <>
       {/* The actions move to their own line before the title is squeezed. */}
@@ -797,13 +826,27 @@ function ConversationPane({
         aria-label="Conversation content"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- independently scrollable history
         tabIndex={0}
-        className="min-h-32 flex-1 overflow-y-auto overscroll-contain p-[var(--space-standard)] v7-focus-boundary"
+        className="min-h-32 flex-1 overflow-y-auto overscroll-contain p-[var(--space-standard)] v7-focus-boundary [overflow-anchor:none]"
+        onScroll={(event) => {
+          const element = event.currentTarget;
+          following.current = element.scrollHeight - element.clientHeight - element.scrollTop <= 48;
+          if (following.current) setHasNewMessages(false);
+        }}
       >
         <Stack>
           <ConversationThread presentation="flat" messages={pane.messages} onRetry={pane.onRetryMessage} />
           {pane.controls}
         </Stack>
       </section>
+      <div aria-live="polite" className="shrink-0">
+        {hasNewMessages && (
+          <Inline justify="center">
+            <Button size="sm" variant="outline" onClick={jumpToLatest}>
+              New messages: jump to latest
+            </Button>
+          </Inline>
+        )}
+      </div>
       <div className="shrink-0 border-t border-border bg-card p-[var(--space-standard)]">
         {pane.composer ? (
           <MessageComposer

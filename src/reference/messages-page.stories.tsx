@@ -41,6 +41,7 @@ function Demo({
   initialView = "inbox",
   initialSelected = "",
   failed = false,
+  longHistory = false,
   empty = false,
   list: listState = "ready",
 }: {
@@ -48,6 +49,7 @@ function Demo({
   initialView?: string;
   initialSelected?: string;
   failed?: boolean;
+  longHistory?: boolean;
   empty?: boolean;
   list?: "ready" | "loading" | "error";
 }) {
@@ -57,6 +59,7 @@ function Demo({
   const [tab, setTab] = useState("discussion");
   const [reply, setReply] = useState("");
   const [sent, setSent] = useState<readonly string[]>([]);
+  const [incoming, setIncoming] = useState(0);
   const [flags, setFlags] = useState<readonly string[]>(["priya"]);
   const [read, setRead] = useState<readonly string[]>([]);
   const [trail, setTrail] = useState<readonly { kind: "person" | "class"; id: string }[]>([]);
@@ -243,7 +246,18 @@ function Demo({
             context: channel ? posts.find((post) => post.id === selected)?.title : undefined,
             classTag: row?.classTag,
             kindLabel: channel ? undefined : row?.kindLabel,
+            primaryAction: longHistory
+              ? { label: "Simulate incoming message", onSelect: () => setIncoming((previous) => previous + 1) }
+              : undefined,
             messages: [
+              ...(longHistory
+                ? Array.from({ length: 40 }, (_, index) => ({
+                    id: `earlier-${index}`,
+                    author: "Alex Morgan",
+                    body: `Earlier conversation message ${index + 1}`,
+                    timeLabel: "Yesterday",
+                  }))
+                : []),
               {
                 id: "one",
                 author: row?.name ?? "Jordan Williams",
@@ -262,6 +276,12 @@ function Demo({
                 retryAllowed: failed,
               },
               ...mine,
+              ...Array.from({ length: incoming }, (_, index) => ({
+                id: `incoming-${index}`,
+                author: "Alex Morgan",
+                body: `New incoming message ${index + 1}`,
+                timeLabel: "Now",
+              })),
             ],
             onRetryMessage: () => undefined,
             followUp: {
@@ -837,5 +857,40 @@ export const Unavailable: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Your messages could not be loaded.")).toBeVisible();
     await expect(canvas.getByRole("button", { name: /try again|retry/i })).toBeVisible();
+  },
+};
+
+/** A polled message does not interrupt someone reading earlier history. */
+export const IncomingWhileReading: Story = {
+  render: () => <Demo initialSelected="alex" longHistory />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const history = canvas.getByRole("region", { name: "Conversation content" });
+    await expect(history.scrollHeight).toBeGreaterThan(history.clientHeight);
+    history.scrollTop = 0;
+    history.dispatchEvent(new Event("scroll", { bubbles: true }));
+    await userEvent.click(canvas.getByRole("button", { name: "Simulate incoming message" }));
+    const jump = await canvas.findByRole("button", { name: "New messages: jump to latest" });
+    await expect(history.scrollTop).toBeLessThan(48);
+    await userEvent.click(jump);
+    await expect(history.scrollHeight - history.clientHeight - history.scrollTop).toBeLessThan(48);
+    await expect(canvas.queryByRole("button", { name: "New messages: jump to latest" })).toBeNull();
+    await expect(history).toHaveFocus();
+  },
+};
+
+/** Someone's own reply comes into view, even when they wrote it while reading earlier messages. */
+export const ReplyWhileReading: Story = {
+  render: () => <Demo initialSelected="alex" longHistory />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const history = canvas.getByRole("region", { name: "Conversation content" });
+    history.scrollTop = 0;
+    history.dispatchEvent(new Event("scroll", { bubbles: true }));
+    await userEvent.type(canvas.getByRole("textbox", { name: /reply|message/i }), "On my way");
+    await userEvent.click(canvas.getByRole("button", { name: /^send/i }));
+    await expect(await canvas.findByText("On my way")).toBeVisible();
+    await expect(history.scrollHeight - history.clientHeight - history.scrollTop).toBeLessThan(48);
+    await expect(canvas.queryByRole("button", { name: "New messages: jump to latest" })).toBeNull();
   },
 };
