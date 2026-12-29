@@ -10,7 +10,7 @@ Base revision: `dd9ac12fa0697cf953dba5c36aca16a8ad7658b9`.
 
 ## Verification
 
-Passed locally: typecheck, lint of the changed layers, docs, page contracts, naming, foundations, 1,138 unit tests, build, installed-package consumer, Storybook build and all five stories of this page in Chromium. The story was looked at in light mode at 390 and 1280 pixels. The full Storybook suite, other engines and visual comparison were not run. The `PolicyTextAndHistory` story covers reading the text, the history and a text that changes before the guardian confirms.
+Passed locally: typecheck, lint of the changed layers, docs, page contracts, naming, foundations, 1,138 unit tests, build, installed-package consumer, Storybook build and all five stories of this page in Chromium. The story was looked at in light mode at 390 and 1280 pixels. The complete Storybook suite (1,141 tests) passed in Chromium. The first merge to main (`3256e3e3`) failed the component boundary check, because the two section headings were hand-built; they now use `PageSection`, and the remaining workflow checks were run locally. Visual comparison was not run. The `PolicyTextAndHistory` story covers reading the text, the history and a text that changes before the guardian confirms.
 
 ## Remaining work
 

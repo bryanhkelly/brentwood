@@ -13,6 +13,7 @@ import { Stack, Surface } from "../ui/layout";
 import { Notice } from "./notice";
 import { useFormValidation } from "./form";
 import { Questionnaire } from "./questionnaire";
+import { PageSection } from "./page-section";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { RecordFacts } from "./record-layout";
 import {
@@ -98,7 +99,6 @@ function GuardianPermission({
   const [confirmed, setConfirmed] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const pending = item.command?.kind === "pending";
-  const policyId = useId();
   // A confirmation belongs to the decision and the text it was given for.
   const [reviewed, setReviewed] = useState({ granted: item.granted, text: item.policyText });
   if (reviewed.granted !== item.granted || reviewed.text !== item.policyText) {
@@ -125,16 +125,11 @@ function GuardianPermission({
           ]}
         />
         {item.policyText ? (
-          <section aria-labelledby={policyId}>
-            <Stack gap="compact">
-              <Typography as="h3" variant="label" id={policyId}>
-                What you are agreeing to
-              </Typography>
-              <Typography as="p" variant="reading" className="max-w-prose wrap-break-word whitespace-pre-wrap">
-                {item.policyText}
-              </Typography>
-            </Stack>
-          </section>
+          <PageSection title="What you are agreeing to" headingLevel="h3" gap="compact">
+            <Typography as="p" variant="reading" className="max-w-prose wrap-break-word whitespace-pre-wrap">
+              {item.policyText}
+            </Typography>
+          </PageSection>
         ) : (
           <Typography as="p">
             Before granting permission, obtain and review the institution's approved policy with the version shown here.
@@ -177,10 +172,7 @@ function GuardianPermission({
           </Stack>
         </form>
         {item.history && item.history.length > 0 && (
-          <Stack gap="compact">
-            <Typography as="h3" variant="label">
-              Decision history
-            </Typography>
+          <PageSection title="Decision history" headingLevel="h3" gap="compact">
             <RecordFacts
               label="Decision history"
               items={item.history.map((entry) => ({
@@ -189,7 +181,7 @@ function GuardianPermission({
                 value: `${entry.decision}, ${entry.policyVersion}`,
               }))}
             />
-          </Stack>
+          </PageSection>
         )}
       </Stack>
     </Panel>
