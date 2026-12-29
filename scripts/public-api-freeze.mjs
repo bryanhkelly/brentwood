@@ -782,6 +782,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "MediaTranscriptLine",
   "MenuItem",
   "MessageChannel",
+  "MessageChildLink",
   "MessageClassLink",
   "MessageClassTag",
   "MessageClassTone",

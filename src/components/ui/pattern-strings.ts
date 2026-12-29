@@ -265,6 +265,7 @@ export type PatternStrings = {
     subject: string;
     message: string;
     sending: string;
+    sendShortcut: string;
     history: string;
     noMessages: string;
     noMessagesHint: string;
@@ -1143,6 +1144,7 @@ export const communicationStrings: PatternStringDefaults["communication"] = {
   subject: "Subject",
   message: "Message",
   sending: "Sending…",
+  sendShortcut: "Ctrl or Command + Enter to send",
   history: "Message history",
   noMessages: "No messages",
   noMessagesHint: "Messages will appear here.",

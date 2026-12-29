@@ -43,6 +43,9 @@ export type MessageMailbox = {
 };
 export type MessageClassLink = { id: string; label: string; tone: MessageClassTone; unread?: number };
 
+/** A child whose conversations with staff the reader may see as a guardian. */
+export type MessageChildLink = { id: string; label: string };
+
 export type MessageRow = {
   id: string;
   /** Who it is with, or who wrote the latest message. */
@@ -189,6 +192,8 @@ export type MessageCompose = {
 export type MessagesPageProps = PageFrameOptions & {
   mailboxes: readonly MessageMailbox[];
   classes: readonly MessageClassLink[];
+  /** A guardian's children, each opening what staff and that child write to each other. Omit for everyone else. */
+  family?: readonly MessageChildLink[];
   view: string;
   onViewChange: (id: string) => void;
   onCompose?: () => void;
@@ -204,8 +209,8 @@ export type MessagesPageProps = PageFrameOptions & {
     rows: ValueState<readonly MessageRow[]>;
     onRetry?: () => void;
     empty: EmptyCopy;
-    /** Omit `onChange` where the list cannot be searched. */
-    search?: { value: string; onChange: (value: string) => void };
+    /** Omit where the list cannot be searched. */
+    search?: { value: string; onQueryChange: (query: string) => void };
   };
   channel?: MessageChannel;
   selected: string;
@@ -263,7 +268,7 @@ function NameButton({ name, onOpen, children }: { name: string; onOpen?: () => v
   if (!onOpen) return <>{children ?? name}</>;
   return (
     <Link asChild variant="entity">
-      <button type="button" onClick={onOpen}>
+      <button type="button" className={children ? undefined : "inline-flex min-h-6 items-center"} onClick={onOpen}>
         {children ?? name}
         {children && <span className="sr-only">About {name}</span>}
       </button>
@@ -319,16 +324,55 @@ function NavigationItem({
   );
 }
 
+const navigationRow =
+  "flex w-max min-w-full gap-1 @min-[60rem]/workspace-split:w-full @min-[60rem]/workspace-split:flex-col";
+
+function NavigationGroup({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <>
+      <Typography
+        id={id}
+        as="h2"
+        variant="caption"
+        tone="muted"
+        weight="strong"
+        className="shrink-0 self-center whitespace-nowrap px-[var(--space-compact)] @min-[60rem]/workspace-split:self-auto @min-[60rem]/workspace-split:pt-[var(--space-compact)]"
+      >
+        {title}
+      </Typography>
+      <ul aria-labelledby={id} className={cn(navigationRow, "min-w-0")}>
+        {children}
+      </ul>
+    </>
+  );
+}
+
 function Navigation({
   mailboxes,
   classes,
+  family,
   view,
   onViewChange,
   onCompose,
   help,
   links,
-}: Pick<MessagesPageProps, "mailboxes" | "classes" | "view" | "onViewChange" | "onCompose" | "help" | "links">) {
-  const row = "flex w-max min-w-full gap-1 @min-[60rem]/workspace-split:w-full @min-[60rem]/workspace-split:flex-col";
+}: Pick<
+  MessagesPageProps,
+  "mailboxes" | "classes" | "family" | "view" | "onViewChange" | "onCompose" | "help" | "links"
+>) {
+  const strip = useRef<HTMLElement>(null);
+  // On a narrow screen this is one sideways row; keep the open mailbox, class or child in it.
+  const places = mailboxes.length + classes.length + (family?.length ?? 0);
+  useLayoutEffect(() => {
+    const nav = strip.current;
+    const item = nav?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!nav || !item || nav.scrollWidth <= nav.clientWidth) return;
+    const outer = nav.getBoundingClientRect();
+    const inner = item.getBoundingClientRect();
+    if (inner.left < outer.left || inner.right > outer.right)
+      nav.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
+  }, [view, places]);
   return (
     <div className="flex min-h-full flex-col gap-[var(--space-standard)] bg-muted/40 p-3">
       <div className="flex items-center justify-between gap-3 @min-[60rem]/workspace-split:flex-col @min-[60rem]/workspace-split:items-stretch">
@@ -343,9 +387,13 @@ function Navigation({
           </Button>
         )}
       </div>
-      <nav aria-label="Messages" className="min-w-0 overflow-x-auto @min-[60rem]/workspace-split:overflow-visible">
-        <div className={row}>
-          <ul className={cn(row, "min-w-0")}>
+      <nav
+        ref={strip}
+        aria-label="Messages"
+        className="min-w-0 overflow-x-auto @min-[60rem]/workspace-split:overflow-visible"
+      >
+        <div className={navigationRow}>
+          <ul className={cn(navigationRow, "min-w-0")}>
             {mailboxes.map((item) => (
               <li key={item.id}>
                 <NavigationItem
@@ -358,33 +406,36 @@ function Navigation({
             ))}
           </ul>
           {!!classes.length && (
-            <>
-              <Typography
-                as="h2"
-                variant="caption"
-                tone="muted"
-                weight="strong"
-                className="sr-only px-3 pt-3 @min-[60rem]/workspace-split:not-sr-only @min-[60rem]/workspace-split:px-3 @min-[60rem]/workspace-split:pt-3"
-              >
-                Classes
-              </Typography>
-              <ul className={cn(row, "min-w-0")}>
-                {classes.map((item) => (
-                  <li key={item.id}>
-                    <NavigationItem
-                      label={item.label}
-                      count={item.unread}
-                      current={view === item.id}
-                      mark={<span aria-hidden="true" className={cn("size-3 shrink-0", toneMark[item.tone])} />}
-                      onSelect={() => onViewChange(item.id)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </>
+            <NavigationGroup title="Classes">
+              {classes.map((item) => (
+                <li key={item.id}>
+                  <NavigationItem
+                    label={item.label}
+                    count={item.unread}
+                    current={view === item.id}
+                    mark={<span aria-hidden="true" className={cn("size-3 shrink-0", toneMark[item.tone])} />}
+                    onSelect={() => onViewChange(item.id)}
+                  />
+                </li>
+              ))}
+            </NavigationGroup>
+          )}
+          {!!family?.length && (
+            <NavigationGroup title="Your children">
+              {family.map((item) => (
+                <li key={item.id}>
+                  <NavigationItem
+                    label={item.label}
+                    current={view === item.id}
+                    mark={<ProductIcon name="user" />}
+                    onSelect={() => onViewChange(item.id)}
+                  />
+                </li>
+              ))}
+            </NavigationGroup>
           )}
           {!!links?.length && (
-            <ul className={cn(row, "min-w-0 border-border @min-[60rem]/workspace-split:border-t")}>
+            <ul className={cn(navigationRow, "min-w-0 border-border @min-[60rem]/workspace-split:border-t")}>
               {links.map((item) => (
                 <li key={item.id}>
                   <NavigationItem
@@ -444,7 +495,7 @@ function Row({ row, selected, onSelect }: { row: MessageRow; selected: boolean; 
           type="button"
           aria-pressed={selected}
           onClick={onSelect}
-          className="block w-full min-w-0 text-start v7-focus-boundary after:absolute after:inset-0"
+          className="block w-full min-w-0 text-start focus-visible:outline-none after:absolute after:inset-0 after:-outline-offset-2 focus-visible:after:outline-2 focus-visible:after:outline-ring"
         >
           <span className="flex items-baseline justify-between gap-[var(--space-compact)]">
             <Typography weight={weight} className="min-w-0 truncate">
@@ -492,6 +543,21 @@ function Row({ row, selected, onSelect }: { row: MessageRow; selected: boolean; 
   );
 }
 
+/** The narrow copy of the sidebar's help action, at the foot of whichever pane is showing. */
+function HelpBar({ help, besideList }: { help: MessagesPageProps["help"]; besideList?: boolean }) {
+  if (!help) return null;
+  return (
+    <div
+      className={cn(
+        "sticky bottom-0 z-20 mt-auto shrink-0 border-t border-border bg-card p-3 @min-[60rem]/workspace-split:hidden",
+        besideList && "@min-[44rem]/workspace-split:hidden",
+      )}
+    >
+      <HelpButton help={help} />
+    </div>
+  );
+}
+
 function MailboxList({
   list,
   selected,
@@ -509,35 +575,37 @@ function MailboxList({
                 type="search"
                 placeholder="Search by name, class or subject"
                 value={list.search.value}
-                onChange={(event) => list.search?.onChange(event.target.value)}
+                onChange={(event) => list.search?.onQueryChange(event.target.value)}
               />
             </Field>
           )}
         </PageSection>
       </div>
-      <QueryState {...queryProps(rows, "Loading messages…", false, list.onRetry)}>
-        {rows.kind === "ready" &&
-          (rows.value.length ? (
-            <ul aria-label={list.title}>
-              {rows.value.map((row, index) => (
-                <li key={row.id} data-conversation-id={row.id}>
-                  {row.dateLabel && row.dateLabel !== rows.value[index - 1]?.dateLabel && (
-                    <div className="border-b border-border px-[var(--space-standard)] pb-1 pt-3">
-                      <Typography as="h3" variant="caption" tone="muted" weight="strong">
-                        {row.dateLabel}
-                      </Typography>
-                    </div>
-                  )}
-                  <Row row={row} selected={row.id === selected} onSelect={() => onSelect(row.id)} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="px-[var(--space-relaxed)]">
-              <EmptyState presentation="page" {...list.empty} />
-            </div>
-          ))}
-      </QueryState>
+      <div className={rows.kind === "ready" ? "contents" : "p-[var(--space-standard)]"}>
+        <QueryState {...queryProps(rows, "Loading messages…", false, list.onRetry)}>
+          {rows.kind === "ready" &&
+            (rows.value.length ? (
+              <ul aria-label={list.title}>
+                {rows.value.map((row, index) => (
+                  <li key={row.id} data-conversation-id={row.id}>
+                    {row.dateLabel && row.dateLabel !== rows.value[index - 1]?.dateLabel && (
+                      <div className="border-b border-border px-[var(--space-standard)] pb-1 pt-3">
+                        <Typography as="h3" variant="caption" tone="muted" weight="strong">
+                          {row.dateLabel}
+                        </Typography>
+                      </div>
+                    )}
+                    <Row row={row} selected={row.id === selected} onSelect={() => onSelect(row.id)} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="px-[var(--space-relaxed)]">
+                <EmptyState presentation="page" {...list.empty} />
+              </div>
+            ))}
+        </QueryState>
+      </div>
       {list.footnote && (
         <div className="p-[var(--space-standard)]">
           <Typography as="p" variant="caption" tone="muted">
@@ -545,79 +613,85 @@ function MailboxList({
           </Typography>
         </div>
       )}
-      {help && (
-        <div className="sticky bottom-0 mt-auto border-t border-border bg-card p-3 @min-[60rem]/workspace-split:hidden">
-          <HelpButton help={help} />
-        </div>
-      )}
+      <HelpBar help={help} />
     </div>
   );
 }
 
-function ChannelFeed({ channel, selected }: { channel: MessageChannel; selected: string }) {
+function ChannelFeed({
+  channel,
+  selected,
+  help,
+}: {
+  channel: MessageChannel;
+  selected: string;
+  help: MessagesPageProps["help"];
+}) {
   const feed = (
-    <QueryState {...queryProps(channel.posts, "Loading posts…", false, channel.onRetry)}>
-      {channel.posts.kind === "ready" &&
-        (channel.posts.value.length ? (
-          <ul aria-label="Posts">
-            {channel.posts.value.map((post) => (
-              <li key={post.id} data-conversation-id={post.id}>
-                <article
-                  className={cn(
-                    "flex min-w-0 items-start gap-[var(--space-standard)] border-b border-border p-[var(--space-standard)]",
-                    post.id === selected && "bg-accent/60",
-                  )}
-                >
-                  <NameButton name={post.author} onOpen={post.onOpenAuthor}>
-                    <Avatar name={post.author} photoSrc={post.photoSrc} />
-                  </NameButton>
-                  <Stack gap="compact" align="start" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <Inline>
-                      <Typography weight="strong">
-                        <NameButton name={post.author} onOpen={post.onOpenAuthor} />
-                      </Typography>
-                      <Typography variant="caption" tone="muted">
-                        {post.time}
-                      </Typography>
-                      {post.unread && unreadMark}
-                      {post.status && <StatusBadge tone={post.status.tone}>{post.status.label}</StatusBadge>}
-                    </Inline>
-                    <Typography as="h3" weight="strong">
-                      {post.title}
-                    </Typography>
-                    <Typography as="p" className="max-w-[70ch] whitespace-pre-wrap">
-                      {post.body}
-                    </Typography>
-                    {(post.open || post.actions) && (
-                      <Inline>
-                        {post.open && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-pressed={post.id === selected}
-                            aria-label={`${post.open.label}: ${post.title}`}
-                            onClick={post.open.onSelect}
-                          >
-                            <span className="text-primary">{post.open.label}</span>
-                          </Button>
-                        )}
-                        {post.actions}
-                      </Inline>
+    <div className={channel.posts.kind === "ready" ? "contents" : "p-[var(--space-standard)]"}>
+      <QueryState {...queryProps(channel.posts, "Loading posts…", false, channel.onRetry)}>
+        {channel.posts.kind === "ready" &&
+          (channel.posts.value.length ? (
+            <ul aria-label="Posts">
+              {channel.posts.value.map((post) => (
+                <li key={post.id} data-conversation-id={post.id}>
+                  <article
+                    className={cn(
+                      "flex min-w-0 items-start gap-[var(--space-standard)] border-b border-border p-[var(--space-standard)]",
+                      post.id === selected && "bg-accent/60",
                     )}
-                  </Stack>
-                </article>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="px-[var(--space-relaxed)]">
-            <EmptyState presentation="page" {...channel.empty} />
-          </div>
-        ))}
-    </QueryState>
+                  >
+                    <NameButton name={post.author} onOpen={post.onOpenAuthor}>
+                      <Avatar name={post.author} photoSrc={post.photoSrc} />
+                    </NameButton>
+                    <Stack gap="compact" align="start" className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <Inline>
+                        <Typography weight="strong">
+                          <NameButton name={post.author} onOpen={post.onOpenAuthor} />
+                        </Typography>
+                        <Typography variant="caption" tone="muted">
+                          {post.time}
+                        </Typography>
+                        {post.unread && unreadMark}
+                        {post.status && <StatusBadge tone={post.status.tone}>{post.status.label}</StatusBadge>}
+                      </Inline>
+                      <Typography as="h3" weight="strong">
+                        {post.title}
+                      </Typography>
+                      <Typography as="p" className="max-w-[70ch] whitespace-pre-wrap">
+                        {post.body}
+                      </Typography>
+                      {(post.open || post.actions) && (
+                        <Inline>
+                          {post.open && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-pressed={post.id === selected}
+                              aria-label={`${post.open.label}: ${post.title}`}
+                              onClick={post.open.onSelect}
+                            >
+                              <span className="text-primary">{post.open.label}</span>
+                            </Button>
+                          )}
+                          {post.actions}
+                        </Inline>
+                      )}
+                    </Stack>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="px-[var(--space-relaxed)]">
+              <EmptyState presentation="page" {...channel.empty} />
+            </div>
+          ))}
+      </QueryState>
+    </div>
   );
   return (
-    <div className="min-w-0">
+    <div className="flex min-h-full min-w-0 flex-col">
       <Inline justify="between" className="mx-[var(--space-standard)] mt-[var(--space-standard)]">
         <Typography as="h2" variant="section">
           <NameButton name={channel.title} onOpen={channel.onOpenClass} />
@@ -630,6 +704,7 @@ function ChannelFeed({ channel, selected }: { channel: MessageChannel; selected:
         onChange={channel.onTabChange}
         tabs={channel.tabs.map((tab) => ({ ...tab, content: tab.id === channel.activeTab ? feed : null }))}
       />
+      <HelpBar help={help} />
     </div>
   );
 }
@@ -654,25 +729,33 @@ function ConversationPane({
   }, [pane.id, count]);
   return (
     <>
-      <header className="flex shrink-0 items-start gap-[var(--space-compact)] border-b border-border p-[var(--space-standard)]">
-        {back}
-        <Stack gap="compact" className="min-w-0 flex-1">
-          <h2 ref={heading} tabIndex={-1} data-type="section" className="v7-type [overflow-wrap:anywhere]">
-            {pane.title}
-          </h2>
-          {(pane.context || pane.classTag || pane.kindLabel || pane.status) && (
-            <Inline>
-              {pane.classTag && !thread && <ClassTag tag={pane.classTag} />}
-              {(pane.context || pane.kindLabel) && (
-                <Typography variant="caption" tone="muted">
-                  {[pane.kindLabel, pane.context].filter(Boolean).join(" · ")}
-                </Typography>
-              )}
-              {pane.status && <StatusBadge tone={pane.status.tone}>{pane.status.label}</StatusBadge>}
-            </Inline>
-          )}
-        </Stack>
-        <Inline wrap={false}>
+      {/* The actions move to their own line before the title is squeezed. */}
+      <header className="flex shrink-0 flex-wrap items-start gap-[var(--space-compact)] border-b border-border p-[var(--space-standard)]">
+        <div className="flex min-w-0 flex-[1_1_12rem] items-start gap-[var(--space-compact)]">
+          {back}
+          <Stack gap="compact" className="min-w-0 flex-1">
+            <h2
+              ref={heading}
+              tabIndex={-1}
+              data-type="section"
+              className="v7-type v7-focus-boundary [overflow-wrap:anywhere]"
+            >
+              {pane.title}
+            </h2>
+            {(pane.context || pane.classTag || pane.kindLabel || pane.status) && (
+              <Inline>
+                {pane.classTag && !thread && <ClassTag tag={pane.classTag} />}
+                {(pane.context || pane.kindLabel) && (
+                  <Typography variant="caption" tone="muted">
+                    {[pane.kindLabel, pane.context].filter(Boolean).join(" · ")}
+                  </Typography>
+                )}
+                {pane.status && <StatusBadge tone={pane.status.tone}>{pane.status.label}</StatusBadge>}
+              </Inline>
+            )}
+          </Stack>
+        </div>
+        <Inline>
           {pane.primaryAction && (
             <Button onClick={pane.primaryAction.onSelect} loading={pane.primaryAction.pending}>
               {pane.primaryAction.label}
@@ -714,7 +797,7 @@ function ConversationPane({
         aria-label="Conversation content"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- independently scrollable history
         tabIndex={0}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--space-standard)] v7-focus-boundary"
+        className="min-h-32 flex-1 overflow-y-auto overscroll-contain p-[var(--space-standard)] v7-focus-boundary"
       >
         <Stack>
           <ConversationThread presentation="flat" messages={pane.messages} onRetry={pane.onRetryMessage} />
@@ -1060,6 +1143,7 @@ export function MessagesPage(props: MessagesPageProps) {
             <QueryState {...queryProps(pane, "Loading conversation…", false, props.onRetryPane)}>{null}</QueryState>
           </div>
         )}
+        <HelpBar help={props.help} besideList />
       </div>
     );
   return (
@@ -1079,6 +1163,7 @@ export function MessagesPage(props: MessagesPageProps) {
               <Navigation
                 mailboxes={props.mailboxes}
                 classes={props.classes}
+                family={props.family}
                 view={props.view}
                 onViewChange={props.onViewChange}
                 onCompose={props.onCompose}
@@ -1088,7 +1173,7 @@ export function MessagesPage(props: MessagesPageProps) {
             }
             list={
               opened ? (
-                <ChannelFeed channel={opened} selected={selected} />
+                <ChannelFeed channel={opened} selected={selected} help={props.help} />
               ) : (
                 <MailboxList list={props.list} selected={selected} onSelect={select} help={props.help} />
               )

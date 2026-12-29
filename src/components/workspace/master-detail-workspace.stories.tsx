@@ -178,3 +178,38 @@ export const AdmissionsQueue: Story = {
   },
 };
 export const VisualReview: Story = { render: () => <ReviewQueue /> };
+
+function ReadingFeed() {
+  const [open, setOpen] = useState(false);
+  return (
+    <MasterDetailWorkspace
+      title="Class posts"
+      presentation="conversation"
+      emphasis="queue"
+      mobileMode={open ? "detail" : "list"}
+      list={<MasterDetailListItem title="Welcome" selected={open} onSelect={() => setOpen(true)} />}
+      detail={
+        open ? (
+          <button type="button" onClick={() => setOpen(false)}>
+            Close thread
+          </button>
+        ) : undefined
+      }
+    />
+  );
+}
+/** A feed read in place: no detail pane until something opens, and the feed keeps the wider share. */
+export const QueueEmphasis: Story = {
+  render: () => <ReadingFeed />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("region", { name: "Selected record details" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: /Welcome/ }));
+    const detail = canvas.getByRole("region", { name: "Selected record details" });
+    const queue = canvasElement.querySelector("[data-split-queue]");
+    if (queue?.getClientRects().length)
+      await expect(queue.getBoundingClientRect().width).toBeGreaterThan(detail.getBoundingClientRect().width);
+    await userEvent.click(canvas.getByRole("button", { name: "Close thread" }));
+    await expect(canvas.queryByRole("region", { name: "Selected record details" })).toBeNull();
+  },
+};

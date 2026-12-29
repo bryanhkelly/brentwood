@@ -31,7 +31,7 @@ export type BrentwoodStrings = Omit<
   | "status"
 > &
   Partial<Pick<CompleteStrings, "accountSessions" | "activity" | "profile" | "questionnaire">> & {
-    communication: WithOptional<CompleteStrings["communication"], "messageFrom" | "replyingTo">;
+    communication: WithOptional<CompleteStrings["communication"], "messageFrom" | "replyingTo" | "sendShortcut">;
     media: WithOptional<CompleteStrings["media"], "chapters" | "seekTo">;
     collection: WithOptional<
       CompleteStrings["collection"],

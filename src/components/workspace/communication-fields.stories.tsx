@@ -314,3 +314,59 @@ export const DeliveryStates: Story = {
     await expect(canvas.getByText("Delivery failed")).toBeVisible();
   },
 };
+
+function LabelledReply() {
+  const [body, setBody] = useState("See you then.");
+  const [failed, setFailed] = useState(true);
+  const [opened, setOpened] = useState("");
+  return (
+    <Stack>
+      <ConversationThread
+        presentation="flat"
+        messages={[
+          {
+            id: "one",
+            author: "Alex Morgan",
+            body: "I will be late on Tuesday.",
+            timeLabel: "9:12 AM",
+            onOpenAuthor: () => setOpened("Alex Morgan"),
+          },
+        ]}
+      />
+      {opened && <p>About {opened}</p>}
+      <MessageComposer
+        compact
+        submitPresentation="label"
+        label="Write a reply"
+        sendLabel="Send to Alex"
+        value={{ subject: "", body }}
+        onChange={(draft) => setBody(draft.body)}
+        onSend={() => {
+          if (failed) setFailed(false);
+          else setBody("");
+        }}
+        state={failed ? { kind: "failed", message: "Not sent." } : { kind: "editing" }}
+      />
+    </Stack>
+  );
+}
+/** A reading pane: the button names who receives the reply, also after a failure, and Enter starts a new line. */
+export const FlatThreadAndLabelledReply: Story = {
+  render: () => <LabelledReply />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const author = canvas.getByRole("button", { name: "Alex Morgan" });
+    await expect(author.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+    await userEvent.click(author);
+    await expect(canvas.getByText("About Alex Morgan")).toBeVisible();
+    const send = canvas.getByRole("button", { name: "Send to Alex" });
+    await userEvent.click(send);
+    await expect(canvas.queryByText("Not sent.")).toBeNull();
+    const reply = canvas.getByRole("textbox", { name: /Write a reply/ });
+    await userEvent.click(reply);
+    await userEvent.keyboard("{Enter}Bye");
+    await expect(reply).toHaveValue("See you then.\nBye");
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(reply).toHaveValue("");
+  },
+};
