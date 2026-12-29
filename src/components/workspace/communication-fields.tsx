@@ -375,7 +375,7 @@ export function ConversationThread({
                             )}
                           </Typography>
                           <Typography as="p" variant="caption" tone="muted">
-                            {[message.timeLabel, message.editedLabel].filter(Boolean).join(" � ")}
+                            {[message.timeLabel, message.editedLabel].filter(Boolean).join(" · ")}
                           </Typography>
                         </div>
                         {message.actions && <div className="shrink-0">{message.actions}</div>}
@@ -688,7 +688,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
   if (props.restricted) return <QueryState state={{ kind: "restricted", message: props.restricted }} />;
   if (props.loading || props.error)
     return (
-      <QueryState {...pageQueryProps(props.loading, props.error, "Loading discussions.", "list", props.onRetry)} />
+      <QueryState {...pageQueryProps(props.loading, props.error, "Loading discussions…", "list", props.onRetry)} />
     );
   return (
     <QueryState
@@ -713,7 +713,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
               title={selected.title}
               description={[selected.context, selected.authorHref ? undefined : selected.author, selected.timeLabel]
                 .filter(Boolean)
-                .join(" � ")}
+                .join(" · ")}
             >
               <Stack>
                 {selected.authorHref && (
@@ -775,7 +775,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                                 {topic.title}
                               </Button>
                               <Typography variant="caption" tone="muted">
-                                {topic.context && topic.context + " � "}
+                                {topic.context && topic.context + " · "}
                                 {topic.authorHref ? (
                                   <Link variant="entity" href={topic.authorHref}>
                                     {topic.author}
@@ -783,7 +783,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
                                 ) : (
                                   topic.author
                                 )}
-                                {" � " + topic.timeLabel}
+                                {" · " + topic.timeLabel}
                               </Typography>
                             </Stack>
                           </Inline>

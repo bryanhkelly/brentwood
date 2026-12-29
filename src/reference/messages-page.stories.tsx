@@ -848,7 +848,7 @@ export const Empty: Story = {
 export const Loading: Story = {
   render: () => <Demo list="loading" />,
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getAllByText("Loading messages.")[0]).toBeInTheDocument();
+    await expect(within(canvasElement).getAllByText("Loading messages…")[0]).toBeInTheDocument();
   },
 };
 export const Unavailable: Story = {

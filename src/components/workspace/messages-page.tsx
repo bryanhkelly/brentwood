@@ -582,7 +582,7 @@ function MailboxList({
         </PageSection>
       </div>
       <div className={rows.kind === "ready" ? "contents" : "p-[var(--space-standard)]"}>
-        <QueryState {...queryProps(rows, "Loading messages.", false, list.onRetry)}>
+        <QueryState {...queryProps(rows, "Loading messages…", false, list.onRetry)}>
           {rows.kind === "ready" &&
             (rows.value.length ? (
               <ul aria-label={list.title}>
@@ -629,7 +629,7 @@ function ChannelFeed({
 }) {
   const feed = (
     <div className={channel.posts.kind === "ready" ? "contents" : "p-[var(--space-standard)]"}>
-      <QueryState {...queryProps(channel.posts, "Loading posts.", false, channel.onRetry)}>
+      <QueryState {...queryProps(channel.posts, "Loading posts…", false, channel.onRetry)}>
         {channel.posts.kind === "ready" &&
           (channel.posts.value.length ? (
             <ul aria-label="Posts">
@@ -800,7 +800,7 @@ function ConversationPane({
                 {pane.classTag && !thread && <ClassTag tag={pane.classTag} />}
                 {(pane.context || pane.kindLabel) && (
                   <Typography variant="caption" tone="muted">
-                    {[pane.kindLabel, pane.context].filter(Boolean).join(" � ")}
+                    {[pane.kindLabel, pane.context].filter(Boolean).join(" · ")}
                   </Typography>
                 )}
                 {pane.status && <StatusBadge tone={pane.status.tone}>{pane.status.label}</StatusBadge>}
@@ -949,7 +949,7 @@ function DetailsDrawer({ details }: { details: MessageDetails }) {
         <QueryState
           state={
             details.state?.kind === "loading"
-              ? { kind: "loading", message: "Loading details." }
+              ? { kind: "loading", message: "Loading details…" }
               : details.state?.kind === "error"
                 ? { kind: "error", message: details.state.message }
                 : { kind: "ready" }
@@ -1039,7 +1039,7 @@ function ComposeDrawer({ compose }: { compose: MessageCompose }) {
                   onChange={(event) => compose.onQueryChange(event.target.value)}
                 />
               </Field>
-              <QueryState {...queryProps(options, "Finding people.")}>
+              <QueryState {...queryProps(options, "Finding people…")}>
                 {options.kind === "ready" &&
                   (options.value.length ? (
                     <div className="max-h-80 overflow-y-auto">
@@ -1208,7 +1208,7 @@ export function MessagesPage(props: MessagesPageProps) {
         ) : (
           <div className="p-[var(--space-standard)]">
             {back}
-            <QueryState {...queryProps(pane, "Loading conversation.", false, props.onRetryPane)}>{null}</QueryState>
+            <QueryState {...queryProps(pane, "Loading conversation…", false, props.onRetryPane)}>{null}</QueryState>
           </div>
         )}
         <HelpBar help={props.help} besideList />
