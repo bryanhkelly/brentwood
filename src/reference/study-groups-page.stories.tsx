@@ -90,6 +90,53 @@ export const ClassPermissionList: Story = {
   },
 };
 
+const policyText =
+  "A teacher starts each study group and can read its messages.\n\nGroups meet online during the published times. You can withdraw this permission at any time, and your child leaves the group at once.";
+
+function PolicyText() {
+  const [text, setText] = useState(policyText);
+  return (
+    <StudyGroupGuardianPage
+      actions={<Link href="#family">Back to Family</Link>}
+      permissions={{
+        state: { kind: "ready" },
+        items: [
+          {
+            ...classPermissions[0]!,
+            policyVersion: "Study group rules 2027",
+            policyPublished: "January 4, 2027",
+            policyText: text,
+            decision: "revoked",
+            history: [
+              { id: "h2", recorded: "January 9, 2027", decision: "Withdrawn", policyVersion: "Study group rules 2027" },
+              { id: "h1", recorded: "January 5, 2027", decision: "Granted", policyVersion: "Study group rules 2027" },
+            ],
+          },
+        ],
+        onGrant: () => setText("The rules changed while you were reading. Meetings are now held in person."),
+        onWithdraw: () => {},
+      }}
+    />
+  );
+}
+
+/** The guardian reads the policy here, and a changed text needs a new confirmation. */
+export const PolicyTextAndHistory: Story = {
+  render: () => <PolicyText />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const policy = canvas.getByRole("region", { name: "What you are agreeing to" });
+    await expect(within(policy).getByText(/withdraw this permission at any time/)).toBeVisible();
+    await expect(canvas.queryByText(/does not provide the policy document/)).toBeNull();
+    await expect(canvas.getByText("Withdrawn, Study group rules 2027")).toBeVisible();
+    const confirm = canvas.getByRole("checkbox", { name: /I have read this policy/ });
+    await userEvent.click(confirm);
+    await userEvent.click(canvas.getByRole("button", { name: "Grant permission" }));
+    await expect(within(policy).getByText(/The rules changed/)).toBeVisible();
+    await expect(confirm).not.toBeChecked();
+  },
+};
+
 export const ClassPermissionsEmpty: Story = {
   render: () => (
     <StudyGroupGuardianPage

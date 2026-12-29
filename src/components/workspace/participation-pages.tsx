@@ -44,6 +44,12 @@ export type StudyGroupGuardianPermission = {
   /** The authorized dependent's name, or "Authorized dependent". */
   learnerName: string;
   policyVersion: string;
+  /** The exact text the decision is about. Without it, the page asks the guardian to obtain the policy elsewhere. */
+  policyText?: string;
+  /** When the policy was published, already formatted. */
+  policyPublished?: string;
+  /** Recorded grants and withdrawals, newest first, with the policy each was about; already formatted. */
+  history?: readonly { id: string; recorded: string; decision: string; policyVersion: string }[];
   /** The current decision, already formatted, or "Not recorded". */
   decision: string;
   participationAllowed: boolean;
@@ -92,9 +98,11 @@ function GuardianPermission({
   const [confirmed, setConfirmed] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const pending = item.command?.kind === "pending";
-  const [decision, setDecision] = useState(item.granted);
-  if (decision !== item.granted) {
-    setDecision(item.granted);
+  const policyId = useId();
+  // A confirmation belongs to the decision and the text it was given for.
+  const [reviewed, setReviewed] = useState({ granted: item.granted, text: item.policyText });
+  if (reviewed.granted !== item.granted || reviewed.text !== item.policyText) {
+    setReviewed({ granted: item.granted, text: item.policyText });
     setConfirmed(false);
     setAttempted(false);
   }
@@ -111,14 +119,28 @@ function GuardianPermission({
           columns={3}
           items={[
             { label: "Policy version", value: item.policyVersion },
+            ...(item.policyPublished ? [{ label: "Published", value: item.policyPublished }] : []),
             { label: "Current decision", value: item.decision },
             { label: "Participation allowed", value: item.participationAllowed ? "Yes" : "No" },
           ]}
         />
-        <Typography as="p">
-          Before granting permission, obtain and review the institution's approved policy with the version shown here.
-          This screen does not provide the policy document itself.
-        </Typography>
+        {item.policyText ? (
+          <section aria-labelledby={policyId}>
+            <Stack gap="compact">
+              <Typography as="h3" variant="label" id={policyId}>
+                What you are agreeing to
+              </Typography>
+              <Typography as="p" variant="reading" className="max-w-prose wrap-break-word whitespace-pre-wrap">
+                {item.policyText}
+              </Typography>
+            </Stack>
+          </section>
+        ) : (
+          <Typography as="p">
+            Before granting permission, obtain and review the institution's approved policy with the version shown here.
+            This screen does not provide the policy document itself.
+          </Typography>
+        )}
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -134,7 +156,9 @@ function GuardianPermission({
               label={
                 item.granted
                   ? "Withdraw permission for this policy."
-                  : "I have reviewed the identified institutional policy and authorize participation under it."
+                  : item.policyText
+                    ? "I have read this policy and authorize participation under it."
+                    : "I have reviewed the identified institutional policy and authorize participation under it."
               }
               checked={confirmed}
               disabled={pending}
@@ -152,6 +176,21 @@ function GuardianPermission({
             </Button>
           </Stack>
         </form>
+        {item.history && item.history.length > 0 && (
+          <Stack gap="compact">
+            <Typography as="h3" variant="label">
+              Decision history
+            </Typography>
+            <RecordFacts
+              label="Decision history"
+              items={item.history.map((entry) => ({
+                id: entry.id,
+                label: entry.recorded,
+                value: `${entry.decision}, ${entry.policyVersion}`,
+              }))}
+            />
+          </Stack>
+        )}
       </Stack>
     </Panel>
   );
