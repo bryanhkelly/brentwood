@@ -1,0 +1,20 @@
+# Preserve conversation reading position when new messages arrive
+
+Base revision: `dd9ac12fa0697cf953dba5c36aca16a8ad7658b9`.
+
+## Meaningful changes
+
+Follow the latest message only when the reader is already near the bottom; preserve position when history is prepended or a new message arrives while reading earlier history. Provide an explicit jump-to-latest action and a long-history Storybook regression.
+
+## Verification
+
+Focused TypeScript transpilation passed, with Prettier applied. Full typecheck, Storybook interaction/browser tests and exact-revision CI are pending.
+
+## Remaining work
+
+The existing size budgets are failing; do not relax budgets or overlap the active page-composition and retained-query work. Package promotion is pending verified CI and review.
+
+## References
+
+- Cross-repository review of Becomuna, Brentwood and Website Templates, December 29, 2026.
+- Main: https://github.com/bryanhkelly/brentwood/commit/dd9ac12fa0697cf953dba5c36aca16a8ad7658b9
