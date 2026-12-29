@@ -8,7 +8,7 @@ Follow the latest message only when the reader is already near the bottom; prese
 
 ## Verification
 
-Focused TypeScript transpilation passed, with Prettier applied. Full typecheck, Storybook interaction/browser tests and exact-revision CI are pending.
+Focused TypeScript transpilation passed, with Prettier applied. First exact CI reproduced a source-encoding mismatch in the existing loading labels and new jump action. Restored the unchanged exact-main punctuation and use an identical explicit label for the new control and regression. Corrected revision browser tests and full verification are pending.
 
 ## Remaining work
 

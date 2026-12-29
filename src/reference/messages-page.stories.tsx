@@ -870,10 +870,10 @@ export const IncomingWhileReading: Story = {
     history.scrollTop = 0;
     history.dispatchEvent(new Event("scroll", { bubbles: true }));
     await userEvent.click(canvas.getByRole("button", { name: "Simulate incoming message" }));
-    const jump = await canvas.findByRole("button", { name: "New messages — jump to latest" });
+    const jump = await canvas.findByRole("button", { name: "New messages: jump to latest" });
     await expect(history.scrollTop).toBeLessThan(48);
     await userEvent.click(jump);
     await expect(history.scrollHeight - history.clientHeight - history.scrollTop).toBeLessThan(48);
-    await expect(canvas.queryByRole("button", { name: "New messages — jump to latest" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: "New messages: jump to latest" })).toBeNull();
   },
 };
