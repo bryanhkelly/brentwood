@@ -582,7 +582,7 @@ function MailboxList({
         </PageSection>
       </div>
       <div className={rows.kind === "ready" ? "contents" : "p-[var(--space-standard)]"}>
-        <QueryState {...queryProps(rows, "Loading messages…", false, list.onRetry)}>
+        <QueryState {...queryProps(rows, "Loading messages.", false, list.onRetry)}>
           {rows.kind === "ready" &&
             (rows.value.length ? (
               <ul aria-label={list.title}>
@@ -629,7 +629,7 @@ function ChannelFeed({
 }) {
   const feed = (
     <div className={channel.posts.kind === "ready" ? "contents" : "p-[var(--space-standard)]"}>
-      <QueryState {...queryProps(channel.posts, "Loading posts…", false, channel.onRetry)}>
+      <QueryState {...queryProps(channel.posts, "Loading posts.", false, channel.onRetry)}>
         {channel.posts.kind === "ready" &&
           (channel.posts.value.length ? (
             <ul aria-label="Posts">
@@ -724,11 +724,20 @@ function ConversationPane({
   const history = useRef<HTMLElement>(null);
   const [hasNewMessages, setHasNewMessages] = useState(false);
   const following = useRef(true);
-  const previous = useRef<{ id: string; first?: string; last?: string; count: number; height: number } | null>(null);
-  const count = pane.messages.length;
-  const first = pane.messages[0]?.id;
-  const last = pane.messages[count - 1]?.id;
-  const lastIsOwn = Boolean(pane.messages[count - 1]?.own);
+  const previous = useRef<{ id: string; last?: string; ids: Set<string> } | null>(null);
+  const anchors = useRef<readonly { id: string; offset: number }[]>([]);
+  function rememberVisibleMessages(element: HTMLElement) {
+    const viewport = element.getBoundingClientRect();
+    anchors.current = Array.from(element.querySelectorAll<HTMLElement>("[data-conversation-message-id]")).flatMap(
+      (message) => {
+        const bounds = message.getBoundingClientRect();
+        const id = message.dataset.conversationMessageId;
+        return id !== undefined && bounds.bottom > viewport.top && bounds.top < viewport.bottom
+          ? [{ id, offset: bounds.top - viewport.top }]
+          : [];
+      },
+    );
+  }
   function jumpToLatest() {
     const element = history.current;
     if (!element) return;
@@ -738,24 +747,39 @@ function ConversationPane({
     // The button goes away, so keep the keyboard in the conversation.
     element.focus({ preventScroll: true });
   }
-  // Polling should respect someone reading earlier messages. A prepend keeps
-  // the same content in view, while a new conversation opens at its latest.
-  // Someone's own reply always comes into view.
+  // Polling must not displace the reader. Compare message identities, not the
+  // count: a fixed-size history window may drop an old message on every append.
   useLayoutEffect(() => {
     const element = history.current;
     if (!element) return;
     const before = previous.current;
-    const added = before?.last !== last && count > (before?.count ?? 0);
-    if (!before || before.id !== pane.id || following.current || (added && lastIsOwn)) {
+    const lastMessage = pane.messages.at(-1);
+    const last = lastMessage?.id;
+    const added = last !== undefined && before?.last !== last && !before?.ids.has(last);
+    if (!before || before.id !== pane.id || following.current || (added && lastMessage?.own)) {
       element.scrollTop = element.scrollHeight;
       following.current = true;
       setHasNewMessages(false);
     } else {
-      if (before.first !== first && before.last === last) element.scrollTop += element.scrollHeight - before.height;
+      const visible = new Map(
+        Array.from(element.querySelectorAll<HTMLElement>("[data-conversation-message-id]")).map((message) => [
+          message.dataset.conversationMessageId,
+          message,
+        ]),
+      );
+      // Use the first surviving message previously visible, rather than the
+      // height delta (which is wrong if both ends of the window changed).
+      for (const anchor of anchors.current) {
+        const message = visible.get(anchor.id);
+        if (!message) continue;
+        element.scrollTop += message.getBoundingClientRect().top - element.getBoundingClientRect().top - anchor.offset;
+        break;
+      }
       if (added) setHasNewMessages(true);
     }
-    previous.current = { id: pane.id, first, last, count, height: element.scrollHeight };
-  }, [pane.id, first, last, lastIsOwn, count]);
+    previous.current = { id: pane.id, last, ids: new Set(pane.messages.map((message) => message.id)) };
+    rememberVisibleMessages(element);
+  }, [pane.id, pane.messages]);
   return (
     <>
       {/* The actions move to their own line before the title is squeezed. */}
@@ -776,7 +800,7 @@ function ConversationPane({
                 {pane.classTag && !thread && <ClassTag tag={pane.classTag} />}
                 {(pane.context || pane.kindLabel) && (
                   <Typography variant="caption" tone="muted">
-                    {[pane.kindLabel, pane.context].filter(Boolean).join(" · ")}
+                    {[pane.kindLabel, pane.context].filter(Boolean).join(" � ")}
                   </Typography>
                 )}
                 {pane.status && <StatusBadge tone={pane.status.tone}>{pane.status.label}</StatusBadge>}
@@ -831,6 +855,7 @@ function ConversationPane({
           const element = event.currentTarget;
           following.current = element.scrollHeight - element.clientHeight - element.scrollTop <= 48;
           if (following.current) setHasNewMessages(false);
+          rememberVisibleMessages(element);
         }}
       >
         <Stack>
@@ -924,7 +949,7 @@ function DetailsDrawer({ details }: { details: MessageDetails }) {
         <QueryState
           state={
             details.state?.kind === "loading"
-              ? { kind: "loading", message: "Loading details…" }
+              ? { kind: "loading", message: "Loading details." }
               : details.state?.kind === "error"
                 ? { kind: "error", message: details.state.message }
                 : { kind: "ready" }
@@ -1014,7 +1039,7 @@ function ComposeDrawer({ compose }: { compose: MessageCompose }) {
                   onChange={(event) => compose.onQueryChange(event.target.value)}
                 />
               </Field>
-              <QueryState {...queryProps(options, "Finding people…")}>
+              <QueryState {...queryProps(options, "Finding people.")}>
                 {options.kind === "ready" &&
                   (options.value.length ? (
                     <div className="max-h-80 overflow-y-auto">
@@ -1183,7 +1208,7 @@ export function MessagesPage(props: MessagesPageProps) {
         ) : (
           <div className="p-[var(--space-standard)]">
             {back}
-            <QueryState {...queryProps(pane, "Loading conversation…", false, props.onRetryPane)}>{null}</QueryState>
+            <QueryState {...queryProps(pane, "Loading conversation.", false, props.onRetryPane)}>{null}</QueryState>
           </div>
         )}
         <HelpBar help={props.help} besideList />

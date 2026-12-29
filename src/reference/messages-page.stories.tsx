@@ -251,10 +251,10 @@ function Demo({
               : undefined,
             messages: [
               ...(longHistory
-                ? Array.from({ length: 40 }, (_, index) => ({
-                    id: `earlier-${index}`,
+                ? Array.from({ length: Math.max(0, 40 - Math.max(0, incoming - 1)) }, (_, index) => ({
+                    id: `earlier-${index + Math.max(0, incoming - 1)}`,
                     author: "Alex Morgan",
-                    body: `Earlier conversation message ${index + 1}`,
+                    body: `Earlier conversation message ${index + Math.max(0, incoming - 1) + 1}`,
                     timeLabel: "Yesterday",
                   }))
                 : []),
@@ -848,7 +848,7 @@ export const Empty: Story = {
 export const Loading: Story = {
   render: () => <Demo list="loading" />,
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getAllByText("Loading messages…")[0]).toBeInTheDocument();
+    await expect(within(canvasElement).getAllByText("Loading messages.")[0]).toBeInTheDocument();
   },
 };
 export const Unavailable: Story = {
@@ -876,6 +876,22 @@ export const IncomingWhileReading: Story = {
     await expect(history.scrollHeight - history.clientHeight - history.scrollTop).toBeLessThan(48);
     await expect(canvas.queryByRole("button", { name: "New messages: jump to latest" })).toBeNull();
     await expect(history).toHaveFocus();
+
+    // A fixed-size window drops its oldest message when the next one arrives.
+    // Continue reading the same visible message; the new-message action must
+    // still appear even though the number of rows does not increase.
+    const anchor = history.querySelector<HTMLElement>('[data-conversation-message-id="earlier-20"]');
+    if (!anchor) throw new Error("Missing conversation anchor");
+    history.scrollTop += anchor.getBoundingClientRect().top - history.getBoundingClientRect().top;
+    history.dispatchEvent(new Event("scroll", { bubbles: true }));
+    const offset = anchor.getBoundingClientRect().top - history.getBoundingClientRect().top;
+    const count = history.querySelectorAll("[data-conversation-message-id]").length;
+    await userEvent.click(canvas.getByRole("button", { name: "Simulate incoming message" }));
+    await expect(canvas.getByRole("button", { name: "New messages: jump to latest" })).toBeVisible();
+    await expect(history.querySelectorAll("[data-conversation-message-id]").length).toBe(count);
+    await expect(
+      Math.abs(anchor.getBoundingClientRect().top - history.getBoundingClientRect().top - offset),
+    ).toBeLessThan(3);
   },
 };
 
