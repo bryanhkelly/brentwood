@@ -19,7 +19,7 @@ In the full story run `Deploy Offering` and `Deploy Without Operation` failed on
 
 ## Remaining work
 
-A guardian's own view is not designed. Exact CI, visual baseline review and independent acceptance have not run.
+The guardian view and the review followed in [the December 29 record](2026-12-29-messages-guardians-and-review.md).
 
 ## References
 

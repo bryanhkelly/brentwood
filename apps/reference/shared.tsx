@@ -881,7 +881,7 @@ export function SharedExperience({
                 }
               : { kind: "restricted", message: "Class conversations are unavailable for this identity." },
             empty: { title: "No messages here" },
-            search: { value: query, onChange: setQuery },
+            search: { value: query, onQueryChange: setQuery },
           }}
           channel={
             channelScope && {

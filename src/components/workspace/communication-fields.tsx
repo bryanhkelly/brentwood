@@ -112,14 +112,19 @@ export function MessageComposer({
       type="submit"
       size={reply && state.kind !== "failed" ? "icon" : "default"}
       aria-label={
-        state.kind === "failed" ? "Retry send" : state.kind === "sending" ? strings.communication.sending : sendLabel
+        state.kind === "failed" && !labelled
+          ? "Retry send"
+          : state.kind === "sending"
+            ? strings.communication.sending
+            : sendLabel
       }
       title={reply && state.kind === "editing" ? sendLabel : undefined}
       disabled={locked || !canSend || !value.body.trim()}
       loading={state.kind === "sending"}
       loadingLabel={reply ? undefined : strings.communication.sending}
     >
-      {state.kind === "failed"
+      {/* A labelled reply keeps naming who receives it; the notice above says it was not sent. */}
+      {state.kind === "failed" && !labelled
         ? "Retry send"
         : reply
           ? state.kind !== "sending" && <ArrowUp aria-hidden="true" />
@@ -231,7 +236,7 @@ export function MessageComposer({
         ) : labelled ? (
           <Inline justify="between">
             <Typography variant="caption" tone="muted">
-              Ctrl + Enter to send
+              {strings.communication.sendShortcut}
             </Typography>
             {submit}
           </Inline>
@@ -246,7 +251,7 @@ export type ConversationMessage = {
   id: string;
   author: string;
   authorHref?: string;
-  /** Opens details about the author in place, instead of leaving for `authorHref`. */
+  /** Opens details about the author in place. Takes the place of `authorHref`. */
   onOpenAuthor?: () => void;
   /** Plain-text projection used for search, previews and non-rich rendering. */
   body: string;
@@ -338,7 +343,7 @@ export function ConversationThread({
                     >
                       <div className="flex min-w-0 items-start gap-[var(--space-standard)]">
                         {presentation !== "chat" &&
-                          (message.authorHref ? (
+                          (message.authorHref && !message.onOpenAuthor ? (
                             <Link
                               variant="entity"
                               href={message.authorHref}
@@ -353,7 +358,11 @@ export function ConversationThread({
                           <Typography as="p" variant={presentation === "chat" ? "caption" : "subheading"}>
                             {message.onOpenAuthor ? (
                               <Link asChild variant="entity">
-                                <button type="button" onClick={message.onOpenAuthor}>
+                                <button
+                                  type="button"
+                                  className="inline-flex min-h-6 items-center"
+                                  onClick={message.onOpenAuthor}
+                                >
                                   {message.author}
                                 </button>
                               </Link>

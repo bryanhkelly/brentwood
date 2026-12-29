@@ -431,7 +431,7 @@ function Demo({
               empty: query
                 ? { title: "No matches", description: "Try a name, a class or a word from the subject." }
                 : { title: "You are all caught up", description: "New messages will appear here." },
-              search: { value: query, onChange: setQuery },
+              search: { value: query, onQueryChange: setQuery },
             }
       }
       channel={
@@ -622,10 +622,192 @@ export const LearnerPhone: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /I will miss Tuesday/ }));
     await expect(canvas.getByRole("heading", { name: "I will miss Tuesday" })).toHaveFocus();
     await expect(canvas.queryByRole("list", { name: "Inbox" })).toBeNull();
+    // Help stays within reach while a conversation is open.
+    await expect(canvas.getByRole("button", { name: "Get help" })).toBeVisible();
     // The page keeps its heading while only the conversation shows.
     await expect(canvas.getByRole("heading", { level: 1, name: "Messages" })).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Back to messages" }));
     await expect(canvas.getByRole("button", { name: /I will miss Tuesday/ })).toHaveFocus();
+  },
+};
+
+async function expectCurrentInView(canvas: ReturnType<typeof within>) {
+  const navigation = canvas.getByRole("navigation", { name: "Messages" });
+  const current = navigation.querySelector("[aria-current=page]");
+  const item = current?.getBoundingClientRect();
+  const strip = navigation.getBoundingClientRect();
+  await expect(item && item.left >= strip.left - 1 && item.right <= strip.right + 1).toBe(true);
+}
+
+/** A guardian reads what staff and their child write, and writes to staff from their own inbox. */
+function GuardianDemo({ empty = false }: { empty?: boolean }) {
+  const [view, setView] = useState("mateo");
+  const [selected, setSelected] = useState("");
+  const [reported, setReported] = useState(false);
+  const [reply, setReply] = useState("");
+  const own = view === "inbox";
+  const name = view === "lucia" ? "Lucia" : "Mateo";
+  const rows: readonly MessageRow[] = own
+    ? [
+        {
+          id: "pickup",
+          name: "Jordan Williams",
+          subject: "Pickup on Thursday",
+          preview: "Jordan: Thanks for letting me know.",
+          time: "9:12 AM",
+          dateLabel: "Today",
+          kindLabel: "Direct message",
+        },
+      ]
+    : [
+        {
+          id: "project",
+          name: "Jordan Williams",
+          subject: "Your robot project",
+          preview: "Becomuna Learning Center",
+          time: "Dec 27",
+          dateLabel: "Yesterday",
+        },
+      ];
+  return (
+    <MessagesPage
+      mailboxes={[
+        { id: "inbox", label: "Inbox", icon: "communication" },
+        { id: "sent", label: "Sent", icon: "send" },
+      ]}
+      classes={[]}
+      family={[
+        { id: "mateo", label: "Mateo Torres" },
+        { id: "lucia", label: "Lucia Torres" },
+      ]}
+      view={view}
+      onViewChange={(id) => {
+        setView(id);
+        setSelected("");
+      }}
+      onCompose={() => undefined}
+      list={
+        own
+          ? { title: "Inbox", rows: { ...wait, value: rows }, empty: { title: "You are all caught up" } }
+          : {
+              title: `${name}'s messages with staff`,
+              description: `You can read these until ${name} is 18. ${name} and staff are told this.`,
+              rows: { ...wait, value: empty || view === "lucia" ? [] : rows },
+              empty: {
+                title: "No conversations yet",
+                description: `Private messages between staff and ${name} will appear here.`,
+              },
+            }
+      }
+      selected={selected}
+      onSelect={setSelected}
+      onBack={() => setSelected("")}
+      mobileMode={selected ? "detail" : "list"}
+      pane={
+        selected
+          ? {
+              kind: "conversation",
+              id: selected,
+              title: rows[0]?.subject ?? "",
+              context: own ? undefined : `${name} and Jordan Williams`,
+              notice: reported ? { tone: "info", text: "Reported." } : undefined,
+              messages: [
+                {
+                  id: "one",
+                  author: "Jordan Williams",
+                  body: own
+                    ? "Thanks for letting me know."
+                    : "Bring your sketch on Tuesday and we will build the first part.",
+                  timeLabel: "Yesterday, 4:15 PM",
+                },
+              ],
+              menu: {
+                items: [{ id: "report", label: "Report a message" }],
+                onSelect: () => setReported(true),
+              },
+              composer: own
+                ? {
+                    label: "Write a reply",
+                    audience: "Private to you and Jordan Williams.",
+                    sendLabel: "Send to Jordan",
+                    value: { subject: "", body: reply },
+                    onChange: (draft) => setReply(draft.body),
+                    onSend: () => setReply(""),
+                    state: { kind: "editing" },
+                  }
+                : undefined,
+              readOnlyReason: `This is between ${name} and Jordan Williams. You can read it, but not reply.`,
+            }
+          : { kind: "none" }
+      }
+    />
+  );
+}
+
+export const Guardian: Story = {
+  render: () => <GuardianDemo />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const family = canvas.getByRole("list", { name: "Your children" });
+    await expect(within(family).getByRole("button", { name: "Mateo Torres" })).toHaveAttribute("aria-current", "page");
+    await userEvent.click(canvas.getByRole("button", { name: /Your robot project/ }));
+    await expect(canvas.getByRole("heading", { name: "Your robot project" })).toHaveFocus();
+    await expect(canvas.getByText(/You can read it, but not reply/)).toBeVisible();
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+    await userEvent.click(within(family).getByRole("button", { name: "Lucia Torres" }));
+    await expect(canvas.getByText("No conversations yet")).toBeVisible();
+    // Their own conversation with staff is an ordinary one.
+    await userEvent.click(canvas.getByRole("button", { name: "Inbox" }));
+    await userEvent.click(canvas.getByRole("button", { name: /Pickup on Thursday/ }));
+    await expect(canvas.getByRole("textbox", { name: /Write a reply/ })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Send to Jordan" })).toBeVisible();
+  },
+};
+
+export const GuardianPhone: Story = {
+  render: () => (
+    <div className="mx-auto max-w-[24rem]">
+      <GuardianDemo />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Your children")).toBeVisible();
+    await expectCurrentInView(canvas);
+  },
+};
+
+/** The open class stays in the sideways navigation, and help is offered there too. */
+export const ClassChannelPhone: Story = {
+  render: () => (
+    <div className="mx-auto max-w-[24rem]">
+      <Demo viewer="learner" initialView="english" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expectCurrentInView(canvas);
+    await expect(canvas.getByRole("button", { name: "Get help" })).toBeVisible();
+  },
+};
+
+/** At twice the text size the actions wrap; the title keeps a readable width. */
+export const LargeText: Story = {
+  render: () => (
+    <div className="mx-auto max-w-[24rem]">
+      <Demo initialSelected="alex" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.ownerDocument.documentElement;
+    const before = root.style.fontSize;
+    root.style.fontSize = "200%";
+    try {
+      const title = within(canvasElement).getByRole("heading", { name: "Question about the privacy activity" });
+      await expect(title.getBoundingClientRect().width).toBeGreaterThan(150);
+    } finally {
+      root.style.fontSize = before;
+    }
   },
 };
 
@@ -643,5 +825,17 @@ export const Empty: Story = {
     await expect(title.getBoundingClientRect().width).toBeGreaterThan(150);
   },
 };
-export const Loading: Story = { render: () => <Demo list="loading" /> };
-export const Unavailable: Story = { render: () => <Demo list="error" /> };
+export const Loading: Story = {
+  render: () => <Demo list="loading" />,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getAllByText("Loading messages…")[0]).toBeInTheDocument();
+  },
+};
+export const Unavailable: Story = {
+  render: () => <Demo list="error" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Your messages could not be loaded.")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /try again|retry/i })).toBeVisible();
+  },
+};

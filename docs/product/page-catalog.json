@@ -1888,7 +1888,7 @@
         "src/routes/teacher.discussions.tsx",
         "src/routes/teacher.notices.tsx"
       ],
-      "requirements": "Authorized internal correspondence in mailboxes and class channels; audience shown before sending; a safety mailbox for the safeguarding team only.",
+      "requirements": "Authorized internal correspondence in mailboxes and class channels; audience shown before sending; a safety mailbox for the safeguarding team only; a guardian reads their child's conversations with staff.",
       "status": "implementation-candidate",
       "integration": "not-cut-over",
       "acceptance": "not-verified",
