@@ -261,7 +261,12 @@ export const DiscussionParticipation: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await expect(c.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
-    await userEvent.click(c.getByRole("button", { name: "Evaluating information online" }));
+    const topic = c.getByRole("button", { name: "Evaluating information online" });
+    await expect(topic.closest("li")).toHaveTextContent(
+      "Session 2 · Source evaluation · Jordan Williams · Dec 4 · 10:00 AM",
+    );
+    await userEvent.click(topic);
+    await expect(c.getByText("Dec 6 · 8:30 AM · Edited")).toBeVisible();
     const editor = await c.findByRole("textbox", { name: /^Message\b/ });
     await userEvent.click(editor);
     document.execCommand("insertText", false, "Compare evidence from independent sources.");
