@@ -875,5 +875,22 @@ export const IncomingWhileReading: Story = {
     await userEvent.click(jump);
     await expect(history.scrollHeight - history.clientHeight - history.scrollTop).toBeLessThan(48);
     await expect(canvas.queryByRole("button", { name: "New messages: jump to latest" })).toBeNull();
+    await expect(history).toHaveFocus();
+  },
+};
+
+/** Someone's own reply comes into view, even when they wrote it while reading earlier messages. */
+export const ReplyWhileReading: Story = {
+  render: () => <Demo initialSelected="alex" longHistory />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const history = canvas.getByRole("region", { name: "Conversation content" });
+    history.scrollTop = 0;
+    history.dispatchEvent(new Event("scroll", { bubbles: true }));
+    await userEvent.type(canvas.getByRole("textbox", { name: /reply|message/i }), "On my way");
+    await userEvent.click(canvas.getByRole("button", { name: /^send/i }));
+    await expect(await canvas.findByText("On my way")).toBeVisible();
+    await expect(history.scrollHeight - history.clientHeight - history.scrollTop).toBeLessThan(48);
+    await expect(canvas.queryByRole("button", { name: "New messages: jump to latest" })).toBeNull();
   },
 };

@@ -724,35 +724,38 @@ function ConversationPane({
   const history = useRef<HTMLElement>(null);
   const [hasNewMessages, setHasNewMessages] = useState(false);
   const following = useRef(true);
-  const previous = useRef<{ id: string; first: string | undefined; last: string | undefined; height: number } | null>(
-    null,
-  );
+  const previous = useRef<{ id: string; first?: string; last?: string; count: number; height: number } | null>(null);
   const count = pane.messages.length;
   const first = pane.messages[0]?.id;
   const last = pane.messages[count - 1]?.id;
+  const lastIsOwn = Boolean(pane.messages[count - 1]?.own);
   function jumpToLatest() {
     const element = history.current;
     if (!element) return;
     element.scrollTop = element.scrollHeight;
     following.current = true;
     setHasNewMessages(false);
+    // The button goes away, so keep the keyboard in the conversation.
+    element.focus({ preventScroll: true });
   }
   // Polling should respect someone reading earlier messages. A prepend keeps
   // the same content in view, while a new conversation opens at its latest.
+  // Someone's own reply always comes into view.
   useLayoutEffect(() => {
     const element = history.current;
     if (!element) return;
     const before = previous.current;
-    if (!before || before.id !== pane.id || following.current) {
+    const added = before?.last !== last && count > (before?.count ?? 0);
+    if (!before || before.id !== pane.id || following.current || (added && lastIsOwn)) {
       element.scrollTop = element.scrollHeight;
       following.current = true;
       setHasNewMessages(false);
     } else {
       if (before.first !== first && before.last === last) element.scrollTop += element.scrollHeight - before.height;
-      if (before.last !== last) setHasNewMessages(true);
+      if (added) setHasNewMessages(true);
     }
-    previous.current = { id: pane.id, first, last, height: element.scrollHeight };
-  }, [pane.id, first, last, count]);
+    previous.current = { id: pane.id, first, last, count, height: element.scrollHeight };
+  }, [pane.id, first, last, lastIsOwn, count]);
   return (
     <>
       {/* The actions move to their own line before the title is squeezed. */}
@@ -835,13 +838,15 @@ function ConversationPane({
           {pane.controls}
         </Stack>
       </section>
-      {hasNewMessages && (
-        <Inline justify="center">
-          <Button size="sm" variant="outline" onClick={jumpToLatest}>
-            New messages: jump to latest
-          </Button>
-        </Inline>
-      )}
+      <div aria-live="polite" className="shrink-0">
+        {hasNewMessages && (
+          <Inline justify="center">
+            <Button size="sm" variant="outline" onClick={jumpToLatest}>
+              New messages: jump to latest
+            </Button>
+          </Inline>
+        )}
+      </div>
       <div className="shrink-0 border-t border-border bg-card p-[var(--space-standard)]">
         {pane.composer ? (
           <MessageComposer
