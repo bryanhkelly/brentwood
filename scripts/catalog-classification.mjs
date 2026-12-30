@@ -25,7 +25,6 @@ const CORE_WORKSPACE_MODULES = new Set([
   // Internal tab strip used by core ContentTabs and the profile pattern.
   "workspace/tab-list",
   "workflow/recorded-time",
-  "src/lib/format-date",
 ]);
 // ui/full-context resolves the complete dictionary, so its exports ship with patterns, not core.
 const PATTERN_UI_MODULES = new Set([

@@ -1,4 +1,4 @@
-import { statusText } from "../../lib/status-vocabulary";
+import { statusText } from "../ui/status-vocabulary";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Stack } from "../ui/layout";

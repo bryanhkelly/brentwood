@@ -1,4 +1,4 @@
-import { formatDate, type DateStyle } from "../../src/lib/format-date.ts";
+import { formatDate, type DateStyle } from "../../src/components/ui/format-date.ts";
 
 /** Reference schedules and records are shown in Pacific time. Text that is not a date is returned unchanged. */
 export function displayDate(value: string, style: DateStyle = "date") {

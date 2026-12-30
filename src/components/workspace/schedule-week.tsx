@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { formatDate } from "../../lib/format-date";
+import { formatDate } from "../ui/format-date";
 import { ActivityIcon, type ActivityColor, type ActivityType } from "../ui/activity";
 import { Button, type ButtonProps } from "../ui/button";
 import { Link } from "../ui/link";

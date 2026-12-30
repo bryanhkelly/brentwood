@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
-import { formatDate } from "../../lib/format-date";
+import { formatDate } from "../ui/format-date";
 import { useCoreBrentwood } from "../ui/core-context";
 
 /**

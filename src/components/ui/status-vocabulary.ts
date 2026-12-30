@@ -1,4 +1,4 @@
-import type { StatusTone } from "../components/ui/status-appearance";
+import type { StatusTone } from "./status-appearance";
 
 /**
  * One meaning for each status word, so a word has the same colour and icon on every page.

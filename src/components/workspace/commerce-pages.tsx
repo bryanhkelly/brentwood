@@ -1,4 +1,4 @@
-import { statusText } from "../../lib/status-vocabulary";
+import { statusText } from "../ui/status-vocabulary";
 import type { WithRecordChoices } from "./record-choice";
 import { useState, type ReactNode } from "react";
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import { formatDate, type DateStyle } from "../../lib/format-date";
+import { formatDate, type DateStyle } from "./format-date";
 
 const purposes: [DateStyle, string][] = [
   ["date", "Records"],

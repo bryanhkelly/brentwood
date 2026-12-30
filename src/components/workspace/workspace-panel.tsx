@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { statusAppearance, compactIconClass, type StatusTone } from "../ui/status-appearance";
 export type { StatusTone } from "../ui/status-appearance";
-import { statusText, statusTone } from "../../lib/status-vocabulary";
+import { statusText, statusTone } from "../ui/status-vocabulary";
 import { cn } from "../../lib/utils";
 import { ProductIcon, type ProductIconName } from "../ui/product-icon";
 import { PanelFrame, type PanelFrameProps } from "./panel-frame";

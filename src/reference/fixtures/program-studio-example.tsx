@@ -1,4 +1,4 @@
-import { formatDate } from "../../lib/format-date";
+import { formatDate } from "../../components/ui/format-date";
 import { useEffect, useMemo, useState } from "react";
 import type { ProgramStudioDraft } from "./program-studio-draft";
 import {

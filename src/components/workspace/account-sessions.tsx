@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { formatDate } from "../../lib/format-date";
+import { formatDate } from "../ui/format-date";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { Modal } from "../ui/modal";

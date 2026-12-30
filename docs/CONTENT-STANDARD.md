@@ -30,7 +30,7 @@ System words stay in code, developer documentation and API types. Analytics-owne
 
 ## Statuses
 
-Use `StatusBadge` for a record's status. `src/lib/status-vocabulary.ts` gives each known word one color and icon, so "Pending" looks the same everywhere. Write statuses in sentence case. Add a new word to that list once; do not choose a color on a page.
+Use `StatusBadge` for a record's status. `src/components/ui/status-vocabulary.ts` gives each known word one color and icon, so "Pending" looks the same everywhere. Write statuses in sentence case. Add a new word to that list once; do not choose a color on a page.
 
 ## Dates and times
 

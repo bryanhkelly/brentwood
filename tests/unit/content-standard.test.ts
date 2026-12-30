@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { copyProblems, visibleText } from "../../scripts/check-copy.mjs";
-import { formatDate, type DateStyle } from "../../src/lib/format-date";
-import { statusText, statusTone } from "../../src/lib/status-vocabulary";
+import { formatDate, type DateStyle } from "../../src/components/ui/format-date";
+import { statusText, statusTone } from "../../src/components/ui/status-vocabulary";
 
 describe("formatDate", () => {
   it.each<[DateStyle, string]>([

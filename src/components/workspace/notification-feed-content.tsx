@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { formatDate } from "../../lib/format-date";
+import { formatDate } from "../ui/format-date";
 import type { MenuItem } from "../ui/menu";
 import type { ProductIconName } from "../ui/product-icon";
 import type {

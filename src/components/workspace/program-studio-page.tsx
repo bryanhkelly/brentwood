@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { formatDate } from "../../lib/format-date";
+import { formatDate } from "../ui/format-date";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";

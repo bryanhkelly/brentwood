@@ -31,7 +31,7 @@ export * from "../components/workspace/notice";
 export * from "../components/workspace/empty-state";
 export * from "../components/workspace/query-state";
 export * from "../components/workflow/recorded-time";
-export { formatDate, type DateStyle } from "../lib/format-date";
+export { formatDate, type DateStyle } from "../components/ui/format-date";
 export * from "../components/workspace/disclosure-section";
 export * from "../components/workspace/selection-chip";
 export * from "../components/ui/layout";
