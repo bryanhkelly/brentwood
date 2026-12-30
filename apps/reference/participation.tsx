@@ -80,6 +80,8 @@ function GuardianGroups({ state, update, go }: Omit<Props, "kind">) {
             groupTitle: "Digital skills study circle",
             learnerName: "Alex Morgan",
             policyVersion: "2026-09",
+            policyText:
+              "A teacher starts each study group and can read its messages.\n\nGroups meet online during the published times. You can withdraw this permission at any time, and your child leaves the group at once.",
             decision: state.groupPermission ? "Allowed" : "Not granted",
             participationAllowed: state.groupPermission,
             granted: state.groupPermission,
