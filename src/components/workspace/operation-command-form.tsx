@@ -5,6 +5,7 @@ import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { AdministrationCommandForm, type AdministrationFormState } from "./administration-command-form";
 import { CheckboxField } from "./checkbox-field";
+import { offeredFields, RecordChoiceControl } from "./record-choice";
 import { RecordFacts, type RecordFact } from "./record-layout";
 import { Panel } from "./workspace-panel";
 
@@ -25,8 +26,8 @@ export type OperationFieldSpec<D> = {
   label: string;
   description?: string;
   required?: boolean;
-  /** Defaults to a text input. A field with a caller control renders that control instead. */
-  kind?: "text" | "number" | "datetime-local" | "textarea" | "select" | "checkbox";
+  /** `record` chooses from the state's `choices` for this key. Defaults to a text input. A field with a caller control renders that control instead. */
+  kind?: "text" | "number" | "date" | "datetime-local" | "textarea" | "select" | "checkbox" | "record";
   options?: readonly { value: string; label: string }[];
 };
 
@@ -37,7 +38,7 @@ type OperationDraft = Record<string, unknown>;
 export function OperationCommandForm<D extends OperationDraft>({
   label,
   state,
-  fields,
+  fields: declared,
   submitLabel,
   destructive,
 }: {
@@ -48,6 +49,7 @@ export function OperationCommandForm<D extends OperationDraft>({
   destructive?: boolean;
 }) {
   const id = useId();
+  const fields = offeredFields(declared, state);
   const pending = state.command.kind === "pending";
   const fieldId = (key: string) => id + "-" + key;
   return (
@@ -91,6 +93,14 @@ export function OperationCommandForm<D extends OperationDraft>({
               >
                 {custom ? (
                   cloneElement(custom, { id: controlId })
+                ) : field.kind === "record" ? (
+                  <RecordChoiceControl
+                    id={controlId}
+                    value={text}
+                    choices={state.choices?.[field.key]}
+                    disabled={pending}
+                    onChange={change}
+                  />
                 ) : field.kind === "textarea" ? (
                   <Textarea
                     id={controlId}

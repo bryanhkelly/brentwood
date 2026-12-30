@@ -19,7 +19,7 @@ export type OwnContextRequirement = {
 /** "Restore your own context" panel for pages whose commands are attributed to the signed-in person. Not public. */
 export function OwnContextPanel({ requirement }: { requirement: OwnContextRequirement }) {
   return (
-    <Panel title="Restore your own context">
+    <Panel title="Switch back to your account">
       <Stack align="start">
         <Notice tone="info">{requirement.message}</Notice>
         <Button
@@ -28,7 +28,7 @@ export function OwnContextPanel({ requirement }: { requirement: OwnContextRequir
           disabled={!requirement.switchAllowed || requirement.switching}
           onClick={requirement.onSwitch}
         >
-          Switch to my own context
+          Switch to my account
         </Button>
       </Stack>
     </Panel>

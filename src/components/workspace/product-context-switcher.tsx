@@ -85,7 +85,8 @@ export function ProductContextSwitcher({
           <Typography weight="strong" tone="inherit" className="block truncate">
             {selected?.label ?? currentLabel ?? strings.shell.chooseContext}
           </Typography>
-          {selected?.detail && (
+          {/* The account slot beside the workspace already names the person's role; the chooser lists every detail. */}
+          {kind === "account" && selected?.detail && (
             <Typography variant="caption" tone="muted" className="block truncate">
               {selected.detail}
             </Typography>

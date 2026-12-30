@@ -76,10 +76,7 @@ export const Pending: Story = { render: () => <Example disabled /> };
 export const LongLabel: Story = {
   render: () => (
     <div className="max-w-sm bg-background p-6">
-      <Field
-        label="Name of the independently authorized receiving school operator with responsibility for the current instructional program"
-        required
-      >
+      <Field label="Name of the school that is receiving the learner and running the current program" required>
         <Input defaultValue="Alexandra Morgan — North Valley Community School" />
       </Field>
     </div>
@@ -111,7 +108,7 @@ function ControlledReviewExample() {
       <p className="text-sm text-muted-foreground">
         V6.1 control demonstration only. This does not record an approval or grade.
       </p>
-      <Field label="Grading period" required description="Select an authorized period before reviewing.">
+      <Field label="Grading period" required description="Choose a period first.">
         <Select value={period} onChange={(event) => setPeriod(event.target.value)}>
           <option value="first">Quarter one</option>
           <option value="second">Quarter two</option>

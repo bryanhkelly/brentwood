@@ -77,13 +77,13 @@ function Example({ state = "ready" }: { state?: "ready" | "empty" | "loading" | 
   }
   return (
     <DeploymentDirectoryPage
-      subtitle="Manage approved local deployments of published offerings."
+      subtitle="Programs running at your sites."
       query={query}
       onQueryChange={(value) => {
         setQuery(value);
         setSelected(new Set());
       }}
-      searchLabel="Search deployments"
+      searchLabel="Search site programs"
       filters={
         <Field label="Status">
           <Select
@@ -102,7 +102,7 @@ function Example({ state = "ready" }: { state?: "ready" | "empty" | "loading" | 
       }
       onOpen={setOpen}
       table={{
-        label: "Deployments",
+        label: "Site programs",
         caption: rows.length + " matching records",
         rows,
         sort,
@@ -143,8 +143,8 @@ export const Interactive: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("main")).toHaveAccessibleName("Deployments");
-    await userEvent.type(canvas.getByRole("searchbox", { name: "Search deployments" }), "Winter digital skills");
+    await expect(canvas.getByRole("main")).toHaveAccessibleName("Site programs");
+    await userEvent.type(canvas.getByRole("searchbox", { name: "Search site programs" }), "Winter digital skills");
     await expect(canvas.getByRole("button", { name: /^Winter digital skills$/ })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /^Spring career exploration$/ })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Actions for Winter digital skills" }));
@@ -169,8 +169,8 @@ function DeployExample({ operationSelected = true }: { operationSelected?: boole
   );
   return (
     <DeploymentDirectoryPage
-      title="Institutional deployments"
-      subtitle="Local operating authority is a separate fact from publication, qualification, entitlement, or site discovery."
+      title="Programs across your organization"
+      subtitle="Your site needs approval before it can run this program."
       recordHref={(id) => "#deployment-" + id}
       table={{
         label: "Deployment directory",
@@ -199,19 +199,19 @@ export const DeployOffering: Story = {
   render: () => <DeployExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { level: 1, name: "Institutional deployments" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { level: 1, name: "Programs across your organization" })).toBeVisible();
     await expect(canvas.getAllByRole("link", { name: "Open directory" }).length).toBeGreaterThan(0);
     await expect(canvas.getByRole("button", { name: "First offerings page" })).toBeDisabled();
-    const form = canvas.getByRole("form", { name: "Deploy an offering" });
-    await userEvent.selectOptions(within(form).getByLabelText(/^Published offering version/), "ov-1");
-    await userEvent.type(within(form).getByLabelText(/^Deployment name/), "Spring cohort");
+    const form = canvas.getByRole("form", { name: "Run an offering at this site" });
+    await userEvent.selectOptions(within(form).getByLabelText(/^Offering/), "ov-1");
+    await userEvent.type(within(form).getByLabelText(/^Name/), "Spring cohort");
     await userEvent.type(within(form).getByLabelText(/^Starts at/), "2027-02-01T09:00");
     await userEvent.type(within(form).getByLabelText(/^Ends at/), "2027-01-01T09:00");
-    await userEvent.click(within(form).getByRole("button", { name: "Deploy offering" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Add to this site" }));
     await expect(within(form).getByText(/End time must follow start time/)).toBeVisible();
     await userEvent.clear(within(form).getByLabelText(/^Ends at/));
     await userEvent.type(within(form).getByLabelText(/^Ends at/), "2027-06-01T09:00");
-    await userEvent.click(within(form).getByRole("button", { name: "Deploy offering" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Add to this site" }));
     await expect(within(form).getByText("Spring cohort deployed.")).toBeVisible();
   },
 };

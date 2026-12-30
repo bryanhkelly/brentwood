@@ -1,5 +1,6 @@
 // Per-Class, per-learner instruction records for Program Classes: session attendance and completion.
 // Rosters derive from the same registration evidence discovery writes; nothing here is a pilot singleton.
+import { displayDate, displaySession } from "./dates.ts";
 import {
   credentialProjection,
   eligibleFaculty,
@@ -108,8 +109,7 @@ export function programClass(state: PilotState, classId: string) {
   return planned?.classRecord ? { planned, record: planned.classRecord } : undefined;
 }
 
-const sessionLabel = (row: { date: string; start: string; end: string }) =>
-  row.date + " · " + row.start + "–" + row.end;
+const sessionLabel = (row: { date: string; start: string; end: string }) => displaySession(row);
 
 /** The full schedule: the first session from Class setup, then added sessions (including cancelled ones). */
 export function scheduledSessions(state: PilotState, classId: string) {
@@ -524,13 +524,7 @@ export function classCompletionCredentials(state: PilotState, learnerId: string)
         title: plan.title + " · Certificate of completion",
         detail: revoked ? "Revoked: " + revoked.reason : "Noncredit certificate",
         issuer,
-        period: plan.classRecord.schedule
-          ? new Date(plan.classRecord.schedule.date + "T12:00:00Z").toLocaleDateString("en-US", {
-              month: "long",
-              year: "numeric",
-              timeZone: "UTC",
-            })
-          : "",
+        period: plan.classRecord.schedule ? displayDate(plan.classRecord.schedule.date.slice(0, 7), "month") : "",
         status: revoked
           ? { label: "Revoked", tone: "attention" as const }
           : { label: "Confirmed", tone: "success" as const },

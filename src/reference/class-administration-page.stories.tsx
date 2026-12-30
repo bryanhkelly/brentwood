@@ -107,7 +107,7 @@ function Example() {
         onTabChange={setTab}
       />
       <Drawer title={opened ?? "Details"} open={!!opened} onClose={() => setOpened(undefined)}>
-        <p>Authorized record preview.</p>
+        <p>Record preview.</p>
       </Drawer>
     </>
   );
@@ -207,7 +207,7 @@ function OperationalRecordExample() {
               {
                 id: "occurrence-1",
                 name: "Working with AI",
-                planned: "Dec 7, 10:00 AM to 11:00 AM",
+                planned: "Dec 7 · 10:00 AM to 11:00 AM",
                 actual: "Not started",
                 occurrence: "occurrence-1",
                 launch: <Button size="sm">Join meeting</Button>,
@@ -228,7 +228,7 @@ export const OperationalRecord: Story = {
     const c = within(canvasElement);
     await expect(c.getByRole("navigation", { name: "Related class records" })).toBeVisible();
     await expect(c.getByRole("navigation", { name: "Related reports" })).toBeVisible();
-    await expect(c.getByRole("heading", { name: "Pinned curriculum" })).toBeVisible();
+    await expect(c.getByRole("heading", { name: "Curriculum" })).toBeVisible();
     await expect(c.getByRole("heading", { name: "Assign instructional staff" })).toBeVisible();
     await expect(c.getByText("Only part of the shared meeting catalog was loaded.")).toBeVisible();
     await expect(c.queryByRole("heading", { name: "Reserve instruction room" })).not.toBeInTheDocument();

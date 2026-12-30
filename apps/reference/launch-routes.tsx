@@ -1,3 +1,4 @@
+import { displaySession } from "./dates.ts";
 import { Link, NotFoundPage, PageFrame, PageHeader, Panel, Stack, Typography } from "@becomuna/brentwood";
 import { LaunchWorkspaceRoute, WebsiteBrandRoute } from "./administration-pages";
 import { PublishedWebsiteExample } from "../../src/reference/fixtures/website-brand-example";
@@ -197,7 +198,7 @@ export function renderLaunchRoute({
                 {
                   label: "Published website preview",
                   path: routes.websitePreview.path,
-                  detail: "Inspect the published revision.",
+                  detail: "See the published version.",
                 },
                 { label: "Managed Go Links", path: routes.goLinks.path, detail: "Review the site's friendly links." },
               ]}
@@ -227,7 +228,7 @@ export function renderLaunchRoute({
           id: event.id,
           title: event.title,
           detail: event.description,
-          schedule: event.date + " · " + event.start + "–" + event.end + " " + communityZoneName(),
+          schedule: displaySession(event) + " " + communityZoneName(),
           location: event.location,
           registrationLabel: eventCounts(event).available ? "Registration available" : "Waitlist available",
         }))}
@@ -244,7 +245,7 @@ export function renderLaunchRoute({
           id: event.id,
           title: event.title,
           detail: event.description,
-          schedule: event.date + " · " + event.start + "–" + event.end + " " + communityZoneName(),
+          schedule: displaySession(event) + " " + communityZoneName(),
           location: event.location,
           registrationLabel: eventCounts(event).available
             ? "Preview registration as learner"

@@ -130,14 +130,14 @@ export function ConferenceExperience({
                   <Panel key={index} title={index === 0 ? "Preparation" : "Outcome note"}>
                     <Typography>{item.body}</Typography>
                     <Typography variant="caption" tone="muted">
-                      {item.visibility === "staff_private" ? "Staff only" : "Authorized participants"}
+                      {item.visibility === "staff_private" ? "Staff only" : "Participants"}
                     </Typography>
                   </Panel>
                 ) : null,
               )}
               {booking.state === "booked" && guardian && (
                 <Button variant="destructive" onClick={() => update(cancelConference(state, booking.id))}>
-                  Cancel booking
+                  Cancel a conference
                 </Button>
               )}
               {booking.state === "booked" && staff && (
@@ -155,7 +155,7 @@ export function ConferenceExperience({
                       }
                     >
                       <option value="staff_private">Staff only</option>
-                      <option value="authorized_participants">Authorized participants</option>
+                      <option value="authorized_participants">Participants</option>
                     </Select>
                   </Field>
                   <Button
@@ -197,7 +197,7 @@ export function ConferenceExperience({
                   setSelected("");
                 }}
               >
-                {open ? "Reschedule booking" : "Confirm booking"}
+                {open ? "Change a conference" : "Confirm booking"}
               </Button>
             </>
           )}

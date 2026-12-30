@@ -1,3 +1,5 @@
+import { statusText } from "../../lib/status-vocabulary";
+import type { WithRecordChoices } from "./record-choice";
 import { useId, useState, type ReactNode } from "react";
 import { SelectionCard } from "./selection-card";
 import { PageSection } from "./page-section";
@@ -208,8 +210,8 @@ export type LaunchEntry = {
   details?: { name: string; timezone: string; status: string };
   /** Establishes a launch for this site; it has no fields. */
   createForm?: OperationFormState<Record<string, never>>;
-  /** Opens an existing launch by reference. */
-  openForm?: OperationFormState<{ launchId: string }>;
+  /** Opens an existing launch. */
+  openForm?: WithRecordChoices<OperationFormState<{ launchId: string }>, "launchId">;
 };
 
 /** The persisted launch lifecycle stages, as the launch overview read returns them. */
@@ -222,7 +224,7 @@ export type LaunchStageSummary = {
 };
 
 export type LaunchTaskRow = { id: string; title: string; state: string; completed: boolean };
-export type LaunchTaskHistoryRow = { id: string; action: string; occurred: string; taskId: string; actorId: string };
+export type LaunchTaskHistoryRow = { id: string; action: string; occurred: string; task: string; person: string };
 
 /** One page of a cursor-paged list. A missing callback disables its button. */
 export type LaunchListPaging = { onFirstPage?: () => void; onNextPage?: () => void };
@@ -249,7 +251,7 @@ export type LaunchOverview = {
   /** The last task completion; `completingTaskId` is the task it applies to. */
   completion: PageCommandState;
   completingTaskId?: string;
-  /** Adds a prerequisite to a task, both by task reference. */
+  /** Adds a prerequisite to a task. Both are chosen from `taskItems` unless `choices` lists more. */
   dependencyForm?: OperationFormState<{ taskId: string; prerequisiteId: string }>;
   history: QueryViewState;
   historyItems: readonly LaunchTaskHistoryRow[];
@@ -280,7 +282,7 @@ function LaunchEntryPage({ entry, frameId }: PageFrameOptions & { entry: LaunchE
               {entry.details.name} · {entry.details.timezone} · {entry.details.status}
             </Notice>
             <OperationFormPanel
-              title="Establish a launch"
+              title="Start a launch"
               state={entry.createForm}
               fields={[]}
               submitLabel="Create launch"
@@ -288,7 +290,7 @@ function LaunchEntryPage({ entry, frameId }: PageFrameOptions & { entry: LaunchE
             <OperationFormPanel
               title="Open an existing launch"
               state={entry.openForm}
-              fields={[{ key: "launchId", label: "Launch ID", required: true }]}
+              fields={[{ key: "launchId", label: "Launch", kind: "record", required: true }]}
               submitLabel="Open launch"
             />
           </Stack>
@@ -321,16 +323,14 @@ function LaunchOverviewPage({ overview, frameId }: PageFrameOptions & { overview
     setSettled(completion);
     if (completion.kind === "accepted") setConfirmTask(undefined);
   }
+  const taskChoices = overview.taskItems.map((task) => ({ value: task.id, label: task.title }));
   const tasksLoading = overview.tasks.kind === "loading";
   const historyLoading = overview.history.kind === "loading";
   const { stages, links } = overview;
   const loaded = overview.overview.kind === "ready";
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader
-        title="Launch overview"
-        subtitle="Readiness and lifecycle state are determined by the canonical API."
-      />
+      <PageHeader title="Launch overview" subtitle="See what is ready and what is left to do." />
       <nav aria-label="Launch navigation">
         <Inline>
           <Link href={links.siteLaunchHref}>Site launch</Link>
@@ -344,7 +344,7 @@ function LaunchOverviewPage({ overview, frameId }: PageFrameOptions & { overview
           {stages ? (
             <Grid columns={3}>
               <Panel title="Overview">
-                <Typography>State: {stages.overview.state}</Typography>
+                <Typography>Status: {statusText(stages.overview.state)}</Typography>
               </Panel>
               <Panel title="Establish">
                 <Typography>Ready: {yesNo(stages.establish.ready)}</Typography>
@@ -369,7 +369,7 @@ function LaunchOverviewPage({ overview, frameId }: PageFrameOptions & { overview
                     ))}
                   </RecordList>
                 ) : (
-                  <Typography>No blockers returned.</Typography>
+                  <Typography>Nothing is blocking this launch.</Typography>
                 )}
               </Panel>
             </Grid>
@@ -401,7 +401,6 @@ function LaunchOverviewPage({ overview, frameId }: PageFrameOptions & { overview
                       <RecordRow
                         key={task.id}
                         title={task.title}
-                        detail={"Task reference: " + task.id}
                         status={<StatusBadge>{task.state}</StatusBadge>}
                         actions={
                           <Button
@@ -424,10 +423,15 @@ function LaunchOverviewPage({ overview, frameId }: PageFrameOptions & { overview
             </Panel>
             <OperationFormPanel
               title="Task dependencies"
-              state={overview.dependencyForm}
+              state={
+                overview.dependencyForm && {
+                  ...overview.dependencyForm,
+                  choices: overview.dependencyForm.choices ?? { taskId: taskChoices, prerequisiteId: taskChoices },
+                }
+              }
               fields={[
-                { key: "taskId", label: "Task reference", required: true },
-                { key: "prerequisiteId", label: "Prerequisite task reference", required: true },
+                { key: "taskId", label: "Task", kind: "record", required: true },
+                { key: "prerequisiteId", label: "Must be finished first", kind: "record", required: true },
               ]}
               submitLabel="Add prerequisite"
             />
@@ -444,7 +448,7 @@ function LaunchOverviewPage({ overview, frameId }: PageFrameOptions & { overview
                         key={event.id}
                         title={event.action}
                         context={event.occurred}
-                        detail={"Task: " + event.taskId + " · Actor: " + event.actorId}
+                        detail={event.task + " · " + event.person}
                       />
                     ))}
                   </RecordList>
@@ -634,7 +638,7 @@ function LaunchStudio({
                     >
                       <Stack>
                         <Typography as="p" variant="body">
-                          Outreach preparation is independent of website publication.
+                          You can prepare outreach before the website is live.
                         </Typography>
                         <Button className="self-start" disabled={!canRecordOutreach} onClick={onRecordOutreach}>
                           Record outreach preparation
@@ -647,10 +651,7 @@ function LaunchStudio({
                   )}
                   {stage === "Prepare" && (
                     <Stack gap="relaxed">
-                      <Panel
-                        title="Content preparation"
-                        description="Example asynchronous request with independent status reconciliation."
-                      >
+                      <Panel title="Content preparation" description="Example only. Refresh to see the latest status.">
                         <Stack>
                           <AsyncOperationStatus
                             title="Content preparation"
@@ -658,7 +659,7 @@ function LaunchStudio({
                             recovery={
                               generation.kind === "partial" ? (
                                 <Button variant="outline" onClick={onRefreshGeneration}>
-                                  Refresh operation status
+                                  Refresh status
                                 </Button>
                               ) : undefined
                             }
@@ -701,10 +702,7 @@ function LaunchStudio({
                   )}
                   {stage === "Open" && (
                     <Stack gap="relaxed">
-                      <Panel
-                        title="Website publication"
-                        description="Publishing a website does not enable registration."
-                      >
+                      <Panel title="Website publication" description="Registration opens separately.">
                         <Stack>
                           <StatusBadge tone={published ? "success" : "neutral"}>
                             {published ? "Published" : "Not published"}
@@ -729,10 +727,7 @@ function LaunchStudio({
                           )}
                         </Stack>
                       </Panel>
-                      <Panel
-                        title="Enrollment activation"
-                        description="An independently confirmed offering may accept participants."
-                      >
+                      <Panel title="Enrollment activation" description="Open registration once the class is confirmed.">
                         <Stack>
                           <StatusBadge tone={enrollment ? "success" : "neutral"}>
                             {enrollment ? "Enrollment enabled" : "Enrollment not enabled"}
@@ -779,7 +774,7 @@ function LaunchStudio({
           confirm === "pause"
             ? "Stop accepting new registrations. Existing learner records and website publication remain unchanged."
             : confirm === "enroll"
-              ? "Confirm the separate example enrollment action."
+              ? "Confirm that you want to open registration (example)."
               : "Confirm website publication. Enrollment remains unchanged."
         }
         confirmLabel={

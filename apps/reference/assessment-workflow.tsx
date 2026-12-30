@@ -184,9 +184,7 @@ export function AssessmentExperience({
           {state.attempt === "none" ? (
             <Panel title="Assessment access">
               <Stack>
-                <Notice>
-                  {state.access ? "Your access grant is active." : "Waiting for an authorized access grant."}
-                </Notice>
+                <Notice>{state.access ? "Your access grant is active." : "Waiting for access."}</Notice>
                 <Button disabled={!state.access} onClick={() => run(assessmentOperations.start, undefined)}>
                   Start assessment
                 </Button>
@@ -208,7 +206,7 @@ export function AssessmentExperience({
               submitted={state.attempt === "submitted"}
               dirty={response.trim() !== state.response}
               saveState={state.response && response === state.response ? { kind: "saved" } : { kind: "ready" }}
-              savedLabel={"Saved response revision " + state.responseRevision}
+              savedLabel={"Saved response, version " + state.responseRevision}
               saveDraftLabel="Save response"
               onSaveDraft={
                 state.attempt === "in_progress"
@@ -229,7 +227,7 @@ export function AssessmentExperience({
               assessment={{
                 presentation: "summative",
                 facts: [
-                  { label: "Saved revision", value: String(state.responseRevision) },
+                  { label: "Saved version", value: String(state.responseRevision) },
                   { label: "Result release", value: state.released ? "Released" : "Not released" },
                 ],
               }}
@@ -257,7 +255,7 @@ export function AssessmentExperience({
           <ActionDialog
             open={confirm}
             title="Submit assessment?"
-            description="The saved response revision becomes read-only. Submission does not imply a score."
+            description="You cannot change your response after you submit it. Your instructor will score it."
             confirmLabel="Submit assessment"
             onClose={() => setConfirm(false)}
             onConfirm={() => {
@@ -334,17 +332,13 @@ export function AssessmentExperience({
                   identityAndInstructions={
                     <Notice>This fixed administration publishes one instructor-scored written-response item.</Notice>
                   }
-                  supportingMaterials={
-                    <Notice>
-                      Lesson readings and source-evaluation materials remain linked by the reference application.
-                    </Notice>
-                  }
+                  supportingMaterials={<Notice>Lesson readings are linked from the lesson.</Notice>}
                   assessmentConfiguration={
                     <RecordFacts
                       items={[
                         { label: "Maximum points", value: "5" },
-                        { label: "Evaluation", value: "Authorized instructor scoring" },
-                        { label: "Result release", value: "Separate reviewed command" },
+                        { label: "Evaluation", value: "Instructor scoring" },
+                        { label: "Result release", value: "Needs review" },
                       ]}
                     />
                   }
@@ -361,7 +355,7 @@ export function AssessmentExperience({
                           </Stack>
                         </Notice>
                       ) : (
-                        <Notice>Publication remains a separate lifecycle command after authoring validation.</Notice>
+                        <Notice>Check your questions, then publish.</Notice>
                       )}
                     </div>
                   }
@@ -382,7 +376,7 @@ export function AssessmentExperience({
                 </Inline>
               )}
               <Link href={"#" + routes.assessmentAttempt.path}>Open learner assessment</Link>
-              <Notice>Scoring becomes available after the authorized learner submits a response.</Notice>
+              <Notice>You can score this once the learner submits a response.</Notice>
             </Stack>
           </Panel>
         </Stack>
@@ -401,7 +395,7 @@ export function AssessmentExperience({
             id: "response-1",
             label: "Evaluate a claim",
             learner: "Alex Morgan",
-            revision: "Response revision " + state.responseRevision,
+            revision: "Response version " + state.responseRevision,
             prompt: <Typography>{state.prompt}</Typography>,
             response: <Typography>{state.response}</Typography>,
             scoringKey: <Typography>{state.scoringKey}</Typography>,
@@ -428,7 +422,7 @@ export function AssessmentExperience({
         state.finalized ? { kind: "accepted", detail: "Result finalized: " + state.score + " / 5." } : undefined
       }
       notice={
-        <Panel title="Result governance" description="Review, gradebook adoption and release are separate commands.">
+        <Panel title="Review and release" description="Review the score, add it to the gradebook, then release it.">
           <Stack>
             <RecordFacts
               items={[
@@ -475,7 +469,7 @@ export function AssessmentExperience({
               </>
             )}
             {state.review === "accepted" && !state.adopted && (
-              <Button onClick={() => run(assessmentOperations.adopt, undefined)}>Adopt into gradebook</Button>
+              <Button onClick={() => run(assessmentOperations.adopt, undefined)}>Add to gradebook</Button>
             )}
             {state.adopted && !state.released && (
               <Button onClick={() => run(assessmentOperations.release, undefined)}>Release assessment grade</Button>

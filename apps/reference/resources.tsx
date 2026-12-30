@@ -47,7 +47,7 @@ export function LearnerResources({ state, lesson }: { state: PilotState; lesson:
     <Stack gap="relaxed">
       {rows.length ? (
         rows.map((row) => (
-          <Panel key={row.id} title={row.title} description={"Pinned revision " + row.revision}>
+          <Panel key={row.id} title={row.title} description={"Version in use " + row.revision}>
             <ResourceBody body={row.body} />
           </Panel>
         ))
@@ -177,14 +177,8 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
   const selected = documents.find((row) => row.id === documentId);
   return (
     <Stack gap="relaxed">
-      <Notice>
-        Enter resource text or links. External verification is not enabled; no files are uploaded, provider access
-        checked, or secrets retained.
-      </Notice>
-      <Panel
-        title="Document preparation"
-        description="Stage example content, verify the upload and create an immutable version."
-      >
+      <Notice>Enter text or links. Nothing is uploaded or checked in this demo.</Notice>
+      <Panel title="Document preparation" description="Add example content, check the upload and save it as a version.">
         <Stack>
           <Field label="Document title" required error={documentCheck.error("document-title")}>
             <Input
@@ -272,7 +266,7 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
             ))}
         </Stack>
       </Panel>
-      <Panel title="Teacher add-ons" description="Find and attach an existing immutable document revision to a lesson.">
+      <Panel title="Teacher add-ons" description="Find a document version and attach it to a lesson.">
         <Stack>
           <Field label="Find reusable teaching resources">
             <Input
@@ -306,7 +300,7 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
                           label: "Attachment",
                           value: resources.pins.some((pin) => pin.lesson === lesson && pin.versionId === version.id)
                             ? "Pinned"
-                            : "Not pinned",
+                            : "Not chosen",
                         },
                       ]}
                     />
@@ -315,7 +309,7 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
                       disabled={resources.pins.some((pin) => pin.lesson === lesson && pin.versionId === version.id)}
                       onClick={() => set(pinResourceVersion(resources, "community", lesson, doc.id, version.id))}
                     >
-                      Attach revision {version.revision}
+                      Attach version {version.revision}
                     </Button>
                   </Stack>
                 ))}
@@ -324,10 +318,7 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
           ))}
         </Stack>
       </Panel>
-      <Panel
-        title="External resource registry"
-        description="Simulate organization-owned registration and cross-organization purpose grants."
-      >
+      <Panel title="External resource registry" description="Try sharing resources between organizations.">
         <Stack>
           <Field label="External resource title">
             <Input value={externalTitle} maxLength={200} onChange={(event) => setExternalTitle(event.target.value)} />
@@ -364,7 +355,7 @@ export function StaffResources({ state, update }: { state: PilotState; update: (
                     items={[
                       { label: "Provider", value: row.provider },
                       { label: "Kind", value: row.kind },
-                      { label: "Canonical descriptor", value: row.canonicalUrl },
+                      { label: "Address", value: row.canonicalUrl },
                       { label: "Provider access", value: "Unknown — not verified" },
                     ]}
                   />

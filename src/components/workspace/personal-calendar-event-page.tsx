@@ -205,7 +205,7 @@ export function PersonalCalendarEventPage({
         }
       />
       {!personalContext ? (
-        <Notice tone="info">Switch to your own account context to see this appointment.</Notice>
+        <Notice tone="info">Switch to your own account to see this appointment.</Notice>
       ) : (
         <QueryState
           state={appointment.kind === "ready" ? { ...appointment, isEmpty: !event } : appointment}

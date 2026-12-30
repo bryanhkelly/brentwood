@@ -63,9 +63,9 @@ export function CourseExample({ manage = true }: { manage?: boolean }) {
                   },
             intelligence: <CourseIntelligence />,
             summary: [
-              { id: "metric-0", label: "Units", value: "4", detail: "Example scoped snapshot" },
-              { id: "metric-1", label: "Learning activities", value: "16", detail: "Example scoped snapshot" },
-              { id: "metric-2", label: "Published version", value: "2", detail: "Example scoped snapshot" },
+              { id: "metric-0", label: "Units", value: "4", detail: "Example" },
+              { id: "metric-1", label: "Learning activities", value: "16", detail: "Example" },
+              { id: "metric-2", label: "Published version", value: "2", detail: "Example" },
             ],
             facts: [
               { label: "Course code", value: "DS-101" },

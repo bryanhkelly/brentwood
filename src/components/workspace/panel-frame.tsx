@@ -40,7 +40,13 @@ export function PanelFrame({
         className,
       )}
     >
-      <header className="flex min-w-0 flex-wrap items-center justify-between gap-[var(--space-compact)] border-b border-border/70 p-[var(--space-standard)] sm:gap-[var(--space-standard)]">
+      <header
+        className={cn(
+          "flex min-w-0 flex-wrap items-center justify-between gap-[var(--space-compact)] border-b border-border/70 p-[var(--space-standard)] sm:gap-[var(--space-standard)]",
+          // The title starts on the same line as the content below it.
+          !dashboard && "sm:px-[var(--space-relaxed)]",
+        )}
+      >
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <Typography
             as={Heading}

@@ -546,7 +546,7 @@ function DecisionForm({
             {error("decision") ? <Notice tone="danger">{error("decision")}</Notice> : null}
             {draft.decision === "approved" ? (
               <Typography as="p" tone="muted">
-                Approving grants the site its operating authorization, so its leaders can place Classes.
+                Once approved, site leaders can schedule classes.
               </Typography>
             ) : null}
           </Stack>

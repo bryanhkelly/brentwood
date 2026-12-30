@@ -35,7 +35,7 @@ function Records() {
           title: "Spring enrollment",
           href: "#campaigns/cmp-10",
           state: "scheduled",
-          scheduled: "Mar 2, 2027, 9:00 AM",
+          scheduled: "Mar 2, 2027 · 9:00 AM",
         },
         {
           id: "cmp-11",
@@ -49,7 +49,12 @@ function Records() {
       canGoToNextPage={false}
       onFirstPage={() => {}}
       onNextPage={() => {}}
-      create={create}
+      create={{
+        ...create,
+        choices: {
+          senderId: [{ value: "snd-1", label: "Community Learning Network", description: "hello@example.test" }],
+        },
+      }}
     />
   );
 }
@@ -62,7 +67,7 @@ export const CampaignRecords: Story = {
     await expect(canvas.getByRole("link", { name: "Spring enrollment" })).toHaveAttribute("href", "#campaigns/cmp-10");
     const form = within(canvas.getByRole("form", { name: "Create draft" }));
     await userEvent.type(form.getByRole("textbox", { name: /Campaign title/ }), "Fall open house");
-    await userEvent.type(form.getByRole("textbox", { name: /Sender identity ID/ }), "snd-1");
+    await userEvent.selectOptions(form.getByRole("combobox", { name: /^Send from/ }), "snd-1");
     await userEvent.click(form.getByRole("button", { name: "Create draft" }));
     await expect(form.getByText("cmp-12")).toBeVisible();
   },
@@ -106,11 +111,14 @@ function DraftRecord() {
       title="Volunteer thanks"
       campaignsHref="#campaigns"
       record={{ kind: "ready" }}
-      campaign={{ state: "draft", sender: "snd-1", scheduled: "Not scheduled" }}
+      campaign={{ state: "Draft", sender: "Community Learning Network", scheduled: "Not scheduled" }}
       message={{ kind: "ready" }}
       currentMessage={{ revision: "1", subject: "Thank you", body: "Thank you for volunteering.\nSee you soon." }}
       messageVersion={messageVersion}
-      schedule={schedule}
+      schedule={{
+        ...schedule,
+        choices: { listId: [{ value: "list-4", label: "Adult learners", description: "128 people" }] },
+      }}
       cancellation={cancellation}
     />
   );
@@ -122,9 +130,9 @@ export const DraftCampaign: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Volunteer thanks", level: 1 })).toBeVisible();
-    await expect(canvas.getByText("Revision 1")).toBeVisible();
+    await expect(canvas.getByText("Version 1")).toBeVisible();
     const form = within(canvas.getByRole("form", { name: "Schedule campaign" }));
-    await userEvent.type(form.getByRole("textbox", { name: /Authorized mailing list reference/ }), "list-4");
+    await userEvent.selectOptions(form.getByRole("combobox", { name: /Mailing list/ }), "list-4");
     await userEvent.type(form.getByLabelText(/Schedule \(local date and time\)/), "2027-03-02T09:00");
     await userEvent.click(form.getByRole("checkbox", { name: "Confirm the message, recipient list and schedule" }));
     await userEvent.click(form.getByRole("button", { name: "Schedule campaign" }));
@@ -146,10 +154,13 @@ function ScheduledRecord() {
       title="Spring enrollment"
       campaignsHref="#campaigns"
       record={{ kind: "ready" }}
-      campaign={{ state: "scheduled", sender: "snd-1", scheduled: "Mar 2, 2027, 9:00 AM" }}
+      campaign={{ state: "Scheduled", sender: "Community Learning Network", scheduled: "Mar 2, 2027 · 9:00 AM" }}
       message={{ kind: "ready" }}
-      currentMessage={{ revision: "3", subject: "Spring enrollment is open", body: "Register by March 15." }}
-      delivery={delivery}
+      currentMessage={{ revision: "3", subject: "Spring enrollment is open", body: "Register by Mar 15." }}
+      delivery={{
+        ...delivery,
+        choices: { recipientId: [{ value: "rcp-9", label: "Alex Morgan", description: "Subscribed" }] },
+      }}
     />
   );
 }
@@ -158,10 +169,10 @@ export const ScheduledCampaign: Story = {
   render: () => <ScheduledRecord />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const form = within(canvas.getByRole("form", { name: "Prepare recipient delivery" }));
-    await userEvent.type(form.getByRole("textbox", { name: /Campaign recipient reference/ }), "rcp-9");
-    await userEvent.click(form.getByRole("checkbox", { name: "Confirm preparation of this delivery" }));
-    await userEvent.click(form.getByRole("button", { name: "Prepare delivery" }));
+    const form = within(canvas.getByRole("form", { name: "Send to one person" }));
+    await userEvent.selectOptions(form.getByRole("combobox", { name: /Recipient/ }), "rcp-9");
+    await userEvent.click(form.getByRole("checkbox", { name: "I checked this recipient" }));
+    await userEvent.click(form.getByRole("button", { name: "Prepare message" }));
     await expect(form.getByText("Delivery decision recorded, not provider acceptance.")).toBeVisible();
   },
 };

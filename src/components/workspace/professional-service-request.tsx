@@ -6,6 +6,7 @@ import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState, type QueryViewState } from "./query-state";
+import type { WithRecordChoices } from "./record-choice";
 import { Panel } from "./workspace-panel";
 
 /** A service request for an authorized deployment and beneficiary. The summary must not hold case details. */
@@ -40,7 +41,7 @@ export type ProfessionalServiceRequestPageProps = PageFrameOptions &
         canGoToNextPage: boolean;
         onFirstPage: () => void;
         onNextPage: () => void;
-        request: CommandFormState<ProfessionalServiceRequestDraft> & {
+        request: WithRecordChoices<CommandFormState<ProfessionalServiceRequestDraft>, "learnerId"> & {
           deploymentOptions: readonly { value: string; label: string }[];
         };
       }
@@ -69,16 +70,10 @@ export function ProfessionalServiceRequest(props: ProfessionalServiceRequestPage
   } = props;
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader
-        title="Professional services"
-        subtitle="Request a service for an authorized operation and deployment."
-      />
+      <PageHeader title="Professional services" subtitle="Ask for professional help with a program." />
       <Stack gap="relaxed">
         <Link href={overviewHref}>Organization overview</Link>
-        <Notice tone="attention">
-          A service request does not establish a provider qualification, engagement or payment. Provider matching and
-          completion are not available until qualification and compensation safeguards are verified.
-        </Notice>
+        <Notice tone="attention">This sends a request only. Nobody is hired or paid yet.</Notice>
         <Panel title="Request professional service">
           {operationSelected ? (
             <Stack>
@@ -91,23 +86,23 @@ export function ProfessionalServiceRequest(props: ProfessionalServiceRequestPage
                     fields={[
                       {
                         key: "deploymentId",
-                        label: "Deployment",
+                        label: "Site program",
                         kind: "select",
                         options: request.deploymentOptions,
                         required: true,
                       },
-                      { key: "learnerId", label: "Authorized beneficiary reference", required: true },
+                      { key: "learnerId", label: "Learner who benefits", kind: "record", required: true },
                       {
                         key: "summary",
                         label: "Service requested (no sensitive case details)",
                         kind: "textarea",
                         required: true,
                       },
-                      { key: "confirmed", label: "Confirm authority to request this service", kind: "checkbox" },
+                      { key: "confirmed", label: "I can request this service", kind: "checkbox" },
                     ]}
                   />
                 ) : (
-                  <EmptyState title="No deployments on this page for the selected operation" kind="records" />
+                  <EmptyState title="No programs on this page" kind="records" />
                 )}
               </QueryState>
               <Inline>
@@ -120,7 +115,7 @@ export function ProfessionalServiceRequest(props: ProfessionalServiceRequestPage
               </Inline>
             </Stack>
           ) : (
-            <EmptyState title="Select an authorized operation" kind="records" />
+            <EmptyState title="Choose a workspace" kind="records" />
           )}
         </Panel>
       </Stack>

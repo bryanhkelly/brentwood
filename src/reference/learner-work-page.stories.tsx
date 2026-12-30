@@ -34,7 +34,7 @@ const assignments = [
     title: "Evaluate online sources",
     className: "Digital information skills",
     detail: "Written assignment",
-    due: "Dec 4, 11:59 PM",
+    due: "Dec 4 · 11:59 PM",
     status: { label: "Missing", tone: "attention" },
     openAllowed: true,
   },
@@ -43,7 +43,7 @@ const assignments = [
     title: "Linear equations practice",
     className: "Algebra I",
     detail: "Practice set",
-    due: "Dec 8, 11:59 PM",
+    due: "Dec 8 · 11:59 PM",
     status: { label: "To do", tone: "info" },
     openAllowed: true,
   },
@@ -52,7 +52,7 @@ const assignments = [
     title: "Personal budget worksheet",
     className: "Financial literacy",
     detail: "Project",
-    due: "Dec 10, 5:00 PM",
+    due: "Dec 10 · 5:00 PM",
     status: { label: "To do", tone: "info" },
     openAllowed: true,
   },
@@ -61,7 +61,7 @@ const assignments = [
     title: "Responsible AI reflection",
     className: "Digital information skills",
     detail: "Reflection",
-    due: "Dec 3, 11:59 PM",
+    due: "Dec 3 · 11:59 PM",
     status: { label: "Submitted", tone: "neutral" },
     openAllowed: true,
   },
@@ -70,7 +70,7 @@ const assignments = [
     title: "Reading comprehension",
     className: "English I",
     detail: "Assessment",
-    due: "Dec 2, 11:59 PM",
+    due: "Dec 2 · 11:59 PM",
     status: { label: "Feedback available", tone: "success" },
     feedback: "View feedback",
     openAllowed: true,
@@ -119,7 +119,7 @@ function Example({ view = "assignments" }: { view?: LearnerWorkPageProps["view"]
       <LearnerWorkPage
         view={view}
         state={{ kind: "ready", rows }}
-        context="Fall 2026 · Alex Morgan · All authorized Classes"
+        context="Fall 2026 · Alex Morgan · All classes"
         query={query}
         onQueryChange={setQuery}
         summary={
@@ -177,7 +177,7 @@ export const Restricted: Story = {
   render: () => (
     <LearnerWorkPage
       view="grades"
-      state={{ kind: "restricted", message: "Select an authorized account context." }}
+      state={{ kind: "restricted", message: "Choose an account." }}
       query=""
       onQueryChange={() => undefined}
     />
@@ -202,7 +202,7 @@ function DetailExample() {
       detailMeta="· Jordan Williams"
       detailStatus={{ label: submitted ? "Submitted" : started ? "In progress" : "Assigned", tone: "info" }}
       detailFacts={[
-        { id: "due", icon: "calendar", value: "Due Dec 4, 11:59 PM PT" },
+        { id: "due", icon: "calendar", value: "Due Dec 4 · 11:59 PM PT" },
         { id: "points", icon: "points", value: "20 points" },
         { id: "type", icon: "document", value: "Written response" },
       ]}
@@ -306,8 +306,8 @@ function ClassSections() {
   return (
     <LearnerWorkPage
       view="assignments"
-      context="Learning records for the selected, authorized account context."
-      state={{ kind: "ready", rows: [], partial: "Additional authorized Classes exist beyond this bounded read." }}
+      context="Learning records for this account."
+      state={{ kind: "ready", rows: [], partial: "There are more classes than are shown here." }}
       navigation={<Link href="#learning">Back to My Learning</Link>}
       sections={classes.slice(0, shown).map((item) => ({
         ...item,
@@ -323,7 +323,7 @@ export const PerClassSections: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("textbox", { name: "Search work" })).not.toBeInTheDocument();
-    await expect(canvas.getByText("Additional authorized Classes exist beyond this bounded read.")).toBeVisible();
+    await expect(canvas.getByText("There are more classes than are shown here.")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Show more Classes" }));
     await expect(canvas.getByRole("heading", { name: "World History" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Show more Classes" })).not.toBeInTheDocument();

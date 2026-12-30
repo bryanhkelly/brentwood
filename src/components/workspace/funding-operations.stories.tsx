@@ -47,7 +47,7 @@ function Funding() {
                 { label: "Recipient", value: "Cedar Learning Center" },
                 { label: "Award", value: "USD 5,000.00" },
                 { label: "Status", value: <StatusBadge>Active</StatusBadge> },
-                { label: "Period", value: "December 2026 – March 2027" },
+                { label: "Period", value: "Dec 2026 – Mar 2027" },
               ]}
             />
           </Panel>
@@ -289,10 +289,7 @@ function Transactions() {
   const [selected, setSelected] = useState<Transaction | null>(null);
   return (
     <PageFrame>
-      <PageHeader
-        title="Transaction history"
-        subtitle="Illustrative payment and refund records in the authorized billing scope."
-      />
+      <PageHeader title="Transaction history" subtitle="Example payments and refunds." />
       <FilterBar
         label="Transactions"
         query={query}

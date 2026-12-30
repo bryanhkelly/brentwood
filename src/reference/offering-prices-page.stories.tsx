@@ -13,13 +13,13 @@ type Story = StoryObj<typeof meta>;
 const currencies = ["USD", "CAD", "EUR", "GBP", "AUD"];
 
 const initial: OfferingPriceRow[] = [
-  { id: "pr-1", price: "$49.00", state: "current", validFrom: "Sep 1, 2026, 12:00 AM" },
+  { id: "pr-1", price: "$49.00", state: "current", validFrom: "Sep 1, 2026 · 12:00 AM" },
   {
     id: "pr-2",
     price: "$39.00",
     state: "retired",
-    validFrom: "Jan 5, 2026, 12:00 AM",
-    validTo: "Aug 31, 2026, 11:59 PM",
+    validFrom: "Jan 5, 2026 · 12:00 AM",
+    validTo: "Aug 31, 2026 · 11:59 PM",
   },
 ];
 
@@ -38,7 +38,7 @@ function Example() {
       onRetire={(id) => {
         setItems(
           items.map((item) =>
-            item.id === id ? { ...item, state: "retired", validTo: "Dec 18, 2026, 9:00 AM" } : item,
+            item.id === id ? { ...item, state: "retired", validTo: "Dec 18, 2026 · 9:00 AM" } : item,
           ),
         );
         setRetirement({ kind: "accepted", detail: "Price retired." });
@@ -57,13 +57,13 @@ function Example() {
             id: "pr-" + (items.length + 1),
             price: `$${draft.amount}`,
             state: "current",
-            validFrom: "Dec 18, 2026, 9:00 AM",
+            validFrom: "Dec 18, 2026 · 9:00 AM",
           },
           ...items,
         ]);
         setPublish({
           kind: "accepted",
-          detail: `Price published. Published $${draft.amount} from Dec 18, 2026, 9:00 AM.`,
+          detail: `Price published. Published $${draft.amount} from Dec 18, 2026 · 9:00 AM.`,
         });
       }}
     />

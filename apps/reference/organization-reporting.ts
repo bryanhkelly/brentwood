@@ -44,7 +44,7 @@ export function organizationReport(state: PilotState, id: string) {
     definition,
     path,
   });
-  const base = { title: "Organization intelligence", scope: organization.name };
+  const base = { title: "Organization overview", scope: organization.name };
   if (id === "shcu") {
     const { owned, participants, registrations, started, finished, capacity } = shcuParticipation(state);
     const evidence = aggregateParticipantEvidence(
@@ -58,7 +58,7 @@ export function organizationReport(state: PilotState, id: string) {
       owned.map((item) => item.id),
     );
     return {
-      title: "SHCU executive intelligence",
+      title: "SHCU overview",
       scope: organization.name,
       measures: [
         m(
@@ -79,7 +79,7 @@ export function organizationReport(state: PilotState, id: string) {
           registrations.reduce((sum, row) => sum + row.lessons.length, 0),
           "Completed activities in SHCU classes; not official outcomes.",
         ),
-        m("classes", "Classes offered", owned.length, "SHCU offerings in the reference catalog."),
+        m("classes", "Classes offered", owned.length, "SHCU programs in the catalog."),
         m(
           "activity-completions",
           "Classes with all activities completed",
@@ -109,7 +109,7 @@ export function organizationReport(state: PilotState, id: string) {
           "available",
           "Available class places",
           Math.max(0, capacity - registrations.length),
-          "Published capacity less confirmed placements in the synthetic snapshot.",
+          "Seats left after confirmed enrollments.",
         ),
         m("attendance", "Recorded attendance", null, "No SHCU-specific attendance records are available."),
         m(
@@ -118,7 +118,7 @@ export function organizationReport(state: PilotState, id: string) {
           null,
           "No SHCU-specific official completion decisions are available.",
         ),
-        m("credentials", "Issued credentials", null, "No SHCU-specific credential issuance evidence is available."),
+        m("credentials", "Issued credentials", null, "No SHCU certificates have been recorded."),
         m(
           "feedback",
           "Participants providing feedback",
@@ -170,26 +170,26 @@ export function organizationReport(state: PilotState, id: string) {
           "Reviewed outcomes; independent institutions are excluded.",
           "/completion/demo-leadership",
         ),
-        m("deliveries", "Distributed local classes", Number(!!local), "Classes with a pinned distributed curriculum."),
+        m("deliveries", "Distributed local classes", Number(!!local), "Classes using shared curriculum."),
         m(
           "operational",
           "Operational distributed local classes",
           operational,
-          "Pinned classes with a confirmed site and assigned facilitator.",
+          "Classes with a confirmed site and an assigned facilitator.",
           "/deployments/network-local",
         ),
         m(
           "local-attendance",
           "Local attended session records",
           localAttendance,
-          "Present or late outcomes for the represented local learner; missing evidence is unavailable.",
+          "Sessions the local learner attended, on time or late. Missing records are shown as unavailable.",
           "/deployments/network-local",
         ),
         m(
           "local-assessments",
           "Local recorded assessment results",
           localAssessments,
-          "Recorded 0–5 point assessment results for the represented local learner.",
+          "Assessment results for the local learner, from 0 to 5 points.",
           "/deployments/network-local",
         ),
       ],
@@ -217,35 +217,35 @@ export function organizationReport(state: PilotState, id: string) {
           "classes",
           "Distributed local classes",
           Number(!!local),
-          "Local classes with pinned curriculum.",
+          "Local classes with a curriculum chosen.",
           "/deployments/network-local",
         ),
         m(
           "operational",
           "Operational distributed local classes",
           operational,
-          "Pinned classes with a confirmed site and assigned facilitator.",
+          "Classes with a confirmed site and an assigned facilitator.",
           "/deployments/network-local",
         ),
         m(
           "attendance",
           "Local attended session records",
           localAttendance,
-          "Present or late outcomes for the represented local learner; missing evidence is unavailable.",
+          "Sessions the local learner attended, on time or late. Missing records are shown as unavailable.",
           "/deployments/network-local",
         ),
         m(
           "assessments",
           "Local recorded assessment results",
           localAssessments,
-          "Recorded 0–5 point assessment results for the represented local learner.",
+          "Assessment results for the local learner, from 0 to 5 points.",
           "/deployments/network-local",
         ),
         m(
           "capacity",
           "Available local places",
           local ? local.capacity - localRegistrations : null,
-          "Unoccupied local class places; unavailable before a local Class is pinned.",
+          "Open seats in local classes. Shown once a curriculum is chosen.",
         ),
       ],
     };
@@ -265,7 +265,7 @@ export function organizationReport(state: PilotState, id: string) {
         "activities",
         "Institutional activities completed",
         enrolled.reduce((sum, item) => sum + (state.ecosystem[item.id]?.length ?? 0), 0),
-        "Completed activities; does not imply official completion or credit.",
+        "Finished activities. Not official completion or credit.",
       ),
       ...(id === "secondary-academy"
         ? [

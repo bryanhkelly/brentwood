@@ -99,7 +99,7 @@ const identities: Record<Persona, { name: string; role: string }> = {
   registrar: { name: "Registrar", role: "Enrollment operations" },
   siteHome: { name: "Site leader", role: "Site administration" },
   shcuExecutive: { name: "Bishop Macklin", role: "SHCU executive sponsor" },
-  intelligence: { name: "National executive", role: "Intelligence and reporting" },
+  intelligence: { name: "National executive", role: "Reports" },
   platform: { name: "Platform administrator", role: "Platform operations" },
 };
 
@@ -139,13 +139,13 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     {
       id: "discoverability",
       label: "Profile discoverability preference",
-      options: ["Only me", "Authorized organization members"],
+      options: ["Only me", "Organization members"],
       initial: "Only me",
     },
     {
       id: "contactVisibility",
       label: "Contact details",
-      options: ["Only me", "Authorized staff for an approved purpose"],
+      options: ["Only me", "Staff who need it for an approved purpose"],
       initial: "Only me",
     },
   ],
@@ -174,7 +174,7 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
     },
     {
       id: "contextualPanel",
-      label: "Contextual information",
+      label: "Information shared by role",
       options: ["Adaptive", "Stacked"],
       initial: "Adaptive",
       description:
@@ -279,7 +279,7 @@ const fields: Partial<Record<AccountSection, readonly Setting[]>> = {
       id: "askMemory",
       label: "Saved personal preference",
       description:
-        "Optional browser-local context for Ask. Clear the field and save to remove it. Do not enter private information.",
+        "Optional notes that help Ask. Clear the field and save to remove them. Do not enter private information.",
     },
   ],
 };
@@ -295,7 +295,7 @@ const sectionDescriptions: Record<AccountSection, string> = {
   language: "Set your language and regional formats, including your time zone.",
   accessibility: "Personalize your learning experience and request accessible media when available.",
   organizations: "Review your organization relationships and workspace access.",
-  family: "Review family and dependent relationships.",
+  family: "See the family members linked to your account.",
   integrations: "Review applications connected to your account.",
   calendar: "Set your working hours and calendar preferences.",
   communication: "Manage your availability and messaging preferences.",
@@ -581,7 +581,7 @@ export function AccountExperience({
                 .map((topic) => topic.trim())
                 .filter(Boolean),
             facts: [
-              { label: "Account context", value: identity.role },
+              { label: "Account", value: identity.role },
               { label: "Profile view", value: "Private self view" },
               ...(values.location ? [{ label: "Location", value: values.location }] : []),
               ...(values.pronouns ? [{ label: "Pronouns", value: values.pronouns }] : []),
@@ -611,7 +611,7 @@ export function AccountExperience({
               {persona === "dashboard" && destination("My credentials", routes.credentials.path)}
               {destination("My activity", routes.activity.path)}
               {persona === "family" && destination("My family learning overview", routes.family.path)}
-              {persona === "family" && destination("Authorized learner relationships", accountSectionPath("family"))}
+              {persona === "family" && destination("Learners linked to you", accountSectionPath("family"))}
               {personalLearner && destination("My learning preferences", accountSectionPath("learning"))}
             </Stack>
           </Panel>
@@ -811,7 +811,7 @@ export function AccountExperience({
             {section === "personal" && (
               <Panel
                 title="Account identity"
-                description="Official identity and verified contact information are managed separately."
+                description="Your organization manages your official name and contact details."
               >
                 <RecordFacts
                   items={[
@@ -850,7 +850,7 @@ export function AccountExperience({
                     title: section === "personal" ? "Personal details" : "Your preferences",
                     description:
                       section === "privacy"
-                        ? "These preferences do not change organization permissions or publish your faculty profile."
+                        ? "These preferences do not change your permissions or publish your profile."
                         : undefined,
                     settings,
                   },
@@ -1071,14 +1071,14 @@ export function AccountExperience({
                   { label: "Membership", value: "Reference persona" },
                 ]}
               />
-              <Notice>Organization membership requires an authorized invitation.</Notice>
+              <Notice>You need an invitation to join an organization.</Notice>
               <Button variant="outline" onClick={() => go(homeFor(persona))}>
                 Open current workspace
               </Button>
               {persona === "practice" && (
                 <Panel
-                  title="Membership contexts"
-                  description="One account can have different relationships with organizations. These context previews do not grant permissions or switch the operational workspace."
+                  title="Your organizations"
+                  description="You can belong to several organizations. Previewing one does not switch your workspace."
                 >
                   <Stack>
                     <RecordFacts
@@ -1087,7 +1087,7 @@ export function AccountExperience({
                         { label: "Independent practice", value: "Owner and educator" },
                       ]}
                     />
-                    <Field label="Preview membership context">
+                    <Field label="Preview">
                       <Select
                         value={values.membershipPreview ?? "Independent practice"}
                         onChange={(event) => updateExample("membershipPreview", event.target.value)}
@@ -1109,15 +1109,15 @@ export function AccountExperience({
           </Panel>
         </Stack>
       ) : section === "family" ? (
-        <Panel title="Authorized family relationships">
+        <Panel title="Family members">
           <Stack>
             {persona === "family" ? (
               destination("Open family overview", routes.family.path)
             ) : (
-              <Notice>No family relationships are supplied for this reference identity.</Notice>
+              <Notice>No family members are linked to this account.</Notice>
             )}
             <Typography as="p" tone="muted">
-              Family relationships require verified authorization.
+              A school or organization links family members to your account.
             </Typography>
           </Stack>
         </Panel>
@@ -1190,14 +1190,9 @@ export function AccountExperience({
               </Button>
             </Inline>
             {(persona === "dashboard" || Object.hasOwn(state.personalLearning, workspace)) && (
-              <Panel
-                title="My learning data"
-                description="Export your own learning history and available personal learning evidence."
-              >
+              <Panel title="My learning data" description="Export your learning history.">
                 <Stack>
-                  <Notice>
-                    For personal reference only. This export is not an official transcript or verified credential.
-                  </Notice>
+                  <Notice>For your own use. This is not an official transcript.</Notice>
                   <Button
                     variant="outline"
                     onClick={() => {

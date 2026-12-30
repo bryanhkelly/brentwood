@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 // Local conference fixture. Production authorization and persistence remain Becomuna-owned.
 export const conferenceSlots = [
   { id: "conf-slot-1", date: "2026-12-10", start: 900, end: 930, label: "Dec 10 · 3:00 PM Pacific" },
@@ -34,9 +35,7 @@ export type ConferenceState = {
 
 /** "Dec 14 · 3:30 PM Pacific", the fixture slots' label format. */
 export function conferenceSlotLabel(date: string, start: number) {
-  const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
-    new Date(date + "T12:00:00Z"),
-  );
+  const day = displayDate(date, "day");
   const hour = Math.floor(start / 60);
   const minute = start % 60;
   return (

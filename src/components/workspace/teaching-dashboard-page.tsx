@@ -206,7 +206,7 @@ export function TeachingDashboardPage({
           description={
             facilitatedSessions.scope === "today"
               ? "Sessions assigned to you today, in local time."
-              : "Scheduled and active runs where you have facilitation authority."
+              : "Your scheduled and current sessions."
           }
           collection={facilitatedSessions}
           loading="Loading facilitated sessions…"
@@ -250,7 +250,7 @@ export function TeachingDashboardPage({
           description={
             supervisionDuties.scope === "today"
               ? "Room assignments that overlap today, in local time."
-              : "Scheduled room assignments. Duty or handoff acceptance is recorded separately."
+              : "Rooms you are assigned to."
           }
           collection={supervisionDuties}
           loading="Loading supervision assignments…"
@@ -285,7 +285,7 @@ export function TeachingDashboardPage({
       {gradingQueue && (
         <AssignmentPanel
           title="Grading queue"
-          description="Submitted work and grades ready to release in your authorized Classes."
+          description="Work to review and grades to release in your classes."
           collection={gradingQueue}
           loading="Loading teaching Classes…"
           empty="No teaching Classes"
@@ -340,8 +340,8 @@ export function TeachingDashboardPage({
       )}
       {highlights && (
         <AssignmentPanel
-          title="Authorized highlights"
-          description="Workspace highlights returned for the current staff context."
+          title="Highlights"
+          description="What is new in your workspace."
           collection={highlights}
           loading="Loading highlights…"
           empty="No current highlights"
@@ -393,7 +393,7 @@ export function TeachingDashboardPage({
       <PageHeader
         titleId={titleId}
         appearance={welcome ? "dashboard" : "standard"}
-        title={welcome?.title ?? title ?? (facilitator ? "Facilitator command center" : "Teaching command center")}
+        title={welcome?.title ?? title ?? (facilitator ? "Facilitator home" : "Teaching home")}
         subtitle={subtitle}
         actions={profileAction}
       />
@@ -497,7 +497,7 @@ export function TeachingDashboardPage({
             <Stack gap="relaxed">
               {notice}
               {!!metrics.length && (
-                <DashboardPanel title={facilitator ? "Room intelligence" : "Teaching overview"} action={metricsAction}>
+                <DashboardPanel title={facilitator ? "Room progress" : "Teaching overview"} action={metricsAction}>
                   <Grid columns={3}>
                     {metrics.map((metric) => (
                       <OperationalMetricCard key={metric.label} surface="plain" {...metric} />

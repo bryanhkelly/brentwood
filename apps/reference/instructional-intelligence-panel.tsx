@@ -33,12 +33,9 @@ export function InstructionalIntelligencePanel({
       return evidence ? [evidence] : [];
     });
   return (
-    <DashboardPanel
-      title={classId ? "Class intelligence" : "Instructional intelligence"}
-      description="Current evidence for your assigned classes."
-    >
+    <DashboardPanel title={classId ? "Class progress" : "Teaching progress"} description="How your classes are doing.">
       <Stack gap="standard">
-        {rows.length === 0 && <Notice>No assigned classes with instructional evidence yet.</Notice>}
+        {rows.length === 0 && <Notice>Nothing recorded for your classes yet.</Notice>}
         {rows.map((row) => (
           <DashboardPanel
             key={row.entry.id}
@@ -78,9 +75,9 @@ export function InstructionalIntelligencePanel({
                       spec={{
                         kind: "stacked",
                         title: "Session participation",
-                        description: "Recorded outcomes and unrecorded roster entries are separate.",
+                        description: "Learners with nothing recorded are shown separately.",
                         valueLabel: "Roster entries",
-                        population: "Represented class roster for each session",
+                        population: "Class roster for each session",
                         series: [
                           { id: "present", label: "Present or late" },
                           { id: "absent", label: "Absent" },
@@ -118,7 +115,7 @@ export function InstructionalIntelligencePanel({
                     />
                   )}
                   <ReportMatrix
-                    title="Instructional evidence"
+                    title="Class results"
                     columns={[{ id: "value", label: "Records", format: "count" }]}
                     rows={row.measures.map((item) => ({
                       id: item.id,
@@ -127,9 +124,8 @@ export function InstructionalIntelligencePanel({
                     }))}
                   />
                   <Typography as="p" tone="muted">
-                    Teacher feedback means released assignment feedback. Learner feedback means consented class
-                    reflections and is withheld for small populations. Recorded activity is not an official outcome.
-                    Unrecorded attendance is not absence.
+                    Teacher feedback counts released feedback. Learner feedback is hidden for small groups. Attendance
+                    that is not recorded is not an absence.
                   </Typography>
                 </>
               )}

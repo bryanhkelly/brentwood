@@ -165,7 +165,7 @@ const spaceColumns: DirectoryColumn<SiteLearningSpace>[] = [
   { id: "name", title: "Space", render: (space) => space.name },
   { id: "kind", title: "Type", render: (space) => space.kind },
   { id: "capacity", title: "Capacity", render: (space) => space.capacity },
-  { id: "status", title: "Status", render: (space) => space.status },
+  { id: "status", title: "Status", render: (space) => <StatusBadge>{space.status}</StatusBadge> },
 ];
 
 const sectionIcon = "size-5";
@@ -260,7 +260,7 @@ function sectionGroups(
     },
     {
       title: "Administration",
-      description: "People and the site's lifecycle.",
+      description: "People, and opening or closing the site.",
       items: [
         ...(options.manage && options.organization
           ? [item("people", "People and access", "Staff, roles and permissions.", <Users className={sectionIcon} />)]
@@ -379,7 +379,7 @@ export function SiteSettingsPage({
                 </Stack>
               </Panel>
             ) : (
-              <Notice tone="attention">Your current workspace does not authorize site changes.</Notice>
+              <Notice tone="attention">You cannot change this site from your current workspace.</Notice>
             )}
           </Stack>
         );
@@ -691,7 +691,7 @@ function LifecycleForm({ closed, state }: { closed: boolean; state: Administrati
   const label = closed ? "Confirm reopening this site" : "Confirm closing this site";
   return (
     <AdministrationCommandForm
-      label="Site lifecycle"
+      label="Open or close this site"
       state={state}
       submitLabel={closed ? "Reopen site" : "Close site"}
       destructive={!closed}

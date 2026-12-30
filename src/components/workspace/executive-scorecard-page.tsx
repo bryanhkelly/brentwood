@@ -87,7 +87,7 @@ export function ExecutiveScorecardPage({
         <QueryState
           state={scorecard.kind === "ready" ? { ...scorecard, isEmpty: measures.length === 0 } : scorecard}
           onRetry={onRefresh}
-          empty={<EmptyState title="No scorecard measures returned" />}
+          empty={<EmptyState title="No scorecard measures yet" />}
         >
           <Grid columns={3}>
             {measures.map((row) => (
@@ -101,8 +101,8 @@ export function ExecutiveScorecardPage({
             ))}
           </Grid>
           <DirectoryTable
-            label="Scorecard evidence"
-            caption="Persisted metric observations and governance states."
+            label="Scorecard details"
+            caption="Recorded measures and their review status."
             rows={measures}
             rowKey={(row) => row.id}
             columns={[

@@ -87,7 +87,7 @@ const examples: AttachmentItem[] = [
     size: 20480,
     state: { kind: "complete" },
     actions: { preview: true, download: true, replace: true, downloadVersion: true },
-    versions: [{ id: "v1", label: "Version 1", dateLabel: "November 30, 2026" }],
+    versions: [{ id: "v1", label: "Version 1", dateLabel: "Nov 30, 2026" }],
   },
   {
     id: "2",

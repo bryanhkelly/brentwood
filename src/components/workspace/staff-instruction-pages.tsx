@@ -166,7 +166,7 @@ export function StaffClassWorkspacePage({
       deferUntilSelected: true,
       label: "Gradebook",
       content: (
-        <Panel title="Class gradebook" description="Scores, release state and completion are independent records.">
+        <Panel title="Class gradebook" description="Scores, released grades and completion are recorded separately.">
           <Stack>
             {gradebook.notice}
             <ClassScoreMatrix {...gradebook.matrix} />
@@ -300,9 +300,7 @@ export function AttendancePage({
                   <RecordFacts items={summary} />
                 </Panel>
               )}
-              <Notice tone="info">
-                Daily attendance, session presence and activity participation are separate facts.
-              </Notice>
+              <Notice tone="info">Record daily attendance here. Session check-ins are separate.</Notice>
               {operations}
               {filters}
               {scope && (
@@ -323,7 +321,7 @@ export function AttendancePage({
           )}
           <DirectoryTable
             label="Official daily attendance"
-            caption="Day-level records and correction lineage"
+            caption="Daily records and corrections"
             rows={rows}
             rowKey={(row) => row.id}
             {...queryProps(state, "Loading daily attendance…", false, onRetry)}
@@ -363,7 +361,7 @@ export function AttendancePage({
                 title: "Attendance",
                 render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
               },
-              { id: "revision", title: "Record revision", render: (row) => row.revision },
+              { id: "revision", title: "Save correction", render: (row) => row.revision },
               { id: "evidence", title: "Evidence", render: (row) => row.evidence ?? "—" },
               ...(showCurrency
                 ? [{ id: "currency", title: "Currency", render: (row: DailyRow) => row.currency ?? "—" }]
@@ -398,7 +396,7 @@ export function AttendancePage({
           {ready && recording && (
             <Panel
               title={recording.mode === "correct" ? "Correct daily attendance" : "Record daily attendance"}
-              description="Select a current record above to correct it. The server validates evidence and supersession."
+              description="Choose a record above to correct it."
             >
               <Stack>
                 {recording.mode === "correct" && recording.onCancelCorrection && (
@@ -408,8 +406,7 @@ export function AttendancePage({
                 )}
                 {recording.mode === "correct" && recording.stale ? (
                   <Notice tone="attention">
-                    The selected revision is no longer available as a current record. Refresh the history and select the
-                    current revision.
+                    Someone else has changed this record. Refresh, then choose the latest one.
                   </Notice>
                 ) : (
                   <>
@@ -506,7 +503,7 @@ export function AssessmentScoringPage({
         <QueryState
           {...queryProps(
             state,
-            "Loading authorized responses…",
+            "Loading responses…",
             state.kind === "ready" && !rows.length && !state.partial,
             onRetry,
           )}
@@ -517,7 +514,7 @@ export function AssessmentScoringPage({
               {notice}
               <MasterDetailWorkspace
                 title="Response queue"
-                description="Select the exact response revision to score."
+                description="Choose a response to score."
                 mobileMode={item ? mobileMode : "list"}
                 queueSize={queueSize}
                 onQueueSizeChange={setQueueSize}
@@ -568,9 +565,7 @@ export function AssessmentScoringPage({
                           </Typography>
                           {item.response}
                         </div>
-                        {item.scoringKey !== undefined && (
-                          <Panel title="Authorized scoring key">{item.scoringKey}</Panel>
-                        )}
+                        {item.scoringKey !== undefined && <Panel title="Scoring key">{item.scoringKey}</Panel>}
                         <Field label={"Awarded points (maximum " + item.maxPoints + ")"} error={item.error}>
                           <Input
                             type="number"
@@ -601,10 +596,7 @@ export function AssessmentScoringPage({
                 }
               />
               {attempts && (
-                <Panel
-                  title="Attempt results"
-                  description="Finalization does not independently review or release a gradebook result."
-                >
+                <Panel title="Attempt results" description="This does not release the grade to the learner.">
                   <Stack>
                     {attempts.map((attempt) => (
                       <Inline key={attempt.id} justify="between">
@@ -637,11 +629,7 @@ export function AssessmentScoringPage({
       <ActionDialog
         open={!!finalizing}
         title="Finalize this exact assessment attempt result?"
-        description={
-          finalizing
-            ? finalizing.label + ". Finalization does not independently review or release a gradebook result."
-            : undefined
-        }
+        description={finalizing ? finalizing.label + ". This does not release the grade to the learner." : undefined}
         confirmLabel="Finalize attempt"
         onClose={() => setFinalizing(undefined)}
         onConfirm={() => {

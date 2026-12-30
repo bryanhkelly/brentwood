@@ -25,7 +25,7 @@ function Example() {
 export const Reference: Story = { render: () => <Example /> };
 
 const concern: SafeguardingObservation = {
-  received: "Dec 18, 2026, 9:12 AM",
+  received: "Dec 18, 2026 · 9:12 AM",
   category: "welfare",
   source: "observed",
   observedAt: "2026-12-18T08:50:00Z",
@@ -69,7 +69,7 @@ export const IntakeQueue: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("link", { name: "Student services" })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Intake queue" })).not.toBeInTheDocument();
-    await expect(canvas.getByText(/no verified subject reference/)).toBeVisible();
+    await expect(canvas.getByText(/could not match this report to a person/)).toBeVisible();
     await userEvent.type(canvas.getByRole("textbox", { name: /Triage rationale/ }), "Welfare concern needs review.");
     await userEvent.click(canvas.getByRole("button", { name: "Accept case for review" }));
     await expect(await canvas.findByText("Case opened for review.")).toBeVisible();
@@ -116,13 +116,13 @@ export const CaseWorkspace: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("link", { name: "Intake queue" })).toBeVisible();
-    await expect(canvas.getByText("More linked intake exists. This is a bounded view.")).toBeVisible();
+    await expect(canvas.getByText("There are more linked reports than are shown here.")).toBeVisible();
     await userEvent.type(
       canvas.getByRole("textbox", { name: /Document the decision and follow-up/ }),
       "Interview scheduled.",
     );
     await userEvent.click(canvas.getByRole("button", { name: "Advance to investigating" }));
-    await expect(await canvas.findByText("investigating")).toBeVisible();
+    await expect(await canvas.findByText("Investigating")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /Advance to/ })).not.toBeInTheDocument();
   },
 };
@@ -131,9 +131,7 @@ export const Restricted: Story = {
   render: () => <SafeguardingWorkspacePage access="restricted" studentServicesHref="#student-services" />,
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText(
-        "An authorized operation-level safeguarding workspace in your own account context is required.",
-      ),
+      within(canvasElement).getByText("Switch to your own account and a safeguarding workspace to see this page."),
     ).toBeVisible();
   },
 };

@@ -9,6 +9,7 @@ import {
   type OfferingPublicationDraft,
   type PageCommandState,
 } from "../index";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Administration/Programs and offerings",
@@ -92,6 +93,7 @@ function Example() {
           setCommand({ kind: "idle" });
         },
         command,
+        operations: recordChoices.organizations,
         onPublish: () => {
           setRows([
             {
@@ -149,13 +151,13 @@ export const LoadingAndEmpty: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("No offering versions in scope")).toBeVisible();
+    await expect(within(canvasElement).getByText("No offerings yet")).toBeVisible();
   },
 };
 
 export const NotConnected: Story = {
   render: () => <OfferingCatalogPage connected={false} programs={window([])} offerings={window([])} />,
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("Connect an authorized session")).toBeVisible();
+    await expect(within(canvasElement).getByText("Sign in to continue")).toBeVisible();
   },
 };

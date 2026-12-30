@@ -47,8 +47,8 @@ const adminWork: WorkspaceHomeWorkItem[] = [
   { key: "conferences-x1", title: "Regional educators summit", state: "Registered", kindLabel: "Conference" },
 ];
 const highlights = [
-  { id: "h1", title: "Winter session registration opens January 5", href: "#highlight-h1" },
-  { id: "h2", title: "Libraries closed December 24–26" },
+  { id: "h1", title: "Winter session registration opens Jan 5", href: "#highlight-h1" },
+  { id: "h2", title: "Libraries closed Dec 24–26" },
 ];
 
 function Example({ learner }: { learner: boolean }) {

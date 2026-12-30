@@ -61,7 +61,13 @@ export function DailyAttendanceExperience({
   const attendanceCheck = useFormValidation(
     evidence.trim()
       ? []
-      : [{ id: "attendance-evidence", label: "Attendance evidence", message: "Enter the evidence for this record." }],
+      : [
+          {
+            id: "attendance-evidence",
+            label: "How attendance was checked",
+            message: "Enter how you know this is correct.",
+          },
+        ],
   );
   const reviewCheck = useFormValidation(
     reviewReason.trim()
@@ -174,8 +180,7 @@ export function DailyAttendanceExperience({
               />
               {request.decision === "closed" && (
                 <Notice>
-                  The school corrected the attendance record before reviewing this request. The original request was
-                  closed without approval or denial; the current attendance record remains authoritative.
+                  The school corrected this attendance record, so your request was closed. The corrected record stands.
                 </Notice>
               )}
               {staff && request.decision === "pending" && current.some((item) => item.id === request.attendanceId) && (
@@ -321,7 +326,7 @@ export function DailyAttendanceExperience({
             context: "Grade 10",
             date: dailyDate(item.date),
             status: status(item.state),
-            revision: "Current · revision " + item.revision,
+            revision: "Current · version " + item.revision,
             evidence: item.evidence,
             currency: "Current",
             correctionAllowed: true,
@@ -421,7 +426,11 @@ export function DailyAttendanceExperience({
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Attendance evidence" required error={attendanceCheck.error("attendance-evidence")}>
+                  <Field
+                    label="How attendance was checked"
+                    required
+                    error={attendanceCheck.error("attendance-evidence")}
+                  >
                     <Textarea
                       id="attendance-evidence"
                       value={evidence}

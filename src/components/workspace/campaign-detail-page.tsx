@@ -1,3 +1,5 @@
+import { statusText } from "../../lib/status-vocabulary";
+import type { WithRecordChoices } from "./record-choice";
 import { useId } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -88,8 +90,8 @@ export type CampaignRecordPageProps = PageFrameOptions & {
   onRetryMessage?: () => void;
   currentMessage?: CampaignMessageVersion;
   messageVersion?: CommandFormState<CampaignMessageVersionDraft>;
-  schedule?: CommandFormState<CampaignScheduleDraft>;
-  delivery?: CommandFormState<CampaignDeliveryIntentDraft>;
+  schedule?: WithRecordChoices<CommandFormState<CampaignScheduleDraft>, "listId">;
+  delivery?: WithRecordChoices<CommandFormState<CampaignDeliveryIntentDraft>, "recipientId">;
   cancellation?: CommandFormState<CampaignCancellationDraft>;
 };
 
@@ -117,10 +119,10 @@ function CampaignRecord({
         <Link href={campaignsHref}>Back to campaigns</Link>
         <QueryState state={record} onRetry={onRetryRecord}>
           {campaign ? (
-            <Panel title="Campaign record">
+            <Panel title="Campaign">
               <Stack gap="compact">
-                <Typography as="p">State: {campaign.state}</Typography>
-                <Typography as="p">Sender identity: {campaign.sender}</Typography>
+                <Typography as="p">Status: {statusText(campaign.state)}</Typography>
+                <Typography as="p">From: {campaign.sender}</Typography>
                 <Typography as="p">Scheduled: {campaign.scheduled}</Typography>
               </Stack>
             </Panel>
@@ -131,7 +133,7 @@ function CampaignRecord({
             <QueryState state={message} onRetry={onRetryMessage}>
               {currentMessage ? (
                 <Stack gap="compact">
-                  <Typography as="p">Revision {currentMessage.revision}</Typography>
+                  <Typography as="p">Version {currentMessage.revision}</Typography>
                   <Typography as="h2" variant="subheading">
                     {currentMessage.subject}
                   </Typography>
@@ -144,16 +146,13 @@ function CampaignRecord({
           </Panel>
         )}
         {messageVersion && (
-          <Panel
-            title="Append message version"
-            description="Provide the next expected revision. The server validates the version sequence."
-          >
+          <Panel title="Write a new version" description="Each new message is saved as a new version.">
             <CommandFieldForm
-              label="Append message version"
+              label="Write a new version"
               state={messageVersion}
               submitLabel="Save message version"
               fields={[
-                { key: "revision", label: "Revision", kind: "number", required: true },
+                { key: "revision", label: "Version", kind: "number", required: true },
                 { key: "subject", label: "Subject", required: true },
                 { key: "bodyText", label: "Message", kind: "textarea", required: true },
               ]}
@@ -161,17 +160,14 @@ function CampaignRecord({
           </Panel>
         )}
         {schedule && (
-          <Panel
-            title="Schedule campaign"
-            description="The server freezes the approved audience and message revision. Actual delivery is handled separately by the dispatch worker."
-          >
+          <Panel title="Schedule campaign" description="Scheduling locks the message and the list of recipients.">
             <Stack>
               <CommandFieldForm
                 label="Schedule campaign"
                 state={schedule}
                 submitLabel="Schedule campaign"
                 fields={[
-                  { key: "listId", label: "Authorized mailing list reference", required: true },
+                  { key: "listId", label: "Mailing list", kind: "record", required: true },
                   {
                     key: "scheduledAt",
                     label: "Schedule (local date and time)",
@@ -181,25 +177,22 @@ function CampaignRecord({
                   { key: "confirmed", label: "Confirm the message, recipient list and schedule", kind: "checkbox" },
                 ]}
               />
-              <Notice tone="info">
-                Mailing list and sender directories are not yet available through the canonical API. Use only
-                independently confirmed organization-owned references.
-              </Notice>
+              <Notice tone="info">Only mailing lists your organization owns are shown.</Notice>
             </Stack>
           </Panel>
         )}
         {delivery && (
           <Panel
-            title="Prepare recipient delivery"
-            description="Prepare a single recipient already in the frozen audience. Consent and suppression are evaluated by the API."
+            title="Send to one person"
+            description="Choose one person from the locked recipient list. People who opted out are not sent this message."
           >
             <CommandFieldForm
-              label="Prepare recipient delivery"
+              label="Send to one person"
               state={delivery}
-              submitLabel="Prepare delivery"
+              submitLabel="Prepare message"
               fields={[
-                { key: "recipientId", label: "Campaign recipient reference", required: true },
-                { key: "confirmed", label: "Confirm preparation of this delivery", kind: "checkbox" },
+                { key: "recipientId", label: "Recipient", kind: "record", required: true },
+                { key: "confirmed", label: "I checked this recipient", kind: "checkbox" },
               ]}
             />
           </Panel>
@@ -345,7 +338,7 @@ function CampaignOperations({
                 ))}
               </Select>
             </Field>
-            <Field label="Authorized audience">
+            <Field label="Audience">
               <Select value={audience} disabled={locked} onChange={(event) => onAudienceChange(event.target.value)}>
                 {audiences
                   .filter((value) =>
@@ -406,7 +399,7 @@ function CampaignOperations({
             )}
           </Stack>
         </Panel>
-        <Panel title={snapshot ? "Frozen campaign" : "Eligibility projection"}>
+        <Panel title={snapshot ? "Frozen campaign" : "Who will receive this"}>
           <Stack>
             {dashboard ? (
               <RecordFacts
@@ -522,7 +515,7 @@ export type CampaignRecordsPageProps = PageFrameOptions & {
   onFirstPage: () => void;
   onNextPage: () => void;
   /** Offered once the directory has loaded. */
-  create?: CommandFormState<CampaignCreationDraft>;
+  create?: WithRecordChoices<CommandFormState<CampaignCreationDraft>, "senderId">;
 };
 
 export type CampaignsPageProps = CampaignCollectionPageProps | CampaignRecordsPageProps;
@@ -541,14 +534,14 @@ function CampaignRecords({
 }: CampaignRecordsPageProps) {
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader title="Campaigns" subtitle="Organization-owned campaign records and message versions." />
+      <PageHeader title="Campaigns" subtitle="Messages your organization sends to groups of people." />
       <Stack gap="relaxed">
         <Link href={organizationHref}>Back to organization</Link>
         <Panel title="Campaign directory">
           <Stack>
             <DirectoryTable
               label="Campaigns"
-              caption="Authorized campaign records"
+              caption="Campaigns"
               rows={items}
               rowKey={(item) => item.id}
               state={campaigns.kind === "ready" ? { ...campaigns, isEmpty: items.length === 0 } : campaigns}
@@ -556,7 +549,7 @@ function CampaignRecords({
               empty={<EmptyState title="No campaigns" kind="records" />}
               columns={[
                 { id: "title", title: "Campaign", render: (item) => <Link href={item.href}>{item.title}</Link> },
-                { id: "state", title: "State", render: (item) => item.state },
+                { id: "state", title: "Status", render: (item) => <StatusBadge>{item.state}</StatusBadge> },
                 { id: "scheduled", title: "Scheduled", render: (item) => item.scheduled },
               ]}
             />
@@ -571,17 +564,14 @@ function CampaignRecords({
           </Stack>
         </Panel>
         {create && (
-          <Panel
-            title="Create draft"
-            description="Use an existing authorized sender identity. Creation does not send a message."
-          >
+          <Panel title="Create draft" description="Choose who the message comes from. Nothing is sent yet.">
             <CommandFieldForm
               label="Create draft"
               state={create}
               submitLabel="Create draft"
               fields={[
                 { key: "title", label: "Campaign title", required: true },
-                { key: "senderId", label: "Sender identity ID", required: true },
+                { key: "senderId", label: "Send from", kind: "record", required: true },
               ]}
             />
           </Panel>

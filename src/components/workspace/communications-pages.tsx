@@ -176,7 +176,7 @@ export function CommunicationsPage(props: CommunicationsPageProps) {
                       </div>
                     </nav>
                     {(props.onRefresh || props.listToolbar) && (
-                      <Toolbar label="Conversation commands">
+                      <Toolbar label="Conversation actions">
                         {props.onRefresh && (
                           <Button variant="ghost" size="sm" onClick={props.onRefresh}>
                             Refresh

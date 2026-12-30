@@ -4,6 +4,7 @@ import { AdministrationFieldForm } from "./administration-field-form";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
+import type { WithRecordChoices } from "./record-choice";
 import { Panel } from "./workspace-panel";
 
 /** The account, the status to apply and the person's confirmation that it applies everywhere. */
@@ -15,7 +16,7 @@ export type PlatformAccountStatusDraft = { personId: string; status: string; con
  * refusing to disable the administrator's own account) and the command.
  */
 export type PlatformAccountStatusPageProps = PageFrameOptions & {
-  accountStatus: AdministrationFormState<PlatformAccountStatusDraft> & {
+  accountStatus: WithRecordChoices<AdministrationFormState<PlatformAccountStatusDraft>, "personId"> & {
     statusOptions: readonly { value: string; label: string }[];
   };
   /** False when the actor may not administer accounts; the page then shows only that it is unavailable. */
@@ -39,22 +40,18 @@ export function PlatformAccountStatus({
     );
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader
-        title="Global accounts"
-        subtitle="Manage account status independently of institutional role assignments."
-      />
+      <PageHeader title="Accounts" subtitle="Turn accounts on or off across every organization." />
       <Notice tone="attention">
-        {notice ??
-          "Account status affects access across organizations. Institutional access suspension remains in People and access."}
+        {notice ?? "This changes access everywhere. To change access at one organization, use People and access."}
       </Notice>
-      <Panel title="Set global account status">
+      <Panel title="Change account status">
         <AdministrationFieldForm
-          label="Set global account status"
+          label="Change account status"
           state={accountStatus}
-          submitLabel="Apply global account status"
+          submitLabel="Change status"
           destructive
           fields={[
-            { key: "personId", label: "Person reference", required: true },
+            { key: "personId", label: "Person", kind: "record", required: true },
             {
               key: "status",
               label: "Account status",

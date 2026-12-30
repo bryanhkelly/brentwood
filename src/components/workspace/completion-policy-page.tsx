@@ -3,12 +3,12 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Grid, Stack } from "../ui/layout";
-import { Textarea } from "../ui/textarea";
 import { CheckboxField } from "./checkbox-field";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
+import { RecordChoiceControl, type RecordChoice } from "./record-choice";
 import { Panel } from "./workspace-panel";
 
 export type CompletionPolicyDraft = {
@@ -18,8 +18,8 @@ export type CompletionPolicyDraft = {
   requiresCourseCompletion: boolean;
   requiresVerifiedTime: boolean;
   minimumVerifiedMinutes: string;
-  /** Additional rules as a JSON object. */
-  rules: string;
+  /** The extra requirements chosen from `requirements`. */
+  rules: readonly string[];
 };
 
 export type CompletionPolicyAdoptionDraft = {
@@ -40,37 +40,42 @@ type Command<T> = {
 export type CompletionPolicyPageProps = PageFrameOptions & {
   /** False until an authorized session is connected; the page then explains what is needed instead of the forms. */
   connected?: boolean;
-  publication: Command<CompletionPolicyDraft>;
-  adoption: Command<CompletionPolicyAdoptionDraft>;
+  publication: Command<CompletionPolicyDraft> & {
+    /** The programs or organizations the actor may set completion rules for. */
+    owners: readonly RecordChoice[];
+    /** Extra requirements the application supports, shown as checkboxes. */
+    requirements?: readonly RecordChoice[];
+  };
+  adoption: Command<CompletionPolicyAdoptionDraft> & {
+    classes: readonly RecordChoice[];
+    policies: readonly RecordChoice[];
+  };
 };
 
-function rulesObject(value: string) {
-  try {
-    const parsed: unknown = JSON.parse(value);
-    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed);
-  } catch {
-    return false;
-  }
-}
-
-function PublicationForm({ draft, onDraftChange, command, onSubmit }: Command<CompletionPolicyDraft>) {
+function PublicationForm({
+  draft,
+  onDraftChange,
+  command,
+  onSubmit,
+  owners,
+  requirements = [],
+}: CompletionPolicyPageProps["publication"]) {
   const [attempted, setAttempted] = useState(false);
   const pending = command.kind === "pending";
   const set = (patch: Partial<CompletionPolicyDraft>) => onDraftChange({ ...draft, ...patch });
   const revision = Number(draft.revision);
   const minutes = Number(draft.minimumVerifiedMinutes);
   const errors = {
-    ownerId: !draft.ownerId.trim() ? "Enter the owner ID." : undefined,
-    code: !draft.code.trim() ? "Enter the policy code." : undefined,
+    ownerId: !draft.ownerId.trim() ? "Choose who these rules are for." : undefined,
+    code: !draft.code.trim() ? "Enter a code for these rules." : undefined,
     revision:
       !draft.revision.trim() || !Number.isInteger(revision) || revision < 1
-        ? "Enter a whole revision number of 1 or more."
+        ? "Enter a whole number of 1 or more."
         : undefined,
     minimumVerifiedMinutes:
       draft.minimumVerifiedMinutes.trim() && (!Number.isFinite(minutes) || minutes < 0)
         ? "Enter a number of minutes, or leave it empty."
         : undefined,
-    rules: !rulesObject(draft.rules) ? "Enter the additional rules as a JSON object, such as {}." : undefined,
   };
   const shown = (key: keyof typeof errors) => (attempted ? errors[key] : undefined);
   return (
@@ -85,13 +90,18 @@ function PublicationForm({ draft, onDraftChange, command, onSubmit }: Command<Co
       }}
     >
       <Stack>
-        <Field label="Owner ID" required error={shown("ownerId")}>
-          <Input value={draft.ownerId} disabled={pending} onChange={(event) => set({ ownerId: event.target.value })} />
+        <Field label="Rules for" required error={shown("ownerId")}>
+          <RecordChoiceControl
+            value={draft.ownerId}
+            choices={owners}
+            disabled={pending}
+            onChange={(ownerId) => set({ ownerId })}
+          />
         </Field>
-        <Field label="Policy code" required error={shown("code")}>
+        <Field label="Rules code" required error={shown("code")}>
           <Input value={draft.code} disabled={pending} onChange={(event) => set({ code: event.target.value })} />
         </Field>
-        <Field label="Revision" required error={shown("revision")}>
+        <Field label="Version" required error={shown("revision")}>
           <Input
             type="number"
             min={1}
@@ -101,18 +111,18 @@ function PublicationForm({ draft, onDraftChange, command, onSubmit }: Command<Co
           />
         </Field>
         <CheckboxField
-          label="Requires course completion"
+          label="Learners must finish the course"
           checked={draft.requiresCourseCompletion}
           disabled={pending}
           onChange={(event) => set({ requiresCourseCompletion: event.target.checked })}
         />
         <CheckboxField
-          label="Requires verified time"
+          label="Learners must have confirmed learning time"
           checked={draft.requiresVerifiedTime}
           disabled={pending}
           onChange={(event) => set({ requiresVerifiedTime: event.target.checked })}
         />
-        <Field label="Minimum verified minutes" error={shown("minimumVerifiedMinutes")}>
+        <Field label="Minimum learning time (minutes)" error={shown("minimumVerifiedMinutes")}>
           <Input
             type="number"
             min={0}
@@ -121,13 +131,26 @@ function PublicationForm({ draft, onDraftChange, command, onSubmit }: Command<Co
             onChange={(event) => set({ minimumVerifiedMinutes: event.target.value })}
           />
         </Field>
-        <Field label="Additional rules JSON" error={shown("rules")}>
-          <Textarea value={draft.rules} disabled={pending} onChange={(event) => set({ rules: event.target.value })} />
-        </Field>
+        {requirements.map((requirement) => (
+          <CheckboxField
+            key={requirement.value}
+            label={requirement.label}
+            description={requirement.description}
+            checked={draft.rules.includes(requirement.value)}
+            disabled={pending || requirement.disabled}
+            onChange={(event) =>
+              set({
+                rules: event.target.checked
+                  ? [...draft.rules, requirement.value]
+                  : draft.rules.filter((rule) => rule !== requirement.value),
+              })
+            }
+          />
+        ))}
         <PageCommandNotice state={command} />
         <div>
           <Button type="submit" loading={pending} disabled={pending}>
-            Publish policy
+            Publish rules
           </Button>
         </div>
       </Stack>
@@ -135,12 +158,19 @@ function PublicationForm({ draft, onDraftChange, command, onSubmit }: Command<Co
   );
 }
 
-function AdoptionForm({ draft, onDraftChange, command, onSubmit }: Command<CompletionPolicyAdoptionDraft>) {
+function AdoptionForm({
+  draft,
+  onDraftChange,
+  command,
+  onSubmit,
+  classes,
+  policies,
+}: CompletionPolicyPageProps["adoption"]) {
   const [attempted, setAttempted] = useState(false);
   const pending = command.kind === "pending";
   const set = (patch: Partial<CompletionPolicyAdoptionDraft>) => onDraftChange({ ...draft, ...patch });
-  const classError = attempted && !draft.classId.trim() ? "Enter the Class ID." : undefined;
-  const policyError = attempted && !draft.policyId.trim() ? "Enter the policy ID." : undefined;
+  const classError = attempted && !draft.classId.trim() ? "Choose a class." : undefined;
+  const policyError = attempted && !draft.policyId.trim() ? "Choose the rules to use." : undefined;
   return (
     <form
       noValidate
@@ -153,14 +183,20 @@ function AdoptionForm({ draft, onDraftChange, command, onSubmit }: Command<Compl
       }}
     >
       <Stack>
-        <Field label="Class ID" required error={classError}>
-          <Input value={draft.classId} disabled={pending} onChange={(event) => set({ classId: event.target.value })} />
-        </Field>
-        <Field label="Policy ID" required error={policyError}>
-          <Input
-            value={draft.policyId}
+        <Field label="Class" required error={classError}>
+          <RecordChoiceControl
+            value={draft.classId}
+            choices={classes}
             disabled={pending}
-            onChange={(event) => set({ policyId: event.target.value })}
+            onChange={(classId) => set({ classId })}
+          />
+        </Field>
+        <Field label="Completion rules" required error={policyError}>
+          <RecordChoiceControl
+            value={draft.policyId}
+            choices={policies}
+            disabled={pending}
+            onChange={(policyId) => set({ policyId })}
           />
         </Field>
         <Field label="Valid from">
@@ -174,7 +210,7 @@ function AdoptionForm({ draft, onDraftChange, command, onSubmit }: Command<Compl
         <PageCommandNotice state={command} />
         <div>
           <Button type="submit" loading={pending} disabled={pending}>
-            Adopt policy
+            Use these rules
           </Button>
         </div>
       </Stack>
@@ -195,26 +231,20 @@ export function CompletionPolicyPage({
 }: CompletionPolicyPageProps) {
   return (
     <PageFrame id={frameId} width="standard">
-      <PageHeader
-        title="Completion and academic distinction"
-        subtitle="Participation, a released grade, completion, and awarded credit are different facts."
-      />
+      <PageHeader title="Completion rules" subtitle="Choose what learners must do to complete a class." />
       {!connected ? (
         <EmptyState
-          title="Connect an authorized session"
-          description="Completion policy publication and adoption require verified authority."
+          title="Sign in to continue"
+          description="Sign in with an account that can manage completion rules."
         />
       ) : (
         <Stack gap="relaxed">
-          <Notice tone="info">
-            Noncredit Classes may have graded assignments and assessed outcomes. Policy publication never records
-            learner completion or awards academic credit.
-          </Notice>
+          <Notice tone="info">Publishing rules does not mark anyone complete or award credit.</Notice>
           <Grid columns={2} gap="relaxed">
-            <Panel title="Publish completion policy">
+            <Panel title="Create completion rules">
               <PublicationForm {...publication} />
             </Panel>
-            <Panel title="Adopt Class completion policy" description="Uses this policy version for this class.">
+            <Panel title="Use completion rules in a class" description="The class keeps this version of the rules.">
               <AdoptionForm {...adoption} />
             </Panel>
           </Grid>

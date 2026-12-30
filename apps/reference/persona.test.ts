@@ -339,7 +339,7 @@ test("community schedule presentation preserves Pacific calendar dates and twelv
   assert.equal(communityTimeRange("10:00", "13:30"), "10:00 AM – 1:30 PM Pacific");
   assert.equal(
     communityScheduleLabel({ date: "2026-12-09", start: "10:00", end: "11:00" }),
-    "Wed, Dec 9, 2026 · 10:00 AM – 11:00 AM Pacific",
+    "Wed, Dec 9 · 10:00 AM – 11:00 AM Pacific",
   );
 });
 

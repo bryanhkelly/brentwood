@@ -47,10 +47,10 @@ function ConfirmedFinalizationExample() {
   const [finalized, setFinalized] = useState(false);
   return (
     <AssessmentScoringPage
-      title="Authorized scoring assignment"
+      title="Scoring assignment"
       context="Score exact response revisions and finalize only complete accepted attempts."
       actions={<Button variant="outline">Back to workspace</Button>}
-      notices={<Notice tone="info">This route requires an exact authorized assignment link.</Notice>}
+      notices={<Notice tone="info">Open this page from an assignment.</Notice>}
       state={{
         kind: "ready",
         rows: [
@@ -84,8 +84,8 @@ export const ConfirmedFinalization: Story = {
   render: () => <ConfirmedFinalizationExample />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByRole("heading", { name: "Authorized scoring assignment" })).toBeVisible();
-    await expect(c.getByText("This route requires an exact authorized assignment link.")).toBeVisible();
+    await expect(c.getByRole("heading", { name: "Scoring assignment" })).toBeVisible();
+    await expect(c.getByText("Open this page from an assignment.")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Finalize attempt Alex Morgan, attempt 1" }));
     const dialog = await within(document.body).findByRole("dialog", {
       name: "Finalize this exact assessment attempt result?",
@@ -104,7 +104,7 @@ export const LoadingWithNotice: Story = {
       context="Scoring assignment"
       selected=""
       onSelect={() => undefined}
-      notices={<Notice tone="info">This route requires an exact authorized assignment link.</Notice>}
+      notices={<Notice tone="info">Open this page from an assignment.</Notice>}
     />
   ),
 };

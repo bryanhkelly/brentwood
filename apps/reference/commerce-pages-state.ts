@@ -74,7 +74,7 @@ export function initialCommercePages(): CommercePagesState {
       {
         id: "alert-1",
         title: "Community Learning Center closed Friday",
-        body: "A water main repair closes the Community Learning Center on Friday, December 11. Evening classes meet online through their usual class links.",
+        body: "A water main repair closes the Community Learning Center on Fri, Dec 11. Evening classes meet online through their usual class links.",
         siteId: "center",
         sentAt: "2026-12-10T22:15:00.000Z",
         authorName: "Morgan Patel",

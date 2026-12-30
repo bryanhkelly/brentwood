@@ -81,7 +81,7 @@ export function instructionalEvidence(state: PilotState, role: TeachingRole, cla
       "attendance",
       "Attended session records",
       attendance.length ? attended : null,
-      "Present or late outcomes; unrecorded sessions are not absences.",
+      "On time or late. Sessions not recorded are not absences.",
     ),
     metric(
       "recorded",
@@ -99,7 +99,7 @@ export function instructionalEvidence(state: PilotState, role: TeachingRole, cla
       "released",
       "Released assignment results",
       pilot ? grades.length : secondary && entry.learners ? Number(!!state.academicRecord.releasedGrade) : null,
-      "Latest released result per learner-assignment pair; secondary academic results counted separately.",
+      "Latest released result for each learner and assignment. School grades are counted separately.",
     ),
     metric(
       "teacher-feedback",
@@ -109,11 +109,11 @@ export function instructionalEvidence(state: PilotState, role: TeachingRole, cla
     ),
     metric(
       "activity-completion",
-      "Represented learners completing all activities",
+      "Learners who finished all activities",
       complete,
       pilot
-        ? "Only the represented pilot learner has connected activity-completion evidence; not a class-wide completion count."
-        : "Completed required activities for the represented learner; not a reviewed outcome.",
+        ? "Activity completion is recorded for one pilot learner. This is not a count for the whole class."
+        : "Required activities the learner has finished. Completion has not been reviewed.",
     ),
     metric(
       "reviewed",
@@ -123,7 +123,7 @@ export function instructionalEvidence(state: PilotState, role: TeachingRole, cla
         : secondary && entry.learners
           ? Number(!!state.academicRecord.officialGrade)
           : null,
-      "Recorded pilot completion or official secondary grade; absent outcome evidence is not inferred.",
+      "Confirmed completions and official grades only.",
     ),
     metric(
       "learner-feedback",

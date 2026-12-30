@@ -46,7 +46,7 @@ async function exercisePurchase(canvasElement: HTMLElement, organization = false
   await userEvent.click(c.getByRole("button", { name: "Refresh payment status" }));
   await expect(c.getByText("Awaiting fulfillment")).toBeVisible();
   await userEvent.click(c.getByRole("button", { name: "Refresh access status" }));
-  await expect(c.getByRole("status")).toHaveTextContent(organization ? "License active" : "Entitlement active");
+  await expect(c.getByRole("status")).toHaveTextContent(organization ? "License active" : "Access ready");
 }
 export const IndividualPurchase: Story = {
   render: () => <Purchase />,
@@ -111,7 +111,7 @@ function Enrollment({ full = false, sponsored = false }: { full?: boolean; spons
               ]}
             />
             {state === "held" && (
-              <Notice>Seat offer expires December 4 at 5:00 PM Pacific. Enrollment is not yet confirmed.</Notice>
+              <Notice>Seat offer expires Dec 4 at 5:00 PM Pacific. Enrollment is not yet confirmed.</Notice>
             )}
             {state === "expired" && (
               <Notice tone="attention">The seat offer expired. Refresh availability before registering.</Notice>

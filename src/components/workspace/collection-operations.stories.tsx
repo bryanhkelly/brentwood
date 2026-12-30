@@ -156,7 +156,7 @@ export const ExportScope: Story = {
   render: () => <ExportExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("option", { name: "All authorized records" })).toBeDisabled();
+    await expect(canvas.getByRole("option", { name: "All records you can see" })).toBeDisabled();
     await expect(canvas.getByText("12 matching records")).toBeVisible();
     await userEvent.selectOptions(canvas.getByLabelText("Export format"), "csv");
     await userEvent.selectOptions(canvas.getByLabelText("Export scope"), "selected");

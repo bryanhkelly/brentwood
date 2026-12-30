@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 import { executeObservedCommand } from "./observed-command";
 import { useState } from "react";
 import { institutionAttribution, offeringProfileBrand } from "./profile-brand";
@@ -105,7 +106,7 @@ export function DemoOfferingRegistration({ id, state, update, go, guardian }: Pr
                       ? "Alex Morgan's transfer to " + state.guardianEnrollmentChanges.at(-1)!.destination
                       : "Alex Morgan's withdrawal") +
                       " was completed by the registrar (last day " +
-                      state.guardianEnrollmentChanges.at(-1)!.lastDay +
+                      displayDate(state.guardianEnrollmentChanges.at(-1)!.lastDay) +
                       "). Completed learning remains in the family record. A new guardian registration is required to re-enroll."}
                   </Notice>
                 )}
@@ -459,7 +460,7 @@ export function DemoOfferingClass({
           },
           ...(offering.curriculumVersion === undefined
             ? []
-            : [{ label: "Pinned curriculum", value: "Version " + offering.curriculumVersion }]),
+            : [{ label: "Curriculum", value: "Version " + offering.curriculumVersion }]),
           ...participation,
         ],
         actions: enrollmentActions ? (

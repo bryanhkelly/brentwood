@@ -51,9 +51,7 @@ export function Pairing() {
         command={command}
         canPair
         canLeave
-        onPair={() =>
-          setCommand({ kind: "accepted", detail: "Pairing request accepted; awaiting connection readback." })
-        }
+        onPair={() => setCommand({ kind: "accepted", detail: "Request accepted. Waiting for the device to connect." })}
         onLeave={() => {
           setConnection({ kind: "not-connected" });
           setCommand({ kind: "idle" });
@@ -239,7 +237,7 @@ export function FacilitatorSessionExample({
     onPair: () =>
       setCommand(
         offer.kind === "active" && code === offer.code
-          ? { kind: "accepted", detail: "Pairing request accepted; awaiting connection readback." }
+          ? { kind: "accepted", detail: "Request accepted. Waiting for the device to connect." }
           : { kind: "failed", detail: "Use the current pairing code." },
       ),
     onLeave: () => {

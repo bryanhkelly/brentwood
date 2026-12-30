@@ -1,3 +1,4 @@
+import { displayDate } from "./dates";
 import { useState, type ReactNode } from "react";
 import {
   Button,
@@ -466,7 +467,7 @@ function ConferencesRoute({ state, update, activeRole }: PageProps) {
       empty=""
       options={[
         { value: "staff_private", label: "Staff only" },
-        { value: "authorized_participants", label: "Authorized participants" },
+        { value: "authorized_participants", label: "Participants" },
       ]}
     />
   );
@@ -512,7 +513,7 @@ function ConferencesRoute({ state, update, activeRole }: PageProps) {
         id: row.id,
         title: conferenceTitle,
         window: slotLabel(row.slotId),
-        learnerId: conferenceLearner,
+        learner: conferenceLearner,
         state: bookingLabels[row.state],
       }))}
       forms={{
@@ -552,7 +553,7 @@ function ConferencesRoute({ state, update, activeRole }: PageProps) {
           <ConferenceForm
             allowed={guardian}
             who={guardianOnly}
-            label="Book conference"
+            label="Book a conference"
             result={bookResult}
             onSubmit={() => {
               if (!bookSlot) return setBookResult({ kind: "failed", detail: "Choose an available slot." });
@@ -582,7 +583,7 @@ function ConferencesRoute({ state, update, activeRole }: PageProps) {
           <ConferenceForm
             allowed={guardian}
             who={guardianOnly}
-            label="Reschedule booking"
+            label="Change a conference"
             result={moveResult}
             onSubmit={() => {
               if (!moveBooking || !moveSlot)
@@ -616,7 +617,7 @@ function ConferencesRoute({ state, update, activeRole }: PageProps) {
           <ConferenceForm
             allowed={allowed}
             who={guardianOnly}
-            label="Cancel booking"
+            label="Cancel a conference"
             result={cancelResult}
             onSubmit={() => {
               if (!cancelBooking) return setCancelResult({ kind: "failed", detail: "Choose a booking." });
@@ -913,12 +914,7 @@ function ClassAnnouncementsRoute({ classId, state, activeRole, dataKey }: PagePr
           : classId === pilotClass.id
             ? routes.classRecord.path
             : routes.classes.path);
-  const stamp = (value: string) =>
-    new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "America/Los_Angeles",
-    }).format(new Date(value));
+  const stamp = (value: string) => displayDate(value, "dateTime");
   const items = rows
     .filter((row) => row.classId === classId && (canPost || !row.withdrawn))
     .sort((a, b) => b.postedAt.localeCompare(a.postedAt))

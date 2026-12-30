@@ -24,8 +24,8 @@ function Example() {
             name: "Central Community Learning",
             imageSrc: exampleOrganizationMark,
             summary: [
-              { id: "operations", label: "Operations", value: "1", detail: "Authorized records" },
-              { id: "sites", label: "Sites", value: "1", detail: "Authorized records" },
+              { id: "operations", label: "Operations", value: "1", detail: "Records" },
+              { id: "sites", label: "Sites", value: "1", detail: "Records" },
             ],
             subtitle: "Community learning network",
             status: { label: "Active", tone: "info" },
@@ -65,7 +65,7 @@ function Example() {
         onTabChange={setTab}
       />
       <Drawer title={opened ?? "Details"} open={!!opened} onClose={() => setOpened(undefined)}>
-        <p>Authorized record preview.</p>
+        <p>Record preview.</p>
       </Drawer>
     </>
   );
@@ -137,11 +137,11 @@ function AdministrationExample() {
           operations: {
             rows: [{ id: "op-1", name: "Community programs", kind: "community_learning", reference: "op-1" }],
             description: "Institutional, school, community, and partner activity under this organization.",
-            caption: "Authorized operations in deterministic order.",
+            caption: "Your workspaces.",
           },
           sites: {
             rows: [],
-            description: "Authorized learning and service locations for the organization.",
+            description: "Where the organization teaches and offers services.",
             caption: "Actual location, timezone, kind, and persisted status.",
             empty: { title: "No sites found" },
           },
@@ -177,12 +177,12 @@ export const Administration: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("navigation", { name: "Institutional administration" })).toBeVisible();
-    const establish = canvas.getByRole("form", { name: "Establish operation" });
-    await userEvent.click(within(establish).getByRole("button", { name: "Create operation" }));
-    await expect(within(establish).getByRole("button", { name: "Create operation" })).toBeVisible();
-    await userEvent.type(within(establish).getByLabelText(/^Operation name/), "Evening school");
+    const establish = canvas.getByRole("form", { name: "Create workspace" });
+    await userEvent.click(within(establish).getByRole("button", { name: "Create workspace" }));
+    await expect(within(establish).getByRole("button", { name: "Create workspace" })).toBeVisible();
+    await userEvent.type(within(establish).getByLabelText(/^Workspace name/), "Evening school");
     await userEvent.selectOptions(within(establish).getByLabelText(/^Kind/), "school");
-    await userEvent.click(within(establish).getByRole("button", { name: "Create operation" }));
+    await userEvent.click(within(establish).getByRole("button", { name: "Create workspace" }));
     await expect(within(establish).getByText("Operation Evening school created.")).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "Operations" }));
     await expect(canvas.getByRole("columnheader", { name: "Reference" })).toBeVisible();

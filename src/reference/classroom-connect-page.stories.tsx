@@ -73,7 +73,7 @@ function LearnerJoinExample() {
         connection: connected
           ? {
               kind: "connected",
-              roomLabel: "Your classroom connection is recorded by the server.",
+              roomLabel: "You are connected to the class.",
               observedLabel: "Recent device contact confirmed.",
             }
           : { kind: "not-connected" },
@@ -145,7 +145,7 @@ export const LearnerJoin: Story = {
     await userEvent.selectOptions(c.getByLabelText("Learning location", { exact: true }), "harbor");
     await userEvent.selectOptions(c.getByLabelText("Personal device", { exact: true }), "laptop");
     await userEvent.click(join);
-    await expect(c.getByText("Your classroom connection is recorded by the server.", { exact: true })).toBeVisible();
+    await expect(c.getByText("You are connected to the class.", { exact: true })).toBeVisible();
     await expect(c.getByText("Recent device contact confirmed.", { exact: true })).toBeVisible();
     await userEvent.type(c.getByLabelText("Your response (required)", { exact: true }), "Browser acceptance response.");
     await userEvent.click(c.getByRole("button", { name: "Submit response" }));

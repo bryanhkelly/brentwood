@@ -279,7 +279,7 @@ export function ProductShell({
             </div>
           )}
           {account && (
-            <div data-product-account="" className="min-w-0 max-w-full shrink-0 sm:border-s sm:ps-3">
+            <div data-product-account="" className="min-w-0 max-w-full shrink-0 border-border sm:border-s sm:ps-3">
               {account}
             </div>
           )}

@@ -2313,7 +2313,7 @@ test("operating authorization requires approved qualification and pins readiness
   const qualification = reviewQualification(
     submitQualification(saveQualification(undefined, "digital", answers, "")!),
     "ready",
-    "Independent review",
+    "Second-person review",
   );
   const ready = {
     ...initialLaunch,

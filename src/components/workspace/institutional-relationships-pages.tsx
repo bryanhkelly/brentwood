@@ -1,7 +1,7 @@
 import type { ComponentProps, FormEvent, ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { Input } from "../ui/input";
+import { Select } from "../ui/select";
 import { Grid, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { UnsavedChangesNotice } from "../ui/unsaved-changes";
@@ -17,7 +17,8 @@ import { Notice } from "./notice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import type { QueryViewState } from "./query-state";
-import { Panel } from "./workspace-panel";
+import type { RecordChoice, WithRecordChoices } from "./record-choice";
+import { StatusBadge, Panel } from "./workspace-panel";
 
 /**
  * Saves the picker selection. The caller owns the draft, the request and its retry identity; the page
@@ -94,12 +95,16 @@ export type InstitutionalAffiliationDecisionDraft = { relationshipId: string };
 /** Affiliation commands. Each is shown only when the caller supplies it, so omit those the actor may not run. */
 export type InstitutionalRelationshipCommands = {
   createNetwork?: AdministrationFormState<InstitutionalNetworkDraft>;
-  propose?: AdministrationFormState<InstitutionalAffiliationProposalDraft> & {
+  /** List `targetId` choices for the draft's `targetKind`. */
+  propose?: WithRecordChoices<
+    AdministrationFormState<InstitutionalAffiliationProposalDraft>,
+    "sourceOrganizationId" | "targetId"
+  > & {
     typeOptions: readonly AdministrationFieldOption[];
     targetKindOptions: readonly AdministrationFieldOption[];
   };
-  accept?: AdministrationFormState<InstitutionalAffiliationDecisionDraft>;
-  revoke?: AdministrationFormState<InstitutionalAffiliationDecisionDraft>;
+  accept?: WithRecordChoices<AdministrationFormState<InstitutionalAffiliationDecisionDraft>, "relationshipId">;
+  revoke?: WithRecordChoices<AdministrationFormState<InstitutionalAffiliationDecisionDraft>, "relationshipId">;
 };
 
 export type InstitutionalRelationshipsPageProps = PageFrameOptions & {
@@ -165,20 +170,17 @@ export function InstitutionalRelationshipsPage({
           </Stack>
         )}
         {affiliations && (
-          <Panel
-            title="Affiliations"
-            description="Source, target, state, actor, and actual effective dates from persisted readback."
-          >
+          <Panel title="Affiliations" description="How your organization is connected to others.">
             <DirectoryTable
               label="Affiliations"
-              caption="Only relationships visible to the selected organization actor."
+              caption="Affiliations you can see."
               rows={affiliations.rows}
               state={affiliations.state}
               onRetry={affiliations.onRetry}
               rowKey={(row) => row.id}
               columns={[
                 { id: "type", title: "Relationship", render: (row) => row.relationship },
-                { id: "state", title: "State", render: (row) => row.state },
+                { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
                 { id: "source", title: "Source", render: (row) => <Reference value={row.source} /> },
                 { id: "target", title: "Target", render: (row) => <Reference value={row.target} /> },
                 { id: "validity", title: "Effective period", render: (row) => row.effectivePeriod },
@@ -207,7 +209,7 @@ export function InstitutionalRelationshipsPage({
                   state={commands.propose}
                   submitLabel="Propose affiliation"
                   fields={[
-                    { key: "sourceOrganizationId", label: "Source organization ID", required: true },
+                    { key: "sourceOrganizationId", label: "Organization", kind: "record", required: true },
                     {
                       key: "typeCode",
                       label: "Relationship type",
@@ -217,12 +219,12 @@ export function InstitutionalRelationshipsPage({
                     },
                     {
                       key: "targetKind",
-                      label: "Target kind",
+                      label: "Type of organization",
                       kind: "select",
                       options: commands.propose.targetKindOptions,
                       required: true,
                     },
-                    { key: "targetId", label: "Target ID", required: true },
+                    { key: "targetId", label: "Connect to", kind: "record", required: true },
                   ]}
                 />
               </Panel>
@@ -232,8 +234,8 @@ export function InstitutionalRelationshipsPage({
                 <AdministrationFieldForm
                   label="Accept affiliation"
                   state={commands.accept}
-                  submitLabel="Accept as target actor"
-                  fields={[{ key: "relationshipId", label: "Relationship ID", required: true }]}
+                  submitLabel="Accept affiliation"
+                  fields={[{ key: "relationshipId", label: "Affiliation", kind: "record", required: true }]}
                 />
               </Panel>
             )}
@@ -244,7 +246,7 @@ export function InstitutionalRelationshipsPage({
                   state={commands.revoke}
                   submitLabel="Revoke affiliation"
                   destructive
-                  fields={[{ key: "relationshipId", label: "Relationship ID", required: true }]}
+                  fields={[{ key: "relationshipId", label: "Affiliation", kind: "record", required: true }]}
                 />
               </Panel>
             )}
@@ -261,7 +263,6 @@ export type InstitutionalRecordRow = {
   id: string;
   name: InstitutionalRecordReference;
   kind: string;
-  entityId: string;
 };
 
 export type InstitutionalRecords = {
@@ -270,10 +271,10 @@ export type InstitutionalRecords = {
   onRetry?: () => void;
   /** The applied tag filter, or empty for all records. */
   appliedTagId?: string;
-  /** The tag filter as typed, applied with `onApplyFilter`. */
-  tagIdDraft: string;
-  onTagIdDraftChange: (tagId: string) => void;
-  onApplyFilter: () => void;
+  /** The tags the records can be filtered by. */
+  tagOptions: readonly RecordChoice[];
+  /** Called with a tag, or empty for all records. */
+  onTagChange: (tagId: string) => void;
   /** Cursor pages. Omit a callback when that page does not exist. */
   onPreviousPage?: () => void;
   onNextPage?: () => void;
@@ -286,10 +287,11 @@ export type InstitutionalTagRemovalDraft = { entityTagId: string };
 /** Tag commands. Each is shown only when the caller supplies it. */
 export type InstitutionalTagCommands = {
   createTag?: AdministrationFormState<InstitutionalTagDraft>;
-  assign?: AdministrationFormState<InstitutionalTagAssignmentDraft> & {
+  /** List `entityId` choices for the draft's `kind`. */
+  assign?: WithRecordChoices<AdministrationFormState<InstitutionalTagAssignmentDraft>, "tagId" | "entityId"> & {
     kindOptions: readonly AdministrationFieldOption[];
   };
-  remove?: AdministrationFormState<InstitutionalTagRemovalDraft>;
+  remove?: WithRecordChoices<AdministrationFormState<InstitutionalTagRemovalDraft>, "entityTagId">;
 };
 
 export type InstitutionalTagsPageProps = PageFrameOptions & {
@@ -328,6 +330,7 @@ export function InstitutionalTagsPage({
   commands,
   frameId,
 }: InstitutionalTagsPageProps) {
+  const appliedTag = records?.tagOptions.find((tag) => tag.value === records.appliedTagId);
   const picking = people || selectedPeople || tags || assignedTags;
   return (
     <PageFrame id={frameId} width="wide">
@@ -346,39 +349,24 @@ export function InstitutionalTagsPage({
           </Panel>
         )}
         {records && (
-          <Panel
-            title="Organization records"
-            description="Filter by an exact authorized tag ID and page through canonical records."
-          >
+          <Panel title="Organization records" description="Browse records, or filter them by tag.">
             <Stack>
-              <form
-                aria-label="Tag filter"
-                onSubmit={(event: FormEvent) => {
-                  event.preventDefault();
-                  records.onApplyFilter();
-                }}
-              >
-                <Grid columns={2} align="end">
-                  <Field label="Tag ID">
-                    <Input
-                      value={records.tagIdDraft}
-                      onChange={(event) => records.onTagIdDraftChange(event.target.value)}
-                    />
-                  </Field>
-                  <div>
-                    <Button type="submit" variant="outline">
-                      Apply tag filter
-                    </Button>
-                  </div>
-                </Grid>
-              </form>
+              <Field label="Tag">
+                <Select
+                  value={records.appliedTagId ?? ""}
+                  onChange={(event) => records.onTagChange(event.target.value)}
+                >
+                  <option value="">All records</option>
+                  {records.tagOptions.map((tag) => (
+                    <option key={tag.value} value={tag.value}>
+                      {tag.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
               <DirectoryTable
                 label="Organization records"
-                caption={
-                  records.appliedTagId
-                    ? `Records assigned to tag ${records.appliedTagId}.`
-                    : "All authorized organization records."
-                }
+                caption={appliedTag ? `Records tagged ${appliedTag.label}.` : "All records you can see."}
                 rows={records.rows}
                 state={records.state}
                 onRetry={records.onRetry}
@@ -386,8 +374,6 @@ export function InstitutionalTagsPage({
                 columns={[
                   { id: "name", title: "Record", render: (row) => <Reference value={row.name} /> },
                   { id: "kind", title: "Kind", render: (row) => row.kind },
-                  { id: "id", title: "Entity ID", render: (row) => <code>{row.entityId}</code> },
-                  { id: "reference", title: "Entity reference", render: (row) => <code>{row.id}</code> },
                 ]}
                 empty={<EmptyState title="No records found" kind="records" />}
                 pagination={<CursorPageControls paging={records} />}
@@ -414,15 +400,15 @@ export function InstitutionalTagsPage({
                   state={commands.assign}
                   submitLabel="Assign tag"
                   fields={[
-                    { key: "tagId", label: "Tag ID", required: true },
+                    { key: "tagId", label: "Tag", kind: "record", required: true },
                     {
                       key: "kind",
-                      label: "Entity kind",
+                      label: "Record type",
                       kind: "select",
                       options: commands.assign.kindOptions,
                       required: true,
                     },
-                    { key: "entityId", label: "Entity ID", required: true },
+                    { key: "entityId", label: "Record", kind: "record", required: true },
                   ]}
                 />
               </Panel>
@@ -434,7 +420,7 @@ export function InstitutionalTagsPage({
                   state={commands.remove}
                   submitLabel="Remove assignment"
                   destructive
-                  fields={[{ key: "entityTagId", label: "Tag assignment ID", required: true }]}
+                  fields={[{ key: "entityTagId", label: "Tagged record", kind: "record", required: true }]}
                 />
               </Panel>
             )}

@@ -172,7 +172,7 @@ export function useWebsiteBrandProps({
                   disabled={row.revoked}
                   onClick={() => update(revokeWebsitePreview(state, row.id))}
                 >
-                  Revoke preview {row.id}
+                  Turn off link {row.id}
                 </Button>
               </Stack>
             ))}

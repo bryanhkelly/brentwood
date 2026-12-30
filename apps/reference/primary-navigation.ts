@@ -7,7 +7,7 @@ const named = (entry: Entry, label: string): NavigationEntry => ({ path: entry.p
 
 /** Stable task-oriented destinations. The complete route catalog remains separate. */
 export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
-  const home = named(routes[role], "Home");
+  const home: NavigationEntry = { ...named(routes[role], "Home"), icon: "home" };
   switch (role) {
     case "dashboard":
       return [home, routes.learning, routes.assignments, routes.calendar, routes.messages, routes.discovery];
@@ -34,11 +34,11 @@ export function primaryNavigation(role: Persona): readonly NavigationEntry[] {
         named(routes.campaigns, "Communications"),
       ];
     case "shcuExecutive":
-      return [home, named(routes.scopedReporting, "Intelligence")];
+      return [home, named(routes.scopedReporting, "Reports")];
     case "intelligence":
-      return [home, named(routes.analysis, "Intelligence"), routes.calendar];
+      return [home, named(routes.analysis, "Reports"), routes.calendar];
     case "platform":
-      return [home, routes.calendar, named(routes.scopedReporting, "Intelligence"), routes.launchApprovals];
+      return [home, routes.calendar, named(routes.scopedReporting, "Reports"), routes.launchApprovals];
   }
 }
 

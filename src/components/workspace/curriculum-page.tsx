@@ -278,25 +278,25 @@ const curriculumWorkflowPanels = [
   {
     id: "assetRegistration",
     title: "Register existing approved asset",
-    description: "For existing approved storage references only. New private uploads use the upload workflow above.",
+    description: "Use this for files that are already approved. Upload new files above.",
   },
   { id: "rights", title: "Grant content rights" },
   {
     id: "authoring",
     title: "Author curriculum",
-    description: "A draft is unapproved until an independent review succeeds.",
+    description: "Someone else must approve this draft before it can be published.",
   },
-  { id: "review", title: "Independent review" },
+  { id: "review", title: "Second-person review" },
   { id: "publication", title: "Publish curriculum", description: "Requires an accepted review and verified rights." },
   {
     id: "adoption",
-    title: "Adopt exact version",
+    title: "Use this version",
     description: "Uses this version for one class. Learners already in the class keep their current version.",
   },
   {
     id: "withdrawal",
     title: "Withdraw curriculum",
-    description: "Withdrawal is read explicitly; existing Class adoptions remain pinned.",
+    description: "Classes already using this version keep it.",
   },
   {
     id: "supplement",
@@ -387,8 +387,7 @@ export function CurriculumLibraryPage({
       <Stack gap="relaxed">
         {workflow && (
           <Notice tone="info">
-            Author and reviewer authority is enforced by the server. Publishing an approved curriculum never silently
-            repins an existing Class.
+            Authors cannot approve their own work. Existing classes keep their current version.
           </Notice>
         )}
         {rows && (

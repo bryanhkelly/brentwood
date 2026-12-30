@@ -1,3 +1,5 @@
+import { statusText } from "../../lib/status-vocabulary";
+import type { WithRecordChoices } from "./record-choice";
 import { useState, type ReactNode } from "react";
 
 export type { CommandFormState } from "./command-field-form";
@@ -82,10 +84,10 @@ export type InstitutionalPurchasingCommandsPageProps = PageFrameOptions &
         onFirstPage: () => void;
         onNextPage: () => void;
         /** Shown when the deployments have loaded. Its deployment options are the loaded page. */
-        purchase: CommandFormState<InstitutionalPurchaseDraft> & {
+        purchase: WithRecordChoices<CommandFormState<InstitutionalPurchaseDraft>, "priceId"> & {
           deploymentOptions: readonly { value: string; label: string }[];
         };
-        license: CommandFormState<ContentLicenseDraft>;
+        license: WithRecordChoices<CommandFormState<ContentLicenseDraft>, "courseVersionId">;
       }
   );
 
@@ -141,19 +143,16 @@ function InstitutionalPurchasingCommands(props: InstitutionalPurchasingCommandsP
   const loaded = deployments.kind === "ready" && purchase.deploymentOptions.length > 0;
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader
-        title="Purchasing and licensing"
-        subtitle="Submit institution-owned purchases and establish content licenses using authorized references."
-      />
+      <PageHeader title="Purchasing and licensing" subtitle="Buy for your organization and set up content licenses." />
       <Stack gap="relaxed">
         <CommerceNavigation label="Commerce navigation" links={navigation} />
         {marketplace}
         {purchases}
         <Notice tone="attention">
-          The institutional purchase and direct license commands below are administrative actions, not marketplace
-          checkout. For curriculum marketplace orders, use the distribution agreement and verified fulfillment workflow.
+          Use this page for purchases with agreed terms. To buy curriculum from the marketplace, use the marketplace
+          instead.
         </Notice>
-        <Panel title="Submit institutional purchase">
+        <Panel title="Submit purchase">
           <Stack>
             <QueryState
               state={
@@ -162,24 +161,24 @@ function InstitutionalPurchasingCommands(props: InstitutionalPurchasingCommandsP
                   : deployments
               }
               onRetry={onRetryDeployments}
-              empty={<EmptyState title="No authorized deployments" kind="records" />}
+              empty={<EmptyState title="No programs to choose from" kind="records" />}
             >
               {loaded ? (
                 <CommandFieldForm
-                  label="Submit institutional purchase"
+                  label="Submit purchase"
                   state={purchase}
-                  submitLabel="Submit institutional purchase"
+                  submitLabel="Submit purchase"
                   fields={[
                     {
                       key: "deploymentId",
-                      label: "Deployment",
+                      label: "Site program",
                       kind: "select",
                       options: purchase.deploymentOptions,
                       required: true,
                     },
-                    { key: "priceId", label: "Agreed price reference", required: true },
+                    { key: "priceId", label: "Agreed price", kind: "record", required: true },
                     { key: "quantity", label: "Quantity", kind: "number", required: true },
-                    { key: "confirmed", label: "Confirm authorized purchase and agreed terms", kind: "checkbox" },
+                    { key: "confirmed", label: "I can make this purchase and agree to the terms", kind: "checkbox" },
                   ]}
                 />
               ) : null}
@@ -189,17 +188,17 @@ function InstitutionalPurchasingCommands(props: InstitutionalPurchasingCommandsP
         </Panel>
         <Panel
           title="Issue content license"
-          description="The selected organization is the licensee. A license record is not evidence of payment or downstream course-access enforcement."
+          description="The license goes to the selected organization. Payment and course access are set up separately."
         >
           <CommandFieldForm
             label="Issue content license"
             state={license}
             submitLabel="Issue license"
             fields={[
-              { key: "courseVersionId", label: "Agreed course version reference", required: true },
+              { key: "courseVersionId", label: "Course version", kind: "record", required: true },
               { key: "validFrom", label: "Valid from (local time)", kind: "datetime-local", required: true },
               { key: "validTo", label: "Valid to (optional, local time)", kind: "datetime-local" },
-              { key: "confirmed", label: "Confirm licensing authority and agreed terms", kind: "checkbox" },
+              { key: "confirmed", label: "I can issue this license and agree to the terms", kind: "checkbox" },
             ]}
           />
         </Panel>
@@ -295,7 +294,7 @@ function InstitutionalPurchaseFlow({
                     ),
                   },
                   {
-                    label: organization ? "License" : "Entitlement",
+                    label: organization ? "License" : "Access",
                     value:
                       state === "fulfilled" ? "Active" : state === "settled" ? "Awaiting fulfillment" : "Not granted",
                   },
@@ -311,8 +310,8 @@ function InstitutionalPurchaseFlow({
               {state === "fulfilled" && (
                 <Notice tone="success">
                   {organization
-                    ? "License active. Adoption is a separate action."
-                    : "Entitlement active. Registration is a separate action."}
+                    ? "License active. You can now use this curriculum in a class."
+                    : "Access ready. Next, register for a class."}
                 </Notice>
               )}
               <ActionFooter layout="inline">
@@ -443,7 +442,7 @@ function OrganizationInvoiceRecordView(props: OrganizationInvoiceRecordPageProps
                 <Stack gap="compact">
                   <PartyFact label="Issuer" party={record.issuer} />
                   {record.payer ? <PartyFact label="Payer" party={record.payer} /> : null}
-                  <Typography as="p">State: {record.state}</Typography>
+                  <Typography as="p">Status: {statusText(record.state)}</Typography>
                   <Typography as="p">Invoice reference: {record.reference}</Typography>
                   <Typography as="p">Total: {record.total}</Typography>
                   <Typography as="p">Allocated: {record.allocated}</Typography>
@@ -522,7 +521,7 @@ export function OrganizationBillingPage(props: OrganizationBillingPageProps) {
   const { frameId, navigation, invoices, items, onRetry } = props;
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader title="Billing" subtitle="Authorized invoice records, payments allocated and outstanding balances." />
+      <PageHeader title="Billing" subtitle="Invoices, payments received and what is still owed." />
       <Stack gap="relaxed">
         <CommerceNavigation label="Finance navigation" links={navigation} />
         <Panel title="Invoices">
@@ -534,7 +533,7 @@ export function OrganizationBillingPage(props: OrganizationBillingPageProps) {
             <Stack>
               <RecordList label="Invoices" presentation="plain">
                 {items.map((item) => (
-                  <RecordRow key={item.id} title={item.state} href={item.href}>
+                  <RecordRow key={item.id} title={statusText(item.state)} href={item.href}>
                     <Stack gap="none">
                       <PartyFact label="Issuer" party={item.issuer} />
                       <PartyFact label="Payer" party={item.payer} />
@@ -619,9 +618,7 @@ function OrganizationInvoiceSettlement({
             {state === "pending" && <Notice>Payment pending. Balance remains unchanged until settlement.</Notice>}
             {state === "refundPending" && <Notice>Refund pending. Balance remains unchanged until settlement.</Notice>}
             {state === "refunded" && (
-              <Notice tone="success">
-                Refund settled. Net allocation and outstanding balance updated. Access policy is a separate decision.
-              </Notice>
+              <Notice tone="success">Refund complete. The balance is updated. Course access has not changed.</Notice>
             )}
             <ActionFooter layout="inline">
               {state === "partial" && <Button onClick={() => setAction("pay")}>Review remaining payment</Button>}

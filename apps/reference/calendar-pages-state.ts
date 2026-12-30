@@ -1,5 +1,6 @@
 // Browser-local fictional state for My Calendar, appointments, the school calendar, My Events and class
 // announcements. Production authorization and persistence remain Becomuna-owned.
+import { displayDate } from "./dates.ts";
 import { validCalendarDate, type CalendarResponse, type PersonalCalendarEvent } from "./calendar-state.ts";
 import type { Workspace } from "./persona.ts";
 
@@ -37,13 +38,11 @@ export function clockLabel(time: string) {
 }
 
 export function longDateLabel(date: string) {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
+  return displayDate(date, "full");
 }
 
 export function mediumDateLabel(date: string) {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(
-    new Date(date + "T12:00:00Z"),
-  );
+  return displayDate(date);
 }
 
 /** Splits a `datetime-local` value into a date and wall-clock time. */

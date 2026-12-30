@@ -90,7 +90,7 @@ const recordings: OnlineMeetingRecording[] = [
   {
     recordingId: "rec2",
     state: "recording",
-    requestedLabel: "Jan 14, 2027, 7:05 PM",
+    requestedLabel: "Jan 14, 2027 · 7:05 PM",
     startedBy: "Ana Reyes",
     durationMs: null,
     keptUntilLabel: null,
@@ -101,7 +101,7 @@ const recordings: OnlineMeetingRecording[] = [
   {
     recordingId: "rec1",
     state: "available",
-    requestedLabel: "Jan 7, 2027, 7:02 PM",
+    requestedLabel: "Jan 7, 2027 · 7:02 PM",
     startedBy: "Ana Reyes",
     durationMs: 3_420_000,
     keptUntilLabel: "Apr 7, 2027",
@@ -112,7 +112,7 @@ const recordings: OnlineMeetingRecording[] = [
   {
     recordingId: "rec0",
     state: "failed",
-    requestedLabel: "Dec 31, 2026, 7:00 PM",
+    requestedLabel: "Dec 31, 2026 · 7:00 PM",
     startedBy: "Marcus Hill",
     durationMs: null,
     keptUntilLabel: null,

@@ -157,7 +157,7 @@ export const DatedAgendaWithoutDays: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText(/Fri, Dec 18, 2026/)).toBeVisible();
+    await expect(canvas.getByText(/Fri, Dec 18/)).toBeVisible();
     await expect(canvas.queryByText(/2026-12-18/)).toBeNull();
     await expect(canvas.getByText(/Saturday after winter break/)).toBeVisible();
     await expect(canvas.getByText("6:00–8:00 PM")).toBeVisible();

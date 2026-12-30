@@ -51,10 +51,10 @@ export function PurchaseReceiptPanel({ receipt }: { receipt: PurchaseReceiptDeta
             { label: "Balance due", value: receipt.balanceDue ?? "None" },
             { label: "Seller", value: receipt.seller },
             { label: "Invoice status", value: receipt.invoiceState },
-            { label: "Receipt reference", value: receipt.reference },
+            { label: "Receipt number", value: receipt.reference },
           ]}
         />
-        <RecordList label="Receipt lines" presentation="plain">
+        <RecordList label="Items" presentation="plain">
           {receipt.lines.map((line) => (
             <RecordRow
               key={line.id}

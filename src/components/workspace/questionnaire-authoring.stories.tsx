@@ -195,7 +195,7 @@ export const AuthorEditReuseAndParticipantPreview: Story = {
     await expect(title).toHaveValue("Revised source question");
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Response type" }), "single-choice");
     await expect(canvas.getByRole("textbox", { name: "Answer options, one per line" })).toBeVisible();
-    await expect(canvas.getByLabelText("Question provenance")).toBeVisible();
+    await expect(canvas.getByLabelText("Where this question came from")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Question bank" }));
     await userEvent.click(canvas.getByRole("button", { name: "Reuse approved source-evaluation question" }));
     await expect(canvas.getByRole("textbox", { name: "Question title(required)" })).toHaveValue(

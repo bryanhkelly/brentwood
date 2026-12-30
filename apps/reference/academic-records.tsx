@@ -74,8 +74,8 @@ export function AcademicRecordExperience({
       />
       <Stack gap="relaxed">
         <Notice>
-          A result of 60% or above is eligible for an explicit 0.5 credit award. Released learning results, official
-          grades, credit awards and record issuance are separate decisions.
+          A grade of 60% or above can earn 0.5 credit. A registrar makes the grade official, awards the credit and
+          issues the record.
         </Notice>
         {!record.released && record.releasedGrade && (
           <Notice tone="attention">
@@ -87,7 +87,7 @@ export function AcademicRecordExperience({
           <Notice tone="attention">Approved admission is required before creating academic records.</Notice>
         ) : (
           <>
-            <Panel title="Academic evidence">
+            <Panel title="Academic record">
               <Stack>
                 <RecordFacts
                   items={academicAssessments.map((item) => ({
@@ -177,7 +177,7 @@ export function AcademicRecordExperience({
                       disabled={changeAcademicRecord(record, completed, "adopt") === record}
                       onClick={() => apply("adopt")}
                     >
-                      Adopt official academic grade
+                      Make a grade official
                     </Button>
                     <Button
                       disabled={changeAcademicRecord(record, completed, "credit") === record}
@@ -200,7 +200,7 @@ export function AcademicRecordExperience({
                   </Inline>
                   <RecordFacts
                     items={[
-                      { label: "Report card revisions", value: String(record.reports.length) },
+                      { label: "Report card versions", value: String(record.reports.length) },
                       { label: "Transcript issuances", value: String(record.transcripts.length) },
                       {
                         label: "Latest correction rationale",

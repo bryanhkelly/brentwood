@@ -48,11 +48,11 @@ export const WebsiteAndBrand: Story = {
     await expect(mobile).toBeChecked();
     await expect(preview.getByRole("img", { name: "modern about mobile structural wireframe" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: /^Review & Finish/ }));
-    await userEvent.click(await canvas.findByRole("button", { name: "Save website revision" }));
-    await expect(canvas.getByRole("button", { name: "Publish approved revision" })).toBeDisabled();
-    await userEvent.click(canvas.getByRole("button", { name: "Approve revision" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Save version" }));
+    await expect(canvas.getByRole("button", { name: "Publish approved version" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Approve version" }));
     await userEvent.click(within(canvas.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Publish approved revision" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Publish approved version" }));
     await userEvent.click(within(canvas.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
     await expect(canvas.getByText("Published", { exact: true, selector: "dd" })).toBeVisible();
   },
@@ -61,6 +61,11 @@ export const WebsiteAndBrand: Story = {
 export const WireframeStudio: Story = {
   render: () => <WebsiteExample />,
 };
+
+const revisions = [
+  { value: "revision-2", label: "Version 2", description: "Draft" },
+  { value: "revision-1", label: "Version 1", description: "Published" },
+];
 
 function WebsiteWorkspaceExample({
   launchHref = "#launch",
@@ -106,7 +111,7 @@ function WebsiteWorkspaceExample({
     { revisionId: "revision-2", expiresAt: "" },
     {
       required: ["revisionId", "expiresAt"],
-      accepted: "Preview grant created.",
+      accepted: "Preview link created.",
       onSubmit: () => {
         setGranted(true);
         setRevocation({ kind: "idle" });
@@ -161,7 +166,7 @@ function WebsiteWorkspaceExample({
                 onSave: () => {
                   setSaved(draft);
                   setWebsiteOpen(true);
-                  setSave({ kind: "accepted", detail: "Revision 1 saved." });
+                  setSave({ kind: "accepted", detail: "Version 1 saved." });
                 },
                 save,
               },
@@ -170,35 +175,44 @@ function WebsiteWorkspaceExample({
         links: { siteLaunchHref: "#site-launch", launchHref, templatesHref: "#website-templates" },
         brandForm,
         createWebsiteForm,
-        openWebsiteForm,
+        openWebsiteForm: {
+          ...openWebsiteForm,
+          choices: { websiteId: [{ value: "website-center", label: "Community Learning Center" }] },
+        },
         website: websiteOpen
           ? {
-              reference: "website-center",
+              name: "Community Learning Center",
               revisionForm: {
                 ...revisionForm,
+                choices: {
+                  brandVersionId: [{ value: "brand-1", label: "Community Learning Center", description: "Version 1" }],
+                },
                 templates: [{ value: "template-community", label: "Community center" }],
               },
               preview: {
-                form: previewForm,
+                form: { ...previewForm, choices: { revisionId: revisions } },
                 granted,
                 onRefresh: () => setPreview({ kind: "ready" }),
                 onRevoke: () => {
                   setGranted(false);
                   setPreview({ kind: "ready" });
-                  setRevocation({ kind: "accepted", detail: "Preview grant revoked." });
+                  setRevocation({ kind: "accepted", detail: "Preview link turned off." });
                 },
                 revocation,
                 state: preview,
                 content: granted ? <Typography>Community Learning Center · Revision 2 preview</Typography> : undefined,
               },
-              approveForm,
-              publishForm,
+              approveForm: { ...approveForm, choices: { revisionId: revisions } },
+              publishForm: { ...publishForm, choices: { revisionId: revisions } },
               domainForm,
               goLinkForm,
-              revokeGoLinkForm,
+              revokeGoLinkForm: {
+                ...revokeGoLinkForm,
+                choices: { linkId: [{ value: "go-visit", label: "visit", description: "Home page" }] },
+              },
               publications: { kind: "ready" },
               publicationItems: [
-                { id: "publication-1", revision: "1", state: "Published", published: "Dec 1, 2026, 9:00 AM" },
+                { id: "publication-1", revision: "1", state: "Published", published: "Dec 1, 2026 · 9:00 AM" },
               ],
               withdrawForm,
             }
@@ -216,17 +230,19 @@ export const RevisionWorkspace: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Website & Brand" })).toBeVisible();
-    await expect(canvas.getByText("1 published template versions available.")).toBeVisible();
+    await expect(canvas.getByText("1 templates available.")).toBeVisible();
     await userEvent.type(canvas.getByLabelText(/^Website name/), "Community Learning Center");
     await userEvent.click(canvas.getByRole("button", { name: "Create website" }));
-    await expect(canvas.getByText("Website reference: website-center")).toBeVisible();
+    await expect(canvas.getByText("Editing website: Community Learning Center")).toBeVisible();
     await userEvent.type(canvas.getByLabelText(/^Preview expiration/), "2027-01-04T09:00");
-    await userEvent.click(canvas.getByRole("button", { name: "Create preview grant" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Create preview link" }));
     await expect(canvas.getByText("Community Learning Center · Revision 2 preview")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Revoke preview" }));
-    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Revoke this preview grant?" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "Revoke preview" }));
-    await expect(canvas.getByText("Preview grant revoked.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Turn off link" }));
+    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", {
+      name: "Turn off this preview link?",
+    });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Turn off link" }));
+    await expect(canvas.getByText("Preview link turned off.")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Refresh private preview" })).toBeNull();
   },
 };
@@ -236,7 +252,7 @@ export const RevisionWorkspaceWithoutLaunch: Story = {
   render: () => <WebsiteWorkspaceExample launchHref="" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText(/Open Website & Brand from Launch Studio/)).toBeVisible();
+    await expect(canvas.getByText(/Open this page from Launch Studio/)).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Launch brief workspace" })).toBeNull();
   },
 };
@@ -249,23 +265,23 @@ export const StudioWorkspace: Story = {
     await expect(canvas.getByRole("heading", { level: 1, name: "Website & Brand" })).toBeVisible();
     await expect(canvas.queryByLabelText("Website template")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: /Content Consent/ }));
-    await expect(canvas.getByText("Site Story reuse not authorized")).toBeVisible();
+    await expect(canvas.getByText("Site Story is not shared with your website")).toBeVisible();
     await userEvent.click(
       canvas.getByRole("checkbox", { name: /Allow website copy suggestions from this Site Story/ }),
     );
-    await expect(canvas.getByText("Site Story reuse permitted")).toBeVisible();
+    await expect(canvas.getByText("Site Story is shared with your website")).toBeVisible();
     await expect(canvas.getByText("Site Story reuse recorded.")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /Return to Launch Studio/ })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: /Choose Wireframe/ }));
     await userEvent.click(canvas.getByRole("radio", { name: new RegExp(siteDesigns[0]!.name) }));
     await userEvent.click(canvas.getByRole("button", { name: /Review & Finish/ }));
-    await expect(canvas.getByText(/Save the first revision to create the website/)).toBeVisible();
+    await expect(canvas.getByText(/Save a version to create the website/)).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Unsaved draft" })).toBeVisible();
     await expect(canvas.getByText(/^Rendered draft of /)).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Save website revision" }));
-    await expect(canvas.getByText("Revision 1 saved.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Save version" }));
+    await expect(canvas.getByText("Version 1 saved.")).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: "Unsaved draft" })).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Approve revision" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Create preview grant" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Approve version" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Create preview link" })).toBeVisible();
   },
 };

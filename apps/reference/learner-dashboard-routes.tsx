@@ -136,14 +136,13 @@ export function renderStudentDashboard({
       tasks={state.assignments
         .filter(
           (record) =>
-            ["Assigned", "Revision requested"].includes(assignmentStatus(record)) &&
+            ["Assigned", "Changes requested"].includes(assignmentStatus(record)) &&
             !agendaAssignmentIds.has(record.id) &&
             !(record.id === revision?.id && item.openAllowed),
         )
         .sort(
           (a, b) =>
-            Number(assignmentStatus(b) === "Revision requested") -
-              Number(assignmentStatus(a) === "Revision requested") ||
+            Number(assignmentStatus(b) === "Changes requested") - Number(assignmentStatus(a) === "Changes requested") ||
             (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"),
         )
         .map((record) => ({
@@ -151,7 +150,7 @@ export function renderStudentDashboard({
           title: record.title,
           description: pilotClass.title + (record.dueDate ? " · Due " + record.dueDate : ""),
           status: assignmentStatus(record),
-          actionLabel: assignmentStatus(record) === "Revision requested" ? "Revise assignment" : "View assignment",
+          actionLabel: assignmentStatus(record) === "Changes requested" ? "Revise assignment" : "View assignment",
           actionAllowed: true,
         }))}
       onTaskOpen={(id) => navigate(assignmentPath(id))}

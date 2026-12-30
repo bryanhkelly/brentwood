@@ -151,7 +151,7 @@ export function VirtualMeeting({
         {classroomConnect && side === "classroom" && (
           <Panel
             title="Classroom Connect"
-            description="Use the same pairing, instructional questions and participation evidence as the classroom experience."
+            description="Use the same codes, questions and participation records as in the classroom."
           >
             {classroomConnect}
           </Panel>

@@ -118,7 +118,7 @@ export function StudyGroupExample({
           moderation:
             variant === "facilitator" ? (
               <Panel title="Membership review">
-                <p>Review pending requests using the authorized membership workflow.</p>
+                <p>Review pending requests to join.</p>
               </Panel>
             ) : undefined,
         },

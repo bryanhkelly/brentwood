@@ -1,18 +1,11 @@
+import { displayDate } from "./dates.ts";
 /** Published community schedules are Pacific wall-clock times, not UTC instants. */
 export function communityDateLabel(date: string, detail: "short" | "long" = "short") {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: detail,
-    month: detail,
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date + "T12:00:00Z"));
+  return displayDate(date, detail === "long" ? "full" : "weekday");
 }
 
 export function communityMonthDayLabel(date: string) {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(
-    new Date(date + "T12:00:00Z"),
-  );
+  return displayDate(date, "day");
 }
 
 /** The month and day an event header shows in place of artwork. */

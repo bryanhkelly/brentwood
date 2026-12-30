@@ -25,7 +25,7 @@ export const demoPaths: readonly DemoPath[] = [
   {
     id: "distributed-class",
     title: "Distributed Class",
-    detail: "National release through local registration, attendance, and evidence reporting.",
+    detail: "National release through local registration, attendance and reports.",
     minutes: "~10 min",
     persona: "intelligence",
     path: "/deployments/network-local",
@@ -49,7 +49,7 @@ export const demoPaths: readonly DemoPath[] = [
   {
     id: "learner-pilot",
     title: "Digital skills learner",
-    detail: "Class experience, assignments, and completion evidence.",
+    detail: "Classes, assignments and completion.",
     minutes: "~5 min",
     persona: "dashboard",
     path: classPath(pilotClass.id),

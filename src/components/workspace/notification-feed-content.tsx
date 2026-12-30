@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { formatDate } from "../../lib/format-date";
 import type { MenuItem } from "../ui/menu";
 import type { ProductIconName } from "../ui/product-icon";
 import type {
@@ -280,13 +281,7 @@ export default function NotificationFeedContent({
     )
     .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
     .slice(0, limit);
-  let dateFormat: Intl.DateTimeFormat;
-  try {
-    dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: timeZone ?? defaultZone });
-  } catch {
-    dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
-  }
-  const day = (value: string) => (Number.isFinite(Date.parse(value)) ? dateFormat.format(new Date(value)) : "Earlier");
+  const day = (value: string) => formatDate(value, { locale, timeZone: timeZone ?? defaultZone }) ?? "Earlier";
   const today = now ? day(now) : "";
   const yesterday =
     now && Number.isFinite(Date.parse(now)) ? day(new Date(Date.parse(now) - 86400000).toISOString()) : "";

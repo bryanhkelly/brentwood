@@ -130,10 +130,7 @@ function PurchaseSection({ purchase, available }: { purchase: DiscoveryDetailPur
   const done = state.kind === "fulfilled" || state.kind === "redirecting";
   const paid = items.some((price) => !price.free);
   return (
-    <Panel
-      title="Purchase"
-      description="Prices are set by the offering's publisher. Payment, access and enrollment are confirmed separately."
-    >
+    <Panel title="Purchase" description="The publisher sets the price. You will see each step confirmed after you pay.">
       <QueryState
         state={purchase.prices.kind === "ready" ? { ...purchase.prices, isEmpty: items.length === 0 } : purchase.prices}
         onRetry={purchase.onRetry}
@@ -224,16 +221,14 @@ function AdmissionSection({
     return (
       <Panel title="Admission">
         <Stack align="start">
-          <Notice tone="info">
-            Switch to your own authenticated context to view applications for yourself or an authorized dependent.
-          </Notice>
+          <Notice tone="info">Switch to your own account to see applications for you or your child.</Notice>
           <Button
             type="button"
             loading={admission.switching}
             disabled={!admission.canSwitch || admission.switching}
             onClick={admission.onSwitch}
           >
-            Switch to my own context
+            Switch to my account
           </Button>
         </Stack>
       </Panel>
@@ -242,7 +237,7 @@ function AdmissionSection({
   const pending = admission.submission.kind === "pending";
   const applications = admission.applications;
   return (
-    <Panel title="Admission" description="A submitted application is not an admission offer or a Class enrollment.">
+    <Panel title="Admission" description="Applying does not enroll you. We will tell you when there is a decision.">
       <Stack>
         {admission.applicantOptions && (
           <>
@@ -260,10 +255,10 @@ function AdmissionSection({
                 ))}
               </Select>
             </Field>
-            {admission.authority === "loading" && <Typography as="p">Checking family authority.</Typography>}
+            {admission.authority === "loading" && <Typography as="p">Checking who you can apply for.</Typography>}
             {admission.authority === "failed" && (
               <Notice tone="attention">
-                Family authority could not be loaded.
+                We could not check who you can apply for.
                 <Button type="button" variant="secondary" onClick={admission.onRetryAuthority}>
                   Retry
                 </Button>
@@ -272,7 +267,7 @@ function AdmissionSection({
           </>
         )}
         {!admission.allowed ? (
-          <Notice tone="attention">Select an applicant with current enrollment authority.</Notice>
+          <Notice tone="attention">Choose who you are applying for.</Notice>
         ) : admission.history === "loading" ? (
           <Notice tone="info">Loading application history.</Notice>
         ) : admission.history === "failed" ? (
@@ -287,34 +282,32 @@ function AdmissionSection({
         ) : (
           <>
             {admission.historyIncomplete && (
-              <Notice tone="attention">The returned history is incomplete. Submission is unavailable.</Notice>
+              <Notice tone="attention">
+                We could not load all your applications, so you cannot apply yet. Try again.
+              </Notice>
             )}
             {applications.map((application) => (
               <RecordFacts
                 key={application.id}
                 columns={1}
                 items={[
-                  { label: "Application reference", value: application.id },
-                  { label: "Application state", value: application.state },
+                  { label: "Application number", value: application.id },
+                  { label: "Application status", value: application.state },
                   { label: "Submitted", value: application.submitted },
                   { label: "Decision", value: application.decision },
                   { label: "Decision date", value: application.decided },
-                  { label: "Offer state", value: application.offerState },
-                  { label: "Offer expiry", value: application.offerExpiry },
+                  { label: "Offer status", value: application.offerState },
+                  { label: "Offer expires", value: application.offerExpiry },
                 ]}
               />
             ))}
             {admission.receiptPending && (
               <Notice tone="attention">
-                Submission was accepted, but the application is not yet visible in the returned history. Refresh before
-                taking another action.
+                Application received. It may take a moment to appear. Refresh before you apply again.
               </Notice>
             )}
             {applications.length > 0 && (
-              <Notice tone="info">
-                An application already exists for this opportunity. Admission does not reserve a Class seat. Contact the
-                registrar about another application.
-              </Notice>
+              <Notice tone="info">You have already applied. Contact the registrar if you need to apply again.</Notice>
             )}
             {!submissionOpen && applications.length === 0 && (
               <Notice tone="info">This opportunity is not open for applications.</Notice>
@@ -352,8 +345,8 @@ export function DiscoveryDetailPage({
   return (
     <PageFrame id={frameId} width="wide">
       <PageHeader
-        title={title || "Deployment"}
-        subtitle="Class availability, capacity, and registration are read from the authoritative deployment and Class records."
+        title={title || "Site program"}
+        subtitle="See class times, open seats and registration."
         actions={
           <Button asChild variant="secondary">
             <a href={discoveryHref}>Back to discovery</a>
@@ -371,10 +364,7 @@ export function DiscoveryDetailPage({
                 { label: "Participation", value: opportunity.creditEligible ? "Credit eligible" : "Noncredit" },
               ]}
             />
-            <Notice tone="info">
-              Class discovery does not grant participation. Registration, consent, capacity, entitlement, and enrollment
-              are checked independently by the API.
-            </Notice>
+            <Notice tone="info">Choose a class to register. We check open seats and any consent you need.</Notice>
             <PurchaseSection purchase={purchase} available={active} />
             {opportunity.creditEligible && admission && (
               <AdmissionSection admission={admission} submissionOpen={active} />

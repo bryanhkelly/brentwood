@@ -99,7 +99,7 @@ export function CredentialProfile({
                       </Inline>
                     ))}
                     <Typography as="p" variant="caption" tone="muted">
-                      Skills are mapped to learning activities; this does not imply independent competency assessment.
+                      Skills come from learning activities. They have not been tested separately.
                     </Typography>
                   </PageSection>
                 )}
@@ -120,7 +120,7 @@ export function CredentialProfile({
                   )}
                   {evidence.length > 0 && (
                     <PageSection
-                      title={exceptional ? "Historical learning evidence" : "Supporting learning activities"}
+                      title={exceptional ? "Learning record" : "Supporting learning activities"}
                       gap="compact"
                       headingLevel="h3"
                     >

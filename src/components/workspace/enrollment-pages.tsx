@@ -1,4 +1,5 @@
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import type { WithRecordChoices } from "./record-choice";
 import { Button } from "../ui/button";
 import { ActionDialog } from "./action-dialog";
 import { OwnContextPanel, type OwnContextRequirement } from "./own-context-panel";
@@ -120,7 +121,20 @@ export type EnrollmentCommandDrafts = {
  * class and offering choices are usually the application's search controls, passed in `controls`.
  */
 export type EnrollmentCommandForms = {
-  [K in keyof EnrollmentCommandDrafts]?: OperationFormState<EnrollmentCommandDrafts[K]>;
+  [K in keyof EnrollmentCommandDrafts]?: K extends keyof EnrollmentRecordFields
+    ? WithRecordChoices<OperationFormState<EnrollmentCommandDrafts[K]>, EnrollmentRecordFields[K]>
+    : OperationFormState<EnrollmentCommandDrafts[K]>;
+};
+
+/** Fields whose records the caller must supply, as `choices` or as its own `controls`. */
+type EnrollmentRecordFields = {
+  claimSeat: "reservationId";
+  releaseSeat: "reservationId";
+  withdraw: "classEnrollmentId";
+  transfer: "classEnrollmentId";
+  authorizeRepeat: "priorClassEnrollmentId";
+  joinCohort: "cohortId" | "enrollmentId";
+  associateCohortClass: "cohortId";
 };
 
 const creditModes = [
@@ -128,9 +142,9 @@ const creditModes = [
   { value: "credit", label: "For credit" },
   { value: "audit", label: "Audit" },
 ];
-const learnerField = { key: "personId", label: "Learner", required: true } as const;
-const classField = { key: "classId", label: "Class", required: true } as const;
-const offeringField = { key: "deploymentId", label: "Site program", required: true } as const;
+const learnerField = { key: "personId", label: "Learner", kind: "record", required: true } as const;
+const classField = { key: "classId", label: "Class", kind: "record", required: true } as const;
+const offeringField = { key: "deploymentId", label: "Site program", kind: "record", required: true } as const;
 const modeField = {
   key: "creditMode",
   label: "Credit type",
@@ -142,11 +156,13 @@ const offerFields = [
   {
     key: "admissionOfferId",
     label: "Admission offer",
+    kind: "record",
     description: "Only if this learner accepted an admission offer.",
   },
   {
     key: "repeatAuthorizationId",
     label: "Approval to repeat",
+    kind: "record",
     description: "Only if this learner is repeating the class.",
   },
 ] as const;
@@ -184,20 +200,24 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
         title="Enroll from a held seat"
         description="Turns a held seat into an enrollment for the learner it is held for."
         state={forms.claimSeat}
-        fields={[{ key: "reservationId", label: "Held seat", required: true }, modeField, ...offerFields]}
+        fields={[
+          { key: "reservationId", label: "Held seat", kind: "record", required: true },
+          modeField,
+          ...offerFields,
+        ]}
         submitLabel="Enroll"
       />
       <OperationFormPanel
         title="Release a held seat"
         description="The seat may go to the next person on the waitlist."
         state={forms.releaseSeat}
-        fields={[{ key: "reservationId", label: "Held seat", required: true }]}
+        fields={[{ key: "reservationId", label: "Held seat", kind: "record", required: true }]}
         submitLabel="Release seat"
       />
       <OperationFormPanel
         title="Withdraw from a class"
         state={forms.withdraw}
-        fields={[{ key: "classEnrollmentId", label: "Class enrollment", required: true }]}
+        fields={[{ key: "classEnrollmentId", label: "Class enrollment", kind: "record", required: true }]}
         submitLabel="Withdraw"
         destructive
       />
@@ -206,8 +226,8 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
         description="Moves a learner to another class with an open seat. Their history is kept."
         state={forms.transfer}
         fields={[
-          { key: "classEnrollmentId", label: "Current class enrollment", required: true },
-          { key: "targetClassId", label: "Move to class", required: true },
+          { key: "classEnrollmentId", label: "Current class enrollment", kind: "record", required: true },
+          { key: "targetClassId", label: "Move to class", kind: "record", required: true },
         ]}
         submitLabel="Move learner"
       />
@@ -215,7 +235,7 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
         title="Allow a repeat"
         description="Lets a learner take a class again."
         state={forms.authorizeRepeat}
-        fields={[{ key: "priorClassEnrollmentId", label: "Earlier enrollment", required: true }]}
+        fields={[{ key: "priorClassEnrollmentId", label: "Earlier enrollment", kind: "record", required: true }]}
         submitLabel="Allow repeat"
       />
       <OperationFormPanel
@@ -234,15 +254,15 @@ function EnrollmentForms({ forms }: { forms: EnrollmentCommandForms }) {
         description="Adds an enrolled learner to a cohort. Enroll them in classes separately."
         state={forms.joinCohort}
         fields={[
-          { key: "cohortId", label: "Cohort", required: true },
-          { key: "enrollmentId", label: "Learner", required: true },
+          { key: "cohortId", label: "Cohort", kind: "record", required: true },
+          { key: "enrollmentId", label: "Learner", kind: "record", required: true },
         ]}
         submitLabel="Add learner"
       />
       <OperationFormPanel
         title="Add a class to a cohort"
         state={forms.associateCohortClass}
-        fields={[{ key: "cohortId", label: "Cohort", required: true }, classField]}
+        fields={[{ key: "cohortId", label: "Cohort", kind: "record", required: true }, classField]}
         submitLabel="Add class"
       />
     </Grid>
@@ -596,7 +616,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
   if (props.contextRequired)
     return (
       <PageFrame id={props.frameId ?? "main-content"} width="reading" aria-labelledby={id}>
-        <PageHeader titleId={id} title="Choose your own context" />
+        <PageHeader titleId={id} title="Switch to your own account" />
         <Stack gap="relaxed" className="mt-[var(--space-section)]">
           <OwnContextPanel requirement={props.contextRequired} />
         </Stack>
@@ -676,7 +696,7 @@ export function ClassRegistrationPage(props: ClassRegistrationPageProps) {
         <ActionDialog
           open={confirmingRevocation}
           title="Revoke this enrollment consent?"
-          description="The revocation is persisted by the consent command. The original consent record remains in history."
+          description="Your consent will be withdrawn. The original record is kept."
           confirmLabel="Revoke consent"
           destructive
           pending={revocation.pending}

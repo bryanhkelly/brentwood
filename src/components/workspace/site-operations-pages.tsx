@@ -14,7 +14,7 @@ import { OperationFormPanel, type OperationFormState } from "./operation-command
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts } from "./record-layout";
-import { Panel } from "./workspace-panel";
+import { StatusBadge, Panel } from "./workspace-panel";
 
 /** Keys of the other presentation, absent from this one. */
 type Absent<T> = { [K in keyof T]?: never };
@@ -134,8 +134,8 @@ function FieldTripsWorkspacePage({ workspace, frameId }: PageFrameOptions & { wo
   const columns: DirectoryColumn<FieldTripRow>[] = [
     { id: "title", title: "Trip", render: (trip) => trip.title },
     { id: "destination", title: "Destination", render: (trip) => trip.destination },
-    { id: "state", title: "State", render: (trip) => trip.state },
-    { id: "window", title: "Window", render: (trip) => trip.window },
+    { id: "state", title: "Status", render: (trip) => <StatusBadge>{trip.state}</StatusBadge> },
+    { id: "window", title: "When", render: (trip) => trip.window },
     { id: "invited", title: "Invited", render: (trip) => trip.invited },
     { id: "confirmed", title: "Confirmed", render: (trip) => trip.confirmed },
     {
@@ -150,7 +150,7 @@ function FieldTripsWorkspacePage({ workspace, frameId }: PageFrameOptions & { wo
   ];
   const participantColumns: DirectoryColumn<FieldTripParticipant>[] = [
     { id: "name", title: "Participant", render: (participant) => participant.name },
-    { id: "state", title: "State", render: (participant) => participant.state },
+    { id: "state", title: "Status", render: (participant) => <StatusBadge>{participant.state}</StatusBadge> },
     {
       id: "actions",
       title: "Actions",
@@ -194,13 +194,13 @@ function FieldTripsWorkspacePage({ workspace, frameId }: PageFrameOptions & { wo
   ];
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader title="Field trips" subtitle="Propose, authorize and record participation for school excursions." />
+      <PageHeader title="Field trips" subtitle="Plan trips, ask for permission and record who took part." />
       <Stack>
         <PageCommandNotice state={workspace.command} />
         <Panel title="Trips">
           <DirectoryTable
             label="Field trips"
-            caption="Field trips for this operation."
+            caption="Field trips at this site."
             rows={workspace.items}
             columns={columns}
             rowKey={(trip) => trip.id}
@@ -228,14 +228,14 @@ function FieldTripsWorkspacePage({ workspace, frameId }: PageFrameOptions & { wo
                     label="Selected field trip"
                     items={[
                       { label: "Destination", value: selected.destination },
-                      { label: "State", value: selected.state },
-                      { label: "Window", value: selected.window },
+                      { label: "Status", value: <StatusBadge>{selected.state}</StatusBadge> },
+                      { label: "When", value: selected.window },
                       { label: "Permission", value: selected.permissionText },
                     ]}
                   />
                   <DirectoryTable
                     label="Participants"
-                    caption="Invited learners and permission state for the selected trip."
+                    caption="Invited learners and their permission."
                     rows={selected.participants}
                     columns={participantColumns}
                     rowKey={(participant) => participant.id}
@@ -276,8 +276,8 @@ function FieldTripsWorkspacePage({ workspace, frameId }: PageFrameOptions & { wo
         />
         {selected ? (
           <OperationFormPanel
-            title="Invite enrollment"
-            description="Invitation does not confirm participation. A guardian still signs permission."
+            title="Invite a learner"
+            description="A guardian must sign permission before the learner can go."
             state={workspace.inviteForm}
             fields={[
               {
@@ -287,7 +287,7 @@ function FieldTripsWorkspacePage({ workspace, frameId }: PageFrameOptions & { wo
                 ...(workspace.inviteOptions ? { kind: "select" as const, options: workspace.inviteOptions } : {}),
               },
             ]}
-            submitLabel="Invite enrollment"
+            submitLabel="Invite a learner"
           />
         ) : null}
       </Stack>
@@ -315,7 +315,7 @@ export function FieldTripsPage(props: FieldTripsPageProps) {
       <Button disabled={approved} onClick={onApprove}>
         Approve proposed trip
       </Button>
-      <Notice>Trip approval does not establish individual permission to participate.</Notice>
+      <Notice>Each learner still needs their own permission.</Notice>
     </OperationsFrame>
   );
 }
@@ -361,7 +361,7 @@ function SchoolYearStudioPage({ studio, frameId }: PageFrameOptions & { studio: 
   const columns: DirectoryColumn<SchoolYearStudioRow>[] = [
     { id: "name", title: "Year", render: (year) => year.name },
     { id: "dates", title: "Dates", render: (year) => year.dates },
-    { id: "state", title: "State", render: (year) => year.state },
+    { id: "state", title: "Status", render: (year) => <StatusBadge>{year.state}</StatusBadge> },
     { id: "terms", title: "Terms", render: (year) => year.termCount },
     { id: "periods", title: "Grading periods", render: (year) => year.gradingPeriodCount },
     {
@@ -377,14 +377,14 @@ function SchoolYearStudioPage({ studio, frameId }: PageFrameOptions & { studio: 
   ];
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader title="School years" subtitle="Academic years, terms and grading periods for this operation." />
+      <PageHeader title="School years" subtitle="Academic years, terms and grading periods at this site." />
       <Stack>
         <PageCommandNotice state={studio.command} />
         {studio.commands}
         <Panel title="Years">
           <DirectoryTable
             label="School years"
-            caption="Academic years for this operation."
+            caption="Academic years at this site."
             rows={studio.items}
             columns={columns}
             rowKey={(year) => year.id}
@@ -452,7 +452,7 @@ export type ManagedGoLinkRow = {
   target: { label: string; href?: string };
   /** The link's state label, such as Active, Paused or Revoked. */
   state: string;
-  /** When the link opens, such as "Jan 4, 2027, 9:00 AM to no end". */
+  /** When the link opens, such as "Jan 4, 2027 · 9:00 AM to no end". */
   window: string;
   /** The changes the link's current state allows, in display order. */
   actions: readonly ManagedGoLinkAction[];
@@ -520,7 +520,7 @@ function ManagedGoLinkDirectory({ directory, frameId }: PageFrameOptions & { dir
       render: (link) =>
         link.target.href ? <Link href={link.target.href}>{link.target.label}</Link> : link.target.label,
     },
-    { id: "state", title: "State", render: (link) => link.state },
+    { id: "state", title: "Status", render: (link) => <StatusBadge>{link.state}</StatusBadge> },
     { id: "window", title: "Open", render: (link) => link.window },
     {
       id: "actions",
@@ -681,8 +681,8 @@ export type EnrichmentProgramsPageProps = PageFrameOptions &
 function EnrichmentCatalogPage({ catalog, frameId }: PageFrameOptions & { catalog: EnrichmentCatalog }) {
   const columns: DirectoryColumn<EnrichmentCatalogRow>[] = [
     { id: "program", title: "Program", render: (row) => row.programTitle },
-    { id: "blueprint", title: "Blueprint", render: (row) => row.blueprint },
-    { id: "deployment", title: "Deployment", render: (row) => row.deployment },
+    { id: "blueprint", title: "Program version", render: (row) => row.blueprint },
+    { id: "deployment", title: "Site program", render: (row) => row.deployment },
     { id: "class", title: "Class", render: (row) => row.classTitle },
     { id: "registration", title: "Registration", render: (row) => row.registrationOpen },
     {
@@ -698,7 +698,7 @@ function EnrichmentCatalogPage({ catalog, frameId }: PageFrameOptions & { catalo
       <Panel title="Classes">
         <DirectoryTable
           label="Enrichment classes"
-          caption="Enrichment programs, deployments and class registration."
+          caption="Enrichment programs and class registration."
           rows={catalog.items}
           columns={columns}
           rowKey={(row) => row.id}
@@ -721,17 +721,17 @@ export function EnrichmentProgramsPage(props: EnrichmentProgramsPageProps) {
   return (
     <OperationsFrame title="Enrichment review" subtitle={site} frameId={frameId}>
       <RecordFacts
-        label="Extended learning evidence"
+        label="Extra learning"
         items={[
           { label: "Season", value: season },
           { label: "Offering", value: offering },
-          { label: "Review", value: reviewed ? "Reviewed" : "Awaiting independent review" },
+          { label: "Review", value: reviewed ? "Reviewed" : "Waiting for a second reviewer" },
         ]}
       />
       <Button disabled={reviewed} onClick={onReview}>
-        Record evidence review
+        Record review
       </Button>
-      <Notice>Review alone does not activate enrollment.</Notice>
+      <Notice>Enrollment starts separately.</Notice>
     </OperationsFrame>
   );
 }
@@ -760,7 +760,7 @@ export function ConnectedWorkflowsPage({
   return (
     <OperationsFrame title="Connected workflows" subtitle={site} frameId={frameId}>
       <RecordFacts
-        label="Connected operational evidence"
+        label="Related records"
         items={[
           { label: "Website", value: published ? "Published" : "Pending" },
           { label: "Enrollment", value: enrollmentOpen ? "Open" : "Closed" },

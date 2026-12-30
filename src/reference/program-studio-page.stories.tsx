@@ -875,7 +875,7 @@ export const Website: Story = {
     await userEvent.click(within(questions).getByRole("button", { name: "Add a question" }));
     const question = within(questions).getByRole("group", { name: "Question 1" });
     await userEvent.type(within(question).getByRole("textbox", { name: /Question/ }), "Who picks learners up?");
-    await userEvent.type(within(question).getByRole("textbox", { name: /Answer/ }), "An authorized adult.");
+    await userEvent.type(within(question).getByRole("textbox", { name: /Answer/ }), "An approved adult.");
     await userEvent.click(canvas.getByRole("button", { name: "Save page" }));
     await waitFor(() => expect(canvas.getByRole("heading", { name: "Review" })).toBeVisible());
   },

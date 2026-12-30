@@ -668,7 +668,7 @@ export const Unauthorized: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText("Your current workspace does not authorize site changes."),
+      within(canvasElement).getByText("You cannot change this site from your current workspace."),
     ).toBeVisible();
     // Without the approval prop there is no Launch approval section.
     await expect(within(canvasElement).queryByRole("link", { name: "Launch approval" })).toBeNull();

@@ -1,6 +1,7 @@
 export const launchSections = [
   {
     id: "overview",
+    icon: "overview",
     label: "Overview",
     title: "Let’s bring your vision to life.",
     intro:
@@ -11,6 +12,7 @@ export const launchSections = [
   },
   {
     id: "community",
+    icon: "family",
     label: "Our community",
     title: "Who do you want to serve?",
     intro:
@@ -21,6 +23,7 @@ export const launchSections = [
   },
   {
     id: "website",
+    icon: "website",
     label: "Website & brand",
     title: "Let’s create an amazing website.",
     intro:
@@ -31,6 +34,7 @@ export const launchSections = [
   },
   {
     id: "programs",
+    icon: "program",
     label: "Programs",
     title: "Let’s shape meaningful learning.",
     intro:
@@ -47,6 +51,7 @@ export const launchSections = [
   },
   {
     id: "people",
+    icon: "people",
     label: "People & hiring",
     title: "Let’s find the people who will bring this to life.",
     intro:
@@ -57,6 +62,7 @@ export const launchSections = [
   },
   {
     id: "spaces",
+    icon: "site",
     label: "Learning spaces",
     title: "Let’s plan the places where people will learn.",
     intro:
@@ -67,6 +73,7 @@ export const launchSections = [
   },
   {
     id: "outreach",
+    icon: "announcement",
     label: "Outreach",
     title: "Let’s introduce your vision to the community.",
     intro:
@@ -77,6 +84,7 @@ export const launchSections = [
   },
   {
     id: "enrollment",
+    icon: "enrollment",
     label: "Enrollment",
     title: "Let’s make joining easy and welcoming.",
     intro:
@@ -97,6 +105,7 @@ export const launchSections = [
   },
   {
     id: "scheduling",
+    icon: "calendar",
     label: "Scheduling",
     title: "Let’s plan the first learning experiences.",
     intro:
@@ -107,6 +116,7 @@ export const launchSections = [
   },
   {
     id: "opening",
+    icon: "launch",
     label: "Opening",
     title: "Let’s get ready to welcome your community.",
     intro:

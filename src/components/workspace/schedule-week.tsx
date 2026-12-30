@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { formatDate } from "../../lib/format-date";
 import { ActivityIcon, type ActivityColor, type ActivityType } from "../ui/activity";
 import { Button, type ButtonProps } from "../ui/button";
 import { Link } from "../ui/link";
@@ -82,18 +83,7 @@ export function CalendarEventPreview({
 }
 
 /** A calendar date (YYYY-MM-DD) in the provider locale; other values are shown as supplied. */
-function agendaDateLabel(date: string, locale: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-  if (!match) return date;
-  const instant = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  if (Number.isNaN(instant.getTime())) return date;
-  const options = { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" } as const;
-  try {
-    return new Intl.DateTimeFormat(locale, options).format(instant);
-  } catch {
-    return new Intl.DateTimeFormat("en-US", options).format(instant);
-  }
-}
+const agendaDateLabel = (date: string, locale: string) => formatDate(date, { style: "weekday", locale }) ?? date;
 
 /** One chronological activity row architecture for full agendas and compact dashboard previews. */
 export function AgendaList({

@@ -69,7 +69,7 @@ function LearnerHome() {
       }
     >
       <LearnerDashboardPage
-        welcome={{ title: "Good morning, Alex.", context: "Your learning day · December 7" }}
+        welcome={{ title: "Good morning, Alex.", context: "Your learning day · Dec 7" }}
         momentum={{
           learningHref: "#classes",
           streak: { current: 4, best: 6, context: "Scheduled sessions" },
@@ -82,7 +82,7 @@ function LearnerHome() {
               kind: "digital_badge",
               motif: "technology",
               issuer: "Community Learning Network",
-              period: "December 2026",
+              period: "Dec 2026",
               status: { label: "Confirmed", tone: "success" },
               openAllowed: true,
               href: "#classes",
@@ -145,7 +145,7 @@ function LearnerHome() {
         announcement={
           banner && (
             <AnnouncementBanner title="Spring term registration" onDismiss={() => setBanner(false)}>
-              Registration for the illustrative spring term closes December 15.
+              Registration for the illustrative spring term closes Dec 15.
             </AnnouncementBanner>
           )
         }

@@ -69,7 +69,7 @@ export function Supervision() {
           onCancel={() => setReleasing(undefined)}
           onConfirm={() => {
             set(releasing.id, "departed", "10:25 AM");
-            setCommand({ kind: "accepted", detail: releasing.name + " released to an authorized adult." });
+            setCommand({ kind: "accepted", detail: releasing.name + " released to an approved adult." });
             setReleasing(undefined);
           }}
         />

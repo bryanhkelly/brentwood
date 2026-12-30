@@ -1,3 +1,5 @@
+import { statusText } from "../../lib/status-vocabulary";
+import type { WithRecordChoices } from "./record-choice";
 import { useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Grid, Inline, Stack } from "../ui/layout";
@@ -83,7 +85,7 @@ export type RegistrarTranscriptRow = {
 /** Whether a transcript can be issued from the loaded academic records. */
 export type RegistrarIssuanceAvailability = "ready" | "incomplete" | "loading" | "error" | "unavailable";
 
-/** The draft of each registrar command. Dates and times stay strings as typed. */
+/** The draft of each registrar command. Dates are `YYYY-MM-DD`; `validFrom` and `validTo` are local `datetime-local` values. */
 export type RegistrarCommandDrafts = {
   createYear: { name: string; startsOn: string; endsOn: string };
   createTerm: { academicYearId: string; name: string; startsOn: string; endsOn: string };
@@ -105,12 +107,26 @@ export type RegistrarCommandDrafts = {
 
 /** The registrar commands the caller offers. The person choice is usually the application's search control. */
 export type RegistrarCommandForms = {
-  [K in Exclude<keyof RegistrarCommandDrafts, "checkEligibility">]?: OperationFormState<RegistrarCommandDrafts[K]>;
+  [K in Exclude<keyof RegistrarCommandDrafts, "checkEligibility">]?: K extends keyof RegistrarRecordFields
+    ? WithRecordChoices<OperationFormState<RegistrarCommandDrafts[K]>, RegistrarRecordFields[K]>
+    : OperationFormState<RegistrarCommandDrafts[K]>;
 } & {
   /** `decision` is the server's answer to the last accepted check. */
-  checkEligibility?: OperationFormState<RegistrarCommandDrafts["checkEligibility"]> & {
+  checkEligibility?: WithRecordChoices<
+    OperationFormState<RegistrarCommandDrafts["checkEligibility"]>,
+    "studentRecordId" | "requirementId"
+  > & {
     decision?: { eligible: boolean; fulfilled: number; required: number };
   };
+};
+
+/** Fields whose records the caller must list. Other record fields are left out when there is nothing to choose. */
+type RegistrarRecordFields = {
+  createTerm: "academicYearId";
+  placeStudent: "studentRecordId" | "enrollmentId" | "academicYearId";
+  adoptGrade: "studentRecordId" | "outcomeId";
+  awardCredit: "officialGradeId";
+  recordGraduation: "studentRecordId" | "requirementId";
 };
 
 /** The student information system: placements, academic students, transcripts and registrar commands. */
@@ -162,12 +178,12 @@ const placementColumns: DirectoryColumn<RegistrarPlacementRow>[] = [
   },
   {
     id: "deployment",
-    title: "Deployment",
+    title: "Site program",
     render: (item) => <Link href={item.deployment.href}>{item.deployment.label}</Link>,
   },
   { id: "enrollment", title: "Enrollment", render: (item) => item.enrollment },
-  { id: "state", title: "State", render: (item) => item.state },
-  { id: "mode", title: "Mode", render: (item) => item.mode },
+  { id: "state", title: "Status", render: (item) => <StatusBadge>{item.state}</StatusBadge> },
+  { id: "mode", title: "Credit type", render: (item) => statusText(item.mode) },
 ];
 
 const studentColumns: DirectoryColumn<RegistrarStudentRow>[] = [
@@ -182,7 +198,7 @@ const studentColumns: DirectoryColumn<RegistrarStudentRow>[] = [
       </Stack>
     ),
   },
-  { id: "status", title: "Status", render: (item) => item.status },
+  { id: "status", title: "Status", render: (item) => <StatusBadge>{item.status}</StatusBadge> },
 ];
 
 const transcriptColumns: DirectoryColumn<RegistrarTranscriptRow>[] = [
@@ -195,94 +211,99 @@ const transcriptColumns: DirectoryColumn<RegistrarTranscriptRow>[] = [
     render: (item) =>
       item.snapshot ? (
         <details className="min-w-0">
-          <summary className="min-h-11 cursor-pointer py-3">View server-issued snapshot</summary>
+          <summary className="min-h-11 cursor-pointer py-3">View transcript</summary>
           {item.snapshot}
         </details>
       ) : null,
   },
 ];
 
-const academicStudentField = { key: "studentRecordId", label: "Academic student ID", required: true } as const;
-const requirementField = { key: "requirementId", label: "Requirement ID", required: true } as const;
+const academicStudentField = { key: "studentRecordId", label: "Student", kind: "record", required: true } as const;
+const requirementField = {
+  key: "requirementId",
+  label: "Graduation requirement",
+  kind: "record",
+  required: true,
+} as const;
 
 function RegistrarForms({ forms }: { forms: RegistrarCommandForms }) {
   const decision = forms.checkEligibility?.command.kind === "accepted" ? forms.checkEligibility.decision : undefined;
   return (
     <Grid columns={2}>
       <OperationFormPanel
-        title="Create academic year"
+        title="Add a school year"
         state={forms.createYear}
         fields={[
           { key: "name", label: "Year name", required: true },
-          { key: "startsOn", label: "Starts on (YYYY-MM-DD)", required: true },
-          { key: "endsOn", label: "Ends on (YYYY-MM-DD)", required: true },
+          { key: "startsOn", label: "Starts on", kind: "date", required: true },
+          { key: "endsOn", label: "Ends on", kind: "date", required: true },
         ]}
-        submitLabel="Create year"
+        submitLabel="Add year"
       />
       <OperationFormPanel
-        title="Create academic term"
+        title="Add a term"
         state={forms.createTerm}
         fields={[
-          { key: "academicYearId", label: "Academic year ID", required: true },
+          { key: "academicYearId", label: "School year", kind: "record", required: true },
           { key: "name", label: "Term name", required: true },
-          { key: "startsOn", label: "Starts on (YYYY-MM-DD)", required: true },
-          { key: "endsOn", label: "Ends on (YYYY-MM-DD)", required: true },
+          { key: "startsOn", label: "Starts on", kind: "date", required: true },
+          { key: "endsOn", label: "Ends on", kind: "date", required: true },
         ]}
-        submitLabel="Create term"
+        submitLabel="Add term"
       />
       <OperationFormPanel
-        title="Create academic student"
+        title="Add a student record"
         state={forms.createStudent}
         fields={[
-          { key: "personId", label: "Person", required: true },
+          { key: "personId", label: "Person", kind: "record", required: true },
           { key: "studentNumber", label: "Student number", required: true },
         ]}
-        submitLabel="Create record"
+        submitLabel="Add record"
       />
       <OperationFormPanel
-        title="Place academic student"
+        title="Place a student in a grade"
         state={forms.placeStudent}
         fields={[
           academicStudentField,
-          { key: "enrollmentId", label: "Enrollment ID", required: true },
-          { key: "academicYearId", label: "Academic year ID", required: true },
+          { key: "enrollmentId", label: "Enrollment", kind: "record", required: true },
+          { key: "academicYearId", label: "School year", kind: "record", required: true },
           { key: "gradeLevel", label: "Grade level", required: true },
-          { key: "validFrom", label: "Valid from (ISO time)", required: true },
-          { key: "validTo", label: "Valid to (ISO time)" },
+          { key: "validFrom", label: "Starts", kind: "datetime-local", required: true },
+          { key: "validTo", label: "Ends", kind: "datetime-local" },
         ]}
         submitLabel="Record placement"
       />
       <OperationFormPanel
-        title="Adopt official grade"
-        description="Uses a released outcome; it does not average assignments or promote a draft grade."
+        title="Make a grade official"
+        description="Make a released grade official."
         state={forms.adoptGrade}
         fields={[
           academicStudentField,
-          { key: "outcomeId", label: "Released outcome ID", required: true },
-          { key: "termId", label: "Academic term ID" },
-          { key: "priorGradeId", label: "Prior official grade ID" },
+          { key: "outcomeId", label: "Released grade", kind: "record", required: true },
+          { key: "termId", label: "Term", kind: "record" },
+          { key: "priorGradeId", label: "Official grade it replaces", kind: "record" },
         ]}
-        submitLabel="Adopt grade"
+        submitLabel="Make official"
       />
       <OperationFormPanel
         title="Award academic credit"
         state={forms.awardCredit}
         fields={[
-          { key: "officialGradeId", label: "Official grade ID", required: true },
+          { key: "officialGradeId", label: "Official grade", kind: "record", required: true },
           { key: "credits", label: "Credits", required: true },
           { key: "subject", label: "Subject", required: true },
         ]}
         submitLabel="Award credit"
       />
       <OperationFormPanel
-        title="Check graduation eligibility"
+        title="Check if a student can graduate"
         state={forms.checkEligibility}
         fields={[academicStudentField, requirementField]}
-        submitLabel="Check server eligibility"
+        submitLabel="Check eligibility"
       >
         {decision ? (
           <Typography>
-            Server decision: <strong>{decision.eligible ? "Eligible" : "Not eligible"}</strong>. {decision.fulfilled} of{" "}
+            Result: <strong>{decision.eligible ? "Eligible" : "Not eligible"}</strong>. {decision.fulfilled} of{" "}
             {decision.required} requirements fulfilled.
           </Typography>
         ) : null}
@@ -304,7 +325,7 @@ function RegistrarForms({ forms }: { forms: RegistrarCommandForms }) {
               { value: "deferred", label: "Deferred" },
             ],
           },
-          { key: "priorDecisionId", label: "Prior decision ID" },
+          { key: "priorDecisionId", label: "Earlier decision it replaces", kind: "record" },
         ]}
         submitLabel="Record decision"
       />
@@ -317,16 +338,15 @@ function RegistrarIssuance({ issuance }: { issuance: RegistrarRecords["issuance"
     case "incomplete":
       return (
         <Notice tone="attention">
-          The returned academic records exceed the current search bound. Issuance selection is unavailable until a
-          complete scoped search is supported.
+          There are too many student records to list here, so transcripts cannot be issued from this page yet.
         </Notice>
       );
     case "loading":
-      return <Notice tone="info">Loading authorized academic records.</Notice>;
+      return <Notice tone="info">Loading student records.</Notice>;
     case "error":
       return (
         <Notice tone="danger">
-          Academic records could not be loaded. Retry the tables above before issuing a transcript.
+          Student records could not be loaded. Try again above before you issue a transcript.
         </Notice>
       );
     case "ready":
@@ -354,14 +374,8 @@ function StudentInformationSystem({ records, frameId }: PageFrameOptions & { rec
         }
       />
       <Stack gap="relaxed">
-        {records.operationMissing ? (
-          <Notice tone="attention">Select an operation workspace before using registrar records or commands.</Notice>
-        ) : null}
-        <Notice tone="info">
-          Credit and noncredit participation share the same class lifecycle. An academic student record and placement
-          are not substitutes for program enrollment, and the browser never calculates official credit or graduation
-          eligibility.
-        </Notice>
+        {records.operationMissing ? <Notice tone="attention">Choose a workspace to see student records.</Notice> : null}
+        <Notice tone="info">A student record does not enroll someone in a program. Enroll them separately.</Notice>
         {records.learnerFilter ? (
           <Notice tone="info">
             Showing loaded academic students and issued transcripts for this learner.{" "}
@@ -371,12 +385,12 @@ function StudentInformationSystem({ records, frameId }: PageFrameOptions & { rec
         <Grid columns={2}>
           <Panel
             title="Enrollment placements"
-            description="Personal and guardian-authorized placements. This is not an operation-wide registrar roster."
+            description="Your classes and your children's classes. This is not the full school roster."
           >
             <Stack>
               <DirectoryTable
                 label="Enrollment placements"
-                caption="Self and guardian placement history returned by the canonical enrollment API."
+                caption="Classes for you and your children."
                 rows={records.placementItems}
                 columns={placementColumns}
                 rowKey={(item) => item.id}
@@ -385,21 +399,19 @@ function StudentInformationSystem({ records, frameId }: PageFrameOptions & { rec
                 empty={
                   <EmptyState
                     title="No placement records"
-                    description="Interest, applications, offers, and reservations are not enrollment placements."
+                    description="Applications, offers and held seats are not listed here."
                   />
                 }
               />
               {records.placementsIncomplete ? (
-                <Notice tone="attention">
-                  More placements exist beyond the bounded collection. The displayed records are not the entire history.
-                </Notice>
+                <Notice tone="attention">There are more classes than are shown here.</Notice>
               ) : null}
             </Stack>
           </Panel>
-          <Panel title="Academic students" description="Formal school records scoped to the selected operation.">
+          <Panel title="Academic students" description="Student records for this workspace.">
             <DirectoryTable
               label="Academic students"
-              caption="Authorized academic student records; credit status is established elsewhere."
+              caption="Student records you can see."
               rows={records.studentItems}
               columns={studentColumns}
               rowKey={(item) => item.id}
@@ -433,13 +445,10 @@ function StudentInformationSystem({ records, frameId }: PageFrameOptions & { rec
             {records.diplomaHref ? <Link href={records.diplomaHref}>Diplomas</Link> : null}
           </Inline>
         ) : null}
-        <Panel
-          title="Issued transcripts"
-          description="Read-only snapshots returned by the API. Locally rendered content is not an issued credential or downloadable legal record."
-        >
+        <Panel title="Issued transcripts" description="Issued transcripts. This page is not a certified copy.">
           <DirectoryTable
             label="Academic transcripts"
-            caption="Immutable server-issued transcript snapshots and revision lineage."
+            caption="Issued transcripts and corrections."
             rows={records.transcriptItems}
             columns={transcriptColumns}
             rowKey={(item) => item.id}
@@ -450,7 +459,7 @@ function StudentInformationSystem({ records, frameId }: PageFrameOptions & { rec
         </Panel>
         <Panel
           title="Issue academic transcript"
-          description="Choose an authorized academic student and, for a correction, an existing issuance. The server determines whether coursework and issuer authority permit issuance."
+          description="Choose a student. To correct a transcript, also choose the one it replaces."
         >
           <RegistrarIssuance issuance={records.issuance} />
         </Panel>
@@ -496,7 +505,7 @@ function RegistrarCommandCenter({
     <PageFrame id={frameId} width="dashboard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
-        title="Registrar command center"
+        title="Registrar home"
         subtitle="Enrollment records, document review and operational exceptions."
       />
       <QueryState {...pageQueryProps(loading, error, "Loading registrar workspace…", "record", onRetry)}>
@@ -512,7 +521,7 @@ function RegistrarCommandCenter({
             <Stack gap="relaxed">
               {notice}
               {!!metrics.length && (
-                <DashboardPanel title="Enrollment intelligence" action={metricsAction}>
+                <DashboardPanel title="Enrollment progress" action={metricsAction}>
                   <Grid columns={4}>
                     {metrics.map((metric) => (
                       <OperationalMetricCard key={metric.label} surface="plain" {...metric} />

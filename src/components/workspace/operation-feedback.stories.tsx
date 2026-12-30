@@ -93,8 +93,8 @@ function Retained() {
                     ? undefined
                     : {
                         kind: state === "empty-stale" ? "stale" : state,
-                        detail: "Showing the last authorized record window.",
-                        lastUpdatedLabel: "December 4, 9:00 AM",
+                        detail: "Showing the records loaded earlier.",
+                        lastUpdatedLabel: "Dec 4 · 9:00 AM",
                       },
               }
         }
@@ -164,7 +164,7 @@ export const RetainedInformation: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
     await expect(canvas.getByText("Refreshing", { exact: true })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Observe completed refresh" }));
-    await expect(canvas.queryByText("Last updated: December 4, 9:00 AM")).not.toBeInTheDocument();
+    await expect(canvas.queryByText("Last updated: Dec 4 · 9:00 AM")).not.toBeInTheDocument();
     await expect(canvas.getByRole("textbox", { name: "Local draft" })).toHaveValue("Retain this edit");
     await expect(canvas.getByText("Jordan Lee")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Observe retained empty result" }));

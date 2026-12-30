@@ -6,7 +6,7 @@ import type { PilotState } from "./state";
 
 export function PinnedCurriculum({ title, version }: { title: string; version: CurriculumVersion }) {
   return (
-    <Panel title={title} description={"Pinned curriculum · Version " + version.id}>
+    <Panel title={title} description={"Curriculum · Version " + version.id}>
       <Stack gap="relaxed">
         {version.items.map((item) => (
           <Stack key={item.id} gap="compact">
@@ -39,7 +39,7 @@ export function InstitutionalCurriculum({ state, instructor = false }: { state: 
           <Stack>
             <RecordFacts
               items={[
-                { label: "Class curriculum", value: base ? "Version " + base.id : "Not pinned" },
+                { label: "Class curriculum", value: base ? "Version " + base.id : "Not chosen" },
                 { label: "Licensed supplements", value: String(supplements.length) },
                 { label: "Lesson resource attachments", value: String(state.resources.pins.length) },
               ]}
@@ -58,9 +58,7 @@ export function InstitutionalCurriculum({ state, instructor = false }: { state: 
           version={{ id: listing.version, items }}
         />
       ))}
-      {instructor && !base && !supplements.length && (
-        <Notice>No curriculum version has been pinned to this Class.</Notice>
-      )}
+      {instructor && !base && !supplements.length && <Notice>No curriculum has been chosen for this class.</Notice>}
     </Stack>
   );
 }
@@ -92,7 +90,7 @@ export function ProgramClassCurriculum({ state, classId }: { state: PilotState; 
           version={{ id: listing.version, items }}
         />
       ))}
-      {!base && !supplements.length && <Notice>No curriculum version has been pinned to this Class.</Notice>}
+      {!base && !supplements.length && <Notice>No curriculum has been chosen for this class.</Notice>}
     </Stack>
   );
 }

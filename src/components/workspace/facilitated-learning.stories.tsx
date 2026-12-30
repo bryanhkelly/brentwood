@@ -12,7 +12,7 @@ export const PairingAndExpiry: Story = {
     await userEvent.type(c.getByRole("textbox", { name: "Facilitator pairing code" }), "DEMO-ABCDE");
     await userEvent.click(c.getByRole("button", { name: "Pair device" }));
     await expect(c.getByText("Not connected", { exact: true })).toBeVisible();
-    await expect(c.getByText("Pairing request accepted; awaiting connection readback.")).toBeVisible();
+    await expect(c.getByText("Request accepted. Waiting for the device to connect.")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Recheck connection" }));
     await expect(c.getByText("Connected", { exact: true })).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Observe expiry" }));

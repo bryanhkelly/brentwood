@@ -21,6 +21,9 @@ const deploymentPages = [
   [{ value: "dep-3", label: "Leadership cohort (planned)" }],
 ];
 
+const prices = [{ value: "price-44", label: "Digital skills, per learner", description: "$45.00" }];
+const courses = [{ value: "course-2", label: "AI & Digital Skills", description: "Version 2" }];
+
 function Commands() {
   const [page, setPage] = useState(0);
   const purchase = useExampleCommand<InstitutionalPurchaseDraft>({
@@ -53,8 +56,8 @@ function Commands() {
       canGoToNextPage={page === 0}
       onFirstPage={() => setPage(0)}
       onNextPage={() => setPage(1)}
-      purchase={{ ...purchase, deploymentOptions: deploymentPages[page]! }}
-      license={license}
+      purchase={{ ...purchase, deploymentOptions: deploymentPages[page]!, choices: { priceId: prices } }}
+      license={{ ...license, choices: { courseVersionId: courses } }}
     />
   );
 }
@@ -64,11 +67,11 @@ export const AdministrativeCommands: Story = {
   render: () => <Commands />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const form = within(canvas.getByRole("form", { name: "Submit institutional purchase" }));
-    await userEvent.selectOptions(form.getByRole("combobox", { name: /Deployment/ }), "dep-2");
-    await userEvent.type(form.getByRole("textbox", { name: /Agreed price reference/ }), "price-44");
-    await userEvent.click(form.getByRole("checkbox", { name: "Confirm authorized purchase and agreed terms" }));
-    await userEvent.click(form.getByRole("button", { name: "Submit institutional purchase" }));
+    const form = within(canvas.getByRole("form", { name: "Submit purchase" }));
+    await userEvent.selectOptions(form.getByRole("combobox", { name: /Site program/ }), "dep-2");
+    await userEvent.selectOptions(form.getByRole("combobox", { name: /price/i }), "price-44");
+    await userEvent.click(form.getByRole("checkbox", { name: "I can make this purchase and agree to the terms" }));
+    await userEvent.click(form.getByRole("button", { name: "Submit purchase" }));
     await expect(form.getByText("Purchase request accepted. Payment and fulfillment are separate.")).toBeVisible();
     await expect(form.getByText("ord-5521")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
@@ -92,12 +95,14 @@ export const NoDeployments: Story = {
         command: { kind: "idle" },
         onSubmit: () => {},
         deploymentOptions: [],
+        choices: { priceId: prices },
       }}
       license={{
         draft: { courseVersionId: "", validFrom: "", validTo: "", confirmed: false },
         onDraftChange: () => {},
         command: { kind: "failed", detail: "Changes were not saved. The end date must follow the start date." },
         onSubmit: () => {},
+        choices: { courseVersionId: courses },
       }}
     />
   ),

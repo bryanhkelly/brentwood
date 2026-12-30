@@ -53,7 +53,7 @@ export const ColorAndTypography: Story = {
         <div className="grid gap-4 sm:grid-cols-3">
           <MetricCard label="Applications" value={24} hint="Neutral metric" />
           <MetricCard label="Actions" value={8} hint="3 require review" />
-          <MetricCard label="Programs" value={3} hint="Authorized scope only" />
+          <MetricCard label="Programs" value={3} hint="Your organizations only" />
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button>Save changes</Button>

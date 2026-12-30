@@ -1,3 +1,4 @@
+import { displaySession } from "./dates.ts";
 import { executeObservedCommand } from "./observed-command";
 import { programSeatsTaken } from "./reference-offerings";
 import {
@@ -258,8 +259,8 @@ export function ProgramClassSetup({
       <Stack gap="relaxed">
         <Notice>
           {planned
-            ? "Adopt published curriculum, pin it to this program’s Class and save local delivery. Registration and operating authorization remain separate."
-            : "Configure the existing reference program and class. Setup does not open registration, authorize operation or create a duplicate class."}
+            ? "Choose the curriculum for this class and where it meets. Registration opens later."
+            : "Set up the example program and class. Registration opens later."}
         </Notice>
         <GuidedSetupShell
           title="Program and class setup"
@@ -298,19 +299,19 @@ export function ProgramClassSetup({
                   items={[
                     { label: "Program", value: planned?.title ?? "AI & Digital Skills" },
                     { label: "Participation", value: planned?.admission ?? "Noncredit" },
-                    { label: "Published curriculum to adopt", value: versionLabel(version) },
+                    { label: "Version to use", value: versionLabel(version) },
                     {
-                      label: "Existing class pin",
+                      label: "Version the class uses now",
                       value:
                         existingPin === null
-                          ? "Will pin the adopted version"
+                          ? "Will use the version you choose"
                           : versionLabel(existingPin) + " · retained",
                     },
                   ]}
                 />
                 {!curriculumAvailable && (
                   <Notice tone="attention">
-                    Publish eligible curriculum and resolve any withdrawn class pin before setup.
+                    Publish the curriculum first. If the class uses a withdrawn version, choose another.
                   </Notice>
                 )}
                 <Link href={"#" + curriculumPath(courseId)}>Open curriculum</Link>
@@ -423,7 +424,7 @@ export function ProgramClassSetup({
             {step === 2 && (
               <RecordFacts
                 items={[
-                  { label: "Deployment curriculum", value: versionLabel(version) },
+                  { label: "Version to use", value: versionLabel(version) },
                   { label: "Class curriculum", value: versionLabel(existingPin ?? version) },
                   {
                     label: "Delivery",
@@ -431,7 +432,7 @@ export function ProgramClassSetup({
                   },
                   ...(planned ? [{ label: "Class site", value: siteLabel(state, classSite) }] : []),
                   { label: "Capacity", value: capacity },
-                  ...(planned ? [{ label: "First session", value: date + " · " + start + "–" + end }] : []),
+                  ...(planned ? [{ label: "First session", value: displaySession({ date, start, end }) }] : []),
                   { label: "Lead instructor", value: facultyName(state, facultyId) },
                   { label: "Planning notes", value: notes || "None recorded" },
                 ]}
@@ -462,8 +463,8 @@ export function ProgramClassSetup({
               >
                 {step === 2
                   ? planned && !existingRecord
-                    ? "Create class and save deployment"
-                    : "Save local deployment"
+                    ? "Create class and save setup"
+                    : "Save local setup"
                   : "Continue"}
               </Button>
             </ActionFooter>

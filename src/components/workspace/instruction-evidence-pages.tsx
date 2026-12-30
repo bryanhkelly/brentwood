@@ -16,7 +16,7 @@ import { ReportChart } from "./report-chart";
 import type { ReportChartPoint } from "./report-chart-data";
 import type { ReportMeasureContext } from "./report-measure-context";
 import { MetricCard } from "./stat-card";
-import { Panel } from "./workspace-panel";
+import { StatusBadge, Panel } from "./workspace-panel";
 
 /** Focus on one chart category, remembered only for the scope it was chosen in. */
 function useScopedFocus(scope: string, points: readonly ReportChartPoint[] | undefined) {
@@ -75,17 +75,13 @@ function SubmissionReview({ review }: { review: InstructorSubmissionReview }) {
   const { summary } = review;
   const [selected, setSelected] = useScopedFocus(review.classId, summary?.points);
   return (
-    <Panel title="Submission review and release evidence">
+    <Panel title="Submissions to review and release">
       <Stack>
         <Typography as="p">
-          Review current evaluation heads for this Class. These are submissions, not all assignment recipients. An
-          unreleased head does not prove that a learner has never received a grade.
+          See which submissions need a grade or are ready to release. Learners who have not submitted are not listed.
         </Typography>
         {review.summaryUnavailable && !summary && (
-          <Notice tone="attention">
-            Source coverage is incomplete or inconsistent. Summary counts are unavailable; returned evidence remains
-            visible.
-          </Notice>
+          <Notice tone="attention">Some records could not be loaded, so totals are not shown.</Notice>
         )}
         {summary && (
           <>
@@ -105,15 +101,15 @@ function SubmissionReview({ review }: { review: InstructorSubmissionReview }) {
           </>
         )}
         <DirectoryTable
-          label="Submission review evidence"
-          caption="Current submission and evaluation revision evidence; no learner ranking."
+          label="Submissions"
+          caption="The latest submission and grade for each learner."
           rows={review.rows.filter((row) => !selected || row.stage === selected)}
           rowKey={(row) => row.id}
           columns={[
             { id: "learner", title: "Learner", render: (row) => row.learner },
-            { id: "state", title: "Submission state", render: (row) => row.state },
+            { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
             { id: "stage", title: "Evaluation head", render: (row) => row.stage },
-            { id: "revision", title: "Submission revision", render: (row) => row.revision },
+            { id: "revision", title: "Submission version", render: (row) => row.revision },
             { id: "release", title: "Head released", render: (row) => row.released },
           ]}
           state={review.submissions}
@@ -169,7 +165,7 @@ export function InstructorReviewPage({
       {review ? (
         <SubmissionReview key={review.classId} review={review} />
       ) : requestedClassUnavailable ? (
-        <Notice tone="info">The requested Class is not in the returned authorized teaching list.</Notice>
+        <Notice tone="info">You do not teach this class.</Notice>
       ) : null}
     </>
   );
@@ -259,15 +255,9 @@ export type FacilitatorPeriodSummaryPageProps = {
 
 function ClassroomEvidence({ draft, onDraftChange, siteOptions, canLoad, onLoad, outcome }: ClassroomEvidenceProps) {
   return (
-    <Panel
-      title="Four-week Classroom Connect evidence"
-      description="Assigned sessions, released activities and recorded participant responses in an authorized workspace."
-    >
+    <Panel title="Four weeks of Classroom Connect" description="Your sessions, activities and learner responses.">
       <Stack>
-        <Typography as="p">
-          Choose a local start date. The period covers 28 calendar days, using scheduled session start. Responses are
-          formative evidence, not attendance, completion, unique learners across sessions or grades.
-        </Typography>
+        <Typography as="p">Choose a start date to see 28 days. Responses are not attendance or grades.</Typography>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -295,13 +285,13 @@ function ClassroomEvidence({ draft, onDraftChange, siteOptions, canLoad, onLoad,
             </Field>
             <div>
               <Button type="submit" disabled={!canLoad}>
-                Load classroom evidence
+                Show results
               </Button>
             </div>
           </Stack>
         </form>
         {outcome?.kind === "incomplete" ? (
-          <Notice tone="attention">The assigned session collection is incomplete. Evidence counts are withheld.</Notice>
+          <Notice tone="attention">Some sessions could not be loaded, so counts are not shown.</Notice>
         ) : outcome?.kind === "inconsistent" ? (
           <Notice tone="attention">The selected period or session collection is inconsistent.</Notice>
         ) : outcome?.kind === "too-many" ? (
@@ -315,17 +305,16 @@ function ClassroomEvidence({ draft, onDraftChange, siteOptions, canLoad, onLoad,
             </Typography>
             {outcome.coverage && (
               <Typography as="p">
-                Read at {outcome.coverage.readAt}. {outcome.coverage.readable} of {outcome.coverage.total} assigned
-                occurrences have readable run evidence.
+                Read at {outcome.coverage.readAt}. {outcome.coverage.readable} of {outcome.coverage.total} sessions have
+                results.
               </Typography>
             )}
             <Notice tone="info">
-              The classroom source returns at most 50 releases per run. Counts are withheld at that limit or when source
-              validation fails. Response counts include assisted and direct responses; historical device counts and
-              unique learners are not available in this projection.
+              Counts are hidden for sessions with 50 or more activities. Counts include answers a facilitator entered
+              for a learner.
             </Notice>
             <DirectoryTable
-              label="Classroom Connect session evidence"
+              label="Classroom Connect sessions"
               caption="One row per assigned session occurrence; no cross-session learner totals."
               rows={outcome.rows}
               rowKey={(row) => row.id}
@@ -343,7 +332,7 @@ function ClassroomEvidence({ draft, onDraftChange, siteOptions, canLoad, onLoad,
             />
             <div>
               <Button type="button" variant="outline" onClick={outcome.onRefresh}>
-                Refresh classroom evidence
+                Refresh results
               </Button>
             </div>
           </>
@@ -373,7 +362,7 @@ export function FacilitatorPeriodSummaryPage({
   const prior = compare ? summary?.prior : undefined;
   return (
     <>
-      <Panel title="My monthly facilitated session evidence">
+      <Panel title="My sessions this month">
         <Stack>
           <EvidencePeriodControls
             label="Reporting month"
@@ -385,8 +374,7 @@ export function FacilitatorPeriodSummaryPage({
             onRefresh={onRefresh}
           />
           <Typography as="p">
-            Month membership uses scheduled start, not actual delivery time. Actual timestamp presence is evidence only,
-            not proof of attendance, completion, or individual facilitator working hours.
+            Sessions are listed by scheduled start. This is not a record of attendance or working hours.
           </Typography>
           {summaryUnavailable && !summary && (
             <Notice tone="attention">
@@ -413,7 +401,7 @@ export function FacilitatorPeriodSummaryPage({
               <ReportChart
                 spec={{
                   kind: "comparison",
-                  title: "Actual timestamp evidence",
+                  title: "Start and end recorded",
                   description: "Assigned occurrences classified by recorded actual start and end.",
                   valueLabel: "Sessions",
                   format: "count",
@@ -430,19 +418,19 @@ export function FacilitatorPeriodSummaryPage({
             </>
           )}
           <DirectoryTable
-            label="Assigned session evidence"
-            caption="Only sessions in the validated selected month. Open the source report for unfiltered evidence."
+            label="Your sessions"
+            caption="Sessions in the selected month."
             rows={rows.filter((row) => !selected || row.evidence === selected)}
             rowKey={(row) => row.id}
             columns={[
               { id: "title", title: "Session", render: (row) => <Link href={row.href}>{row.title}</Link> },
-              { id: "state", title: "State", render: (row) => row.state },
+              { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
               { id: "start", title: "Scheduled start", render: (row) => row.scheduledStart },
-              { id: "evidence", title: "Actual timestamp evidence", render: (row) => row.evidence },
+              { id: "evidence", title: "Start and end recorded", render: (row) => row.evidence },
             ]}
             state={sessions}
             onRetry={onRefresh}
-            empty={<EmptyState title={summary ? "No matching sessions" : "Period evidence unavailable"} />}
+            empty={<EmptyState title={summary ? "No matching sessions" : "Results are not available for this month"} />}
           />
           <div>
             <Link href={sourceReportHref}>Open assigned session source report</Link>

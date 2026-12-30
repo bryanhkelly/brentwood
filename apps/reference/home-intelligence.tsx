@@ -114,7 +114,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
           ? "Danielle Mitchell"
           : "Evelyn Brooks";
       return {
-        title: "My learning intelligence",
+        title: "My progress",
         scope: owner + " · own learning",
         measures: [
           m(
@@ -161,7 +161,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
           ),
           m(
             "skill-evidence",
-            "Skills with activity evidence",
+            "Skills you have practiced",
             personalSkillEvidence(placements).length,
             "Skills supported by completed activities; not verified competencies.",
             routes.learning.path,
@@ -171,7 +171,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
     }
     case "dashboard":
       return {
-        title: "My learning intelligence",
+        title: "My progress",
         scope: "Alex Morgan · own learning",
         measures: [
           {
@@ -192,36 +192,36 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
     case "family": {
       const students = familyStudentEvidence(state);
       return {
-        title: "Family intelligence",
-        scope: "Morgan family · authorized students",
+        title: "Family progress",
+        scope: "Morgan family",
         measures: [
           m("students", "Students", students.length, "Explicit guardian relationships.", routes.familyMembers.path),
           m(
             "attended",
             "Sessions attended",
             students.reduce((sum, student) => sum + student.attendance.attended, 0),
-            "Present or late session records across authorized students.",
+            "Sessions your children attended, on time or late.",
             routes.familyMembers.path,
           ),
           m(
             "recorded",
             "Sessions with attendance recorded",
             students.reduce((sum, student) => sum + student.attendance.recorded, 0),
-            "Recorded student-session outcomes across authorized students.",
+            "Sessions with attendance recorded for your children.",
             routes.familyMembers.path,
           ),
           m(
             "completed",
             "Alex · activities completed",
             students.find((student) => student.id === "alex")?.progress?.value ?? null,
-            "Available individual activity completion evidence for Alex only.",
+            "Activities completed by Alex.",
             routes.familyMembers.path + "?learner=alex",
           ),
           m(
             "teacher-feedback",
             "Assignments with released feedback",
             students.reduce((sum, student) => sum + student.results.filter((row) => row.feedback.trim()).length, 0),
-            "Released learner-assignment feedback across authorized students; excludes draft teacher feedback.",
+            "Feedback teachers have released for your children.",
             routes.familyMembers.path,
           ),
         ],
@@ -230,7 +230,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
     case "teaching": {
       const instruction = instructionalEvidence(state, "teaching", pilotClass.id);
       return {
-        title: "Teaching intelligence",
+        title: "Teaching progress",
         scope: "Assigned teaching portfolio",
         measures: [
           m(
@@ -265,7 +265,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
         p = state.roomSupervision[a.id],
         people = roomLearners(a);
       return {
-        title: "Room intelligence",
+        title: "Room progress",
         scope: "Assigned physical room · " + a.label,
         measures: [
           m("roster", "Expected learners", people.length, "Physical room roster.", routes.liveRoom.path),
@@ -280,7 +280,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
             "classes",
             "Scheduled classes",
             new Set(roomLearningPlan(state, a).map((x) => x.classId)).size,
-            "Distinct classes represented in the room.",
+            "Classes using this room.",
           ),
           m(
             "missing",
@@ -312,7 +312,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
     }
     case "practice":
       return {
-        title: "Practice intelligence",
+        title: "Practice progress",
         scope: "Independent educator · own offerings",
         measures: [
           m(
@@ -332,14 +332,14 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
             "settlements",
             "Settled payments",
             state.practice.offerings.filter((row) => row.payment === "settled").length,
-            "Count of recorded simulated settlements, not revenue.",
+            "Number of simulated payments, not revenue.",
             routes.educatorEarnings.path,
           ),
         ],
       };
     case "registrar":
       return {
-        title: "Enrollment intelligence",
+        title: "Enrollment progress",
         scope: site.site + " · pilot enrollment",
         measures: [
           m(
@@ -368,7 +368,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
       };
     case "siteHome":
       return {
-        title: "Site intelligence",
+        title: "Site progress",
         scope: site.site + " · local learning",
         measures: [
           m(
@@ -412,15 +412,15 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
     case "shcuExecutive":
       return (
         organizationReport(state, "shcu") ?? {
-          title: "SHCU executive intelligence",
+          title: "SHCU overview",
           scope: "SHCU reference",
           measures: [],
         }
       );
     case "intelligence":
       return {
-        title: "Network intelligence",
-        scope: "National Denomination · initiative evidence",
+        title: "Network progress",
+        scope: "National Denomination · initiative results",
         measures: [
           m(
             "enrolled",
@@ -453,7 +453,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
       };
     case "platform":
       return {
-        title: "Platform intelligence",
+        title: "Platform progress",
         scope: "Reference role-grant registry",
         measures: [
           m(
@@ -469,12 +469,7 @@ export function scopeMeasures(workspace: Workspace, state: PilotState): Scope {
             state.grantRegistry.grants.filter((row) => row.state === "Revoked").length,
             "Grant records in revoked state.",
           ),
-          m(
-            "history",
-            "Governance history entries",
-            state.grantRegistry.history.length,
-            "Recorded grant history entries.",
-          ),
+          m("history", "Changes recorded", state.grantRegistry.history.length, "Recorded grant history entries."),
         ],
       };
   }
@@ -519,7 +514,7 @@ export function ScopedReporting({
   const scoped = effectiveOrganization ? organizationReport(state, effectiveOrganization) : undefined;
   const scope = scoped ?? scopeMeasures(workspace, state);
   const drilldowns = organizationReportLinks(effectiveOrganization, persona === "intelligence");
-  const period = "Current reference snapshot";
+  const period = "Current example data";
   const breakdown = scopedBreakdown(persona, state, effectiveOrganization);
   const priorities = effectiveOrganization ? [] : operationalPriorities(state, persona);
   const [reportSection, setReportSection] = useState("overview");
@@ -541,10 +536,10 @@ export function ScopedReporting({
       aggregation: definition,
       scope: scope.scope,
       period,
-      timeBasis: "Current browser-local state",
+      timeBasis: "Saved in this browser",
       asOf,
       source,
-      verification: "Illustrative; not production evidence",
+      verification: "Example data only",
       missingValues: "Unavailable is not zero",
     };
   }
@@ -631,7 +626,7 @@ export function ScopedReporting({
             return [
               {
                 id: "outcomes",
-                label: "Local evidence",
+                label: "Local results",
                 detail:
                   get("attendance-coverage") +
                   " pilot learners have recorded attendance; " +
@@ -665,7 +660,7 @@ export function ScopedReporting({
       label: "Outcomes",
       ids: ["activity-completions", "official-completion", "credentials", "attendance", "retention"],
     },
-    { id: "evidence", label: "Participant evidence", ids: ["feedback", "goals", "confidence"] },
+    { id: "evidence", label: "What learners told us", ids: ["feedback", "goals", "confidence"] },
     { id: "demand", label: "Learning demand", ids: [] },
   ];
   const visibleMeasures = isShcu
@@ -727,7 +722,7 @@ export function ScopedReporting({
   return (
     <>
       <ReportWorkspace
-        title="Reporting & Intelligence"
+        title="Reports"
         eyebrow={scope.title}
         scope={scope.scope}
         period={period}
@@ -804,7 +799,7 @@ export function ScopedReporting({
                   },
                   {
                     id: "evidence",
-                    label: "Outcome evidence",
+                    label: "Outcomes",
                     detail: "Reviewed completion, attendance and credentials are not yet available.",
                   },
                 ];
@@ -852,11 +847,9 @@ export function ScopedReporting({
         }
         matrix={
           isShcu && reportSection === "demand" ? (
-            <DashboardPanel title="Learning demand evidence">
+            <DashboardPanel title="What learners want to learn">
               <Stack gap="compact">
-                <Typography as="p">
-                  Interests are volunteered by learners and aggregated only within the authorized institution.
-                </Typography>
+                <Typography as="p">Interests learners chose to share, counted within this institution only.</Typography>
                 <Typography as="p" tone="muted">
                   Interest categories with fewer than five consenting contributors are withheld. Reported interests
                   indicate potential demand, not confirmed registrations or forecast enrollment.
@@ -882,7 +875,7 @@ export function ScopedReporting({
             )
           )
         }
-        dataLabel="Current snapshot"
+        dataLabel="Current records"
         notice={
           <Notice>
             {isShcu
@@ -893,7 +886,7 @@ export function ScopedReporting({
         footer={
           <Stack gap="standard">
             {priorities.length > 0 && (
-              <DashboardPanel title="Operational priorities" description="Current work supported by recorded evidence.">
+              <DashboardPanel title="Operational priorities" description="Your current work.">
                 <DashboardPreviewList items={priorities.slice(0, 5)} />
                 {priorities.length > 5 && (persona === "teaching" || persona === "practice") && (
                   <Link href={"#" + (persona === "teaching" ? routes.teachingQueue.path : routes.offerings.path)}>
@@ -930,19 +923,14 @@ export function ScopedReporting({
 
 function ShcuEvidenceReadiness() {
   return (
-    <DashboardPanel title="Evidence readiness">
+    <DashboardPanel title="What is recorded so far">
       <Stack gap="compact">
-        <Typography as="p">
-          System-derived: registrations, capacity, class activity and distinct represented learners.
-        </Typography>
+        <Typography as="p">Counted automatically: registrations, capacity, class activity and learners.</Typography>
         <Typography as="p">
           Participant-provided: optional goals, class reflections and paired confidence ratings. Aggregates require at
           least five consenting contributors.
         </Typography>
-        <Typography as="p">
-          Still needed from the site: recorded attendance, reviewed completions and issued credentials. Retention
-          requires dated repeat-participation records.
-        </Typography>
+        <Typography as="p">Still needed from the site: attendance, confirmed completions and certificates.</Typography>
         <Typography as="p" tone="muted">
           Funding, budgets and external outcomes are outside this first executive experience.
         </Typography>
@@ -966,7 +954,7 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
               items={[
                 {
                   id: "participation",
-                  title: "Review participation evidence",
+                  title: "Review participation",
                   description: "Current registrations and learning activity",
                   href: "#" + routes.scopedReporting.path,
                 },
@@ -977,11 +965,11 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
         primary={
           <Stack gap="standard">
             <DashboardPanel
-              title="SHCU executive intelligence"
+              title="SHCU overview"
               action={<Link href={"#" + routes.scopedReporting.path}>View reporting</Link>}
             >
               <Grid columns={4} gap="compact">
-                <MetricCard label="Distinct learners" value={participants.length} hint="Represented SHCU learners" />
+                <MetricCard label="Distinct learners" value={participants.length} hint="SHCU learners" />
                 <MetricCard label="Class registrations" value={registrations.length} hint="Confirmed placements" />
                 <MetricCard label="Started learning" value={started.length} hint="At least one completed activity" />
                 <MetricCard
@@ -1010,8 +998,8 @@ export function ShcuExecutiveHome({ state }: { state: PilotState }) {
                 }}
               />
               <DashboardPanel
-                title="Evidence available for decisions"
-                action={<Link href={"#" + routes.scopedReporting.path}>Explore intelligence</Link>}
+                title="Results you can use"
+                action={<Link href={"#" + routes.scopedReporting.path}>See all reports</Link>}
               >
                 <Stack gap="compact">
                   <Typography as="p">

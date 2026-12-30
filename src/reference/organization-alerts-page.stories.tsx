@@ -26,7 +26,7 @@ const initial: OrganizationAlertSummary[] = [
     id: "al-1",
     title: "Early dismissal for weather",
     href: "#alerts/al-1",
-    sentAt: "Dec 14, 2026, 11:05 AM",
+    sentAt: "Dec 14, 2026 · 11:05 AM",
     siteName: "Northside Elementary",
     recipientCount: 412,
     authorName: "Priya Raman",
@@ -35,7 +35,7 @@ const initial: OrganizationAlertSummary[] = [
     id: "al-2",
     title: "All campuses closed Monday",
     href: "#alerts/al-2",
-    sentAt: "Nov 30, 2026, 6:10 AM",
+    sentAt: "Nov 30, 2026 · 6:10 AM",
     siteName: null,
     recipientCount: null,
     authorName: "Priya Raman",
@@ -137,7 +137,7 @@ export const AlertDetail: Story = {
         organizationName: "Lakeside Unified",
         title: "Early dismissal for weather",
         siteName: "Northside Elementary",
-        sentAt: "Dec 14, 2026, 11:05 AM",
+        sentAt: "Dec 14, 2026 · 11:05 AM",
         body: "Northside dismisses at 12:30 PM today because of the ice storm. Buses run their usual routes.",
       }}
     />

@@ -70,5 +70,5 @@ export function intakeFacts(records: IntakeRecords | undefined, key: IntakeKey) 
         { label: intakeSpec(key)?.noteLabel ?? "Notes", value: record.note },
         { label: "Requirements reviewed", value: record.checks.join(" · ") },
       ]
-    : [{ label: "Preparation evidence", value: "No structured record (earlier reference workflow)" }];
+    : [{ label: "Preparation records", value: "No detailed record" }];
 }

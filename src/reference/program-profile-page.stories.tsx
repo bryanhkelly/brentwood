@@ -92,9 +92,9 @@ function Example({ manage = true }: { manage?: boolean }) {
                 ]
               : undefined,
             summary: [
-              { id: "metric-0", label: "Offering versions", value: "3", detail: "Example scoped snapshot" },
-              { id: "metric-1", label: "Active deployments", value: "2", detail: "Example scoped snapshot" },
-              { id: "metric-2", label: "Active Classes", value: "5", detail: "Example scoped snapshot" },
+              { id: "metric-0", label: "Offering versions", value: "3", detail: "Example" },
+              { id: "metric-1", label: "Active sites", value: "2", detail: "Example" },
+              { id: "metric-2", label: "Active Classes", value: "5", detail: "Example" },
             ],
             facts: [
               { label: "Publisher", value: "Central Community Learning" },
@@ -176,12 +176,12 @@ function Example({ manage = true }: { manage?: boolean }) {
               : undefined,
             outcomes: (
               <Panel title="Outcomes">
-                <p>Example authorized outcomes content.</p>
+                <p>Example outcomes content.</p>
               </Panel>
             ),
             versionImpact: manage ? (
               <Panel title="Version impact">
-                <p>Example authorized version impact content.</p>
+                <p>Example version impact content.</p>
               </Panel>
             ) : undefined,
           },
@@ -250,7 +250,7 @@ export const Intelligence: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("region", { name: "Program needs attention" })).toBeVisible();
-    await userEvent.click(canvas.getByRole("tab", { name: "Intelligence" }));
+    await userEvent.click(canvas.getByRole("tab", { name: "Results" }));
     await expect(canvas.getByText("Seats filled")).toBeVisible();
     await expect(canvas.queryByRole("region", { name: "Program needs attention" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("tab", { name: "Classes" }));

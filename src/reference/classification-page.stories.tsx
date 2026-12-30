@@ -4,6 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { InstitutionalTagsPage, type PageCommandState } from "../index";
 import { useStoryCommand } from "./fixtures/administration-command";
 import { ClassificationExample } from "./fixtures/relationship-example";
+import { recordChoices } from "./fixtures/record-choices";
 
 const meta = {
   title: "07 Product pages/Administration/Classification",
@@ -17,14 +18,14 @@ const recordRows = [
   {
     id: "ref-org-1",
     name: { label: "Central Community Learning", href: "#organization" },
-    kind: "organization",
-    entityId: "org-central",
+    kind: "Organization",
   },
-  { id: "ref-site-1", name: { label: "North campus", href: "#site" }, kind: "site", entityId: "site-north" },
+  { id: "ref-site-1", name: { label: "North campus", href: "#site" }, kind: "Site" },
 ];
 
+const tagOptions = [{ value: "tag-digital", label: "Digital skills" }];
+
 function RecordsExample() {
-  const [draft, setDraft] = useState("");
   const [applied, setApplied] = useState("");
   const createTag = useStoryCommand({ label: "" }, { required: ["label"], accepted: (d) => `Tag ${d.label} created.` });
   const assign = useStoryCommand(
@@ -36,30 +37,50 @@ function RecordsExample() {
     {
       required: ["entityTagId"],
       accepted: "Tag assignment removed.",
-      refuse: (d) => (d.entityTagId === "missing" ? "Changes were not saved. No such tag assignment." : undefined),
+      refuse: (d) =>
+        d.entityTagId === "missing" ? "Changes were not saved. This tag was already removed." : undefined,
     },
   );
   return (
     <InstitutionalTagsPage
-      title="Classification and records"
-      description="Canonical entity references, scoped tags, deterministic record pages, and replay-safe assignment commands."
-      notice="Tags classify records only. A tag never broadens authorization, grants a role, or infers reporting sharing."
+      title="Tags and records"
+      description="Group organizations and sites with tags so they are easier to find."
+      notice="Tags do not give anyone access."
       records={{
         state: { kind: "ready" },
-        rows: applied ? recordRows.filter((row) => row.kind === "site") : recordRows,
+        rows: applied ? recordRows.filter((row) => row.kind === "Site") : recordRows,
         appliedTagId: applied,
-        tagIdDraft: draft,
-        onTagIdDraftChange: setDraft,
-        onApplyFilter: () => setApplied(draft.trim()),
+        tagOptions,
+        onTagChange: setApplied,
         onNextPage: () => undefined,
       }}
       commands={{
         createTag,
         assign: {
           ...assign,
-          kindOptions: ["organization", "operation", "site", "network"].map((value) => ({ value, label: value })),
+          kindOptions: [
+            { value: "organization", label: "Organization" },
+            { value: "site", label: "Site" },
+          ],
+          choices: {
+            tagId: tagOptions,
+            entityId:
+              assign.draft.kind === "site"
+                ? [{ value: "site-north", label: "North campus" }]
+                : assign.draft.kind
+                  ? recordChoices.organizations
+                  : [],
+          },
         },
-        remove,
+        remove: {
+          ...remove,
+          choices: {
+            entityTagId: [
+              { value: "current", label: "Digital skills", description: "North campus" },
+              { value: "missing", label: "Digital skills", description: "Central Community Learning" },
+            ],
+          },
+        },
       }}
     />
   );
@@ -70,14 +91,13 @@ export const Records: Story = {
   render: () => <RecordsExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.type(canvas.getByLabelText("Tag ID"), "tag-digital");
-    await userEvent.click(canvas.getByRole("button", { name: "Apply tag filter" }));
-    await expect(canvas.getByText("Records assigned to tag tag-digital.")).toBeInTheDocument();
+    await userEvent.selectOptions(canvas.getByLabelText("Tag"), "tag-digital");
+    await expect(canvas.queryByText("Central Community Learning", { selector: "a" })).toBeNull();
     await expect(canvas.getByRole("button", { name: "Previous" })).toBeDisabled();
     const remove = canvas.getByRole("form", { name: "Remove tag assignment" });
-    await userEvent.type(within(remove).getByLabelText(/^Tag assignment ID/), "missing");
+    await userEvent.selectOptions(within(remove).getByRole("combobox"), "missing");
     await userEvent.click(within(remove).getByRole("button", { name: "Remove assignment" }));
-    await expect(within(remove).getByText(/No such tag assignment/)).toBeVisible();
+    await expect(within(remove).getByText(/already removed/)).toBeVisible();
     const create = canvas.getByRole("form", { name: "Create tag" });
     await userEvent.type(within(create).getByLabelText(/^Label/), "Bilingual");
     await userEvent.click(within(create).getByRole("button", { name: "Create tag" }));

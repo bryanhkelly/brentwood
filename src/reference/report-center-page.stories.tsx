@@ -31,7 +31,7 @@ function Center() {
           {
             id: "instructor-review",
             title: "Instructor review",
-            description: "Submission evaluation evidence for an assigned teaching Class.",
+            description: "Submissions and grades for one of your classes.",
             availability: "Connected source",
             href: "#/reports/instructor-review",
             actionLabel: "Open report",
@@ -64,7 +64,7 @@ function Center() {
       spec={{
         kind: "comparison",
         title: "Participation by program",
-        description: "Distinct learners in the selected evidence window.",
+        description: "Learners in the dates you chose, counted once.",
         valueLabel: "Distinct learners",
         points: rows.map((row) => ({ id: row.id, label: row.label, value: row.participation })),
       }}

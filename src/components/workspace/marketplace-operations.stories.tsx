@@ -171,14 +171,14 @@ function Marketplace() {
                         label: "Access",
                         value:
                           selected.price === "Free"
-                            ? "No entitlement required"
+                            ? "Free"
                             : stage === "detail" || stage === "payment"
                               ? "Not confirmed"
                               : stage === "entitlement"
                                 ? "Awaiting fulfillment"
                                 : selected.audience === "Organization"
                                   ? "License active"
-                                  : "Entitlement active",
+                                  : "Access ready",
                       },
                       {
                         label: "Enrollment",
@@ -192,7 +192,7 @@ function Marketplace() {
                     ]}
                   />
                   {stage === "payment" && <Notice>Payment pending. Refresh the existing transaction.</Notice>}
-                  {stage === "entitlement" && <Notice>Payment settled; awaiting entitlement or license.</Notice>}
+                  {stage === "entitlement" && <Notice>Payment complete. Access is being set up.</Notice>}
                   {stage === "registration" && (
                     <Notice>
                       {selected.price === "Free"
@@ -289,7 +289,7 @@ function Subscription() {
                 { label: "Payer", value: "Cedar Learning Center" },
                 { label: "Recurring price", value: "USD 240.00 annually" },
                 { label: "Billing state", value: <StatusBadge>{state}</StatusBadge> },
-                { label: "Current term", value: "Through November 30, 2027" },
+                { label: "Current term", value: "Through Nov 30, 2027" },
               ]}
             />
             <ActionFooter layout="inline">
@@ -314,7 +314,7 @@ function Subscription() {
               items={[
                 { label: "Licensee", value: "Cedar Learning Center" },
                 { label: "License state", value: "Active" },
-                { label: "Effective through", value: "November 30, 2027" },
+                { label: "Effective through", value: "Nov 30, 2027" },
               ]}
             />
             {state !== "active" && (
@@ -347,7 +347,7 @@ export const SubscriptionManagement: Story = {
         name: "Confirm change",
       }),
     );
-    await expect(c.getByText("paused", { exact: true })).toBeVisible();
+    await expect(c.getByText("Paused", { exact: true })).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Review resume" }));
     await userEvent.click(
       within(c.getByRole("dialog", { name: "Confirm subscription change" })).getByRole("button", {
@@ -360,7 +360,7 @@ export const SubscriptionManagement: Story = {
         name: "Confirm change",
       }),
     );
-    await expect(c.getByText("cancelled", { exact: true })).toBeVisible();
+    await expect(c.getByText("Cancelled", { exact: true })).toBeVisible();
     await expect(c.getByRole("status")).toHaveTextContent("license remains active");
   },
 };
@@ -422,7 +422,7 @@ function Registrar() {
         title={action === "transfer" ? "Transfer enrollment" : "Withdraw enrollment"}
         description={
           action === "transfer"
-            ? "Choose a destination Class in the same deployment."
+            ? "Choose another class in the same program."
             : "Withdraw participation and retain the historical record."
         }
         confirmLabel={action === "transfer" ? "Confirm transfer" : "Confirm withdrawal"}

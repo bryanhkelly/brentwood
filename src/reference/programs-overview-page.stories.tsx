@@ -29,7 +29,7 @@ const destinations: ProgramDestination[] = [
     description: "Author, review and publish curriculum, local supplements and class tracks.",
   },
   {
-    title: "Deployments",
+    title: "Site programs",
     href: "#deployments",
     description: "Offer a program at your organization and create its classes.",
   },
@@ -46,7 +46,7 @@ const destinations: ProgramDestination[] = [
   {
     title: "Completion policy",
     href: "#completion",
-    description: "Publish completion policies and adopt them for classes.",
+    description: "Create completion rules and use them in classes.",
   },
 ];
 

@@ -147,7 +147,7 @@ function Roster({ width, narrow }: { width?: string; narrow?: "stack" | "scroll"
         stickyHeader
         narrow={narrow}
         label="Student roster"
-        caption="48 authorized participants"
+        caption="48 participants"
         rows={ordered.slice((page - 1) * 24, page * 24)}
         rowKey={(row) => row.id}
         rowLabel={(row) => row.name}

@@ -133,7 +133,7 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
       : assessment.review !== "accepted"
         ? "Review result"
         : !assessment.adopted
-          ? "Adopt result"
+          ? "Add to gradebook"
           : "Release result";
     work.push({
       id: "pilot-assessment",
@@ -151,7 +151,7 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
   if (!state.academicRecord.released && missingAcademicScores.length) {
     work.push({
       id: "secondary-grade",
-      title: "Evaluate Secondary Academy learning evidence",
+      title: "Review Secondary Academy work",
       detail: missingAcademicScores.length + " completed activities without scores.",
       category: "Grading",
       classId: "demo-secondary",
@@ -162,7 +162,7 @@ export function teachingWork(state: PilotState, role: TeachingRole): TeachingWor
     work.push({
       id: "secondary-release",
       title: "Release Secondary Academy results",
-      detail: "Required academic evidence and scores are recorded.",
+      detail: "Required work and scores are recorded.",
       category: "Grading",
       classId: "demo-secondary",
       path: "/assessment-scoring/demo-secondary",

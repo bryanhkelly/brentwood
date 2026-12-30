@@ -159,7 +159,7 @@ export function LicensingExperience({
         {
           id: "adoption",
           title: "Class adoption",
-          render: (row) => licensePins(licensing, row.id).map(classTitle).join(", ") || "Not pinned",
+          render: (row) => licensePins(licensing, row.id).map(classTitle).join(", ") || "Not chosen",
         },
       ]}
       rowActionsPresentation="menu"
@@ -172,7 +172,7 @@ export function LicensingExperience({
         },
         {
           id: "pin",
-          label: "Pin to a Class",
+          label: "Use in a class",
           allowed: (row) =>
             siteLibrary && classesAt(row.site).some((item) => !licensePins(licensing, row.id).includes(item.id)),
           onClick: (row) => {
@@ -196,12 +196,12 @@ export function LicensingExperience({
         confirm?.kind === "withdraw"
           ? "Withdraw listing"
           : confirm?.kind === "pin"
-            ? "Pin licensed curriculum"
+            ? "Use licensed curriculum"
             : "Simulate license settlement"
       }
       description={
         confirm?.kind === "withdraw"
-          ? "Remove this listing from discovery. Existing licenses and class pins remain intact."
+          ? "People will no longer find this listing. Existing licenses and classes are not affected."
           : confirm?.kind === "pin"
             ? "Add this licensed version as supplemental material to a Class at the licensed site. The Class's own curriculum stays unchanged."
             : selectedLicense
@@ -214,7 +214,7 @@ export function LicensingExperience({
         confirm?.kind === "withdraw"
           ? "Withdraw listing"
           : confirm?.kind === "pin"
-            ? "Pin curriculum"
+            ? "Use curriculum"
             : "Record simulated settlement"
       }
       onClose={() => setConfirm(null)}
@@ -339,7 +339,7 @@ export function LicensingExperience({
       <PageFrame width="wide">
         <PageHeader
           title="Licensed curriculum"
-          subtitle="Review site rights, pinned versions and instructional adoption."
+          subtitle="See what your site is licensed for and which classes use it."
           actions={<Button onClick={() => go(routes.curriculumMarketplace.path)}>Browse marketplace</Button>}
         />
         <Stack gap="relaxed">
@@ -354,7 +354,7 @@ export function LicensingExperience({
           <Panel title="Procurement orders">
             <DirectoryTable
               label="Site procurement orders"
-              caption="Pinned purchase commitments and fulfillment"
+              caption="Purchases and delivery"
               rows={(licensing.orders ?? []).filter((row) => row.site === site)}
               rowKey={(row) => row.id}
               columns={[
@@ -519,7 +519,7 @@ export function LicensingExperience({
           <>
             <Panel
               title="List published curriculum"
-              description="Select an immutable published version and set a one-time site license fee."
+              description="Choose a published version and set a one-time site license fee."
             >
               <Stack>
                 <Grid columns={2}>
@@ -639,7 +639,7 @@ export function CurriculumPurchase({
       offering={listing.title}
       release={"Version " + listing.version}
       delivery="Site-specific instructional use; no redistribution"
-      subtitle="Order, seller payment allocation and license fulfillment are independent records. Payment processing and legal license issuance are not enabled."
+      subtitle="Order, payment and license are recorded in turn. No real payment or license is issued."
       beneficiary={site}
       beneficiaries={[{ id: site, label: name }]}
       state={license ? "fulfilled" : order?.status === "fulfilled" ? "fulfilled" : (order?.status ?? "review")}
@@ -665,7 +665,7 @@ export function CurriculumPurchase({
                   items={[
                     { label: "Order", value: order.id },
                     { label: "Buyer and beneficiary", value: name },
-                    { label: "Pinned curriculum version", value: String(order.version) },
+                    { label: "Curriculum version", value: String(order.version) },
                     { label: "Amount", value: money(order.amountCents) },
                     {
                       label: "Payment",
@@ -681,10 +681,7 @@ export function CurriculumPurchase({
                 />
                 {order.status === "pending" && (
                   <>
-                    <Notice>
-                      Buyer refresh does not allocate money. The next action simulates the separate seller finance
-                      responsibility.
-                    </Notice>
+                    <Notice>Next, the seller records the payment. This demo lets you do it for them.</Notice>
                     <Button
                       onClick={() =>
                         update({
@@ -699,7 +696,7 @@ export function CurriculumPurchase({
                         })
                       }
                     >
-                      Record simulated seller payment allocation
+                      Record simulated payment
                     </Button>
                   </>
                 )}

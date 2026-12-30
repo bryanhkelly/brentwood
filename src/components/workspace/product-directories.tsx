@@ -284,7 +284,7 @@ const classColumns: Record<ClassDirectoryColumn, DirectoryColumn<ClassDirectoryR
   policy: { id: "policy", title: "Policy", sortable: true, render: (row) => row.policy },
   deployment: {
     id: "deployment",
-    title: "Deployment",
+    title: "Site program",
     sortable: true,
     render: (row) => (row.deploymentHref ? <Link href={row.deploymentHref}>{row.deployment}</Link> : row.deployment),
   },
@@ -463,7 +463,7 @@ export function OrganizationDirectoryPage({
           <ActionDialog
             open={create.open}
             title="Create organization"
-            description="The server will validate authorization and persist the record before this workflow continues."
+            description="We check the details and save the record before you continue."
             confirmLabel="Create organization"
             pending={pending}
             pendingLabel="Creating organization"
@@ -534,8 +534,8 @@ export function DeploymentDirectoryPage({ deploy, ...props }: DeploymentDirector
   return (
     <EntityDirectory<DeploymentDirectoryRow>
       {...props}
-      title={props.title ?? "Deployments"}
-      identity="Deployment"
+      title={props.title ?? "Site programs"}
+      identity="Site program"
       kind="deployment"
       columns={[
         { id: "offering", title: "Offering version", sortable: true, render: (row) => row.offering },
@@ -555,39 +555,37 @@ export function DeploymentDirectoryPage({ deploy, ...props }: DeploymentDirector
 function DeploymentLaunchPanel({ deploy }: { deploy: DeploymentLaunch }) {
   const ready = deploy.offerings.kind === "ready";
   return (
-    <Panel
-      title="Deploy an offering"
-      description="Only a verified offering version and approved institutional authorization may be deployed."
-    >
+    <Panel title="Run an offering at this site" description="Choose a published offering your site is approved to run.">
       <Stack>
         <QueryState state={deploy.offerings} onRetry={deploy.onRetryOfferings}>
           {!deploy.operationSelected ? (
-            <EmptyState title="Select an authorized operation" />
+            <EmptyState title="Choose a workspace" />
           ) : deploy.offeringOptions.length ? (
             <AdministrationFieldForm
-              label="Deploy an offering"
+              label="Run an offering at this site"
               state={deploy}
-              submitLabel="Deploy offering"
+              submitLabel="Add to this site"
               fields={[
                 {
                   key: "offeringVersionId",
-                  label: "Published offering version",
+                  label: "Offering",
                   kind: "select",
                   options: deploy.offeringOptions,
                   required: true,
                 },
                 {
                   key: "authorizationId",
-                  label: "Authorization ID",
-                  description: "Required when the operation cannot derive an existing authorization.",
+                  label: "Site approval",
+                  kind: "record",
+                  description: "Choose one only if this site has more than one.",
                 },
-                { key: "name", label: "Deployment name", required: true },
+                { key: "name", label: "Name", required: true },
                 { key: "startsAt", label: "Starts at", kind: "datetime-local", required: true },
                 { key: "endsAt", label: "Ends at", kind: "datetime-local", required: true },
               ]}
             />
           ) : (
-            ready && <EmptyState title="No published offering versions on this page" />
+            ready && <EmptyState title="No published offerings on this page" />
           )}
         </QueryState>
         {deploy.offeringPaging && (

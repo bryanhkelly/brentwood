@@ -1,3 +1,4 @@
+import { displayDate } from "./dates";
 import { communityZoneName } from "./community-schedule";
 import { AgendaList, Avatar, Button, DashboardPanel, DashboardPreviewList, Link, Stack } from "@becomuna/brentwood";
 import { projectCalendar } from "./calendar";
@@ -19,13 +20,7 @@ import type { PilotState } from "./state";
 import { personalReferenceOfferings } from "./reference-offerings";
 
 const referenceDate = "2026-12-06";
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-const shortDate = (date: string) => dateFormat.format(new Date(date + "T12:00:00Z"));
+const shortDate = (date: string) => displayDate(date, "weekday");
 
 /** Shared reference projection for the learner agenda and task-queue deduplication. */
 export function learnerAgendaEntries(state: PilotState, persona: Workspace, asOfDate = referenceDate) {

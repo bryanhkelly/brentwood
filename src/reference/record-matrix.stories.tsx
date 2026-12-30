@@ -28,9 +28,9 @@ const scoreColumns = [
   { id: "reflection", label: "Reflection", detail: "Out of 10" },
 ];
 const attendanceColumns = [
-  { id: "monday", label: "Monday", detail: "December 7" },
-  { id: "wednesday", label: "Wednesday", detail: "December 9" },
-  { id: "friday", label: "Friday", detail: "December 11" },
+  { id: "monday", label: "Monday", detail: "Dec 7" },
+  { id: "wednesday", label: "Wednesday", detail: "Dec 9" },
+  { id: "friday", label: "Friday", detail: "Dec 11" },
 ];
 type Values = Record<string, string>;
 const initialScores: Values = {

@@ -7,6 +7,7 @@ import {
   Field,
   Input,
   Notice,
+  Select,
   Stack,
   type ConferenceBookingItem,
   type ConferencesPageForms,
@@ -19,19 +20,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A stand-in for the application's command form. */
+type ExampleField = string | { label: string; options: readonly string[] };
+
+const child = { label: "Child", options: ["Maya Morgan", "Leo Morgan"] };
+const time = { label: "Time", options: ["Dec 22, 2026 · 5:00 PM, Room 14", "Dec 22, 2026 · 5:15 PM, Room 14"] };
+const booking = { label: "Conference", options: ["Maya Morgan · Dec 21, 2026 · 4:00 PM"] };
+const series = { label: "Conferences", options: ["Fall conferences"] };
+const calendar = { label: "Calendar", options: ["School calendar"] };
+
+/** A stand-in for the application's command form. People choose from their own records. */
 function ExampleForm({
   fields,
   submitLabel,
   onSubmit,
   result,
 }: {
-  fields: readonly string[];
+  fields: readonly ExampleField[];
   submitLabel: string;
   onSubmit?: (values: string[]) => void;
   result?: ReactNode;
 }) {
   const [values, setValues] = useState(() => fields.map(() => ""));
+  const set = (index: number, value: string) => setValues(values.map((item, at) => (at === index ? value : item)));
   return (
     <form
       onSubmit={(event) => {
@@ -40,14 +50,22 @@ function ExampleForm({
       }}
     >
       <Stack>
-        {fields.map((label, index) => (
-          <Field key={label} label={label} required>
-            <Input
-              value={values[index]}
-              onChange={(event) => setValues(values.map((value, at) => (at === index ? event.target.value : value)))}
-            />
-          </Field>
-        ))}
+        {fields.map((field, index) =>
+          typeof field === "string" ? (
+            <Field key={field} label={field} required>
+              <Input value={values[index]} onChange={(event) => set(index, event.target.value)} />
+            </Field>
+          ) : (
+            <Field key={field.label} label={field.label} required>
+              <Select value={values[index]} onChange={(event) => set(index, event.target.value)}>
+                <option value="">Choose one</option>
+                {field.options.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </Select>
+            </Field>
+          ),
+        )}
         {result}
         <div>
           <Button type="submit">{submitLabel}</Button>
@@ -61,37 +79,32 @@ const initialBookings: ConferenceBookingItem[] = [
   {
     id: "booking-1",
     title: "Fall conferences · Room 12",
-    window: "Dec 21, 2026, 4:00 PM - Dec 21, 2026, 4:15 PM",
-    learnerId: "person-maya",
-    state: "booked",
+    window: "Dec 21, 2026 · 4:00 PM–4:15 PM",
+    learner: "Maya Morgan",
+    state: "Booked",
   },
 ];
 
 function forms(book: (values: string[]) => void, booked?: boolean): ConferencesPageForms {
   return {
-    availableSlots: <ExampleForm fields={["Dependent learner ID"]} submitLabel="Read authorized slots" />,
+    availableSlots: <ExampleForm fields={[child]} submitLabel="Find times" />,
     book: (
       <ExampleForm
-        fields={["Slot ID", "Dependent learner ID"]}
-        submitLabel="Book slot"
+        fields={[time, child]}
+        submitLabel="Book"
         onSubmit={book}
         result={booked ? <Notice tone="success">Changes saved.</Notice> : undefined}
       />
     ),
-    reschedule: (
-      <ExampleForm
-        fields={["Booking ID", "Replacement slot ID", "Dependent learner ID"]}
-        submitLabel="Replace booking"
-      />
-    ),
-    cancel: <ExampleForm fields={["Booking ID"]} submitLabel="Cancel booking" />,
-    createSeries: <ExampleForm fields={["Series title"]} submitLabel="Create draft series" />,
-    publishSeries: <ExampleForm fields={["Series ID"]} submitLabel="Publish series" />,
-    createSlot: <ExampleForm fields={["Series ID", "Calendar ID", "Slot title"]} submitLabel="Create slot" />,
-    officeHours: <ExampleForm fields={["Series ID", "Calendar ID", "Slot title"]} submitLabel="Create office hours" />,
-    prepare: <ExampleForm fields={["Booking ID", "Preparation note"]} submitLabel="Record preparation" />,
-    complete: <ExampleForm fields={["Booking ID", "Outcome note"]} submitLabel="Record outcome" />,
-    readNotes: <ExampleForm fields={["Booking ID"]} submitLabel="Read notes" />,
+    reschedule: <ExampleForm fields={[booking, { ...time, label: "New time" }]} submitLabel="Change time" />,
+    cancel: <ExampleForm fields={[booking]} submitLabel="Cancel conference" />,
+    createSeries: <ExampleForm fields={["Name"]} submitLabel="Create draft" />,
+    publishSeries: <ExampleForm fields={[series]} submitLabel="Open for booking" />,
+    createSlot: <ExampleForm fields={[series, calendar, "Title"]} submitLabel="Add time" />,
+    officeHours: <ExampleForm fields={[series, calendar, "Title"]} submitLabel="Add weekly times" />,
+    prepare: <ExampleForm fields={[booking, "Preparation note"]} submitLabel="Save note" />,
+    complete: <ExampleForm fields={[booking, "What was discussed"]} submitLabel="Save" />,
+    readNotes: <ExampleForm fields={[booking]} submitLabel="Read notes" />,
   };
 }
 
@@ -101,18 +114,18 @@ function Example() {
   return (
     <ConferencesPage
       series={{ kind: "ready" }}
-      seriesItems={[{ id: "series-1", title: "Fall conferences", state: "published", slotCount: 24 }]}
+      seriesItems={[{ id: "series-1", title: "Fall conferences", state: "Published", slotCount: 24 }]}
       bookings={{ kind: "ready" }}
       bookingItems={bookings}
-      forms={forms(([slotId, learnerId]) => {
+      forms={forms(([slot, learner]) => {
         setBookings([
           ...bookings,
           {
             id: "booking-" + (bookings.length + 1),
-            title: "Fall conferences · " + slotId,
-            window: "Dec 22, 2026, 5:00 PM - Dec 22, 2026, 5:15 PM",
-            learnerId: learnerId ?? "",
-            state: "booked",
+            title: "Fall conferences · Room 14",
+            window: slot?.split(", Room")[0] ?? "",
+            learner: learner ?? "",
+            state: "Booked",
           },
         ]);
         setBooked(true);
@@ -125,10 +138,10 @@ export const Default: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const book = within(canvas.getByRole("region", { name: "Book conference" }));
-    await userEvent.type(book.getByRole("textbox", { name: /Slot ID/ }), "Room 14");
-    await userEvent.type(book.getByRole("textbox", { name: /Dependent learner ID/ }), "person-leo");
-    await userEvent.click(book.getByRole("button", { name: "Book slot" }));
+    const book = within(canvas.getByRole("region", { name: "Book a conference" }));
+    await userEvent.selectOptions(book.getByRole("combobox", { name: /^Time/ }), time.options[0]!);
+    await userEvent.selectOptions(book.getByRole("combobox", { name: /^Child/ }), "Leo Morgan");
+    await userEvent.click(book.getByRole("button", { name: "Book" }));
     await expect(book.getByText("Changes saved.")).toBeVisible();
     await expect(canvas.getByText("Fall conferences · Room 14")).toBeVisible();
   },
@@ -154,7 +167,7 @@ export const Empty: Story = {
 export const LoadingAndError: Story = {
   render: () => (
     <ConferencesPage
-      series={{ kind: "error", message: "Select an operation workspace first." }}
+      series={{ kind: "error", message: "Choose a workspace first." }}
       seriesItems={[]}
       onRetrySeries={() => {}}
       bookings={{ kind: "loading", message: "Loading conference bookings." }}

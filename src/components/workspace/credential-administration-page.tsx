@@ -158,9 +158,9 @@ const definitionColumns: DirectoryColumn<CredentialDefinitionRow>[] = [
       ),
   },
   { id: "kind", title: "Type", render: (row) => row.type },
-  { id: "evidence", title: "Required evidence", render: (row) => row.evidence },
-  { id: "revision", title: "Revision", render: (row) => row.revision },
-  { id: "state", title: "State", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
+  { id: "evidence", title: "What learners must do", render: (row) => row.evidence },
+  { id: "revision", title: "Version", render: (row) => row.revision },
+  { id: "state", title: "Status", render: (row) => <StatusBadge>{row.state}</StatusBadge> },
 ];
 
 const issuanceColumns: DirectoryColumn<CredentialIssuanceRow>[] = [
@@ -202,15 +202,13 @@ export function CredentialAdministrationPage({
         title={isClass ? "Credential administration" : "Program credentials"}
         subtitle={
           isClass
-            ? "Configure and issue evidence-backed certificates and badges."
+            ? "Set up and award certificates and badges."
             : "Configure completion certificates and verified activity awards."
         }
-        breadcrumbs={<Link href={backHref}>{isClass ? "Back to Class" : "Back to deployment"}</Link>}
+        breadcrumbs={<Link href={backHref}>{isClass ? "Back to Class" : "Back to setup"}</Link>}
       />
       {!authorized || !responsibility ? (
-        <Notice tone="info">
-          Select an authorized organization or operation workspace with credential administration permission.
-        </Notice>
+        <Notice tone="info">Choose a workspace where you can manage certificates.</Notice>
       ) : (
         <Stack>
           <Field label="Credential responsibility">
@@ -241,20 +239,17 @@ export function CredentialAdministrationPage({
                 />
               </QueryState>
               {definitionsIncomplete ? (
-                <Notice tone="attention">
-                  Additional versions may exist. The server validates the required next revision.
-                </Notice>
+                <Notice tone="attention">There may be more versions than are shown here.</Notice>
               ) : null}
               {responsibility === "author" && draftForm ? (
                 draftForm.classes ? (
                   <QueryState state={draftForm.classes.state} onRetry={draftForm.classes.onRetry}>
                     <Stack>
                       <Notice tone="info">
-                        Program completion requires every selected Class. Activity awards count only independently
-                        verified time from the selected Classes, not estimated study time or attendance alone.
+                        Learners must complete every selected class. Only confirmed learning time counts.
                       </Notice>
                       {draftForm.classes.incomplete ? (
-                        <Notice tone="attention">Additional authorized Classes may exist.</Notice>
+                        <Notice tone="attention">There may be more classes than are shown here.</Notice>
                       ) : null}
                       <DefinitionDraftForm state={draftForm} classes={draftForm.classes.options} />
                     </Stack>
@@ -270,7 +265,7 @@ export function CredentialAdministrationPage({
                       state={publishForm}
                       label="Draft to publish"
                       submitLabel="Approve and publish"
-                      result="Credential version published."
+                      result="Certificate published."
                     />
                   ) : null}
                   {retireForm ? (
@@ -279,7 +274,7 @@ export function CredentialAdministrationPage({
                       label="Published version to retire"
                       submitLabel="Retire version"
                       destructive
-                      result="Credential version retired. Issued awards retain their history."
+                      result="Certificate retired. People who earned it keep it."
                     />
                   ) : null}
                 </>
@@ -296,14 +291,14 @@ export function CredentialAdministrationPage({
                 >
                   <DirectoryTable
                     label="Issued credentials"
-                    caption="Authorized learner awards"
+                    caption="Learner awards"
                     columns={issuanceColumns}
                     rows={issuances.items}
                     rowKey={(row) => row.id}
                   />
                 </QueryState>
                 {issuances.incomplete ? (
-                  <Notice tone="attention">Additional authorized issuance history may exist.</Notice>
+                  <Notice tone="attention">There may be more awards than are shown here.</Notice>
                 ) : null}
                 {responsibility === "issue" ? (
                   <>
@@ -373,8 +368,8 @@ function DefinitionDraftForm({
       result={
         <ResultText>
           {program
-            ? "Draft created for independent approval."
-            : "Draft created. An independent approver must publish it."}
+            ? "Draft created. Someone else must approve it."
+            : "Draft created. Someone else must approve and publish it."}
         </ResultText>
       }
       fields={[
@@ -382,10 +377,10 @@ function DefinitionDraftForm({
         { key: "definitionId", label: "Existing definition (optional)", id: id + "definition" },
         { key: "title", label: "Credential title", id: id + "title" },
         { key: "kind", label: "Credential type", id: id + "kind" },
-        { key: "revision", label: "Revision", id: id + "revision" },
+        { key: "revision", label: "Version", id: id + "revision" },
         ...(program
           ? [
-              { key: "source", label: "Evidence requirement", id: id + "source" },
+              { key: "source", label: "What learners must do", id: id + "source" },
               { key: "minutes", label: "Minimum verified minutes (activity only)", id: id + "minutes" },
             ]
           : []),
@@ -458,7 +453,7 @@ function DefinitionDraftForm({
               />
             </Select>
           </Field>
-          <Field label="Revision" required error={error("revision")}>
+          <Field label="Version" required error={error("revision")}>
             <Input
               id={id + "revision"}
               type="number"
@@ -470,7 +465,7 @@ function DefinitionDraftForm({
           </Field>
           {program ? (
             <>
-              <Field label="Evidence requirement" required error={error("source")}>
+              <Field label="What learners must do" required error={error("source")}>
                 <Select
                   id={id + "source"}
                   required
@@ -639,7 +634,7 @@ function IssueForm({
   return (
     <QueryState
       state={ready(state.eligibility, !state.eligibilityIncomplete && state.eligibleOptions.length === 0)}
-      empty={<EmptyState title="No authorized eligible learners" />}
+      empty={<EmptyState title="No eligible learners" />}
       onRetry={state.onRetryEligibility}
     >
       <Stack>

@@ -224,7 +224,7 @@ export function usePlatformAccountsProps({
       </Panel>
     ) : undefined,
     authorityControls: (
-      <Panel title="Identity and scoped authority">
+      <Panel title="Who you are and what you can do">
         <Stack>
           <Notice>Choose an acting responsibility. Identity-provider authentication is not enabled.</Notice>
           <Field label="Acting responsibility">
@@ -331,7 +331,7 @@ export function usePlatformAccountsProps({
                     <Stack key={row.id}>
                       <RecordFacts
                         items={[
-                          { label: "Dependent", value: "Alex Morgan" },
+                          { label: "Child", value: "Alex Morgan" },
                           { label: "Purpose", value: row.purpose.replaceAll("_", " ") },
                           { label: "Authority status", value: row.revoked ? "Revoked" : "Verified" },
                           {
@@ -537,13 +537,11 @@ const reportingProjections: Record<ReportingScope, ReportingProjection> = {
     participation: 1280,
     completion: 69,
     attendance: 86,
-    definition: "Distinct participants across authorized platform scopes.",
-    population: "All authorized example organizations",
+    definition: "People who took part, counted once.",
+    population: "All example organizations",
     source: "Platform participation snapshot",
     evidence: "Cross-organization snapshot",
-    rows: [
-      { id: "platform", label: "All authorized organizations", participation: 1280, completion: 69, attendance: 86 },
-    ],
+    rows: [{ id: "platform", label: "All organizations", participation: 1280, completion: 69, attendance: 86 }],
   },
 };
 const octoberProjections: Record<ReportingScope, ReportingProjection> = {
@@ -614,13 +612,11 @@ const octoberProjections: Record<ReportingScope, ReportingProjection> = {
     participation: 1194,
     completion: 66,
     attendance: 83,
-    definition: "Distinct participants across authorized platform scopes.",
-    population: "All authorized example organizations",
+    definition: "People who took part, counted once.",
+    population: "All example organizations",
     source: "Platform participation snapshot",
     evidence: "Cross-organization snapshot",
-    rows: [
-      { id: "platform", label: "All authorized organizations", participation: 1194, completion: 66, attendance: 83 },
-    ],
+    rows: [{ id: "platform", label: "All organizations", participation: 1194, completion: 66, attendance: 83 }],
   },
 };
 const reportingByWindow: Record<string, Record<ReportingScope, ReportingProjection>> = {
@@ -648,14 +644,14 @@ export function OperationalReporting() {
       start={start}
       end={end}
       presets={[
-        { id: "november", label: "November 2026", start: "2026-11-01", end: "2026-11-30" },
-        { id: "october", label: "October 2026", start: "2026-10-01", end: "2026-10-31" },
-        { id: "september", label: "September 2026", start: "2026-09-01", end: "2026-09-30" },
+        { id: "november", label: "Nov 2026", start: "2026-11-01", end: "2026-11-30" },
+        { id: "october", label: "Oct 2026", start: "2026-10-01", end: "2026-10-31" },
+        { id: "september", label: "Sep 2026", start: "2026-09-01", end: "2026-09-30" },
       ]}
       projection={projection}
       spec={spec}
       verification="Recorded observations"
-      emptyMessage="No observations for this evidence window. Available periods: November and October 2026."
+      emptyMessage="No observations for this evidence window. Available periods: November and Oct 2026."
       onScopeChange={(value) => setScope(value as ReportingScope)}
       onStartChange={setStart}
       onEndChange={setEnd}

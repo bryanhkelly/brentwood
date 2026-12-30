@@ -5,7 +5,7 @@ import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageFrame, PageHeader } from "./page-frame";
 import type { QueryViewState } from "./query-state";
-import { Panel } from "./workspace-panel";
+import { StatusBadge, Panel } from "./workspace-panel";
 
 export type ConferenceSeriesItem = {
   id: string;
@@ -19,7 +19,8 @@ export type ConferenceBookingItem = {
   title: string;
   /** Scheduled window already formatted by the caller, or "Not scheduled". */
   window: string;
-  learnerId: string;
+  /** The learner's name. */
+  learner: string;
   state: string;
 };
 
@@ -57,15 +58,15 @@ export type ConferencesPageProps = {
 
 const seriesColumns: DirectoryColumn<ConferenceSeriesItem>[] = [
   { id: "title", title: "Series", render: (item) => item.title },
-  { id: "state", title: "State", render: (item) => item.state },
+  { id: "state", title: "Status", render: (item) => <StatusBadge>{item.state}</StatusBadge> },
   { id: "slots", title: "Slots", render: (item) => item.slotCount },
 ];
 
 const bookingColumns: DirectoryColumn<ConferenceBookingItem>[] = [
   { id: "title", title: "Conference", render: (item) => item.title },
   { id: "window", title: "Scheduled time", render: (item) => item.window },
-  { id: "learner", title: "Learner", render: (item) => item.learnerId },
-  { id: "state", title: "State", render: (item) => item.state },
+  { id: "learner", title: "Learner", render: (item) => item.learner },
+  { id: "state", title: "Status", render: (item) => <StatusBadge>{item.state}</StatusBadge> },
 ];
 
 /** Parent-teacher conference series, bookings and the commands that schedule, prepare and complete them. */
@@ -81,20 +82,13 @@ export function ConferencesPage({
 }: ConferencesPageProps) {
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader
-        title="Parent-teacher conferences"
-        subtitle="Authorized dependent availability, booking, rescheduling, preparation, and actual conference outcome."
-      />
-      <Notice tone="info">
-        A booking reserves a slot. It is not proof that a conference was held. Times are rendered from server-provided
-        timestamps in the browser&apos;s locale; the booking request still uses the canonical learner and slot
-        identifiers.
-      </Notice>
+      <PageHeader title="Parent-teacher conferences" subtitle="Book and manage meetings with teachers." />
+      <Notice tone="info">Times are shown in your time zone.</Notice>
       <Grid columns={2}>
         <Panel title="Conference series">
           <DirectoryTable
             label="Conference series"
-            caption="Authorized conference series for the current operation."
+            caption="Conferences your school is offering."
             rows={seriesItems}
             columns={seriesColumns}
             rowKey={(item) => item.id}
@@ -106,7 +100,7 @@ export function ConferencesPage({
         <Panel title="Conference bookings">
           <DirectoryTable
             label="Conference bookings"
-            caption="Authorized bookings and conference states for this context."
+            caption="Your booked conferences."
             rows={bookingItems}
             columns={bookingColumns}
             rowKey={(item) => item.id}
@@ -116,23 +110,20 @@ export function ConferencesPage({
           />
         </Panel>
       </Grid>
-      <Panel title="Available slots for a learner">{forms.availableSlots}</Panel>
+      <Panel title="Find available times">{forms.availableSlots}</Panel>
       <Grid columns={2}>
-        <Panel title="Book conference">{forms.book}</Panel>
-        <Panel title="Reschedule booking">{forms.reschedule}</Panel>
-        <Panel title="Cancel booking">{forms.cancel}</Panel>
-        <Panel title="Create conference series">{forms.createSeries}</Panel>
-        <Panel title="Publish conference series">{forms.publishSeries}</Panel>
-        <Panel title="Create conference slot">{forms.createSlot}</Panel>
-        <Panel
-          title="Office hours"
-          description="Back-to-back bookable slots at the same local time every week, in the calendar's time zone."
-        >
+        <Panel title="Book a conference">{forms.book}</Panel>
+        <Panel title="Change a conference">{forms.reschedule}</Panel>
+        <Panel title="Cancel a conference">{forms.cancel}</Panel>
+        <Panel title="Set up conferences">{forms.createSeries}</Panel>
+        <Panel title="Open conferences for booking">{forms.publishSeries}</Panel>
+        <Panel title="Add a time">{forms.createSlot}</Panel>
+        <Panel title="Office hours" description="Offer the same times every week.">
           {forms.officeHours}
         </Panel>
-        <Panel title="Prepare conference">{forms.prepare}</Panel>
-        <Panel title="Complete conference">{forms.complete}</Panel>
-        <Panel title="Read permitted conference notes">{forms.readNotes}</Panel>
+        <Panel title="Prepare for a conference">{forms.prepare}</Panel>
+        <Panel title="Record how it went">{forms.complete}</Panel>
+        <Panel title="Read conference notes">{forms.readNotes}</Panel>
       </Grid>
     </PageFrame>
   );

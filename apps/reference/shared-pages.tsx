@@ -190,7 +190,7 @@ function DependentContextRoute({ state, name }: { state: PilotState; name: strin
   const [pages, savePages, storageFailed] = useSharedPagesState();
   const [revocation, setRevocation] = useState<PageCommandState>({ kind: "idle" });
   const evidence = familyStudentEvidence(state);
-  const learnerName = (id: string) => evidence.find((student) => student.id === id)?.name ?? "Dependent";
+  const learnerName = (id: string) => evidence.find((student) => student.id === id)?.name ?? "Child";
   const authorityItems = guardianAuthorities
     .filter((item) => evidence.some((student) => student.id === item.learnerId))
     .map((item) => ({
@@ -226,7 +226,7 @@ function DependentContextRoute({ state, name }: { state: PilotState; name: strin
         setRevocation({
           kind: "accepted",
           detail:
-            "Guardian authority for " +
+            "Your permissions for " +
             (item?.dependentName ?? "the dependent") +
             " revoked." +
             (storageFailed ? " Browser storage is unavailable; the change lasts until you leave." : ""),
@@ -255,7 +255,7 @@ function DependentContextRoute({ state, name }: { state: PilotState; name: strin
         discoverHref: "#" + discoveryDetailPath("demo-after-school"),
       }}
       notifications={
-        <Panel title="Notifications" description="Read state is not proof of external delivery.">
+        <Panel title="Notifications" description="Marking as read does not mean it was sent outside the app.">
           <Stack gap="compact">
             <Typography as="p">
               {evidence.some((student) => student.results.length)
@@ -1069,7 +1069,7 @@ function FacilitatorSessionRoute({
     onPair: () =>
       setCommand(
         offer.kind === "active" && code === offer.code
-          ? { kind: "accepted", detail: "Pairing request accepted; awaiting connection readback." }
+          ? { kind: "accepted", detail: "Request accepted. Waiting for the device to connect." }
           : { kind: "failed", detail: "Use the current pairing code." },
       ),
     onLeave: () => {

@@ -159,12 +159,12 @@ function CreationExample() {
   const [command, setCommand] = useState<PageCommandState>({ kind: "idle" });
   return (
     <OrganizationDirectoryPage
-      subtitle="Authorized organizations for the current workspace."
+      subtitle="Organizations you can see."
       detailColumns={["reference"]}
       recordHref={(id) => "#organization-" + id}
       table={{
         label: "Organizations",
-        caption: "Authorized organization records in deterministic order.",
+        caption: "Organizations in name order.",
         rows,
         state: { kind: "ready" },
         empty: <EmptyState title="No organizations found" kind="records" />,
@@ -221,7 +221,7 @@ export const Restricted: Story = {
     <OrganizationDirectoryPage
       table={{
         label: "Organizations",
-        caption: "Authorized organization records in deterministic order.",
+        caption: "Organizations in name order.",
         rows: [],
         state: {
           kind: "restricted",

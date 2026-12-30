@@ -69,7 +69,7 @@ export const Intelligence: Story = {
   render: () => <CourseExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("tab", { name: "Intelligence" }));
+    await userEvent.click(canvas.getByRole("tab", { name: "Results" }));
     await expect(canvas.getByText("Learners reached")).toBeVisible();
   },
 };

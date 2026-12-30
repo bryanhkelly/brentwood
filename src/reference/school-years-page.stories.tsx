@@ -16,8 +16,8 @@ function Example() {
     <SchoolYearSetupPage
       site="Example site"
       year="2027–2028"
-      firstDay="August 23, 2027"
-      lastDay="June 2, 2028"
+      firstDay="Aug 23, 2027"
+      lastDay="Jun 2, 2028"
       confirmed={flag}
       onConfirm={() => setFlag(true)}
     />

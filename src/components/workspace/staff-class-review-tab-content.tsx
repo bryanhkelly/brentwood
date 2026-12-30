@@ -25,10 +25,7 @@ export function StaffCurriculumTab({
   const { state, onRetry } = curriculumActivities;
   const rows = state.kind === "ready" ? state.rows : [];
   return (
-    <Panel
-      title="Pinned curriculum"
-      description="Source order and curriculum context are returned by the authorized Class projection."
-    >
+    <Panel title="Curriculum" description="Lessons in the order they are taught.">
       <QueryState
         {...queryProps(state, "Loading curriculum activities…", state.kind === "ready" && !rows.length, onRetry)}
         empty={<EmptyState title="No curriculum activities" />}
@@ -60,11 +57,11 @@ export function StaffSubmissionsTab({
   const { Stack, DirectoryTable, EntityIdentity, Panel, StatusBadge, queryProps } = controls;
   const { state, onReview, onRetry } = submissions;
   return (
-    <Panel title="Submission review" description="Open the exact authorized submission to review or score it.">
+    <Panel title="Submission review" description="Open a submission to review or score it.">
       <Stack>
         <DirectoryTable
           label="Submissions"
-          caption="Authorized submission revisions"
+          caption="Submissions"
           rows={state.kind === "ready" ? state.rows : []}
           rowKey={(row) => row.id}
           {...queryProps(state, "Loading submissions…", false, onRetry)}
@@ -114,10 +111,7 @@ export function StaffGradeRevisionsTab({
   return (
     <Stack gap="relaxed">
       {outstanding}
-      <Panel
-        title="Authorized gradebook"
-        description="Draft, released, corrected, zero and missing outcomes remain distinct. This view does not grant scoring authority."
-      >
+      <Panel title="Gradebook" description="A missing grade is not a zero.">
         <Stack>
           <Inline align="end">
             <Field label="Search learner or assignment">
@@ -143,15 +137,15 @@ export function StaffGradeRevisionsTab({
             </Field>
           </Inline>
           <DirectoryTable
-            label="Gradebook revisions"
-            caption="Authorized gradebook revisions"
+            label="Grades"
+            caption="Grades"
             rows={rows}
             rowKey={(row) => row.id}
             {...queryProps(state, "Loading Class gradebook…", false, onRetry)}
             empty={
               <EmptyState
                 kind={filtered ? "matches" : undefined}
-                title={filtered ? "No matching gradebook revisions" : "No gradebook revisions"}
+                title={filtered ? "No matching grades" : "No grades yet"}
               />
             }
             columns={[
@@ -162,7 +156,7 @@ export function StaffGradeRevisionsTab({
                 render: (row) => <EntityIdentity name={row.learner} kind="person" />,
               },
               { id: "points", title: "Points", align: "end", render: (row) => row.points },
-              { id: "detail", title: "Revision", render: (row) => row.detail },
+              { id: "detail", title: "Version", render: (row) => row.detail },
             ]}
             rowLabel={(row) => row.learner + ": " + row.title}
           />

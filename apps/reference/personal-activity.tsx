@@ -1,3 +1,4 @@
+import { displayDate } from "./dates";
 import { useCallback, useEffect, useState } from "react";
 import { PersonalActivityPage, type PageCommandState, type PersonalRecordedActivity } from "@becomuna/brentwood";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
@@ -33,7 +34,7 @@ function display(row: ReferenceActivityEvent): PersonalRecordedActivity {
   return {
     id: row.id,
     label: row.actionId ? actionName(row.actionId) : "Opened " + pageName(row.pageId),
-    recordedAt: { dateTime: row.recordedAt, label: new Date(row.recordedAt).toLocaleString() },
+    recordedAt: { dateTime: row.recordedAt, label: displayDate(row.recordedAt, "dateTime") },
   };
 }
 
@@ -82,11 +83,7 @@ export function PersonalActivityRoute({
   }, [refresh]);
   return (
     <PersonalActivityPage
-      subtitle={
-        currentSessionOnly
-          ? "Browser-local activity for this sign-in"
-          : "Browser-local reference activity across your sign-ins"
-      }
+      subtitle={currentSessionOnly ? "Your activity since you signed in" : "Your activity in this browser"}
       offering={workspace === "dashboard" ? "AI & Digital Skills" : undefined}
       items={
         workspace === "dashboard"

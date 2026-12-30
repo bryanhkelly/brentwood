@@ -21,8 +21,8 @@ import { HistoricalIntelligence } from "./historical-intelligence";
 import { ExecutiveIntelligenceOverview } from "./executive-intelligence-overview";
 
 const titles: Record<IntelligenceKind, string> = {
-  intelligence: "National executive intelligence",
-  geography: "Geographic intelligence",
+  intelligence: "National overview",
+  geography: "Results by location",
   funding: "Partnerships & funding",
   impact: "Community impact",
   reports: "Operational reporting",
@@ -40,7 +40,7 @@ const sites = [
   { id: "center", label: "Community Learning Center" },
   { id: "east-bay", label: "East Bay site" },
 ] as const;
-const period = "Current reference snapshot";
+const period = "Current example data";
 
 export function CurrentIntelligence({
   kind,
@@ -118,11 +118,11 @@ export function CurrentIntelligence({
       aggregation: row.definition,
       scope,
       period,
-      timeBasis: "Current browser-local state",
+      timeBasis: "Saved in this browser",
       asOf,
       source: row.source,
       verification: "Operational records",
-      missingValues: "Unavailable and suppressed are not zero",
+      missingValues: "Missing or hidden values are not zero",
     };
   }
   const visuals: ReportWorkspaceVisual[] = [];
@@ -163,7 +163,7 @@ export function CurrentIntelligence({
         spec: {
           kind: "comparison",
           title: row.label + " by site",
-          description: "Select a site to update the headline measures. Commitments are not receipts.",
+          description: "Choose a site to update the totals. Funding promised is not funding received.",
           valueLabel: row.label,
           format: "usd",
           points: sites.map((item) => ({
@@ -220,8 +220,8 @@ export function CurrentIntelligence({
     <>
       {kind !== "funding" && (
         <Notice>
-          Headline measures use the current browser-local pilot and national offerings. Closed-cohort archive evidence
-          is on <Link href={"#" + routes.analysis.path}>Participation analysis</Link>; funding uses live opportunity and
+          These totals use the current pilot and national offerings. Past cohorts are on{" "}
+          <Link href={"#" + routes.analysis.path}>Participation analysis</Link>; funding uses live opportunity and
           licensing records in this browser.
         </Notice>
       )}
@@ -253,13 +253,12 @@ export function CurrentIntelligence({
                 {
                   id: "distribution",
                   label: "Delivery footprint",
-                  detail: "Local distributed classes and national online offerings are recorded separately.",
+                  detail: "Local classes and national online classes are counted separately.",
                 },
                 {
                   id: "coverage",
-                  label: "Geographic evidence",
-                  detail:
-                    "Verified location assignments are not available. No coverage map or geographic reach total is inferred.",
+                  label: "Results by location",
+                  detail: "Locations are not confirmed yet, so there is no map or location total.",
                 },
               ]
             : kind === "funding"
@@ -267,13 +266,12 @@ export function CurrentIntelligence({
                   {
                     id: "commitments",
                     label: "Award commitments",
-                    detail:
-                      "Committed funding, submitted claims and reconciled receipts represent distinct financial stages.",
+                    detail: "Funding is promised, then claimed, then received.",
                   },
                   {
                     id: "curriculum",
                     label: "Curriculum procurement",
-                    detail: "Order commitments, allocated payments and fulfilled licenses are tracked separately.",
+                    detail: "Orders, payments and licenses issued.",
                   },
                 ]
               : [
@@ -282,12 +280,12 @@ export function CurrentIntelligence({
                     label: kind === "impact" ? "Reviewed outcomes" : "Current participation",
                     detail:
                       kind === "impact"
-                        ? "Reviewed decisions require recorded completion evidence; activity alone is not an outcome."
+                        ? "Completions a reviewer has confirmed. Activity alone does not count."
                         : "The offering table shows current registration and reviewed completion records, not historical trends.",
                   },
                   {
                     id: "evidence",
-                    label: "Evidence coverage",
+                    label: "What is recorded",
                     detail:
                       "Attendance and survey results remain restricted when the recorded population is too small.",
                   },
@@ -324,7 +322,7 @@ export function CurrentIntelligence({
                           </Typography>
                         ))}
                     <Typography as="p" tone="muted">
-                      Current operational evidence.
+                      Current records.
                     </Typography>
                   </Stack>
                 ),
@@ -435,13 +433,8 @@ export function CurrentIntelligence({
             </DashboardPanel>
           )
         }
-        dataLabel="Current snapshot"
-        notice={
-          <Notice>
-            Current operational evidence. Archived cohorts are a separate report; verified geography and production
-            outcomes require additional source records.
-          </Notice>
-        }
+        dataLabel="Current records"
+        notice={<Notice>Current records. Past cohorts are in their own report.</Notice>}
         footer={
           <DashboardPanel title="Related workspace">
             <Stack gap="compact">

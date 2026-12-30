@@ -44,7 +44,7 @@ export function renderLearningAdministrationRoute({
   epoch: number;
 }) {
   if (route.kind === "offeringCatalog") return <OfferingCatalogRoute key={epoch} state={state} />;
-  return <CompletionPoliciesRoute key={epoch} />;
+  return <CompletionPoliciesRoute key={epoch} state={state} />;
 }
 
 function useLearningAdministration() {
@@ -79,14 +79,14 @@ function OfferingCatalogRoute({ state }: { state: PilotState }) {
     ...published.map((item) => ({
       id: "program-" + item.id,
       title: item.programTitle,
-      status: "published",
+      status: "Published",
       publisher: "Community Learning Network",
       publisherHref: "#" + organizationPath("community"),
     })),
     ...[...new Set(offerings.map((item) => item.organization))].map((organization) => ({
       id: "program-" + organization,
       title: organization + " programs",
-      status: "published",
+      status: "Published",
       publisher: organization,
     })),
   ];
@@ -95,7 +95,7 @@ function OfferingCatalogRoute({ state }: { state: PilotState }) {
       id: item.id,
       title: item.offeringTitle,
       revision: "r" + item.revision,
-      versionState: "published",
+      versionState: "Published",
       participation: item.creditEligible ? "Credit eligible" : "Noncredit",
       program: item.programTitle,
       deployHref: "#" + routes.catalog.path,
@@ -105,7 +105,7 @@ function OfferingCatalogRoute({ state }: { state: PilotState }) {
       id: item.id,
       title: item.title,
       revision: "r" + (item.curriculumVersion ?? 1),
-      versionState: "published",
+      versionState: "Published",
       participation: item.admission === "guardian" ? "Credit eligible" : "Noncredit",
       program: item.organization + " programs",
       deployHref: "#" + routes.catalog.path,
@@ -139,6 +139,7 @@ function OfferingCatalogRoute({ state }: { state: PilotState }) {
           if (command.kind !== "pending") setCommand({ kind: "idle" });
         },
         command,
+        operations: [{ value: "community-operation", label: "Community Learning Network" }],
         onPublish: () => {
           const saved = save({
             ...local,
@@ -173,12 +174,17 @@ const emptyPolicy: CompletionPolicyDraft = {
   requiresCourseCompletion: false,
   requiresVerifiedTime: false,
   minimumVerifiedMinutes: "",
-  rules: "{}",
+  rules: [],
 };
 const emptyAdoption: CompletionPolicyAdoptionDraft = { classId: "", policyId: "", validFrom: "" };
 
-function CompletionPoliciesRoute() {
+function CompletionPoliciesRoute({ state }: { state: PilotState }) {
   const [local, save] = useLearningAdministration();
+  const classes = referenceOfferings(state).map((item) => ({
+    value: item.id,
+    label: item.title,
+    description: item.organization,
+  }));
   const [policy, setPolicy] = useState(emptyPolicy);
   const [published, setPublished] = useState<PageCommandState>({ kind: "idle" });
   const [adoption, setAdoption] = useState(emptyAdoption);
@@ -193,13 +199,18 @@ function CompletionPoliciesRoute() {
           setPublished({ kind: "idle" });
         },
         command: published,
+        owners: [{ value: "community", label: "Community Learning Network" }],
+        requirements: [
+          { value: "final-project", label: "Finish the final project" },
+          { value: "closing-survey", label: "Answer the closing survey" },
+        ],
         onSubmit: () => {
           const code = policy.code.trim();
           const revision = Number(policy.revision);
           if (local.policies.some((item) => item.code === code && item.revision === revision)) {
             setPublished({
               kind: "failed",
-              detail: "Changes were not saved. Revision " + revision + " of " + code + " is already published.",
+              detail: "Changes were not saved. Version " + revision + " of " + code + " is already published.",
             });
             return;
           }
@@ -208,7 +219,7 @@ function CompletionPoliciesRoute() {
           setPolicy(emptyPolicy);
           setPublished({
             kind: "accepted",
-            detail: "Completion policy " + code + " published as " + id + "." + (saved ? "" : storageFailure),
+            detail: "Completion rules " + code + " published." + (saved ? "" : storageFailure),
           });
         },
       }}
@@ -219,12 +230,19 @@ function CompletionPoliciesRoute() {
           setAdopted({ kind: "idle" });
         },
         command: adopted,
+        classes,
+        policies: local.policies.map((item) => ({
+          value: item.id,
+          label: item.code,
+          description: "Version " + item.revision,
+        })),
         onSubmit: () => {
           const policyId = adoption.policyId.trim();
-          if (!local.policies.some((item) => item.id === policyId)) {
+          const rules = local.policies.find((item) => item.id === policyId);
+          if (!rules) {
             setAdopted({
               kind: "failed",
-              detail: "Changes were not saved. No published policy has the ID " + policyId + ".",
+              detail: "Changes were not saved. Choose published completion rules.",
             });
             return;
           }
@@ -238,7 +256,12 @@ function CompletionPoliciesRoute() {
           setAdoption(emptyAdoption);
           setAdopted({
             kind: "accepted",
-            detail: policyId + " adopted for " + adoption.classId.trim() + "." + (saved ? "" : storageFailure),
+            detail:
+              rules.code +
+              " now apply to " +
+              (classes.find((item) => item.value === adoption.classId)?.label ?? "the class") +
+              "." +
+              (saved ? "" : storageFailure),
           });
         },
       }}

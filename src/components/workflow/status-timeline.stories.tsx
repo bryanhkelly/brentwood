@@ -12,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 
 export const RecordedDecisions: Story = {
   args: {
-    label: "Authorized decision history",
+    label: "Decision history",
     entries: [
       {
         id: "2",
@@ -33,7 +33,7 @@ export const RecordedDecisions: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("list", { name: "Authorized decision history" })).toBeVisible();
+    await expect(canvas.getByRole("list", { name: "Decision history" })).toBeVisible();
     await expect(canvas.getByText("Correction approved")).toBeVisible();
     await expect(canvas.getByText("Needs correction")).toBeVisible();
     await expect(canvasElement.querySelectorAll("time")).toHaveLength(2);

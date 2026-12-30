@@ -36,13 +36,13 @@ const context: ReportMeasureContext = {
   unit: "count",
   population: "Closed cohort registrations",
   aggregation: "Count",
-  scope: "National initiative cohorts",
+  scope: "National cohorts",
   period: "2026-09 to 2026-11",
   timeBasis: "Registration cohort month",
   asOf: "2026-11-30",
   source: "Fictional archive",
   verification: "Archived records",
-  missingValues: "Withheld or unavailable is not zero",
+  missingValues: "Missing or hidden values are not zero",
 };
 
 function Overview() {
@@ -151,7 +151,7 @@ export const DrillDown: Story = {
   render: () => <Overview />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const nav = within(canvas.getByRole("navigation", { name: "Intelligence reports" }));
+    const nav = within(canvas.getByRole("navigation", { name: "Reports" }));
     await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Outcomes" })).toHaveAttribute("href", "#outcomes");
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Program" }), "digital");
@@ -187,11 +187,7 @@ const sections = [
 const reportingContext = {
   title: "Reporting context",
   description: "Your available reporting experiences follow the current account and workspace.",
-  lines: [
-    "Represented person: Alex Morgan",
-    "Roles: Teacher",
-    "Change your account or workspace using the existing context switcher. Reporting access is always rechecked by the source API.",
-  ],
+  lines: ["Represented person: Alex Morgan", "Roles: Teacher", "Switch your account or workspace, then try again."],
 };
 
 /** The reporting home: context, domains, priority and connected reports, and domain links. */
@@ -214,13 +210,13 @@ export const ReportingHome: Story = {
         {
           id: "ready",
           title: "Ready to use",
-          description: "Reports connected to canonical source reads.",
+          description: "Reports built from current records.",
           reports: catalog.slice(0, 1),
           empty: "No connected reports for this context yet",
         },
       ]}
       domainLinks={{
-        title: "Intelligence domains",
+        title: "Report areas",
         description: "Governed analytics will appear here as the reporting service is released.",
         links: sections.slice(1),
       }}
@@ -230,7 +226,7 @@ export const ReportingHome: Story = {
     const canvas = within(canvasElement);
     const reporting = within(canvas.getByRole("navigation", { name: "Reporting navigation" }));
     await expect(reporting.getByRole("link", { name: "My intelligence" })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.getByRole("navigation", { name: "Intelligence domains" })).toBeVisible();
+    await expect(canvas.getByRole("navigation", { name: "Report areas" })).toBeVisible();
     await expect(canvas.getAllByRole("link", { name: "Open report" })[0]).toHaveAttribute("href", "#reports/teaching");
   },
 };

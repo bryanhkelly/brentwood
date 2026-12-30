@@ -25,14 +25,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const slots = [
-  { id: "a", date: "December 9", time: "9:00–9:30 AM", available: true },
-  { id: "b", date: "December 9", time: "10:00–10:30 AM", available: false },
-  { id: "c", date: "December 9", time: "11:00–11:30 AM", available: true },
-  { id: "d", date: "December 10", time: "2:00–2:30 PM", available: true },
+  { id: "a", date: "Dec 9", time: "9:00–9:30 AM", available: true },
+  { id: "b", date: "Dec 9", time: "10:00–10:30 AM", available: false },
+  { id: "c", date: "Dec 9", time: "11:00–11:30 AM", available: true },
+  { id: "d", date: "Dec 10", time: "2:00–2:30 PM", available: true },
 ];
 function Appointment() {
   const group = useId();
-  const [date, setDate] = useState("December 9");
+  const [date, setDate] = useState("Dec 9");
   const [choice, setChoice] = useState("");
   const [review, setReview] = useState(false);
   const [booked, setBooked] = useState<string | null>(null);
@@ -72,8 +72,8 @@ function Appointment() {
                   setChoice("");
                 }}
               >
-                <option>December 9</option>
-                <option>December 10</option>
+                <option>Dec 9</option>
+                <option>Dec 10</option>
               </Select>
             </Field>
             <fieldset className="min-w-0">
@@ -156,7 +156,7 @@ export const Interactive: Story = {
     await expect(unavailable).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Review appointment" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("radio", { name: "9:00–9:30 AM" }));
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Appointment date" }), "December 10");
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Appointment date" }), "Dec 10");
     await expect(canvas.getByRole("button", { name: "Review appointment" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("radio", { name: "2:00–2:30 PM" }));
     await userEvent.click(canvas.getByRole("button", { name: "Review appointment" }));

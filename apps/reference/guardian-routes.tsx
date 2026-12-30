@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 import {
   BackNavigation,
   DashboardPanel,
@@ -33,7 +34,7 @@ export function renderGuardianRoute({
     (entry) => entry.date >= "2026-12-06" && entry.scopes?.includes("family") && !entry.cancelled,
   );
   const timeline = (entries: typeof calendar) =>
-    entries.slice(0, 4).map((entry) => ({ ...entry, timeLabel: entry.date + " · " + entry.timeLabel }));
+    entries.slice(0, 4).map((entry) => ({ ...entry, timeLabel: displayDate(entry.date) + " · " + entry.timeLabel }));
   const familyLearners = evidence.map((student) => ({
     id: student.id,
     name: student.name,

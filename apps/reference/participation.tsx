@@ -13,7 +13,7 @@ import { advanceSurvey, submitSurvey, type SurveyStage } from "./survey-state";
 const surveyActions: Record<SurveyStage, { status: string; action?: string }> = {
   none: { status: "Not created", action: "Create survey draft" },
   draft: { status: "Draft version", action: "Add question" },
-  question: { status: "Question added", action: "Publish survey version" },
+  question: { status: "Question added", action: "Publish survey" },
   published: { status: "Published version", action: "Create campaign" },
   campaign: { status: "Draft campaign", action: "Open campaign" },
   open: { status: "Open campaign", action: "Invite Alex Morgan" },

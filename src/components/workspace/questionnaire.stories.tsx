@@ -296,7 +296,7 @@ export const WindowStates: Story = {
         questions={[]}
         responses={{}}
         onResponseChange={() => {}}
-        state={{ kind: "loading", label: "Loading authorized questions" }}
+        state={{ kind: "loading", label: "Loading questions" }}
         review={false}
         onReviewChange={() => {}}
         onSubmit={() => {}}

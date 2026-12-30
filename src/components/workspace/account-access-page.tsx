@@ -382,9 +382,9 @@ export function AccountAccessPage({
                     checked={Boolean(registration.adultConfirmed)}
                     onChange={(event) => registration.onAdultConfirmedChange?.(event.target.checked)}
                     label="I am at least 18 years old."
-                    description="Student accounts for minors are set up through an authorized school or guardian."
+                    description="A school or guardian sets up accounts for students under 18."
                   />
-                  <Notice>Creating a personal account does not enroll you in a school or program.</Notice>
+                  <Notice>You can join a school or program after you create your account.</Notice>
                 </>
               )}
               {acceptingInvitation && invitation && (
@@ -481,7 +481,13 @@ export function AccountAccessPage({
                   </Button>
                 </>
               )}
-              <Button type="submit" disabled={blocked} loading={pending} loadingLabel={pendingLabel ?? busy}>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={blocked}
+                loading={pending}
+                loadingLabel={pendingLabel ?? busy}
+              >
                 {submitLabel ?? action}
               </Button>
               {alternatives && alternatives.length > 0 && (

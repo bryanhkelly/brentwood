@@ -30,7 +30,7 @@ function IconGallery() {
         <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
       </Field>
       <p aria-live="polite" className="text-sm text-muted-foreground">
-        {names.length} matching icons
+        {names.length} matching {names.length === 1 ? "icon" : "icons"}
       </p>
       <Grid columns={4} gap="compact">
         {names.map((name) => (
@@ -58,9 +58,9 @@ export const Vocabulary: Story = {
     await expect(examples[0]!).toHaveAttribute("stroke-width", "2");
     await expect(examples[4]!).toHaveAttribute("stroke-width", "1.5");
     const search = canvas.getByRole("searchbox", { name: "Find a product icon" });
-    await userEvent.type(search, "class");
-    await expect(canvas.getByText("1 matching icons")).toBeVisible();
-    await expect(canvas.getByText("class", { exact: true })).toBeVisible();
+    await userEvent.type(search, "safeguarding");
+    await expect(canvas.getByText("1 matching icon")).toBeVisible();
+    await expect(canvas.getByText("safeguarding", { exact: true })).toBeVisible();
     await expect(canvas.queryByText("assessment", { exact: true })).not.toBeInTheDocument();
     await userEvent.clear(search);
   },

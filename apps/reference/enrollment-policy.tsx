@@ -142,7 +142,7 @@ export function EnrollmentPolicy({
                 ]}
               />
               <Typography as="p" variant="caption" tone="muted">
-                Private browser-local draft. Saving policy does not independently authorize or open registration.
+                Private draft, saved in this browser. Saving does not open registration.
               </Typography>
             </Stack>
           </Panel>

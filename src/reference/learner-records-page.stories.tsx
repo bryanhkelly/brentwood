@@ -150,11 +150,7 @@ export const Interactive: Story = {
 };
 export const Restricted: Story = {
   render: () => (
-    <LearnerRecordsPage
-      view="attendance"
-      family
-      state={{ kind: "restricted", message: "Select an authorized dependent." }}
-    />
+    <LearnerRecordsPage view="attendance" family state={{ kind: "restricted", message: "Choose a child." }} />
   ),
 };
 
@@ -168,7 +164,7 @@ export const IssuedTranscripts: Story = {
       transcripts={[
         {
           id: "tr-2",
-          issued: "Dec 4, 2026, 10:00 AM",
+          issued: "Dec 4, 2026 · 10:00 AM",
           student: "Maya Ortiz",
           issuer: "Riverside Community School",
           studentNumber: "S-10442",
@@ -189,7 +185,7 @@ export const IssuedTranscripts: Story = {
         },
         {
           id: "tr-1",
-          issued: "Nov 20, 2026, 9:00 AM",
+          issued: "Nov 20, 2026 · 9:00 AM",
           studentNumber: "S-10442",
           status: "Superseded in returned history",
           reference: "tr-1",

@@ -923,7 +923,7 @@ export const collectionStrings: PatternStringDefaults["collection"] = {
   editView: "Edit saved view",
   columns: "Columns",
   columnOrder: "Visible column order",
-  operationResults: "Operation results",
+  operationResults: "Results",
   resultCounts: (counts) =>
     "Displayed results: " +
     counts.succeeded +
@@ -947,7 +947,7 @@ export const collectionStrings: PatternStringDefaults["collection"] = {
   exportScope: "Export scope",
   scopeSelected: "Selected records",
   scopeFiltered: "Filtered records",
-  scopeAll: "All authorized records",
+  scopeAll: "All records you can see",
   columnRecord: "Record",
   columnResult: "Result",
   bulkActions: (label: string) => `${label} bulk actions`,
@@ -1245,8 +1245,8 @@ export const contentStrings: PatternStringDefaults["content"] = {
   addMention: "Insert mention",
   undo: "Undo",
   redo: "Redo",
-  earlierRevision: "Earlier revision",
-  laterRevision: "Later revision",
+  earlierRevision: "Earlier version",
+  laterRevision: "Later version",
 };
 
 export const workflowStrings: PatternStringDefaults["workflow"] = {
@@ -1260,7 +1260,7 @@ export const workflowStrings: PatternStringDefaults["workflow"] = {
   reviewDecision: "Review decision",
   decisionReason: "Decision reason",
   evidence: "Evidence",
-  noEvidence: "No evidence supplied",
+  noEvidence: "Nothing attached",
   evidenceFiles: (title) => "Evidence files for " + title,
   statusHistory: "Status history",
   noHistory: "No recorded history.",
@@ -1291,7 +1291,7 @@ export const importsStrings: PatternStringDefaults["imports"] = {
   previousIdentityUnavailable: "Previous identity unavailable",
   confirmIdentity: "I confirm the selected identity matches this source record.",
   approveMapping: "Approve mapping",
-  mappingBoundary: "Identity mapping does not create enrollment, access or other relationships.",
+  mappingBoundary: "Linking accounts does not enroll anyone or give them access.",
   records: (label) => label + " records",
   columnSource: "Source record",
   columnValidation: "Validation",
@@ -1365,7 +1365,7 @@ export const annotationsStrings: PatternStringDefaults["annotations"] = {
   title: "Text annotations",
   submittedText: "Submitted text",
   selectHint: "Select a passage using your pointer or keyboard.",
-  stale: "The selected passage no longer matches this revision. Select it again.",
+  stale: "This text has changed since you selected it. Select it again.",
   comment: "Annotation comment",
   save: "Save annotation",
   none: "No annotations supplied.",
@@ -1445,14 +1445,14 @@ export const formsStrings: PatternStringDefaults["forms"] = {
 export const artifactsStrings: PatternStringDefaults["artifacts"] = {
   refresh: "Refresh preview",
   unavailable: "Preview content unavailable.",
-  revision: (label) => "Preview revision: " + label,
+  revision: (label) => "Previewing version: " + label,
   download: "Download artifact",
-  boundary: "A preview does not publish or distribute an artifact.",
+  boundary: "This is a preview. Nothing has been published or shared.",
   preparing: "Preparing preview…",
 };
 
 export const assistantStrings: PatternStringDefaults["assistant"] = {
-  evidence: "Evidence references",
+  evidence: "Attachments",
   proposedAction: "Proposed action",
   reviewAction: "Review action",
   notNow: "Not now",
@@ -1491,7 +1491,7 @@ export const questionnaireStrings: PatternStringDefaults["questionnaire"] = {
   noQuestions: "No questions are available.",
   submitted: "Your responses have been submitted.",
   reviewTitle: "Review your responses",
-  reviewDescription: "Submission records your responses; it does not imply a score, completion or approval.",
+  reviewDescription: "Your answers are saved. Scoring and approval come later.",
   review: "Review submission",
   submit: "Submit responses",
   editResponses: "Edit responses",
@@ -1524,7 +1524,7 @@ export const questionnaireStrings: PatternStringDefaults["questionnaire"] = {
   noQuestionSelected: "Select or add a question to edit.",
   questionTitle: "Question title",
   questionInstructions: "Instructions and supporting context",
-  questionProvenance: "Question provenance",
+  questionProvenance: "Where this question came from",
   provenanceOrigin: "Origin",
   provenanceDifficulty: "Difficulty",
   provenanceReview: "Review",

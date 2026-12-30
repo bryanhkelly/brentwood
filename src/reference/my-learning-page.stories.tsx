@@ -49,7 +49,7 @@ function Example() {
                 kind: "digital_badge",
                 motif: "finance",
                 issuer: "Community Learning Network",
-                period: "December 2026",
+                period: "Dec 2026",
                 status: { label: "Confirmed", tone: "success" },
                 openAllowed: true,
               },
@@ -59,7 +59,7 @@ function Example() {
                 kind: "digital_badge",
                 motif: "technology",
                 issuer: "Community Learning Network",
-                period: "December 2026",
+                period: "Dec 2026",
                 status: { label: "Confirmed", tone: "success" },
                 openAllowed: true,
               },
@@ -69,7 +69,7 @@ function Example() {
                 kind: "completion_certificate",
                 motif: "community",
                 issuer: "Community University",
-                period: "December 2026",
+                period: "Dec 2026",
                 status: { label: "Confirmed", tone: "success" },
                 openAllowed: true,
               },
@@ -138,23 +138,23 @@ export const CredentialExceptions: Story = {
   render: () => (
     <CredentialCollection
       records={[
-        { id: "earned", title: "Earned badge", period: "December 2026", status: { label: "Issued", tone: "success" } },
+        { id: "earned", title: "Earned badge", period: "Dec 2026", status: { label: "Issued", tone: "success" } },
         {
           id: "revoked",
           title: "Revoked badge",
-          period: "December 2026",
+          period: "Dec 2026",
           status: { label: "Revoked", tone: "danger" },
         },
         {
           id: "expired",
           title: "Expired certificate",
-          period: "December 2026",
+          period: "Dec 2026",
           status: { label: "Expired", tone: "neutral" },
         },
         {
           id: "superseded",
           title: "Superseded certificate",
-          period: "December 2026",
+          period: "Dec 2026",
           status: { label: "Superseded", tone: "neutral" },
         },
       ]}
@@ -234,9 +234,9 @@ export const PartialAuthoritativePlacements: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Classes returned", { exact: true })).toBeVisible();
+    await expect(canvas.getByText("Classes shown", { exact: true })).toBeVisible();
     await expect(canvas.queryByText("Total classes", { exact: true })).not.toBeInTheDocument();
-    await expect(canvas.getByText(/counts describe returned classes only/)).toBeVisible();
+    await expect(canvas.getByText(/Counts are for the classes shown/)).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: /^Classes$/ }));
     await userEvent.click(canvas.getByRole("radio", { name: "Completed" }));
     await expect(canvas.getByRole("button", { name: "Open class Career exploration" })).toBeVisible();

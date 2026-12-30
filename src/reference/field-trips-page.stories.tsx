@@ -73,7 +73,7 @@ const seeded: LocalTrip[] = [
     id: "farm",
     title: "Working farm morning",
     destination: "Riverbend farm",
-    state: "Authorized",
+    state: "Approved",
     window: "May 3, 2027, 8:30 AM to 12:00 PM",
     invited: "1",
     confirmed: "1",
@@ -133,7 +133,7 @@ function Workspace({ guardian = false }: { guardian?: boolean }) {
                     name: "Invited learner",
                     state: "Invited",
                     canDecide: guardian,
-                    canRecordAttendance: !guardian && trip.state === "Authorized",
+                    canRecordAttendance: !guardian && trip.state === "Approved",
                   },
                 ],
               }
@@ -177,8 +177,7 @@ function Workspace({ guardian = false }: { guardian?: boolean }) {
         inviteOptions: [{ value: "noor", label: "Noor Haddad, Grade 5" }],
         onAuthorize: (id) =>
           updateSelected(
-            (trip) =>
-              trip.id === id ? { ...trip, state: "Authorized", canAuthorize: false, canComplete: true } : trip,
+            (trip) => (trip.id === id ? { ...trip, state: "Approved", canAuthorize: false, canComplete: true } : trip),
             "Field trip authorized.",
           ),
         onRecordAttendance: (participantId, attendance: FieldTripAttendance) =>

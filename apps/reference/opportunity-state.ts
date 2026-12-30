@@ -64,7 +64,7 @@ export const stageLabels: Record<CandidateStage, string> = {
   referred: "External referral recorded",
   "external-submitted": "External submission reported",
   selected: "Selected (simulated)",
-  deployed: "Deployed (simulated)",
+  deployed: "Placed (simulated)",
   "not-selected": "Not selected (simulated)",
 };
 export const officialOpenWorksUrl = "https://openai.com/openworks/";

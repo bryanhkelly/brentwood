@@ -41,7 +41,7 @@ const initialRows = [
     date: "Dec 4, 2026",
     status: { label: "Excused", tone: "neutral" },
     revision: "Current · corrected",
-    evidence: "Authorized explanation",
+    evidence: "Explanation",
     correctionAllowed: false,
   },
 ] as const;
@@ -52,7 +52,7 @@ export function AttendanceExample() {
   return (
     <>
       <AttendancePage
-        context="Valor Academy · December 4, 2026 · Pacific time"
+        context="Valor Academy · Dec 4, 2026 · Pacific time"
         state={{ kind: "ready", rows: initialRows.filter((row) => filter === "all" || row.status.label === filter) }}
         summary={[
           { label: "Loaded current records", value: "4" },

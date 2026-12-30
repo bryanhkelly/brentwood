@@ -91,7 +91,7 @@ export function WorkspaceHomePage({
     <PageFrame id={frameId} width="dashboard">
       <PageHeader
         title={`Welcome, ${givenName || "there"}`}
-        subtitle={organizationName || "Select an authorized workspace to begin."}
+        subtitle={organizationName || "Choose a workspace to begin."}
       />
       <QueryState
         state={workspace.kind === "ready" ? { ...workspace, isEmpty } : workspace}

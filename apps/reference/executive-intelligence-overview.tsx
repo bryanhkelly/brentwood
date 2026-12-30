@@ -1,3 +1,4 @@
+import { displayDate, displayMonths } from "./dates.ts";
 import { useState } from "react";
 import {
   DashboardPanel,
@@ -62,11 +63,9 @@ export function ExecutiveIntelligenceOverview({
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [selectedProgram, setSelectedProgram] = useState<string | null>(null);
   const archive = historicalReport(months, program ? [program] : []);
-  const range = archive.months[0] + " to " + archive.months[archive.months.length - 1];
-  const priorRange = archive.prior
-    ? archive.previous[0] + " to " + archive.previous[archive.previous.length - 1]
-    : "No equal prior period";
-  const scope = historyPrograms.find((row) => row.id === program)?.label ?? "National initiative cohorts";
+  const range = displayMonths(archive.months);
+  const priorRange = archive.prior ? displayMonths(archive.previous) : "No equal prior period";
+  const scope = historyPrograms.find((row) => row.id === program)?.label ?? "National cohorts";
   const context = (metric: (typeof metrics)[number]): ReportMeasureContext => ({
     id: "archive." + metric.id,
     definitionVersion: "fictional-history-v1",
@@ -77,10 +76,10 @@ export function ExecutiveIntelligenceOverview({
     scope,
     period: range,
     timeBasis: "Registration cohort month",
-    asOf: "2026-11-30",
-    source: "Immutable registration, activity and review records",
+    asOf: displayDate("2026-11-30"),
+    source: "Registration, activity and review records",
     verification: "Archived records",
-    missingValues: "Withheld or unavailable is not zero",
+    missingValues: "Missing or hidden values are not zero",
     comparison: priorRange,
   });
   const count = (value: number | null) => (value === null ? "Unavailable" : value.toLocaleString("en-US"));
@@ -308,12 +307,9 @@ export function ExecutiveIntelligenceOverview({
           onSelectionChange={focusProgram}
         />
       }
-      boundary="Archived national cohorts are distinct from the current operational snapshot; prior comparisons require an equally long closed period. Archive as of 2026-11-30."
+      boundary="Past cohorts, not current activity. Comparisons need a past period of the same length. Data to Nov 30, 2026."
       footer={
-        <DashboardPanel
-          title="Current participation"
-          description="Separate browser-local operational snapshot. Historical filters do not apply."
-        >
+        <DashboardPanel title="Current participation" description="Current records. Date filters do not apply.">
           <Grid columns={3} gap="compact">
             <MetricCard surface="plain" label="National initiative registrations" value={currentRegistrations} />
             <MetricCard

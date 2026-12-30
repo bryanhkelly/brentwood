@@ -94,7 +94,7 @@ function Directory({ canManage = true, initialCommand }: { canManage?: boolean; 
           ...link,
           href: "/go/" + link.code,
           state: stateLabels[link.state],
-          window: "Jan 4, 2027, 9:00 AM to no end",
+          window: "Jan 4, 2027 · 9:00 AM to no end",
           actions: actionsFor(link.state),
         })),
         onAction: (id, action) => {

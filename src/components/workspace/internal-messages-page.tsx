@@ -19,11 +19,7 @@ export function InternalMessagesPage({ frameId, allConversationsHref, messages }
     <PageFrame id={frameId} width="wide">
       <PageHeader
         title="Messages and discussions"
-        subtitle={
-          allConversationsHref
-            ? "Authorized correspondence and collaboration for this Class."
-            : "Your authorized internal conversations."
-        }
+        subtitle={allConversationsHref ? "Messages for this class." : "Your conversations."}
         actions={
           allConversationsHref ? (
             <Button asChild variant="secondary">

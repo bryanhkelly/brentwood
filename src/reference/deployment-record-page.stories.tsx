@@ -52,7 +52,7 @@ function Example() {
         onTabChange={setTab}
       />
       <Drawer title={opened ?? "Details"} open={!!opened} onClose={() => setOpened(undefined)}>
-        <p>Authorized record preview.</p>
+        <p>Record preview.</p>
       </Drawer>
     </>
   );
@@ -107,9 +107,8 @@ export const NoClasses: Story = {
           facts: [{ label: "Timezone", value: "America/Los_Angeles" }],
           classes: {
             rows: [],
-            description:
-              "Classes projected from this deployment. The offering version does not itself authorize local operation.",
-            caption: "Classes in this deployment.",
+            description: "Classes in this program. Your site needs approval before it can run them.",
+            caption: "Classes in this program.",
             empty: {
               title: "No Classes deployed",
               description: "Create a class once the deployment, curriculum and schedule are ready.",

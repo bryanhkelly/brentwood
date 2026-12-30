@@ -253,16 +253,13 @@ export const EditorialArrangements: Story = {
 
 export const PageReadLoading: Story = {
   render: () => (
-    <DiscoveryPage
-      title="Programs and Classes"
-      state={{ kind: "loading", message: "Loading authorized learning opportunities." }}
-    >
+    <DiscoveryPage title="Programs and Classes" state={{ kind: "loading", message: "Loading classes and programs." }}>
       {null}
     </DiscoveryPage>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Loading authorized learning opportunities.")).toBeVisible();
+    await expect(canvas.getByText("Loading classes and programs.")).toBeVisible();
   },
 };
 
@@ -294,7 +291,7 @@ export const PageReadPartial: Story = {
         kind: "ready",
         retained: {
           kind: "partial",
-          detail: "More programs or deployments may exist beyond this bounded discovery read.",
+          detail: "There may be more programs than are shown here.",
         },
       }}
     >
@@ -310,9 +307,7 @@ export const PageReadPartial: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText("More programs or deployments may exist beyond this bounded discovery read."),
-    ).toBeVisible();
+    await expect(canvas.getByText("There may be more programs than are shown here.")).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Deployed Classes" })).toBeVisible();
   },
 };

@@ -91,7 +91,7 @@ const questions: readonly QuestionDefinition[] = [
       kind: "matching",
       prompts: [
         { id: "source", label: "Original source" },
-        { id: "evidence", label: "Supporting evidence" },
+        { id: "evidence", label: "Supporting documents" },
       ],
       options: options.slice(0, 2),
     },

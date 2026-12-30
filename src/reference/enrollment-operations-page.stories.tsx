@@ -423,7 +423,8 @@ exampleRecords.targetClassId = exampleRecords.classId;
 
 /** Every record is chosen by name: the caller supplies a control for each field that holds a record. */
 function withRecordControls<D extends Record<string, unknown>>(form: ReturnType<typeof useExampleOperationForm<D>>) {
-  const controls: Partial<Record<keyof D & string, ReactElement<{ id?: string }>>> = {};
+  // Filled for every record field below, which the page requires.
+  const controls = {} as Record<keyof D & string, ReactElement<{ id?: string }>>;
   for (const key of Object.keys(form.draft) as (keyof D & string)[]) {
     const records = exampleRecords[key];
     if (!records) continue;

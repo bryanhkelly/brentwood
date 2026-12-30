@@ -140,7 +140,7 @@ function Example({ kind, initial }: { kind: "class" | "deployment"; initial: Cre
             ? {}
             : { revision: "Enter a positive whole revision." }),
           ...(program && !draft.requiredClassIds.length ? { requiredClassIds: "Select at least one Class." } : {}),
-          ...(program && !draft.source ? { source: "Choose an evidence requirement." } : {}),
+          ...(program && !draft.source ? { source: "Choose what learners must do." } : {}),
         },
         dirty: draft.title !== "",
         command: draftCommand,
@@ -262,7 +262,7 @@ export const ClassAuthor: Story = {
     await userEvent.type(canvas.getByRole("textbox", { name: /Credential title/ }), "Robotics mentor badge");
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Credential type/ }), "digital_badge");
     await userEvent.click(canvas.getByRole("button", { name: "Create draft" }));
-    await expect(canvas.getByText("Draft created. An independent approver must publish it.")).toBeVisible();
+    await expect(canvas.getByText("Draft created. Someone else must approve and publish it.")).toBeVisible();
     await expect(canvas.getByText("Robotics mentor badge")).toBeVisible();
   },
 };
@@ -273,7 +273,7 @@ export const ClassApprover: Story = {
     const canvas = within(canvasElement);
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Draft to publish/ }), "v2");
     await userEvent.click(canvas.getByRole("button", { name: "Approve and publish" }));
-    await expect(canvas.getByText("Credential version published.")).toBeVisible();
+    await expect(canvas.getByText("Certificate published.")).toBeVisible();
   },
 };
 
@@ -330,7 +330,7 @@ export const LoadingDefinitions: Story = {
       responsibilities={responsibilities}
       responsibility="approve"
       onResponsibilityChange={() => {}}
-      definitions={{ kind: "loading", message: "Loading authorized credential definitions." }}
+      definitions={{ kind: "loading", message: "Loading certificates." }}
       definitionItems={[]}
     />
   ),

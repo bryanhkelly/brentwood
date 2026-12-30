@@ -1,3 +1,4 @@
+import { displayDate, displayTimes } from "./dates.ts";
 import { useAppointmentCreation } from "./appointment-creation";
 import { referenceStorage } from "./reference-storage";
 import { workspaceName } from "./learner-account-state";
@@ -173,10 +174,10 @@ function shift(value: string, days: number) {
   return key(result);
 }
 function label(value: string) {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" }).format(day(value));
+  return displayDate(value, "full");
 }
 function monthName(value: string) {
-  return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(day(value));
+  return displayDate(value.slice(0, 7), "month");
 }
 function dateCell(value: string) {
   return { date: value, label: label(value), shortLabel: String(day(value).getUTCDate()), today: value === demoToday };
@@ -246,7 +247,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
         date,
         title: offering.title + (registered ? " (Registered)" : reason ? " (Recommended)" : " (Available)"),
         description: registered ? "Registered class" : (reason ?? "Available class") + " · Not registered",
-        timeLabel: start + "–" + end,
+        timeLabel: displayTimes(start, end),
         startMinute: minute(start),
         endMinute: minute(end),
         sourceLabel: registered ? "Classes" : "Discover classes",
@@ -271,7 +272,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
         id: a.id,
         date: a.date,
         title: a.label,
-        timeLabel: a.start + "–" + a.end,
+        timeLabel: displayTimes(a.start, a.end),
         startMinute: minute(a.start),
         endMinute: minute(a.end),
         description: "Physical supervision · " + a.learnerIds.length + " expected learners",
@@ -317,7 +318,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
             id: "learning-" + offering.id,
             date,
             title: offering.title,
-            timeLabel: start + "–" + end,
+            timeLabel: displayTimes(start, end),
             startMinute: minute(start),
             endMinute: minute(end),
             description: registered ? "Registered Program Class" : "Scheduled Program Class",
@@ -364,7 +365,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
         id: booking.id,
         date: slot.date,
         title: "Learning progress conference",
-        timeLabel: clock(slot.start) + "–" + clock(slot.end),
+        timeLabel: displayTimes(clock(slot.start), clock(slot.end)),
         startMinute: slot.start,
         endMinute: slot.end,
         sourceLabel: "Conferences",
@@ -393,7 +394,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
         organizerHref: siteAttribution(event.publicSiteId, state.website)?.href,
         organizerImageSrc: siteAttribution(event.publicSiteId, state.website)?.imageSrc,
         organizerLabel: event.publicSiteId ? "Hosting site" : "Organizer",
-        timeLabel: event.start + "–" + event.end,
+        timeLabel: displayTimes(event.start, event.end),
         startMinute: minute(event.start),
         endMinute: minute(event.end),
         sourceLabel: "Site events",
@@ -454,7 +455,7 @@ export function projectCalendar(state: PilotState, workspace: Workspace, include
           event.title +
           (event.cancelled ? " (Cancelled)" : event.responses?.[workspace] === "declined" ? " (Declined)" : ""),
         description: event.description,
-        timeLabel: event.allDay ? "All day" : event.start + "–" + event.end,
+        timeLabel: event.allDay ? "All day" : displayTimes(event.start, event.end),
         startMinute: event.allDay ? undefined : minute(event.start),
         endMinute: event.allDay ? undefined : minute(event.end),
         allDay: event.allDay,
@@ -1108,9 +1109,7 @@ export function ReferenceCalendar({
         create: feedCreate,
         revoke: feedRevoke,
         onCreate: () => {
-          const createdLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(
-            new Date(),
-          );
+          const createdLabel = displayDate(new Date().toISOString(), "dateTime");
           setFeedAddress("https://calendar.example.org/feeds/" + crypto.randomUUID().replace(/-/g, "") + ".ics");
           saveFeed({ active: true, createdLabel });
           setFeedRevoke(idle);

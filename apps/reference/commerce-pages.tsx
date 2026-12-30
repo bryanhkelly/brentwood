@@ -1,3 +1,4 @@
+import { displayDate } from "./dates";
 import { useEffect, useState } from "react";
 import {
   DashboardPanel,
@@ -114,12 +115,7 @@ export function renderCommercePageRoute({
   return null;
 }
 
-const dateTime = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "America/Los_Angeles",
-});
-const formatDate = (iso: string) => dateTime.format(new Date(iso));
+const formatDate = (iso: string) => displayDate(iso, "dateTime");
 function money(cents: number, currency = "USD") {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
 }
@@ -144,8 +140,8 @@ const disputes: readonly OnlineSaleDispute[] = [
     amount: "$60.00",
     state: "needs_response",
     reason: "product_not_received",
-    openedAt: "Dec 10, 2026, 9:00 AM",
-    evidenceDueBy: "Dec 24, 2026, 11:59 PM",
+    openedAt: "Dec 10, 2026 · 9:00 AM",
+    evidenceDueBy: "Dec 24, 2026 · 11:59 PM",
     orderId: "ord-91bc",
     paymentReference: "pi_3Qx8",
   },
@@ -154,8 +150,8 @@ const disputes: readonly OnlineSaleDispute[] = [
     amount: "$30.00",
     state: "won",
     reason: "fraudulent",
-    openedAt: "Oct 3, 2026, 1:20 PM",
-    closedAt: "Oct 28, 2026, 8:45 AM",
+    openedAt: "Oct 3, 2026 · 1:20 PM",
+    closedAt: "Oct 28, 2026 · 8:45 AM",
     orderId: "ord-1a2b",
     paymentReference: "pi_2Lm4",
   },
@@ -209,7 +205,7 @@ function OnlineSales() {
           id: "st-1",
           amount: "$8.40",
           title: "Practical Digital Skills",
-          createdAt: "Dec 9, 2026, 6:00 AM",
+          createdAt: "Dec 9, 2026 · 6:00 AM",
           orderId: "ord-4f21",
         },
       ]
@@ -244,7 +240,7 @@ function OnlineSales() {
       account={
         records.payoutAccount === "none"
           ? undefined
-          : { state: records.payoutAccount, feePercent: feePercent.toFixed(2), checkedAt: "Dec 17, 2026, 3:30 PM" }
+          : { state: records.payoutAccount, feePercent: feePercent.toFixed(2), checkedAt: "Dec 17, 2026 · 3:30 PM" }
       }
       payoutSetup={payoutSetup}
       onSetUpPayouts={() => {
@@ -641,7 +637,7 @@ function OrganizationInvoice({ state, update }: { state: PilotState; update: (ne
       payer="Jordan Lee"
       learner="Taylor Lee"
       offering="Digital skills workshop"
-      due="December 15, 2026"
+      due="Dec 15, 2026"
       total="USD 120.00"
       paid={settled ? "USD 120.00" : status === "refunded" ? "USD 90.00" : "USD 60.00"}
       balance={settled ? "USD 0.00" : status === "refunded" ? "USD 30.00" : "USD 60.00"}
@@ -659,8 +655,8 @@ function OrganizationInvoice({ state, update }: { state: PilotState; update: (ne
 // Funding --------------------------------------------------------------------------------------------------
 
 const fundingPeriods = {
-  current: { label: "Sep–Dec 2026", asOf: "December 18, 2026" },
-  prior: { label: "Jun–Aug 2026", asOf: "August 31, 2026" },
+  current: { label: "Sep–Dec 2026", asOf: "Dec 18, 2026" },
+  prior: { label: "Jun–Aug 2026", asOf: "Aug 31, 2026" },
 } as const;
 type FundingPeriod = keyof typeof fundingPeriods;
 const seededCommitments: Record<FundingPeriod, InstitutionalEvidenceRow[]> = {
@@ -723,8 +719,8 @@ function OrganizationFunding({ state }: { state: PilotState }) {
     period: fundingPeriods[period].label,
     timeBasis: "Reporting window · Pacific time",
     asOf: fundingPeriods[period].asOf,
-    source: "Fictional commitment records and simulated opportunity awards",
-    verification: "Illustrative only; not verified production evidence",
+    source: "Example funding records and simulated awards",
+    verification: "Example data only",
     missingValues: "Unreported values are unavailable, not zero",
   };
   const breakdown: ReportChartSpec = {
@@ -767,14 +763,13 @@ function OrganizationFunding({ state }: { state: PilotState }) {
       onScopeChange={setScope}
       onSelect={(row) => setSelected(rows.find((item) => item.id === row?.id) ?? null)}
       additionalContent={
-        <DashboardPanel title="Funding lifecycle">
+        <DashboardPanel title="Funding stages">
           <Typography as="p" variant="body">
-            Awards from sponsored opportunities join these commitments once recorded. Claims and reconciled
-            disbursements are reviewed in partnerships and funding intelligence.
+            Awards appear here once recorded. See claims and payments in Partnerships & funding.
           </Typography>
           <Inline>
             <Link href={"#" + routes.networkOpportunities.path}>Sponsored opportunities</Link>
-            <Link href={"#" + routes.funding.path}>Partnerships &amp; funding intelligence</Link>
+            <Link href={"#" + routes.funding.path}>Partnerships &amp; funding</Link>
             <Link href={"#" + routes.organizationFundingLedger.path}>{routes.organizationFundingLedger.label}</Link>
           </Inline>
         </DashboardPanel>

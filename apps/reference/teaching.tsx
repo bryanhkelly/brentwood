@@ -81,7 +81,7 @@ export function TeachingQueuePreview({ state, teachingRole: role }: { state: Pil
           meta: item.category,
           href: "#" + item.path,
         }))}
-        emptyMessage="No outstanding work in the connected reference records."
+        emptyMessage="Nothing is waiting for you."
       />
     </DashboardPanel>
   );

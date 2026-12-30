@@ -158,16 +158,12 @@ export function MyLearningPage({
       {!loading && !error && (
         <>
           <h2 className="sr-only">Learning progress and achievements</h2>
-          {partial && (
-            <Notice tone="attention">
-              These counts describe returned classes only, not your complete learning record.
-            </Notice>
-          )}
+          {partial && <Notice tone="attention">Counts are for the classes shown, not your full record.</Notice>}
           <CardCollection arrangement="fill" size="sm" label="Learning progress">
             {[
-              { label: partial ? "Classes returned" : "Total classes", value: classes.length },
-              { label: partial ? "In progress (returned)" : "In progress", value: active.length },
-              { label: partial ? "Completed (returned)" : "Completed", value: completed.length },
+              { label: partial ? "Classes shown" : "Total classes", value: classes.length },
+              { label: partial ? "In progress" : "In progress", value: active.length },
+              { label: partial ? "Completed" : "Completed", value: completed.length },
             ].map((metric) => (
               <OperationalMetricCard key={metric.label} label={metric.label} value={metric.value} />
             ))}

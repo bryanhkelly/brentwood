@@ -81,6 +81,7 @@ export * from "../components/workspace/questionnaire-model";
 export * from "../components/workspace/question-response-field";
 export * from "../components/workspace/questionnaire";
 export * from "../components/workspace/questionnaire-authoring";
+export type { RecordChoice, WithRecordChoices } from "../components/workspace/record-choice";
 export type { PageCommandState } from "../components/workspace/page-command";
 export type { WindowState } from "../components/workspace/window-state";
 export type { OwnContextRequirement } from "../components/workspace/own-context-panel";

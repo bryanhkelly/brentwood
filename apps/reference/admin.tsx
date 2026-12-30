@@ -1,3 +1,4 @@
+import { displayDate } from "./dates.ts";
 import { executeObservedCommand } from "./observed-command";
 import { useState } from "react";
 import { intakeFacts, type IntakeKey } from "./intake-records";
@@ -643,7 +644,7 @@ export function AdminExperience({
               { id: "delivery", label: "Delivery" },
               { id: "sessions", label: "Sessions" },
               { id: "capacity", label: "Capacity" },
-              { id: "deployment", label: "Deployment" },
+              { id: "deployment", label: "Site program" },
             ]
           : [
               { id: "role", label: "Role" },
@@ -1555,7 +1556,7 @@ export function AdminExperience({
                       <Link href="#/completion/demo-ministry">Ministry completion review</Link>
                     )}
                     {selectedOrganization.id === "local-congregation" && (
-                      <Link href="#/deployments/network-local">Open local deployment</Link>
+                      <Link href="#/deployments/network-local">Open local setup</Link>
                     )}
                     {demoOfferings
                       .filter(
@@ -1961,7 +1962,7 @@ export function AdminExperience({
                     <Stack>
                       <Link href={"#" + routes.programs.path}>Programs and classes</Link>
                       <Link href={"#" + routes.programsOverview.path}>Program setup</Link>
-                      <Link href={"#" + routes.classCredentials.path}>Class credentials</Link>
+                      <Link href={"#" + routes.classCredentials.path}>Class certificates</Link>
                       <Link href={"#" + routes.schoolYears.path}>Academic year</Link>
                       <Link href={"#" + routes.catalog.path}>Program Catalog</Link>
                       <Link href={"#" + enrollmentPath("siteHome")}>Enrollment operations</Link>
@@ -2285,8 +2286,8 @@ export function AdminExperience({
                       ? planned.classRecord.registrationOpen
                         ? "The published Class appears in discovery and accepts direct registrations under its site's current operating authorization."
                         : "The published Class appears in discovery. Registration is closed; existing placements are retained."
-                      : "The Class uses the pinned curriculum and local delivery record below. Publish it for discovery, then open registration once its site is authorized to operate."
-                    : "This program is a planning record. Adopt curriculum and create its Class before registration or operating authorization."}
+                      : "Publish the class so people can find it, then open registration once the site is approved to open."
+                    : "This program is still being planned. Choose its curriculum and create a class before you open registration."}
                 </Notice>
               </Stack>
             ) : undefined
@@ -2469,7 +2470,7 @@ export function AdminExperience({
             <Panel title="Registration and delivery">
               <Stack>
                 <Link href={"#" + routes.registration.path}>View registration</Link>
-                <Link href={"#" + routes.deployment.path}>Local deployment</Link>
+                <Link href={"#" + routes.deployment.path}>Local setup</Link>
                 <Link href={"#" + routes.classRecord.path}>Class record</Link>
                 <Link href={"#" + (state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
                   {state.deploymentPlan ? "Program delivery settings" : "Set up program and class"}
@@ -2487,7 +2488,7 @@ export function AdminExperience({
           overlays={directoryOverlays}
           table={{
             ...directoryConfiguration,
-            label: "Deployments",
+            label: "Site programs",
             caption: "Site offerings",
             rows: directoryRows([
               ...(distribution.localVersion === null
@@ -2495,7 +2496,7 @@ export function AdminExperience({
                 : [
                     {
                       id: "network-local",
-                      name: "Local Congregation deployment",
+                      name: "Local Congregation program",
                       offering: versionLabel(distribution.localVersion),
                       operation: "Local Congregation",
                       classes: distribution.classVersion === null ? "0" : "1",
@@ -2515,7 +2516,7 @@ export function AdminExperience({
               },
               ...configuredPrograms.map(({ planned, classRecord, courseTitle }) => ({
                 id: planned.id,
-                name: planned.title + " deployment",
+                name: planned.title + " at your site",
                 offering: courseTitle + " · Version " + classRecord.curriculumVersion,
                 operation: site,
                 classes: "1",
@@ -2554,12 +2555,12 @@ export function AdminExperience({
             state={{
               kind: "ready",
               record: {
-                name: "Local Congregation deployment",
+                name: "Local Congregation program",
                 status: networkReady ? active : { label: "Preparation required", tone: "attention" },
                 facts: [
                   { label: "Regional release", value: versionLabel(distribution.regionalVersion) },
                   { label: "Local adoption", value: versionLabel(distribution.localVersion) },
-                  { label: "Class curriculum pin", value: versionLabel(distribution.classVersion) },
+                  { label: "Version used by this class", value: versionLabel(distribution.classVersion) },
                   {
                     label: "Delivery site",
                     value: distribution.siteReady ? "Local Congregation · Confirmed" : "Not confirmed",
@@ -2577,8 +2578,8 @@ export function AdminExperience({
             }}
             overviewContent={
               <Panel
-                title="Local Class evidence"
-                description="One fictional facilitated session and one assessment for the represented local learner."
+                title="Local class records"
+                description="One example session and one assessment for the example learner."
               >
                 <Stack>
                   {operationFeedback &&
@@ -2591,20 +2592,18 @@ export function AdminExperience({
                     )}
                   {!networkReady && (
                     <Notice>
-                      Pin the local curriculum, confirm the delivery site and assign a facilitator before opening
-                      registration or recording evidence.
+                      Choose the curriculum version, confirm the site and assign a facilitator before you open
+                      registration.
                     </Notice>
                   )}
                   {networkReady && !distribution.registrationOpen && !networkRegistrations && (
-                    <Notice>Open registration before registering learners or recording Class evidence.</Notice>
+                    <Notice>Open registration before you register learners or record results.</Notice>
                   )}
                   {networkReady && distribution.registrationOpen && !networkRegistrations && (
-                    <Notice>Register a learner before recording Class evidence.</Notice>
+                    <Notice>Register a learner before you record results.</Notice>
                   )}
                   {networkReady && !distribution.registrationOpen && networkRegistrations > 0 && (
-                    <Notice>
-                      Registration is closed. Registered learners keep Class access and existing evidence.
-                    </Notice>
+                    <Notice>Registration is closed. Registered learners keep their access and records.</Notice>
                   )}
                   {/* One row per registered learner; before registration, Alex Morgan's controls stay held. */}
                   {(evidenceContext.roster.length
@@ -2638,7 +2637,7 @@ export function AdminExperience({
                       </Field>
                       <Field
                         label={"Local assessment points · " + learner.name}
-                        description="Record 0–5 points after attendance and all pinned learning activities are complete."
+                        description="Record 0–5 points once attendance and all learning activities are complete."
                       >
                         <Select
                           value={
@@ -2690,7 +2689,7 @@ export function AdminExperience({
                 </Stack>
               </Panel>
             }
-            breadcrumbs={<Link href={"#" + routes.deployments.path}>Deployments</Link>}
+            breadcrumbs={<Link href={"#" + routes.deployments.path}>Site programs</Link>}
             actions={
               <Inline>
                 <Button
@@ -2699,16 +2698,16 @@ export function AdminExperience({
                     runDistribution(networkOps.adoptLocally, undefined, "Regional curriculum adopted locally.")
                   }
                 >
-                  Adopt regional curriculum
+                  Use regional curriculum
                 </Button>
                 <Button
                   variant="outline"
                   disabled={!distributionAvailable(networkOps.pinClassCurriculum, undefined)}
                   onClick={() =>
-                    runDistribution(networkOps.pinClassCurriculum, undefined, "Local version pinned to the Class.")
+                    runDistribution(networkOps.pinClassCurriculum, undefined, "The class now uses the local version.")
                   }
                 >
-                  Pin local version to class
+                  Use in this class
                 </Button>
                 <Field label="Facilitator">
                   <Select
@@ -2776,12 +2775,12 @@ export function AdminExperience({
             kind: "ready",
             record: {
               ...record,
-              name: program + " deployment",
+              name: program + " at your site",
               subtitle: site,
               facts: [
                 ...record.facts,
                 { label: "Adopted curriculum", value: adopted },
-                { label: "Class curriculum pin", value: pinned },
+                { label: "Version used by this class", value: pinned },
                 { label: "Local delivery", value: delivery },
                 { label: "Capacity", value: String(projection.capacity) },
                 {
@@ -2798,10 +2797,10 @@ export function AdminExperience({
               classes: { rows: [classRow], onOpen: to("classRecord") },
             },
           }}
-          breadcrumbs={<Link href={"#" + routes.deployments.path}>Deployments</Link>}
+          breadcrumbs={<Link href={"#" + routes.deployments.path}>Site programs</Link>}
           actions={
             <Button onClick={() => go(state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
-              Configure local deployment
+              Set up at this site
             </Button>
           }
         />
@@ -2834,7 +2833,7 @@ export function AdminExperience({
                 delivery: planned.delivery,
                 sessions: String(version.items.length),
                 capacity: programRegistrationCount(state, planned.id) + " / " + classRecord.deployment.capacity,
-                deployment: planned.title + " deployment",
+                deployment: planned.title + " at your site",
                 status: {
                   label: classRecord.published ? "Published" : "Configured",
                   tone: classRecord.published ? "success" : "info",
@@ -2904,7 +2903,7 @@ export function AdminExperience({
                     label: "Facilitator",
                     value: facilitatorName(distribution.facilitatorId),
                   },
-                  { label: "Pinned curriculum", value: versionLabel(distribution.classVersion) },
+                  { label: "Curriculum", value: versionLabel(distribution.classVersion) },
                   { label: "Capacity", value: "24" },
                 ],
                 summary: [
@@ -2952,13 +2951,13 @@ export function AdminExperience({
               version && networkReady ? (
                 <Button onClick={() => go("/completion/network-local")}>Review local completion</Button>
               ) : (
-                <Button onClick={() => go("/deployments/network-local")}>Open deployment</Button>
+                <Button onClick={() => go("/deployments/network-local")}>Open setup</Button>
               )
             }
             overviewContent={
               <Panel title="Related operations">
                 <Stack>
-                  <Link href="#/deployments/network-local">Open deployment</Link>
+                  <Link href="#/deployments/network-local">Open setup</Link>
                   {version && (distribution.registrationOpen || networkRegistered) && (
                     <Link href="#/register/network-local">View registration</Link>
                   )}
@@ -2966,7 +2965,7 @@ export function AdminExperience({
                     <Notice>Registration can open after the delivery site and facilitator are confirmed.</Notice>
                   )}
                   {networkReady && !distribution.registrationOpen && !networkRegistrations && (
-                    <Notice>Registration is closed. Open it from the deployment.</Notice>
+                    <Notice>Registration is closed. Open it from the class setup.</Notice>
                   )}
                 </Stack>
               </Panel>
@@ -3028,7 +3027,7 @@ export function AdminExperience({
               name: pilotClass.title,
               facts: [
                 ...record.facts,
-                { label: "Pinned curriculum", value: pinned },
+                { label: "Curriculum", value: pinned },
                 { label: "Delivery", value: delivery },
                 { label: "Capacity", value: String(projection.capacity) },
               ],
@@ -3105,7 +3104,7 @@ export function AdminExperience({
             <Panel title="Related operations">
               <Stack>
                 <Link href={"#" + routes.program.path}>Program</Link>
-                <Link href={"#" + routes.deployment.path}>Deployment</Link>
+                <Link href={"#" + routes.deployment.path}>Site program</Link>
                 <Link href={"#" + (state.deploymentPlan ? routes.catalog.path : "/catalog/setup")}>
                   {state.deploymentPlan ? "Class delivery settings" : "Set up local class"}
                 </Link>
@@ -3468,7 +3467,7 @@ export function AdminExperience({
                           ? "Transfer to " + pendingGuardianChange.destination
                           : "Withdrawal",
                     },
-                    { label: "Intended last day", value: pendingGuardianChange.lastDay },
+                    { label: "Intended last day", value: displayDate(pendingGuardianChange.lastDay) },
                     { label: "Reason", value: pendingGuardianChange.reason },
                     ...(pendingGuardianChange.kind === "transfer"
                       ? [{ label: "Records release", value: "Authorized by guardian" }]

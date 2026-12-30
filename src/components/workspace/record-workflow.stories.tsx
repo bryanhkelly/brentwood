@@ -23,12 +23,12 @@ function History() {
             id: "2",
             label: "Version 2",
             state: "current",
-            dateLabel: "December 4",
+            dateLabel: "Dec 4",
             supersedesLabel: "Version 1",
             reason: "Corrected recorded value.",
             viewAllowed: true,
           },
-          { id: "1", label: "Version 1", state: "superseded", dateLabel: "December 3", viewAllowed: false },
+          { id: "1", label: "Version 1", state: "superseded", dateLabel: "Dec 3", viewAllowed: false },
         ]}
         onView={setView}
       />

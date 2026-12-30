@@ -48,7 +48,7 @@ export const Interactive: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Observe example result" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("Completed with follow-up");
     await expect(canvas.getByRole("button", { name: "Record example review" })).toBeDisabled();
-    await userEvent.click(canvas.getByRole("button", { name: "Refresh operation status" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Refresh status" }));
     await userEvent.click(canvas.getByRole("button", { name: "Record example review" }));
     await userEvent.click(navigation.getByRole("tab", { name: "Open" }));
     await userEvent.click(canvas.getByRole("button", { name: "Publish site" }));
@@ -182,25 +182,28 @@ function LaunchEntryExample() {
       entry={{
         siteSettingsHref: "#site-settings",
         site: { kind: "ready" },
-        details: { name: "Community Learning Center", timezone: "America/Chicago", status: "active" },
+        details: { name: "Community Learning Center", timezone: "Central time", status: "Active" },
         createForm,
-        openForm,
+        openForm: {
+          ...openForm,
+          choices: { launchId: [{ value: "opening", label: "January opening", description: "Preparing" }] },
+        },
       }}
     />
   );
 }
 
-/** A site's launch entry: establish a launch or open an existing one by reference. */
+/** A site's launch entry: establish a launch or open an existing one by name. */
 export const SiteLaunchEntry: Story = {
   render: () => <LaunchEntryExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Site launch" })).toBeVisible();
     await expect(canvasElement.querySelector("#site-launch")).not.toBeNull();
-    await expect(canvas.getByText("Community Learning Center · America/Chicago · active")).toBeVisible();
+    await expect(canvas.getByText("Community Learning Center · Central time · Active")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Create launch" }));
     await expect(canvas.getByText("Launch created.")).toBeVisible();
-    await userEvent.type(canvas.getByLabelText(/^Launch ID/), "opening");
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Launch/ }), "opening");
     await userEvent.click(canvas.getByRole("button", { name: "Open launch" }));
     await expect(canvas.getByText("Launch opened.")).toBeVisible();
   },
@@ -259,9 +262,9 @@ function LaunchOverviewExample({ initialCompletion }: { initialCompletion?: Page
           {
             id: "event-1",
             action: "completed",
-            occurred: "Dec 14, 2026, 10:12 AM",
-            taskId: "task-staff",
-            actorId: "site-leader",
+            occurred: "Dec 14, 2026 · 10:12 AM",
+            task: "Confirm the lead instructor",
+            person: "Morgan Ellis",
           },
         ],
         historyPaging: {},

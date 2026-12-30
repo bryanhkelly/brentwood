@@ -303,7 +303,7 @@ export function EducatorCommerce({
             >
               <DirectoryTable
                 label="Class revenue outlook"
-                caption="Illustrative revenue allocation by pinned agreement"
+                caption="Example revenue share by agreement"
                 rows={published}
                 rowKey={(row) => row.id}
                 columns={[
