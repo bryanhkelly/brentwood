@@ -2409,7 +2409,10 @@ try {
         await page.getByRole("button", { name: "Notification inbox", exact: true }).waitFor();
         await page.reload();
         await page.getByRole("main").getByText("Archived & snoozed", { exact: true }).click();
-        await page.getByRole("main").getByText("Snoozed", { exact: true }).waitFor();
+        await page
+          .getByRole("main")
+          .getByText(/^Snoozed until .*\d/)
+          .waitFor();
         await page.getByRole("main").getByRole("button", { name: "Actions: Reflection result available" }).click();
         await page.getByRole("main").getByRole("menuitem", { name: "Show now" }).click();
         await page.getByRole("button", { name: "Notification inbox, 1 unread" }).waitFor();
