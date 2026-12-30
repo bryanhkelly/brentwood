@@ -21,7 +21,8 @@ const entryOwners = publicEntryOwners(program, checker);
 const storyPaths = readdirSync("src", { recursive: true })
   .map(String)
   .filter((file) => file.endsWith(".stories.tsx"))
-  .map((file) => "src/" + file.split(path.sep).join("/"));
+  .map((file) => "src/" + file.split(path.sep).join("/"))
+  .sort();
 const stories = storyPaths.map((file) => ({ file, content: readFileSync(file, "utf8") }));
 const canonical = {
   Drawer: { purpose: "Contextual record editing and drawers", avoid: ["Custom drawer", "Parallel side panel"] },
@@ -169,5 +170,11 @@ const catalog = {
   exports,
 };
 mkdirSync("dist", { recursive: true });
-writeFileSync("dist/catalog.json", JSON.stringify(catalog, null, 2) + "\n");
+// Types name the module they come from, not the folder this checkout happens to be in.
+const text = JSON.stringify(catalog, null, 2).replace(
+  /import\(\\"[^"]*?\/node_modules\/(?:@types\/)?((?:@[^/"\\]+\/)?[^/"\\]+)[^"\\]*\\"\)/g,
+  'import(\\"$1\\")',
+);
+if (text.includes(cwd.split(path.sep).join("/"))) throw new Error("The catalog names this checkout's folder");
+writeFileSync("dist/catalog.json", text + "\n");
 console.log("Generated catalog for " + exports.length + " named public exports.");
