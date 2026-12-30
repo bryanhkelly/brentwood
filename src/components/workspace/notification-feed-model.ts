@@ -39,9 +39,11 @@ export type NotificationItem = {
   actionLabel?: string;
   snoozedUntil?: string;
   topicState?: "muted" | "followed";
+  /** What the mute choice names, such as a class; without it the menu says "topic". */
+  topicName?: string;
 };
 
-export type ManagementAction = "snooze" | "resume" | "mute" | "follow" | "unfollow";
+export type ManagementAction = "snooze" | "snooze-tomorrow" | "resume" | "mute" | "unmute" | "follow" | "unfollow";
 
 export type NotificationFeedProps = {
   items: readonly NotificationItem[];
@@ -57,6 +59,13 @@ export type NotificationFeedProps = {
   includeDismissed?: boolean;
   onNavigate?: () => void;
   onManage?: (item: NotificationItem, action: ManagementAction) => void;
+  /**
+   * The management actions the owner supports. Without it the menu offers one-hour snooze,
+   * follow and mute; `snooze-tomorrow` and `unmute` appear only when listed.
+   */
+  manageActions?: readonly ManagementAction[];
+  /** Snoozed notifications the owner loads apart from `items`; adds a Snoozed view to the full feed. */
+  snoozedItems?: readonly NotificationItem[];
   onBulkStatusChange?: (ids: readonly string[], status: NotificationItem["status"]) => void;
   /** Owner-supplied clock keeps relative times and groups stable across rendering. */
   now?: string;

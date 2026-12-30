@@ -19,6 +19,9 @@ const categoryIcons = {
   "Product updates": "ai",
 } satisfies Record<string, ProductIconName>;
 
+/** Offered only to an owner that lists them in `manageActions`. */
+const optInActions: readonly ManagementAction[] = ["snooze-tomorrow", "unmute"];
+
 /** Who or what a row is from: the sender's picture or initials, else the category. */
 function NotificationMark({
   item,
@@ -58,6 +61,7 @@ function NotificationRow({
   onNavigate,
   canChangeStatus,
   onManage,
+  manageActions,
   now,
   timeZone,
   selected,
@@ -70,6 +74,7 @@ function NotificationRow({
   onNavigate?: () => void;
   canChangeStatus?: (item: NotificationItem, next: NotificationItem["status"]) => boolean;
   onManage?: (item: NotificationItem, action: ManagementAction) => void;
+  manageActions?: readonly ManagementAction[];
   now?: string;
   timeZone?: string;
   selected?: boolean;
@@ -87,18 +92,26 @@ function NotificationRow({
     menu.push({ id: "dismissed", label: strings.common.dismiss });
   }
   if (onManage && item.status !== "dismissed") {
-    menu.push({
-      id: item.snoozedUntil ? "resume" : "snooze",
-      label: item.snoozedUntil ? "Show now" : "Remind me in 1 hour",
-      separatorBefore: true,
-    });
+    const supports = (action: ManagementAction) => manageActions?.includes(action) ?? !optInActions.includes(action);
+    const topic = item.topicName ?? "topic";
+    const manage: { id: ManagementAction; label: string }[] = item.snoozedUntil
+      ? [{ id: "resume", label: "Show now" }]
+      : [
+          { id: "snooze", label: "Remind me in 1 hour" },
+          { id: "snooze-tomorrow", label: "Remind me tomorrow" },
+        ];
     if (item.topic) {
-      menu.push({
-        id: item.topicState === "followed" ? "unfollow" : "follow",
-        label: item.topicState === "followed" ? "Unfollow topic" : "Follow topic",
-      });
-      if (item.topicState !== "muted") menu.push({ id: "mute", label: "Mute topic" });
+      manage.push(
+        item.topicState === "followed"
+          ? { id: "unfollow", label: "Unfollow topic" }
+          : { id: "follow", label: "Follow topic" },
+        item.topicState === "muted"
+          ? { id: "unmute", label: `Unmute ${topic}` }
+          : { id: "mute", label: `Mute ${topic}` },
+      );
     }
+    const offered = manage.filter((action) => supports(action.id));
+    menu.push(...offered.map((action, index) => ({ ...action, separatorBefore: index === 0 })));
   }
   const navigate = () => {
     if (unread && !busy && mayChange) onStatus("read");
@@ -158,7 +171,7 @@ function NotificationRow({
           )}
           {item.snoozedUntil && (
             <Typography as="span" variant="caption" tone="muted">
-              Snoozed
+              Snoozed until <Timestamp value={item.snoozedUntil} timeZone={timeZone} />
             </Typography>
           )}
           {item.topicState === "followed" && (
@@ -215,6 +228,8 @@ export default function NotificationFeedContent({
   includeDismissed = false,
   onNavigate,
   onManage,
+  manageActions,
+  snoozedItems,
   onBulkStatusChange,
   now,
   controls,
@@ -222,10 +237,12 @@ export default function NotificationFeedContent({
   const { cn, Button, Inline, Input, Select, SegmentedControl, Typography, EmptyState, useBrentwood } = controls;
   const { strings, locale, timeZone: defaultZone } = useBrentwood();
   const filterGroup = useRef<HTMLDivElement>(null);
-  const [requestedView, setView] = useState<"activity" | "archive" | "following">("activity");
+  const [requestedView, setView] = useState<"activity" | "archive" | "following" | "snoozed">("activity");
+  const mayFollow = Boolean(onManage) && (manageActions?.includes("follow") ?? true);
   const view =
+    (requestedView === "snoozed" && (!snoozedItems || compact)) ||
     (requestedView === "archive" && (!includeDismissed || compact)) ||
-    (requestedView === "following" && (!onManage || compact))
+    (requestedView === "following" && (!mayFollow || compact))
       ? "activity"
       : requestedView;
   const archive = view === "archive";
@@ -238,10 +255,17 @@ export default function NotificationFeedContent({
   const [selection, setSelection] = useState<string[]>([]);
   const active = items.filter((item) => item.status !== "dismissed" && !item.snoozedUntil);
   const unread = active.filter((item) => item.status === "unread").length;
-  const visible = (archive ? items.filter((item) => item.status === "dismissed" || item.snoozedUntil) : active)
+  const visible = (
+    view === "snoozed"
+      ? (snoozedItems ?? [])
+      : archive
+        ? items.filter((item) => item.status === "dismissed" || item.snoozedUntil)
+        : active
+  )
     .filter(
       (item) =>
         archive ||
+        view === "snoozed" ||
         (view === "following" ? item.topicState === "followed" : filter === "all" || item.status === "unread"),
     )
     .filter(
@@ -289,6 +313,7 @@ export default function NotificationFeedContent({
       item={item}
       busy={busy}
       canChangeStatus={canChangeStatus}
+      manageActions={manageActions}
       now={now}
       timeZone={timeZone}
       onNavigate={onNavigate}
@@ -326,13 +351,14 @@ export default function NotificationFeedContent({
               { value: "all", label: strings.feed.all },
               { value: "unread", label: strings.feed.unread },
               ...(includeDismissed && !compact ? [{ value: "archive", label: "Archived & snoozed" }] : []),
-              ...(onManage && !compact ? [{ value: "following", label: "Following" }] : []),
+              ...(snoozedItems && !compact ? [{ value: "snoozed", label: "Snoozed" }] : []),
+              ...(mayFollow && !compact ? [{ value: "following", label: "Following" }] : []),
             ]}
             onValueChange={(value) => {
               if (value === "all" || value === "unread") {
                 setView("activity");
                 onFilterChange(value);
-              } else if (value === "archive" || value === "following") {
+              } else if (value === "archive" || value === "following" || value === "snoozed") {
                 setView(value);
               }
             }}
@@ -496,11 +522,13 @@ export default function NotificationFeedContent({
                 ? "No matching notifications"
                 : archive
                   ? "Nothing archived or snoozed"
-                  : view === "following"
-                    ? "No followed-topic updates"
-                    : filter === "unread"
-                      ? strings.feed.noUnread
-                      : strings.feed.none
+                  : view === "snoozed"
+                    ? "Nothing snoozed"
+                    : view === "following"
+                      ? "No followed-topic updates"
+                      : filter === "unread"
+                        ? strings.feed.noUnread
+                        : strings.feed.none
             }
             description={strings.feed.noneHint}
           />
