@@ -37,4 +37,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (!process.argv[2]) throw new Error("Usage: node scripts/candidate-provenance.mjs <candidate-dir>");
   const candidate = verifyCandidateProvenance(resolve(process.argv[2]));
   console.log("Verified candidate", candidate.sourceRevision, candidate.ciRunId, candidate.ciRunAttempt);
+  // The log keeps the exact record, so anyone holding the archive can prove it is this one.
+  console.log(JSON.stringify(candidate));
 }
