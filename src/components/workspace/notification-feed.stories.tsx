@@ -106,3 +106,64 @@ export const GroupedConversation: Story = {
     await expect(summary).toHaveTextContent("Unread");
   },
 };
+
+const managed: NotificationItem = {
+  id: "m1",
+  title: "New class announcement: Kiln firing moved",
+  body: "Mina Okafor posted this in Pottery.",
+  occurredAt: "2026-12-01T16:20:00Z",
+  status: "unread",
+  category: "Communications",
+  topic: "class:pottery",
+  topicName: "Pottery",
+};
+
+function ManagedExample() {
+  const [items, setItems] = useState([managed]);
+  return (
+    <div className="max-w-xl bg-background p-4 text-foreground">
+      <NotificationFeed
+        items={items.filter((item) => !item.snoozedUntil)}
+        snoozedItems={items.filter((item) => item.snoozedUntil)}
+        filter="all"
+        now="2026-12-01T16:25:00Z"
+        manageActions={["snooze", "snooze-tomorrow", "resume", "mute", "unmute"]}
+        onFilterChange={() => {}}
+        onStatusChange={() => {}}
+        onManage={(_, action) =>
+          setItems(([item = managed]) => [
+            action === "mute" || action === "unmute"
+              ? { ...item, topicState: action === "mute" ? "muted" : undefined }
+              : { ...item, snoozedUntil: action === "resume" ? undefined : "2026-12-01T17:25:00Z" },
+          ])
+        }
+      />
+    </div>
+  );
+}
+
+/** Mute names what goes quiet and can be undone; snoozed updates have their own view. */
+export const SnoozeAndMute: Story = {
+  render: () => <ManagedExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const act = async (name: string) => {
+      await userEvent.click(await canvas.findByRole("button", { name: `Actions: ${managed.title}` }));
+      await userEvent.click(canvas.getByRole("menuitem", { name }));
+    };
+    await expect(await canvas.findByText("Today")).toBeVisible();
+    await expect(canvas.getByText("5 min. ago")).toBeVisible();
+    await expect(canvas.queryByRole("radio", { name: "Following" })).not.toBeInTheDocument();
+    await act("Mute Pottery");
+    await expect(canvas.getByText("Muted")).toBeVisible();
+    await act("Unmute Pottery");
+    await expect(canvas.queryByText("Muted")).not.toBeInTheDocument();
+    await act("Remind me in 1 hour");
+    await expect(canvas.queryByText(managed.title)).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("radio", { name: "Snoozed" }));
+    await expect(canvas.getByText(managed.title)).toBeVisible();
+    await expect(canvas.getByText(/Snoozed until/)).toBeVisible();
+    await act("Show now");
+    await expect(canvas.getByText("Nothing snoozed")).toBeVisible();
+  },
+};
