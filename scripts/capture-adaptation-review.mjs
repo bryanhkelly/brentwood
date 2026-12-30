@@ -114,7 +114,7 @@ const cases = [
     id: "registrar-home",
     file: "registrar-home.stories.tsx",
     story: "visual-review",
-    ready: { role: "main", name: "Registrar command center" },
+    ready: { role: "main", name: "Registrar home" },
   },
   { id: "schedule", file: "schedule.stories.tsx", story: "visual-review", ready: { role: "main", name: "Schedule" } },
   {
