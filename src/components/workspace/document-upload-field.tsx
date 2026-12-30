@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Grid, Inline, Stack } from "../ui/layout";
@@ -9,6 +8,8 @@ import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
 import { FileSelectionField } from "./file-selection-field";
 import { StatusBadge } from "./workspace-panel";
+import { DeferredContent } from "./deferred-feature-boundary";
+import type { DocumentUploadFieldControls } from "./document-upload-field-content";
 
 /** The details a document can carry besides its file. Dates are YYYY-MM-DD as typed. */
 export type DocumentDetailsDraft = {
@@ -103,170 +104,31 @@ export type DocumentUploadFieldProps = {
     | undefined;
 };
 
-const progressLabel = {
-  preparing: "Preparing the file",
-  uploading: "Uploading",
-  scanning: "Checking the file for malware",
-  complete: "Uploaded and checked",
-} as const;
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const controls: DocumentUploadFieldControls = {
+  Field,
+  detailLabels,
+  Input,
+  Stack,
+  Grid,
+  Select,
+  Textarea,
+  Inline,
+  Typography,
+  Link,
+  FileSelectionField,
+  StatusBadge,
+  ProgressBar,
+};
 
+const loadDocumentUploadField = () =>
+  import("./document-upload-field-content").then((module) => ({ default: module.DocumentUploadField }));
 /**
  * The common way to upload a document: the file, where its upload and malware check stand, the file already
  * stored, and optionally the document's details (type, title, issuer, number, issue and expiry dates, reminder
  * window and notes). Every document upload uses it; a plain attachment omits `details`. Transport, scanning and
  * persistence are the caller's.
  */
-export function DocumentUploadField({
-  label,
-  file,
-  onFileChange,
-  accept,
-  fileDescription,
-  fileRequired = false,
-  fileError,
-  currentFile,
-  progress = { kind: "idle" },
-  disabled = false,
-  details,
-}: DocumentUploadFieldProps) {
-  const id = useId();
-  const busy = ["preparing", "uploading", "scanning"].includes(progress.kind);
-  const off = disabled || busy;
-  const shown = (field: DocumentDetailField) => details?.fields.includes(field) ?? false;
-  const fieldId = (field: DocumentDetailField) => details?.ids?.[field] ?? id + field;
-  const required = (field: DocumentDetailField) =>
-    field === "documentType" || field === "title" || (details?.required?.includes(field) ?? false);
-  const set = (change: Partial<DocumentDetailsDraft>) => details?.onChange({ ...details.draft, ...change });
-  const groups = [...new Set((details?.types ?? []).map((type) => type.group))];
-  const text = (field: "title" | "issuer" | "referenceNumber", maxLength: number) =>
-    shown(field) && details ? (
-      <Field label={detailLabels[field]} required={required(field)} error={details.errors?.[field]}>
-        <Input
-          id={fieldId(field)}
-          required={required(field)}
-          maxLength={maxLength}
-          disabled={off}
-          value={details.draft[field]}
-          onChange={(event) => set({ [field]: event.target.value })}
-        />
-      </Field>
-    ) : null;
-  const date = (field: "issuedOn" | "expiresOn", description?: string) =>
-    shown(field) && details ? (
-      <Field
-        label={detailLabels[field]}
-        required={required(field)}
-        error={details.errors?.[field]}
-        description={description}
-      >
-        <Input
-          id={fieldId(field)}
-          type="date"
-          required={required(field)}
-          disabled={off}
-          value={details.draft[field]}
-          onChange={(event) => set({ [field]: event.target.value })}
-        />
-      </Field>
-    ) : null;
-  return (
-    <Stack>
-      {details ? (
-        <Grid columns={2}>
-          {shown("documentType") ? (
-            <Field label={detailLabels.documentType} required error={details.errors?.documentType}>
-              <Select
-                id={fieldId("documentType")}
-                required
-                disabled={off}
-                value={details.draft.documentType}
-                onChange={(event) => {
-                  const type = details.types?.find((item) => item.value === event.target.value);
-                  const untouched =
-                    !details.draft.title || (details.types ?? []).some((item) => item.label === details.draft.title);
-                  set({
-                    documentType: event.target.value,
-                    ...(type && untouched && type.value !== "other" ? { title: type.label } : {}),
-                  });
-                }}
-              >
-                <option value="">Select a type</option>
-                {groups.map((group) => (
-                  <optgroup key={group} label={group}>
-                    {(details.types ?? [])
-                      .filter((type) => type.group === group)
-                      .map((type) => (
-                        <option key={type.value} value={type.value}>
-                          {type.label}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </Select>
-            </Field>
-          ) : null}
-          {text("title", 120)}
-          {text("issuer", 200)}
-          {text("referenceNumber", 120)}
-          {date("issuedOn")}
-          {date("expiresOn", shown("remindDays") ? "Leave empty if it does not expire." : undefined)}
-          {shown("remindDays") ? (
-            <Field label={detailLabels.remindDays} required error={details.errors?.remindDays}>
-              <Input
-                id={fieldId("remindDays")}
-                type="number"
-                min={0}
-                max={365}
-                disabled={off}
-                value={details.draft.remindDays}
-                onChange={(event) => set({ remindDays: event.target.value })}
-              />
-            </Field>
-          ) : null}
-        </Grid>
-      ) : null}
-      {shown("notes") && details ? (
-        <Field label={detailLabels.notes} error={details.errors?.notes}>
-          <Textarea
-            id={fieldId("notes")}
-            maxLength={2000}
-            disabled={off}
-            value={details.draft.notes}
-            onChange={(event) => set({ notes: event.target.value })}
-          />
-        </Field>
-      ) : null}
-      {currentFile && !file ? (
-        <Inline>
-          <Typography as="p" variant="caption" className="[overflow-wrap:anywhere]">
-            Stored file: {currentFile.href ? <Link href={currentFile.href}>{currentFile.name}</Link> : currentFile.name}
-          </Typography>
-        </Inline>
-      ) : null}
-      <FileSelectionField
-        label={label}
-        accept={accept}
-        file={file}
-        onChange={onFileChange}
-        disabled={off}
-        required={fileRequired}
-        description={fileDescription}
-        error={fileError}
-      />
-      {progress.kind === "failed" ? (
-        <StatusBadge tone="danger">{progress.detail}</StatusBadge>
-      ) : progress.kind !== "idle" ? (
-        <Stack gap="compact">
-          <Inline>
-            <StatusBadge tone={progress.kind === "complete" ? "success" : "info"}>
-              {progressLabel[progress.kind]}
-            </StatusBadge>
-          </Inline>
-          {progress.kind === "uploading" && progress.progress !== undefined ? (
-            <ProgressBar value={progress.progress} label={progressLabel.uploading} />
-          ) : null}
-        </Stack>
-      ) : null}
-    </Stack>
-  );
+export function DocumentUploadField(props: DocumentUploadFieldProps) {
+  return <DeferredContent load={loadDocumentUploadField} props={{ ...props, controls }} />;
 }

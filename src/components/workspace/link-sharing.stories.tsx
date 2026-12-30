@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, CopyLinkButton, QRCodePanel, Stack, type QRCodeState } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Link sharing", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -29,6 +30,7 @@ function Example() {
 export const CopyRecovery: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("button", { name: "Copy link" }));
     await expect(c.getByRole("textbox", { name: "Link to copy manually" })).toHaveValue("https://example.org/join");
@@ -62,6 +64,7 @@ export const VisualReview: Story = { render: () => <QRExample /> };
 export const QRRecovery: Story = {
   render: () => <QRExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("button", { name: "Show QR code" }));
     await expect(c.getByText("Local QR generation failed.")).toBeVisible();
@@ -92,6 +95,7 @@ function ReadyQR() {
 export const ReadyAndRevokedQR: Story = {
   render: () => <ReadyQR />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     const image = c.getByRole("img", { name: "QR code for Example registration" }) as HTMLImageElement;
     await image.decode();

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within, waitFor } from "storybook/test";
 import { TextAnnotationPanel, Button, Stack, type TextAnnotation, type TextAnnotationDraft } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Text annotations", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -42,6 +43,7 @@ export const VisualReview: Story = { render: () => <Example /> };
 export const SelectAndReview: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement),
       text = c.getByRole("textbox", { name: "Submitted text" }) as HTMLTextAreaElement;
     text.focus();
@@ -62,6 +64,7 @@ export const SelectAndReview: Story = {
 export const StalePassage: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement),
       text = c.getByRole("textbox", { name: "Submitted text" }) as HTMLTextAreaElement;
     text.focus();

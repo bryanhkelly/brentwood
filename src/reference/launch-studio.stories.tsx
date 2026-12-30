@@ -19,6 +19,7 @@ import {
   saveOutreach,
   validOutreachDraft,
 } from "./fixtures/outreach-state";
+import { deferredContentLoaded } from "../testing/deferred-content";
 
 const meta = {
   title: "07 Product pages/Administration/Launch Studio",
@@ -156,6 +157,7 @@ function OutreachStory() {
 export const OutreachMaterials: Story = {
   render: () => <OutreachStory />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByLabelText(/Outreach plan name/), "Workshop invitation");
     await userEvent.type(canvas.getByLabelText(/People to reach/), "Adult learners");

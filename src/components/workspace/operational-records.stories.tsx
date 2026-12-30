@@ -11,6 +11,7 @@ import {
   Button,
   type TemplatePreviewMode,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Operational records", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -50,6 +51,7 @@ function Layout() {
 export const TemplateSelection: Story = {
   render: () => <Layout />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("radio", { name: "Community layout" }));
     await userEvent.selectOptions(c.getByLabelText("Preview page"), "about");
@@ -87,6 +89,7 @@ function Readiness() {
 export const IndependentReadiness: Story = {
   render: () => <Readiness />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(c.getByText("Independent result not available.")).toBeVisible();
     await expect(c.queryByRole("button", { name: "Review Enrollment activation" })).not.toBeInTheDocument();
@@ -136,6 +139,7 @@ function Consent() {
 export const ConsentReview: Story = {
   render: () => <Consent />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(
       c.queryByRole("button", { name: "Review consent withdrawal for Alex Morgan" }),
@@ -180,6 +184,7 @@ export const VisualReview: Story = { render: () => <Commerce /> };
 export const SettlementIndependence: Story = {
   render: () => <Commerce />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(c.getByText("USD 0.00")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: "Observe settlement" }));

@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { formatDate } from "../ui/format-date";
 import type { MenuItem } from "../ui/menu";
 import type { ProductIconName } from "../ui/product-icon";
 import type {
@@ -235,7 +234,8 @@ export default function NotificationFeedContent({
   now,
   controls,
 }: NotificationFeedProps & { controls: NotificationFeedControls }) {
-  const { cn, Button, Inline, Input, Select, SegmentedControl, Typography, EmptyState, useBrentwood } = controls;
+  const { cn, Button, Inline, Input, Select, SegmentedControl, Typography, EmptyState, formatDate, useBrentwood } =
+    controls;
   const { strings, locale, timeZone: defaultZone } = useBrentwood();
   const filterGroup = useRef<HTMLDivElement>(null);
   const [requestedView, setView] = useState<"activity" | "archive" | "following" | "snoozed">("activity");

@@ -1,18 +1,24 @@
-import { Button } from "../ui/button";
-import { Field } from "../ui/field";
-import { Input } from "../ui/input";
-import { Inline, Stack, Surface } from "../ui/layout";
-import { Select } from "../ui/select";
-import { Textarea } from "../ui/textarea";
-import { Typography } from "../ui/typography";
-import { useBrentwood } from "../ui/full-context";
 import type { PatternStrings } from "../ui/pattern-strings";
-import { CheckboxField } from "./checkbox-field";
-import { EmptyState } from "./empty-state";
-import { RecordFacts } from "./record-layout";
-import { StudioLayout } from "./studio-layout";
 import type { QuestionDefinition, QuestionOption, QuestionResponse, QuestionResponseKind } from "./questionnaire-model";
 import type { QuestionnaireAuthoringProps } from "./questionnaire-authoring";
+
+// The owner supplies shared controls, so this deferred module adds only its own composition.
+export type QuestionnaireAuthoringControls = {
+  Button: typeof import("../ui/button").Button;
+  Field: typeof import("../ui/field").Field;
+  Input: typeof import("../ui/input").Input;
+  Inline: typeof import("../ui/layout").Inline;
+  Stack: typeof import("../ui/layout").Stack;
+  Surface: typeof import("../ui/layout").Surface;
+  Select: typeof import("../ui/select").Select;
+  Textarea: typeof import("../ui/textarea").Textarea;
+  Typography: typeof import("../ui/typography").Typography;
+  useBrentwood: typeof import("../ui/full-context").useBrentwood;
+  CheckboxField: typeof import("./checkbox-field").CheckboxField;
+  EmptyState: typeof import("./empty-state").EmptyState;
+  RecordFacts: typeof import("./record-layout").RecordFacts;
+  StudioLayout: typeof import("./studio-layout").StudioLayout;
+};
 
 const responseKinds: readonly QuestionResponseKind[] = [
   "short-text",
@@ -106,6 +112,7 @@ function optionEditor(
 }
 
 export default function QuestionnaireAuthoringFields({
+  controls,
   title,
   experience,
   status,
@@ -128,7 +135,23 @@ export default function QuestionnaireAuthoringFields({
   supportingMaterials,
   conditionalVisibility,
   assessmentConfiguration,
-}: QuestionnaireAuthoringProps) {
+}: QuestionnaireAuthoringProps & { controls: QuestionnaireAuthoringControls }) {
+  const {
+    Button,
+    Field,
+    Input,
+    Inline,
+    Stack,
+    Surface,
+    Select,
+    Textarea,
+    Typography,
+    useBrentwood,
+    CheckboxField,
+    EmptyState,
+    RecordFacts,
+    StudioLayout,
+  } = controls;
   const { strings } = useBrentwood();
   const selected = questions.find((question) => question.id === selectedQuestionId);
   const assessed = ![

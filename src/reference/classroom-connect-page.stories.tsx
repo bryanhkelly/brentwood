@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button, ClassroomConnectPage, Notice, type QuestionResponseValue } from "../index";
+import { deferredContentLoaded } from "../testing/deferred-content";
 
 const meta = {
   title: "07 Product pages/Learner/Classroom Connect",
@@ -137,6 +138,7 @@ function LearnerJoinExample() {
 export const LearnerJoin: Story = {
   render: () => <LearnerJoinExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(c.getByRole("heading", { name: "Classroom Connect" })).toBeVisible();
     const join = c.getByRole("button", { name: "Join classroom" });
@@ -182,6 +184,7 @@ export const RegisteredDevice: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     await expect(within(canvasElement).getByText(/not registered as a classroom device/)).toBeVisible();
   },
 };

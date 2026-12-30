@@ -34,6 +34,17 @@ export const budgets = [
   { name: "Patterns entry", code: "export * from 'brentwood/patterns';", maxGzip: 160_000 },
   { name: "Domain entry", code: "export * from 'brentwood/domain';", maxGzip: 68_000 },
   { name: "Analytics entry", code: "export * from 'brentwood/analytics';", maxGzip: 63_000 },
+  // Pages (2026-12-30), each ~5% above its first measurement. No route downloads the whole pages entry,
+  // so that limit only guards against growth; the named pages measure what one route's page export costs.
+  // They are the largest page and four everyday ones (measured 66.5, 62.3, 59.7, 50.8 and 46.6 kB).
+  { name: "Pages entry", code: "export * from 'brentwood/pages';", maxGzip: 301_000 },
+  ...[
+    ["LearnerClassPage", 70_000],
+    ["CalendarPage", 65_500],
+    ["MessagesPage", 62_700],
+    ["LearnerDashboardPage", 53_300],
+    ["TeachingDashboardPage", 49_000],
+  ].map(([page, maxGzip]) => ({ name: page, code: `export { ${page} } from 'brentwood/pages';`, maxGzip })),
 ];
 
 async function gzipSize(code) {
@@ -126,7 +137,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     });
   mkdirSync("artifacts", { recursive: true });
   writeFileSync("artifacts/bundle-size.json", JSON.stringify({ measurements, assets }, null, 2) + "\n");
-  const pages = await gzipSize("export * from 'brentwood/pages';");
-  console.log(`Pages entry: ${(pages.initialGzip / 1000).toFixed(1)} kB gzip (measured; no separate budget)`);
   if (failed) process.exit(1);
 }

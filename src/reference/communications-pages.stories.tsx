@@ -13,6 +13,7 @@ import {
   type MessageDraft,
 } from "../index";
 import { examplePortrait } from "./fixtures/example-record-images";
+import { deferredContentLoaded } from "../testing/deferred-content";
 
 const meta = {
   title: "07 Product pages/Shared/Messages",
@@ -288,6 +289,7 @@ export const ConversationVisualReview: Story = { render: () => <Inbox detailFirs
 export const RetryInteraction: Story = {
   render: () => <Inbox detailFirst />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("textbox", { name: /^Message\b/ })).toHaveAttribute("placeholder", "Message");
     const disclosure = canvas.getByText("Conversation details and actions");
@@ -305,6 +307,7 @@ export const RetryInteraction: Story = {
 export const ScrollAndDraftPreservation: Story = {
   render: () => <Inbox detailFirst />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const history = canvas.getByRole("region", { name: "Conversation content" });
     history.scrollTop = history.scrollHeight;

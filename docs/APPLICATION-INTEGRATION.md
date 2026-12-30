@@ -45,7 +45,7 @@ These apply to the unreleased changes pending in [.changeset/](../.changeset/), 
 - **Server components:** the ESM entry starts with `"use client"`. Import Brentwood from client components or pass server data to them as props.
 - **Fonts:** `styles.css` imports `fonts.css`, which references packaged WOFF2 files. Your bundler must copy them; do not self-host different font files.
 - **Tokens:** `@becomuna/brentwood/tokens.json` (DTCG 2025.10) is for tools such as charts or email templates that cannot read CSS variables. Components read CSS variables, not this file.
-- **Bundle size:** the chart plotting code is already a separate chunk that `ReportChart` loads on first render. Pages without charts do not download it; keep it that way by not importing chart internals.
+- **Bundle size:** the chart plotting code is already a separate chunk that `ReportChart` loads on first render. Pages without charts do not download it; keep it that way by not importing chart internals. Uploads, message composing, authoring and administrative panels also load the first time they are shown. They present their own loading and retry states; set `onDeferredFeatureRecovery` on `BrentwoodProvider` to decide what a repeated failure does.
 
 ## Integration sequence
 

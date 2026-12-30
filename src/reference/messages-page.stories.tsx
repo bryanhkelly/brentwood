@@ -10,6 +10,7 @@ import {
   type MessagePost,
   type MessageRow,
 } from "../components/workspace/messages-page";
+import { deferredContentLoaded } from "../testing/deferred-content";
 
 const meta = {
   id: "reference-messages-page",
@@ -527,6 +528,7 @@ function Demo({
 export const Inbox: Story = {
   render: () => <Demo initialSelected="alex" />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Messages" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /Safety/ })).toBeNull();
@@ -548,11 +550,12 @@ export const Inbox: Story = {
 export const ClassChannel: Story = {
   render: () => <Demo initialView="ai" />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("heading", { name: "Thread" })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "3 replies: How would you check an AI claim?" }));
     await expect(canvas.getByRole("heading", { name: "Thread" })).toHaveFocus();
-    await expect(canvas.getByRole("button", { name: "Reply to class" })).toBeVisible();
+    await expect(await canvas.findByRole("button", { name: "Reply to class" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Close thread" }));
     await expect(canvas.getByRole("button", { name: "3 replies: How would you check an AI claim?" })).toHaveFocus();
     await userEvent.click(canvas.getByRole("tab", { name: "Announcements" }));
@@ -610,15 +613,17 @@ export const NewMessage: Story = {
 export const SafetyMailbox: Story = {
   render: () => <Demo viewer="safeguarding" initialView="safety" />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.queryByText("Riley Chen")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: /Alert from a learner/ }));
     await expect(canvas.queryByText("Riley Chen")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Open alert" }));
     await expect(canvas.getByRole("heading", { name: "Riley Chen" })).toHaveFocus();
+    await deferredContentLoaded(canvasElement);
     await expect(canvas.queryByRole("textbox", { name: /Reply to Riley/ })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Take this up" }));
-    await expect(canvas.getByRole("textbox", { name: /Reply to Riley/ })).toBeVisible();
+    await expect(await canvas.findByRole("textbox", { name: /Reply to Riley/ })).toBeVisible();
   },
 };
 
@@ -767,6 +772,7 @@ function GuardianDemo({ empty = false }: { empty?: boolean }) {
 export const Guardian: Story = {
   render: () => <GuardianDemo />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const family = canvas.getByRole("list", { name: "Your children" });
     await expect(within(family).getByRole("button", { name: "Mateo Torres" })).toHaveAttribute("aria-current", "page");
@@ -779,7 +785,7 @@ export const Guardian: Story = {
     // Their own conversation with staff is an ordinary one.
     await userEvent.click(canvas.getByRole("button", { name: "Inbox" }));
     await userEvent.click(canvas.getByRole("button", { name: /Pickup on Thursday/ }));
-    await expect(canvas.getByRole("textbox", { name: /Write a reply/ })).toBeVisible();
+    await expect(await canvas.findByRole("textbox", { name: /Write a reply/ })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Send to Jordan" })).toBeVisible();
   },
 };
@@ -899,6 +905,7 @@ export const IncomingWhileReading: Story = {
 export const ReplyWhileReading: Story = {
   render: () => <Demo initialSelected="alex" longHistory />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const history = canvas.getByRole("region", { name: "Conversation content" });
     history.scrollTop = 0;

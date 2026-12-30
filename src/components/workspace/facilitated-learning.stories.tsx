@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Pairing, Playback, Display, Prompt } from "../../reference/fixtures/facilitated-learning-example";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Facilitated learning", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -8,6 +9,7 @@ export const VisualReview: Story = { render: () => <Pairing /> };
 export const PairingAndExpiry: Story = {
   render: () => <Pairing />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.type(c.getByRole("textbox", { name: "Facilitator pairing code" }), "DEMO-ABCDE");
     await userEvent.click(c.getByRole("button", { name: "Pair device" }));
@@ -26,6 +28,7 @@ export const PairingAndExpiry: Story = {
 export const IndependentPlayback: Story = {
   render: () => <Playback />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("button", { name: /^Play$/ }));
     await expect(c.getByText("Accepted: play recording")).toBeVisible();
@@ -41,6 +44,7 @@ export const IndependentPlayback: Story = {
 export const PresentationAccess: Story = {
   render: () => <Display />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(c.queryByText("Public lesson prompt")).not.toBeInTheDocument();
     await userEvent.click(c.getByRole("button", { name: "Activate display" }));
@@ -53,6 +57,7 @@ export const PresentationAccess: Story = {
 export const PrivatePromptResponse: Story = {
   render: () => <Prompt />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.type(c.getByRole("textbox", { name: "Activity title" }), "Check for understanding");
     await userEvent.type(c.getByRole("textbox", { name: "Question" }), "Is the instruction clear?");

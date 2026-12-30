@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ImportPreview, IdentityReconciliationPanel, Stack, Button, type ImportPreviewRow } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Import review", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -40,6 +41,7 @@ export const VisualReview: Story = { render: () => <Example /> };
 export const ConfirmPreview: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(c.getByText("Already present")).toBeVisible();
     await expect(c.getByRole("button", { name: "Review import action" })).toBeDisabled();
@@ -79,6 +81,7 @@ function Mapping() {
 export const ExplicitMapping: Story = {
   render: () => <Mapping />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement),
       select = c.getByRole("combobox", { name: "Existing identity" });
     await expect(c.getByRole("button", { name: "Approve mapping" })).toBeDisabled();

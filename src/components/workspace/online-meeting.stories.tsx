@@ -18,6 +18,7 @@ import {
   type OnlineMeetingRecording,
   type OnlineMeetingRecordingMode,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 
 const meta = {
   title: "07 Product pages/Shared/Online meeting",
@@ -144,6 +145,7 @@ function usePeople() {
 export const NoMeeting: Story = {
   render: () => <OnlineMeetingPanel meeting={{ kind: "none" }} onSetUp={fn()} />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText("This event has no online meeting.")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Set up online meeting" })).toBeEnabled();
@@ -154,6 +156,7 @@ export const NoMeeting: Story = {
 export const LinkToAnotherService: Story = {
   render: () => <OnlineMeetingPanel meeting={{ kind: "link", url: "https://video.example.com/j/482" }} />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const link = within(canvasElement).getByRole("link", { name: "Join meeting" });
     await expect(link).toHaveAttribute("href", "https://video.example.com/j/482");
     await expect(link).toHaveAttribute("target", "_blank");
@@ -164,6 +167,7 @@ export const LinkToAnotherService: Story = {
 export const BecomunaRoomRecorded: Story = {
   render: () => <OnlineMeetingPanel meeting={{ kind: "room" }} room={<FictionalRoom />} recording={{ mode: "room" }} />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/This meeting is being recorded/)).toBeVisible();
     await expect(canvas.getByText(/Ana Reyes \(presenting\)/)).toBeVisible();
@@ -181,6 +185,7 @@ export const HostOnlyRecorded: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Ana Reyes, the host, is being recorded/)).toBeVisible();
     await expect(canvas.getByText(/Nobody else is recorded/)).toBeVisible();
@@ -208,6 +213,7 @@ export const OrganizerRecords: Story = {
     );
   },
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Record only me" }));
     await expect(canvas.getByText(/Ana Reyes, the host, is being recorded/)).toBeVisible();
@@ -242,6 +248,7 @@ export const WaitingRoom: Story = {
     );
   },
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Online video opens 15 minutes before the event starts.")).toBeVisible();
     await expect(canvas.getByText("An organizer removed you from this meeting.")).toBeVisible();
@@ -268,6 +275,7 @@ export const AppointmentOwner: Story = {
     );
   },
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Add online video" }));
     await expect(canvas.getByText("The online video change was saved.")).toBeVisible();
@@ -293,6 +301,7 @@ export const SettingsLinkToAnotherService: Story = {
     );
   },
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("option", { name: "Becomuna video" })).toBeDisabled();
     await expect(canvas.getByText(/Becomuna video is off for this organization/)).toBeVisible();
@@ -323,6 +332,7 @@ export const SettingsConnectedService: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/meeting from a connected service/)).toBeVisible();
     await expect(canvas.getByRole("option", { name: "Becomuna video" })).toBeDisabled();
@@ -377,6 +387,7 @@ export const SettingsBecomunaVideo: Story = {
     );
   },
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Becomuna video" })).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: "Meeting host" })).toHaveValue("ana");
@@ -413,6 +424,7 @@ export const SettingsEmpty: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText("This meeting has not been recorded.")).toBeVisible();
     await expect(canvas.getByText("Nobody has joined or asked to join yet.")).toBeVisible();

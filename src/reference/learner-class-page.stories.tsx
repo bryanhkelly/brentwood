@@ -16,6 +16,7 @@ import { DiscussionExample } from "./fixtures/discussion-example";
 import { exampleRecording } from "./fixtures/example-media";
 import { exampleClassArtwork, exampleShcuCover, examplePortrait } from "./fixtures/example-record-images";
 import { pilotClass, pilotLessons as lessons } from "./fixtures/pilot-learning";
+import { deferredContentLoaded } from "../testing/deferred-content";
 
 const meta = {
   title: "07 Product pages/Learner/Class",
@@ -259,6 +260,7 @@ export const DiscussionsVisualReview: Story = { render: () => <PilotClass initia
 export const DiscussionParticipation: Story = {
   render: () => <PilotClass initialTab="discussions" />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(c.getByRole("main")).toHaveAccessibleName("AI & Digital Skills");
     const topic = c.getByRole("button", { name: "Evaluating information online" });

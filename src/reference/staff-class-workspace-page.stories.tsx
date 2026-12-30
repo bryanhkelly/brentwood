@@ -14,6 +14,7 @@ import {
 import { DiscussionExample } from "./fixtures/discussion-example";
 import { exampleClassArtwork, examplePortrait } from "./fixtures/example-record-images";
 import { activities, learners, meetings } from "./fixtures/pilot-teaching";
+import { deferredContentLoaded } from "../testing/deferred-content";
 
 const meta = {
   title: "07 Product pages/Instruction/Class workspace",
@@ -238,6 +239,7 @@ export const DiscussionsVisualReview: Story = { render: () => <Example initial="
 export const DiscussionModeration: Story = {
   render: () => <Example initial="discussions" />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.click(c.getByRole("button", { name: "Evaluating information online" }));
     await userEvent.click(c.getByRole("button", { name: "Lock discussion" }));

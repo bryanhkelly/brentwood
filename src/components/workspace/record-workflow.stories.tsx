@@ -10,6 +10,7 @@ import {
   Stack,
   Typography,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Record workflows", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -46,6 +47,7 @@ export const VisualReview: Story = { render: () => <History /> };
 export const HistoricalRecord: Story = {
   render: () => <History />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText(/Supersedes: Version 1/)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "View Version 1" })).not.toBeInTheDocument();
@@ -102,6 +104,7 @@ function Decision() {
 export const DecisionReview: Story = {
   render: () => <Decision />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const review = canvas.getByRole("button", { name: "Review decision" });
     await expect(review).toBeDisabled();
@@ -157,6 +160,7 @@ function Evidence() {
 export const EvidenceActions: Story = {
   render: () => <Evidence />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("button", { name: "Review Missing record" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Download record.pdf" }));

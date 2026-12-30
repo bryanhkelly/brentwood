@@ -17,6 +17,7 @@ import {
   type SiteSetupDetailsDraft,
 } from "../index";
 import { useLaunchApprovalPanelProps } from "./fixtures/launch-approval-example";
+import { deferredContentLoaded } from "../testing/deferred-content";
 
 const meta = {
   title: "07 Product pages/Administration/Site settings",
@@ -587,6 +588,7 @@ export const RoomsAtAnOnlineSite: Story = {
 export const DocumentsAndCompliance: Story = {
   render: () => <Example organizationAdministrator section="documents" />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Documents and compliance" })).toBeVisible();
     const register = within(canvas.getByRole("list", { name: "Site documents" }));
@@ -620,6 +622,7 @@ export const DocumentsAndCompliance: Story = {
 export const DocumentDates: Story = {
   render: () => <Example organizationAdministrator section="documents" />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Document type/ }), "fire_inspection");
     await userEvent.type(canvas.getByLabelText(/Issued on/), "2026-06-01");

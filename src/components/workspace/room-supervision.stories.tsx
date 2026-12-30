@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Supervision, Handoff, Takeover, Devices, Countdown } from "../../reference/fixtures/room-supervision-example";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Room supervision", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -8,12 +9,13 @@ export const VisualReview: Story = { render: () => <Supervision /> };
 export const AdultCheckoutAndVerifiedRelease: Story = {
   render: () => <Supervision />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(c.queryByRole("button", { name: /Check out.*Maya/ })).not.toBeInTheDocument();
     await userEvent.click(c.getByRole("button", { name: /Check out.*Jordan/ }));
     await expect(c.getByText("Jordan Sample checked out.")).toBeVisible();
     await userEvent.click(c.getByRole("button", { name: /Release to adult.*Maya/ }));
-    const confirm = c.getByRole("button", { name: "Confirm release" });
+    const confirm = await c.findByRole("button", { name: "Confirm release" });
     await expect(confirm).toBeDisabled();
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Approved adult" }), "parent");
     await userEvent.click(c.getByRole("checkbox", { name: /I checked this adult's ID and approval/ }));
@@ -24,6 +26,7 @@ export const AdultCheckoutAndVerifiedRelease: Story = {
 export const HandoffRequestAndAccept: Story = {
   render: () => <Handoff canAccept />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Incoming adult" }), "casey");
     await userEvent.click(c.getByRole("button", { name: "Request handoff" }));
@@ -35,6 +38,7 @@ export const HandoffRequestAndAccept: Story = {
 export const HandoffAwaitingRecipient: Story = {
   render: () => <Handoff />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.selectOptions(c.getByRole("combobox", { name: "Incoming adult" }), "casey");
     await userEvent.click(c.getByRole("button", { name: "Request handoff" }));
@@ -44,6 +48,7 @@ export const HandoffAwaitingRecipient: Story = {
 export const DirectTakeover: Story = {
   render: () => <Takeover />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     const take = c.getByRole("button", { name: "Take over from Alex Facilitator" });
     await expect(take).toBeEnabled();

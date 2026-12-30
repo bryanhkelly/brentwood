@@ -454,7 +454,7 @@ test("page regions use the shared container-aware geometry, not viewport grid tr
   // Allowed: owners still being migrated by their assignment, each listed with that owner.
   // Shrink this list; never grow it.
   const pending = new Map([
-    ["workspace/operational-records.tsx", "FORMS: layout picker choice list beside its preview"],
+    ["workspace/operational-records-content.tsx", "FORMS: layout picker choice list beside its preview"],
   ]);
   const root = new URL("../src/components/", import.meta.url);
   const violations = [];
@@ -486,7 +486,7 @@ test("record rows and tables use the shared list and table components", () => {
   assert.doesNotMatch("<DirectoryTable rows={rows} />", nativeTable);
   // Each exemption names the assignment that decides it. An exemption that is no longer needed fails.
   const exemptions = new Map([
-    ["src/components/workspace/collection-operations.tsx", [dividedList, "FORMS: reorderable column settings"]],
+    ["src/components/workspace/collection-operations-content.tsx", [dividedList, "FORMS: reorderable column settings"]],
     ["src/components/workspace/communication-fields.tsx", [dividedList, "COMMUNICATIONS: message reading view"]],
     ["src/components/workspace/notification-feed-content.tsx", [dividedList, "COMMUNICATIONS: notification feed"]],
     ["src/components/ui/table.tsx", [nativeTable, "the canonical table primitives"]],
@@ -494,7 +494,7 @@ test("record rows and tables use the shared list and table components", () => {
     ["src/components/workspace/record-matrix.tsx", [nativeTable, "the canonical two-axis record table"]],
     ["src/components/workflow/user-flow-map.tsx", [nativeTable, "REFERENCE-ACCEPTANCE: flow documentation"]],
     ["src/components/workspace/calendar-views.tsx", [nativeTable, "CALENDAR: month grid"]],
-    ["src/components/workspace/scheduling-fields.tsx", [nativeTable, "CALENDAR: availability grid"]],
+    ["src/components/workspace/scheduling-fields-content.tsx", [nativeTable, "CALENDAR: availability grid"]],
     ["src/components/workspace/geographic-evidence.tsx", [nativeTable, "INTELLIGENCE: analytical table"]],
     ["src/components/workspace/report-chart.tsx", [nativeTable, "INTELLIGENCE: analytical table"]],
     ["src/components/workspace/report-heatmap.tsx", [nativeTable, "INTELLIGENCE: analytical table"]],
