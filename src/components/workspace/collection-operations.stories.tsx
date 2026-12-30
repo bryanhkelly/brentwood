@@ -13,6 +13,7 @@ import {
   type CollectionExportDraft,
   type CollectionOperationItem,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Collection operations", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -58,6 +59,7 @@ export const VisualReview: Story = { render: () => <Views /> };
 export const ConfigureView: Story = {
   render: () => <Views />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await userEvent.selectOptions(canvas.getByLabelText("Saved view"), "1");
     await userEvent.click(canvas.getByRole("button", { name: "Edit saved view" }));
@@ -93,6 +95,7 @@ function Results() {
 export const PartialFailure: Story = {
   render: () => <Results />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("status")).toHaveTextContent("1 succeeded, 2 failed");
     await userEvent.click(canvas.getByRole("button", { name: "Retry eligible failures (1)" }));
@@ -123,6 +126,7 @@ function ImportExample() {
 export const MapImport: Story = {
   render: () => <ImportExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Review mapping" })).toBeDisabled();
     await userEvent.selectOptions(canvas.getByLabelText(/Learner name/), "a");
@@ -155,6 +159,7 @@ function ExportExample() {
 export const ExportScope: Story = {
   render: () => <ExportExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("option", { name: "All records you can see" })).toBeDisabled();
     await expect(canvas.getByText("12 matching records")).toBeVisible();

@@ -1,3 +1,4 @@
+import type { formatDate } from "../ui/format-date";
 import type { cn } from "../../lib/utils";
 import type { Button } from "../ui/button";
 import type { Inline } from "../ui/layout";
@@ -86,5 +87,6 @@ export type NotificationFeedControls = {
   EmptyState: typeof EmptyState;
   Avatar: typeof Avatar;
   Link: typeof Link;
+  formatDate: typeof formatDate;
   useBrentwood: typeof useBrentwood;
 };

@@ -1,7 +1,6 @@
 import { Link } from "../ui/link";
-import { ArrowUp } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
@@ -19,8 +18,15 @@ import { EmptyState } from "./empty-state";
 import { useBrentwood } from "../ui/full-context";
 import { FormattedTextField } from "./formatted-text-field";
 import { RichContentViewer } from "./rich-content";
-import type { ContentMention, FormattedContentBlock } from "./rich-content-model";
+import type { FormattedContentBlock } from "./rich-content-model";
 import { changeFormattedMessage, formattedMessageBlocks, type FormattedMessageDraft } from "./formatted-message";
+import { DeferredContent } from "./deferred-feature-boundary";
+import type {
+  CommunicationFieldsControls,
+  NotificationPreferenceFieldsContentProps,
+  AnnouncementFieldsContentProps,
+} from "./communication-fields-content";
+import type { MessageComposerControls, MessageComposerContentProps } from "./communication-composer-content";
 
 export type MessageDeliveryState = "draft" | "queued" | "sending" | "accepted" | "delivered" | "failed" | "cancelled";
 const deliveryLabels: Record<MessageDeliveryState, { tone: StatusTone }> = {
@@ -49,203 +55,30 @@ export function DeliveryStatus({ state, detail }: { state: MessageDeliveryState;
 }
 export type MessageDraft = FormattedMessageDraft & { subject: string };
 export type MessageComposerState = { kind: "editing" } | { kind: "sending" } | { kind: "failed"; message: string };
+
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const composerControls: MessageComposerControls = {
+  useBrentwood,
+  Button,
+  cn,
+  Notice,
+  Typography,
+  Field,
+  Input,
+  FormattedTextField,
+  formattedMessageBlocks,
+  changeFormattedMessage,
+  FieldError,
+  Textarea,
+  Inline,
+  ActionFooter,
+};
+
+const loadMessageComposer = () =>
+  import("./communication-composer-content").then((module) => ({ default: module.MessageComposer }));
 /** Controlled text draft. Owner supplies recipient and file controls, validation and command outcome. */
-export function MessageComposer({
-  label: labelProp,
-  value,
-  onChange,
-  onSend,
-  state,
-  recipients,
-  attachments,
-  showSubject = false,
-  disabled = false,
-  canSend = true,
-  bodyError,
-  subjectError,
-  sendLabel: sendLabelProp,
-  compact = false,
-  composition = "plain",
-  features,
-  mentions = [],
-  context,
-  submitPresentation = "icon",
-}: {
-  label?: string;
-  value: MessageDraft;
-  onChange: (value: MessageDraft) => void;
-  onSend: () => void;
-  state: MessageComposerState;
-  recipients?: ReactNode;
-  attachments?: ReactNode;
-  showSubject?: boolean;
-  disabled?: boolean;
-  canSend?: boolean;
-  bodyError?: string;
-  subjectError?: string;
-  sendLabel?: string;
-  compact?: boolean;
-  /** Plain text for short replies; structured rich content for discussions, announcements and detailed messages. */
-  composition?: "plain" | "formatted";
-  features?: readonly ("headings" | "quotes")[];
-  /** Authorized mention identities supplied by the caller; no directory lookup or permission inference. */
-  mentions?: readonly ContentMention[];
-  /** Reply, edit or other caller-owned context shown with the draft. */
-  context?: ReactNode;
-  /**
-   * How a compact reply is sent. `icon` sends on Enter. `label` shows `sendLabel`, for replies whose button
-   * names who receives them; Enter then starts a new line and Ctrl or Command with Enter sends.
-   */
-  submitPresentation?: "icon" | "label";
-}) {
-  const { strings } = useBrentwood();
-  const sendLabel = sendLabelProp ?? strings.communication.send;
-  const label = labelProp ?? strings.communication.compose;
-  const bodyLabelId = useId();
-  const bodyErrorId = useId();
-  const locked = disabled || state.kind === "sending";
-  const plainReply = compact && !recipients && !showSubject && composition === "plain";
-  const reply = plainReply && submitPresentation === "icon";
-  const labelled = plainReply && submitPresentation === "label";
-  const submit = (
-    <Button
-      type="submit"
-      size={reply && state.kind !== "failed" ? "icon" : "default"}
-      aria-label={
-        state.kind === "failed" && !labelled
-          ? "Retry send"
-          : state.kind === "sending"
-            ? strings.communication.sending
-            : sendLabel
-      }
-      title={reply && state.kind === "editing" ? sendLabel : undefined}
-      disabled={locked || !canSend || !value.body.trim()}
-      loading={state.kind === "sending"}
-      loadingLabel={reply ? undefined : strings.communication.sending}
-    >
-      {/* A labelled reply keeps naming who receives it; the notice above says it was not sent. */}
-      {state.kind === "failed" && !labelled
-        ? "Retry send"
-        : reply
-          ? state.kind !== "sending" && <ArrowUp aria-hidden="true" />
-          : sendLabel}
-    </Button>
-  );
-  return (
-    <form
-      aria-label={label}
-      className="min-w-0"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!locked && canSend && value.body.trim()) onSend();
-      }}
-    >
-      <div
-        className={cn(
-          "min-w-0",
-          reply
-            ? "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[var(--space-compact)]"
-            : labelled
-              ? "space-y-[var(--space-compact)]"
-              : "space-y-[var(--space-standard)]",
-        )}
-      >
-        {state.kind === "failed" && (
-          <Notice tone="danger" className={reply ? "col-span-full" : undefined}>
-            {state.message}
-          </Notice>
-        )}
-        {context && <div className={cn("min-w-0", reply && "col-span-full")}>{context}</div>}
-        <fieldset
-          disabled={locked}
-          className="min-w-0 space-y-[var(--space-standard)]"
-          onDropCapture={(event) => {
-            if (locked) {
-              event.preventDefault();
-              event.stopPropagation();
-            }
-          }}
-          onDragOverCapture={(event) => {
-            if (locked) {
-              event.preventDefault();
-              event.stopPropagation();
-            }
-          }}
-        >
-          <legend className={compact ? "sr-only" : undefined}>
-            <Typography weight="strong" variant="subheading">
-              {label}
-            </Typography>
-          </legend>
-          {recipients}
-          {showSubject && (
-            <Field label={strings.communication.subject} error={subjectError}>
-              <Input value={value.subject} onChange={(event) => onChange({ ...value, subject: event.target.value })} />
-            </Field>
-          )}
-          {composition === "formatted" ? (
-            <div className="min-w-0">
-              <Typography as="span" id={bodyLabelId} className={cn("mb-1 block", compact && "sr-only")}>
-                {strings.communication.message}{" "}
-                <Typography as="span" variant="caption" tone="muted">
-                  {strings.forms.required}
-                </Typography>
-              </Typography>
-              <FormattedTextField
-                labelledBy={bodyLabelId}
-                describedBy={bodyError ? bodyErrorId : undefined}
-                required
-                invalid={!!bodyError}
-                disabled={locked}
-                placeholder={strings.communication.message}
-                features={features}
-                mentions={mentions}
-                size={compact ? "compact" : "standard"}
-                blocks={formattedMessageBlocks(value.body, value.content)}
-                onChange={(content) => onChange(changeFormattedMessage(value, content))}
-              />
-              <FieldError id={bodyErrorId}>{bodyError}</FieldError>
-            </div>
-          ) : (
-            <Field
-              label={labelled ? label : strings.communication.message}
-              error={bodyError}
-              required
-              visuallyHiddenLabel={compact}
-            >
-              <Textarea
-                rows={compact ? 2 : 5}
-                className={plainReply ? "min-h-11 max-h-40 resize-y" : undefined}
-                placeholder={labelled ? label : compact ? strings.communication.message : undefined}
-                value={value.body}
-                onChange={(event) => onChange({ ...value, body: event.target.value, content: undefined })}
-                onKeyDown={(event) => {
-                  const sends = labelled ? event.ctrlKey || event.metaKey : !event.shiftKey;
-                  if (compact && event.key === "Enter" && sends && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    if (!locked && canSend && value.body.trim()) event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-              />
-            </Field>
-          )}
-          {attachments}
-        </fieldset>
-        {reply ? (
-          submit
-        ) : labelled ? (
-          <Inline justify="between">
-            <Typography variant="caption" tone="muted">
-              {strings.communication.sendShortcut}
-            </Typography>
-            {submit}
-          </Inline>
-        ) : (
-          <ActionFooter>{submit}</ActionFooter>
-        )}
-      </div>
-    </form>
-  );
+export function MessageComposer(props: MessageComposerContentProps) {
+  return <DeferredContent load={loadMessageComposer} props={{ ...props, controls: composerControls }} />;
 }
 export type ConversationMessage = {
   id: string;
@@ -480,168 +313,47 @@ export type NotificationPreference = {
   channels: readonly NotificationChannelOption[];
   enabled: readonly string[];
 };
+
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const controls: CommunicationFieldsControls = {
+  useBrentwood,
+  Stack,
+  Typography,
+  Checkbox,
+  Field,
+  Input,
+  FormattedTextField,
+  formattedMessageBlocks,
+  changeFormattedMessage,
+  FieldError,
+  Textarea,
+  QueryState,
+  pageQueryProps,
+  Inline,
+  Button,
+  Panel,
+  Link,
+  StatusBadge,
+  ConversationThread,
+  MessageComposer,
+  Surface,
+  Avatar,
+  EmptyState,
+};
+
+const loadNotificationPreferenceFields = () =>
+  import("./communication-fields-content").then((module) => ({ default: module.NotificationPreferenceFields }));
 /** Every row describes a category. Mandatory and unavailable options are visibly distinguished. */
-export function NotificationPreferenceFields({
-  items,
-  onChange,
-  disabled = false,
-  readOnly = false,
-}: {
-  items: readonly NotificationPreference[];
-  onChange: (categoryId: string, channelIds: readonly string[]) => void;
-  disabled?: boolean;
-  readOnly?: boolean;
-}) {
-  const { strings } = useBrentwood();
-  return (
-    <section aria-label={strings.communication.preferences} className="min-w-0">
-      <Stack>
-        {!items.length && (
-          <Typography as="p" tone="muted">
-            {strings.communication.noPreferences}
-          </Typography>
-        )}
-        {items.map((item) => (
-          <fieldset
-            key={item.id}
-            className="min-w-0 space-y-[var(--space-compact)] border border-border p-[var(--space-standard)]"
-            disabled={disabled || readOnly}
-          >
-            <legend>
-              <Typography variant="subheading">{item.label}</Typography>
-            </legend>
-            {item.description && (
-              <Typography as="p" variant="caption" tone="muted">
-                {item.description}
-              </Typography>
-            )}
-            <Stack gap="compact">
-              {item.channels.map((channel) => (
-                <label
-                  key={channel.id}
-                  data-type="body"
-                  className="v7-type flex min-w-0 min-h-11 items-start gap-[var(--space-compact)]"
-                >
-                  <Checkbox
-                    className="mt-1"
-                    checked={item.enabled.includes(channel.id)}
-                    disabled={disabled || readOnly || channel.mandatory || channel.disabled}
-                    onChange={(event) => {
-                      if (disabled || readOnly || channel.mandatory || channel.disabled) return;
-                      onChange(
-                        item.id,
-                        event.target.checked
-                          ? [...new Set([...item.enabled, channel.id])]
-                          : item.enabled.filter((id) => id !== channel.id),
-                      );
-                    }}
-                  />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">
-                    {channel.label}
-                    {channel.mandatory && " (required)"}
-                    {channel.disabled && !channel.mandatory && " (unavailable)"}
-                    {channel.description && (
-                      <span className="block text-xs text-muted-foreground">{channel.description}</span>
-                    )}
-                  </span>
-                </label>
-              ))}
-            </Stack>
-          </fieldset>
-        ))}
-      </Stack>
-    </section>
-  );
+export function NotificationPreferenceFields(props: NotificationPreferenceFieldsContentProps) {
+  return <DeferredContent load={loadNotificationPreferenceFields} props={{ ...props, controls }} />;
 }
 export type AnnouncementDraft = FormattedMessageDraft & { title: string; publishAt: string };
+
+const loadAnnouncementFields = () =>
+  import("./communication-fields-content").then((module) => ({ default: module.AnnouncementFields }));
 /** Draft editor only; review, audience authorization, scheduling and publication are caller-owned. */
-export function AnnouncementFields({
-  value,
-  onChange,
-  audience,
-  timezone,
-  disabled = false,
-  errors = {},
-  idPrefix,
-  composition = "plain",
-  features,
-  mentions = [],
-}: {
-  value: AnnouncementDraft;
-  onChange: (value: AnnouncementDraft) => void;
-  audience?: ReactNode;
-  timezone: string;
-  disabled?: boolean;
-  errors?: Partial<Record<keyof AnnouncementDraft, string>>;
-  /** Control ids become `${idPrefix}-title`, `-body` and `-publishAt`, so a summary or check can focus them. */
-  idPrefix?: string;
-  composition?: "plain" | "formatted";
-  features?: readonly ("headings" | "quotes")[];
-  mentions?: readonly ContentMention[];
-}) {
-  const { strings } = useBrentwood();
-  const generatedId = useId();
-  const id = idPrefix ?? generatedId;
-  return (
-    <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
-      <legend>
-        <Typography variant="subheading">{strings.communication.announcementDetails}</Typography>
-      </legend>
-      <Field label={strings.communication.announcementTitle} required error={errors.title}>
-        <Input
-          id={id + "-title"}
-          value={value.title}
-          onChange={(event) => onChange({ ...value, title: event.target.value })}
-        />
-      </Field>
-      {composition === "formatted" ? (
-        <div className="min-w-0">
-          <Typography as="span" id={id + "-body-label"} className="mb-1 block">
-            {strings.communication.announcementText}{" "}
-            <Typography as="span" variant="caption" tone="muted">
-              {strings.forms.required}
-            </Typography>
-          </Typography>
-          <FormattedTextField
-            id={id + "-body"}
-            labelledBy={id + "-body-label"}
-            describedBy={errors.body ? id + "-body-error" : undefined}
-            required
-            invalid={!!errors.body}
-            disabled={disabled}
-            features={features}
-            mentions={mentions}
-            blocks={formattedMessageBlocks(value.body, value.content)}
-            onChange={(content) => onChange(changeFormattedMessage(value, content))}
-          />
-          <FieldError id={id + "-body-error"}>{errors.body}</FieldError>
-        </div>
-      ) : (
-        <Field label={strings.communication.announcementText} required error={errors.body}>
-          <Textarea
-            id={id + "-body"}
-            rows={5}
-            value={value.body}
-            onChange={(event) => onChange({ ...value, body: event.target.value, content: undefined })}
-          />
-        </Field>
-      )}
-      {audience}
-      <Field
-        label={strings.communication.scheduledPublication}
-        description={strings.communication.publicationTimeHint(timezone)}
-        error={errors.publishAt}
-      >
-        <Input
-          id={id + "-publishAt"}
-          type="datetime-local"
-          className="min-w-0 max-w-full"
-          value={value.publishAt}
-          onChange={(event) => onChange({ ...value, publishAt: event.target.value })}
-        />
-      </Field>
-    </fieldset>
-  );
+export function AnnouncementFields(props: AnnouncementFieldsContentProps) {
+  return <DeferredContent load={loadAnnouncementFields} props={{ ...props, controls }} />;
 }
 
 export type DiscussionTopic = {
@@ -679,157 +391,12 @@ export type DiscussionPanelProps = {
   restricted?: string;
   onRetry?: () => void;
 };
+
+const loadDiscussionPanel = () =>
+  import("./communication-fields-content").then((module) => ({ default: module.DiscussionPanel }));
 /** Embedded academic/group discussion surface. The parent owns Class/group identity,
  * authorized topics, thread lifecycle, reply permission, moderation and persistence.
  * Never renders its own page, app shell or unauthorized detail. */
 export function DiscussionPanel(props: DiscussionPanelProps) {
-  const selected = props.topics.find((topic) => topic.id === props.selectedId);
-  const detail = selected && props.detail?.topicId === selected.id ? props.detail : undefined;
-  if (props.restricted) return <QueryState state={{ kind: "restricted", message: props.restricted }} />;
-  if (props.loading || props.error)
-    return (
-      <QueryState {...pageQueryProps(props.loading, props.error, "Loading discussions…", "list", props.onRetry)} />
-    );
-  return (
-    <QueryState
-      state={{
-        kind: "ready",
-        retained: props.partial ? { kind: "partial", detail: props.partial } : undefined,
-      }}
-    >
-      <Stack gap="relaxed">
-        <Inline justify="between">
-          <Typography as="h2" variant="section">
-            Discussions
-          </Typography>
-          {props.actions}
-        </Inline>
-        {selected && props.presentation !== "inline" ? (
-          <Stack gap="relaxed">
-            <Button className="self-start" variant="ghost" onClick={props.onBack}>
-              Back to topics
-            </Button>
-            <Panel
-              title={selected.title}
-              description={[selected.context, selected.authorHref ? undefined : selected.author, selected.timeLabel]
-                .filter(Boolean)
-                .join(" · ")}
-            >
-              <Stack>
-                {selected.authorHref && (
-                  <Link variant="entity" href={selected.authorHref}>
-                    {selected.author}
-                  </Link>
-                )}
-                {detail?.actions}
-                <StatusBadge tone={selected.locked ? "attention" : "success"}>
-                  {selected.locked ? "Locked" : "Open"}
-                </StatusBadge>
-                <Typography as="p">{selected.prompt}</Typography>
-                {detail ? (
-                  <QueryState
-                    state={{
-                      kind: "ready",
-                      retained: detail.partial ? { kind: "partial", detail: detail.partial } : undefined,
-                    }}
-                  >
-                    <ConversationThread
-                      label="Discussion responses"
-                      presentation="reading"
-                      messages={detail.messages}
-                    />
-                    {detail.messageControls}
-                    {!selected.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
-                  </QueryState>
-                ) : (
-                  <QueryState
-                    state={{ kind: "unavailable", message: "Discussion responses are not available.", temporary: true }}
-                    onRetry={props.onRetry}
-                  />
-                )}
-              </Stack>
-            </Panel>
-          </Stack>
-        ) : (
-          <>
-            {props.topics.length ? (
-              <ul className="space-y-[var(--space-standard)]">
-                {props.topics.map((topic) => (
-                  <li key={topic.id}>
-                    <Surface tone="panel" padding="standard">
-                      <Stack gap="compact">
-                        <Inline justify="between" align="start">
-                          <Inline wrap={false}>
-                            <Avatar name={topic.author} />
-                            <Stack gap="none">
-                              <Button
-                                variant="ghost"
-                                className="self-start text-start"
-                                aria-expanded={props.presentation === "inline" ? selected?.id === topic.id : undefined}
-                                onClick={() =>
-                                  props.presentation === "inline" && selected?.id === topic.id
-                                    ? props.onBack()
-                                    : props.onSelect(topic.id)
-                                }
-                              >
-                                {topic.title}
-                              </Button>
-                              <Typography variant="caption" tone="muted">
-                                {topic.context && topic.context + " · "}
-                                {topic.authorHref ? (
-                                  <Link variant="entity" href={topic.authorHref}>
-                                    {topic.author}
-                                  </Link>
-                                ) : (
-                                  topic.author
-                                )}
-                                {" · " + topic.timeLabel}
-                              </Typography>
-                            </Stack>
-                          </Inline>
-                          {topic.locked ? (
-                            <StatusBadge tone="attention">Locked</StatusBadge>
-                          ) : (
-                            topic.unreadLabel && <StatusBadge tone="info">{topic.unreadLabel}</StatusBadge>
-                          )}
-                        </Inline>
-                        <Typography as="p">{topic.prompt}</Typography>
-                        {topic.replyCount !== undefined && (
-                          <Typography variant="caption" tone="muted">
-                            {topic.replyCount} {topic.replyCount === 1 ? "reply" : "replies"}
-                          </Typography>
-                        )}
-                        {props.presentation === "inline" && selected?.id === topic.id && detail && (
-                          <Stack gap="standard" className="border-s-2 border-border ps-[var(--space-standard)]">
-                            <QueryState
-                              state={{
-                                kind: "ready",
-                                retained: detail.partial ? { kind: "partial", detail: detail.partial } : undefined,
-                              }}
-                            >
-                              {detail.actions}
-                              <ConversationThread
-                                label="Discussion responses"
-                                presentation="reading"
-                                messages={detail.messages}
-                              />
-                              {detail.messageControls}
-                              {!topic.locked && detail.composer && <MessageComposer compact {...detail.composer} />}
-                            </QueryState>
-                          </Stack>
-                        )}
-                      </Stack>
-                    </Surface>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState title="No discussion topics" />
-            )}
-            {props.pagination}
-          </>
-        )}
-      </Stack>
-    </QueryState>
-  );
+  return <DeferredContent load={loadDiscussionPanel} props={{ ...props, controls }} />;
 }

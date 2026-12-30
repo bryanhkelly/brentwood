@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Check, Copy, QrCode } from "lucide-react";
+import { useRef, useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Stack, Inline, Surface } from "../ui/layout";
@@ -9,6 +9,8 @@ import { pageQueryProps } from "./window-state";
 import { useScopedBrentwood } from "../ui/core-context";
 import { sharingStrings } from "../ui/pattern-strings";
 import { MediaImage } from "./media-image";
+import { DeferredContent } from "./deferred-feature-boundary";
+import type { LinkSharingControls, QRCodePanelContentProps } from "./link-sharing-content";
 
 const scopedStrings = { sharing: sharingStrings };
 /** Presentation safety only; the owner determines whether a destination is shareable. */
@@ -137,117 +139,24 @@ export type QRCodeState =
   | { kind: "ready"; imageSrc: string }
   | { kind: "failed"; detail: string }
   | { kind: "unavailable"; detail: string };
-function localImage(src: string) {
-  return /^(data:image\/png;base64,[A-Za-z0-9+/=]+|blob:)/.test(src) ? src : undefined;
-}
-function QRImage({
-  src,
-  title,
-  onRetry,
-  downloadName,
-}: {
-  src: string;
-  title: string;
-  onRetry?: () => void;
-  downloadName?: string;
-}) {
-  const { strings } = useScopedBrentwood(scopedStrings);
-  const [failed, setFailed] = useState(false);
-  return failed ? (
-    <QueryState
-      state={{ kind: "error", message: "QR image unavailable." }}
-      onRetry={
-        onRetry
-          ? () => {
-              setFailed(false);
-              onRetry();
-            }
-          : undefined
-      }
-    />
-  ) : (
-    <Stack align="center">
-      <MediaImage
-        alt={"QR code for " + title}
-        src={src}
-        width={240}
-        height={240}
-        fit="contain"
-        className="can-code-surface h-auto p-[var(--space-compact)]"
-        onError={() => setFailed(true)}
-      />
-      {downloadName && (
-        <Button asChild variant="outline" size="sm">
-          <a href={src} download={downloadName}>
-            {strings.sharing.downloadPng}
-          </a>
-        </Button>
-      )}
-    </Stack>
-  );
-}
+
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const controls: LinkSharingControls = {
+  useScopedBrentwood,
+  scopedStrings,
+  Surface,
+  Stack,
+  Inline,
+  Typography,
+  QueryState,
+  Button,
+  pageQueryProps,
+  MediaImage,
+};
+
+const loadQRCodePanel = () => import("./link-sharing-content").then((module) => ({ default: module.QRCodePanel }));
 /** Hosts a locally generated QR image supplied by the owner. No QR encoding, remote QR service,
  * secret handling, URL creation or eligibility inference. The owner binds image to destination. */
-export function QRCodePanel({
-  title,
-  state,
-  allowed = false,
-  onGenerate,
-  onRetry,
-  downloadName,
-  alternative,
-}: {
-  title: string;
-  state: QRCodeState;
-  allowed?: boolean;
-  onGenerate?: () => void;
-  onRetry?: () => void;
-  downloadName?: string;
-  alternative?: ReactNode;
-}) {
-  const { strings } = useScopedBrentwood(scopedStrings);
-  const src = allowed && state.kind === "ready" ? localImage(state.imageSrc) : undefined;
-  return (
-    <Surface tone="panel" padding="standard">
-      <Stack>
-        <Inline>
-          <QrCode aria-hidden="true" className="size-5" />
-          <Typography as="h3" variant="subheading">
-            {title}
-          </Typography>
-        </Inline>
-        {!allowed ? (
-          <QueryState state={{ kind: "restricted", message: strings.sharing.qrUnavailable }} />
-        ) : state.kind === "idle" ? (
-          <QueryState
-            state={{ kind: "not-loaded", message: strings.sharing.showQr }}
-            actions={
-              <Button variant="outline" className="self-start" disabled={!onGenerate} onClick={onGenerate}>
-                {strings.sharing.showQr}
-              </Button>
-            }
-          />
-        ) : state.kind === "loading" || state.kind === "failed" ? (
-          <QueryState
-            {...pageQueryProps(
-              state.kind === "loading",
-              state.kind === "failed" && state.detail,
-              strings.sharing.preparingQr,
-              "card",
-              onRetry,
-            )}
-          />
-        ) : state.kind === "ready" ? (
-          src ? (
-            <QRImage key={src} src={src} title={title} onRetry={onRetry} downloadName={downloadName} />
-          ) : (
-            <QueryState state={{ kind: "unavailable", message: strings.sharing.qrImageUnavailable }} />
-          )
-        ) : (
-          <QueryState state={{ kind: "unavailable", message: state.detail }} />
-        )}
-        {allowed && alternative}
-      </Stack>
-    </Surface>
-  );
+export function QRCodePanel(props: QRCodePanelContentProps) {
+  return <DeferredContent load={loadQRCodePanel} props={{ ...props, controls }} />;
 }

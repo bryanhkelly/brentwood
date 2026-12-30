@@ -11,6 +11,7 @@ import {
   type QuestionResponseValue,
 } from "../../index";
 import { exampleClassArtwork } from "../../reference/fixtures/example-record-images";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 
 const meta = {
   title: "03 Components/Question response",
@@ -154,6 +155,7 @@ function ResponseFamilies() {
 export const AllResponseFamilies: Story = {
   render: () => <ResponseFamilies />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const renderedKinds = [...canvasElement.querySelectorAll("[data-response-kind]")].map((node) =>
       node.getAttribute("data-response-kind"),
@@ -219,6 +221,7 @@ export const ResponseStates: Story = {
     </Stack>
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("textbox", { name: "Disabled response" })).toBeDisabled();
     await expect(canvas.getByRole("textbox", { name: "Read-only response" })).toHaveAttribute("readonly");

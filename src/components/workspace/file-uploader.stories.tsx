@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within, waitFor } from "storybook/test";
 import { FileUploader, AttachmentCollection, type AttachmentItem, type FileSelectionResult } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 
 const meta = { title: "03 Components/File uploader", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -43,6 +44,7 @@ function Example({ multiple = true }: { multiple?: boolean }) {
 export const SelectionAndRejection: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const picker = canvas.getByLabelText("Evidence files") as HTMLInputElement;
     await userEvent.upload(picker, [
@@ -61,6 +63,7 @@ export const SelectionAndRejection: Story = {
 export const DropAndLimit: Story = {
   render: () => <Example multiple={false} />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const picker = canvas.getByLabelText("Evidence files");
     const transfer = new DataTransfer();
@@ -143,6 +146,7 @@ export const VisualReview: Story = { render: () => <Lifecycle /> };
 export const LifecycleActions: Story = {
   render: () => <Lifecycle />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("value", "42");
     await userEvent.click(canvas.getByRole("button", { name: "Retry attendance.pdf" }));
@@ -163,6 +167,7 @@ export const ReadOnly: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: /Preview / })).toBeEnabled();
     await expect(canvas.queryByRole("button", { name: /Replace / })).not.toBeInTheDocument();
@@ -187,6 +192,7 @@ function ReplaceExample() {
 export const ReplacementAtCapacity: Story = {
   render: () => <ReplaceExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await expect(c.getByLabelText("Evidence")).toBeDisabled();
     await userEvent.click(c.getByRole("button", { name: "Replace original.pdf" }));
@@ -224,6 +230,7 @@ function FolderSelection() {
 export const FolderPaths: Story = {
   render: () => <FolderSelection />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement),
       picker = c.getByLabelText("Choose folder for Media files") as HTMLInputElement;
     await expect(picker).toHaveAttribute("webkitdirectory");

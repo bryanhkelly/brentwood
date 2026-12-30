@@ -18,6 +18,13 @@ import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { useBrentwood } from "../ui/full-context";
 import { RecordList, RecordRow } from "./record-list";
 import { RecordCommand } from "./record-command";
+import { DeferredContent } from "./deferred-feature-boundary";
+import type {
+  SchedulingFieldsControls,
+  RecurrenceFieldsContentProps,
+  ScheduleExceptionCollectionContentProps,
+  SchedulingAssistantContentProps,
+} from "./scheduling-fields-content";
 
 export type AvailabilitySlot = {
   id: string;
@@ -142,118 +149,35 @@ export type RecurrenceDraft = {
   endDate: string;
   count: string;
 };
-const weekdayIds: readonly RecurrenceWeekday[] = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
-/** Weekday names in the provider locale. January 1, 2024 was a Monday. */
-function weekdayOptions(locale: string) {
-  const format = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
-  return weekdayIds.map((id, index) => ({ id, label: format.format(new Date(Date.UTC(2024, 0, 1 + index))) }));
-}
+
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const controls: SchedulingFieldsControls = {
+  useBrentwood,
+  Typography,
+  Field,
+  Select,
+  Input,
+  Checkbox,
+  FieldError,
+  Stack,
+  RecordList,
+  RecordRow,
+  StatusBadge,
+  RecordCommand,
+  Button,
+  Inline,
+  Label,
+  cn,
+  comfortableControlHeight,
+  Radio,
+  EmptyState,
+};
+
+const loadRecurrenceFields = () =>
+  import("./scheduling-fields-content").then((module) => ({ default: module.RecurrenceFields }));
 /** Controlled recurrence draft, not a rule generator. No recurrence expansion, DST or date arithmetic. */
-export function RecurrenceFields({
-  value,
-  onChange,
-  disabled = false,
-  errors = {},
-}: {
-  value: RecurrenceDraft;
-  onChange: (value: RecurrenceDraft) => void;
-  disabled?: boolean;
-  errors?: Partial<Record<keyof RecurrenceDraft, string>>;
-}) {
-  const { strings, locale } = useBrentwood();
-  function update(change: Partial<RecurrenceDraft>) {
-    if (!disabled) onChange({ ...value, ...change });
-  }
-  return (
-    <fieldset disabled={disabled} className="min-w-0 space-y-[var(--space-standard)]">
-      <legend>
-        <Typography variant="subheading">{strings.schedule.recurrence}</Typography>
-      </legend>
-      <Field label={strings.schedule.repeat} error={errors.frequency}>
-        <Select
-          value={value.frequency}
-          onChange={(event) => update({ frequency: event.target.value as RecurrenceFrequency })}
-        >
-          <option value="none">{strings.schedule.doesNotRepeat}</option>
-          <option value="daily">{strings.schedule.daily}</option>
-          <option value="weekly">{strings.schedule.weekly}</option>
-          <option value="monthly">{strings.schedule.monthly}</option>
-        </Select>
-      </Field>
-      {value.frequency !== "none" && (
-        <>
-          <Field
-            label={strings.schedule.repeatInterval}
-            description={strings.schedule.repeatIntervalHint}
-            error={errors.interval}
-          >
-            <Input
-              type="number"
-              min={1}
-              step={1}
-              value={value.interval}
-              onChange={(event) => update({ interval: event.target.value })}
-            />
-          </Field>
-          {value.frequency === "weekly" && (
-            <fieldset className="min-w-0 space-y-[var(--space-compact)]">
-              <legend>
-                <Typography variant="label">{strings.schedule.repeatOn}</Typography>
-              </legend>
-              <div className="flex min-w-0 flex-wrap gap-x-[var(--space-standard)] gap-y-[var(--space-compact)]">
-                {weekdayOptions(locale).map((day) => (
-                  <label
-                    key={day.id}
-                    data-type="body"
-                    className="v7-type flex min-h-11 items-center gap-[var(--space-compact)]"
-                  >
-                    <Checkbox
-                      checked={value.weekdays.includes(day.id)}
-                      onChange={(event) =>
-                        update({
-                          weekdays: event.target.checked
-                            ? [...value.weekdays, day.id]
-                            : value.weekdays.filter((id) => id !== day.id),
-                        })
-                      }
-                    />
-                    {day.label}
-                  </label>
-                ))}
-              </div>
-              {errors.weekdays && <FieldError>{errors.weekdays}</FieldError>}
-            </fieldset>
-          )}
-          <Field label={strings.schedule.ends} error={errors.end}>
-            <Select
-              value={value.end}
-              onChange={(event) => update({ end: event.target.value as RecurrenceDraft["end"] })}
-            >
-              <option value="never">{strings.schedule.noEndDate}</option>
-              <option value="date">{strings.schedule.onDate}</option>
-              <option value="count">{strings.schedule.afterOccurrences}</option>
-            </Select>
-          </Field>
-          {value.end === "date" && (
-            <Field label={strings.schedule.endDate} error={errors.endDate}>
-              <Input type="date" value={value.endDate} onChange={(event) => update({ endDate: event.target.value })} />
-            </Field>
-          )}
-          {value.end === "count" && (
-            <Field label={strings.schedule.occurrenceCount} error={errors.count}>
-              <Input
-                type="number"
-                min={1}
-                step={1}
-                value={value.count}
-                onChange={(event) => update({ count: event.target.value })}
-              />
-            </Field>
-          )}
-        </>
-      )}
-    </fieldset>
-  );
+export function RecurrenceFields(props: RecurrenceFieldsContentProps) {
+  return <DeferredContent load={loadRecurrenceFields} props={{ ...props, controls }} />;
 }
 export type ScheduleException = {
   id: string;
@@ -263,75 +187,12 @@ export type ScheduleException = {
   removable?: boolean;
   editable?: boolean;
 };
+
+const loadScheduleExceptionCollection = () =>
+  import("./scheduling-fields-content").then((module) => ({ default: module.ScheduleExceptionCollection }));
 /** Explicit exception records, with caller-authorized edit/remove commands. */
-export function ScheduleExceptionCollection({
-  items,
-  onAdd,
-  onRemove,
-  onEdit,
-  disabled = false,
-  readOnly = false,
-}: {
-  items: readonly ScheduleException[];
-  onAdd?: () => void;
-  onRemove?: (id: string) => void;
-  onEdit?: (id: string) => void;
-  disabled?: boolean;
-  readOnly?: boolean;
-}) {
-  const { strings } = useBrentwood();
-  return (
-    <section aria-label={strings.schedule.exceptions} className="min-w-0">
-      <Stack>
-        <Typography as="h3" variant="subheading">
-          {strings.schedule.exceptions}
-        </Typography>
-        {!items.length ? (
-          <Typography as="p" variant="caption" tone="muted">
-            {strings.schedule.noExceptions}
-          </Typography>
-        ) : (
-          <RecordList>
-            {items.map((item) => (
-              <RecordRow
-                key={item.id}
-                title={item.occurrenceLabel}
-                detail={item.detail}
-                status={<StatusBadge tone="neutral">{strings.status.exception[item.kind]}</StatusBadge>}
-                actions={
-                  !readOnly && (
-                    <>
-                      {onEdit && (item.editable ?? item.removable) && (
-                        <RecordCommand
-                          label={strings.common.edit}
-                          disabled={disabled}
-                          name={strings.common.editItem(item.occurrenceLabel)}
-                          onClick={() => onEdit(item.id)}
-                        />
-                      )}
-                      {onRemove && item.removable && (
-                        <RecordCommand
-                          label={strings.common.remove}
-                          disabled={disabled}
-                          name={strings.remove(item.occurrenceLabel)}
-                          onClick={() => onRemove(item.id)}
-                        />
-                      )}
-                    </>
-                  )
-                }
-              />
-            ))}
-          </RecordList>
-        )}
-        {!readOnly && onAdd && (
-          <Button variant="outline" disabled={disabled} className="self-start" onClick={onAdd}>
-            {strings.schedule.addException}
-          </Button>
-        )}
-      </Stack>
-    </section>
-  );
+export function ScheduleExceptionCollection(props: ScheduleExceptionCollectionContentProps) {
+  return <DeferredContent load={loadScheduleExceptionCollection} props={{ ...props, controls }} />;
 }
 export type ScheduleConflict = {
   id: string;
@@ -369,104 +230,9 @@ export function ScheduleConflictList({ items }: { items: readonly ScheduleConfli
   );
 }
 
+const loadSchedulingAssistant = () =>
+  import("./scheduling-fields-content").then((module) => ({ default: module.SchedulingAssistant }));
 /** Owner-provided free/busy matrix; never discloses the contents of another person's calendar. */
-export function SchedulingAssistant({
-  participants,
-  slots,
-  suggestions,
-  selected,
-  onSelect,
-  timezone,
-}: {
-  participants: readonly { id: string; name: string; busy: readonly { start: number; end: number }[] }[];
-  slots: readonly { minute: number; label: string }[];
-  suggestions: readonly { minute: number; label: string }[];
-  selected?: number;
-  onSelect: (minute: number) => void;
-  timezone: string;
-}) {
-  const suggestionGroup = useId();
-  return (
-    <Stack>
-      <Typography variant="caption" tone="muted">
-        {timezone} · Free/busy only
-      </Typography>
-      <div
-        className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
-        role="region"
-        aria-label="Participant availability"
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard access to the overflow region
-        tabIndex={0}
-      >
-        <table className="w-full min-w-max border-collapse text-xs">
-          <thead>
-            <tr>
-              <th scope="col" className="border border-border p-[var(--space-compact)] text-start">
-                Participant
-              </th>
-              {slots.map((slot) => (
-                <th key={slot.minute} scope="col" className="border border-border p-[var(--space-compact)]">
-                  {slot.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {participants.map((person) => (
-              <tr key={person.id}>
-                <th scope="row" className="border border-border p-[var(--space-compact)] text-start">
-                  {person.name}
-                </th>
-                {slots.map((slot) => {
-                  const busy = person.busy.some(
-                    (interval) => interval.start < slot.minute + 30 && interval.end > slot.minute,
-                  );
-                  return (
-                    <td
-                      key={slot.minute}
-                      className={
-                        busy
-                          ? "border border-border bg-muted p-[var(--space-compact)] text-muted-foreground"
-                          : "border border-border bg-card p-[var(--space-compact)]"
-                      }
-                    >
-                      {busy ? "Busy" : "Free"}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <fieldset className="min-w-0">
-        <legend className="mb-[var(--space-compact)]">
-          <Typography variant="subheading">Suggested times</Typography>
-        </legend>
-        {suggestions.length ? (
-          <Inline>
-            {suggestions.map((slot) => (
-              <Label
-                key={slot.minute}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-[var(--space-compact)]",
-                  comfortableControlHeight,
-                )}
-              >
-                <Radio
-                  name={suggestionGroup}
-                  value={String(slot.minute)}
-                  checked={selected === slot.minute}
-                  onChange={() => onSelect(slot.minute)}
-                />
-                {slot.label}
-              </Label>
-            ))}
-          </Inline>
-        ) : (
-          <EmptyState title="No common available times" description="Try another date or shorter duration." />
-        )}
-      </fieldset>
-    </Stack>
-  );
+export function SchedulingAssistant(props: SchedulingAssistantContentProps) {
+  return <DeferredContent load={loadSchedulingAssistant} props={{ ...props, controls }} />;
 }

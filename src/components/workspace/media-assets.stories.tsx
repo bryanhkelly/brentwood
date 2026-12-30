@@ -19,6 +19,7 @@ import {
   type AttachmentItem,
   type ImageMetadata,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Media assets", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -107,6 +108,7 @@ export const VisualReview: Story = { render: () => <AssetExample /> };
 export const AssetInteraction: Story = {
   render: () => <AssetExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const learning = canvas.getByRole("radio", { name: "Learning image" });
     await userEvent.click(learning);
@@ -166,6 +168,7 @@ export const ImageGeometryAndFallbacks: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const portraitImage = canvas.getByRole("img", { name: "Portrait artwork with a yellow focal detail" });
     await expect(portraitImage).toHaveStyle({ objectPosition: "100% 0%" });
@@ -186,6 +189,7 @@ export const ImageFailure: Story = {
     <ImagePreview title="Example image" alt="Example" state={{ kind: "ready", src: "data:image/png;base64,invalid" }} />
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     await waitFor(() => expect(within(canvasElement).getByText("Image could not be displayed.")).toBeVisible());
   },
 };
@@ -210,6 +214,7 @@ function DocumentExample() {
 export const DocumentPagination: Story = {
   render: () => <DocumentExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Previous page" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
@@ -228,6 +233,7 @@ export const AudioUnavailable: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText("No recording.")).toBeVisible();
     await expect(canvas.getByText("Welcome to the learning session.")).toBeVisible();
@@ -281,6 +287,7 @@ function AudioRecoveryExample() {
 export const AudioSourceRecovery: Story = {
   render: () => <AudioRecoveryExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     const audio = () => canvasElement.querySelector("audio");
     await waitFor(() => expect(audio()?.readyState ?? 0).toBeGreaterThanOrEqual(1), { timeout: 5000 });
@@ -319,6 +326,7 @@ export const AudioChaptersAndTranscript: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const audio = canvasElement.querySelector("audio")!;
     await waitFor(() => expect(audio.readyState).toBeGreaterThanOrEqual(1), { timeout: 5000 });
@@ -360,6 +368,7 @@ function InteractiveCrop() {
 export const CropZoomAndOffsets: Story = {
   render: () => <InteractiveCrop />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement),
       zoom = await c.findByRole("slider", { name: "Crop zoom" });
     await expect(c.getByLabelText("Crop width (pixels)")).toHaveValue(200);

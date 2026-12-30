@@ -13,6 +13,7 @@ import {
   type RecurrenceDraft,
   type ScheduleException,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Scheduling fields", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -51,6 +52,7 @@ export const VisualReview: Story = { render: () => <Availability /> };
 export const ChooseAvailableTime: Story = {
   render: () => <Availability />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("radio", { name: "10:00 AM" })).toBeDisabled();
     await expect(canvas.getByRole("radio", { name: "11:00 AM" })).toBeDisabled();
@@ -78,6 +80,7 @@ function Recurrence() {
 export const EditRecurrence: Story = {
   render: () => <Recurrence />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.queryByLabelText("Repeat interval")).not.toBeInTheDocument();
     await userEvent.selectOptions(canvas.getByLabelText("Repeat"), "weekly");
@@ -115,6 +118,7 @@ function Exceptions() {
 export const ExceptionsAndRestrictions: Story = {
   render: () => <Exceptions />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("button", { name: "Remove Dec 10 session" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Remove Dec 9 session" }));
@@ -135,6 +139,7 @@ export const ConflictsAndEmpty: Story = {
     </Stack>
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText("No times available")).toBeVisible();
     await expect(canvas.getByRole("alert")).toHaveTextContent("Room already booked");

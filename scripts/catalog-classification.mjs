@@ -36,7 +36,9 @@ const PATTERN_UI_MODULES = new Set([
 const DOMAIN_MODULES = new Set([
   "workspace/education-records",
   "workspace/facilitated-learning",
+  "workspace/facilitated-learning-content",
   "workspace/room-supervision",
+  "workspace/room-supervision-content",
   "workspace/rubric-score-fields",
   "workspace/instructional-media",
   "workspace/instructional-knowledge-check",

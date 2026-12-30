@@ -14,7 +14,7 @@ const OWNERS = /src\/components\/(?:workspace\/tab-list|ui\/pagination)\.tsx$/;
 /** Known gaps, shrink only. */
 export const NAVIGATION_PRACTICE_GAPS = new Map([
   // A gated step sequence (later steps unlock as earlier ones finish) inside a panel; it belongs with guided setup.
-  ["src/components/workspace/outreach-workspace.tsx", 1],
+  ["src/components/workspace/outreach-workspace-content.tsx", 1],
 ]);
 
 export function isNavigationScope(file) {

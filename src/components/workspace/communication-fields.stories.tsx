@@ -20,6 +20,7 @@ import {
   type NotificationPreference,
   type AnnouncementDraft,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 const meta = { title: "03 Components/Communications", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -184,6 +185,7 @@ export const FormattedVisualReview: Story = { render: () => <Example formatted /
 export const FormattedInteraction: Story = {
   render: () => <Example formatted />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await canvas.findByRole("textbox", { name: /^Message/ });
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Person to mention" }), "1");
@@ -199,6 +201,7 @@ export const FormattedInteraction: Story = {
 export const SendRecovery: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const body = canvas.getByRole("textbox", { name: /^Message/ });
     const send = canvas.getByRole("button", { name: "Send message" });
@@ -223,6 +226,7 @@ export const SendRecovery: Story = {
 export const AttachmentRecovery: Story = {
   render: () => <Example />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await userEvent.upload(
       canvas.getByLabelText("Message attachments"),
@@ -260,6 +264,7 @@ function PreferenceExample() {
 export const Preferences: Story = {
   render: () => <PreferenceExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("checkbox", { name: "In-app (required)" })).toBeChecked();
     await expect(canvas.getByRole("checkbox", { name: "In-app (required)" })).toBeDisabled();
@@ -292,6 +297,7 @@ function Announcement() {
 export const AnnouncementPreview: Story = {
   render: () => <Announcement />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const title = canvas.getByRole("textbox", { name: /Announcement title/ });
     await userEvent.clear(title);
@@ -308,6 +314,7 @@ export const DeliveryStates: Story = {
     </Stack>
   ),
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Accepted for delivery")).toBeVisible();
     await expect(canvas.getByText("Delivered", { exact: true })).toBeVisible();
@@ -354,6 +361,7 @@ function LabelledReply() {
 export const FlatThreadAndLabelledReply: Story = {
   render: () => <LabelledReply />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const author = canvas.getByRole("button", { name: "Alex Morgan" });
     await expect(author.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);

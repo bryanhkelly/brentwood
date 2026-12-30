@@ -16,6 +16,13 @@ import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-bo
 import type { ImageCropperProps } from "./image-cropper-model";
 import { MediaImage } from "./media-image";
 import { cn } from "../../lib/utils";
+import { DeferredContent } from "./deferred-feature-boundary";
+import type {
+  MediaAssetsControls,
+  ImageMetadataFieldsContentProps,
+  MediaTranscriptContentProps,
+  DocumentPreviewContentProps,
+} from "./media-assets-content";
 
 const scopedStrings = { media: mediaStrings, common: commonStrings, navigation: navigationStrings };
 
@@ -165,39 +172,30 @@ export function ImageGallery({
   );
 }
 export type ImageMetadata = { name: string; alt: string };
+
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const controls: MediaAssetsControls = {
+  useScopedBrentwood,
+  scopedStrings,
+  Stack,
+  Field,
+  Input,
+  Typography,
+  mediaItemActive,
+  mediaTimeLabel,
+  cn,
+  Button,
+  Inline,
+  MediaUnavailable,
+  QueryState,
+  ImagePreview,
+};
+
+const loadImageMetadataFields = () =>
+  import("./media-assets-content").then((module) => ({ default: module.ImageMetadataFields }));
 /** Alternative text is never generated from the filename. Empty alt is valid for decorative assets. */
-export function ImageMetadataFields({
-  value,
-  onChange,
-  disabled = false,
-  readOnly = false,
-}: {
-  value: ImageMetadata;
-  onChange: (value: ImageMetadata) => void;
-  disabled?: boolean;
-  readOnly?: boolean;
-}) {
-  const { strings } = useScopedBrentwood(scopedStrings);
-  return (
-    <Stack>
-      <Field label={strings.media.imageName}>
-        <Input
-          value={value.name}
-          disabled={disabled}
-          readOnly={readOnly}
-          onChange={(event) => onChange({ ...value, name: event.target.value })}
-        />
-      </Field>
-      <Field label={strings.media.altText} description={strings.media.altTextHint}>
-        <Input
-          value={value.alt}
-          disabled={disabled}
-          readOnly={readOnly}
-          onChange={(event) => onChange({ ...value, alt: event.target.value })}
-        />
-      </Field>
-    </Stack>
-  );
+export function ImageMetadataFields(props: ImageMetadataFieldsContentProps) {
+  return <DeferredContent load={loadImageMetadataFields} props={{ ...props, controls }} />;
 }
 const loadCropperFields = () => import("./image-cropper-fields");
 // Passed in rather than imported by the lazy module; see the note on RichContentEditor.
@@ -314,72 +312,11 @@ export function MediaChapterList({
     </nav>
   );
 }
-export function MediaTranscript({
-  title: titleProp,
-  lines,
-  currentTime,
-  onSeek,
-}: {
-  title?: string;
-  lines: readonly MediaTranscriptLine[];
-  currentTime?: number;
-  onSeek?: (seconds: number) => void;
-}) {
-  const { strings } = useScopedBrentwood(scopedStrings);
-  const title = titleProp ?? strings.media.transcript;
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="min-w-0 space-y-[var(--space-compact)]">
-      <Typography id={id} as="h3" variant="subheading">
-        {title}
-      </Typography>
-      {lines.length ? (
-        <ol className="space-y-[var(--space-compact)]">
-          {lines.map((line, index) => {
-            const active = mediaItemActive(line.startTime, line.endTime, lines[index + 1]?.startTime, currentTime);
-            const seekable =
-              onSeek && line.startTime !== undefined && Number.isFinite(line.startTime) && line.startTime >= 0;
-            const time =
-              line.startTime !== undefined ? (line.timeLabel ?? mediaTimeLabel(line.startTime)) : line.timeLabel;
-            return (
-              <li
-                key={line.id}
-                aria-current={active ? "time" : undefined}
-                data-active={active ? "true" : undefined}
-                className={cn(
-                  "min-w-0 border-b border-s-2 border-b-border border-s-transparent ps-[var(--space-compact)] pb-[var(--space-compact)]",
-                  active && "border-s-primary bg-muted/50",
-                )}
-              >
-                {time &&
-                  (seekable ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label={strings.media.seekTo(time)}
-                      onClick={() => onSeek(line.startTime!)}
-                    >
-                      {time}
-                    </Button>
-                  ) : (
-                    <Typography as="p" variant="caption" tone="muted">
-                      {time}
-                    </Typography>
-                  ))}
-                <Typography as="p" variant="body" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-                  {line.text}
-                </Typography>
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <Typography as="p" variant="body" tone="muted">
-          {strings.media.noTranscript}
-        </Typography>
-      )}
-    </section>
-  );
+
+const loadMediaTranscript = () =>
+  import("./media-assets-content").then((module) => ({ default: module.MediaTranscript }));
+export function MediaTranscript(props: MediaTranscriptContentProps) {
+  return <DeferredContent load={loadMediaTranscript} props={{ ...props, controls }} />;
 }
 type AudioObservations = Pick<
   ComponentProps<"audio">,
@@ -515,74 +452,11 @@ export function AudioPlayer({
     </section>
   );
 }
+
+const loadDocumentPreview = () =>
+  import("./media-assets-content").then((module) => ({ default: module.DocumentPreview }));
 /** Provider-independent document preview using caller-rendered page images.
  * Does not execute document markup, load a PDF parser, or grant access. */
-export function DocumentPreview({
-  title,
-  pages,
-  pageId,
-  onPageChange,
-  onDownload,
-  downloadAllowed = false,
-  state,
-}: {
-  title: string;
-  pages: readonly ImageAsset[];
-  pageId?: string;
-  onPageChange: (id: string) => void;
-  onDownload?: () => void;
-  downloadAllowed?: boolean;
-  state: { kind: "ready" } | Exclude<MediaSourceState, { kind: "ready" }>;
-}) {
-  const { strings } = useScopedBrentwood(scopedStrings);
-  const selected = pages.findIndex((page) => page.id === pageId);
-  const page = pages[selected];
-  return (
-    <section aria-label={title} className="min-w-0 space-y-3">
-      <Inline justify="between">
-        <Typography as="h3" variant="subheading">
-          {title}
-        </Typography>
-        {downloadAllowed && onDownload && (
-          <Button variant="outline" onClick={onDownload}>
-            {strings.media.downloadDocument}
-          </Button>
-        )}
-      </Inline>
-      {state.kind !== "ready" ? (
-        <MediaUnavailable state={state} />
-      ) : !page ? (
-        <QueryState state={{ kind: "not-loaded", message: strings.media.noPageSelected }} />
-      ) : (
-        <>
-          <ImagePreview title={page.name} alt={page.alt} state={{ kind: "ready", src: page.src }} />
-          <Inline justify="between">
-            <Button
-              variant="outline"
-              disabled={selected <= 0}
-              onClick={() => {
-                const previous = pages[selected - 1];
-                if (previous) onPageChange(previous.id);
-              }}
-            >
-              {strings.navigation.previousPage}
-            </Button>
-            <Typography as="p" role="status" variant="caption">
-              {strings.pageOf(selected + 1, pages.length)}
-            </Typography>
-            <Button
-              variant="outline"
-              disabled={selected >= pages.length - 1}
-              onClick={() => {
-                const next = pages[selected + 1];
-                if (next) onPageChange(next.id);
-              }}
-            >
-              {strings.navigation.nextPage}
-            </Button>
-          </Inline>
-        </>
-      )}
-    </section>
-  );
+export function DocumentPreview(props: DocumentPreviewContentProps) {
+  return <DeferredContent load={loadDocumentPreview} props={{ ...props, controls }} />;
 }

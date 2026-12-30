@@ -55,13 +55,22 @@ export class DeferredFeatureBoundary extends Component<
   }
 }
 
+// Content already downloaded in this session. A later mount renders it at once, with no second loading message.
+const loaded = new WeakMap<object, unknown>();
+
 /**
  * A lazily loaded component that can be loaded again. React.lazy caches a rejected import, so a
  * retry needs a new lazy component. `load` must be stable (declared at module level).
  */
 export function useRetryableLazy<Props extends object>(load: () => Promise<{ default: ComponentType<Props> }>) {
-  const [Deferred, setDeferred] = useState(() => lazy(load));
-  return [Deferred, () => setDeferred(() => lazy(load))] as const;
+  const create = () =>
+    lazy(async () => {
+      const module = await load();
+      loaded.set(load, module.default);
+      return module;
+    });
+  const [Deferred, setDeferred] = useState(() => (loaded.get(load) as ReturnType<typeof create>) ?? create());
+  return [Deferred, () => setDeferred(create)] as const;
 }
 
 /** Internal boundary for optional workflow panels. The owning page retains controlled draft state. */

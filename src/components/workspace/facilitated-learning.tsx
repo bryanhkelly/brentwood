@@ -23,6 +23,13 @@ import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts, type RecordFact } from "./record-layout";
 import { queryProps, type WindowState } from "./window-state";
+import { DeferredContent } from "./deferred-feature-boundary";
+import type {
+  FacilitatedLearningControls,
+  DevicePairingPanelContentProps,
+  SharedPlaybackControlsContentProps,
+  ClassroomPromptComposerContentProps,
+} from "./facilitated-learning-content";
 
 const scopedStrings = { status: statusStrings, common: commonStrings, classroom: defaultDomainStrings.classroom };
 
@@ -150,179 +157,28 @@ export function PairingCodePanel({
 }
 export type PairingCommandState = { kind: "idle" | "pending" } | { kind: "failed" | "accepted"; detail: string };
 
-/** How the learner's device joins: a personal device at an allowed location, or this site-registered device. */
-type ClassroomDeviceChoice = {
-  mode: "personal" | "registered";
-  onModeChange: (mode: "personal" | "registered") => void;
-  /** Learning locations whose room policy allows personal devices. */
-  locations: readonly { id: string; name: string }[];
-  location: string;
-  onLocationChange: (id: string) => void;
-  /** Personal device categories the selected location allows. */
-  categories: readonly string[];
-  category: string;
-  onCategoryChange: (category: string) => void;
-  /** Label of this browser's site registration; absent when the browser is not a registered classroom device. */
-  registeredDevice?: string;
-  /** The room policy authorizes no personal devices. */
-  personalUnavailable?: boolean;
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const controls: FacilitatedLearningControls = {
+  useScopedBrentwood,
+  scopedStrings,
+  Surface,
+  Stack,
+  Typography,
+  ClassroomConnectionStatus,
+  Field,
+  Input,
+  Notice,
+  Button,
+  Select,
+  Inline,
+  Textarea,
 };
 
+const loadDevicePairingPanel = () =>
+  import("./facilitated-learning-content").then((module) => ({ default: module.DevicePairingPanel }));
 /** Pair/leave intents remain separate from the authoritative connection readback. */
-export function DevicePairingPanel({
-  code,
-  onCodeChange,
-  connection,
-  command,
-  onPair,
-  onLeave,
-  onRecheck,
-  canPair = false,
-  canLeave = false,
-  disabled = false,
-  device,
-  ready,
-  codeLabel,
-  codeHint,
-  pairLabel,
-  leaveLabel,
-}: {
-  code: string;
-  onCodeChange: (code: string) => void;
-  connection: ClassroomConnectionState;
-  command: PairingCommandState;
-  onPair?: () => void;
-  onLeave?: () => void;
-  onRecheck?: () => void;
-  canPair?: boolean;
-  canLeave?: boolean;
-  disabled?: boolean;
-  /** Device selection inside the join form. */
-  device?: ClassroomDeviceChoice;
-  /** The caller's join readiness (code, run and device policy); defaults to a non-empty code. */
-  ready?: boolean;
-  /** Code field label; defaults to the facilitator code label. */
-  codeLabel?: string;
-  /** Guidance for an entered code the caller cannot use. */
-  codeHint?: string;
-  pairLabel?: string;
-  leaveLabel?: string;
-}) {
-  const { strings } = useScopedBrentwood(scopedStrings);
-  const locked =
-    disabled || command.kind === "pending" || connection.kind === "checking" || connection.kind === "unavailable";
-  const join = canPair && connection.kind === "not-connected" && !!onPair;
-  const canSubmit = ready ?? !!code.trim();
-  return (
-    <Surface tone="panel" padding="standard">
-      <Stack>
-        <Typography as="h2" variant="subheading">
-          {strings.classroom.join}
-        </Typography>
-        <ClassroomConnectionStatus
-          state={connection}
-          onRecheck={onRecheck}
-          disabled={disabled || command.kind === "pending"}
-        />
-        {join && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!locked && canSubmit) onPair?.();
-            }}
-          >
-            <Stack>
-              <Field label={codeLabel ?? strings.classroom.facilitatorCode}>
-                <Input
-                  presentation="code"
-                  value={code}
-                  disabled={locked}
-                  autoComplete="off"
-                  spellCheck={false}
-                  onChange={(event) => onCodeChange(event.target.value)}
-                />
-              </Field>
-              {codeHint && <Notice tone="attention">{codeHint}</Notice>}
-              {device && <DeviceChoiceFields device={device} disabled={locked} />}
-              <Button type="submit" disabled={locked || !canSubmit} className="self-start">
-                {pairLabel ?? strings.classroom.pair}
-              </Button>
-            </Stack>
-          </form>
-        )}
-        {connection.kind === "connected" && canLeave && onLeave && (
-          <Button variant="outline" disabled={locked} onClick={onLeave} className="self-start">
-            {leaveLabel ?? strings.classroom.leave}
-          </Button>
-        )}
-        {command.kind === "pending" && (
-          <Typography as="p" role="status">
-            {strings.classroom.requestPending}
-          </Typography>
-        )}
-        {"detail" in command && <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>}
-      </Stack>
-    </Surface>
-  );
-}
-function DeviceChoiceFields({ device, disabled }: { device: ClassroomDeviceChoice; disabled: boolean }) {
-  return (
-    <>
-      <Field label="Device type">
-        <Select
-          value={device.mode}
-          disabled={disabled}
-          onChange={(event) => device.onModeChange(event.target.value === "registered" ? "registered" : "personal")}
-        >
-          <option value="personal">My own device</option>
-          <option value="registered">Site-registered device</option>
-        </Select>
-      </Field>
-      {device.mode === "personal" ? (
-        <>
-          <Field label="Learning location">
-            <Select
-              value={device.location}
-              disabled={disabled}
-              onChange={(event) => device.onLocationChange(event.target.value)}
-            >
-              <option value="">Choose a location</option>
-              {device.locations.map((location) => (
-                <option key={location.id} value={location.id}>
-                  {location.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Personal device">
-            <Select
-              value={device.category}
-              disabled={disabled || !device.location}
-              onChange={(event) => device.onCategoryChange(event.target.value)}
-            >
-              <option value="">Choose a device</option>
-              {device.categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {device.personalUnavailable && (
-            <Notice tone="attention">
-              This room does not allow personal devices. Ask your facilitator for a classroom device.
-            </Notice>
-          )}
-        </>
-      ) : device.registeredDevice ? (
-        <Notice tone="info">This is the site-registered device {device.registeredDevice}.</Notice>
-      ) : (
-        <Notice tone="attention">
-          This browser is not registered as a classroom device. A site device manager registers it in Site settings.
-        </Notice>
-      )}
-    </>
-  );
+export function DevicePairingPanel(props: DevicePairingPanelContentProps) {
+  return <DeferredContent load={loadDevicePairingPanel} props={{ ...props, controls }} />;
 }
 
 export type PlaybackCommandKind = "load" | "play" | "pause" | "seek" | "stop";
@@ -336,119 +192,13 @@ export type PlaybackObservation =
   | { kind: "unavailable"; detail: string }
   | { kind: "ready" | "playing" | "paused" | "stopped"; detail?: string; observedLabel?: string };
 export type PlaybackCommandState = { kind: "idle" | "pending" } | { kind: "accepted" | "failed"; detail: string };
+
+const loadSharedPlaybackControls = () =>
+  import("./facilitated-learning-content").then((module) => ({ default: module.SharedPlaybackControls }));
 /** Owner-supplied capability flags, command intent and independent display observation.
  * No optimistic playback status or media authorization inference. */
-export function SharedPlaybackControls({
-  media,
-  selectedId,
-  onMediaChange,
-  position,
-  onPositionChange,
-  observation,
-  command,
-  onCommand,
-  enabled = false,
-  onRefresh,
-}: {
-  media: readonly PlaybackMediaOption[];
-  selectedId: string;
-  onMediaChange: (id: string) => void;
-  position: string;
-  onPositionChange: (position: string) => void;
-  observation: PlaybackObservation;
-  command: PlaybackCommandState;
-  onCommand: (kind: PlaybackCommandKind, mediaId: string, positionSeconds?: number) => void;
-  enabled?: boolean;
-  onRefresh?: () => void;
-}) {
-  const { strings } = useScopedBrentwood(scopedStrings);
-  const selected = media.find((item) => item.id === selectedId && !item.disabled);
-  const locked = !enabled || command.kind === "pending" || observation.kind === "unavailable";
-  const seconds = Number(position),
-    validPosition = position.trim() !== "" && Number.isFinite(seconds) && seconds >= 0;
-  return (
-    <Surface tone="panel" padding="standard">
-      <Stack>
-        <Typography as="h2" variant="subheading">
-          {strings.classroom.sharedPlayback}
-        </Typography>
-        <div role="status" aria-atomic="true">
-          <Typography as="p" variant="caption">
-            {strings.classroom.observedDisplay(observation.kind)}
-          </Typography>
-          {observation.detail && <Typography as="p">{observation.detail}</Typography>}
-          {"observedLabel" in observation && observation.observedLabel && (
-            <Typography as="p" variant="caption" tone="muted">
-              {observation.observedLabel}
-            </Typography>
-          )}
-        </div>
-        {onRefresh && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="self-start"
-            disabled={command.kind === "pending"}
-            onClick={onRefresh}
-          >
-            {strings.classroom.refreshDisplay}
-          </Button>
-        )}
-        <Field label={strings.classroom.approvedRecording}>
-          <Select value={selectedId} disabled={locked} onChange={(event) => onMediaChange(event.target.value)}>
-            <option value="">{strings.classroom.chooseRecording}</option>
-            {selectedId && !media.some((item) => item.id === selectedId) && (
-              <option value={selectedId} disabled>
-                {strings.classroom.previousRecordingUnavailable}
-              </option>
-            )}
-            {media.map((item) => (
-              <option key={item.id} value={item.id} disabled={item.disabled}>
-                {item.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={strings.classroom.position}>
-          <Input
-            type="number"
-            min={0}
-            step="any"
-            value={position}
-            disabled={locked || !selected}
-            onChange={(event) => onPositionChange(event.target.value)}
-          />
-        </Field>
-        <Inline>
-          {(Object.keys(strings.status.playback) as PlaybackCommandKind[]).map((kind) => (
-            <Button
-              key={kind}
-              size="sm"
-              variant={kind === "play" ? "default" : "outline"}
-              disabled={
-                locked || !selected?.commands.includes(kind) || ((kind === "seek" || kind === "load") && !validPosition)
-              }
-              onClick={() => {
-                if (
-                  !locked &&
-                  selected?.commands.includes(kind) &&
-                  (!(kind === "seek" || kind === "load") || validPosition)
-                )
-                  onCommand(kind, selected.id, kind === "seek" || kind === "load" ? seconds : undefined);
-              }}
-            >
-              {strings.status.playback[kind]}
-            </Button>
-          ))}
-        </Inline>
-        {command.kind === "pending" && <p role="status">{strings.classroom.commandPending}</p>}
-        {"detail" in command && <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>}
-        <Typography as="p" variant="caption" tone="muted">
-          {strings.classroom.commandBoundary}
-        </Typography>
-      </Stack>
-    </Surface>
-  );
+export function SharedPlaybackControls(props: SharedPlaybackControlsContentProps) {
+  return <DeferredContent load={loadSharedPlaybackControls} props={{ ...props, controls }} />;
 }
 export type PresentationDisplayState =
   { kind: "ready" } | { kind: "waiting" | "activation-required" | "unavailable" | "ended"; detail: string };
@@ -499,88 +249,13 @@ export function PresentationDisplay({
 }
 
 export type ClassroomPromptDraft = { title: string; prompt: string; kind: "single" | "text"; choices: string };
+
+const loadClassroomPromptComposer = () =>
+  import("./facilitated-learning-content").then((module) => ({ default: module.ClassroomPromptComposer }));
 /** Public-safe draft composition. The owner validates and releases the prompt;
  * this surface has no roster, individual response, aggregate or private review slots. */
-export function ClassroomPromptComposer({
-  value,
-  onChange,
-  command,
-  onRelease,
-  canRelease = false,
-  valid = false,
-  disabled = false,
-  retry = false,
-  error,
-}: {
-  value: ClassroomPromptDraft;
-  onChange: (value: ClassroomPromptDraft) => void;
-  command: PairingCommandState;
-  onRelease: () => void;
-  canRelease?: boolean;
-  valid?: boolean;
-  disabled?: boolean;
-  /** A previous release is unconfirmed: the draft is frozen and the command repeats it. */
-  retry?: boolean;
-  error?: string;
-}) {
-  const { strings } = useScopedBrentwood(scopedStrings);
-  const blocked = disabled || command.kind === "pending" || !canRelease;
-  const locked = blocked || retry;
-  return (
-    <Surface tone="panel" padding="standard">
-      <Stack>
-        <Typography as="h2" variant="subheading">
-          {strings.classroom.askRoom}
-        </Typography>
-        <Typography as="p" variant="caption" tone="muted">
-          {strings.classroom.privateResponses}
-        </Typography>
-        <Field label={strings.classroom.promptTitle}>
-          <Input
-            value={value.title}
-            disabled={locked}
-            onChange={(event) => onChange({ ...value, title: event.target.value })}
-          />
-        </Field>
-        <Field label={strings.classroom.question} error={error}>
-          <Textarea
-            value={value.prompt}
-            disabled={locked}
-            onChange={(event) => onChange({ ...value, prompt: event.target.value })}
-          />
-        </Field>
-        <Field label={strings.classroom.answerFormat}>
-          <Select
-            value={value.kind}
-            disabled={locked}
-            onChange={(event) => onChange({ ...value, kind: event.target.value === "text" ? "text" : "single" })}
-          >
-            <option value="single">{strings.classroom.singleChoice}</option>
-            <option value="text">{strings.classroom.shortResponse}</option>
-          </Select>
-        </Field>
-        {value.kind === "single" && (
-          <Field label={strings.classroom.choices}>
-            <Textarea
-              value={value.choices}
-              disabled={locked}
-              onChange={(event) => onChange({ ...value, choices: event.target.value })}
-            />
-          </Field>
-        )}
-        <Button
-          disabled={blocked || !valid || !value.title.trim() || !value.prompt.trim()}
-          loading={command.kind === "pending"}
-          loadingLabel={strings.classroom.releasing}
-          className="self-start"
-          onClick={onRelease}
-        >
-          {retry ? strings.classroom.retryRelease : strings.classroom.releaseQuestion}
-        </Button>
-        {"detail" in command && <Notice tone={command.kind === "failed" ? "danger" : "info"}>{command.detail}</Notice>}
-      </Stack>
-    </Surface>
-  );
+export function ClassroomPromptComposer(props: ClassroomPromptComposerContentProps) {
+  return <DeferredContent load={loadClassroomPromptComposer} props={{ ...props, controls }} />;
 }
 export type ClassroomPromptState =
   { kind: "waiting" | "closed" | "unavailable"; detail: string } | { kind: "open"; question: QuestionDefinition };

@@ -9,6 +9,7 @@ import {
   type DocumentDetailsDraft,
   type DocumentUploadProgress,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 
 const meta = { title: "03 Components/Document upload", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -48,6 +49,7 @@ function Attachment() {
 export const PlainAttachment: Story = {
   render: () => <Attachment />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await userEvent.upload(
       canvas.getByLabelText("Attachment"),
@@ -106,6 +108,7 @@ function Certification() {
 export const WithExpiry: Story = {
   render: () => <Certification />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: /Document type/ }), "first_aid");
     // The type fills an untouched title.

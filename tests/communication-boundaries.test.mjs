@@ -42,7 +42,9 @@ function serviceBoundaryViolations(sourceText, file = "fixture.tsx") {
 }
 
 test("canonical communication surfaces reuse the existing composition owners", () => {
-  const fields = read("src/components/workspace/communication-fields.tsx");
+  const fields =
+    read("src/components/workspace/communication-fields.tsx") +
+    read("src/components/workspace/communication-composer-content.tsx");
   const pages = read("src/components/workspace/communications-pages.tsx");
   const stories = read("src/components/workspace/communication-fields.stories.tsx");
   assert.deepEqual(
@@ -68,6 +70,8 @@ test("canonical reuse checks reject a competing rich renderer or split pane", ()
 test("library communication components have no transport, persistence, authorization or service imports", () => {
   const files = [
     "src/components/workspace/communication-fields.tsx",
+    "src/components/workspace/communication-fields-content.tsx",
+    "src/components/workspace/communication-composer-content.tsx",
     "src/components/workspace/communications-pages.tsx",
     "src/components/workspace/formatted-message.ts",
     "src/components/workspace/formatted-text-dom.ts",

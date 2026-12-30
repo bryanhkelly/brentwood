@@ -5,7 +5,7 @@ import ts from "typescript";
 
 /** Message composers keep Send unavailable until there is text, as chat products do. */
 const composerSend = new Set([
-  "src/components/workspace/communication-fields.tsx",
+  "src/components/workspace/communication-composer-content.tsx",
   "src/components/workspace/assistant-workspace-page.tsx",
   "apps/reference/virtual-meeting.tsx",
 ]);
@@ -15,7 +15,8 @@ const composerSend = new Set([
  * Domain entry headroom (68 kB budget, under 0.1 kB left) and a caller-owned error contract.
  */
 export const FORM_PRACTICE_GAPS = new Map([
-  ["src/components/workspace/facilitated-learning.tsx", 3],
+  ["src/components/workspace/facilitated-learning.tsx", 2],
+  ["src/components/workspace/facilitated-learning-content.tsx", 1],
   ["src/components/workspace/staff-instruction-pages.tsx", 1],
 ]);
 

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/choice";
 import { Field } from "../ui/field";
@@ -10,6 +10,8 @@ import { useFormValidation } from "./form";
 import { Notice } from "./notice";
 import { RecordList, RecordRow } from "./record-list";
 import { Panel, StatusBadge } from "./workspace-panel";
+import { DeferredContent } from "./deferred-feature-boundary";
+import type { OnlineMeetingControls } from "./online-meeting-content";
 
 /** How people join a meeting online: not at all, Becomuna video, or a link to another video service. */
 export type OnlineMeetingMode = "none" | "native" | "link";
@@ -314,134 +316,34 @@ export type OnlineMeetingSettingsProps = {
   participants?: ReactNode;
 };
 
-const httpsAddress = /^https:\/\/\S+$/;
+// Shared controls stay in the initial graph, not a new common dependency chunk.
+const controls: OnlineMeetingControls = {
+  useFormValidation,
+  Stack,
+  Panel,
+  Notice,
+  Field,
+  Select,
+  Input,
+  Typography,
+  Inline,
+  Button,
+  WaitingRoomField,
+  OnlineMeetingRecordingStatus,
+  RecordList,
+  RecordRow,
+  StatusBadge,
+};
 
+const loadOnlineMeetingSettings = () =>
+  import("./online-meeting-content").then((module) => ({ default: module.OnlineMeetingSettings }));
 /**
  * The organizer's settings for how people join a meeting online: Becomuna video, a link to another
  * video service, or neither; for Becomuna video, the waiting room, recording, the recordings and
  * the people in the meeting. The draft choice follows a saved change.
  */
-export function OnlineMeetingSettings({
-  mode,
-  linkUrl = "",
-  nativeVideo,
-  canEditLink,
-  audience,
-  pending = false,
-  onSave,
-  notice,
-  waitingRoom,
-  recording = null,
-  recordingControl,
-  recordingNotice,
-  meetingHost,
-  recordings,
-  participants,
-}: OnlineMeetingSettingsProps) {
-  const [choice, setChoice] = useState<OnlineMeetingMode>(mode);
-  const [url, setUrl] = useState(linkUrl);
-  const [seen, setSeen] = useState(`${mode}|${linkUrl}`);
-  if (seen !== `${mode}|${linkUrl}`) {
-    setSeen(`${mode}|${linkUrl}`);
-    setChoice(mode);
-    setUrl(linkUrl);
-  }
-  const nativeOffered = mode === "native" || nativeVideo === "available";
-  const urlValid = httpsAddress.test(url.trim());
-  const changed = choice !== mode || (choice === "link" && url.trim() !== linkUrl);
-  const urlId = useId();
-  const validation = useFormValidation(
-    choice === "link" && !urlValid
-      ? [{ id: urlId, label: "Meeting address", message: "Enter an address that starts with https://" }]
-      : [],
-  );
-  const joinWindow = `${audience} join from 15 minutes before the event starts, until it ends.`;
-
-  return (
-    <Stack>
-      <Panel
-        title="How people join online"
-        description="Choose one. People taking part see it on the event's overview."
-      >
-        <Stack>
-          {nativeVideo === "connected-service" ? (
-            <Notice tone="info">
-              This event has a meeting from a connected service, so Becomuna video cannot be added.
-            </Notice>
-          ) : null}
-          <Field
-            label="Online meeting"
-            description={
-              nativeVideo === "organization-off" && !nativeOffered
-                ? "Becomuna video is off for this organization. An organization manager turns it on in the organization's online video settings."
-                : undefined
-            }
-          >
-            <Select
-              value={choice}
-              disabled={pending}
-              onChange={(event) => setChoice(event.target.value as OnlineMeetingMode)}
-            >
-              <option value="none">No online meeting</option>
-              <option value="native" disabled={!nativeOffered}>
-                Becomuna video
-              </option>
-              <option value="link" disabled={!canEditLink}>
-                Link to another video service
-              </option>
-            </Select>
-          </Field>
-          {choice === "link" ? (
-            <Field
-              label="Meeting address"
-              description="The https address from your video service. It is never put in calendar downloads."
-              error={validation.error(urlId)}
-            >
-              <Input
-                id={urlId}
-                type="url"
-                value={url}
-                disabled={pending}
-                onChange={(event) => setUrl(event.target.value)}
-              />
-            </Field>
-          ) : null}
-          {choice === "native" && mode !== "native" ? <Typography>{joinWindow}</Typography> : null}
-          <Inline>
-            <Button
-              type="button"
-              loading={pending}
-              disabled={pending || !changed}
-              onClick={() => {
-                if (!validation.check()) return;
-                validation.reset();
-                onSave(choice, choice === "link" ? url.trim() : undefined);
-              }}
-            >
-              Save
-            </Button>
-          </Inline>
-          {notice}
-        </Stack>
-      </Panel>
-      {mode === "native" ? (
-        <Panel title="Becomuna video" description={`${joinWindow} Organizers present.`}>
-          <Stack>
-            {meetingHost}
-            {waitingRoom ? <WaitingRoomField waitingRoom={waitingRoom} pending={pending} /> : null}
-            <OnlineMeetingRecordingStatus
-              recording={recording}
-              control={recordingControl}
-              pending={pending}
-              notice={recordingNotice}
-            />
-            {recordings}
-            {participants}
-          </Stack>
-        </Panel>
-      ) : null}
-    </Stack>
-  );
+export function OnlineMeetingSettings(props: OnlineMeetingSettingsProps) {
+  return <DeferredContent load={loadOnlineMeetingSettings} props={{ ...props, controls }} />;
 }
 
 /** One person in a meeting, as the organizer's projection reports them. */
@@ -466,35 +368,6 @@ export type OnlineMeetingParticipantDecision = {
   presenter: boolean;
 };
 
-const minutes = (seconds: number) => {
-  const value = Math.round(seconds / 60);
-  return value === 1 ? "1 minute" : `${value} minutes`;
-};
-
-const registrationLabels = { attended: "Attended", no_show: "No-show", registered: "Registered" } as const;
-
-function participantDetail(person: OnlineMeetingParticipant) {
-  const facts = [
-    person.invited ? "Invited" : null,
-    person.registrationState && person.registrationState !== "cancelled"
-      ? registrationLabels[person.registrationState]
-      : null,
-    person.joined ? `In the meeting ${minutes(person.connectedSeconds)}` : null,
-  ].filter(Boolean);
-  return facts.length ? facts.join(" · ") : undefined;
-}
-
-function participantStatus(person: OnlineMeetingParticipant) {
-  if (person.admission === "waiting") return <StatusBadge tone="attention">Waiting</StatusBadge>;
-  if (person.admission === "removed") return <StatusBadge tone="danger">Removed</StatusBadge>;
-  if (person.admission === "denied") return <StatusBadge tone="neutral">Not admitted</StatusBadge>;
-  if (person.connected) {
-    return <StatusBadge tone="success">{person.presenter ? "Speaking" : "Connected"}</StatusBadge>;
-  }
-  if (person.presenter) return <StatusBadge tone="info">Speaker</StatusBadge>;
-  return undefined;
-}
-
 export type OnlineMeetingParticipantListProps = {
   participants: readonly OnlineMeetingParticipant[];
   pending?: boolean;
@@ -504,126 +377,15 @@ export type OnlineMeetingParticipantListProps = {
   onAttendance?: (registrationId: string, state: "registered" | "attended" | "no_show") => void;
 };
 
+const loadOnlineMeetingParticipantList = () =>
+  import("./online-meeting-content").then((module) => ({ default: module.OnlineMeetingParticipantList }));
 /**
  * The people in a meeting, for its organizers: who waits, who joined and for how long, with
  * admission, speaker, mute, removal and attendance commands. A join is not attendance; organizers
  * record it.
  */
-export function OnlineMeetingParticipantList({
-  participants,
-  pending = false,
-  onDecide,
-  onMute,
-  onAttendance,
-}: OnlineMeetingParticipantListProps) {
-  return (
-    <RecordList
-      label="People in the meeting"
-      headingLevel="h3"
-      presentation="plain"
-      empty="Nobody has joined or asked to join yet."
-    >
-      {participants.map((person) => {
-        const badge = participantStatus(person);
-        const facts = participantDetail(person);
-        const out = person.admission === "removed" || person.admission === "denied";
-        const waiting = person.admission === "waiting";
-        const registrationId = person.registrationState !== "cancelled" ? person.registrationId : null;
-        const decide = (state: OnlineMeetingParticipantDecision["state"], presenter = false) =>
-          onDecide(person.personId, { state, presenter });
-        return (
-          <RecordRow
-            key={person.personId}
-            title={person.displayName}
-            detail={facts}
-            status={badge}
-            actions={
-              <Inline>
-                {waiting ? (
-                  <>
-                    <Button type="button" size="sm" disabled={pending} onClick={() => decide("admitted")}>
-                      Let in
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={pending}
-                      onClick={() => decide("denied")}
-                    >
-                      Decline
-                    </Button>
-                  </>
-                ) : null}
-                {!out && !waiting ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() => decide("admitted", !person.presenter)}
-                  >
-                    {person.presenter ? "Stop speaking" : "Make speaker"}
-                  </Button>
-                ) : null}
-                {person.connected ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() => onMute(person.personId)}
-                  >
-                    Mute
-                  </Button>
-                ) : null}
-                {!out ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="destructive"
-                    disabled={pending}
-                    onClick={() => decide("removed")}
-                  >
-                    Remove
-                  </Button>
-                ) : null}
-                {registrationId && onAttendance ? (
-                  <>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={person.registrationState === "attended" ? "outline-selected" : "outline"}
-                      disabled={pending}
-                      onClick={() =>
-                        onAttendance(
-                          registrationId,
-                          person.registrationState === "attended" ? "registered" : "attended",
-                        )
-                      }
-                    >
-                      Attended
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={person.registrationState === "no_show" ? "outline-selected" : "outline"}
-                      disabled={pending}
-                      onClick={() =>
-                        onAttendance(registrationId, person.registrationState === "no_show" ? "registered" : "no_show")
-                      }
-                    >
-                      No-show
-                    </Button>
-                  </>
-                ) : null}
-              </Inline>
-            }
-          />
-        );
-      })}
-    </RecordList>
-  );
+export function OnlineMeetingParticipantList(props: OnlineMeetingParticipantListProps) {
+  return <DeferredContent load={loadOnlineMeetingParticipantList} props={{ ...props, controls }} />;
 }
 
 /** One recording of a meeting; dates arrive formatted by the caller's date policy. */
@@ -643,72 +405,15 @@ export type OnlineMeetingRecording = {
   recorded: string | null;
 };
 
-const length = (ms: number | null) => {
-  if (ms === null) return null;
-  const value = Math.max(1, Math.round(ms / 60_000));
-  return value === 1 ? "1 minute" : `${value} minutes`;
-};
-
-function recordingBadge(state: OnlineMeetingRecording["state"]) {
-  switch (state) {
-    case "starting":
-    case "recording":
-      return <StatusBadge tone="attention">Recording</StatusBadge>;
-    case "stopping":
-      return <StatusBadge tone="info">Saving</StatusBadge>;
-    case "available":
-      return <StatusBadge tone="success">Ready</StatusBadge>;
-    case "failed":
-      return <StatusBadge tone="danger">Failed</StatusBadge>;
-    default:
-      return <StatusBadge tone="neutral">Deleted</StatusBadge>;
-  }
-}
-
 export type OnlineMeetingRecordingListProps = {
   recordings: readonly OnlineMeetingRecording[];
   pending?: boolean;
   onDownload: (recordingId: string) => void;
 };
 
+const loadOnlineMeetingRecordingList = () =>
+  import("./online-meeting-content").then((module) => ({ default: module.OnlineMeetingRecordingList }));
 /** A meeting's recordings, for its organizers, with a download for each ready file. */
-export function OnlineMeetingRecordingList({
-  recordings,
-  pending = false,
-  onDownload,
-}: OnlineMeetingRecordingListProps) {
-  return (
-    <RecordList label="Recordings" headingLevel="h3" presentation="plain" empty="This meeting has not been recorded.">
-      {recordings.map((item) => {
-        const facts = [
-          item.mode === "host" ? `Only ${item.recorded ?? "the host"}` : "Whole meeting",
-          `Started by ${item.startedBy}`,
-          length(item.durationMs),
-          item.state === "available" && item.keptUntilLabel ? `Kept until ${item.keptUntilLabel}` : null,
-          item.state === "failed" ? item.failure : null,
-        ].filter(Boolean);
-        return (
-          <RecordRow
-            key={item.recordingId}
-            title={item.requestedLabel}
-            detail={facts.join(" · ")}
-            status={recordingBadge(item.state)}
-            actions={
-              item.state === "available" ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => onDownload(item.recordingId)}
-                >
-                  Download
-                </Button>
-              ) : undefined
-            }
-          />
-        );
-      })}
-    </RecordList>
-  );
+export function OnlineMeetingRecordingList(props: OnlineMeetingRecordingListProps) {
+  return <DeferredContent load={loadOnlineMeetingRecordingList} props={{ ...props, controls }} />;
 }

@@ -15,6 +15,7 @@ import {
   type QuestionResponseValue,
   type QuestionnaireSection,
 } from "../../index";
+import { deferredContentLoaded } from "../../testing/deferred-content";
 
 const meta = {
   title: "03 Components/Questionnaire authoring",
@@ -188,6 +189,7 @@ function AuthoringExample({ experience = "assessment" }: { experience?: "assessm
 export const AuthorEditReuseAndParticipantPreview: Story = {
   render: () => <AuthoringExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     const title = await canvas.findByRole("textbox", { name: "Question title(required)" });
     await userEvent.clear(title);
@@ -215,6 +217,7 @@ export const AuthoringVisualReview: Story = {
 export const SurveyAuthoringOmitsAssessmentSettings: Story = {
   render: () => <AuthoringExample experience="survey" />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const canvas = within(canvasElement);
     await canvas.findByRole("textbox", { name: "Question title(required)" });
     await expect(canvas.queryByRole("textbox", { name: "Answer key" })).not.toBeInTheDocument();

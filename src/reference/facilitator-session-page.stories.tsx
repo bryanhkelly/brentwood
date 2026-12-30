@@ -3,6 +3,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { FacilitatorSessionExample } from "./fixtures/facilitated-learning-example";
 import { useState } from "react";
 import { Button, FacilitatorSessionPage, Notice, type ClassroomPromptDraft } from "../index";
+import { deferredContentLoaded } from "../testing/deferred-content";
 
 const meta = {
   title: "07 Product pages/Instruction/Facilitator session",
@@ -16,6 +17,7 @@ export const VisualReview: Story = { render: () => <FacilitatorSessionExample />
 export const Interaction: Story = {
   render: () => <FacilitatorSessionExample />,
   play: async ({ canvasElement }) => {
+    await deferredContentLoaded(canvasElement);
     const c = within(canvasElement);
     await userEvent.type(c.getByRole("textbox", { name: "Facilitator pairing code" }), "DEMO-ABCDE");
     await userEvent.click(c.getByRole("button", { name: "Pair device" }));
