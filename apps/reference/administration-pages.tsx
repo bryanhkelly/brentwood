@@ -684,6 +684,14 @@ const emptyDefinition: CredentialDefinitionDraft = {
   requiredClassIds: [],
   source: "",
   minutes: "",
+  summary: "",
+  criteria: "",
+  skills: "",
+  ends: "",
+  validMonths: "",
+  expiresOn: "",
+  signatoryName: "",
+  signatoryTitle: "",
 };
 const learner = { id: "dashboard", name: "Alex Morgan" };
 /** Fictional length of one pilot session, the verified activity time a completed session records. */

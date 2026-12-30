@@ -43,6 +43,7 @@ const initialDefinitions: CredentialDefinitionRow[] = [
     evidence: "Class completion",
     revision: "1",
     state: "draft",
+    statement: "Skills: robotics, teamwork · Signed by Dana Whitfield, Program director · Lasts 24 months",
   },
 ];
 
@@ -71,6 +72,14 @@ const emptyDefinition: CredentialDefinitionDraft = {
   requiredClassIds: [],
   source: "",
   minutes: "",
+  summary: "",
+  criteria: "",
+  skills: "",
+  ends: "",
+  validMonths: "",
+  expiresOn: "",
+  signatoryName: "",
+  signatoryTitle: "",
 };
 
 function Example({ kind, initial }: { kind: "class" | "deployment"; initial: CredentialResponsibilityMode }) {

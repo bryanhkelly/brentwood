@@ -32,6 +32,8 @@ export type CredentialDefinitionRow = {
   evidence: string;
   revision: string;
   state: string;
+  /** What the version states, for the approver to read: skills, signatory and when it ends. */
+  statement?: string;
 };
 
 /** One learner award, already formatted by the caller. */
@@ -60,6 +62,18 @@ export type CredentialDefinitionDraft = {
   requiredClassIds: readonly string[];
   source: CredentialEvidenceSource | "";
   minutes: string;
+  /** What the learner did or can do. Anyone who checks the credential reads it. */
+  summary: string;
+  /** How it is earned. */
+  criteria: string;
+  /** Skills separated by commas. */
+  skills: string;
+  /** When each award ends: never, some months after it is issued, or on one date. */
+  ends: "" | "months" | "date";
+  validMonths: string;
+  expiresOn: string;
+  signatoryName: string;
+  signatoryTitle: string;
 };
 
 export type CredentialVersionChoiceDraft = { versionId: string };
@@ -128,7 +142,21 @@ export type CredentialAdministrationPageProps = {
 };
 
 const definitionColumns: DirectoryColumn<CredentialDefinitionRow>[] = [
-  { id: "title", title: "Credential", render: (row) => row.title },
+  {
+    id: "title",
+    title: "Credential",
+    render: (row) =>
+      row.statement ? (
+        <Stack gap="compact">
+          <Typography as="span">{row.title}</Typography>
+          <Typography as="span" variant="caption" tone="muted">
+            {row.statement}
+          </Typography>
+        </Stack>
+      ) : (
+        row.title
+      ),
+  },
   { id: "kind", title: "Type", render: (row) => row.type },
   { id: "evidence", title: "Required evidence", render: (row) => row.evidence },
   { id: "revision", title: "Revision", render: (row) => row.revision },
@@ -259,7 +287,7 @@ export function CredentialAdministrationPage({
             </Stack>
           </Panel>
           {issuing && issuances ? (
-            <Panel title="Issued credentials" description="Issuance history is not a public verification statement.">
+            <Panel title="Issued credentials" description="Anyone with an award's link can check its current status.">
               <Stack>
                 <QueryState
                   state={ready(issuances.state, !issuances.incomplete && issuances.items.length === 0)}
@@ -361,6 +389,13 @@ function DefinitionDraftForm({
               { key: "minutes", label: "Minimum verified minutes (activity only)", id: id + "minutes" },
             ]
           : []),
+        { key: "summary", label: "What it shows (optional)", id: id + "summary" },
+        { key: "criteria", label: "How it is earned (optional)", id: id + "criteria" },
+        { key: "skills", label: "Skills, separated by commas (optional)", id: id + "skills" },
+        { key: "validMonths", label: "Months it lasts", id: id + "months" },
+        { key: "expiresOn", label: "Last valid day", id: id + "expires" },
+        { key: "signatoryName", label: "Signed by (optional)", id: id + "signatory" },
+        { key: "signatoryTitle", label: "Signatory's title (optional)", id: id + "signatory-title" },
       ]}
     >
       {(error) => (
@@ -462,6 +497,87 @@ function DefinitionDraftForm({
               </Field>
             </>
           ) : null}
+          <Field label="What it shows (optional)" error={error("summary")}>
+            <Textarea
+              id={id + "summary"}
+              maxLength={600}
+              disabled={pending}
+              value={draft.summary}
+              onChange={(event) => change({ summary: event.target.value })}
+            />
+          </Field>
+          <Field label="How it is earned (optional)" error={error("criteria")}>
+            <Textarea
+              id={id + "criteria"}
+              maxLength={1000}
+              disabled={pending}
+              value={draft.criteria}
+              onChange={(event) => change({ criteria: event.target.value })}
+            />
+          </Field>
+          <Field label="Skills, separated by commas (optional)" error={error("skills")}>
+            <Input
+              id={id + "skills"}
+              disabled={pending}
+              value={draft.skills}
+              onChange={(event) => change({ skills: event.target.value })}
+            />
+          </Field>
+          <Field label="When awards end">
+            <Select
+              disabled={pending}
+              value={draft.ends}
+              onChange={(event) => change({ ends: event.target.value as CredentialDefinitionDraft["ends"] })}
+            >
+              <option value="">Never</option>
+              <option value="months">Some months after issue</option>
+              <option value="date">On one date for everyone</option>
+            </Select>
+          </Field>
+          {draft.ends === "months" ? (
+            <Field label="Months it lasts" required error={error("validMonths")}>
+              <Input
+                id={id + "months"}
+                type="number"
+                min={1}
+                max={120}
+                required
+                disabled={pending}
+                value={draft.validMonths}
+                onChange={(event) => change({ validMonths: event.target.value })}
+              />
+            </Field>
+          ) : null}
+          {draft.ends === "date" ? (
+            <Field label="Last valid day" required error={error("expiresOn")}>
+              <Input
+                id={id + "expires"}
+                type="date"
+                required
+                disabled={pending}
+                value={draft.expiresOn}
+                onChange={(event) => change({ expiresOn: event.target.value })}
+              />
+            </Field>
+          ) : null}
+          <Field label="Signed by (optional)" error={error("signatoryName")}>
+            <Input
+              id={id + "signatory"}
+              maxLength={120}
+              disabled={pending}
+              value={draft.signatoryName}
+              onChange={(event) => change({ signatoryName: event.target.value })}
+            />
+          </Field>
+          <Field label="Signatory's title (optional)" error={error("signatoryTitle")}>
+            <Input
+              id={id + "signatory-title"}
+              maxLength={120}
+              disabled={pending}
+              value={draft.signatoryTitle}
+              onChange={(event) => change({ signatoryTitle: event.target.value })}
+            />
+          </Field>
         </>
       )}
     </AdministrationCommandForm>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import {
   CredentialWalletPage,
   LearnerReportCardsPage,
@@ -167,7 +167,7 @@ export const CredentialsEmpty: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("No certificates or badges from this issuer")).toBeVisible();
+    await expect(canvas.getByText("No certificates or badges yet")).toBeVisible();
   },
 };
 
@@ -271,5 +271,68 @@ export const CredentialsWithRecords: Story = {
     await expect(
       canvas.getByRole("link", { name: "View the replacement issuance for Community leadership" }),
     ).toHaveAttribute("href", "#credential-c3");
+  },
+};
+
+const showName = fn();
+
+function SharedWallet({ family = false, mayChooseName = true }: { family?: boolean; mayChooseName?: boolean }) {
+  const [showsName, setShowsName] = useState(false);
+  return (
+    <CredentialWalletPage
+      family={family}
+      workspaceHref={family ? "#family" : "#learning"}
+      contextSelected
+      credentials={{ kind: "ready" }}
+      items={[
+        {
+          ...credentials[0]!,
+          summary: "Uses everyday devices, messages and online services safely.",
+          skills: ["Online safety", "Email", "Video calls"],
+          expires: "Dec 2, 2028",
+          sharing: {
+            url: "https://learn.example.org/verify/3f1c9a52",
+            linkedInHref: "https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME",
+            showsName,
+            mayChooseName,
+          },
+        },
+      ]}
+      download={{ kind: "idle" }}
+      onDownload={() => {}}
+      onShowNameChange={(id, next) => {
+        showName(id, next);
+        setShowsName(next);
+      }}
+    />
+  );
+}
+
+export const CredentialsShared: Story = {
+  render: () => <SharedWallet />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Open public page for Digital confidence" })).toHaveAttribute(
+      "href",
+      "https://learn.example.org/verify/3f1c9a52",
+    );
+    await expect(canvas.getByRole("link", { name: "Add to LinkedIn for Digital confidence" })).toBeVisible();
+    await expect(canvas.getByText("Skills: Online safety, Email, Video calls")).toBeVisible();
+    const choice = canvas.getByRole("checkbox", { name: "Show my name on the public page for Digital confidence" });
+    await expect(choice).not.toBeChecked();
+    await userEvent.click(choice);
+    await expect(choice).toBeChecked();
+    await expect(showName).toHaveBeenCalledWith("c1", true);
+  },
+};
+
+export const FamilyCredentialsShared: Story = { render: () => <SharedWallet family /> };
+
+export const CredentialsNameDecidedByGuardian: Story = {
+  render: () => <SharedWallet mayChooseName={false} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("checkbox")).toBeNull();
+    await expect(canvas.getByText(/A parent or guardian the school has confirmed can change this/)).toBeVisible();
   },
 };

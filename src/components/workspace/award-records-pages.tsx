@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
-import { Stack } from "../ui/layout";
+import { Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Typography } from "../ui/typography";
+import { CheckboxField } from "./checkbox-field";
+import { CopyLinkButton } from "./link-sharing";
 import { CredentialArtwork, type AchievementMotif } from "./credential-card";
 import { DirectoryTable, type DirectoryColumn } from "./directory-table";
 import { EmptyState } from "./empty-state";
@@ -224,6 +226,20 @@ export type LearnerCredentialRecord = {
   replacesHref?: string;
   /** The later issuance that superseded this one. */
   replacedByHref?: string;
+  /** What the credential says the learner did or can do. */
+  summary?: string;
+  skills?: readonly string[];
+  /** The public page where anyone can check this credential. Omit it when there is none. */
+  sharing?: {
+    /** Absolute address of the public page. */
+    url: string;
+    /** Adds the credential to a LinkedIn profile, in a new tab. */
+    linkedInHref?: string;
+    /** Whether the public page names the learner. */
+    showsName: boolean;
+    /** False when someone else decides, such as a guardian for a minor. */
+    mayChooseName: boolean;
+  };
 };
 
 export type CredentialWalletPageProps = {
@@ -242,6 +258,11 @@ export type CredentialWalletPageProps = {
   /** The credential whose artifact is being downloaded. */
   downloadingId?: string;
   onDownload: (id: string) => void;
+  /** Shows or hides the learner's name on a credential's public page. */
+  onShowNameChange?: (id: string, showsName: boolean) => void;
+  /** The last name choice, and the credential it is for. */
+  nameChoice?: PageCommandState;
+  nameChoiceId?: string;
   /** Optional page-level commands, such as a link to the full achievement wallet. */
   actions?: ReactNode;
 };
@@ -252,7 +273,57 @@ const credentialDescription: Record<LearnerCredentialRecord["kind"], string> = {
   completion_certificate: "Certificate of completion",
 };
 
-/** Issuer-scoped certificates and badges for the represented learner. */
+/** The public page, and who it names. */
+function CredentialSharing({
+  title,
+  sharing,
+  family,
+  saving,
+  onShowNameChange,
+}: {
+  title: string;
+  sharing: NonNullable<LearnerCredentialRecord["sharing"]>;
+  family: boolean;
+  saving: boolean;
+  onShowNameChange?: (showsName: boolean) => void;
+}) {
+  const name = family ? "the learner's name" : "my name";
+  return (
+    <Stack gap="compact">
+      <Inline gap="compact" wrap>
+        <CopyLinkButton url={sharing.url} allowed label="Copy link" />
+        <Link href={sharing.url} target="_blank" rel="noreferrer">
+          Open public page<span className="sr-only"> for {title}</span>
+        </Link>
+        {sharing.linkedInHref && (
+          <Link href={sharing.linkedInHref} target="_blank" rel="noreferrer">
+            Add to LinkedIn<span className="sr-only"> for {title}</span>
+          </Link>
+        )}
+      </Inline>
+      {sharing.mayChooseName && onShowNameChange ? (
+        <CheckboxField
+          label={
+            <>
+              Show {name} on the public page<span className="sr-only"> for {title}</span>
+            </>
+          }
+          checked={sharing.showsName}
+          disabled={saving}
+          onChange={(event) => onShowNameChange(event.target.checked)}
+        />
+      ) : (
+        <Typography as="p" tone="muted">
+          {sharing.showsName
+            ? "The public page shows the learner's name."
+            : "The public page does not show a name. A parent or guardian the school has confirmed can change this."}
+        </Typography>
+      )}
+    </Stack>
+  );
+}
+
+/** Certificates and badges for the represented learner. */
 export function CredentialWalletPage({
   frameId,
   family = false,
@@ -265,6 +336,9 @@ export function CredentialWalletPage({
   download,
   downloadingId,
   onDownload,
+  onShowNameChange,
+  nameChoice = { kind: "idle" },
+  nameChoiceId,
   actions,
 }: CredentialWalletPageProps) {
   const downloading = Boolean(downloadingId) || download.kind === "pending";
@@ -272,9 +346,7 @@ export function CredentialWalletPage({
     <PageFrame id={frameId} width="wide">
       <PageHeader
         title="Certificates and badges"
-        subtitle={
-          family ? "Authorized dependent achievement history." : "Your private issuer-scoped achievement history."
-        }
+        subtitle={family ? "Authorized dependent achievement history." : "Every certificate and badge issued to you."}
         actions={actions}
       />
       <Link href={workspaceHref}>Back to workspace</Link>
@@ -288,11 +360,12 @@ export function CredentialWalletPage({
       ) : (
         <QueryState
           state={readyState(credentials, items.length === 0 && !incomplete)}
-          empty={<EmptyState title="No certificates or badges from this issuer" />}
+          empty={<EmptyState title="No certificates or badges yet" />}
           onRetry={onRetry}
         >
           {incomplete && <Notice tone="attention">Additional credential records may exist.</Notice>}
           <PageCommandNotice state={download} />
+          <PageCommandNotice state={nameChoice} />
           <Stack>
             {items.map((item) => (
               <Panel key={item.id} title={item.title} description={credentialDescription[item.kind]}>
@@ -310,6 +383,8 @@ export function CredentialWalletPage({
                   <Typography as="p">
                     {item.classHref ? <Link href={item.classHref}>{item.classTitle}</Link> : item.classTitle}
                   </Typography>
+                  {item.summary && <Typography as="p">{item.summary}</Typography>}
+                  {item.skills?.length ? <Typography as="p">Skills: {item.skills.join(", ")}</Typography> : null}
                   {item.verifiedMinutes ? (
                     <Typography as="p">Verified learning minutes: {item.verifiedMinutes}</Typography>
                   ) : null}
@@ -347,6 +422,15 @@ export function CredentialWalletPage({
                     </Button>
                   ) : (
                     <Notice tone="attention">Historical record. This credential is not currently valid.</Notice>
+                  )}
+                  {item.sharing && (
+                    <CredentialSharing
+                      title={item.title}
+                      sharing={item.sharing}
+                      family={family}
+                      saving={nameChoice.kind === "pending" && nameChoiceId === item.id}
+                      onShowNameChange={onShowNameChange && ((showsName) => onShowNameChange(item.id, showsName))}
+                    />
                   )}
                 </Stack>
               </Panel>
