@@ -79,3 +79,30 @@ export const ReadAndDismiss: Story = {
     await expect(canvas.queryByText("Attendance reminder")).not.toBeInTheDocument();
   },
 };
+
+const conversation: NotificationItem[] = [
+  { id: "c1", title: "Mina Okafor: “See you at three”", occurredAt: "2026-12-01T16:20:00Z", status: "unread" as const },
+  { id: "c2", title: "Mina Okafor: “Bring the red clay”", occurredAt: "2026-12-01T16:05:00Z", status: "read" as const },
+].map((item) => ({
+  ...item,
+  body: "Conversation: Kiln",
+  category: "Communications" as const,
+  sender: { name: "Mina Okafor" },
+  groupKey: "conversation:kiln",
+}));
+
+/** A collapsed group shows who it is from and whether anything in it is unread. */
+export const GroupedConversation: Story = {
+  render: () => (
+    <div className="max-w-xl bg-background p-4 text-foreground">
+      <NotificationFeed items={conversation} filter="all" onFilterChange={() => {}} onStatusChange={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText(/2 related updates/);
+    const summary = canvasElement.querySelector("summary");
+    await expect(summary).toHaveTextContent("2 related updates · Mina Okafor");
+    await expect(summary).toHaveTextContent("MO");
+    await expect(summary).toHaveTextContent("Unread");
+  },
+};

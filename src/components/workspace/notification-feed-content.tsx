@@ -19,6 +19,37 @@ const categoryIcons = {
   "Product updates": "ai",
 } satisfies Record<string, ProductIconName>;
 
+/** Who or what a row is from: the sender's picture or initials, else the category. */
+function NotificationMark({
+  item,
+  controls,
+  linked = false,
+}: {
+  item: NotificationItem;
+  controls: NotificationFeedControls;
+  linked?: boolean;
+}) {
+  const { Avatar, Link, ProductIcon } = controls;
+  if (item.sender) {
+    const avatar = <Avatar name={item.sender.name} photoSrc={item.sender.photoSrc} />;
+    return linked && item.sender.href ? (
+      <Link variant="entity" href={item.sender.href} aria-label={item.sender.name}>
+        {avatar}
+      </Link>
+    ) : (
+      avatar
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+    >
+      <ProductIcon name={item.category ? categoryIcons[item.category] : "notifications"} size="emphasis" />
+    </span>
+  );
+}
+
 /** One row composition for both the tray and history. Only the supplied destination grants navigation. */
 function NotificationRow({
   item,
@@ -45,8 +76,7 @@ function NotificationRow({
   onSelect?: (checked: boolean) => void;
   controls: NotificationFeedControls;
 }) {
-  const { cn, Checkbox, Avatar, ProductIcon, Link, Inline, Timestamp, Typography, OverflowMenu, useBrentwood } =
-    controls;
+  const { cn, Checkbox, Link, Inline, Timestamp, Typography, OverflowMenu, useBrentwood } = controls;
   const { strings } = useBrentwood();
   const unread = item.status === "unread";
   const next = unread ? "read" : "unread";
@@ -88,22 +118,7 @@ function NotificationRow({
           onChange={(event) => onSelect(event.target.checked)}
         />
       )}
-      {item.sender ? (
-        item.sender.href ? (
-          <Link variant="entity" href={item.sender.href} aria-label={item.sender.name}>
-            <Avatar name={item.sender.name} photoSrc={item.sender.photoSrc} />
-          </Link>
-        ) : (
-          <Avatar name={item.sender.name} photoSrc={item.sender.photoSrc} />
-        )
-      ) : (
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
-        >
-          <ProductIcon name={item.category ? categoryIcons[item.category] : "notifications"} size="emphasis" />
-        </span>
-      )}
+      <NotificationMark item={item} controls={controls} linked />
       <div className="min-w-0 flex-1">
         {item.context && (
           <Typography as="p" variant="caption" tone="muted" className="mb-0.5">
@@ -204,7 +219,7 @@ export default function NotificationFeedContent({
   now,
   controls,
 }: NotificationFeedProps & { controls: NotificationFeedControls }) {
-  const { Button, Inline, Input, Select, SegmentedControl, Typography, EmptyState, useBrentwood } = controls;
+  const { cn, Button, Inline, Input, Select, SegmentedControl, Typography, EmptyState, useBrentwood } = controls;
   const { strings, locale, timeZone: defaultZone } = useBrentwood();
   const filterGroup = useRef<HTMLDivElement>(null);
   const [requestedView, setView] = useState<"activity" | "archive" | "following">("activity");
@@ -445,15 +460,24 @@ export default function NotificationFeedContent({
                 const group = rows.filter((row) => row.groupKey === item.groupKey);
                 if (group.length < 2) return renderRow(item);
                 if (rows.findIndex((row) => row.groupKey === item.groupKey) !== index) return null;
+                const groupUnread = group.some((row) => row.status === "unread");
                 return (
                   <li key={item.id}>
                     <details className="min-w-0">
                       <summary
                         data-type="body"
-                        data-weight="medium"
-                        className="v7-type cursor-pointer p-[var(--space-standard)] v7-focus-unbordered"
+                        data-weight={groupUnread ? "strong" : "medium"}
+                        className={cn(
+                          "v7-type flex cursor-pointer items-center gap-[var(--space-standard)] p-[var(--space-standard)] v7-focus-unbordered",
+                          groupUnread && "bg-primary/5",
+                        )}
                       >
-                        {group.length} related updates · {item.title}
+                        <NotificationMark item={item} controls={controls} />
+                        <span className="min-w-0 flex-1">
+                          {group.length} related updates · {item.title}
+                          {groupUnread && <span className="sr-only"> · {strings.feed.unread}</span>}
+                        </span>
+                        {groupUnread && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-primary" />}
                       </summary>
                       <ul className="divide-y divide-border">{group.map(renderRow)}</ul>
                     </details>
