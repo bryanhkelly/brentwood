@@ -29,7 +29,6 @@ import {
   Stack,
   RecordFacts,
   type ConversationMessage,
-  type NotificationItem,
   type NotificationsPageProps,
   type QueryViewState,
   useFormValidation,
@@ -267,7 +266,7 @@ export function SharedExperience({
   fromLesson?: string;
   notificationValues?: Record<string, string>;
   notificationClock?: string;
-  onManageNotification?: (item: NotificationItem, action: "snooze" | "resume" | "mute" | "follow" | "unfollow") => void;
+  onManageNotification?: NotificationsPageProps["feed"]["onManage"];
   messagesFrameId?: string;
 }) {
   const persona = workspacePersona(workspace);
