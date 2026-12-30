@@ -24,6 +24,9 @@ function Example() {
 
 export const Reference: Story = { render: () => <Example /> };
 
+const policyText =
+  "A teacher starts each study group and can read its messages.\n\nGroups meet online during the published times. You can withdraw this permission at any time, and your child leaves the group at once.";
+
 const classPermissions: StudyGroupGuardianPermission[] = [
   {
     id: "m1",
@@ -45,8 +48,8 @@ const classPermissions: StudyGroupGuardianPermission[] = [
   },
 ];
 
-function ClassPermissions() {
-  const [items, setItems] = useState(classPermissions);
+function ClassPermissions({ policy }: { policy: string | undefined }) {
+  const [items, setItems] = useState(() => classPermissions.map((item) => ({ ...item, policyText: policy })));
   function decide(id: string, granted: boolean) {
     const command: PageCommandState = {
       kind: "accepted",
@@ -75,7 +78,7 @@ function ClassPermissions() {
 }
 
 export const ClassPermissionList: Story = {
-  render: () => <ClassPermissions />,
+  render: () => <ClassPermissions policy={policyText} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const [grant] = canvas.getAllByRole("button", { name: "Grant permission" });
@@ -87,9 +90,6 @@ export const ClassPermissionList: Story = {
     await expect(canvas.getAllByRole("button", { name: "Withdraw permission" })).toHaveLength(2);
   },
 };
-
-const policyText =
-  "A teacher starts each study group and can read its messages.\n\nGroups meet online during the published times. You can withdraw this permission at any time, and your child leaves the group at once.";
 
 function PolicyText() {
   const [text, setText] = useState(policyText);
@@ -118,12 +118,25 @@ function PolicyText() {
   );
 }
 
+/** Without the text, the guardian is asked to get the school's copy and must confirm they read it. */
+export const PolicyTextElsewhere: Story = {
+  render: () => <ClassPermissions policy={undefined} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByText(/Ask the school for the version shown here/)[0]!).toBeVisible();
+    const [grant] = canvas.getAllByRole("button", { name: "Grant permission" });
+    await userEvent.click(grant!);
+    await expect(canvas.getByText("Review the approved policy before granting permission.")).toBeVisible();
+    await expect(canvas.queryByText("Permission granted.")).toBeNull();
+  },
+};
+
 /** The guardian reads the policy here, and a changed text needs a new confirmation. */
 export const PolicyTextAndHistory: Story = {
   render: () => <PolicyText />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const policy = canvas.getByRole("region", { name: "What you are agreeing to" });
+    const policy = canvas.getByRole("region", { name: /^What you are agreeing to/ });
     await expect(within(policy).getByText(/withdraw this permission at any time/)).toBeVisible();
     await expect(canvas.queryByText(/does not provide the policy document/)).toBeNull();
     await expect(canvas.getByText("Withdrawn, Study group rules 2027")).toBeVisible();

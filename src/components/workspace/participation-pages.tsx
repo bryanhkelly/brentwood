@@ -99,6 +99,8 @@ function GuardianPermission({
   const [confirmed, setConfirmed] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const pending = item.command?.kind === "pending";
+  // Names each section apart when several permissions share the page.
+  const subject = item.groupTitle + ", " + item.learnerName;
   // A confirmation belongs to the decision and the text it was given for.
   const [reviewed, setReviewed] = useState({ granted: item.granted, text: item.policyText });
   if (reviewed.granted !== item.granted || reviewed.text !== item.policyText) {
@@ -125,7 +127,7 @@ function GuardianPermission({
           ]}
         />
         {item.policyText ? (
-          <PageSection title="What you are agreeing to" headingLevel="h3" gap="compact">
+          <PageSection title={"What you are agreeing to: " + subject} headingLevel="h3" gap="compact">
             <Typography as="p" variant="reading" className="max-w-prose wrap-break-word whitespace-pre-wrap">
               {item.policyText}
             </Typography>
@@ -171,7 +173,7 @@ function GuardianPermission({
           </Stack>
         </form>
         {item.history && item.history.length > 0 && (
-          <PageSection title="Decision history" headingLevel="h3" gap="compact">
+          <PageSection title={"Decision history: " + subject} headingLevel="h3" gap="compact">
             <RecordFacts
               label="Decision history"
               items={item.history.map((entry) => ({
