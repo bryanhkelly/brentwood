@@ -11,7 +11,7 @@ Base revision: `0646b7b`.
 - `registration.guardianEmail` asks a teenager who approves what they join.
 - `acceptsUsername` lets the password form take the username a parent chose for a child.
 
-Past days in the month calendar are less faded: their numbers measured 4.48:1 against a required 4.5:1.
+Past days in the month calendar are less faded: their numbers measured 4.48:1 against a required 4.5:1. On a phone, a day no longer shows its small add button: it covered part of the next day.
 
 ## Verification
 

@@ -277,7 +277,8 @@ export function MonthCalendar({
                                   size="icon"
                                   variant="ghost"
                                   className={cn(
-                                    "text-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
+                                    // A phone's cell has room for the date only; the page's own create action adds events there.
+                                    "text-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 max-sm:hidden",
                                     day.date === selectedDate && "opacity-100",
                                   )}
                                   aria-label={"Add event on " + day.label}
