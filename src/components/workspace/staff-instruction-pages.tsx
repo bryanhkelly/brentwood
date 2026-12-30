@@ -361,7 +361,7 @@ export function AttendancePage({
                 title: "Attendance",
                 render: (row) => <StatusBadge tone={row.status.tone}>{row.status.label}</StatusBadge>,
               },
-              { id: "revision", title: "Save correction", render: (row) => row.revision },
+              { id: "revision", title: "Version", render: (row) => row.revision },
               { id: "evidence", title: "Evidence", render: (row) => row.evidence ?? "—" },
               ...(showCurrency
                 ? [{ id: "currency", title: "Currency", render: (row: DailyRow) => row.currency ?? "—" }]
