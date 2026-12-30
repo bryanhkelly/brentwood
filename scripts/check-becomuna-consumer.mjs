@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { verifyCandidateProvenance } from "./candidate-provenance.mjs";
+import { migratePageEntryImports, pageEntryMoves } from "./migrate-page-entry-imports.mjs";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -53,6 +54,8 @@ try {
   run("npm", ["ci"], worktree);
   run("npm", ["run", "build:web"], worktree);
   measure("approved", revision + ":" + previous.sourceRevision);
+  const installedCatalog = join(worktree, "node_modules/@becomuna/brentwood/dist/catalog.json");
+  const approvedCatalog = json(installedCatalog);
   if (previous.filename !== filename) rmSync(join(vendor, previous.filename), { force: true });
   copyFileSync(archive, join(vendor, filename));
   copyFileSync(join(artifact, "provenance.json"), join(vendor, "provenance.json"));
@@ -70,12 +73,24 @@ try {
   write(lockPath, lock);
   run("npm", ["install", "--package-lock-only", "--ignore-scripts"], worktree);
   run("npm", ["ci"], worktree);
+  // The owner-approved canonical-page layer contract is a breaking import
+  // location change. Exercise that exact catalog delta in the disposable
+  // consumer only; the original approved build above still has to pass.
+  const pageMoves = pageEntryMoves(approvedCatalog, json(installedCatalog));
+  const movedFiles = migratePageEntryImports(worktree, pageMoves, true);
+  if (migratePageEntryImports(worktree, pageMoves).length)
+    throw new Error("Canonical page import migration is not idempotent");
+  write(join(evidence, "page-entry-migration.json"), { moves: Object.fromEntries(pageMoves), files: movedFiles });
   run("npm", ["run", "brentwood:check"], worktree);
   run("npm", ["run", "brentwood:test"], worktree);
   run("npm", ["run", "build:web"], worktree);
   run("npm", ["run", "typecheck", "-w", "@becomuna/web"], worktree);
   run("npm", ["test", "-w", "@becomuna/web"], worktree);
-  console.log("Legacy-compatible consumer build and compliance passed.");
+  console.log(
+    pageMoves.size
+      ? "Coordinated page-entry consumer build and compliance passed."
+      : "Legacy-compatible consumer build and compliance passed.",
+  );
   const migration = resolve("scripts/migrate-brentwood-names.mjs");
   run(process.execPath, [migration, worktree, "--write"], checkout);
   run(process.execPath, [migration, worktree, "--check"], checkout);

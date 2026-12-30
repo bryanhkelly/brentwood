@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { layerOf, stabilityOf } from "./catalog-classification.mjs";
-import { pageEntryModules } from "./page-entry-modules.mjs";
+import { publicEntryOwners } from "./page-entry-modules.mjs";
 import { canonicalName, categoryOf, LEGACY_NAMES } from "./component-names.mjs";
 import { checkUsageCoverage, guidanceFor } from "./component-guidance.mjs";
 import { INTERNAL_CAPABILITIES } from "./internal-consolidation.mjs";
@@ -17,7 +17,7 @@ const checker = program.getTypeChecker();
 const source = program.getSourceFile(entry);
 const moduleSymbol = source && checker.getSymbolAtLocation(source);
 if (!moduleSymbol) throw new Error("Cannot resolve design system public entry");
-const pageModules = pageEntryModules();
+const entryOwners = publicEntryOwners(program, checker);
 const storyPaths = readdirSync("src", { recursive: true })
   .map(String)
   .filter((file) => file.endsWith(".stories.tsx"))
@@ -54,6 +54,7 @@ function publicProps(target, declaration) {
 const exports = checker
   .getExportsOfModule(moduleSymbol)
   .map((symbol) => {
+    if (!entryOwners.has(symbol.name)) throw new Error("Missing public entry for " + symbol.name);
     const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
     const declaration = target.valueDeclaration ?? target.declarations?.[0];
     if (!declaration) throw new Error("Unresolved public export: " + symbol.name);
@@ -78,12 +79,7 @@ const exports = checker
       source: file,
       kind: value ? "value" : "type",
       layer: layerOf(modulePath, symbol.name),
-      // The entry point follows the module, as in src/entries; the catalog layer may also use the name.
-      entryPoint:
-        "@becomuna/brentwood/" +
-        (pageModules.has(modulePath)
-          ? "pages"
-          : { core: "core", pattern: "patterns", domain: "domain", analytics: "analytics" }[layerOf(modulePath, "")]),
+      entryPoint: "@becomuna/brentwood/" + entryOwners.get(symbol.name),
       category: categoryOf(modulePath, preferredName),
       owner: layerOf(modulePath, symbol.name) === "analytics" ? "intelligence" : "shared-foundations",
       stability: stabilityOf(modulePath, symbol.name),
