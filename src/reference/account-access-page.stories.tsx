@@ -549,3 +549,112 @@ export const SiteRegistrationJourney: Story = {
     await expect(await canvas.findByText(/Harbor Learning Center created/)).toBeVisible();
   },
 };
+
+function MinorRegistration() {
+  const [birthDate, setBirthDate] = useState("");
+  const [step, setStep] = useState<"age" | "child" | "teen">("age");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [guardianEmail, setGuardianEmail] = useState("");
+  const [error, setError] = useState<string>();
+  const [sent, setSent] = useState(false);
+  const names = { firstName, lastName, onFirstNameChange: setFirstName, onLastNameChange: setLastName };
+  if (sent) return <Notice tone="success">We asked {email}.</Notice>;
+  if (step === "age")
+    return (
+      <AccountAccessPage
+        title="Create your account"
+        method="age-check"
+        birthDate={{ value: birthDate, onChange: setBirthDate, error }}
+        email=""
+        onEmailChange={() => undefined}
+        onSubmit={() => {
+          if (!birthDate) return setError("Enter your birth date.");
+          setError(undefined);
+          setStep(birthDate > "2014" ? "child" : "teen");
+        }}
+      />
+    );
+  return (
+    <AccountAccessPage
+      title="Create your account"
+      method={step === "child" ? "guardian-request" : "site-registration"}
+      submitLabel={step === "child" ? undefined : "Email me a code"}
+      registration={
+        step === "child"
+          ? names
+          : { ...names, guardianEmail: { value: guardianEmail, onChange: setGuardianEmail, error } }
+      }
+      email={email}
+      onEmailChange={setEmail}
+      onSubmit={() => {
+        if (step === "teen" && !guardianEmail) return setError("Enter a parent's or guardian's email.");
+        setSent(true);
+      }}
+    />
+  );
+}
+
+/** A child gives a first name and a parent's email, and nothing else. */
+export const ChildAsksGuardian: Story = {
+  render: () => <MinorRegistration />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("textbox", { name: /mail/ })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await expect(canvas.getByLabelText(/^Birth date/)).toHaveAttribute("aria-invalid", "true");
+    await userEvent.type(canvas.getByLabelText(/^Birth date/), "2017-05-04");
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await expect(canvas.queryByRole("textbox", { name: /Last name/ })).not.toBeInTheDocument();
+    await userEvent.type(canvas.getByRole("textbox", { name: /First name/ }), "Mia");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Parent or guardian's email" }), "rosa@example.test");
+    await userEvent.click(canvas.getByRole("button", { name: "Ask my parent" }));
+    await expect(await canvas.findByText("We asked rosa@example.test.")).toBeVisible();
+  },
+};
+
+/** A teenager uses their own email and names a parent. */
+export const TeenNamesGuardian: Story = {
+  render: () => <MinorRegistration />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText(/^Birth date/), "2011-05-04");
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Email address" }), "teo@example.test");
+    await userEvent.click(canvas.getByRole("button", { name: "Email me a code" }));
+    const guardian = canvas.getByRole("textbox", { name: /Parent or guardian's email/ });
+    await expect(guardian).toHaveAttribute("aria-invalid", "true");
+    await userEvent.type(guardian, "rosa@example.test");
+    await userEvent.click(canvas.getByRole("button", { name: "Email me a code" }));
+    await expect(await canvas.findByText("We asked teo@example.test.")).toBeVisible();
+  },
+};
+
+function UsernameSignIn() {
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  return (
+    <AccountAccessPage
+      method="password"
+      acceptsUsername
+      email={identifier}
+      credential={password}
+      onEmailChange={setIdentifier}
+      onCredentialChange={setPassword}
+      onSubmit={() => undefined}
+    />
+  );
+}
+
+/** A child signs in with the username their parent chose. */
+export const SignInWithUsername: Story = {
+  render: () => <UsernameSignIn />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const identifier = canvas.getByRole("textbox", { name: "Email or username" });
+    await userEvent.type(identifier, "mia-ortiz");
+    await expect(identifier).toHaveValue("mia-ortiz");
+    await expect(identifier).toHaveAttribute("type", "text");
+  },
+};

@@ -154,7 +154,7 @@ export function MonthCalendar({
                           className={cn(
                             "min-h-8 w-full min-w-0 px-0 tabular-nums",
                             count > 0 && "underline",
-                            today && day.date < today && "opacity-60",
+                            today && day.date < today && "opacity-70",
                           )}
                           onClick={() => onDateChange(day.date)}
                         >
@@ -255,7 +255,7 @@ export function MonthCalendar({
                         className={cn(
                           "group relative h-24 border-b border-e border-border p-1 align-top last:border-e-0",
                           !day && "bg-muted/30",
-                          day && today && day.date < today && "opacity-60",
+                          day && today && day.date < today && "opacity-70",
                         )}
                       >
                         {day && (

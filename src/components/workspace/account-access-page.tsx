@@ -22,6 +22,8 @@ export type { SiteFoundingDraft } from "./site-founding-fields";
  * - `registration`: names, email and adult acknowledgement for a personal account.
  * - `invitation`: email, invitation code and the new password the invited person chooses and confirms.
  * - `verification`: completes an access link.
+ * - `age-check`: the birth date alone, asked before anything else and without saying which age matters.
+ * - `guardian-request`: a child's first name and a parent's or guardian's email, and nothing else.
  */
 export type AccountAccessMethod =
   | "access-link"
@@ -32,7 +34,9 @@ export type AccountAccessMethod =
   | "registration"
   | "site-registration"
   | "verification"
-  | "invitation";
+  | "invitation"
+  | "age-check"
+  | "guardian-request";
 
 export type AccountAccessPageProps = {
   title?: string;
@@ -55,7 +59,13 @@ export type AccountAccessPageProps = {
     onAdultConfirmedChange?: (value: boolean) => void;
     firstNameError?: string;
     lastNameError?: string;
+    /** Asked of a teenager on the request step of `site-registration`: who approves what they join. */
+    guardianEmail?: { value: string; onChange: (value: string) => void; error?: string };
   };
+  /** The date asked for by `age-check`, as `YYYY-MM-DD`. */
+  birthDate?: { value: string; onChange: (value: string) => void; error?: string };
+  /** Whether `password` also takes the username a parent chose for a child. */
+  acceptsUsername?: boolean;
   /** The new site's details on the request step of `site-registration`. */
   site?: {
     draft: SiteFoundingDraft;
@@ -114,6 +124,8 @@ export function AccountAccessPage({
   frameId,
   invitation,
   registration,
+  birthDate,
+  acceptsUsername = false,
   site,
   oneTimeCode,
   newPassword,
@@ -142,10 +154,19 @@ export function AccountAccessPage({
   const registering = method === "registration";
   const foundingSite = method === "site-registration";
   const verifying = method === "verification";
+  const checkingAge = method === "age-check";
+  const askingGuardian = method === "guardian-request";
+  const usernameAllowed = acceptsUsername && method === "password";
+  const emailLabel = askingGuardian
+    ? "Parent or guardian's email"
+    : usernameAllowed
+      ? "Email or username"
+      : "Email address";
   const confirming = Boolean(oneTimeCode) && (method === "email-code" || method === "password-reset" || foundingSite);
   const choosingPassword =
     Boolean(newPassword) && (acceptingInvitation || (confirming && (method === "password-reset" || foundingSite)));
   const showNames = Boolean(registration) && (registering || (foundingSite && !confirming));
+  const showGuardianEmail = showNames && Boolean(registration?.guardianEmail);
   const showSite = Boolean(site) && foundingSite && !confirming;
   const blocked =
     pending ||
@@ -154,7 +175,7 @@ export function AccountAccessPage({
     (acceptingInvitation && !invitation?.code.trim());
   const action = verifying
     ? "Sign in securely"
-    : registering
+    : registering || checkingAge
       ? "Continue"
       : acceptingInvitation
         ? "Accept access invitation"
@@ -162,13 +183,15 @@ export function AccountAccessPage({
           ? "Sign in"
           : method === "access-link"
             ? "Email me an access link"
-            : !confirming
-              ? "Email me a code"
-              : method === "password-reset"
-                ? "Reset password"
-                : foundingSite
-                  ? "Create site"
-                  : "Sign in";
+            : askingGuardian
+              ? "Ask my parent"
+              : !confirming
+                ? "Email me a code"
+                : method === "password-reset"
+                  ? "Reset password"
+                  : foundingSite
+                    ? "Create site"
+                    : "Sign in";
   const busy = confirming
     ? method === "password-reset"
       ? "Resetting password"
@@ -191,13 +214,27 @@ export function AccountAccessPage({
     ...(showSite && site?.organizationNameError
       ? [{ id: id + "-organization-name", label: "Organization name", message: site.organizationNameError }]
       : []),
-    ...(showNames && registration?.firstNameError
+    ...(checkingAge && birthDate?.error
+      ? [{ id: id + "-birth-date", label: "Birth date", message: birthDate.error }]
+      : []),
+    ...((showNames || askingGuardian) && registration?.firstNameError
       ? [{ id: id + "-first-name", label: "First name", message: registration.firstNameError }]
       : []),
     ...(showNames && registration?.lastNameError
       ? [{ id: id + "-last-name", label: "Last name", message: registration.lastNameError }]
       : []),
-    ...(!verifying && emailError ? [{ id: id + "-email", label: "Email address", message: emailError }] : []),
+    ...(!verifying && !checkingAge && emailError
+      ? [{ id: id + "-email", label: emailLabel, message: emailError }]
+      : []),
+    ...(showGuardianEmail && registration?.guardianEmail?.error
+      ? [
+          {
+            id: id + "-guardian-email",
+            label: "Parent or guardian's email",
+            message: registration.guardianEmail.error,
+          },
+        ]
+      : []),
     ...(acceptingInvitation && invitation?.error
       ? [{ id: id + "-invitation", label: "Invitation code", message: invitation.error }]
       : []),
@@ -270,23 +307,70 @@ export function AccountAccessPage({
                   </Field>
                 </Grid>
               )}
-              {verifying ? (
+              {checkingAge && birthDate && (
+                <Field label="Birth date" required error={birthDate.error}>
+                  <Input
+                    id={id + "-birth-date"}
+                    type="date"
+                    name="bday"
+                    autoComplete="bday"
+                    disabled={pending}
+                    value={birthDate.value}
+                    onChange={(event) => birthDate.onChange(event.target.value)}
+                  />
+                </Field>
+              )}
+              {askingGuardian && registration && (
+                <Field label="First name" required error={registration.firstNameError}>
+                  <Input
+                    id={id + "-first-name"}
+                    name="given-name"
+                    autoComplete="given-name"
+                    maxLength={80}
+                    disabled={pending}
+                    value={registration.firstName}
+                    onChange={(event) => registration.onFirstNameChange(event.target.value)}
+                  />
+                </Field>
+              )}
+              {checkingAge ? null : verifying ? (
                 verificationAvailable ? (
                   <Notice>Use the button to complete your sign-in.</Notice>
                 ) : (
                   <Notice tone="attention">The access link is missing or unavailable. Request a new link.</Notice>
                 )
               ) : (
-                <Field label="Email address" error={emailError}>
+                <Field label={emailLabel} error={emailError}>
                   <Input
                     id={id + "-email"}
-                    type="email"
-                    name="email"
-                    autoComplete="email"
+                    type={usernameAllowed ? "text" : "email"}
+                    name={usernameAllowed ? "username" : askingGuardian ? "guardian-email" : "email"}
+                    autoComplete={usernameAllowed ? "username" : askingGuardian ? "off" : "email"}
+                    autoCapitalize="none"
+                    spellCheck={false}
                     maxLength={254}
                     value={email}
                     disabled={pending}
                     onChange={(event) => onEmailChange(event.target.value)}
+                  />
+                </Field>
+              )}
+              {showGuardianEmail && registration?.guardianEmail && (
+                <Field
+                  label="Parent or guardian's email"
+                  description="They approve each program before you join it."
+                  required
+                  error={registration.guardianEmail.error}
+                >
+                  <Input
+                    id={id + "-guardian-email"}
+                    type="email"
+                    name="guardian-email"
+                    autoComplete="off"
+                    maxLength={254}
+                    disabled={pending}
+                    value={registration.guardianEmail.value}
+                    onChange={(event) => registration.guardianEmail?.onChange(event.target.value)}
                   />
                 </Field>
               )}
