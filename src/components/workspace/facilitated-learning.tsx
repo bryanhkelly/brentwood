@@ -367,7 +367,7 @@ type FacilitatorParticipant = {
   attendanceStatus: string;
   /** Chosen attendance decision. */
   attendance: string;
-  /** Independent verification explanation, when verification is required. */
+  /** Why an absent or excused learner was away. Nobody who was there needs a reason. */
   explanation: string;
   attendancePending?: boolean;
   participationPending?: boolean;
@@ -560,6 +560,9 @@ function LiveClassroomPanel({ live }: { live: FacilitatorLiveClassroom }) {
   );
 }
 
+/** Attendance that needs a reason. Anyone who was there, for all or part of it, needs none. */
+const awayStates = new Set(["absent", "excused"]);
+
 function ParticipantsPanel({ participants }: { participants: FacilitatorParticipants }) {
   const { state, onRetry, attendanceOptions, verification } = participants;
   const rows = state.kind === "ready" ? state.rows : [];
@@ -618,10 +621,10 @@ function ParticipantsPanel({ participants }: { participants: FacilitatorParticip
                         </option>
                       ))}
                     </Select>
-                    {verification && (
+                    {verification && awayStates.has(row.attendance) && (
                       <Textarea
-                        aria-label={"Verification explanation for " + row.name}
-                        placeholder="How you confirmed attendance"
+                        aria-label={"Why " + row.name + " was away"}
+                        placeholder={"Why " + row.name + " was away"}
                         maxLength={2000}
                         disabled={row.locked || row.attendancePending || !verification.open}
                         value={row.explanation}
@@ -835,7 +838,7 @@ export function FacilitatorSessionPage({
       {verification && (
         <Panel
           title="How you checked"
-          description="Facilitated attendance requires the exact run and your own explanation while verification is open."
+          description="Record attendance while the check is open. A learner who was absent or excused also needs a reason."
         >
           <RecordFacts items={verification} />
         </Panel>

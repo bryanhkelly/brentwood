@@ -33,6 +33,7 @@ export const Interaction: Story = {
 function ConsoleExample() {
   const [running, setRunning] = useState(false);
   const [attendance, setAttendance] = useState("");
+  const [reason, setReason] = useState("");
   const [recorded, setRecorded] = useState(false);
   const [closed, setClosed] = useState(false);
   const [draft, setDraft] = useState<ClassroomPromptDraft>({ title: "", prompt: "", kind: "text", choices: "" });
@@ -109,8 +110,8 @@ function ConsoleExample() {
               supportHref: "#sessions/s1/support/alex",
               attendanceStatus: "present",
               attendance,
-              explanation: "",
-              canRecordAttendance: !!attendance,
+              explanation: reason,
+              canRecordAttendance: !!attendance && (!["absent", "excused"].includes(attendance) || !!reason.trim()),
               canRecordParticipation: running,
               canDisconnect: running,
             },
@@ -118,10 +119,13 @@ function ConsoleExample() {
         },
         attendanceOptions: [
           { value: "present", label: "Present" },
+          { value: "late", label: "Late" },
           { value: "absent", label: "Absent" },
+          { value: "excused", label: "Excused" },
         ],
+        verification: { open: true },
         onAttendanceChange: (_id, value) => setAttendance(value),
-        onExplanationChange: () => undefined,
+        onExplanationChange: (_id, value) => setReason(value),
         onRecordAttendance: () => setRecorded(true),
         onRecordParticipation: () => undefined,
         onDisconnect: () => undefined,
@@ -158,6 +162,29 @@ export const Console: Story = {
     await expect(c.getByText("Attendance revision 3 recorded as present.")).toBeVisible();
     await expect(c.getByRole("button", { name: "Disconnect laptop device" })).toBeEnabled();
     await expect(c.getByRole("heading", { name: "Share Classroom Connect" })).toBeVisible();
+  },
+};
+
+/** Only a learner marked absent or excused needs a reason. */
+export const AbsenceReason: Story = {
+  render: () => <ConsoleExample />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const choice = c.getByRole("combobox", { name: "Attendance for Alex Morgan" });
+    const reason = () => c.queryByRole("textbox", { name: "Why Alex Morgan was away" });
+    await expect(reason()).not.toBeInTheDocument();
+    for (const there of ["present", "late"]) {
+      await userEvent.selectOptions(choice, there);
+      await expect(reason()).not.toBeInTheDocument();
+      await expect(c.getByRole("button", { name: "Record attendance" })).toBeEnabled();
+    }
+    for (const away of ["excused", "absent"]) {
+      await userEvent.selectOptions(choice, away);
+      await expect(reason()).toBeVisible();
+      await expect(c.getByRole("button", { name: "Record attendance" })).toBeDisabled();
+    }
+    await userEvent.type(reason()!, "Family appointment");
+    await expect(c.getByRole("button", { name: "Record attendance" })).toBeEnabled();
   },
 };
 
