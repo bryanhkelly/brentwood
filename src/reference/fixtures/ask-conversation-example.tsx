@@ -46,10 +46,15 @@ export function AskExample({ mode = "workspace", start = "empty" }: { mode?: "pa
                   id: "answer",
                   author: "assistant",
                   body: "Two things are due this week. Your reading reflection is first, on Thursday. The unit 3 quiz closes on Saturday at noon.",
+                  blocks: [
+                    { kind: "paragraph", text: "Two things are due this week. Your reading reflection is first." },
+                    { kind: "item", text: "Reading reflection, due Thursday" },
+                    { kind: "item", text: "Unit 3 quiz, closes Saturday at noon" },
+                  ],
                   evidenceLabel: "Records used",
                   evidence: [
-                    { id: "reflection", label: "Reading reflection, due Thursday", href: "#reflection" },
-                    { id: "quiz", label: "Unit 3 quiz, closes Saturday", href: "#quiz" },
+                    { id: "reflection", label: "Reading reflection", href: "#reflection" },
+                    { id: "quiz", label: "Unit 3 quiz", href: "#quiz" },
                   ],
                   reply: reply?.kind === "failed" ? { ...reply, onRetry: retry } : reply,
                   report: { state: report, onSend: () => setReport("sent") },

@@ -14,6 +14,7 @@ import { ActionFooter } from "./action-footer";
 import { AssistantMessage, type AssistantProposal } from "./assistant-message";
 import { AsyncOperationStatus, type OperationState } from "./action-state";
 import { Notice } from "./notice";
+import { PageSection } from "./page-section";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { SupplementalPanel } from "./supplemental-panel";
 
@@ -234,13 +235,10 @@ function BirthDateRequest({ request }: { request: AssistantBirthDateRequest }) {
         if (value) onSubmit();
       }}
     >
-      <Stack>
-        <Typography as="h2" variant="section">
-          Confirm your birth date
-        </Typography>
-        <Typography as="p" variant="body">
-          Ask is for people 18 and older. We save your birth date to your account, so you only enter it once.
-        </Typography>
+      <PageSection
+        title="Confirm your birth date"
+        description="Ask is for people 18 and older. We save your birth date to your account, so you only enter it once."
+      >
         <Field label="Birth date" required error={error}>
           <Input
             type="date"
@@ -256,7 +254,7 @@ function BirthDateRequest({ request }: { request: AssistantBirthDateRequest }) {
             Continue
           </Button>
         </Inline>
-      </Stack>
+      </PageSection>
     </form>
   );
 }
@@ -297,6 +295,8 @@ type ConversationProps = {
   attachmentCount?: number;
   attachments?: ReactNode;
   draft: string;
+  /** Longest question the host accepts. */
+  maxLength?: number;
   suggestions: readonly string[];
   onDraftChange: (value: string) => void;
   onSubmit: () => void;
@@ -328,6 +328,7 @@ function AssistantConversation({
   activeId,
   messages,
   sending = false,
+  maxLength = 4000,
   failure,
   loading = false,
   loadFailure,
@@ -610,6 +611,7 @@ function AssistantConversation({
                                 : reply.reason
                               : message.body
                           }
+                          blocks={reply ? undefined : message.blocks}
                           evidence={reply ? undefined : message.evidence}
                           presentation="conversation"
                           footer={
@@ -669,7 +671,7 @@ function AssistantConversation({
                   rows={2}
                   value={draft}
                   onChange={(event) => onDraftChange(event.target.value)}
-                  maxLength={4000}
+                  maxLength={maxLength}
                   className="min-h-12 resize-none border-0"
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

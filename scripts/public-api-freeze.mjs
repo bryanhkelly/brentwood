@@ -437,6 +437,7 @@ export const FROZEN_FOUNDATION_TYPES = [
   "AssistantAnswerReport",
   "AssistantBirthDateRequest",
   "AssistantEvidence",
+  "AssistantMessageBlock",
   "AssistantProposal",
   "AssistantReplyState",
   "AssistantWorkspacePageProps",

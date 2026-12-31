@@ -13,10 +13,48 @@ export type AssistantProposal = {
   state: "proposed" | "declined" | "confirmed";
   details?: string;
 };
+/** One part of a longer message. Consecutive items form one list. */
+export type AssistantMessageBlock = { kind: "heading" | "paragraph" | "item"; text: string };
+
+function MessageBlocks({ blocks }: { blocks: readonly AssistantMessageBlock[] }) {
+  const parts: ReactNode[] = [];
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index]!;
+    if (block.kind !== "item") {
+      parts.push(
+        <Typography
+          key={index}
+          as="p"
+          variant={block.kind === "heading" ? "subheading" : "reading"}
+          className="whitespace-pre-wrap [overflow-wrap:anywhere]"
+        >
+          {block.text}
+        </Typography>,
+      );
+      continue;
+    }
+    const start = index;
+    while (blocks[index + 1]?.kind === "item") index += 1;
+    parts.push(
+      <ul key={start} className="list-disc ps-[var(--space-relaxed)]">
+        {blocks.slice(start, index + 1).map((item, position) => (
+          <li key={position}>
+            <Typography variant="reading" className="[overflow-wrap:anywhere]">
+              {item.text}
+            </Typography>
+          </li>
+        ))}
+      </ul>,
+    );
+  }
+  return <>{parts}</>;
+}
+
 /** Plain text and owner-supplied evidence. Confirmed means a decision, not execution. */
 export function AssistantMessage({
   author,
   body,
+  blocks,
   evidence = [],
   evidenceLabel,
   proposal,
@@ -29,6 +67,8 @@ export function AssistantMessage({
 }: {
   author: "user" | "assistant" | "system";
   body: string;
+  /** A formatted message: headings, paragraphs and lists shown in place of `body`. */
+  blocks?: readonly AssistantMessageBlock[];
   evidence?: readonly AssistantEvidence[];
   /** Names the list of evidence when it is not attachments, such as "Records used". */
   evidenceLabel?: string;
@@ -59,9 +99,13 @@ export function AssistantMessage({
         <Typography as="p" variant="caption" tone="muted">
           {label}
         </Typography>
-        <Typography as="p" variant="reading" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-          {body}
-        </Typography>
+        {blocks?.length ? (
+          <MessageBlocks blocks={blocks} />
+        ) : (
+          <Typography as="p" variant="reading" className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+            {body}
+          </Typography>
+        )}
         {children}
         {evidence.length > 0 && (
           <section aria-label={evidenceTitle}>

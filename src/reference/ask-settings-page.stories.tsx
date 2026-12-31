@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { AskSettingsPage, type AskProviderOption, type AskSettingsDraft, type AskSettingsPageProps } from "../index";
-import { useStoryCommand } from "./fixtures/administration-command";
+import { AskSettingsPage, type AskSettingsPageProps } from "../index";
+import { askProviders as providers, useAskSettingsProps } from "./fixtures/ask-settings-example";
 
 const meta = {
   title: "07 Product pages/Administration/Ask settings",
@@ -10,35 +10,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const providers: readonly AskProviderOption[] = [
-  { id: "gloo", name: "Gloo", connected: true, model: "example-model-1" },
-  { id: "anthropic", name: "Claude", connected: true, model: "example-model-2" },
-  { id: "openai", name: "OpenAI", connected: false },
-  { id: "gemini", name: "Gemini", connected: false },
-];
-
-function Example(props: Partial<AskSettingsPageProps>) {
-  const settings = useStoryCommand<AskSettingsDraft>(
-    { provider: "gloo", model: "example-model-1", childDetails: true },
-    { required: ["provider", "model"], accepted: "Ask settings saved." },
-  );
-  return (
-    <AskSettingsPage
-      providers={providers}
-      activeProvider="gloo"
-      settings={{
-        ...settings,
-        onDraftChange: (next) =>
-          settings.onDraftChange(
-            next.provider === settings.draft.provider
-              ? next
-              : { ...next, model: providers.find((provider) => provider.id === next.provider)?.model ?? "" },
-          ),
-      }}
-      lastChanged="Last changed by Jordan Lee, Dec 7, 2026"
-      {...props}
-    />
-  );
+function Example(changes: Partial<AskSettingsPageProps>) {
+  return <AskSettingsPage {...useAskSettingsProps(changes)} />;
 }
 
 export const ChangeProvider: Story = {

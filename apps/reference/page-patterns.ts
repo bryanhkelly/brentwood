@@ -158,6 +158,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   platform: dashboard,
   // LaunchApprovalsPage: a request queue beside the selected request and its decision.
   launchApprovals: ["collection", "split-pane"],
+  // AskSettingsPage: one settings form above the list of providers.
+  askSettings: ["form", "single"],
   campaigns: collection,
   services: collection,
   curriculum: collection,
