@@ -4,14 +4,15 @@ import { Field } from "../ui/field";
 import { Inline, Stack } from "../ui/layout";
 import { Link } from "../ui/link";
 import { Select } from "../ui/select";
+import { statusText } from "../ui/status-vocabulary";
 import { Typography } from "../ui/typography";
 import { EmptyState } from "./empty-state";
 import { Notice } from "./notice";
 import { PageCommandNotice, type PageCommandState } from "./page-command";
 import { PageFrame, PageHeader } from "./page-frame";
 import { QueryState, type QueryViewState } from "./query-state";
-import { CardCollection, EntityCard, RecordFacts } from "./record-layout";
-import { Panel, StatusBadge } from "./workspace-panel";
+import { CardCollection, EntityCard, RecordFacts, type RecordFact } from "./record-layout";
+import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 
 export type DiscoveryDetailClass = {
   id: string;
@@ -21,14 +22,41 @@ export type DiscoveryDetailClass = {
   sessionCount: number;
   /** Configured seats, or null when capacity is not limited. */
   capacity: number | null;
-  registrationHref: string;
+  /** When it meets, already formatted, such as "Tuesdays, Jan 19 to Mar 9 · 6:00 to 7:30 PM (Chicago time)". */
+  when?: string;
+  /** Where it meets, such as "Room 104, North Learning Center" or "Online". */
+  place?: string;
+  /** Who teaches it. */
+  instructor?: string;
+  /** Omit while the reader may not register for this class yet; `registrationNote` then says why. */
+  registrationHref?: string;
+  /** Replaces "Check registration", such as "Register" or "Join the waitlist". */
+  registrationLabel?: string;
+  registrationNote?: string;
+};
+
+/** How people join, as the caller's registration rule says it. Credit does not decide this. */
+export type DiscoveryDetailRegistration = {
+  /** Such as "Open registration", "Apply first" or "By invitation". */
+  label: string;
+  /** What the reader does next, in a sentence. */
+  detail: string;
+  status?: { label: string; tone: StatusTone };
+  action?: { label: string; href: string };
 };
 
 export type DiscoveryDetailOpportunity = {
   state: string;
   /** Authorization state, or "Not required". */
   authorization: string;
+  /** A fact about the program. It does not decide whether an application is needed. */
   creditEligible: boolean;
+  description?: string;
+  /** Dates, times, place, provider and other facts a person decides by. Replaces the record's status facts. */
+  facts?: readonly RecordFact[];
+  registration?: DiscoveryDetailRegistration;
+  /** Whether applications are taken now. Without it, an active opportunity takes them. */
+  applicationsOpen?: boolean;
   classes: readonly DiscoveryDetailClass[];
 };
 
@@ -73,7 +101,7 @@ export type DiscoveryDetailApplication = {
   offerExpiry: string;
 };
 
-/** Admission for a credit-eligible opportunity. */
+/** Applying to an opportunity that asks for an application, for credit or not. */
 export type DiscoveryDetailAdmission =
   | {
       /** The person is acting for someone else and must return to their own context first. */
@@ -119,8 +147,9 @@ export type DiscoveryDetailPageProps = {
   detail: QueryViewState;
   onRetry?: () => void;
   opportunity?: DiscoveryDetailOpportunity;
-  purchase: DiscoveryDetailPurchase;
-  /** Shown for credit-eligible opportunities. */
+  /** Omit when nothing is sold here, such as a free program. */
+  purchase?: DiscoveryDetailPurchase;
+  /** Supply it when this opportunity takes applications, for credit or not. */
   admission?: DiscoveryDetailAdmission;
 };
 
@@ -330,6 +359,34 @@ function AdmissionSection({
   );
 }
 
+/** How to join, said once before the application, the price and the classes. */
+function RegistrationSection({ registration }: { registration: DiscoveryDetailRegistration }) {
+  return (
+    <Panel
+      title="How to join"
+      actions={
+        registration.action && (
+          <Button asChild>
+            <a href={registration.action.href}>{registration.action.label}</a>
+          </Button>
+        )
+      }
+    >
+      <Stack gap="compact">
+        <Inline>
+          <Typography as="p" weight="strong">
+            {registration.label}
+          </Typography>
+          {registration.status && (
+            <StatusBadge tone={registration.status.tone}>{registration.status.label}</StatusBadge>
+          )}
+        </Inline>
+        <Typography as="p">{registration.detail}</Typography>
+      </Stack>
+    </Panel>
+  );
+}
+
 /** One learning opportunity: its facts, purchase, admission and the Classes open for registration. */
 export function DiscoveryDetailPage({
   frameId,
@@ -356,19 +413,30 @@ export function DiscoveryDetailPage({
       <QueryState state={detail} onRetry={onRetry}>
         {opportunity && (
           <Stack>
+            {opportunity.description && (
+              <Typography as="p" variant="reading" className="max-w-prose whitespace-pre-wrap">
+                {opportunity.description}
+              </Typography>
+            )}
             <RecordFacts
               columns={3}
-              items={[
-                { label: "State", value: opportunity.state },
-                { label: "Authorization", value: opportunity.authorization },
-                { label: "Participation", value: opportunity.creditEligible ? "Credit eligible" : "Noncredit" },
-              ]}
+              items={
+                opportunity.facts ?? [
+                  { label: "Status", value: statusText(opportunity.state) },
+                  { label: "Authorization", value: opportunity.authorization },
+                  { label: "Participation", value: opportunity.creditEligible ? "Credit eligible" : "Noncredit" },
+                ]
+              }
             />
-            <Notice tone="info">Choose a class to register. We check open seats and any consent you need.</Notice>
-            <PurchaseSection purchase={purchase} available={active} />
-            {opportunity.creditEligible && admission && (
-              <AdmissionSection admission={admission} submissionOpen={active} />
+            {opportunity.registration ? (
+              <RegistrationSection registration={opportunity.registration} />
+            ) : (
+              <Notice tone="info">Choose a class to register. We check open seats and any consent you need.</Notice>
             )}
+            {admission && (
+              <AdmissionSection admission={admission} submissionOpen={opportunity.applicationsOpen ?? active} />
+            )}
+            {purchase && <PurchaseSection purchase={purchase} available={active} />}
             {opportunity.classes.length === 0 ? (
               <EmptyState
                 title="No Classes are available"
@@ -383,22 +451,35 @@ export function DiscoveryDetailPage({
                     headingLevel="h2"
                     status={
                       <Inline gap="compact">
-                        <StatusBadge>{item.state}</StatusBadge>
-                        <StatusBadge>{item.deliveryMode}</StatusBadge>
+                        <StatusBadge>{statusText(item.state)}</StatusBadge>
+                        <StatusBadge tone="neutral">{statusText(item.deliveryMode)}</StatusBadge>
                       </Inline>
                     }
                     actions={
-                      <Button asChild>
-                        <a href={item.registrationHref}>Check registration</a>
-                      </Button>
+                      item.registrationHref !== undefined && (
+                        <Button asChild>
+                          <a href={item.registrationHref}>
+                            {item.registrationLabel ?? "Check registration"}
+                            <span className="sr-only">: {item.title}</span>
+                          </a>
+                        </Button>
+                      )
                     }
                   >
+                    {item.when && <Typography as="p">{item.when}</Typography>}
+                    {item.place && <Typography as="p">{item.place}</Typography>}
+                    {item.instructor && <Typography as="p">With {item.instructor}</Typography>}
                     <Typography as="p">
                       {item.sessionCount} scheduled session{item.sessionCount === 1 ? "" : "s"}
                     </Typography>
                     <Typography as="p">
-                      {item.capacity === null ? "Capacity not limited" : `${item.capacity} seats configured`}
+                      {item.capacity === null ? "No seat limit" : `${item.capacity} seats`}
                     </Typography>
+                    {item.registrationNote && (
+                      <Typography as="p" tone="muted">
+                        {item.registrationNote}
+                      </Typography>
+                    )}
                   </EntityCard>
                 ))}
               </CardCollection>

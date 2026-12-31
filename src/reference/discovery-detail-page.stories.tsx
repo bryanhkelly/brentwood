@@ -124,12 +124,141 @@ export const CreditEligible: Story = {
   },
 };
 
+/** Credit is a fact here. The caller supplies `admission` when the opportunity takes applications, for credit or not. */
 export const Noncredit: Story = {
   render: () => <Example creditEligible={false} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("region", { name: "Admission" })).not.toBeInTheDocument();
+    await expect(canvas.getByText("Noncredit")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Submit application" }));
+    await expect(canvas.getByText("Application submitted.")).toBeVisible();
   },
+};
+
+const programDetails: DiscoveryDetailOpportunity = {
+  state: "active",
+  authorization: "Not required",
+  creditEligible: false,
+  description:
+    "Practice everyday digital skills with a small group: find reliable information, protect your accounts and use AI tools with care. No experience is needed.",
+  facts: [
+    { label: "Dates", value: "Jan 19 to Mar 9, 2027" },
+    { label: "Meets", value: "Tuesdays, 6:00 to 7:30 PM (Chicago time)" },
+    { label: "Place", value: "North Learning Center, 120 River Street, Springfield" },
+    { label: "Offered by", value: "Community Learning Network" },
+    { label: "For", value: "Adults" },
+    { label: "Price", value: "Free" },
+  ],
+  classes: [
+    {
+      id: "class-1",
+      title: "Digital confidence · Tuesday evenings",
+      state: "open",
+      deliveryMode: "in person",
+      sessionCount: 8,
+      capacity: 24,
+      when: "Tuesdays, Jan 19 to Mar 9 · 6:00 to 7:30 PM (Chicago time)",
+      place: "Room 204, North Learning Center",
+      instructor: "Jordan Williams",
+      registrationHref: "#register-1",
+      registrationLabel: "Register",
+    },
+  ],
+};
+
+/** A free program anyone may join: dates, times, place and how to join come before the classes. */
+export const ProgramDetails: Story = {
+  render: () => (
+    <DiscoveryDetailPage
+      discoveryHref="#discover"
+      title="Digital confidence for everyday life"
+      detail={{ kind: "ready" }}
+      opportunity={{
+        ...programDetails,
+        registration: {
+          label: "Open registration",
+          detail: "Choose a class and register. No application is needed.",
+          status: { label: "Open until Jan 18", tone: "success" },
+        },
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Tuesdays, 6:00 to 7:30 PM (Chicago time)")).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "How to join" })).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: "Purchase" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: /^Register/ })).toHaveAttribute("href", "#register-1");
+  },
+};
+
+/** A noncredit program that takes applications. The class waits for the decision. */
+export const NoncreditApplication: Story = {
+  render: () => (
+    <DiscoveryDetailPage
+      discoveryHref="#discover"
+      title="Digital confidence for everyday life"
+      detail={{ kind: "ready" }}
+      opportunity={{
+        ...programDetails,
+        applicationsOpen: true,
+        registration: {
+          label: "Apply first",
+          detail: "Send an application. You can register for a class once you are accepted.",
+          status: { label: "Applications open until Jan 11", tone: "info" },
+        },
+        classes: programDetails.classes.map((item) => ({
+          ...item,
+          registrationHref: undefined,
+          registrationNote: "You can register once your application is accepted.",
+        })),
+      }}
+      admission={{
+        kind: "application",
+        applicant: "",
+        onApplicantChange: () => {},
+        authority: "ready",
+        allowed: true,
+        history: "ready",
+        onRefreshHistory: () => {},
+        applications: [],
+        canSubmit: true,
+        submission: { kind: "idle" },
+        onSubmit: () => {},
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("region", { name: "Admission" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Submit application" })).toBeEnabled();
+    await expect(canvas.queryByRole("link", { name: /registration|Register/ })).not.toBeInTheDocument();
+    await expect(canvas.getByText("You can register once your application is accepted.")).toBeVisible();
+  },
+};
+
+/** A program people join by invitation. The page says so and offers no way around it. */
+export const ByInvitation: Story = {
+  render: () => (
+    <DiscoveryDetailPage
+      discoveryHref="#discover"
+      title="Leadership circle"
+      detail={{ kind: "ready" }}
+      opportunity={{
+        ...programDetails,
+        registration: {
+          label: "By invitation",
+          detail: "This program is for people who were invited. Use the link in your invitation to join.",
+        },
+        classes: programDetails.classes.map((item) => ({
+          ...item,
+          title: "Leadership circle · Tuesday evenings",
+          registrationHref: undefined,
+          registrationNote: "By invitation only.",
+        })),
+      }}
+    />
+  ),
 };
 
 export const FreeAccessGranted: Story = {
