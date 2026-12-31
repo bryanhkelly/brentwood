@@ -238,12 +238,11 @@ export const OneQuestionApplicationWithFlags: Story = {
     await expect(
       canvas.getByRole("button", { name: /Flagged: What accessibility support.*Remove review flag/ }),
     ).toHaveAttribute("aria-pressed", "true");
-    await userEvent.type(
-      canvas.getByRole("textbox", { name: /What accessibility support helped you participate/ }),
-      "Step-by-step instructions.",
-    );
+    const answer = canvas.getByRole("textbox", { name: /What accessibility support helped you participate/ });
+    await userEvent.type(answer, "Step-by-step instructions.");
+    await expect(answer).toHaveValue("Step-by-step instructions.");
     await userEvent.click(canvas.getByRole("button", { name: "Next" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Review submission" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Review submission" }, { timeout: 5000 }));
     await expect(canvas.getByText("Review your responses")).toBeVisible();
   },
 };

@@ -16,10 +16,12 @@ Base revision: `14059402`.
 - Documentation, page contract, lint, format, naming, copy, foundation, type, build, publish and size checks pass. Unit tests: 1218 pass. Every story passes: 1173 tests in 223 files.
 - Each new or changed page was looked at at 1440 and 390 pixels. Nothing overflows.
 - The packed package was not installed in a clean project (`npm run test:package`); it installs from the registry, and runs with the candidate.
+- The product owner approved these pages on December 31 from desktop and phone pictures.
+- Two older stories failed once each, in Firefox and in WebKit, on the revision before the merge. They now wait for what they check.
 
 ## Remaining work
 
-- Visual review by the product owner. No visual baseline was captured or approved here.
+- No visual baseline was captured here.
 - Promotion and adoption in Becomuna. An application that supplies `admission` for opportunities that take no applications must stop doing so when it adopts this version.
 - The whole library has 0.4 kB left and Domain 0.2 kB, as before.
 

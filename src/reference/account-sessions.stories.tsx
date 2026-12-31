@@ -97,12 +97,12 @@ export const Interactive: Story = {
     await userEvent.click(canvas.getAllByRole("button", { name: /^Sign out .* session signed in/ })[0]!);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: "Sign out" }));
-    await expect(await canvas.findByText("Signed out of 1 session.")).toBeVisible();
+    await expect(await canvas.findByText("Signed out of 1 session.", {}, { timeout: 5000 })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Sign out of all other sessions" }));
     await userEvent.click(
       within(await body.findByRole("dialog")).getByRole("button", { name: "Sign out of all other sessions" }),
     );
-    await expect(await canvas.findByText("Signed out of 1 session.")).toBeVisible();
+    await expect(await canvas.findByText("Signed out of 1 session.", {}, { timeout: 5000 })).toBeVisible();
     await expect(canvas.getAllByRole("listitem")).toHaveLength(1);
   },
 };
