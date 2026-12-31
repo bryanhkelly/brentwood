@@ -1,7 +1,16 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Button, CredentialCollection, Drawer, MyLearningPage, type MyLearningClass } from "../index";
+import {
+  Button,
+  CredentialCollection,
+  Drawer,
+  MyLearningPage,
+  PageSection,
+  RecordList,
+  RecordRow,
+  type MyLearningClass,
+} from "../index";
 
 const meta = { title: "07 Product pages/Learner/My learning", parameters: { layout: "fullscreen" } } satisfies Meta;
 export default meta;
@@ -264,5 +273,46 @@ export const ClassOpenLabels: Story = {
     await expect(canvas.getByRole("button", { name: /^Continue learning/ })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Open class Career exploration" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Digital skills assignments" })).toBeVisible();
+  },
+};
+
+/** The next task and the counts come first; the rest of the overview follows. Totals cover every class. */
+export const NextTaskFirst: Story = {
+  render: () => (
+    <MyLearningPage
+      classes={classes}
+      partial
+      totals={{ classes: 14, active: 2, completed: 11 }}
+      nextTask={{
+        title: "Checking a source",
+        detail: "Quiz · AI & Digital Skills · Due today at 5:00 PM",
+        status: { label: "Due today", tone: "attention" },
+        action: { label: "Start quiz", href: "#quiz" },
+      }}
+      sections={[]}
+      overview={
+        <PageSection title="To do">
+          <RecordList label="To do">
+            <RecordRow title="My community story" href="#essay" detail="Assignment · Due Fri, Jan 22" />
+            <RecordRow title="Reading: choosing a safe password" href="#reading" detail="Due Mon, Jan 25" />
+          </RecordList>
+        </PageSection>
+      }
+      onOpen={() => undefined}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const task = canvas.getByRole("region", { name: "Checking a source" });
+    await expect(within(task).getByRole("link", { name: "Start quiz" })).toHaveAttribute("href", "#quiz");
+    const counts = canvas.getByRole("group", { name: "Learning progress" });
+    await expect(within(counts).getByText("14")).toBeVisible();
+    await expect(canvas.queryByText(/Counts are for the classes shown/)).not.toBeInTheDocument();
+    const work = canvas.getByRole("region", { name: "To do" });
+    await expect(task.getBoundingClientRect().bottom).toBeLessThanOrEqual(counts.getBoundingClientRect().top);
+    await expect(counts.getBoundingClientRect().bottom).toBeLessThanOrEqual(work.getBoundingClientRect().top);
+    // The three counts share one row at every width.
+    const tops = Array.from(counts.children, (card) => card.getBoundingClientRect().top);
+    await expect(new Set(tops).size).toBe(1);
   },
 };

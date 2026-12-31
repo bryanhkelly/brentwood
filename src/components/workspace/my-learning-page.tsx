@@ -1,12 +1,14 @@
 import { useId, useState, type ReactNode } from "react";
-import { Stack } from "../ui/layout";
+import { Button } from "../ui/button";
+import { Inline, Stack } from "../ui/layout";
 import { SegmentedControl } from "../ui/segmented-control";
+import { Typography } from "../ui/typography";
 import { ContentTabs, type ContentTab } from "./content-tabs";
 import { PageSection } from "./page-section";
 import { EmptyState } from "./empty-state";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { QueryState } from "./query-state";
-import type { StatusTone } from "./workspace-panel";
+import { StatusBadge, type StatusTone } from "./workspace-panel";
 import { EnrolledClassCard, learningStatusCategory } from "./enrolled-class-card";
 import { Notice } from "./notice";
 import { CardCollection } from "./record-layout";
@@ -34,8 +36,21 @@ export type MyLearningClass = {
   openLabel?: string;
 } & Pick<LearnerDashboardClass, "next" | "resumeHref" | "instructors" | "instructorProfiles" | "scheduledDate">;
 
+/** The one thing to do next. The caller decides which comes first and opens the exact place it is done. */
+export type MyLearningNextTask = {
+  title: string;
+  /** What it is, where it belongs and when it is due, such as "Quiz · Biology · Due today at 5:00 PM". */
+  detail?: string;
+  status?: { label: string; tone: StatusTone };
+  action: { label: string; href: string };
+};
+
 export type MyLearningPageProps = PageFrameOptions & {
   classes: readonly MyLearningClass[];
+  /** The next task, shown before everything else. */
+  nextTask?: MyLearningNextTask;
+  /** Counts for every class of the learner. Without them the page counts the classes it was given. */
+  totals?: { classes: number; active: number; completed: number };
   resume?: Omit<LearnerDashboardClass, "description">;
   loading?: boolean;
   error?: string;
@@ -56,6 +71,8 @@ export type MyLearningPageProps = PageFrameOptions & {
 /** One learner placement list for credit and noncredit. Progress is optional and owner-reported. */
 export function MyLearningPage({
   classes,
+  nextTask,
+  totals,
   resume,
   loading,
   error,
@@ -145,7 +162,34 @@ export function MyLearningPage({
   );
   const summary = (
     <Stack gap="relaxed">
-      {!loading && !error && featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
+      {nextTask && <NextTask task={nextTask} />}
+      {!loading && !error && (
+        <>
+          {featured && <LearnerResumeHero item={featured} onOpen={onOpen} />}
+          <h2 className="sr-only">Learning progress and achievements</h2>
+          {partial && !totals && (
+            <Notice tone="attention">Counts are for the classes shown, not your full record.</Notice>
+          )}
+          {/* Three short counts share one row at every width, so the work below stays in view on a phone. */}
+          <div
+            role="group"
+            aria-label="Learning progress"
+            className="grid grid-cols-3 gap-[var(--space-compact)] sm:gap-[var(--space-standard)]"
+          >
+            {[
+              {
+                label: partial && !totals ? "Classes shown" : "Total classes",
+                value: totals?.classes ?? classes.length,
+              },
+              { label: "In progress", value: totals?.active ?? active.length },
+              { label: "Completed", value: totals?.completed ?? completed.length },
+            ].map((metric) => (
+              <OperationalMetricCard key={metric.label} label={metric.label} value={metric.value} emphasis="compact" />
+            ))}
+          </div>
+        </>
+      )}
+      {overview}
       {!loading && !error && sections && otherActive.length > 0 && (
         <PageSection title="Other classes in progress">
           <CardCollection size="lg" mobilePaging="Classes in progress cards">
@@ -155,23 +199,7 @@ export function MyLearningPage({
           </CardCollection>
         </PageSection>
       )}
-      {!loading && !error && (
-        <>
-          <h2 className="sr-only">Learning progress and achievements</h2>
-          {partial && <Notice tone="attention">Counts are for the classes shown, not your full record.</Notice>}
-          <CardCollection arrangement="fill" size="sm" label="Learning progress">
-            {[
-              { label: partial ? "Classes shown" : "Total classes", value: classes.length },
-              { label: partial ? "In progress" : "In progress", value: active.length },
-              { label: partial ? "Completed" : "Completed", value: completed.length },
-            ].map((metric) => (
-              <OperationalMetricCard key={metric.label} label={metric.label} value={metric.value} />
-            ))}
-          </CardCollection>
-          {achievements}
-        </>
-      )}
-      {overview}
+      {!loading && !error && achievements}
     </Stack>
   );
   return (
@@ -207,5 +235,37 @@ export function MyLearningPage({
         )}
       </Stack>
     </PageFrame>
+  );
+}
+
+function NextTask({ task }: { task: MyLearningNextTask }) {
+  const titleId = useId();
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="min-w-0 border border-border bg-card p-[var(--space-standard)] sm:p-[var(--space-relaxed)]"
+    >
+      <Inline justify="between" gap="standard">
+        <Stack gap="compact" className="min-w-0">
+          <Inline>
+            <Typography as="p" variant="label" weight="strong">
+              Next
+            </Typography>
+            {task.status && <StatusBadge tone={task.status.tone}>{task.status.label}</StatusBadge>}
+          </Inline>
+          <Typography id={titleId} as="h2" variant="section">
+            {task.title}
+          </Typography>
+          {task.detail && (
+            <Typography as="p" tone="muted">
+              {task.detail}
+            </Typography>
+          )}
+        </Stack>
+        <Button asChild>
+          <a href={task.action.href}>{task.action.label}</a>
+        </Button>
+      </Inline>
+    </section>
   );
 }
