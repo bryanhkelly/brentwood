@@ -1366,6 +1366,43 @@
       }
     },
     {
+      "id": "administration.ask-settings",
+      "title": "Ask settings",
+      "section": "07 Product pages/Administration/Ask settings",
+      "group": "Administration",
+      "generation": "engineered",
+      "template": "Operational completeness",
+      "components": ["AskSettingsPage"],
+      "legacySources": [],
+      "requirements": "A platform administrator chooses the connected AI provider and model that answer questions in Ask, and whether children's details may be sent to it. Lists every provider as connected or not, never a key. Warns when the chosen provider is no longer connected. Has loading, load failure, refused change and unavailable states. The host owns the settings, authority, validation and command.",
+      "status": "implementation-candidate",
+      "productionExport": "AskSettingsPage",
+      "productionSource": "src/components/workspace/ask-settings-page.tsx",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/platform/ask",
+          "component": "AskSettingsPage",
+          "source": "consolidation"
+        }
+      ],
+      "referenceStories": ["src/reference/ask-settings-page.stories.tsx"],
+      "surface": {
+        "kind": "page",
+        "note": "Platform administration."
+      },
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "unresolved",
+          "relatedPageFiles": [],
+          "reason": "New page; Becomuna has no Ask settings screen yet."
+        }
+      }
+    },
+    {
       "id": "administration.launch-approvals",
       "title": "Launch approvals",
       "section": "07 Product pages/Administration/Launch approvals",
@@ -3947,6 +3984,12 @@
       "component": "PlatformAccountsPage",
       "source": "consolidation",
       "pageId": "administration.accounts"
+    },
+    {
+      "path": "/platform/ask",
+      "component": "AskSettingsPage",
+      "source": "consolidation",
+      "pageId": "administration.ask-settings"
     },
     {
       "path": "/platform/launch-approvals",

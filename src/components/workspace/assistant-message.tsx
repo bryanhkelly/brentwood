@@ -18,24 +18,31 @@ export function AssistantMessage({
   author,
   body,
   evidence = [],
+  evidenceLabel,
   proposal,
   busy = false,
   onReview,
   onDecline,
   presentation = "standard",
   children,
+  footer,
 }: {
   author: "user" | "assistant" | "system";
   body: string;
   evidence?: readonly AssistantEvidence[];
+  /** Names the list of evidence when it is not attachments, such as "Records used". */
+  evidenceLabel?: string;
   proposal?: AssistantProposal;
   busy?: boolean;
   onReview?: (id: string) => void;
   onDecline?: (id: string) => void;
   presentation?: "standard" | "conversation";
   children?: ReactNode;
+  /** Shown after the evidence and any proposal, such as a way to report the answer. */
+  footer?: ReactNode;
 }) {
   const { strings } = useBrentwood();
+  const evidenceTitle = evidenceLabel ?? strings.assistant.evidence;
   const label =
     author === "user"
       ? strings.assistant.authorUser
@@ -57,21 +64,15 @@ export function AssistantMessage({
         </Typography>
         {children}
         {evidence.length > 0 && (
-          <section aria-label={strings.assistant.evidence}>
+          <section aria-label={evidenceTitle}>
             <Stack gap="compact">
               <Typography as="p" variant="caption" weight="strong">
-                {strings.assistant.evidence}
+                {evidenceTitle}
               </Typography>
               <ul className="space-y-1 text-sm">
                 {evidence.map((ref) => (
                   <li key={ref.id} className="[overflow-wrap:anywhere]">
-                    {ref.href ? (
-                      <Link variant="entity" href={ref.href}>
-                        {ref.label}
-                      </Link>
-                    ) : (
-                      ref.label
-                    )}
+                    {ref.href ? <Link href={ref.href}>{ref.label}</Link> : ref.label}
                   </li>
                 ))}
               </ul>
@@ -114,6 +115,7 @@ export function AssistantMessage({
             </Stack>
           </Surface>
         )}
+        {footer}
       </Stack>
     </Surface>
   );
