@@ -11,11 +11,11 @@ Base revision: `14059402`.
 
 ## Verification
 
-Typecheck, lint, formatting, copy, naming, documentation, page contract, foundation, unit, build, publish, size and installed-package checks pass locally. The 42 tests in the seven affected story files pass; the full Storybook suite was not run. Screens were checked at 1280 and 420 pixels wide.
+Typecheck, lint, formatting, copy, naming, documentation, page contract, foundation, unit, build, publish, size and installed-package checks pass locally. The full Storybook suite passes (222 files, 1,166 tests). Screens were checked at 1280 and 420 pixels wide.
 
 ## Remaining work
 
-Independent and owner visual review; package promotion; adoption in Becomuna.
+Package promotion and adoption in Becomuna. The owner approved the look of the Ask screens on December 31 from desktop and phone screenshots, and directed that this work go to main.
 
 ## References
 
