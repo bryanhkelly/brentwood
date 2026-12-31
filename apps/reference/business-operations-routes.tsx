@@ -1,6 +1,6 @@
 import { Billing } from "../../src/reference/fixtures/billing-example";
 import { ProfessionalServices } from "../../src/reference/fixtures/operational-examples";
-import { LaunchApprovalsRoute, PlatformAccountsRoute } from "./administration-pages";
+import { AskSettingsRoute, LaunchApprovalsRoute, PlatformAccountsRoute } from "./administration-pages";
 import { Purchase } from "../../src/reference/fixtures/purchase-example";
 import { CampaignExperience } from "./campaigns";
 import { CurriculumExperience } from "./curriculum";
@@ -24,6 +24,7 @@ const kinds = new Set([
   "services",
   "platform",
   "launchApprovals",
+  "askSettings",
   "communityEvent",
   "publicEvent",
 ]);
@@ -111,6 +112,8 @@ export function BusinessOperationsRoute({
         onChange={(grantRegistry) => update({ ...state, grantRegistry })}
       />
     );
+  } else if (route.kind === "askSettings") {
+    return <AskSettingsRoute key={epoch} available={dataKey === "platform"} />;
   } else if (route.kind === "launchApprovals") {
     return <LaunchApprovalsRoute key={epoch} state={state} update={update} available={dataKey === "platform"} />;
   } else if (route.kind === "communityEvent" || route.kind === "publicEvent") {

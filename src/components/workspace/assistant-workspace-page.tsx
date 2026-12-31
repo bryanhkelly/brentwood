@@ -14,6 +14,7 @@ import { ActionFooter } from "./action-footer";
 import { AssistantMessage, type AssistantProposal } from "./assistant-message";
 import { AsyncOperationStatus, type OperationState } from "./action-state";
 import { Notice } from "./notice";
+import { PageSection } from "./page-section";
 import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { SupplementalPanel } from "./supplemental-panel";
 
@@ -155,6 +156,109 @@ function AssistantExamplePage({
   );
 }
 
+/** Where a reply stands. A failed reply says why in plain words; offer retry only when asking again is safe. */
+export type AssistantReplyState =
+  { kind: "writing"; label?: string } | { kind: "failed"; reason: string; onRetry?: () => void };
+
+/** Lets a person say an answer is wrong. The host records the report and reports its progress here. */
+export type AssistantAnswerReport = {
+  state: "ready" | "sending" | "sent" | "failed";
+  onSend: (note: string) => void;
+};
+
+/** Asks for a missing birth date before the first question. The host decides who may continue. */
+export type AssistantBirthDateRequest = {
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+  saving?: boolean;
+  error?: string;
+};
+
+function AnswerReport({ state, onSend }: AssistantAnswerReport) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  if (state === "sent")
+    return (
+      <Typography as="p" variant="caption" tone="muted" role="status">
+        Reported as wrong. Thank you.
+      </Typography>
+    );
+  if (!open)
+    return (
+      <Inline>
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+          This is wrong
+        </Button>
+      </Inline>
+    );
+  return (
+    <form
+      aria-label="Report a wrong answer"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSend(note.trim());
+      }}
+    >
+      <Stack gap="compact">
+        <Field label="What is wrong? (optional)">
+          <Textarea
+            rows={2}
+            maxLength={1000}
+            value={note}
+            disabled={state === "sending"}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </Field>
+        {state === "failed" && <Notice tone="danger">Your report was not sent. Try again.</Notice>}
+        <Inline>
+          <Button type="submit" size="sm" loading={state === "sending"} disabled={state === "sending"}>
+            Send report
+          </Button>
+          <Button variant="outline" size="sm" disabled={state === "sending"} onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+        </Inline>
+      </Stack>
+    </form>
+  );
+}
+
+function BirthDateRequest({ request }: { request: AssistantBirthDateRequest }) {
+  const { value, onChange, onSubmit, saving = false, error } = request;
+  return (
+    <form
+      aria-label="Confirm your birth date"
+      className="mx-auto w-full max-w-md p-[var(--space-standard)]"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (value) onSubmit();
+      }}
+    >
+      <PageSection
+        title="Confirm your birth date"
+        description="Ask is for people 18 and older. We save your birth date to your account, so you only enter it once."
+      >
+        <Field label="Birth date" required error={error}>
+          <Input
+            type="date"
+            name="bday"
+            autoComplete="bday"
+            disabled={saving}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </Field>
+        <Inline>
+          <Button type="submit" loading={saving} disabled={saving || !value}>
+            Continue
+          </Button>
+        </Inline>
+      </PageSection>
+    </form>
+  );
+}
+
 type ConversationProps = {
   title: string;
   mode: "panel" | "workspace";
@@ -163,7 +267,26 @@ type ConversationProps = {
   enabled: boolean;
   threads: readonly { id: string; title: string }[];
   activeId: string;
-  messages: readonly (ComponentProps<typeof AssistantMessage> & { id: string; content?: ReactNode })[];
+  messages: readonly (ComponentProps<typeof AssistantMessage> & {
+    id: string;
+    content?: ReactNode;
+    /** Replaces the body while a reply is being written or when none was produced. */
+    reply?: AssistantReplyState;
+    report?: AssistantAnswerReport;
+  })[];
+  /** A question is on its way or being answered: the draft stays editable and sending waits. */
+  sending?: boolean;
+  /** Something the person asked for did not happen, such as sending or deleting. */
+  failure?: string;
+  /** The open conversation or the list is loading, or could not be loaded. */
+  loading?: boolean;
+  loadFailure?: { message: string; onRetry: () => void };
+  /** Why this person can't use Ask. Replaces the conversation and message box. */
+  unavailable?: string;
+  birthDate?: AssistantBirthDateRequest;
+  /** Present when older conversations can be loaded. */
+  onLoadMoreThreads?: () => void;
+  loadingMoreThreads?: boolean;
   activities?: ReactNode;
   preferences?: ReactNode;
   onOpenPreferences?: () => void;
@@ -172,14 +295,16 @@ type ConversationProps = {
   attachmentCount?: number;
   attachments?: ReactNode;
   draft: string;
+  /** Longest question the host accepts. */
+  maxLength?: number;
   suggestions: readonly string[];
   onDraftChange: (value: string) => void;
   onSubmit: () => void;
   onChoose: (id: string) => void;
   onNew: () => void;
   onDelete: () => void;
-  onReview: (id: string) => void;
-  onDecline: (id: string) => void;
+  onReview?: (id: string) => void;
+  onDecline?: (id: string) => void;
   onExpand?: () => void;
   onCollapse?: () => void;
   onClose?: () => void;
@@ -202,6 +327,15 @@ function AssistantConversation({
   threads,
   activeId,
   messages,
+  sending = false,
+  maxLength = 4000,
+  failure,
+  loading = false,
+  loadFailure,
+  unavailable,
+  birthDate,
+  onLoadMoreThreads,
+  loadingMoreThreads = false,
   activities,
   preferences,
   onOpenPreferences,
@@ -239,10 +373,13 @@ function AssistantConversation({
   const visibleThreads = threads.filter((thread) => thread.title.toLowerCase().includes(query.trim().toLowerCase()));
   const pending = messages.find((message) => message.proposal?.id === confirm)?.proposal;
   const current = threads.find((thread) => thread.id === activeId);
-  const lastMessageId = messages.at(-1)?.id;
+  const lastMessage = messages.at(-1);
+  const lastMessageKey = lastMessage && `${lastMessage.id}:${lastMessage.reply?.kind ?? "written"}`;
+  const ready = enabled && !unavailable && !birthDate;
+  const canSend = Boolean(draft.trim()) && !sending && !loading && !loadFailure;
   useEffect(() => {
     if (view === "conversation" && stream.current) stream.current.scrollTop = stream.current.scrollHeight;
-  }, [activeId, lastMessageId, view]);
+  }, [activeId, lastMessageKey, view]);
   useEffect(() => {
     if (previousMode.current === mode) return;
     previousMode.current = mode;
@@ -298,13 +435,23 @@ function AssistantConversation({
             </li>
           ))}
         </ul>
+        {onLoadMoreThreads && (
+          <Button
+            variant="outline"
+            loading={loadingMoreThreads}
+            disabled={loadingMoreThreads}
+            onClick={onLoadMoreThreads}
+          >
+            Show older conversations
+          </Button>
+        )}
       </Stack>
     </section>
   );
   const toolbarActions = (
     <Inline gap="none" wrap={false}>
       <Tooltip content="New conversation" describe={false}>
-        <Button variant="ghost" size="icon" aria-label="New conversation" onClick={newConversation} disabled={!enabled}>
+        <Button variant="ghost" size="icon" aria-label="New conversation" onClick={newConversation} disabled={!ready}>
           <ProductIcon name="edit" />
         </Button>
       </Tooltip>
@@ -395,11 +542,34 @@ function AssistantConversation({
         <div className="p-[var(--space-standard)]">
           <Notice tone="info">Ask is turned off in your AI assistance preferences.</Notice>
         </div>
+      ) : unavailable ? (
+        <div className="p-[var(--space-standard)]">
+          <Notice tone="info">{unavailable}</Notice>
+        </div>
+      ) : birthDate ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <BirthDateRequest request={birthDate} />
+        </div>
       ) : (
         <>
           <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--space-standard)]">
             <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
-              {messages.length === 0 ? (
+              {loadFailure ? (
+                <Notice tone="danger">
+                  <Stack gap="compact">
+                    <span>{loadFailure.message}</span>
+                    <Inline>
+                      <Button variant="outline" size="sm" onClick={loadFailure.onRetry}>
+                        Try again
+                      </Button>
+                    </Inline>
+                  </Stack>
+                </Notice>
+              ) : loading ? (
+                <Typography as="p" variant="body" tone="muted" role="status">
+                  Loading your conversation…
+                </Typography>
+              ) : messages.length === 0 ? (
                 <div className="my-auto py-[var(--space-relaxed)]">
                   <Stack align="center" gap="relaxed">
                     <ProductIcon name="ai" size="display" className="text-muted-foreground" />
@@ -430,14 +600,39 @@ function AssistantConversation({
               ) : (
                 <section aria-label="Conversation" aria-live="polite">
                   <Stack gap="relaxed">
-                    {messages.map(({ id, content, ...message }) => (
+                    {messages.map(({ id, content, reply, report, ...message }) => (
                       <Stack key={id} gap="compact">
                         <AssistantMessage
                           {...message}
+                          body={
+                            reply
+                              ? reply.kind === "writing"
+                                ? (reply.label ?? "Writing an answer…")
+                                : reply.reason
+                              : message.body
+                          }
+                          blocks={reply ? undefined : message.blocks}
+                          evidence={reply ? undefined : message.evidence}
                           presentation="conversation"
+                          footer={
+                            report && !reply ? (
+                              <AnswerReport state={report.state} onSend={report.onSend} />
+                            ) : (
+                              message.footer
+                            )
+                          }
                           onReview={setConfirm}
                           onDecline={onDecline}
-                        />
+                        >
+                          {message.children}
+                          {reply?.kind === "failed" && reply.onRetry && (
+                            <Inline>
+                              <Button variant="outline" size="sm" disabled={sending} onClick={reply.onRetry}>
+                                Ask again
+                              </Button>
+                            </Inline>
+                          )}
+                        </AssistantMessage>
                         {content}
                       </Stack>
                     ))}
@@ -448,11 +643,16 @@ function AssistantConversation({
           </div>
           <div className="shrink-0 px-[var(--space-standard)] pb-[var(--space-standard)]">
             <div className="mx-auto max-w-3xl">
+              {failure && (
+                <Notice tone="danger" className="mb-[var(--space-compact)]">
+                  {failure}
+                </Notice>
+              )}
               <form
                 className="rounded-lg border border-input bg-card"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (draft.trim()) {
+                  if (canSend) {
                     onSubmit();
                     setShowAttachments(false);
                     composer.current?.focus();
@@ -471,12 +671,12 @@ function AssistantConversation({
                   rows={2}
                   value={draft}
                   onChange={(event) => onDraftChange(event.target.value)}
-                  maxLength={4000}
+                  maxLength={maxLength}
                   className="min-h-12 resize-none border-0"
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                       event.preventDefault();
-                      if (draft.trim()) event.currentTarget.form?.requestSubmit();
+                      if (canSend) event.currentTarget.form?.requestSubmit();
                     }
                   }}
                 />
@@ -502,7 +702,7 @@ function AssistantConversation({
                     )}
                   </Inline>
                   <Tooltip content="Send message" describe={false}>
-                    <Button type="submit" size="icon" aria-label="Send message" disabled={!draft.trim()}>
+                    <Button type="submit" size="icon" aria-label="Send message" disabled={!canSend}>
                       <ArrowUp aria-hidden="true" />
                     </Button>
                   </Tooltip>
@@ -547,7 +747,7 @@ function AssistantConversation({
         confirmLabel="Confirm action"
         onClose={() => setConfirm(null)}
         onConfirm={() => {
-          if (pending?.state === "proposed") onReview(pending.id);
+          if (pending?.state === "proposed") onReview?.(pending.id);
           setConfirm(null);
         }}
       >

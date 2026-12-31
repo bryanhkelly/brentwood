@@ -13,6 +13,7 @@ import {
   Link,
   NotFoundPage,
   Panel,
+  AskSettingsPage,
   PlatformAccountsPage,
   ProgramsOverviewPage,
   SiteCreationPage,
@@ -50,6 +51,7 @@ import {
 import { useCurriculumEditorProps } from "../../src/reference/fixtures/editor-studio-example";
 import { exampleClassArtwork } from "../../src/reference/fixtures/example-record-images";
 import { useLaunchWorkspaceProps } from "../../src/reference/fixtures/launch-example";
+import { useAskSettingsProps } from "../../src/reference/fixtures/ask-settings-example";
 import { useCampaignDetailProps, usePlatformAccountsProps } from "../../src/reference/fixtures/operational-examples";
 import { pilotClass, pilotLessons } from "../../src/reference/fixtures/pilot-learning";
 import { launchRooms } from "../../src/reference/fixtures/site-launch-state";
@@ -1319,6 +1321,21 @@ export function CampaignDetailRoute(props: Parameters<typeof useCampaignDetailPr
 /** Launch approvals: LaunchApprovalsPage over fictional requests kept in browser-local state. */
 export function LaunchApprovalsRoute(props: Parameters<typeof ReferenceLaunchApprovals>[0]) {
   return <ReferenceLaunchApprovals {...props} />;
+}
+
+/** Ask settings: AskSettingsPage over fictional providers kept only while the page is open. */
+export function AskSettingsRoute({ available }: { available: boolean }) {
+  const { providers, activeProvider, settings, lastChanged } = useAskSettingsProps();
+  return (
+    <AskSettingsPage
+      frameId="main-content"
+      available={available}
+      providers={providers}
+      activeProvider={activeProvider}
+      settings={settings}
+      lastChanged={lastChanged}
+    />
+  );
 }
 
 /** Platform accounts: PlatformAccountsPage over the persisted role-grant registry. */

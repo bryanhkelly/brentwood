@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { AssistantExample } from "./fixtures/assistant-workspace-example";
+import { AskExample } from "./fixtures/ask-conversation-example";
 
 const meta = {
   title: "07 Product pages/Shared/Assistant",
@@ -52,3 +53,37 @@ export const Decline: Story = {
   },
 };
 export const VisualReview: Story = { render: () => <AssistantExample preview /> };
+
+export const AskConversation: Story = {
+  render: () => <AskExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Message Ask" }), "What is due this week?");
+    await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+    await expect(canvas.getByText("Writing an answer…")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Message Ask" }), "And next week?");
+    await expect(canvas.getByRole("button", { name: "Send message" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Show example failure" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Ask again" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Show example answer" }));
+    await expect(canvas.getByRole("region", { name: "Records used" })).toHaveTextContent("Reading reflection");
+    await userEvent.click(canvas.getByRole("button", { name: "This is wrong" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "What is wrong? (optional)" }), "One date is off");
+    await userEvent.click(canvas.getByRole("button", { name: "Send report" }));
+    await expect(canvas.getByText("Reported as wrong. Thank you.")).toBeVisible();
+  },
+};
+export const AskPanel: Story = { render: () => <AskExample mode="panel" start="answered" /> };
+export const AskAnswered: Story = { render: () => <AskExample start="answered" /> };
+export const AskFailed: Story = { render: () => <AskExample start="failed" /> };
+export const AskBirthDate: Story = {
+  render: () => <AskExample start="birth-date" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("textbox", { name: "Message Ask" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Continue" })).toBeDisabled();
+  },
+};
+export const AskUnavailable: Story = { render: () => <AskExample start="unavailable" /> };
+export const AskLoading: Story = { render: () => <AskExample start="loading" /> };
+export const AskLoadFailed: Story = { render: () => <AskExample start="load-failed" /> };

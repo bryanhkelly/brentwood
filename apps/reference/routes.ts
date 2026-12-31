@@ -580,6 +580,12 @@ export const routes = {
     label: "Launch approvals",
     icon: "approval",
   },
+  askSettings: {
+    path: "/platform/ask",
+    catalogId: "administration.ask-settings",
+    label: "Ask settings",
+    icon: "ai",
+  },
   campaigns: {
     path: "/organizations/community/campaigns",
     catalogId: "administration.campaigns",
@@ -1383,6 +1389,7 @@ export function resolveRoute(path: string) {
   if (path === routes.executiveScorecard.path) return { kind: "executiveScorecard" } as const;
   if (path === routes.platform.path) return { kind: "platform" } as const;
   if (path === routes.launchApprovals.path) return { kind: "launchApprovals" } as const;
+  if (path === routes.askSettings.path) return { kind: "askSettings" } as const;
   if (path === routes.campaigns.path + "/setup") return { kind: "campaigns", setup: true } as const;
   if (path === routes.campaigns.path) return { kind: "campaigns", setup: false } as const;
   const campaign = /^\/organizations\/community\/campaigns\/([1-9]\d*)$/.exec(path);

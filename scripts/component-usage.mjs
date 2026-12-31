@@ -337,6 +337,11 @@ export const COMPONENT_USAGE = {
       ["LaunchWorkspacePage", "the launch overview, tasks and readiness"],
     ],
   },
+  AskSettingsPage: {
+    use: "Platform administrators choosing the AI provider and model behind Ask, and whether children's details may be sent to it.",
+    avoid: "A person's own Ask preferences, or entering provider keys.",
+    instead: [["AssistantWorkspacePage", "asking questions and reading answers"]],
+  },
   LaunchApprovalsPage: {
     use: "Platform administrators' review queue for site launch requests: filter by where requests stand, review one site's request and history, and approve or decline with a note the site's leaders see.",
     avoid: "A site's own view of its approval, or granting people roles and access.",
