@@ -50,7 +50,7 @@ export function AskSettingsPage({
     );
   const active = providers.find((provider) => provider.id === activeProvider);
   return (
-    <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
+    <PageFrame id={frameId} width="standard" aria-labelledby={titleId}>
       <PageHeader
         titleId={titleId}
         title="Ask settings"
