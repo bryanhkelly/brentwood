@@ -11,7 +11,7 @@ export const askProviders: readonly AskProviderOption[] = [
 /** Fictional providers and settings held in local state. */
 export function useAskSettingsProps(changes: Partial<AskSettingsPageProps> = {}): AskSettingsPageProps {
   const settings = useStoryCommand<AskSettingsDraft>(
-    { provider: "gloo", model: "example-model-1", childDetails: true },
+    { provider: "gloo", model: "example-model-1", childDetails: false },
     { required: ["provider", "model"], accepted: "Ask settings saved." },
   );
   return {
