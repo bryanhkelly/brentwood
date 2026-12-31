@@ -17,6 +17,8 @@ Typecheck, lint, formatting, copy, naming, documentation, page contract, foundat
 
 ## Remaining work
 
+On `e862717f` (run 53032970506) two unrelated stories failed, one in each browser. In Firefox the sessions story missed its message within the default one-second wait; browser stories now wait up to five seconds. In WebKit the questionnaire story `OneQuestionApplicationWithFlags` lost its typed text. Its cause is not known and nothing here changes it.
+
 Package promotion and adoption in Becomuna. The owner approved the look of the Ask screens on December 31 from desktop and phone screenshots, and directed that this work go to main.
 
 ## References
