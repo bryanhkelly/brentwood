@@ -132,6 +132,22 @@ export const COMPONENT_USAGE = {
     avoid: "Browsing or filtering many opportunities.",
     instead: [["DiscoveryPage", "for the discovery catalog"]],
   },
+  DocumentsPage: {
+    use: "Every file one person may already open, across records and classes, with each file's source, record, status and permitted commands.",
+    avoid: "Documents with expiry dates that a site or person must keep, or a public text page.",
+    instead: [
+      ["DocumentRegister", "Permits, insurance and certifications with expiry dates"],
+      ["DocumentPage", "A public text such as a privacy notice"],
+    ],
+  },
+  WorkQueuePage: {
+    use: "Everything that waits for one person in any role, most urgent first, each item opening where it is done.",
+    avoid: "A teacher's home, or a list of records nobody has to act on.",
+    instead: [
+      ["TeachingDashboardPage", "for a teacher's or facilitator's home"],
+      ["NotificationsPage", "for messages about what happened"],
+    ],
+  },
   ExecutiveScorecardPage: {
     use: "Approved own-organization scorecard observations for one UTC month, with a currency choice.",
     avoid: "Currency conversion, or showing unapproved values as zero.",

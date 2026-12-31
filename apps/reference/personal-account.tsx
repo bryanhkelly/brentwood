@@ -610,6 +610,8 @@ export function AccountExperience({
               {destination("Privacy & visibility", accountSectionPath("privacy"))}
               {persona === "dashboard" && destination("My credentials", routes.credentials.path)}
               {destination("My activity", routes.activity.path)}
+              {destination("Documents", routes.documents.path)}
+              {destination("Work queue", routes.workQueue.path)}
               {persona === "family" && destination("My family learning overview", routes.family.path)}
               {persona === "family" && destination("Learners linked to you", accountSectionPath("family"))}
               {personalLearner && destination("My learning preferences", accountSectionPath("learning"))}

@@ -3356,7 +3356,7 @@
       "group": "Shared",
       "template": "Record",
       "components": ["DiscoveryDetailPage"],
-      "requirements": "Opportunity facts, purchase for self or a dependent (paid, free, sold out, not yet active, failed), admission application history and submission for credit-eligible opportunities, and Class cards with registration links.",
+      "requirements": "Opportunity facts with dates, times and place, how to join, purchase for self or a dependent (paid, free, sold out, not yet active, failed), admission application history and submission for any opportunity that takes applications, for credit or not, and Class cards with registration links or the reason there is none.",
       "productionExport": "DiscoveryDetailPage",
       "productionSource": "src/components/workspace/discovery-detail-page.tsx",
       "referenceStories": ["src/reference/discovery-detail-page.stories.tsx"],
@@ -3521,6 +3521,78 @@
       "sourceAdoption": {
         "status": "canonical-export-match",
         "becomunaPageFiles": ["executive-scorecard.tsx"]
+      }
+    },
+    {
+      "id": "shared.documents",
+      "title": "Documents",
+      "section": "07 Product pages/Shared/Documents",
+      "group": "Shared",
+      "template": "Collection",
+      "components": ["DocumentsPage"],
+      "requirements": "Every file the reader may already open: groups, search, saved views, documents asked of them, source and record of each file, file status, open or download, per-source commands, and one document's facts, preview and versions. Loading, empty, no-match, partial and failed states.",
+      "productionExport": "DocumentsPage",
+      "productionSource": "src/components/workspace/documents-page.tsx",
+      "referenceStories": ["src/reference/documents-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/documents",
+          "component": "DocumentsPage",
+          "source": "consolidation"
+        }
+      ],
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "partial",
+          "relatedPageFiles": ["documents-page.tsx"],
+          "reason": "The Documents route renders the generic DirectoryPage until this export is approved and adopted."
+        }
+      }
+    },
+    {
+      "id": "shared.work-queue",
+      "title": "Work queue",
+      "section": "07 Product pages/Shared/Work queue",
+      "group": "Shared",
+      "template": "Collection",
+      "components": ["WorkQueuePage"],
+      "requirements": "Everything that waits for the reader in any role, most urgent first: totals, one filter by kind, saved views, exact destinations, paging that says how much is shown, and partial, empty and failed states.",
+      "productionExport": "WorkQueuePage",
+      "productionSource": "src/components/workspace/work-queue-page.tsx",
+      "referenceStories": ["src/reference/work-queue-page.stories.tsx"],
+      "surface": {
+        "kind": "page"
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [
+        {
+          "path": "/work",
+          "component": "WorkQueuePage",
+          "source": "consolidation"
+        }
+      ],
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "partial",
+          "relatedPageFiles": ["work-queue-page.tsx"],
+          "reason": "The Work queue route renders TeachingDashboardPage with its groups in the general slot until this export is approved and adopted."
+        }
       }
     }
   ],
@@ -4217,6 +4289,18 @@
       "component": "ProgramStudioPage",
       "source": "consolidation",
       "pageId": "administration.program-studio"
+    },
+    {
+      "path": "/documents",
+      "component": "DocumentsPage",
+      "source": "consolidation",
+      "pageId": "shared.documents"
+    },
+    {
+      "path": "/work",
+      "component": "WorkQueuePage",
+      "source": "consolidation",
+      "pageId": "shared.work-queue"
     }
   ],
   "legacyRoutes": [

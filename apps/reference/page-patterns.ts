@@ -80,6 +80,8 @@ export const routePatterns: Record<keyof typeof routes, Mapping> = {
   completionPolicies: form,
   offeringCatalog: collection,
   activity: collection,
+  documents: ["collection", "two-column"],
+  workQueue: collection,
   discovery: discovery,
   discoveryDetail: record,
   studentServices: collection,

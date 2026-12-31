@@ -195,6 +195,8 @@ export const routes = {
     label: "My activity",
     icon: "history",
   },
+  documents: { path: "/documents", catalogId: "shared.documents", label: "Documents", icon: "document" },
+  workQueue: { path: "/work", catalogId: "shared.work-queue", label: "Work queue", icon: "workQueue" },
   discovery: {
     path: "/discover",
     catalogId: "shared.discovery",
@@ -1529,6 +1531,8 @@ export function resolveRoute(path: string) {
       kind: "activity",
       currentSessionOnly: new URLSearchParams(recordQuery).get("session") === "current",
     } as const;
+  if (path === routes.documents.path) return { kind: "documents" } as const;
+  if (path === routes.workQueue.path) return { kind: "workQueue" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
   const discoveryDetail = /^\/discover\/([a-z0-9-]{1,80})$/.exec(path);
   if (discoveryDetail) return { kind: "discoveryDetail", deploymentId: discoveryDetail[1]! } as const;

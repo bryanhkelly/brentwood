@@ -10,6 +10,8 @@ export {
   type SiteFoundingDraft,
 } from "../components/workspace/account-access-page";
 export { SiteCreationPage, type SiteCreationPageProps } from "../components/workspace/site-creation-page";
+export * from "../components/workspace/documents-page";
+export * from "../components/workspace/work-queue-page";
 export { DocumentPage, type DocumentPageProps, type DocumentSection } from "../components/workspace/document-page";
 export * from "../components/workspace/contextual-report-page";
 export * from "../components/workspace/messages-page";
