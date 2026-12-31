@@ -4,11 +4,33 @@ import {
   Button,
   Inline,
   Stack,
-  type AssistantAnswerReport,
+  type AssistantAnswerFeedback,
   type AssistantReplyState,
 } from "../../index";
 
-type Start = "empty" | "answered" | "failed" | "birth-date" | "unavailable" | "loading" | "load-failed";
+type Start = "empty" | "answered" | "failed" | "birth-date" | "unavailable" | "loading" | "load-failed" | "long";
+
+const reasons = [
+  { id: "wrong", label: "Something is wrong" },
+  { id: "incomplete", label: "Something is missing" },
+  { id: "unhelpful", label: "It did not help" },
+];
+
+const earlierExchanges = [
+  { question: "Which classes am I taking?", answer: "You are taking three classes this term" },
+  { question: "When is my next session?", answer: "Your next session is on Saturday morning" },
+].flatMap(({ question, answer }, index) => [
+  { id: `earlier-${index}`, author: "user" as const, body: question },
+  {
+    id: `earlier-answer-${index}`,
+    author: "assistant" as const,
+    body: answer,
+    blocks: [
+      { kind: "paragraph" as const, text: `${answer}. Here is what each part involves.` },
+      ...Array.from({ length: 12 }, (_, item) => ({ kind: "item" as const, text: `Example detail ${item + 1}` })),
+    ],
+  },
+]);
 
 const threads = [
   { id: "week", title: "What is due this week" },
@@ -19,15 +41,15 @@ const threads = [
 export function AskExample({ mode = "workspace", start = "empty" }: { mode?: "panel" | "workspace"; start?: Start }) {
   const [draft, setDraft] = useState("");
   const [question, setQuestion] = useState(
-    start === "answered" || start === "failed" ? "What is due this week?" : undefined,
+    start === "answered" || start === "failed" || start === "long" ? "What is due this week?" : undefined,
   );
   const [reply, setReply] = useState<AssistantReplyState | undefined>(
     start === "failed" ? { kind: "failed", reason: "The answer took too long. Your question is saved." } : undefined,
   );
-  const [report, setReport] = useState<AssistantAnswerReport["state"]>("ready");
+  const [rating, setRating] = useState<AssistantAnswerFeedback["rating"]>(null);
   const [birthDate, setBirthDate] = useState("");
   const [asking, setAsking] = useState(start === "birth-date");
-  const retry = () => setReply({ kind: "writing" });
+  const retry = () => setReply({ kind: "writing", label: "Looking at your calendar…" });
   return (
     <Stack>
       <AssistantWorkspacePage
@@ -41,6 +63,7 @@ export function AskExample({ mode = "workspace", start = "empty" }: { mode?: "pa
           activeId: "week",
           messages: question
             ? [
+                ...(start === "long" ? earlierExchanges : []),
                 { id: "question", author: "user", body: question },
                 {
                   id: "answer",
@@ -56,12 +79,14 @@ export function AskExample({ mode = "workspace", start = "empty" }: { mode?: "pa
                     { id: "reflection", label: "Reading reflection", href: "#reflection" },
                     { id: "quiz", label: "Unit 3 quiz", href: "#quiz" },
                   ],
-                  reply: reply?.kind === "failed" ? { ...reply, onRetry: retry } : reply,
-                  report: { state: report, onSend: () => setReport("sent") },
+                  reply: reply?.kind === "failed" || reply?.kind === "stopped" ? { ...reply, onRetry: retry } : reply,
+                  copyText: "Two things are due this week. Your reading reflection is first.",
+                  feedback: { rating, state: "ready", onRate: setRating, reasons, onExplain: () => undefined },
                 },
               ]
             : [],
           sending: reply?.kind === "writing",
+          onStop: () => setReply({ kind: "stopped" }),
           loading: start === "loading",
           loadFailure:
             start === "load-failed"
@@ -81,7 +106,7 @@ export function AskExample({ mode = "workspace", start = "empty" }: { mode?: "pa
           onSubmit: () => {
             setQuestion(draft.trim());
             setDraft("");
-            setReply({ kind: "writing" });
+            setReply({ kind: "writing", label: "Understanding your question…" });
           },
           onChoose: () => undefined,
           onNew: () => setQuestion(undefined),

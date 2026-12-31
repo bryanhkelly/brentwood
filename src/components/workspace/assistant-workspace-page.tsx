@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { ArrowUp, History } from "lucide-react";
+import { ArrowUp, History, ListTree, Square } from "lucide-react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Inline, Stack } from "../ui/layout";
@@ -11,6 +11,7 @@ import { Textarea } from "../ui/textarea";
 import { Typography } from "../ui/typography";
 import { ActionDialog } from "./action-dialog";
 import { ActionFooter } from "./action-footer";
+import { AssistantAnswerActions, type AssistantAnswerFeedback } from "./assistant-answer-actions";
 import { AssistantMessage, type AssistantProposal } from "./assistant-message";
 import { AsyncOperationStatus, type OperationState } from "./action-state";
 import { Notice } from "./notice";
@@ -156,15 +157,21 @@ function AssistantExamplePage({
   );
 }
 
-/** Where a reply stands. A failed reply says why in plain words; offer retry only when asking again is safe. */
+/**
+ * Where a reply stands. While writing, `label` says what is being done now. A failed reply says why in plain
+ * words; offer retry only when asking again is safe.
+ */
 export type AssistantReplyState =
-  { kind: "writing"; label?: string } | { kind: "failed"; reason: string; onRetry?: () => void };
+  | { kind: "writing"; label?: string }
+  | { kind: "failed"; reason: string; onRetry?: () => void }
+  | { kind: "stopped"; onRetry?: () => void };
 
-/** Lets a person say an answer is wrong. The host records the report and reports its progress here. */
-export type AssistantAnswerReport = {
-  state: "ready" | "sending" | "sent" | "failed";
-  onSend: (note: string) => void;
-};
+export type { AssistantAnswerFeedback };
+
+function replyText(reply: AssistantReplyState) {
+  if (reply.kind === "writing") return reply.label ?? "Writing an answer…";
+  return reply.kind === "stopped" ? "You stopped this answer." : reply.reason;
+}
 
 /** Asks for a missing birth date before the first question. The host decides who may continue. */
 export type AssistantBirthDateRequest = {
@@ -174,55 +181,6 @@ export type AssistantBirthDateRequest = {
   saving?: boolean;
   error?: string;
 };
-
-function AnswerReport({ state, onSend }: AssistantAnswerReport) {
-  const [open, setOpen] = useState(false);
-  const [note, setNote] = useState("");
-  if (state === "sent")
-    return (
-      <Typography as="p" variant="caption" tone="muted" role="status">
-        Reported as wrong. Thank you.
-      </Typography>
-    );
-  if (!open)
-    return (
-      <Inline>
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-          This is wrong
-        </Button>
-      </Inline>
-    );
-  return (
-    <form
-      aria-label="Report a wrong answer"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSend(note.trim());
-      }}
-    >
-      <Stack gap="compact">
-        <Field label="What is wrong? (optional)">
-          <Textarea
-            rows={2}
-            maxLength={1000}
-            value={note}
-            disabled={state === "sending"}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </Field>
-        {state === "failed" && <Notice tone="danger">Your report was not sent. Try again.</Notice>}
-        <Inline>
-          <Button type="submit" size="sm" loading={state === "sending"} disabled={state === "sending"}>
-            Send report
-          </Button>
-          <Button variant="outline" size="sm" disabled={state === "sending"} onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-        </Inline>
-      </Stack>
-    </form>
-  );
-}
 
 function BirthDateRequest({ request }: { request: AssistantBirthDateRequest }) {
   const { value, onChange, onSubmit, saving = false, error } = request;
@@ -272,10 +230,15 @@ type ConversationProps = {
     content?: ReactNode;
     /** Replaces the body while a reply is being written or when none was produced. */
     reply?: AssistantReplyState;
-    report?: AssistantAnswerReport;
+    /** Plain text a person can copy from a written answer. */
+    copyText?: string;
+    feedback?: AssistantAnswerFeedback;
   })[];
   /** A question is on its way or being answered: the draft stays editable and sending waits. */
   sending?: boolean;
+  /** Stops the answer being written. The stop button takes the place of send while `sending`. */
+  onStop?: () => void;
+  stopping?: boolean;
   /** Something the person asked for did not happen, such as sending or deleting. */
   failure?: string;
   /** The open conversation or the list is loading, or could not be loaded. */
@@ -328,6 +291,8 @@ function AssistantConversation({
   activeId,
   messages,
   sending = false,
+  onStop,
+  stopping = false,
   maxLength = 4000,
   failure,
   loading = false,
@@ -375,10 +340,21 @@ function AssistantConversation({
   const current = threads.find((thread) => thread.id === activeId);
   const lastMessage = messages.at(-1);
   const lastMessageKey = lastMessage && `${lastMessage.id}:${lastMessage.reply?.kind ?? "written"}`;
+  const questions = messages.filter((message) => message.author === "user");
+  const [pinnedId, setPinnedId] = useState<string>();
+  const pinned = questions.find((question) => question.id === pinnedId);
+  const placed = useRef({ activeId, questions: 0, atEnd: true });
   const ready = enabled && !unavailable && !birthDate;
   const canSend = Boolean(draft.trim()) && !sending && !loading && !loadFailure;
   useEffect(() => {
-    if (view === "conversation" && stream.current) stream.current.scrollTop = stream.current.scrollHeight;
+    if (view !== "conversation" || !stream.current) return;
+    // Start at the latest question, so its answer is read from the beginning. Someone who scrolled
+    // back to read something else while waiting stays where they are.
+    const { atEnd, activeId: shownId, questions: shown } = placed.current;
+    if (atEnd || shownId !== activeId || questions.length > shown) showQuestion(questions.at(-1)?.id);
+    placed.current = { ...placed.current, activeId, questions: questions.length };
+    notePosition();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the conversation moves on, not on every render
   }, [activeId, lastMessageKey, view]);
   useEffect(() => {
     if (previousMode.current === mode) return;
@@ -386,6 +362,32 @@ function AssistantConversation({
     setHistoryOpen(mode === "workspace" && window.matchMedia("(min-width: 1280px)").matches);
     document.getElementById(titleId)?.focus({ preventScroll: true });
   }, [mode, titleId]);
+  function questionElements() {
+    return [...(stream.current?.querySelectorAll<HTMLElement>("[data-ask-question]") ?? [])];
+  }
+  function showQuestion(id: string | undefined, focus = false) {
+    const element = questionElements().find((question) => question.dataset.askQuestion === id);
+    if (!stream.current || !element) return;
+    stream.current.scrollTop += element.getBoundingClientRect().top - stream.current.getBoundingClientRect().top;
+    if (focus) element.focus({ preventScroll: true });
+  }
+  /** Pins the question whose answer is being read once the question itself has scrolled away. */
+  function notePosition() {
+    const area = stream.current;
+    if (!area) return;
+    const top = area.getBoundingClientRect().top;
+    let passed: string | undefined;
+    for (const element of questionElements()) {
+      const box = element.getBoundingClientRect();
+      if (box.bottom <= top + 1) passed = element.dataset.askQuestion;
+      else {
+        if (box.top < top + 48) passed = undefined;
+        break;
+      }
+    }
+    setPinnedId(passed);
+    placed.current.atEnd = area.scrollHeight - area.scrollTop - area.clientHeight < 48;
+  }
   function choose(id: string) {
     onChoose(id);
     setView("conversation");
@@ -467,6 +469,16 @@ function AssistantConversation({
           <History aria-hidden="true" />
         </Button>
       </Tooltip>
+      {ready && view === "conversation" && questions.length > 1 && (
+        <DropdownMenu
+          label="Questions in this conversation"
+          appearance="ghost"
+          triggerLabel="Questions in this conversation"
+          triggerContent={<ListTree aria-hidden="true" />}
+          items={questions.map(({ id, body }) => ({ id, label: body }))}
+          onSelect={(id) => showQuestion(id, true)}
+        />
+      )}
       <DropdownMenu
         label="Ask options"
         iconOnly
@@ -552,93 +564,113 @@ function AssistantConversation({
         </div>
       ) : (
         <>
-          <div ref={stream} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--space-standard)]">
-            <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
-              {loadFailure ? (
-                <Notice tone="danger">
-                  <Stack gap="compact">
-                    <span>{loadFailure.message}</span>
-                    <Inline>
-                      <Button variant="outline" size="sm" onClick={loadFailure.onRetry}>
-                        Try again
-                      </Button>
-                    </Inline>
-                  </Stack>
-                </Notice>
-              ) : loading ? (
-                <Typography as="p" variant="body" tone="muted" role="status">
-                  Loading your conversation…
-                </Typography>
-              ) : messages.length === 0 ? (
-                <div className="my-auto py-[var(--space-relaxed)]">
-                  <Stack align="center" gap="relaxed">
-                    <ProductIcon name="ai" size="display" className="text-muted-foreground" />
-                    <Typography as="h2" variant="section" className="text-center">
-                      What can I help you with?
-                    </Typography>
-                    <Typography as="p" variant="caption" tone="muted" className="text-center">
-                      Explore, learn and get things done.
-                    </Typography>
-                    <Stack gap="compact" className="w-full max-w-md">
-                      {suggestions.slice(0, 3).map((suggestion) => (
-                        <Button
-                          key={suggestion}
-                          variant="ghost"
-                          className="w-full justify-between text-start"
-                          onClick={() => {
-                            onDraftChange(suggestion);
-                            composer.current?.focus();
-                          }}
-                        >
-                          <span className="min-w-0">{suggestion}</span>
-                          <ArrowUp aria-hidden="true" />
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            {pinned && (
+              <div className="absolute inset-x-0 top-0 z-10 border-b border-border bg-card px-[var(--space-standard)]">
+                <div className="mx-auto max-w-3xl">
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start text-start"
+                    aria-label={`Back to your question: ${pinned.body}`}
+                    onClick={() => showQuestion(pinned.id, true)}
+                  >
+                    <ArrowUp aria-hidden="true" />
+                    <span className="min-w-0 truncate">{pinned.body}</span>
+                  </Button>
+                </div>
+              </div>
+            )}
+            <div
+              ref={stream}
+              onScroll={notePosition}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--space-standard)]"
+            >
+              <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
+                {loadFailure ? (
+                  <Notice tone="danger">
+                    <Stack gap="compact">
+                      <span>{loadFailure.message}</span>
+                      <Inline>
+                        <Button variant="outline" size="sm" onClick={loadFailure.onRetry}>
+                          Try again
                         </Button>
+                      </Inline>
+                    </Stack>
+                  </Notice>
+                ) : loading ? (
+                  <Typography as="p" variant="body" tone="muted" role="status">
+                    Loading your conversation…
+                  </Typography>
+                ) : messages.length === 0 ? (
+                  <div className="my-auto py-[var(--space-relaxed)]">
+                    <Stack align="center" gap="relaxed">
+                      <ProductIcon name="ai" size="display" className="text-muted-foreground" />
+                      <Typography as="h2" variant="section" className="text-center">
+                        What can I help you with?
+                      </Typography>
+                      <Typography as="p" variant="caption" tone="muted" className="text-center">
+                        Explore, learn and get things done.
+                      </Typography>
+                      <Stack gap="compact" className="w-full max-w-md">
+                        {suggestions.slice(0, 3).map((suggestion) => (
+                          <Button
+                            key={suggestion}
+                            variant="ghost"
+                            className="w-full justify-between text-start"
+                            onClick={() => {
+                              onDraftChange(suggestion);
+                              composer.current?.focus();
+                            }}
+                          >
+                            <span className="min-w-0">{suggestion}</span>
+                            <ArrowUp aria-hidden="true" />
+                          </Button>
+                        ))}
+                      </Stack>
+                    </Stack>
+                  </div>
+                ) : (
+                  <section aria-label="Conversation" aria-live="polite">
+                    <Stack gap="relaxed">
+                      {messages.map(({ id, content, reply, copyText, feedback, ...message }) => (
+                        <Stack
+                          key={id}
+                          gap="compact"
+                          data-ask-question={message.author === "user" ? id : undefined}
+                          tabIndex={message.author === "user" ? -1 : undefined}
+                        >
+                          <AssistantMessage
+                            {...message}
+                            body={reply ? replyText(reply) : message.body}
+                            blocks={reply ? undefined : message.blocks}
+                            evidence={reply ? undefined : message.evidence}
+                            presentation="conversation"
+                            footer={
+                              (copyText || feedback) && !reply ? (
+                                <AssistantAnswerActions copyText={copyText} feedback={feedback} />
+                              ) : (
+                                message.footer
+                              )
+                            }
+                            onReview={setConfirm}
+                            onDecline={onDecline}
+                          >
+                            {message.children}
+                            {reply && reply.kind !== "writing" && reply.onRetry && (
+                              <Inline>
+                                <Button variant="outline" size="sm" disabled={sending} onClick={reply.onRetry}>
+                                  Ask again
+                                </Button>
+                              </Inline>
+                            )}
+                          </AssistantMessage>
+                          {content}
+                        </Stack>
                       ))}
                     </Stack>
-                  </Stack>
-                </div>
-              ) : (
-                <section aria-label="Conversation" aria-live="polite">
-                  <Stack gap="relaxed">
-                    {messages.map(({ id, content, reply, report, ...message }) => (
-                      <Stack key={id} gap="compact">
-                        <AssistantMessage
-                          {...message}
-                          body={
-                            reply
-                              ? reply.kind === "writing"
-                                ? (reply.label ?? "Writing an answer…")
-                                : reply.reason
-                              : message.body
-                          }
-                          blocks={reply ? undefined : message.blocks}
-                          evidence={reply ? undefined : message.evidence}
-                          presentation="conversation"
-                          footer={
-                            report && !reply ? (
-                              <AnswerReport state={report.state} onSend={report.onSend} />
-                            ) : (
-                              message.footer
-                            )
-                          }
-                          onReview={setConfirm}
-                          onDecline={onDecline}
-                        >
-                          {message.children}
-                          {reply?.kind === "failed" && reply.onRetry && (
-                            <Inline>
-                              <Button variant="outline" size="sm" disabled={sending} onClick={reply.onRetry}>
-                                Ask again
-                              </Button>
-                            </Inline>
-                          )}
-                        </AssistantMessage>
-                        {content}
-                      </Stack>
-                    ))}
-                  </Stack>
-                </section>
-              )}
+                  </section>
+                )}
+              </div>
             </div>
           </div>
           <div className="shrink-0 px-[var(--space-standard)] pb-[var(--space-standard)]">
@@ -701,11 +733,19 @@ function AssistantConversation({
                       </Typography>
                     )}
                   </Inline>
-                  <Tooltip content="Send message" describe={false}>
-                    <Button type="submit" size="icon" aria-label="Send message" disabled={!canSend}>
-                      <ArrowUp aria-hidden="true" />
-                    </Button>
-                  </Tooltip>
+                  {sending && onStop ? (
+                    <Tooltip content="Stop" describe={false}>
+                      <Button size="icon" aria-label="Stop answering" disabled={stopping} onClick={onStop}>
+                        <Square aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
+                  ) : (
+                    <Tooltip content="Send message" describe={false}>
+                      <Button type="submit" size="icon" aria-label="Send message" disabled={!canSend}>
+                        <ArrowUp aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
+                  )}
                 </div>
               </form>
               <Typography as="p" variant="caption" tone="muted" className="mt-1 text-center">
