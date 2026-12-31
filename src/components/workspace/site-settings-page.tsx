@@ -4,7 +4,9 @@ import {
   DoorOpen,
   FileCheck,
   Globe,
+  History,
   IdCard,
+  Layers,
   LayoutDashboard,
   Link2,
   MapPin,
@@ -82,7 +84,18 @@ export type SiteSettingsProfile = {
 
 /** The sections of site settings, each a page of its own like personal settings. */
 export type SiteSettingsSection =
-  "overview" | "profile" | "location" | "rooms" | "documents" | "approval" | "website" | "routes" | "people" | "close";
+  | "overview"
+  | "profile"
+  | "location"
+  | "rooms"
+  | "documents"
+  | "approval"
+  | "website"
+  | "routes"
+  | "people"
+  | "related"
+  | "history"
+  | "close";
 
 /** The site profile command changes the name and time zone; the address is part of `setupDetailsForm`. */
 export type SiteProfileDraft = { name: string; timezone: string };
@@ -137,6 +150,10 @@ export type SiteSettingsPageProps = {
    * only then.
    */
   approval?: LaunchApprovalPanelProps | undefined;
+  /** Classes, people and other records connected to the site that the reader may open. Adds a section. */
+  related?: ReactNode;
+  /** What changed at the site, when and by whom, for people who may read it. Adds a section. */
+  history?: ReactNode;
   /** Present when the site belongs to an operation with a website. */
   websiteHref?: string;
   /** Present while the site's address names can be chosen or changed. */
@@ -180,6 +197,8 @@ function sectionGroups(
     lifecycle: boolean;
     documents: boolean;
     approval: boolean;
+    related: boolean;
+    history: boolean;
   },
 ): AccountSettingsGroup[] {
   const item = (id: SiteSettingsSection, label: string, description: string, icon: ReactNode) => ({
@@ -265,6 +284,12 @@ function sectionGroups(
         ...(options.manage && options.organization
           ? [item("people", "People and access", "Staff, roles and permissions.", <Users className={sectionIcon} />)]
           : []),
+        ...(options.related
+          ? [item("related", "Related records", "What is connected to this site.", <Layers className={sectionIcon} />)]
+          : []),
+        ...(options.history
+          ? [item("history", "History", "What changed here, and when.", <History className={sectionIcon} />)]
+          : []),
         ...(options.manage && options.lifecycle
           ? [item("close", "Close site", "Close or reopen the site.", <Power className={sectionIcon} />)]
           : []),
@@ -299,6 +324,8 @@ export function SiteSettingsPage({
   compliance,
   setupItems,
   approval,
+  related,
+  history,
   websiteHref,
   routeIdentityForm,
   lifecycle,
@@ -320,6 +347,8 @@ export function SiteSettingsPage({
     lifecycle: Boolean(lifecycle),
     documents: Boolean(compliance),
     approval: Boolean(approval),
+    related: Boolean(related),
+    history: Boolean(history),
   });
   const available = groups.flatMap((group) => group.items.map((item) => item.id));
   const current: SiteSettingsSection = available.includes(section) ? section : "overview";
@@ -383,6 +412,12 @@ export function SiteSettingsPage({
             )}
           </Stack>
         );
+        break;
+      case "related":
+        content = <Panel title="Related records">{related}</Panel>;
+        break;
+      case "history":
+        content = <Panel title="History">{history}</Panel>;
         break;
       case "profile":
         content = (

@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   Panel,
+  RecordList,
+  RecordRow,
   SiteSettingsPage,
   Typography,
   type PageCommandState,
@@ -729,5 +731,60 @@ export const LaunchApprovalReadOnly: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Your site is approved. You can place Classes.")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /Ask/ })).toBeNull();
+  },
+};
+
+/** Related records and history are sections of their own, present only when the reader may see them. */
+export const RelatedRecordsAndHistory: Story = {
+  render: function RelatedAndHistory() {
+    const [section, setSection] = useState<SiteSettingsSection>("related");
+    return (
+      <div
+        onClickCapture={(event) => {
+          const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
+          if (href === sectionHref("related") || href === sectionHref("history")) {
+            event.preventDefault();
+            setSection(href === sectionHref("history") ? "history" : "related");
+          }
+        }}
+      >
+        <SiteSettingsPage
+          section={section}
+          sectionHref={sectionHref}
+          organizationSettingsHref="#organization-settings"
+          site={{ kind: "ready" }}
+          details={{
+            name: "Riverside Learning Center",
+            kind: "In person",
+            timezone: "America/Chicago",
+            status: "active",
+          }}
+          canManageSite
+          canManageOrganization={false}
+          profile={{ kind: "ready" }}
+          related={
+            <RecordList label="Classes">
+              <RecordRow title="Digital confidence · Tuesday evenings" href="#class-1" detail="24 seats" />
+            </RecordList>
+          }
+          history={
+            <RecordList label="Changes" ordered>
+              <RecordRow title="Time zone changed" detail="Alex Morgan · Jan 8, 2027 · 10:00 AM" />
+            </RecordList>
+          }
+          spaces={{ kind: "ready" }}
+          spaceItems={[]}
+          launchStudioHref="#launch"
+          peopleHref="#people"
+          organizationHref="#organization"
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: /Digital confidence/ })).toBeVisible();
+    await userEvent.click(canvas.getAllByRole("link", { name: /^History/ })[0]!);
+    await expect(canvas.getByText("Time zone changed")).toBeVisible();
   },
 };

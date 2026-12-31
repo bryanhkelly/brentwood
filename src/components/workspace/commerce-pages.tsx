@@ -406,6 +406,8 @@ export type OrganizationInvoiceRecordPageProps = PageFrameOptions &
         onRetry?: () => void;
         /** Present once the invoice has loaded. */
         record?: OrganizationInvoiceRecord;
+        /** Commands the reader may use on this invoice, such as writing to the payer. Shown once it has loaded. */
+        actions?: ReactNode;
       }
   );
 
@@ -429,10 +431,10 @@ function FinanceUnavailable({ frameId }: { frameId?: string }) {
 
 function OrganizationInvoiceRecordView(props: OrganizationInvoiceRecordPageProps) {
   if (props.unavailable) return <FinanceUnavailable frameId={props.frameId} />;
-  const { frameId, invoicesHref, invoice, onRetry, record } = props;
+  const { frameId, invoicesHref, invoice, onRetry, record, actions } = props;
   return (
     <PageFrame id={frameId} width="wide">
-      <PageHeader title="Invoice details" />
+      <PageHeader title="Invoice details" actions={record && actions} />
       <Stack gap="relaxed">
         <Link href={invoicesHref}>Back to invoices</Link>
         <QueryState state={invoice} onRetry={onRetry}>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { OrganizationBillingPage, OrganizationInvoicePage, type OrganizationBillingInvoice } from "../index";
+import { Button, OrganizationBillingPage, OrganizationInvoicePage, type OrganizationBillingInvoice } from "../index";
 import { Billing } from "./fixtures/billing-example";
 
 const meta = {
@@ -114,6 +114,7 @@ export const InvoiceRecord: Story = {
       presentation="record"
       invoicesHref="#billing"
       invoice={{ kind: "ready" }}
+      actions={<Button variant="secondary">Message the payer</Button>}
       record={{
         issuer: { label: "Community Learning Network", href: "#organizations/community" },
         payer: { label: "Organization", href: "#organizations/eastside" },
@@ -145,6 +146,7 @@ export const InvoiceRecord: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Invoice details", level: 1 })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Back to invoices" })).toHaveAttribute("href", "#billing");
+    await expect(canvas.getByRole("button", { name: "Message the payer" })).toBeVisible();
     await expect(canvas.getByText("Invoice reference: inv-1042")).toBeVisible();
     await expect(canvas.getByRole("list", { name: "Invoice lines" })).toBeVisible();
   },

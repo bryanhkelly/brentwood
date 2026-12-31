@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Inline, Stack } from "../ui/layout";
 import { EmptyState } from "./empty-state";
@@ -150,6 +151,8 @@ export type MyPurchaseReceiptPageProps = {
   /** Present once the invoice has loaded. */
   details?: PurchaseReceiptDetails;
   onRetry?: () => void;
+  /** Commands the reader may use on this receipt, such as writing to the seller. Shown once it has loaded. */
+  actions?: ReactNode;
 };
 
 /** One of the person's receipts, read from the invoice ledger. */
@@ -159,15 +162,19 @@ export function MyPurchaseReceiptPage({
   receipt,
   details,
   onRetry,
+  actions,
 }: MyPurchaseReceiptPageProps) {
   return (
     <PageFrame id={frameId}>
       <PageHeader
         title="Receipt"
         actions={
-          <Button asChild variant="secondary">
-            <a href={purchasesHref}>My purchases</a>
-          </Button>
+          <>
+            {details && actions}
+            <Button asChild variant="secondary">
+              <a href={purchasesHref}>My purchases</a>
+            </Button>
+          </>
         }
       />
       <QueryState state={receipt} onRetry={onRetry}>

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { ProgramStudioPage } from "../index";
+import { Button, Inline, Notice, ProgramStudioPage } from "../index";
 import {
   ProgramStudioExample,
   filledProgramAdmission,
@@ -1550,5 +1550,31 @@ export const LoadFailed: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("The program couldn't be loaded.")).toBeVisible();
+  },
+};
+
+/** An unsaved draft was brought back: said once, before the step, with a way to start over. */
+export const DraftBroughtBack: Story = {
+  render: () => (
+    <ProgramStudioPage
+      steps={[{ id: "start", title: "Start from", status: "current" }]}
+      onStepChange={() => undefined}
+      notice={
+        <Notice tone="info">
+          <Inline>
+            <span>We brought back what you wrote here earlier.</span>
+            <Button type="button" size="sm" variant="outline">
+              Start over
+            </Button>
+          </Inline>
+        </Notice>
+      }
+      step={{ kind: "start", blueprints: [] }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("We brought back what you wrote here earlier.")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Start over" })).toBeVisible();
   },
 };

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import {
   AccountSettingsPage,
+  Button,
   MyPurchaseReceiptPage,
   MyPurchasesContent,
   MyPurchasesPage,
@@ -154,9 +155,17 @@ const receipt: PurchaseReceiptDetails = {
 };
 
 export const Receipt: Story = {
-  render: () => <MyPurchaseReceiptPage purchasesHref="#purchases" receipt={{ kind: "ready" }} details={receipt} />,
+  render: () => (
+    <MyPurchaseReceiptPage
+      purchasesHref="#purchases"
+      receipt={{ kind: "ready" }}
+      details={receipt}
+      actions={<Button>Message the seller</Button>}
+    />
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Message the seller" })).toBeVisible();
     await expect(canvas.getByText("Payment not yet received")).toBeVisible();
     await expect(canvas.getByText("Amount not disclosed")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "My purchases" })).toHaveAttribute("href", "#purchases");
@@ -165,6 +174,14 @@ export const Receipt: Story = {
 
 export const ReceiptLoading: Story = {
   render: () => (
-    <MyPurchaseReceiptPage purchasesHref="#purchases" receipt={{ kind: "loading", message: "Loading the receipt." }} />
+    <MyPurchaseReceiptPage
+      purchasesHref="#purchases"
+      receipt={{ kind: "loading", message: "Loading the receipt." }}
+      actions={<Button>Message the seller</Button>}
+    />
   ),
+  play: async ({ canvasElement }) => {
+    // Nothing can be done with a receipt that has not loaded.
+    await expect(within(canvasElement).queryByRole("button", { name: "Message the seller" })).toBeNull();
+  },
 };

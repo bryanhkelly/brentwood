@@ -512,6 +512,8 @@ export type ProgramStudioPageProps = PageFrameOptions & {
   state?: QueryViewState;
   onRetry?: () => void;
   step: ProgramStudioCurrentStep;
+  /** What to know before this step, such as that an unsaved draft was brought back, with its command. */
+  notice?: ReactNode;
   /** Where the person returns to, such as the programs list. */
   back?: { label: string; href: string };
 };
@@ -640,6 +642,7 @@ export function ProgramStudioPage({
   state = { kind: "ready" },
   onRetry,
   step,
+  notice,
   back,
 }: ProgramStudioPageProps) {
   const id = useId();
@@ -659,6 +662,7 @@ export function ProgramStudioPage({
       />
       <Stack gap="relaxed">
         <GuidedSetupProgress label="Program setup steps" steps={steps} onStepChange={onStepChange} />
+        {state.kind === "ready" && notice}
         <QueryState state={state} onRetry={onRetry}>
           {step.kind === "start" ? (
             <StartStep step={step} />
