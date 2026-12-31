@@ -602,6 +602,19 @@
         "workspace-search-1440.png",
         "workspace-search-768.png"
       ]
+    },
+    {
+      "baselineRun": 53035765591,
+      "revision": "45df916ed4e1c98bfca5057ba130782b91cd7f07",
+      "reason": "Changes on main reported by main run 53039312655: My Learning puts the next task and the three counts first, with compact counts side by side at every width, so the page is shorter. The owner approved the page from desktop and phone pictures of the example with a task due; this captured example has none, so it shows the counts, the achievements and then the classes.",
+      "approvedBy": "owner (bryanhkelly), in chat 2026-12-31",
+      "views": [
+        "my-learning-320.png",
+        "my-learning-390.png",
+        "my-learning-768.png",
+        "my-learning-1280.png",
+        "my-learning-1440.png"
+      ]
     }
   ],
   "knownUnstable": []
