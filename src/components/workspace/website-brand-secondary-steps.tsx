@@ -12,6 +12,8 @@ import type { Textarea } from "../ui/textarea";
 import type { Typography } from "../ui/typography";
 import type { PaletteChoiceField } from "./visual-choice-fields";
 import type { WebsiteBrandDraft, WebsiteBrandPageProps as PageProps } from "./website-brand-page";
+import type { ImageGallery } from "./media-assets";
+import type { QueryState } from "./query-state";
 
 /** The guided editor's props; the workspace presentation has its own. */
 type WebsiteBrandPageProps = Extract<PageProps, { draft: WebsiteBrandDraft }>;
@@ -33,6 +35,8 @@ type WebsiteStepControls = {
   Textarea: typeof Textarea;
   Typography: typeof Typography;
   PaletteChoiceField: typeof PaletteChoiceField;
+  ImageGallery: typeof ImageGallery;
+  QueryState: typeof QueryState;
 };
 
 type VisualIdentityStepProps = Pick<
@@ -44,6 +48,12 @@ type VisualIdentityStepProps = Pick<
   | "typographyOptions"
   | "fontChoices"
   | "mediaChoices"
+  | "mediaLibraries"
+  | "mediaAssets"
+  | "mediaLibraryId"
+  | "onMediaLibraryChange"
+  | "mediaState"
+  | "onRetryMedia"
   | "draftPreview"
 >;
 
@@ -55,10 +65,23 @@ export function VisualIdentityStep({
   typographyOptions,
   fontChoices,
   mediaChoices,
+  mediaLibraries,
+  mediaAssets,
+  mediaLibraryId,
+  onMediaLibraryChange,
+  mediaState,
+  onRetryMedia,
   draftPreview,
   controls,
 }: VisualIdentityStepProps & { controls: WebsiteStepControls }) {
-  const { Field, Grid, Stack, Input, Panel, Select, Typography, PaletteChoiceField } = controls;
+  const { Button, Field, Grid, Stack, Input, Panel, Select, Typography, PaletteChoiceField, ImageGallery, QueryState } =
+    controls;
+  const activeLibraryId =
+    mediaLibraryId && mediaLibraries?.some((library) => library.id === mediaLibraryId)
+      ? mediaLibraryId
+      : (mediaLibraries?.[0]?.id ?? "");
+  const library = mediaLibraries?.find((item) => item.id === activeLibraryId);
+  const libraryAssets = mediaAssets?.filter((item) => item.libraryId === activeLibraryId) ?? [];
   return (
     <Grid columns={2} gap="relaxed">
       <Panel title="Visual Identity" description="Choose the website palette, typefaces and media.">
@@ -120,8 +143,8 @@ export function VisualIdentityStep({
               </Field>
             </Grid>
           )}
-          {mediaChoices && (
-            <Panel title="Website media" description="Choose an illustration.">
+          {(mediaChoices || mediaLibraries) && (
+            <Panel title="Website media" description="Browse an approved library and choose a homepage image.">
               <Stack>
                 <Field label="Website logo">
                   <Select
@@ -132,19 +155,71 @@ export function VisualIdentityStep({
                     <option value="mark">Example organization mark</option>
                   </Select>
                 </Field>
-                <Field label="Homepage illustration">
-                  <Select
-                    value={draft.heroMediaId ?? ""}
-                    onChange={(event) => onDraftChange({ ...draft, heroMediaId: event.target.value })}
-                  >
-                    <option value="">No illustration</option>
-                    {mediaChoices.map((media) => (
-                      <option key={media.id} value={media.id}>
-                        {media.label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
+                {mediaLibraries && mediaLibraries.length > 0 ? (
+                  <>
+                    <Field label="Image library">
+                      <Select value={activeLibraryId} onChange={(event) => onMediaLibraryChange?.(event.target.value)}>
+                        {mediaLibraries.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    {library?.description ? (
+                      <Typography as="p" tone="muted">
+                        {library.description}
+                      </Typography>
+                    ) : null}
+                    <QueryState
+                      state={mediaState ?? { kind: "ready" }}
+                      onRetry={onRetryMedia}
+                      empty={<Typography as="p">No approved images are available in this library.</Typography>}
+                    >
+                      <ImageGallery
+                        label={library?.name ?? "Website image library"}
+                        items={libraryAssets}
+                        selectedId={draft.heroMediaId}
+                        onSelect={(id) => {
+                          const selected = libraryAssets.find((item) => item.id === id);
+                          onDraftChange({
+                            ...draft,
+                            heroMediaId: id,
+                            heroMediaAlt: selected?.alt ?? draft.heroMediaAlt ?? "",
+                          });
+                        }}
+                      />
+                    </QueryState>
+                    {draft.heroMediaId ? (
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          onDraftChange({
+                            ...draft,
+                            heroMediaId: undefined,
+                            heroMediaAlt: undefined,
+                          })
+                        }
+                      >
+                        Remove homepage image
+                      </Button>
+                    ) : null}
+                  </>
+                ) : (
+                  <Field label="Homepage illustration">
+                    <Select
+                      value={draft.heroMediaId ?? ""}
+                      onChange={(event) => onDraftChange({ ...draft, heroMediaId: event.target.value })}
+                    >
+                      <option value="">No illustration</option>
+                      {mediaChoices?.map((media) => (
+                        <option key={media.id} value={media.id}>
+                          {media.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
                 {draft.heroMediaId && (
                   <Field label="Describe the illustration for people who cannot see it" required>
                     <Input

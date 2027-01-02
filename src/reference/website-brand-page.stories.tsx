@@ -62,6 +62,22 @@ export const WireframeStudio: Story = {
   render: () => <WebsiteExample />,
 };
 
+export const ImageLibraryStudio: Story = {
+  render: () => <WebsiteWorkspaceExample studio />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /^Visual Identity/ }));
+    await userEvent.selectOptions(
+      await canvas.findByRole("combobox", { name: "Image library" }),
+      "institution-uploaded",
+    );
+    await userEvent.click(canvas.getByRole("radio", { name: "Learning garden" }));
+    await expect(
+      await canvas.findByRole("textbox", { name: /^Describe the illustration for people who cannot see it/ }),
+    ).toHaveValue("Learners working in a community garden");
+  },
+};
+
 const revisions = [
   { value: "revision-2", label: "Version 2", description: "Draft" },
   { value: "revision-1", label: "Version 1", description: "Published" },
@@ -84,6 +100,40 @@ function WebsiteWorkspaceExample({
   const [granted, setGranted] = useState(false);
   const [preview, setPreview] = useState<QueryViewState>({ kind: "ready" });
   const [revocation, setRevocation] = useState<PageCommandState>({ kind: "idle" });
+  const [mediaLibraryId, setMediaLibraryId] = useState("community-learning");
+  const [selectedMediaId, setSelectedMediaId] = useState<string | undefined>();
+  const mediaLibraries = [
+    {
+      id: "community-learning",
+      name: "Community learning",
+      description: "Fictional editorial images approved for reference review.",
+    },
+    {
+      id: "institution-uploaded",
+      name: "Institution uploads",
+      description: "Images owned and approved by this fictional institution.",
+    },
+  ] as const;
+  const mediaAssets = [
+    {
+      id: "community-classroom",
+      libraryId: "community-learning",
+      name: "Community classroom",
+      alt: "Adult learners collaborating at a table",
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23d7e8df'/%3E%3Ccircle cx='320' cy='175' r='80' fill='%233b6b57'/%3E%3Ctext x='320' y='185' text-anchor='middle' fill='white' font-size='28'%3EClassroom%3C/text%3E%3C/svg%3E",
+      width: 640,
+      height: 360,
+    },
+    {
+      id: "institution-garden",
+      libraryId: "institution-uploaded",
+      name: "Learning garden",
+      alt: "Learners working in a community garden",
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23dce9c8'/%3E%3Ccircle cx='170' cy='230' r='70' fill='%23668f4e'/%3E%3Ccircle cx='380' cy='190' r='90' fill='%234c783e'/%3E%3C/svg%3E",
+      width: 640,
+      height: 360,
+    },
+  ] as const;
   const brandForm = useExampleOperationForm(
     { name: "", primary: "", secondary: "", heading: "system-ui", body: "system-ui", parent: "" },
     { required: ["name", "primary", "secondary", "heading", "body"], accepted: "Brand version published." },
@@ -149,6 +199,23 @@ function WebsiteWorkspaceExample({
                 paletteChoices: sitePaletteChoices,
                 typographyOptions: typography,
                 fontChoices: websiteFonts,
+                mediaLibraries,
+                mediaAssets: [
+                  mediaAssets[0],
+                  {
+                    id: "community-outdoors",
+                    libraryId: "community-learning",
+                    name: "Community outdoors",
+                    alt: "Learners speaking outside a community building",
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23e5ddcb'/%3E%3Cpath d='M0 280L180 120l130 100 120-80 210 140Z' fill='%23877a5d'/%3E%3C/svg%3E",
+                    width: 640,
+                    height: 360,
+                  },
+                  mediaAssets[1],
+                ],
+                mediaLibraryId,
+                onMediaLibraryChange: setMediaLibraryId,
+                mediaState: { kind: "ready" },
                 pageChoices: websitePages,
                 faculty: "Jordan Williams",
                 canSave: changed && validWebsiteDraft(draft),
@@ -169,6 +236,22 @@ function WebsiteWorkspaceExample({
                   setSave({ kind: "accepted", detail: "Version 1 saved." });
                 },
                 save,
+              },
+            }
+          : {}),
+        ...(!studio
+          ? {
+              imageLibrary: {
+                libraries: mediaLibraries,
+                assets: mediaAssets,
+                libraryId: mediaLibraryId,
+                selectedId: selectedMediaId,
+                onLibraryChange: (id: string) => {
+                  setMediaLibraryId(id);
+                  setSelectedMediaId(undefined);
+                },
+                onSelect: setSelectedMediaId,
+                state: { kind: "ready" as const },
               },
             }
           : {}),
@@ -231,6 +314,9 @@ export const RevisionWorkspace: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { level: 1, name: "Website & Brand" })).toBeVisible();
     await expect(canvas.getByText("1 templates available.")).toBeVisible();
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Image library" }), "institution-uploaded");
+    await userEvent.click(canvas.getByRole("radio", { name: "Learning garden" }));
+    await expect(canvas.getByRole("figure", { name: "Learning garden" })).toBeVisible();
     await userEvent.type(canvas.getByLabelText(/^Website name/), "Community Learning Center");
     await userEvent.click(canvas.getByRole("button", { name: "Create website" }));
     await expect(canvas.getByText("Editing website: Community Learning Center")).toBeVisible();

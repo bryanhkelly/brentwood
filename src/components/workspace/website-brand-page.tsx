@@ -27,6 +27,7 @@ import { SegmentedControl } from "../ui/segmented-control";
 import { SelectionCard } from "./selection-card";
 import { Typography } from "../ui/typography";
 import { type PaletteChoice, PaletteChoiceField } from "./visual-choice-fields";
+import { ImageGallery, type ImageAsset } from "./media-assets";
 
 export type WebsiteBrandDraft = {
   identity: string;
@@ -50,6 +51,16 @@ export type WebsiteBrandDraft = {
   designId: string;
 };
 
+export type WebsiteBrandMediaLibrary = {
+  id: string;
+  name: string;
+  description?: string;
+};
+
+export type WebsiteBrandMediaAsset = ImageAsset & {
+  libraryId: string;
+};
+
 type WebsiteBrandStudioProps = PageFrameOptions & {
   draft: WebsiteBrandDraft;
   onDraftChange: (draft: WebsiteBrandDraft) => void;
@@ -62,6 +73,12 @@ type WebsiteBrandStudioProps = PageFrameOptions & {
   typographyOptions: readonly string[];
   fontChoices?: readonly { id: string; label: string }[];
   mediaChoices?: readonly { id: string; label: string }[];
+  mediaLibraries?: readonly WebsiteBrandMediaLibrary[];
+  mediaAssets?: readonly WebsiteBrandMediaAsset[];
+  mediaLibraryId?: string;
+  onMediaLibraryChange?: (id: string) => void;
+  mediaState?: QueryViewState;
+  onRetryMedia?: () => void;
   pageChoices?: readonly { id: string; label: string }[];
   siteStorySuggestion?: string;
   siteStoryConsent?: boolean;
@@ -186,6 +203,12 @@ export type WebsiteBrandStudioAuthoring = Pick<
   | "typographyOptions"
   | "fontChoices"
   | "mediaChoices"
+  | "mediaLibraries"
+  | "mediaAssets"
+  | "mediaLibraryId"
+  | "onMediaLibraryChange"
+  | "mediaState"
+  | "onRetryMedia"
   | "pageChoices"
   | "siteStorySuggestion"
   | "siteStoryConsent"
@@ -224,6 +247,16 @@ export type WebsiteBrandWorkspace = {
   templates: QueryViewState;
   templateCount: number;
   onRetryTemplates?: () => void;
+  imageLibrary?: {
+    libraries: readonly WebsiteBrandMediaLibrary[];
+    assets: readonly WebsiteBrandMediaAsset[];
+    libraryId: string;
+    selectedId?: string;
+    onLibraryChange: (id: string) => void;
+    onSelect: (id: string) => void;
+    state: QueryViewState;
+    onRetry?: () => void;
+  };
 };
 
 export type WebsiteBrandPageProps =
@@ -442,6 +475,12 @@ function WebsiteBrandWorkspacePage({
         typographyOptions={studio.typographyOptions}
         fontChoices={studio.fontChoices}
         mediaChoices={studio.mediaChoices}
+        mediaLibraries={studio.mediaLibraries}
+        mediaAssets={studio.mediaAssets}
+        mediaLibraryId={studio.mediaLibraryId}
+        onMediaLibraryChange={studio.onMediaLibraryChange}
+        mediaState={studio.mediaState}
+        onRetryMedia={studio.onRetryMedia}
         pageChoices={studio.pageChoices}
         siteStorySuggestion={studio.siteStorySuggestion}
         siteStoryConsent={studio.siteStoryConsent}
@@ -500,6 +539,13 @@ function WebsiteBrandWorkspacePage({
       />
     );
   }
+  const imageLibrary = workspace.imageLibrary;
+  const activeLibraryId =
+    imageLibrary && imageLibrary.libraries.some((item) => item.id === imageLibrary.libraryId)
+      ? imageLibrary.libraryId
+      : (imageLibrary?.libraries[0]?.id ?? "");
+  const activeLibrary = imageLibrary?.libraries.find((item) => item.id === activeLibraryId);
+  const imageAssets = imageLibrary?.assets.filter((item) => item.libraryId === activeLibraryId) ?? [];
   return (
     <PageFrame id={frameId} width="wide">
       <PageHeader
@@ -533,6 +579,34 @@ function WebsiteBrandWorkspacePage({
           submitLabel="Publish brand version"
         />
         {workspace.versionedBrandForm}
+        {imageLibrary ? (
+          <Panel title="Image library" description="Browse approved shared and organization image collections.">
+            <Stack>
+              <Field label="Image library">
+                <Select value={activeLibraryId} onChange={(event) => imageLibrary.onLibraryChange(event.target.value)}>
+                  {imageLibrary.libraries.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              {activeLibrary?.description ? (
+                <Typography as="p" tone="muted">
+                  {activeLibrary.description}
+                </Typography>
+              ) : null}
+              <QueryState state={imageLibrary.state} onRetry={imageLibrary.onRetry}>
+                <ImageGallery
+                  label={activeLibrary?.name ?? "Image library"}
+                  items={imageAssets}
+                  selectedId={imageLibrary.selectedId}
+                  onSelect={imageLibrary.onSelect}
+                />
+              </QueryState>
+            </Stack>
+          </Panel>
+        ) : null}
         <OperationFormPanel
           title="Create website"
           state={workspace.createWebsiteForm}
@@ -577,6 +651,8 @@ const websiteStepControls = {
   Textarea,
   Typography,
   PaletteChoiceField,
+  ImageGallery,
+  QueryState,
 };
 
 const loadVisualIdentity = () =>
@@ -614,6 +690,12 @@ function WebsiteBrandStudio({
   typographyOptions,
   fontChoices,
   mediaChoices,
+  mediaLibraries,
+  mediaAssets,
+  mediaLibraryId,
+  onMediaLibraryChange,
+  mediaState,
+  onRetryMedia,
   pageChoices,
   siteStorySuggestion,
   siteStoryConsent,
@@ -807,6 +889,12 @@ function WebsiteBrandStudio({
               typographyOptions,
               fontChoices,
               mediaChoices,
+              mediaLibraries,
+              mediaAssets,
+              mediaLibraryId,
+              onMediaLibraryChange,
+              mediaState,
+              onRetryMedia,
               draftPreview,
             }}
           />
