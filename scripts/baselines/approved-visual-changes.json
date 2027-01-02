@@ -622,6 +622,13 @@
       "reason": "Month calendar on a phone: each event is its icon without a title, several days share one bar, the whole day is the button, and the chosen day's events are listed under the month. The owner asked for icons without titles and approved the phone picture.",
       "approvedBy": "owner (bryanhkelly), in chat 2027-01-02",
       "views": ["calendar-product-month-320.png", "calendar-product-month-390.png"]
+    },
+    {
+      "baselineRun": 53051157133,
+      "revision": "d6fbc1737ed3a541f2d1636c2adf69d0a5e1c4e9",
+      "reason": "The same phone month calendar in its second captured example, reported by main run 53279202101: icons without titles, and the chosen day's event listed under the month, which makes the page 58px taller. The owner approved this design from the phone picture of the calendar page example, not from this example.",
+      "approvedBy": "owner (bryanhkelly), in chat 2027-01-02",
+      "views": ["calendar-month-320.png", "calendar-month-390.png"]
     }
   ],
   "knownUnstable": []
