@@ -5662,6 +5662,26 @@ try {
       },
     },
     {
+      // The meeting covers the page that opened it, and gives the page and its focus back on leaving.
+      name: "meeting-room",
+      signedIn: true,
+      run: async () => {
+        await page.goto(origin + "/#/meetings/planning");
+        await page.reload();
+        const join = page.getByRole("button", { name: "Join meeting", exact: true });
+        await join.click();
+        const meeting = page.getByRole("dialog", { name: "Planning meeting" });
+        await meeting.getByRole("button", { name: "Join now", exact: true }).click();
+        await meeting.getByRole("button", { name: "People, 1 waiting", exact: true }).click();
+        await meeting.getByRole("button", { name: "Admit", exact: true }).click();
+        await meeting.getByRole("heading", { name: "People (3)" }).waitFor();
+        assert.equal(await join.evaluate((element) => element.closest("[inert]") !== null), true);
+        await meeting.getByRole("button", { name: "Leave meeting", exact: true }).click();
+        await page.getByText("You left the meeting (simulated).").waitFor();
+        assert.equal(await join.evaluate((element) => element === document.activeElement), true);
+      },
+    },
+    {
       // Every route renders the frame width its functional pattern and geometry call for (page-patterns.ts).
       name: "page-patterns",
       signedIn: true,

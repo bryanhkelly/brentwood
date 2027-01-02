@@ -55,6 +55,7 @@ import { workspacePersona, type Persona, type Workspace } from "./persona";
 import { credentialInForce, visibleCredentialRecords } from "./record-access";
 import { navigate } from "./reference-navigation";
 import { referenceOfferings } from "./reference-offerings";
+import { MeetingRoomRoute } from "./meeting-room";
 import { DocumentsRoute, WorkQueueRoute } from "./everyday-pages";
 import { calendarPath, classPath, discoveryDetailPath, learnerRecordPath, routes, type resolveRoute } from "./routes";
 import {
@@ -83,6 +84,7 @@ export function ownsSharedPageRoute(route: Route) {
     route.kind === "familyContext" ||
     ((route.kind === "reportCards" || route.kind === "credentials") && "awards" in route) ||
     route.kind === "documents" ||
+    route.kind === "meetingRoom" ||
     route.kind === "workQueue" ||
     route.kind === "discovery" ||
     route.kind === "discoveryDetail" ||
@@ -115,6 +117,7 @@ export function renderSharedPageRoute(props: SharedPageProps) {
   if (route.kind === "credentials")
     return <CredentialsRoute key={epoch} state={state} family={"family" in route} dataKey={dataKey} />;
   if (route.kind === "documents") return <DocumentsRoute key={epoch} />;
+  if (route.kind === "meetingRoom") return <MeetingRoomRoute key={epoch} name={props.name} />;
   if (route.kind === "workQueue") return <WorkQueueRoute />;
   if (route.kind === "discovery")
     return <DiscoveryRoute key={epoch} state={state} update={update} activeRole={activeRole} />;

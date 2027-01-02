@@ -196,6 +196,12 @@ export const routes = {
     icon: "history",
   },
   documents: { path: "/documents", catalogId: "shared.documents", label: "Documents", icon: "document" },
+  meetingRoom: {
+    path: "/meetings/planning",
+    catalogId: "shared.meeting-room",
+    label: "Planning meeting",
+    icon: "calendar",
+  },
   workQueue: { path: "/work", catalogId: "shared.work-queue", label: "Work queue", icon: "workQueue" },
   discovery: {
     path: "/discover",
@@ -1539,6 +1545,7 @@ export function resolveRoute(path: string) {
       currentSessionOnly: new URLSearchParams(recordQuery).get("session") === "current",
     } as const;
   if (path === routes.documents.path) return { kind: "documents" } as const;
+  if (path === routes.meetingRoom.path) return { kind: "meetingRoom" } as const;
   if (path === routes.workQueue.path) return { kind: "workQueue" } as const;
   if (path === routes.discovery.path) return { kind: "discovery" } as const;
   const discoveryDetail = /^\/discover\/([a-z0-9-]{1,80})$/.exec(path);
