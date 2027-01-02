@@ -9,6 +9,7 @@ import {
   PhoneOff,
   ScreenShare,
   ScreenShareOff,
+  SmilePlus,
   UserRound,
   Users,
   Video,
@@ -37,6 +38,8 @@ export type MeetingRoomPerson = {
   microphoneOn: boolean;
   speaking?: boolean;
   handRaised?: boolean;
+  /** A reaction they just sent, shown on their picture. The caller removes it after a few seconds. */
+  reaction?: string;
   /** Their live picture; without one their initials are shown. */
   camera?: ReactNode;
   /** The screen they are sharing. */
@@ -55,6 +58,8 @@ export type MeetingRoomControls = {
   microphone?: MeetingRoomControl;
   camera?: MeetingRoomControl;
   screen?: MeetingRoomControl;
+  /** Sends a reaction everyone sees for a moment. */
+  onReact?: (reaction: string) => void;
   /** For those who may record: how to start, by choice, and stop. */
   recording?: {
     on: boolean;
@@ -66,6 +71,15 @@ export type MeetingRoomControls = {
 
 /** Another side panel opened from the controls, such as messages or a class's activities. */
 export type MeetingRoomPanel = { id: string; label: string; icon: ReactNode; badge?: number; content: ReactNode };
+
+const reactionChoices = [
+  ["👍", "Thumbs up"],
+  ["👏", "Clap"],
+  ["❤️", "Heart"],
+  ["😂", "Laugh"],
+  ["🎉", "Celebrate"],
+  ["😮", "Surprised"],
+] as const;
 
 /** What everyone looks at together instead of a shared screen, such as a class activity. */
 export type MeetingRoomContent = { label: string; content: ReactNode };
@@ -179,6 +193,13 @@ function PersonTile({
       <div data-live-picture={person.self ? "self" : ""} className="absolute inset-0 flex items-center justify-center">
         {person.camera ?? <Avatar name={person.name} size="profile" />}
       </div>
+      {person.reaction && (
+        <span aria-hidden="true" className="absolute right-2 top-2 bg-background/80 px-2 py-1">
+          <Typography as="span" variant="section">
+            {person.reaction}
+          </Typography>
+        </span>
+      )}
       <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1 bg-background/80 px-2 py-1 text-foreground [&_svg]:size-[var(--icon-size-compact)] [&_svg]:shrink-0">
         {person.handRaised && <Hand role="img" aria-label="Hand raised" className="text-status-warning-foreground" />}
         {!person.microphoneOn && <MicOff role="img" aria-label="Muted" className="text-status-danger-foreground" />}
@@ -321,8 +342,9 @@ export function MeetingRoom({
   const peopleOpen = side === "people";
   const setPeopleOpen = (open: boolean) => setSide(open ? "people" : null);
   const [showGrid, setShowGrid] = useState(false);
+  const [reacting, setReacting] = useState(false);
   const sharing = Boolean(content && people.length) || people.some((person) => person.screen);
-  const { microphone, camera, screen, hand, recording: record } = controls;
+  const { microphone, camera, screen, hand, onReact, recording: record } = controls;
   // With more tools than a phone has room for, People moves to the top there.
   const crowded = panels.length > 0;
   const waitingCount = waiting?.people.length ?? 0;
@@ -377,8 +399,14 @@ export function MeetingRoom({
       </header>
       {notice && <div className="p-2">{notice}</div>}
       <div className="relative flex min-h-0 flex-1">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <Stage people={people} showGrid={showGrid} {...(content ? { content } : {})} />
+          <div role="status" className="sr-only">
+            {people
+              .filter((person) => person.reaction)
+              .map((person) => `${person.name} ${person.reaction}`)
+              .join(", ")}
+          </div>
         </div>
         {peopleOpen && (
           <aside
@@ -496,6 +524,34 @@ export function MeetingRoom({
           </aside>
         )}
       </div>
+      {reacting && onReact && (
+        <div
+          role="group"
+          aria-label="Reactions to send"
+          className="flex flex-wrap items-center justify-center gap-1 border-t border-border bg-card p-2"
+        >
+          {reactionChoices.map(([reaction, name]) => (
+            <Button key={name} variant="ghost" size="icon" aria-label={name} onClick={() => onReact(reaction)}>
+              <Typography as="span" variant="section" tone="inherit">
+                {reaction}
+              </Typography>
+            </Button>
+          ))}
+          {hand && (
+            <span className="md:hidden">
+              <Button
+                variant={hand.on ? "default" : "outline"}
+                size="sm"
+                disabled={hand.pending ?? false}
+                onClick={() => hand.onChange(!hand.on)}
+              >
+                <Hand aria-hidden="true" />
+                {hand.on ? "Lower hand" : "Raise hand"}
+              </Button>
+            </span>
+          )}
+        </div>
+      )}
       <footer className="flex items-center justify-center gap-2 border-t border-border p-2 md:gap-3">
         {microphone && (
           <ControlButton
@@ -528,14 +584,29 @@ export function MeetingRoom({
           />
         )}
         {hand && (
-          <ControlButton
-            icon={<Hand aria-hidden="true" />}
-            label={hand.on ? "Lower hand" : "Raise hand"}
-            short={hand.on ? "Lower hand" : "Raise hand"}
-            tone={hand.on ? "on" : "plain"}
-            disabled={hand.pending ?? false}
-            onClick={() => hand.onChange(!hand.on)}
-          />
+          // A phone has no room for both; there the hand is with the reactions.
+          <span className={cn(onReact && "hidden md:block")}>
+            <ControlButton
+              icon={<Hand aria-hidden="true" />}
+              label={hand.on ? "Lower hand" : "Raise hand"}
+              short={hand.on ? "Lower hand" : "Raise hand"}
+              tone={hand.on ? "on" : "plain"}
+              disabled={hand.pending ?? false}
+              onClick={() => hand.onChange(!hand.on)}
+            />
+          </span>
+        )}
+        {onReact && (
+          <span>
+            <ControlButton
+              icon={<SmilePlus aria-hidden="true" />}
+              label="React"
+              short="React"
+              pressed={reacting}
+              tone={reacting ? "on" : "plain"}
+              onClick={() => setReacting(!reacting)}
+            />
+          </span>
         )}
         {panels.map((item) => (
           <span key={item.id} className="relative">

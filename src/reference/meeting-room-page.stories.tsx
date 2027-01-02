@@ -134,6 +134,36 @@ export const Everyone: Story = {
   },
 };
 export const SharedScreen: Story = { render: () => <Example share recording /> };
+function ExampleReactions() {
+  const [hand, setHand] = useState(false);
+  const [mine, setMine] = useState<string>();
+  const shown: Record<string, string | undefined> = { "1": mine, "2": "👏", "5": "👍" };
+  return (
+    <Example
+      people={room.map((person) => ({
+        ...person,
+        handRaised: person.self ? hand : person.id === "4",
+        ...(shown[person.id] ? { reaction: shown[person.id] as string } : {}),
+      }))}
+      controls={{
+        microphone: { on: true, onChange: fn() },
+        camera: { on: true, onChange: fn() },
+        ...(typeof window === "undefined" || window.innerWidth < 768 ? {} : { screen: { on: false, onChange: fn() } }),
+        hand: { on: hand, onChange: setHand },
+        onReact: setMine,
+      }}
+    />
+  );
+}
+export const Reactions: Story = {
+  render: () => <ExampleReactions />,
+  play: async () => {
+    const screen = within(document.body);
+    await userEvent.click(await screen.findByRole("button", { name: "React" }));
+    await userEvent.click(screen.getByRole("button", { name: "Celebrate" }));
+    await expect(screen.getByText("Marcus Hill 🎉, Ana Reyes 👏, Lena Park 👍")).toBeInTheDocument();
+  },
+};
 export const PeopleWaiting: Story = {
   render: () => (
     <Example
