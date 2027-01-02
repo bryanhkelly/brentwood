@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { createPortal } from "react-dom";
 import {
   Circle,
+  Hand,
   LayoutGrid,
   Mic,
   MicOff,
@@ -31,6 +32,7 @@ export type MeetingRoomPerson = {
   role?: string;
   microphoneOn: boolean;
   speaking?: boolean;
+  handRaised?: boolean;
   /** Their live picture; without one their initials are shown. */
   camera?: ReactNode;
   /** The screen they are sharing. */
@@ -44,6 +46,8 @@ export type MeetingRoomDevice = { id: string; label: string };
 export type MeetingRoomControl = { on: boolean; onChange: (on: boolean) => void; pending?: boolean };
 
 export type MeetingRoomControls = {
+  /** Raise or lower the viewer's hand. */
+  hand?: MeetingRoomControl;
   microphone?: MeetingRoomControl;
   camera?: MeetingRoomControl;
   screen?: MeetingRoomControl;
@@ -55,6 +59,12 @@ export type MeetingRoomControls = {
     pending?: boolean;
   };
 };
+
+/** Another side panel opened from the controls, such as messages or a class's activities. */
+export type MeetingRoomPanel = { id: string; label: string; icon: ReactNode; badge?: number; content: ReactNode };
+
+/** What everyone looks at together instead of a shared screen, such as a class activity. */
+export type MeetingRoomContent = { label: string; content: ReactNode };
 
 /**
  * Covers the whole window, above the application. Everything behind it is inert while it is open,
@@ -166,6 +176,7 @@ function PersonTile({
         {person.camera ?? <Avatar name={person.name} size="profile" />}
       </div>
       <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1 bg-background/80 px-2 py-1 text-foreground [&_svg]:size-[var(--icon-size-compact)] [&_svg]:shrink-0">
+        {person.handRaised && <Hand role="img" aria-label="Hand raised" className="text-status-warning-foreground" />}
         {!person.microphoneOn && <MicOff role="img" aria-label="Muted" className="text-status-danger-foreground" />}
         <Typography as="span" variant="caption" tone="inherit" className="truncate">
           {person.self ? `${person.name} (you)` : person.name}
@@ -187,7 +198,43 @@ function grid(count: number) {
   } as CSSProperties;
 }
 
-function Stage({ people, showGrid }: { people: MeetingRoomPerson[]; showGrid: boolean }) {
+function PeopleStrip({ people }: { people: MeetingRoomPerson[] }) {
+  return (
+    <div
+      role="region"
+      aria-label="Everyone in the meeting"
+      className="shrink-0 overflow-auto lg:w-56 v7-focus-boundary"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard access to the scrolling pictures
+      tabIndex={0}
+    >
+      <ul className="flex gap-2 lg:flex-col">
+        {people.map((person) => (
+          <PersonTile key={person.id} person={person} className="aspect-video w-36 shrink-0 lg:w-full" />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Stage({
+  people,
+  showGrid,
+  content,
+}: {
+  people: MeetingRoomPerson[];
+  showGrid: boolean;
+  content?: MeetingRoomContent;
+}) {
+  if (content && !showGrid) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col-reverse gap-2 p-2 lg:flex-row">
+        <section aria-label={content.label} className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-card p-4 md:p-8">
+          {content.content}
+        </section>
+        {people.length > 0 && <PeopleStrip people={people} />}
+      </div>
+    );
+  }
   const sharing = people.find((person) => person.screen);
   if (sharing && !showGrid) {
     return (
@@ -200,19 +247,7 @@ function Stage({ people, showGrid }: { people: MeetingRoomPerson[]; showGrid: bo
             </Typography>
           </figcaption>
         </figure>
-        <div
-          role="region"
-          aria-label="Everyone in the meeting"
-          className="shrink-0 overflow-auto lg:w-56 v7-focus-boundary"
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard access to the scrolling pictures
-          tabIndex={0}
-        >
-          <ul className="flex gap-2 lg:flex-col">
-            {people.map((person) => (
-              <PersonTile key={person.id} person={person} className="aspect-video w-36 shrink-0 lg:w-full" />
-            ))}
-          </ul>
-        </div>
+        <PeopleStrip people={people} />
       </div>
     );
   }
@@ -249,6 +284,11 @@ export function MeetingRoom({
   waiting,
   onLeave,
   initialPeopleOpen = false,
+  content,
+  panels = [],
+  initialPanel,
+  note,
+  leaveLabel = "Leave meeting",
   frameId,
 }: PageFrameOptions & {
   title: string;
@@ -264,20 +304,37 @@ export function MeetingRoom({
   waiting?: { people: { id: string; name: string }[]; onAdmit: (id: string) => void; onDeny: (id: string) => void };
   onLeave: () => void;
   initialPeopleOpen?: boolean;
+  content?: MeetingRoomContent;
+  panels?: readonly MeetingRoomPanel[];
+  /** The panel open at first. */
+  initialPanel?: string;
+  /** Where the viewer is or what this is part of, such as "In Harbor Hall". */
+  note?: string;
+  leaveLabel?: string;
 }) {
-  const [side, setSide] = useState<"people" | "record" | null>(initialPeopleOpen ? "people" : null);
+  const [side, setSide] = useState<string | null>(initialPanel ?? (initialPeopleOpen ? "people" : null));
+  const panel = panels.find((item) => item.id === side);
   const peopleOpen = side === "people";
   const setPeopleOpen = (open: boolean) => setSide(open ? "people" : null);
   const [showGrid, setShowGrid] = useState(false);
-  const sharing = people.some((person) => person.screen);
-  const { microphone, camera, screen, recording: record } = controls;
+  const sharing = Boolean(content && people.length) || people.some((person) => person.screen);
+  const { microphone, camera, screen, hand, recording: record } = controls;
+  // With more tools than a phone has room for, People moves to the top there.
+  const crowded = panels.length > 0;
   const waitingCount = waiting?.people.length ?? 0;
   return (
     <FullWindow title={title} id={frameId}>
       <header className="flex min-h-12 items-center gap-3 border-b border-border px-3 py-2">
-        <Typography as="h1" variant="subheading" className="min-w-0 flex-1 truncate">
-          {title}
-        </Typography>
+        <div className="min-w-0 flex-1">
+          <Typography as="h1" variant="subheading" className="truncate">
+            {title}
+          </Typography>
+          {note && (
+            <Typography variant="caption" tone="muted" className="truncate">
+              {note}
+            </Typography>
+          )}
+        </div>
         {recording && (
           <span className="flex items-center gap-1 text-status-danger-foreground [&_svg]:size-3">
             <Circle aria-hidden="true" fill="currentColor" />
@@ -299,14 +356,25 @@ export function MeetingRoom({
         {sharing && (
           <Button variant="ghost" size="sm" onClick={() => setShowGrid(!showGrid)}>
             <LayoutGrid aria-hidden="true" />
-            <span className="sr-only md:not-sr-only">{showGrid ? "Show screen" : "Show people"}</span>
+            <span className="sr-only md:not-sr-only">
+              {showGrid ? (content ? "Show activity" : "Show screen") : "Show people"}
+            </span>
           </Button>
+        )}
+        {crowded && people.length > 0 && (
+          <span className="md:hidden">
+            <Button variant="ghost" size="sm" onClick={() => setPeopleOpen(!peopleOpen)}>
+              <Users aria-hidden="true" />
+              <span className="sr-only">People</span>
+              {people.length}
+            </Button>
+          </span>
         )}
       </header>
       {notice && <div className="p-2">{notice}</div>}
       <div className="relative flex min-h-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <Stage people={people} showGrid={showGrid} />
+          <Stage people={people} showGrid={showGrid} {...(content ? { content } : {})} />
         </div>
         {peopleOpen && (
           <aside
@@ -373,6 +441,22 @@ export function MeetingRoom({
             </div>
           </aside>
         )}
+        {panel && (
+          <aside
+            aria-label={panel.label}
+            className="absolute inset-0 flex flex-col bg-card md:static md:w-96 md:border-l md:border-border"
+          >
+            <div className="flex items-center justify-between py-2 pl-4 pr-2">
+              <Typography as="h2" variant="subheading">
+                {panel.label}
+              </Typography>
+              <Button variant="ghost" size="icon" aria-label={`Close ${panel.label}`} onClick={() => setSide(null)}>
+                <X aria-hidden="true" />
+              </Button>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4">{panel.content}</div>
+          </aside>
+        )}
         {side === "record" && record && !record.on && (
           <aside
             aria-label="Record"
@@ -434,7 +518,39 @@ export function MeetingRoom({
             onClick={() => screen.onChange(!screen.on)}
           />
         )}
-        <span className="relative">
+        {hand && (
+          <ControlButton
+            icon={<Hand aria-hidden="true" />}
+            label={hand.on ? "Lower hand" : "Raise hand"}
+            short={hand.on ? "Lower hand" : "Raise hand"}
+            tone={hand.on ? "on" : "plain"}
+            disabled={hand.pending ?? false}
+            onClick={() => hand.onChange(!hand.on)}
+          />
+        )}
+        {panels.map((item) => (
+          <span key={item.id} className="relative">
+            <ControlButton
+              icon={item.icon}
+              label={item.badge ? `${item.label}, ${item.badge} new` : item.label}
+              short={item.label}
+              pressed={side === item.id}
+              tone={side === item.id ? "on" : "plain"}
+              onClick={() => setSide(side === item.id ? null : item.id)}
+            />
+            {item.badge ? (
+              <span
+                aria-hidden="true"
+                className="absolute -right-1 -top-1 min-w-5 bg-destructive px-1 text-center text-destructive-foreground"
+              >
+                <Typography as="span" variant="caption" tone="inherit">
+                  {item.badge}
+                </Typography>
+              </span>
+            ) : null}
+          </span>
+        ))}
+        <span className={cn("relative", crowded && "hidden md:block", people.length === 0 && "md:hidden")}>
           <ControlButton
             icon={<Users aria-hidden="true" />}
             label={waitingCount ? `People, ${waitingCount} waiting` : "People"}
@@ -472,12 +588,57 @@ export function MeetingRoom({
         )}
         <ControlButton
           icon={<PhoneOff aria-hidden="true" />}
-          label="Leave meeting"
+          label={leaveLabel}
           short="Leave"
           tone="leave"
           onClick={onLeave}
         />
       </footer>
+    </FullWindow>
+  );
+}
+
+/**
+ * The screen at the front of a room: what the class is looking at, the teacher and the people online.
+ * It has no controls; the teacher decides what it shows.
+ */
+export function ClassroomScreen({
+  title,
+  place,
+  people,
+  content,
+  join,
+  frameId,
+}: PageFrameOptions & {
+  title: string;
+  place?: string;
+  /** The teacher first, then the people online. People in the room are not pictured. */
+  people: MeetingRoomPerson[];
+  content: MeetingRoomContent;
+  /** How people in the room open the class on their own phone. */
+  join?: ReactNode;
+}) {
+  return (
+    <FullWindow title={title} id={frameId} className="[zoom:1.6]">
+      <header className="flex items-center justify-between gap-6 border-b border-border px-6 py-3">
+        <Typography as="h1" variant="section">
+          {title}
+        </Typography>
+        {place && <Typography tone="muted">{place}</Typography>}
+      </header>
+      <div className="flex min-h-0 flex-1 gap-4 p-4">
+        <section aria-label={content.label} className="min-h-0 min-w-0 flex-1 bg-card p-8">
+          {content.content}
+        </section>
+        <div className="flex w-1/4 flex-col gap-4">
+          <ul className="grid grid-cols-2 gap-2">
+            {people.map((person, index) => (
+              <PersonTile key={person.id} person={person} className={cn("aspect-video", index === 0 && "col-span-2")} />
+            ))}
+          </ul>
+          {join && <div className="mt-auto bg-card p-4">{join}</div>}
+        </div>
+      </div>
     </FullWindow>
   );
 }
