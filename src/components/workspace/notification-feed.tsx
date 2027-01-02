@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Inline } from "../ui/layout";
@@ -15,8 +14,7 @@ import { Avatar } from "./workspace-panel";
 import { Link } from "../ui/link";
 import { formatDate } from "../ui/format-date";
 import { useBrentwood } from "../ui/full-context";
-import { QueryState } from "./query-state";
-import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
+import { DeferredContent } from "./deferred-feature-boundary";
 import type { NotificationFeedProps } from "./notification-feed-model";
 
 export type { NotificationItem } from "./notification-feed-model";
@@ -44,18 +42,5 @@ const controls = {
 
 /** Controlled activity feed; presentation is deferred until an owning surface needs it. */
 export function NotificationFeed(props: NotificationFeedProps) {
-  const { strings } = useBrentwood();
-  const [Feed, retry] = useRetryableLazy(loadFeed);
-  return (
-    <DeferredFeatureBoundary
-      onRetry={retry}
-      fallback={(reload) => (
-        <QueryState state={{ kind: "error", message: strings.common.loadFailed }} onRetry={reload} />
-      )}
-    >
-      <Suspense fallback={<QueryState state={{ kind: "loading", message: strings.loading, skeleton: "list" }} />}>
-        <Feed {...props} controls={controls} />
-      </Suspense>
-    </DeferredFeatureBoundary>
-  );
+  return <DeferredContent load={loadFeed} props={{ ...props, controls }} skeleton="list" />;
 }

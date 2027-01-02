@@ -2,7 +2,8 @@ import { Component, lazy, Suspense, useState, type ComponentType, type ContextTy
 import { BrentwoodContext } from "../ui/core-context";
 import { useScopedBrentwood } from "../ui/core-context";
 import { commonStrings } from "../ui/pattern-strings";
-import { QueryState } from "./query-state";
+import { Stack } from "../ui/layout";
+import { QueryState, type QueryViewState } from "./query-state";
 
 const scopedStrings = { common: commonStrings };
 
@@ -77,20 +78,35 @@ export function useRetryableLazy<Props extends object>(load: () => Promise<{ def
 export function DeferredContent<Props extends object>({
   load,
   props,
+  skeleton,
+  preview,
 }: {
   load: () => Promise<{ default: ComponentType<Props> }>;
   props: Props;
+  /** The loading placeholder's shape. */
+  skeleton?: "list";
+  /** Shown under the loading or failure message, so content stays readable meanwhile. */
+  preview?: ReactNode;
 }) {
   const { strings } = useScopedBrentwood(scopedStrings);
   const [Content, retry] = useRetryableLazy(load);
+  const status = (state: QueryViewState, onRetry?: () => void) => {
+    const message = <QueryState state={state} onRetry={onRetry} />;
+    return preview ? (
+      <Stack>
+        {message}
+        {preview}
+      </Stack>
+    ) : (
+      message
+    );
+  };
   return (
     <DeferredFeatureBoundary
       onRetry={retry}
-      fallback={(reload) => (
-        <QueryState state={{ kind: "error", message: strings.common.loadFailed }} onRetry={reload} />
-      )}
+      fallback={(reload) => status({ kind: "error", message: strings.common.loadFailed }, reload)}
     >
-      <Suspense fallback={<QueryState state={{ kind: "loading", message: strings.loading }} />}>
+      <Suspense fallback={status({ kind: "loading", message: strings.loading, skeleton })}>
         <Content {...props} />
       </Suspense>
     </DeferredFeatureBoundary>

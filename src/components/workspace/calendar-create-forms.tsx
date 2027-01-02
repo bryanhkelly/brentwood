@@ -83,7 +83,7 @@ export type CalendarCreateForm =
 
 export const calendarCreateTitles: Record<CalendarCreateForm["kind"], string> = {
   appointment: "New appointment",
-  "organization-event": "Plan an event",
+  "organization-event": "New event",
   closure: "Add days with no classes",
   "academic-year": "Add an academic year",
   "academic-term": "Add a term",
@@ -105,8 +105,7 @@ const closureKinds: readonly { value: SchoolClosureKind; label: string }[] = [
 
 const descriptions: Partial<Record<CalendarCreateForm["kind"], (timezone: string) => string>> = {
   appointment: () => "A personal appointment on your calendar.",
-  "organization-event": () =>
-    "The event starts as a draft and stays off other people's calendars until you publish it.",
+  "organization-event": () => "People who can see it find it as soon as you create it.",
   closure: (timezone) =>
     `Class sessions that start on these days and have not begun are cancelled, and learners and guardians are notified. Dates use your time zone, ${timezone}.`,
 };
@@ -211,7 +210,7 @@ function OrganizationEventFields({
     form.onDraftChange({ ...draft, [name]: value });
   const repeats = draft.repeat === "daily" || draft.repeat === "weekly" || draft.repeat === "monthly";
   return (
-    <FormShell form={form} submitLabel="Create draft" onCancel={onCancel}>
+    <FormShell form={form} submitLabel="Create event" onCancel={onCancel}>
       <Field label="Title" required error={errors.title}>
         <Input value={draft.title} required disabled={pending} onChange={(event) => set("title", event.target.value)} />
       </Field>
@@ -277,7 +276,7 @@ function OrganizationEventFields({
           </Field>
           <Field
             label="Number of events"
-            description="Each event is a separate draft you publish, change or cancel, up to 52 within two years."
+            description="You can change or cancel each event on its own, up to 52 within two years."
             error={errors.count}
           >
             <Input

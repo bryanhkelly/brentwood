@@ -16,10 +16,10 @@ Phases now run serially under one integration owner (AGENTS.md). The integration
 | Owner                | Routed for migration | Legitimate (recorded reason) |
 | -------------------- | -------------------- | ---------------------------- |
 | ACTIONS              | 5                    | 4                            |
-| CALENDAR             | 27                   | 0                            |
+| CALENDAR             | 24                   | 0                            |
 | CARD-CLOSURE         | 24                   | 0                            |
 | COMMUNICATIONS       | 50                   | 0                            |
-| ENFORCEMENT          | 322                  | 0                            |
+| ENFORCEMENT          | 323                  | 0                            |
 | FORMS                | 21                   | 17                           |
 | FOUNDATIONS          | 0                    | 4                            |
 | HEADERS              | 21                   | 0                            |

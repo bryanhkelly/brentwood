@@ -250,7 +250,7 @@ function CalendarExample({
             onSubmit: () =>
               setCreated(
                 eventDraft.title.trim()
-                  ? { kind: "accepted", detail: "Draft event created. Open it to publish." }
+                  ? { kind: "accepted", detail: "Event created." }
                   : { kind: "failed", detail: "Enter a title." },
               ),
           },
@@ -541,11 +541,11 @@ export const ManagerCreatesAndWithdraws: Story = {
     // "Create event" opens a new appointment; the panel's Type field switches to the other kinds.
     const panel = within(await within(document.body).findByRole("dialog", { name: "New appointment" }));
     await userEvent.selectOptions(panel.getByRole("combobox", { name: "Type" }), "organization-event");
-    const form = within(within(document.body).getByRole("dialog", { name: "Plan an event" }));
+    const form = within(within(document.body).getByRole("dialog", { name: "New event" }));
     await expect(form.getByRole("combobox", { name: "Meeting host" })).toBeVisible();
     await userEvent.type(form.getByRole("textbox", { name: /Title/ }), "Family math night");
-    await userEvent.click(form.getByRole("button", { name: "Create draft" }));
-    await expect(form.getByText("Draft event created. Open it to publish.")).toBeVisible();
+    await userEvent.click(form.getByRole("button", { name: "Create event" }));
+    await expect(form.getByText("Event created.")).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(canvas.getByRole("button", { name: /December 21.*1 scheduled/ }));
     await userEvent.click(canvas.getByRole("button", { name: "Preview Winter break (no classes)" }));

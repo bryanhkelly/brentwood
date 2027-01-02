@@ -1,6 +1,6 @@
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { ActivityIcon, activityColor, activityText, type ActivityType } from "../ui/activity";
-import { Button } from "../ui/button";
+import { Button, type ButtonProps } from "../ui/button";
 import { Checkbox } from "../ui/choice";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -69,6 +69,73 @@ type CalendarProps = {
   onDayOverflow?: (date: string) => void;
 };
 
+type EventButtonProps = {
+  entry: ScheduleEntry;
+  preview?: CalendarProps["preview"];
+  onOpen: (entry: ScheduleEntry) => void;
+  className?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+  /** Leave out the calendar's color. */
+  plain?: boolean;
+};
+
+/** One event in its calendar's color, described in full by its title. */
+function EventButton({ className, plain, ...props }: EventButtonProps) {
+  const { strings } = useBrentwood();
+  const { entry } = props;
+  return (
+    <CalendarEventPreview
+      {...props}
+      variant="outline"
+      size="sm"
+      className={cn("justify-start text-start", className, !plain && eventAppearance(entry))}
+      title={activityText(strings.activity, entry.activity, entry.timeLabel + " · " + entry.title)}
+    />
+  );
+}
+
+/** One event as a full-width line with its icon, time and title. */
+function ListedEvent({ time, ...props }: EventButtonProps & { time?: string }) {
+  const { entry } = props;
+  return (
+    <EventButton {...props} className="h-auto w-full whitespace-normal">
+      {entry.activity && <ActivityIcon type={entry.activity} size="compact" />}
+      <span className="min-w-0">
+        {time ? time + " · " : ""}
+        {entry.title}
+      </span>
+    </EventButton>
+  );
+}
+
+/** A day's own button: its number or short name, pressed while it is the chosen day. */
+function DayButton({
+  day,
+  selectedDate,
+  onSelect,
+  variant = "ghost",
+  ...props
+}: Pick<ButtonProps, "variant" | "size" | "className" | "aria-label"> & {
+  day: ScheduleDay;
+  selectedDate: string;
+  onSelect: (date: string) => void;
+}) {
+  const selected = day.date === selectedDate;
+  return (
+    <Button
+      aria-label={day.shortLabel + " — " + day.label}
+      {...props}
+      variant={selected ? "outline-selected" : variant}
+      aria-pressed={selected}
+      aria-current={day.today ? "date" : undefined}
+      onClick={() => onSelect(day.date)}
+    >
+      {day.shortLabel}
+    </Button>
+  );
+}
+
 function chipStart(entry: ScheduleEntry) {
   if (entry.allDay || entry.startMinute === undefined) return null;
   return entry.timeLabel.split("–")[0];
@@ -111,20 +178,7 @@ export function MonthCalendar({
     <ul className="space-y-[var(--space-compact)]">
       {selectedEntries.map((entry) => (
         <li key={entry.id}>
-          <CalendarEventPreview
-            variant="outline"
-            size="sm"
-            className="h-auto w-full justify-start whitespace-normal text-start"
-            title={activityText(strings.activity, entry.activity, entry.timeLabel + " · " + entry.title)}
-            entry={entry}
-            preview={preview}
-            onOpen={onEntryOpen}
-          >
-            {entry.activity && <ActivityIcon type={entry.activity} size="compact" />}
-            <span className="min-w-0">
-              {entry.timeLabel} · {entry.title}
-            </span>
-          </CalendarEventPreview>
+          <ListedEvent plain entry={entry} preview={preview} onOpen={onEntryOpen} time={entry.timeLabel} />
         </li>
       ))}
     </ul>
@@ -133,35 +187,47 @@ export function MonthCalendar({
       {strings.schedule.nothingScheduled}
     </Typography>
   );
-  if (density === "compact") {
+  const compact = density === "compact";
+  const title = (
+    <Typography
+      as="h2"
+      variant={compact ? "subheading" : "section"}
+      id={heading}
+      className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}
+    >
+      {label}
+    </Typography>
+  );
+  const weekdayRow = (
+    <thead>
+      <tr>
+        {weekdays.map((day, i) => (
+          <th
+            key={i}
+            scope="col"
+            aria-label={compact ? day : undefined}
+            data-type="caption"
+            data-weight="medium"
+            data-tone="muted"
+            className={cn(
+              "v7-type text-center",
+              compact
+                ? "pb-[var(--space-compact)]"
+                : "border-b border-e border-border p-[var(--space-compact)] last:border-e-0",
+            )}
+          >
+            {compact ? day.slice(0, 1) : day}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+  if (compact) {
     return (
       <section aria-labelledby={heading} className="min-w-0">
-        <Typography
-          as="h2"
-          variant="subheading"
-          id={heading}
-          className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}
-        >
-          {label}
-        </Typography>
+        {title}
         <table className="w-full table-fixed border-collapse" aria-label={label}>
-          <thead>
-            <tr>
-              {weekdays.map((day, i) => (
-                <th
-                  key={i}
-                  scope="col"
-                  aria-label={day}
-                  data-type="caption"
-                  data-weight="medium"
-                  data-tone="muted"
-                  className="v7-type pb-[var(--space-compact)] text-center"
-                >
-                  {day.slice(0, 1)}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          {weekdayRow}
           <tbody>
             {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => (
               <tr key={week}>
@@ -171,21 +237,18 @@ export function MonthCalendar({
                   return (
                     <td key={index} className="p-0 text-center">
                       {day && (
-                        <Button
+                        <DayButton
+                          day={day}
+                          selectedDate={selectedDate}
                           size="sm"
-                          variant={day.date === selectedDate ? "outline-selected" : "ghost"}
                           aria-label={day.label + (count ? `, ${count} scheduled` : "")}
-                          aria-pressed={day.date === selectedDate}
-                          aria-current={day.today ? "date" : undefined}
                           className={cn(
                             "min-h-8 w-full min-w-0 px-0 tabular-nums",
                             count > 0 && "underline",
                             today && day.date < today && "opacity-70",
                           )}
-                          onClick={() => onDateChange(day.date)}
-                        >
-                          {day.shortLabel}
-                        </Button>
+                          onSelect={onDateChange}
+                        />
                       )}
                     </td>
                   );
@@ -204,14 +267,7 @@ export function MonthCalendar({
   }
   return (
     <section aria-labelledby={heading} className="min-w-0">
-      <Typography
-        as="h2"
-        variant="section"
-        id={heading}
-        className={hideHeading ? "sr-only" : "mb-[var(--space-standard)]"}
-      >
-        {label}
-      </Typography>
+      {title}
       {/* A scrollable region must be focusable so keyboard users can scroll it (WCAG 2.1.1). */}
       <div
         className="min-w-0 overflow-x-auto border border-border bg-card v7-focus-boundary"
@@ -225,22 +281,7 @@ export function MonthCalendar({
           className="v7-type w-full sm:min-w-[35rem] table-fixed border-collapse"
           aria-label={label}
         >
-          <thead>
-            <tr>
-              {weekdays.map((day, i) => (
-                <th
-                  key={i}
-                  scope="col"
-                  data-type="caption"
-                  data-weight="medium"
-                  data-tone="muted"
-                  className="v7-type border-b border-e border-border p-[var(--space-compact)] text-center last:border-e-0"
-                >
-                  {day}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          {weekdayRow}
           <tbody>
             {Array.from({ length: Math.ceil(cells.length / 7) }, (_, week) => {
               const row = Array.from({ length: 7 }, (_, index) => cells[week * 7 + index]);
@@ -266,18 +307,14 @@ export function MonthCalendar({
                         {day && (
                           <Stack gap="compact" className="h-full">
                             <Inline align="start" justify="between" wrap={false}>
-                              <Button
+                              <DayButton
+                                day={day}
+                                selectedDate={selectedDate}
                                 size="sm"
-                                variant={day.date === selectedDate ? "outline-selected" : "ghost"}
-                                aria-label={day.shortLabel + " — " + day.label}
-                                aria-pressed={day.date === selectedDate}
-                                aria-current={day.today ? "date" : undefined}
                                 // On a phone the whole day is the target; its events are listed below the month.
                                 className="min-h-8 w-8 justify-center px-0 tabular-nums max-sm:after:absolute max-sm:after:inset-0"
-                                onClick={() => onDateChange(day.date)}
-                              >
-                                {day.shortLabel}
-                              </Button>
+                                onSelect={onDateChange}
+                              />
                               {onSlotSelect && addMinute !== null && (
                                 <Button
                                   size="icon"
@@ -302,23 +339,13 @@ export function MonthCalendar({
                               return (
                                 <div key={"lane" + lane} className="relative min-h-8">
                                   {bar && (
-                                    <CalendarEventPreview
-                                      variant="outline"
-                                      size="sm"
-                                      className={cn(
-                                        "absolute inset-y-0 start-0 z-10 min-h-8 max-w-none justify-start border-0 border-s-2 px-1.5 text-start",
-                                        eventAppearance(bar.entry),
-                                      )}
+                                    <EventButton
+                                      className="absolute inset-y-0 start-0 z-10 min-h-8 max-w-none border-0 border-s-2 px-1.5"
                                       // A bar reaches across the cells it covers: each further day adds a cell, its padding and its border.
                                       style={{
                                         width:
                                           "calc(" + bar.span + " * 100% + " + (bar.span - 1) + " * (0.5rem + 1px))",
                                       }}
-                                      title={activityText(
-                                        strings.activity,
-                                        bar.entry.activity,
-                                        bar.entry.timeLabel + " · " + bar.entry.title,
-                                      )}
                                       entry={bar.entry}
                                       preview={preview}
                                       onOpen={onEntryOpen}
@@ -334,7 +361,7 @@ export function MonthCalendar({
                                         {bar.entry.title}
                                         {bar.entry.sourceLabel ? " · " + bar.entry.sourceLabel : ""}
                                       </Typography>
-                                    </CalendarEventPreview>
+                                    </EventButton>
                                   )}
                                 </div>
                               );
@@ -365,30 +392,20 @@ export function MonthCalendar({
                               </span>
                             )}
                             {(onDayOverflow ? items.slice(0, limit) : items).map((item) => (
-                              <CalendarEventPreview
+                              <EventButton
                                 key={item.id}
-                                variant="outline"
-                                size="sm"
-                                className={cn(
-                                  "min-h-8 h-auto w-full justify-start border-0 border-s-2 px-1.5 py-1 text-start [overflow-wrap:anywhere] max-sm:hidden",
-                                  eventAppearance(item),
-                                )}
-                                title={activityText(
-                                  strings.activity,
-                                  item.activity,
-                                  item.timeLabel + " · " + item.title,
-                                )}
+                                className="min-h-8 h-auto w-full border-0 border-s-2 px-1.5 py-1 [overflow-wrap:anywhere] max-sm:hidden"
                                 entry={item}
                                 preview={preview}
                                 onOpen={onEntryOpen}
                               >
                                 <span className="min-w-0">
-                                  {(item.activity || (!item.allDay && item.startMinute !== undefined)) && (
+                                  {(item.activity || chipStart(item)) && (
                                     <span className="flex flex-wrap items-center gap-x-[var(--space-compact)]">
                                       {item.activity && <ActivityIcon type={item.activity} size="compact" />}
-                                      {!item.allDay && item.startMinute !== undefined && (
+                                      {chipStart(item) && (
                                         <Typography variant="caption" tone="inherit" className="min-w-0 truncate">
-                                          {item.timeLabel.split("–")[0]}
+                                          {chipStart(item)}
                                         </Typography>
                                       )}
                                     </span>
@@ -402,7 +419,7 @@ export function MonthCalendar({
                                     </Typography>
                                   )}
                                 </span>
-                              </CalendarEventPreview>
+                              </EventButton>
                             ))}
                             {onDayOverflow && items.length > limit && (
                               <Button
@@ -532,16 +549,7 @@ function CalendarTimeGrid({
           </Typography>
           {days.map((day) => (
             <div key={day.date} className="sticky top-0 z-20 border-b border-e border-border bg-card p-1">
-              <Button
-                variant={day.date === selectedDate ? "outline-selected" : "ghost"}
-                aria-label={day.shortLabel + " — " + day.label}
-                aria-pressed={day.date === selectedDate}
-                aria-current={day.today ? "date" : undefined}
-                className="w-full"
-                onClick={() => onDateChange(day.date)}
-              >
-                {day.shortLabel}
-              </Button>
+              <DayButton day={day} selectedDate={selectedDate} className="w-full" onSelect={onDateChange} />
             </div>
           ))}
           <Typography
@@ -573,25 +581,12 @@ function CalendarTimeGrid({
                 className="min-w-0"
                 style={{ gridColumn: bar.start + 1 + " / span " + bar.span, gridRow: bar.lane + 1 }}
               >
-                <CalendarEventPreview
-                  size="sm"
-                  variant="outline"
-                  className={cn("h-auto w-full justify-start whitespace-normal text-start", eventAppearance(bar.entry))}
-                  title={activityText(
-                    strings.activity,
-                    bar.entry.activity,
-                    bar.entry.timeLabel + " · " + bar.entry.title,
-                  )}
+                <ListedEvent
                   entry={bar.entry}
                   preview={preview}
                   onOpen={onEntryOpen}
-                >
-                  {bar.entry.activity && <ActivityIcon type={bar.entry.activity} size="compact" />}
-                  <span className="min-w-0">
-                    {bar.entry.timeLabel !== "All day" ? bar.entry.timeLabel + " · " : ""}
-                    {bar.entry.title}
-                  </span>
-                </CalendarEventPreview>
+                  time={bar.entry.timeLabel !== "All day" ? bar.entry.timeLabel : undefined}
+                />
               </div>
             ))}
           </div>
@@ -714,17 +709,14 @@ export function WeekCalendar({
           className="min-w-0 border-b border-border p-[var(--space-standard)] last:border-b-0 xl:border-b-0 xl:border-e xl:last:border-e-0"
         >
           <Stack gap="compact">
-            <Button
-              variant={day.date === selectedDate ? "outline-selected" : "outline"}
-              aria-label={day.shortLabel + " — " + day.label}
-              aria-pressed={day.date === selectedDate}
-              aria-current={day.today ? "date" : undefined}
+            <DayButton
+              day={day}
+              selectedDate={selectedDate}
+              variant="outline"
               className="w-full"
-              onClick={() => onDateChange(day.date)}
-            >
-              {day.shortLabel}
-            </Button>
-            {entries.filter((entry) => onDay(entry, day.date)).length === 0 ? (
+              onSelect={onDateChange}
+            />
+            {!entries.some((entry) => onDay(entry, day.date)) ? (
               <Typography as="p" variant="caption" tone="muted">
                 {strings.schedule.nothingScheduled}
               </Typography>

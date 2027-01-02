@@ -1,4 +1,4 @@
-import { Fragment, Suspense, useId, type ReactNode } from "react";
+import { Fragment, useId, type ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -8,8 +8,7 @@ import { Inline, Stack, Surface } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import { Link } from "../ui/link";
 import { useBrentwood } from "../ui/full-context";
-import { QueryState } from "./query-state";
-import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
+import { DeferredContent } from "./deferred-feature-boundary";
 import { kinds, safeLink, type FormattedContentBlock, type RichContentEditorProps } from "./rich-content-model";
 
 export type {
@@ -195,7 +194,6 @@ const editorControls = { Button, Field, Input, Select, Textarea, Inline, Stack, 
 export function RichContentEditor(props: RichContentEditorProps) {
   const { strings } = useBrentwood();
   const id = useId();
-  const [EditorFields, reloadEditor] = useRetryableLazy(loadEditorFields);
   if (props.readOnly) {
     return (
       <section aria-labelledby={id} className="min-w-0">
@@ -208,28 +206,12 @@ export function RichContentEditor(props: RichContentEditorProps) {
       </section>
     );
   }
-  const preview = <RichContentViewer blocks={props.blocks} renderResource={props.renderResource} />;
   return (
-    <DeferredFeatureBoundary
-      onRetry={reloadEditor}
-      fallback={(retry) => (
-        <Stack>
-          <QueryState state={{ kind: "error", message: strings.common.loadFailed }} onRetry={retry} />
-          {preview}
-        </Stack>
-      )}
-    >
-      <Suspense
-        fallback={
-          <Stack>
-            <QueryState state={{ kind: "loading", message: strings.loading }} />
-            {preview}
-          </Stack>
-        }
-      >
-        <EditorFields {...props} controls={editorControls} strings={strings} />
-      </Suspense>
-    </DeferredFeatureBoundary>
+    <DeferredContent
+      load={loadEditorFields}
+      props={{ ...props, controls: editorControls, strings }}
+      preview={<RichContentViewer blocks={props.blocks} renderResource={props.renderResource} />}
+    />
   );
 }
 export type DocumentRevision = {

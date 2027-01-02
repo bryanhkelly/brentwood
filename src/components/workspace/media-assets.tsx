@@ -1,4 +1,4 @@
-import { Suspense, useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
@@ -12,7 +12,6 @@ import { FileUploader } from "./file-uploader";
 import { SelectionCard } from "./selection-card";
 import { useScopedBrentwood } from "../ui/core-context";
 import { mediaStrings, commonStrings, navigationStrings } from "../ui/pattern-strings";
-import { DeferredFeatureBoundary, useRetryableLazy } from "./deferred-feature-boundary";
 import type { ImageCropperProps } from "./image-cropper-model";
 import { MediaImage } from "./media-image";
 import { cn } from "../../lib/utils";
@@ -204,7 +203,6 @@ const cropControls = { Field, Input, Select, Stack, Surface, Typography, QuerySt
 /** The specialized crop editor loads on demand; the owner retains the controlled selection. */
 export function ImageCropper(props: ImageCropperProps) {
   const { strings } = useScopedBrentwood(scopedStrings);
-  const [CropperFields, reloadCropper] = useRetryableLazy(loadCropperFields);
   if (
     !Number.isFinite(props.sourceWidth) ||
     !Number.isFinite(props.sourceHeight) ||
@@ -219,16 +217,7 @@ export function ImageCropper(props: ImageCropperProps) {
         }}
       />
     );
-  return (
-    <DeferredFeatureBoundary
-      onRetry={reloadCropper}
-      fallback={(retry) => <QueryState state={{ kind: "error", message: strings.common.loadFailed }} onRetry={retry} />}
-    >
-      <Suspense fallback={<QueryState state={{ kind: "loading", message: strings.loading }} />}>
-        <CropperFields {...props} controls={cropControls} strings={strings} />
-      </Suspense>
-    </DeferredFeatureBoundary>
-  );
+  return <DeferredContent load={loadCropperFields} props={{ ...props, controls: cropControls, strings }} />;
 }
 export type MediaTranscriptLine = {
   id: string;
