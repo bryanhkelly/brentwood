@@ -16,8 +16,10 @@ import {
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Select } from "../ui/select";
+import { Inline } from "../ui/layout";
 import { Typography } from "../ui/typography";
 import type { PageFrameOptions } from "./page-frame";
+import { PageSection } from "./page-section";
 import { Avatar } from "./workspace-panel";
 import { cn } from "../../lib/utils";
 
@@ -313,23 +315,25 @@ export function MeetingRoom({
             aria-label="People"
             className="absolute inset-0 flex flex-col bg-card md:static md:w-80 md:border-l md:border-border"
           >
-            <div className="flex items-center justify-between py-2 pl-4 pr-2">
+            <Inline justify="between" className="py-2 pl-4 pr-2">
               <Typography as="h2" variant="subheading">
                 People ({people.length})
               </Typography>
               <Button variant="ghost" size="icon" aria-label="Close people" onClick={() => setPeopleOpen(false)}>
                 <X aria-hidden="true" />
               </Button>
-            </div>
+            </Inline>
             <div className="min-h-0 flex-1 overflow-y-auto">
               {waiting && waitingCount > 0 && (
-                <div className="border-y border-border bg-muted p-4">
-                  <Typography as="h3" variant="label">
-                    Waiting to come in
-                  </Typography>
+                <PageSection
+                  title="Waiting to come in"
+                  headingLevel="h3"
+                  gap="compact"
+                  className="border-y border-border bg-muted p-4"
+                >
                   <ul>
                     {waiting.people.map((person) => (
-                      <li key={person.id} className="flex items-center gap-2 pt-3">
+                      <li key={person.id} className="flex items-center gap-2 py-1">
                         <Typography as="span" className="min-w-0 flex-1 truncate">
                           {person.name}
                         </Typography>
@@ -342,7 +346,7 @@ export function MeetingRoom({
                       </li>
                     ))}
                   </ul>
-                </div>
+                </PageSection>
               )}
               <ul>
                 {people.map((person) => (
@@ -378,14 +382,14 @@ export function MeetingRoom({
             aria-label="Record"
             className="absolute inset-0 flex flex-col gap-3 bg-card p-4 md:static md:w-80 md:border-l md:border-border"
           >
-            <div className="-mr-2 -mt-2 flex items-center justify-between">
+            <Inline justify="between" className="-mr-2 -mt-2">
               <Typography as="h2" variant="subheading">
                 Record
               </Typography>
               <Button variant="ghost" size="icon" aria-label="Close recording choices" onClick={() => setSide(null)}>
                 <X aria-hidden="true" />
               </Button>
-            </div>
+            </Inline>
             <Typography>Everyone in the meeting is told it is being recorded.</Typography>
             {record.start.map((choice) => (
               <Button
