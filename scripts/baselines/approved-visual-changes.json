@@ -21,11 +21,7 @@
       "revision": "8c71362d99474d819893d61b8ec58c9bd377411b",
       "reason": "People circles slice 1 (7cfa426 through 8c71362): the shared start rail folds behind a disclosure below 48rem, so the calendar's sources, mini month and selected day start folded behind a \"Calendars\" button on narrow widths. Wide widths are unchanged. The new People circles and component stories are not captured views. Reviewed and accepted by the owner.",
       "approvedBy": "owner (bryanhkelly), in chat 2026-12-19",
-      "views": [
-        "calendar-product-agenda-*.png",
-        "calendar-product-month-*.png",
-        "calendar-product-week-*.png"
-      ]
+      "views": ["calendar-product-agenda-*.png", "calendar-product-month-*.png", "calendar-product-week-*.png"]
     },
     {
       "baselineRun": 50266203497,
@@ -66,10 +62,7 @@
       "revision": "da114a6c03229778578651e7d97ddbe728565020",
       "reason": "Changes on main reported by the main run of da114a6: the capture now waits for deferred content, so the announcement composer is photographed with its editor loaded. The baseline images at these two widths were taken while the editor still said Loading; the view itself is unchanged.",
       "approvedBy": "owner (bryanhkelly), in chat 2026-12-27",
-      "views": [
-        "announcement-compose-390.png",
-        "announcement-compose-768.png"
-      ]
+      "views": ["announcement-compose-390.png", "announcement-compose-768.png"]
     },
     {
       "baselineRun": 52070485853,
@@ -628,10 +621,7 @@
       "revision": "c1d53cc9b13beddf9a24c044d14309cd4c0b2660",
       "reason": "Month calendar on a phone: each event is its icon without a title, several days share one bar, the whole day is the button, and the chosen day's events are listed under the month. The owner asked for icons without titles and approved the phone picture.",
       "approvedBy": "owner (bryanhkelly), in chat 2027-01-02",
-      "views": [
-        "calendar-product-month-320.png",
-        "calendar-product-month-390.png"
-      ]
+      "views": ["calendar-product-month-320.png", "calendar-product-month-390.png"]
     }
   ],
   "knownUnstable": []
