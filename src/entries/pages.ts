@@ -82,6 +82,7 @@ export * from "../components/workspace/instruction-evidence-pages";
 export * from "../components/workspace/personal-period-summary-page";
 export * from "../components/workspace/executive-scorecard-page";
 export * from "../components/workspace/product-directories";
+export * from "../components/workspace/class-room-panels";
 export {
   FacilitatorSessionPage,
   ClassroomDisplayPage,

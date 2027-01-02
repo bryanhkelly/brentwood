@@ -39,7 +39,7 @@ export const FAMILY_OWNERS = [
   ],
   [/ui\/(?:layout|typography|product-icon)\./, "FOUNDATIONS"],
   [
-    /-pages?\.|curriculum|facilitated-learning|room-supervision|learner-resume-hero|guided-experience|user-flow-map/,
+    /-pages?\.|curriculum|facilitated-learning|class-room-panels|meeting-room|room-supervision|learner-resume-hero|guided-experience|user-flow-map/,
     "PAGE-TEMPLATES",
   ],
 ];

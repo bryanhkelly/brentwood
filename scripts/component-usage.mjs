@@ -27,6 +27,26 @@ export const COMPONENT_USAGE = {
     avoid: "Connecting to the meeting, deciding who may join or recording attendance; the caller owns those.",
     instead: [["OnlineMeetingPanel", "the meeting on its event page, before joining"]],
   },
+  ClassroomScreen: {
+    use: "The screen at the front of a room in a live class: the activity, the teacher and the people online, large enough to read across the room.",
+    avoid: "Controls, learner answers or attendance; the whole room reads it.",
+    instead: [["MeetingRoom", "a person's own screen"]],
+  },
+  ClassRoomActivity: {
+    use: "The question or results a live class looks at together, with the viewer's own answer when they may give one.",
+    avoid: "Showing who gave which answer.",
+    instead: [["ClassroomPromptResponse", "answering outside the live class screen"]],
+  },
+  ClassRoomActivities: {
+    use: "The teacher's panel in a live class: what everyone sees now, hands that are up, what comes next and ending the class.",
+    avoid: "Planning a class before it starts.",
+    instead: [["FacilitatorSessionPage", "preparing and opening the session"]],
+  },
+  ClassRoomAttendance: {
+    use: "Marking who is here from inside a live class. An absence asks for a reason.",
+    avoid: "Marking anybody because they joined.",
+    instead: [["FacilitatorSessionPage", "attendance with its history and corrections"]],
+  },
   MeetingRoomPreview: {
     use: "The step before a live meeting: see yourself, choose the microphone and camera, then join.",
     avoid: "Turning on a camera or microphone without the person asking to join first.",
