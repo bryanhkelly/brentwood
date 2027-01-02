@@ -8,6 +8,11 @@ import {
   type Workspace,
 } from "./persona.ts";
 
+/** A draft, or a live event nobody has registered for yet, can still change in full. */
+export function canEditEvent(event: CommunityEvent) {
+  return event.status === "draft" || (event.status === "published" && !event.registrations.length);
+}
+
 export const eventTypes = [
   "Open house",
   "Workshop",
@@ -315,10 +320,13 @@ export function changeEvent(
         return save(event);
       return save({ ...next, scheduleRevision: event.scheduleRevision + 1 });
     }
-    case "edit":
-      return owner && event.status === "draft" && validDraft(command.draft)
-        ? save({ ...event, ...draftFields(command.draft) })
-        : fail("Only valid draft events can be edited.");
+    case "edit": {
+      if (!owner || !canEditEvent(event) || !validDraft(command.draft))
+        return fail("Only an event nobody has registered for can be edited.");
+      const next = { ...event, ...draftFields(command.draft) };
+      const conflict = event.status === "published" ? roomConflict(next) : "";
+      return conflict ? fail(conflict) : save(next);
+    }
     case "publish": {
       if (!owner || event.status !== "draft") return fail("Only the organizer can publish a draft.");
       const conflict = roomConflict(event);

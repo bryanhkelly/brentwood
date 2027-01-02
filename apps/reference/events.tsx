@@ -22,6 +22,7 @@ import { launchRooms, launchSchedule, launchSessionRoom } from "../../src/refere
 import {
   canRegisterEvent,
   canViewEvent,
+  canEditEvent,
   changeEvent,
   eventCounts,
   eventTypes,
@@ -93,6 +94,7 @@ export function CommunityEventsExperience({
   const personName = (key: string) => workspaceName(state, key, names);
   const [tab, setTab] = useState("overview");
   const [draft, setDraft] = useState<EventDraft>();
+  const [scheduling, setScheduling] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState<string>();
   const [followup, setFollowup] = useState<string>();
@@ -104,7 +106,6 @@ export function CommunityEventsExperience({
       (!publicOnly || (row.owner === "siteHome" && row.audience === "public" && row.publishedOnce)),
   );
   const owner = event?.owner === workspace && !publicOnly;
-  const scheduling = event?.status === "published";
   // The community's rooms and public site belong to its seeded organizers; created staff name their location.
   const rooms = isStaffWorkspace(workspace) ? [] : launchRooms(state.launch);
   const resources = {
@@ -125,7 +126,7 @@ export function CommunityEventsExperience({
   const editor = (
     <Drawer
       open={!!draft}
-      title={scheduling ? "Reschedule event" : "Edit event draft"}
+      title={scheduling ? "Reschedule event" : "Edit event"}
       onClose={() => {
         setDraft(undefined);
         setError("");
@@ -228,7 +229,7 @@ export function CommunityEventsExperience({
                   setDraft(undefined);
               }}
             >
-              {scheduling ? "Save schedule" : "Save draft"}
+              {scheduling ? "Save schedule" : "Save event"}
             </Button>
             <Button variant="outline" onClick={() => setDraft(undefined)}>
               Discard
@@ -306,20 +307,27 @@ export function CommunityEventsExperience({
         }}
         actions={
           <Inline>
+            {owner && canEditEvent(event) && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setError("");
+                  setScheduling(false);
+                  setDraft(event);
+                }}
+              >
+                Edit event
+              </Button>
+            )}
             {owner && event.status === "draft" && (
-              <>
-                <Button variant="outline" onClick={() => setDraft(event)}>
-                  Edit draft
-                </Button>
-                <Button
-                  onClick={() => {
-                    setTab("overview");
-                    apply({ kind: "publish", id: event.id });
-                  }}
-                >
-                  Publish event
-                </Button>
-              </>
+              <Button
+                onClick={() => {
+                  setTab("overview");
+                  apply({ kind: "publish", id: event.id });
+                }}
+              >
+                Publish event
+              </Button>
             )}
             {canRegisterEvent(event, workspace) &&
               event.status === "published" &&
@@ -337,6 +345,7 @@ export function CommunityEventsExperience({
                 variant="outline"
                 onClick={() => {
                   setError("");
+                  setScheduling(true);
                   setDraft(event);
                 }}
               >

@@ -747,7 +747,10 @@ export function ReferenceCalendar({
         },
       );
       if (result.error) return setCreateCommand({ kind: "failed", detail: result.error });
-      communityEvents = result.rows;
+      // Creating an event makes it live.
+      const live = changeEvent(result.rows, workspace, { kind: "publish", id });
+      if (live.error) return setCreateCommand({ kind: "failed", detail: live.error });
+      communityEvents = live.rows;
       ids.push(id);
     }
     update({ ...state, communityEvents });
@@ -759,7 +762,7 @@ export function ReferenceCalendar({
     }
     setCreateCommand({
       kind: "accepted",
-      detail: ids.length + " draft events created. Open each event to set its location and publish it.",
+      detail: ids.length + " events created. Open each event to set its location.",
     });
   }
   function createSchoolRecord() {

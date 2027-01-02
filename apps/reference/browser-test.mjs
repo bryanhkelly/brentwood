@@ -17,7 +17,7 @@ async function planCalendarEvent(page, title, visibility) {
     .getByRole("dialog")
     .getByRole("combobox", { name: "Type", exact: true })
     .selectOption("organization-event");
-  const plan = page.getByRole("dialog", { name: "Plan an event" });
+  const plan = page.getByRole("dialog", { name: "New event" });
   await plan.getByLabel(/^Title/).fill(title);
   await plan.getByLabel(/^Who can see it/).selectOption(visibility);
   await plan.getByLabel(/^Date/).fill("2026-12-20");
@@ -25,7 +25,7 @@ async function planCalendarEvent(page, title, visibility) {
   await plan.getByLabel(/^Duration/).selectOption({ label: "End time" });
   await plan.getByLabel(/^End date/).fill("2026-12-20");
   await plan.getByLabel(/^End time/).fill("19:30");
-  await plan.getByRole("button", { name: "Create draft", exact: true }).click();
+  await plan.getByRole("button", { name: "Create event", exact: true }).click();
   await page.waitForURL("**/#/calendar/events/event-*");
 }
 
@@ -1312,12 +1312,11 @@ try {
         // A created Instructor organizes a community event under her own name; learners register for it.
         await switchTo(/Priya Natarajan/);
         await planCalendarEvent(page, "Harbor budgeting night", "public");
-        await page.getByRole("button", { name: "Edit draft" }).click();
+        await page.getByRole("button", { name: "Edit event" }).click();
         await page.getByLabel("Location or online meeting").fill("Harbor Main Campus");
         await page.getByLabel("Capacity", { exact: false }).fill("12");
-        await page.getByRole("button", { name: "Save draft" }).click();
+        await page.getByRole("button", { name: "Save event" }).click();
         const harborEvent = page.url();
-        await page.getByRole("button", { name: "Publish event" }).click();
         await page.reload();
         await page.getByText("Priya Natarajan", { exact: true }).filter({ visible: true }).first().waitFor();
         await page.getByRole("button", { name: "Cancel event" }).waitFor();
@@ -3356,12 +3355,11 @@ try {
         await page.goto(origin + "/#/site-overview");
         await page.getByRole("main").waitFor();
         await planCalendarEvent(page, "Reference event lifecycle", "community");
-        await page.getByRole("button", { name: "Edit draft" }).click();
+        await page.getByRole("button", { name: "Edit event" }).click();
         await page.getByLabel("Location or online meeting").fill("Online");
         await page.getByLabel("Capacity", { exact: false }).fill("1");
-        await page.getByRole("button", { name: "Save draft" }).click();
+        await page.getByRole("button", { name: "Save event" }).click();
         const lifecycleEventUrl = page.url();
-        await page.getByRole("button", { name: "Publish event" }).click();
         await page.getByRole("link", { name: "Show in calendar" }).waitFor();
         await page.goto(origin + "/#/");
         await page.goto(origin + "/#/learning");
