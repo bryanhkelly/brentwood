@@ -34,15 +34,16 @@ function FictionalCamera({ hue }: { hue: number }) {
 /** A pattern that looks like a join code but opens nothing. */
 function fictionalQr() {
   const size = 29;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size * 8;
-  const ink = canvas.getContext("2d")!;
-  ink.fillStyle = "white";
-  ink.fillRect(0, 0, canvas.width, canvas.height);
-  ink.fillStyle = "black";
-  for (let index = 0; index < size * size; index++)
-    if ((index * 7919) % 13 < 6) ink.fillRect((index % size) * 8, Math.floor(index / size) * 8, 8, 8);
-  return canvas.toDataURL("image/png");
+  const ink = Array.from({ length: size * size }, (_, index) => index)
+    .filter((index) => (index * 7919) % 13 < 6)
+    .map((index) => `M${index % size} ${Math.floor(index / size)}h1v1h-1z`)
+    .join("");
+  return (
+    "data:image/svg+xml," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path fill="white" d="M0 0h${size}v${size}h-${size}z"/><path d="${ink}"/></svg>`,
+    )
+  );
 }
 const names = ["Denise Carter", "Marcus Hill", "Ana Reyes", "Joseph Okafor", "Ruth Simmons"];
 const room = (self: number): MeetingRoomPerson[] =>
