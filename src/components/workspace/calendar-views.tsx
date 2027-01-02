@@ -366,7 +366,7 @@ export function MonthCalendar({
                                     {item.title}
                                   </Typography>
                                   {item.sourceLabel && (
-                                    <Typography variant="caption" tone="inherit" className="truncate">
+                                    <Typography variant="caption" tone="inherit" className="block truncate">
                                       {item.sourceLabel}
                                     </Typography>
                                   )}
