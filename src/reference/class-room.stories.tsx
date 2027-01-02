@@ -11,12 +11,8 @@ import {
   ClassRoomAttendance,
   type ClassRoomAttendee,
 } from "../components/workspace/class-room-panels";
-import {
-  ClassroomScreen,
-  MeetingRoom,
-  type MeetingRoomPanel,
-  type MeetingRoomPerson,
-} from "../components/workspace/meeting-room-page";
+import { ClassroomDisplayPage } from "../components/workspace/facilitated-learning";
+import { MeetingRoom, type MeetingRoomPanel, type MeetingRoomPerson } from "../components/workspace/meeting-room-page";
 
 const meta = {
   title: "07 Product pages/Shared/Class room",
@@ -34,6 +30,19 @@ function FictionalCamera({ hue }: { hue: number }) {
       <path d="M88 180c0-44 32-62 72-62s72 18 72 62z" fill={`hsl(${hue + 180} 30% 46%)`} />
     </svg>
   );
+}
+/** A pattern that looks like a join code but opens nothing. */
+function fictionalQr() {
+  const size = 29;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size * 8;
+  const ink = canvas.getContext("2d")!;
+  ink.fillStyle = "white";
+  ink.fillRect(0, 0, canvas.width, canvas.height);
+  ink.fillStyle = "black";
+  for (let index = 0; index < size * size; index++)
+    if ((index * 7919) % 13 < 6) ink.fillRect((index % size) * 8, Math.floor(index / size) * 8, 8, 8);
+  return canvas.toDataURL("image/png");
 }
 const names = ["Denise Carter", "Marcus Hill", "Ana Reyes", "Joseph Okafor", "Ruth Simmons"];
 const room = (self: number): MeetingRoomPerson[] =>
@@ -234,7 +243,8 @@ export const LearnerInRoom: Story = {
 };
 export const RoomScreen: Story = {
   render: () => (
-    <ClassroomScreen
+    <ClassroomDisplayPage
+      state={{ kind: "ready" }}
       title="Community Health Class"
       place="Harbor Hall"
       people={room(-1)}
@@ -242,13 +252,7 @@ export const RoomScreen: Story = {
         label: "Current activity",
         content: <ClassRoomActivity {...activity} results={results} answered="14 of 18 people have answered" large />,
       }}
-      join={
-        <div className="grid gap-1">
-          <Typography>Answer on your phone</Typography>
-          <Typography variant="section">Code HK4 7PQ</Typography>
-          <Typography tone="muted">Open your class in Becomuna and choose Join class</Typography>
-        </div>
-      }
+      join={{ code: "DEMO-ABCDE", expiresLabel: "10:30 AM", qr: { kind: "ready", imageSrc: fictionalQr() } }}
     />
   ),
 };

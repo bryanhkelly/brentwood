@@ -631,7 +631,11 @@ export function ClassroomScreen({
   join?: ReactNode;
 }) {
   return (
-    <FullWindow title={title} id={frameId} className="[zoom:1.6]">
+    <FullWindow
+      title={title}
+      id={frameId}
+      className="min-[1200px]:[zoom:1.06] min-[1500px]:[zoom:1.28] min-[1800px]:[zoom:1.6]"
+    >
       <header className="flex items-center justify-between gap-6 border-b border-border px-6 py-3">
         <Typography as="h1" variant="section">
           {title}
@@ -646,11 +650,17 @@ export function ClassroomScreen({
           {content.content}
         </section>
         <div className="flex w-1/4 flex-col gap-4">
-          <ul className="grid min-h-0 grid-cols-2 gap-2 overflow-hidden">
-            {people.map((person, index) => (
-              <PersonTile key={person.id} person={person} className={cn("aspect-video", index === 0 && "col-span-2")} />
-            ))}
-          </ul>
+          <div className="min-h-0 overflow-hidden">
+            <ul className="grid grid-cols-2 gap-2">
+              {people.map((person, index) => (
+                <PersonTile
+                  key={person.id}
+                  person={person}
+                  className={cn("aspect-video", index === 0 && "col-span-2")}
+                />
+              ))}
+            </ul>
+          </div>
           {join && <div className="mt-auto bg-card p-4">{join}</div>}
         </div>
       </div>

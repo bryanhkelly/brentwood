@@ -11,6 +11,7 @@ import { PageFrame, PageHeader, type PageFrameOptions } from "./page-frame";
 import { Typography } from "../ui/typography";
 import { Panel, StatusBadge, type StatusTone } from "./workspace-panel";
 import { Notice } from "./notice";
+import { MediaImage } from "./media-image";
 import { QRCodePanel, type QRCodeState } from "./link-sharing";
 import { useScopedBrentwood } from "../ui/core-context";
 import { statusStrings, commonStrings } from "../ui/pattern-strings";
@@ -24,6 +25,7 @@ import { QueryState, type QueryViewState } from "./query-state";
 import { RecordFacts, type RecordFact } from "./record-layout";
 import { queryProps, type WindowState } from "./window-state";
 import { DeferredContent } from "./deferred-feature-boundary";
+import { ClassroomScreen, type MeetingRoomContent, type MeetingRoomPerson } from "./meeting-room-page";
 import type {
   FacilitatedLearningControls,
   DevicePairingPanelContentProps,
@@ -934,6 +936,15 @@ export type ClassroomDisplayPageProps = PageFrameOptions & {
   results?: ReactNode;
   /** A caller-clocked SessionCountdown with `presentation="display"`. */
   timer?: ReactNode;
+  /**
+   * What the class is looking at. With it, a ready display is the full room screen: this, the
+   * people in the video and how to join, readable across a room.
+   */
+  content?: MeetingRoomContent;
+  /** The teacher first, then the people online. People in the room are not pictured. */
+  people?: MeetingRoomPerson[];
+  /** Where the screen is, such as the room's name. */
+  place?: string;
   /** `projector` enlarges the join code and question for viewing across a room. */
   scale?: "standard" | "projector";
   onActivate?: () => void;
@@ -953,6 +964,9 @@ export function ClassroomDisplayPage({
   media,
   results,
   timer,
+  content,
+  people = [],
+  place,
   scale = "standard",
   onActivate,
   onRecheck,
@@ -963,6 +977,49 @@ export function ClassroomDisplayPage({
   const titleId = useId();
   const { strings } = useScopedBrentwood(scopedStrings);
   const projector = scale === "projector";
+  if (content && state.kind === "ready") {
+    return (
+      <ClassroomScreen
+        frameId={frameId}
+        title={title ?? "Classroom display"}
+        place={place}
+        people={people}
+        content={content}
+        actions={
+          onFullscreen && (
+            <Button variant="outline" onClick={onFullscreen}>
+              Full screen
+            </Button>
+          )
+        }
+        join={
+          join && (
+            <div className="flex items-center gap-3">
+              {join.qr?.kind === "ready" && (
+                <MediaImage
+                  src={join.qr.imageSrc}
+                  alt="Code to scan to join the class"
+                  width={128}
+                  height={128}
+                  fit="contain"
+                  className="shrink-0"
+                />
+              )}
+              <Stack gap="compact">
+                <Typography>Answer on your phone</Typography>
+                <Typography variant="caption" tone="muted" className="break-all">
+                  {join.qr?.kind === "ready" ? "Scan to join" : join.code}
+                </Typography>
+                <Typography variant="caption" tone="muted">
+                  Expires {join.expiresLabel}
+                </Typography>
+              </Stack>
+            </div>
+          )
+        }
+      />
+    );
+  }
   return (
     <PageFrame id={frameId} width="wide" aria-labelledby={titleId}>
       <PageHeader
