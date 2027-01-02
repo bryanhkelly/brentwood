@@ -3561,6 +3561,37 @@
       }
     },
     {
+      "id": "shared.meeting-room",
+      "title": "Meeting room",
+      "section": "07 Product pages/Shared/Meeting room",
+      "group": "Shared",
+      "template": "Live meeting",
+      "components": ["MeetingRoom", "MeetingRoomPreview"],
+      "requirements": "One live video meeting for events, appointments, study groups and classes: a preview with device choice, pictures with names, the person speaking, a shared screen, people and the waiting room, recording for those who may record, and leaving. Joining never records attendance.",
+      "productionExport": "MeetingRoom",
+      "productionSource": "src/components/workspace/meeting-room-page.tsx",
+      "referenceStories": ["src/reference/meeting-room-page.stories.tsx"],
+      "surface": {
+        "kind": "dedicated",
+        "note": "Covers the whole window above the page it was opened from; that page's route stays."
+      },
+      "legacySources": [],
+      "generation": "engineered",
+      "status": "implementation-candidate",
+      "integration": "not-cut-over",
+      "acceptance": "not-verified",
+      "routes": [],
+      "sourceAdoption": {
+        "status": "no-exact-export-match",
+        "becomunaPageFiles": [],
+        "semanticDisposition": {
+          "kind": "contextual",
+          "relatedPageFiles": ["facilitator-session-page.tsx", "personal-calendar-event-page.tsx"],
+          "reason": "Opened from a meeting's own page by the shared video component; not a route."
+        }
+      }
+    },
+    {
       "id": "shared.documents",
       "title": "Documents",
       "section": "07 Product pages/Shared/Documents",

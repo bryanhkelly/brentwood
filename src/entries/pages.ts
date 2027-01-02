@@ -15,6 +15,7 @@ export * from "../components/workspace/work-queue-page";
 export { DocumentPage, type DocumentPageProps, type DocumentSection } from "../components/workspace/document-page";
 export * from "../components/workspace/contextual-report-page";
 export * from "../components/workspace/messages-page";
+export * from "../components/workspace/meeting-room-page";
 export * from "../components/workspace/people-directory-page";
 export * from "../components/workspace/my-learning-page";
 export * from "../components/workspace/learner-dashboard-page";

@@ -22,6 +22,16 @@ export const COMPONENT_USAGE = {
       "Deciding who may join, when the room opens or whether the meeting is recorded; the caller projects that into the view.",
     instead: [["OnlineMeetingSettings", "an organizer choosing how people join, on a settings tab"]],
   },
+  MeetingRoom: {
+    use: "A live video meeting filling the window: people's pictures and names, a shared screen, who is here or waiting, and the viewer's own microphone, camera, sharing, recording and leave controls. Every meeting uses it: events, appointments, study groups and classes.",
+    avoid: "Connecting to the meeting, deciding who may join or recording attendance; the caller owns those.",
+    instead: [["OnlineMeetingPanel", "the meeting on its event page, before joining"]],
+  },
+  MeetingRoomPreview: {
+    use: "The step before a live meeting: see yourself, choose the microphone and camera, then join.",
+    avoid: "Turning on a camera or microphone without the person asking to join first.",
+    instead: [["MeetingRoom", "the meeting itself"]],
+  },
   OnlineMeetingSettings: {
     use: "An organizer choosing how people join a meeting online (Becomuna video, a link to another service or neither) and, for Becomuna video, its waiting room, recording, recordings and people.",
     avoid: "The meeting itself as the people taking part see it.",
